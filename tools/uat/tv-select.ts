@@ -481,24 +481,54 @@ export async function canContinue(h: Harness): Promise<boolean> {
   return phase === 'final' || phase.startsWith('board:') || phase === 'reveal';
 }
 
+/** D-424 / RZ-007: qualify individual titles with their verified tab; exclude its aggregate. */
+export function categoryLabels(group: string, texts: readonly string[]): string[] {
+  const labels = texts.map(text => text.replace(/^[✓□]\s*/, '').trim());
+  assert.equal(labels[0], group === 'Singapore' ? 'All of Singapore' : 'Mixed', 'Category aggregate row');
+  assert.ok(labels.slice(1).every(label => label && !label.includes(' · ')), 'Tab category titles are unqualified');
+  return labels.slice(1).map(label => `${group} · ${label}`);
+}
+
 /** D-355: multi-choice rows expose a single reading-order list on the TV. */
 export async function setCategories(h: Harness, phone: Page, wanted: readonly string[]): Promise<void> {
   await focusSetting(h, phone, 'Categories');
   const panel = h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
   await remotePress(h, phone, 'Circle', () => visible(panel), 'Open TV categories', { expect: 'group' });
-  const options = panel.locator(':scope > div');
-  const labels = (await options.allTextContents()).map(text => text.replace(/^[✓□]\s*/, '').trim());
-  for (const label of wanted) assert.ok(labels.includes(label), `Missing TV category ${label}`);
-  for (const [index, label] of labels.entries()) {
-    let remaining = labels.length;
-    while (remaining-- > 0) {
-      const current = await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true'));
-      if (current === index) break;
-      await remotePress(h, phone, current < index ? 'Down' : 'Up', async () => await options.nth(index).getAttribute('data-focused') === 'true' || await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true')) !== current, 'Focus category', { expect: 'move', delta: (['Up', 'Left'].includes(current < index ? 'Down' : 'Up') ? -1 : 1) });
+  const tabs = panel.locator('.tv-setting-tabs [role="tab"]');
+  const groups = await tabs.allTextContents();
+  assert.deepEqual(groups, ['Around the world', 'Singapore'], 'D-424 category tabs');
+  const options = panel.locator('.tv-setting-option');
+  const found: string[] = [], selected: string[] = [];
+  for (const group of groups) {
+    const tab = tabs.filter({ hasText: new RegExp(`^${group}$`) });
+    if (await tab.getAttribute('aria-selected') !== 'true') {
+      await remotePress(h, phone, group === 'Singapore' ? 'Right' : 'Left',
+        async () => await tab.getAttribute('aria-selected') === 'true', `Open ${group} categories`, { expect: 'group' });
     }
-    const option = options.nth(index), chosen = wanted.includes(label);
-    if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, phone, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, 'Toggle TV category', { expect: 'value', delta: 'toggle' });
+    assert.equal(await panel.locator('.tv-setting-list').getAttribute('aria-label'), group);
+    const labels = categoryLabels(group, await options.allTextContents());
+    found.push(...labels);
+    for (const [offset, label] of labels.entries()) {
+      const index = offset + 1; // Mixed / All of Singapore is an aggregate, never an individual category.
+      let remaining = labels.length + 1;
+      while (remaining-- > 0) {
+        const current = await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true'));
+        assert.ok(current >= 0, 'Category focus exists');
+        if (current === index) break;
+        const next = current + (current < index ? 1 : -1);
+        await remotePress(h, phone, current < index ? 'Down' : 'Up',
+          async () => await options.nth(next).getAttribute('data-focused') === 'true', 'Focus category',
+          { expect: 'move', delta: current < index ? 1 : -1 });
+      }
+      const option = options.nth(index), chosen = wanted.includes(label);
+      assert.equal(await option.getAttribute('data-focused'), 'true', `Focused ${label}`);
+      if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, phone, 'Circle',
+        async () => (await option.innerText()).startsWith('✓') === chosen, `Toggle ${label}`, { expect: 'value', delta: 'toggle' });
+      if ((await option.innerText()).startsWith('✓')) selected.push(label);
+    }
   }
+  for (const label of wanted) assert.ok(found.includes(label), `Missing TV category ${label}`);
+  assert.deepEqual(selected.sort(), [...wanted].sort(), 'Exactly the requested categories are ticked across both tabs');
   await remotePress(h, phone, 'Cross', async () => await panel.count() === 0, 'Close TV categories', { expect: 'group' });
 }
 
