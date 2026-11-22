@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { performance } from 'node:perf_hooks';
 import { cloneState, createInputBuffer, createSimLoop, createRng, hashState, nextInt } from '@kaki/sim-core';
 import { BUTTON, EMPTY_SETUP, STEP_MS, driveStep } from '../game/index';
@@ -393,4 +393,32 @@ it('PLAT-008 PLAT-034 de-duplicates waits and countdowns and resynchronises reco
   room = applyPhoneEvent(room, { deviceId: 'd2', connectionId: 'again2' }, { type: 'resume', seatToken: '2'.repeat(32) }, 0).state;
   s.session.updateRoom(room);
   expect(waiting('again2')).toEqual([{ message: null, countdown: null }]);
+});
+
+
+it('C-80 receipts cover session gates and queued tap disposal exactly once (CTRL-001, PLAT-030)', () => {
+  const receipts: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
+  try {
+    const s = setup();
+    s.transport.tap('stranger');
+    s.transport.tap('c1', 'pick', 999);
+    s.transport.tap('c1'); s.session.pause('seat-1');
+    s.transport.tap('c1'); s.session.resume('seat-1');
+    s.transport.tap('c1', 'pick', 1); s.session.dispose();
+    expect(receipts.map(r => r.reason)).toEqual(['session-seat-not-found', 'session-superseded', 'session-pause-change', 'session-paused', 'session-disposed']);
+    s.session.dispose(); expect(receipts).toHaveLength(5);
+  } finally { vi.unstubAllGlobals(); }
+});
+
+
+it('C-80 a step failure does not report already-refused queued taps twice (PLAT-030)', () => {
+  const receipts: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
+  try {
+    const s = setup(1, { ...fixture, step() { throw new Error('Game failed'); } });
+    s.transport.tap('c1'); s.transport.tap('c1'); s.frame();
+    expect(receipts.map(r => r.reason).sort()).toEqual(['game-filter:duplicate-in-one-step', 'session-error']);
+    expect(s.session.ended).toBe(true);
+  } finally { vi.unstubAllGlobals(); }
 });

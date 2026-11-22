@@ -480,6 +480,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (fresh) { store.clear(); chosenSettings.clear(); preparedSetups.clear(); }
     pairing = store.read() && !fresh ? 'restoring' : 'creating'; code = ''; publish();
     const pending: (() => void)[] = [];
+    const pendingDrops = new Set<() => void>();
     const current = (): boolean => !stopped && generation === attempt;
     const run = (action: () => void): void => {
       if (!current() || terminal()) return;
@@ -488,12 +489,23 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     const callbacks: DialCallbacks = {
       retryAfter: ms => { if (current() && Number.isFinite(ms)) retryAfter = Math.max(retryAfter, deps.clock.now() + ms); },
       peer: (id, peer) => { if (pairing === 'closed-room') { peer.close(); return; } run(() => { peers.set(id, peer); roomAdapter?.attach(id, peer); }); },
-      control: (id, message) => { if (pairing === 'closed-room' && !roomAdapter?.room.players.some(p => p.connectionId === id && p.disconnectedAt === null)) return; const checked = validatePhoneMessage(message); if (!checked.ok) return;
-        run(() => { const value = checked.value;
+      control: (id, message) => {
+        const drop = (reason: string): void => {
+          if (import.meta.env.DEV) {
+            try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason, connectionId: id, seat: roomAdapter?.room.players.find(p => p.connectionId === id)?.seat ?? 0, message }); } catch { /* Diagnostics cannot affect delivery. */ }
+          }
+        };
+        if (pairing === 'closed-room' && !roomAdapter?.room.players.some(p => p.connectionId === id && p.disconnectedAt === null)) { drop('host-closed-room'); return; }
+        const checked = validatePhoneMessage(message);
+        if (!checked.ok) { drop('host-invalid-message'); return; }
+        if (!current() || terminal()) { drop('host-inactive-attempt'); return; }
+        const abandoned = (): void => { drop('host-start-abandoned'); };
+        if (!roomAdapter && import.meta.env.DEV) pendingDrops.add(abandoned);
+        run(() => { pendingDrops.delete(abandoned); const value = checked.value;
           if ((value.t === 'action' || value.t === 'picker-input') && roomAdapter?.room.players.some(p => p.connectionId === id && p.disconnectedAt === null && !isLocalSeat(p))) deps.phonePress?.();
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && typeof value.data.control === 'string' && value.data.control.startsWith('console-')) { sessionInput(id, value); return; }
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && value.data.control === 'remove-player') { roomAdapter?.receive(id, value); return; }
-          teamInput(id, value); input(id, value); roomAdapter?.receive(id, value); deps.session?.control?.(id, value);
+          teamInput(id, value); input(id, value); roomAdapter?.receive(id, value); if (deps.session?.control) deps.session.control(id, value); else if (value.t === 'action') drop('host-no-session');
         }); },
       dropped: id => { run(() => { deps.session?.dropped?.(id); peers.delete(id); links.delete(id); qualityRuns.delete(id); roomAdapter?.dropped(id); }); },
       quality: (id, quality) => { run(() => {
@@ -588,6 +600,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (error && typeof error === 'object' && 'retryAfterMs' in error && typeof error.retryAfterMs === 'number') retryAfter = deps.clock.now() + error.retryAfterMs;
         pairing = 'unreachable'; publish(); scheduleRetry();
       }
+    } finally {
+      for (const drop of pendingDrops) drop();
+      pendingDrops.clear();
     }
   }
   function restoreTeamChoice(): void {
