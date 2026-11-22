@@ -1,6 +1,6 @@
 import { space, tv } from '../../../packages/ui/src/scale';
 import { clientRectToBoard } from '../../../packages/ui/src/board';
-import { orderX, hudPlacement, VERSUS_CARD_WIDTH } from './versus-model';
+import { GOLD_BOX, orderX, hudPlacement, VERSUS_CARD_WIDTH } from './versus-model';
 import type { ContentBox } from '../../../packages/platform/src/game/presentation';
 /** PLAT-034: this game's visible DOM content, excluding outgoing surfaces. */
 export const contentSelectors = '.tr-level-select:not([hidden]) header, .tr-level-select:not([hidden]) .tr-level-card, .tr-level-select:not([hidden]) footer, .tr-tutorial:not([hidden]) .tr-tutorial-rail, .tr-tutorial:not([hidden]) .tr-tutorial-ring, .tr-cook-picker:not([hidden]) h1, .tr-cook-picker:not([hidden]) .tr-cook-hint, .tr-cook-picker:not([hidden]) .tr-cook-card, .tr-cook-picker:not([hidden]) .tr-cook-rail, .tr-cook-picker:not([hidden]) .tr-cook-team';
@@ -36,7 +36,7 @@ export function rasterContentBounds<T extends { visible: boolean; alpha: number;
 }
 
 /** PLAT-034: reserve future orders and full HUD surfaces before the round starts. */
-export function hudContentBounds(versus: boolean, card: ContentBox, widths: ArrayLike<number>): ContentBox[] {
+export function hudContentBounds(versus: boolean, card: ContentBox, widths: ArrayLike<number>, offersGold = false): ContentBox[] {
   const slots = versus ? 5 : 6, width = versus ? VERSUS_CARD_WIDTH : card.width;
   const boxes: ContentBox[] = Array.from({ length: versus ? 2 : 1 }, (_, kitchen) => ({
     x: orderX(versus, kitchen, 0), y: card.y,
@@ -49,5 +49,11 @@ export function hudContentBounds(versus: boolean, card: ContentBox, widths: Arra
   if (versus) for (const x of [tv.safeMargin, tv.width - tv.safeMargin - space[377]]) {
     boxes.push({ x, y: tv.safeMargin, width: space[377], height: space[89] });
   }
+  // Reserve the complete raster, including its 21px clearance, while it is still hidden.
+  // GOLD_BOX is shared with the renderer and is independent of dish text and detail level.
+  if (versus && offersGold) boxes.push({
+    x: GOLD_BOX.x - space[21], y: GOLD_BOX.y - space[21],
+    width: GOLD_BOX.width + 2 * space[21], height: GOLD_BOX.height + 2 * space[21],
+  });
   return boxes;
 }
