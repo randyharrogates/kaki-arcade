@@ -263,4 +263,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-95 | Rabakz teams Results phone drops the own score; "Questions: 10" status on Results (rerun 12 R-19) | RZ-012, PLAT-022, CTRL-001 | R-19 | — | merged (D-436); also platform Results status, co-op score line, follower Watch the TV |
 | C-96 | Teams scoreboard leader header: team chip overlaps or is clipped behind the status at 390×844 (C-95 DOM check) | PLAT-022, CTRL-001, RZ-012 | C-95 | — | merged (D-438) |
 | C-97 | Wok Kaki versus: a mid-round joiner waits for the lobby instead of watching (TR-056; rerun 12 X-13) | TR-056, TR-052, PLAT-034 | X-13 | — | merged (D-439) |
-| C-98 | Tied placings on the platform Results and phones show a bare place, not "=" (rerun 13 R-19) | RZ-016 | — | — | open |
+| C-98 | Tied placings on the platform Results and phones show a bare place, not "=" (rerun 13 R-19) | RZ-016 | — | — | merged (D-440) |
