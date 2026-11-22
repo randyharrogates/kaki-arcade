@@ -195,7 +195,7 @@ export interface SoakPhoneRevision { layout: string | null; view: string | null;
 declare global {
   interface Window {
     __kakiSoakReceipt: ((kind: 'layout' | 'view', revision: number, at: number) => void) | undefined;
-    __kakiPerfPeers: RTCPeerConnection[];
+    __kakiPerfPeers: WeakRef<RTCPeerConnection>[];
     __soak: SoakBrowserState;
     __soakPressState: { control: string; id: string; reason: string | null } | null;
     __soakTimes: { down: number | null; up: number | null };

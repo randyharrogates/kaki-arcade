@@ -140,7 +140,8 @@ const scenario = {
         records.push(receipt); if (records.length > 256) records.shift();
       });
       const peers = window.__kakiPerfPeers;
-      for (const peer of peers) peer.addEventListener('connectionstatechange', () => { if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) state.disconnected = true; });
+      // tools/perf/browser.ts keeps WeakRefs so the soak never retains a closed connection.
+      for (const peer of peers.flatMap(ref => { const live = ref.deref(); return live ? [live] : []; })) peer.addEventListener('connectionstatechange', () => { if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) state.disconnected = true; });
       Reflect.set(window, '__kakiSoakTapReceipt', /** @param {{connectionId:string,seat:number,control:string,value?:string|number,reason:string,at:number}} receipt */ receipt => {
         const arm = state.arm;
         if (arm && !arm.continuous && arm.player === `seat-${String(receipt.seat)}` && arm.control === receipt.control && arm.value === receipt.value && arm.pressedMs !== null && receipt.at >= arm.pressedMs && !arm.refusal && arm.appliedMs === null) arm.refusal = receipt;
