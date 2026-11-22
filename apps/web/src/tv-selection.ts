@@ -1,3 +1,4 @@
+import { multiRows } from './game-setup';
 import type { FieldView } from './game-setup';
 /** PLAT-025: fixed quadrant adjacency, including the missing fourth quadrant. */
 export function markerDestination(team: number, count: number, key: string): number {
@@ -43,11 +44,25 @@ export function settingsKey(focus: SettingsFocus, fields: readonly FieldView[], 
   const last = start + 1;
   const field = fields[focus.row];
   if (key === 'Escape') return focus.option === null ? { focus, action: 'back' } : { focus: { ...focus, option: null } };
+  if (field?.kind === 'multi' && focus.option !== null) {
+    const rows = multiRows(field);
+    const current = rows[focus.option];
+    if (!current) return { focus: { ...focus, option: 0 } };
+    if (key === 'Enter') return { focus, change: { id: field.id, value: current.values } };
+    const groups = [...new Set(rows.map(row => row.group))];
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const tab = Math.max(0, Math.min(groups.length - 1, groups.indexOf(current.group) + (key === 'ArrowLeft' ? -1 : 1)));
+      return { focus: { ...focus, option: rows.findIndex(row => row.group === groups[tab]) } };
+    }
+    if (key === 'ArrowUp' || key === 'ArrowDown') {
+      const next = focus.option + (key === 'ArrowUp' ? -1 : 1);
+      return { focus: { ...focus, option: rows[next]?.group === current.group ? next : focus.option } };
+    }
+    return { focus };
+  }
   if (key === 'ArrowUp' || key === 'ArrowDown') {
     const delta = key === 'ArrowUp' ? -1 : 1;
-    return { focus: focus.option !== null && field?.kind === 'multi'
-      ? { ...focus, option: Math.max(0, Math.min(field.options.length - 1, focus.option + delta)) }
-      : { row: Math.max(0, Math.min(last, focus.row + delta)), option: null } };
+    return { focus: { row: Math.max(0, Math.min(last, focus.row + delta)), option: null } };
   }
   if (key === 'Enter' && focus.row === start) return { focus, action: 'start' };
   if (key === 'Enter' && focus.row === last) return { focus, action: 'back' };
@@ -55,7 +70,6 @@ export function settingsKey(focus: SettingsFocus, fields: readonly FieldView[], 
   if (!field) return { focus };
   if (field.kind === 'multi') {
     if (focus.option === null && ['Enter', 'ArrowLeft', 'ArrowRight'].includes(key)) return { focus: { ...focus, option: 0 } };
-    if (focus.option !== null && key === 'Enter') return { focus, change: { id: field.id, value: field.options.filter((o, i) => i === focus.option ? !o.chosen : o.chosen).map(o => o.value) } };
   }
   if (key !== 'ArrowLeft' && key !== 'ArrowRight') return { focus };
   const delta = key === 'ArrowLeft' ? -1 : 1;

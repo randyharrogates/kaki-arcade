@@ -68,3 +68,14 @@ function validField(value: unknown): boolean {
 export function validSettingsView(value: unknown): value is SettingsView {
   return record(value) && typeof value.loading === 'boolean' && textOrNull(value.problem) && Array.isArray(value.fields) && value.fields.every(validField);
 }
+
+/** RZ-010/011: one shared row model for the TV tabs and authoritative input. */
+export function multiRows(field: Extract<FieldView, { kind: 'multi' | 'choice' }>) {
+  const groups = [...new Set(field.options.map(option => option.group ?? ''))];
+  return groups.flatMap((group, tab) => [
+    ...(field.noneLabel && tab === 0 ? [{ group, label: field.noneLabel, chosen: !field.options.some(o => o.chosen), values: [] as (string | number)[] }] :
+      group ? [{ group, label: `All of ${group}`, chosen: field.options.filter(o => o.group === group).every(o => o.chosen), values: groupSelection(field, group) }] : []),
+    ...field.options.filter(o => (o.group ?? '') === group).map(option => ({ group, label: option.label, chosen: option.chosen,
+      values: field.options.filter(o => o === option ? !o.chosen : o.chosen).map(o => o.value) })),
+  ]);
+}

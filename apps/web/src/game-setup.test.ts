@@ -274,9 +274,9 @@ it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining m
   expect(f.host.teamSetup?.revision).toBe(revision);
   key('ArrowRight'); expect(f.host.teamSetup?.settings?.fields[0]).toMatchObject({options:[{}, {chosen:true}, {}]});
   key('ArrowRight'); expect(JSON.stringify(f.messages.at(-1))).toContain('Choose a larger pool');
-  // D-375: the multi-select overlay is one column; Circle (Enter) toggles the focused option.
-  key('ArrowDown'); key('Enter'); key('Enter');
-  expect(f.host.teamSetup?.focus).toEqual({ row: 1, option: 0 });
+  // C-86: Mixed leads the first tab; move down to toggle its first category.
+  key('ArrowDown'); key('Enter'); key('ArrowDown'); key('Enter');
+  expect(f.host.teamSetup?.focus).toEqual({ row: 1, option: 1 });
   expect(f.host.teamSetup?.settings?.problem).toBe('Choose a larger pool');
   key('Escape');
   for (let i = 0; i < 3; i++) key('ArrowDown');

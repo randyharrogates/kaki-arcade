@@ -51,3 +51,22 @@ it('PLAT-020/025 reconciles reordered and removed fields and Teams rows, closing
   expect(reconcileSettingsFocus({row:3,option:null}, fields, true, fields, false)).toEqual({row:2,option:null});
   expect(reconcileSettingsFocus({row:1,option:1}, fields, true, fields, true)).toEqual({row:1,option:1});
 });
+
+it('RZ-010 RZ-011 PLAT-006 PLAT-025 bounds movement within tabs and toggles Mixed and all Singapore', () => {
+  const field: FieldView = {id:'categories',label:'Categories',help:null,kind:'multi',noneLabel:'Mixed',options:Array.from({length:16}, (_,i)=>({value:i,label:String(i),group:i<10?'Around the world':'Singapore',chosen:i===0,reason:null}))};
+  const press = (option: number, key: string) => settingsKey({row:0,option}, [field], false, key);
+  expect(press(0,'Enter').change?.value).toEqual([]);
+  expect(press(0,'ArrowUp').focus.option).toBe(0);
+  expect(press(10,'ArrowDown').focus.option).toBe(10);
+  expect(press(10,'ArrowRight').focus.option).toBe(11);
+  expect(press(11,'Enter').change?.value).toEqual([0,10,11,12,13,14,15]);
+  expect(press(11,'ArrowUp').focus.option).toBe(11);
+  expect(press(17,'ArrowDown').focus.option).toBe(17);
+  expect(press(17,'ArrowRight').focus.option).toBe(11);
+  expect(press(17,'ArrowLeft').focus.option).toBe(0);
+  expect(press(17,'Enter').change?.value).toEqual([0,15]);
+  if (field.kind !== 'multi') throw new Error('Missing categories');
+  field.options.forEach(o => { o.chosen = true; });
+  expect(press(11,'Enter').change?.value).toEqual([0,1,2,3,4,5,6,7,8,9]);
+  expect(press(17,'Escape').focus.option).toBeNull();
+});
