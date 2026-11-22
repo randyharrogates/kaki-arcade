@@ -5,6 +5,8 @@ import type { Scheduler } from './interfaces';
 /** Mutable equivalent of the protocol send rule with preallocated wire buffers.
  * Bytes passed to send are borrowed until send returns; adapters must copy synchronously. Touch bursts use the protocol's blip
  * rule (three changes before a tick cancel two), rather than an unbounded event queue.
+ * A stick released before sending retains its largest unsent excursion (earliest
+ * on ties) for one send, followed by current neutral at the normal cadence.
  * A literal false from send means back-pressure: retry without consuming a wire frame.
  */
 export function createPhoneInput(clock: Scheduler, send: (bytes: Uint8Array) => unknown) {
@@ -37,6 +39,8 @@ export function createPhoneInput(clock: Scheduler, send: (bytes: Uint8Array) => 
   }
   const start = clock.now();
   let down = 0;
+  let stickX = 0, stickY = 0;
+  let excursionX = 0, excursionY = 0, excursionMagnitude = 0;
   let blip = 0;
   let quietIn = 0;
   let last = -Infinity;
@@ -59,12 +63,16 @@ export function createPhoneInput(clock: Scheduler, send: (bytes: Uint8Array) => 
     if (stopped) return;
     const wait = minimum - (clock.now() - last);
     if (wait > 0.000001) { schedule(wait); return; }
+    const excursion = stickX === 0 && stickY === 0 && excursionMagnitude > 0;
+    frame.stickX = excursion ? excursionX : stickX;
+    frame.stickY = excursion ? excursionY : stickY;
     const sent = history[0] ?? 0;
     frame.buttons = sent ^ ((down ^ sent) | blip);
     const pending = frame.buttons !== down;
     const released = frame.buttons === 0 && frame.stickX === 0 && frame.stickY === 0 && frame.tilt === null;
     if (released && !pending && quietIn === 0) return;
     if (send(encode()) === false) { last = clock.now(); schedule(1000 / 60); return; }
+    excursionMagnitude = 0;
     quietIn = released ? Math.max(0, quietIn - 1) : INPUT_HISTORY + 1;
     if (isStopped()) return;
     last = clock.now();
@@ -82,8 +90,12 @@ export function createPhoneInput(clock: Scheduler, send: (bytes: Uint8Array) => 
       down ^= changing;
       const cancelled = blip & changing;
       blip = (blip & ~cancelled) | (changing & ~cancelled & ~(down ^ (history[0] ?? 0)));
-      frame.stickX = unitToAxis(analog.stickX);
-      frame.stickY = unitToAxis(analog.stickY);
+      stickX = unitToAxis(analog.stickX);
+      stickY = unitToAxis(analog.stickY);
+      const magnitude = stickX * stickX + stickY * stickY;
+      if (magnitude > excursionMagnitude) {
+        excursionX = stickX; excursionY = stickY; excursionMagnitude = magnitude;
+      }
       if (analog.tilt === null) frame.tilt = null;
       else {
         tilt.x = unitToAxis(analog.tilt.x); tilt.y = unitToAxis(analog.tilt.y); frame.tilt = tilt;

@@ -673,3 +673,29 @@ it('PERF-030 throwing observer cannot prevent an action send', () => {
     host.close();
   } finally { phone.close(); vi.unstubAllGlobals(); }
 });
+
+describe('CTRL-001 PLAT-030 pre-send stick latch', () => {
+  it.each([false, true])('sends a pre-tick press/release in order, including backpressure=%s', blocked => {
+    const clock = new Clock(); const inputs = buffer(); const receiver = createHostInput(inputs, 1);
+    const times: number[] = [];
+    let refusing = false;
+    const sender = createPhoneInput(clock, bytes => {
+      if (refusing) return false;
+      times.push(clock.now()); receiver.receive(bytes);
+      return true;
+    });
+    sender.change(16, { stickX: 0, stickY: 0, tilt: null });
+    inputs.sample();
+    clock.advance(1);
+    refusing = blocked;
+    sender.change(0, { stickX: -1, stickY: 0, tilt: null });
+    sender.change(0, { stickX: 1, stickY: 0, tilt: null });
+    sender.change(0, { stickX: 0, stickY: 0, tilt: null });
+    if (blocked) { clock.advance(20); refusing = false; }
+    clock.advance(40);
+    expect(inputs.sample().get(1)).toMatchObject({ axes: [-1, 0], held: 0, released: 16 });
+    expect(inputs.sample().get(1)?.axes).toEqual([0, 0]);
+    expect(times.slice(1).every((t, i) => t - (times[i] ?? 0) >= 1000 / 120 - 1e-6)).toBe(true);
+    sender.stop();
+  });
+});
