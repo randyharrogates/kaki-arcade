@@ -495,13 +495,13 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
           e.action.revision >= boundary.cosmeticSince;
         const old = s.revisions.get(e.action.revision);
         const cosmetic = !old && continuous && unchangedTap(s.layout, s.layout, e.action, true);
-        const retired = !unchangedTap(old, s.layout, e.action) && e.action.revision === s.wire - 1 && s.replacedAt !== undefined &&
+        const retired = o.game.retiredTaps === true && !unchangedTap(old, s.layout, e.action) && e.action.revision === s.wire - 1 && s.replacedAt !== undefined &&
           elapsed - s.replacedAt <= RETIRED_TAP_WINDOW_MS && enabledTap(old, e.action, s.player.id === leader);
         if (retired || e.action.revision === s.wire || unchangedTap(old, s.layout, e.action) || cosmetic) {
           const action: PlayerAction = { control: e.action.control, ...(e.action.value === undefined ? {} : { value: e.action.value }),
             revision: retired && old ? old.revision : s.layout.revision, player: s.player.id,
             layoutRevision: old?.revision ?? s.layout.revision,
-            ...((old ?? s.layout).inputEpoch === undefined ? {} : { layoutEpoch: (old ?? s.layout).inputEpoch }), receivedAt: e.receivedAt ?? elapsed, ...(retired ? { retired: true } : {}) };
+            ...((old ?? s.layout).inputEpoch === undefined ? {} : { layoutEpoch: (old ?? s.layout).inputEpoch }), ...(e.receivedAt === undefined ? {} : { receivedAt: e.receivedAt }), ...(retired ? { retired: true } : {}) };
           origins.set(action, { connection: e.connectionId, action: e.action });
           taps.push(action); queued = true;
         } else {

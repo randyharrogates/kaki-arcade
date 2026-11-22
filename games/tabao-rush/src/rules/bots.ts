@@ -555,7 +555,18 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     const index = crew.findIndex(c => c.id === cook.id);
     const orderIndex = index % Math.max(1, active);
     const workingCook = crew[0];
-    const choice = task(state, cook, reserved, orderIndex,availableRecipes,automatedRight) ?? support(state, cook, reserved);
+    let choice = task(state, cook, reserved, orderIndex,availableRecipes,automatedRight) ?? support(state, cook, reserved);
+    // TR-053: occupied processors and missing containers must not park a
+    // carrier indefinitely. Stage food on a counter for the loose-supply
+    // recovery path, freeing this worker to finish the blocking work.
+    const waitingItem = state.inventory.held[cook.id];
+    if (!choice && Object.values(state.stations ?? {}).filter(t => t.type === 'plating' && (!t.kitchen || t.kitchen === cook.kitchen)).length > 1 && waitingItem && waitingItem.kind !== 'dirty-plate' && waitingItem.kind !== 'extinguisher' &&
+      state.botPlans?.[cook.id]?.stillHeld === waitingItem.id && state.tick - (state.botPlans[cook.id]?.stillAt ?? state.tick) >= COUNTER_HANDOFF_WAIT) {
+      const shelf = state.level.tiles.flatMap((tile, at) => tile.kind === 'counter' && inKitchen(state,cook,at) &&
+        !state.inventory.counters[at] && !state.inventory.reserved[at] && !reserved.has(at) && humanAccess(state,cook.kitchen,at,automatedRight) ? [at] : [])
+        .sort((a,b) => distance(state,cook,a)-distance(state,cook,b))[0];
+      if (shelf !== undefined) choice = { tile: shelf };
+    }
     let target = choice?.tile ?? -1;
     const previous = plans[cook.id];
     const heldId = state.inventory.held[cook.id]?.id ?? -1;
