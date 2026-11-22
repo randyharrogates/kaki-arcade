@@ -673,3 +673,71 @@ it('PERF-030 throwing observer cannot prevent an action send', () => {
     host.close();
   } finally { phone.close(); vi.unstubAllGlobals(); }
 });
+
+describe('NET-005 PLAT-032 D-447 pre-send stick latch', () => {
+  it.each([false, true])('sends a pre-tick press/release in order, including backpressure=%s', blocked => {
+    const clock = new Clock(); const inputs = buffer(); const receiver = createHostInput(inputs, 1);
+    const times: number[] = [];
+    let refusing = false;
+    const sender = createPhoneInput(clock, bytes => {
+      if (refusing) return false;
+      times.push(clock.now()); receiver.receive(bytes);
+      return true;
+    });
+    sender.change(16, { stickX: 0, stickY: 0, tilt: null });
+    inputs.sample();
+    clock.advance(1);
+    refusing = blocked;
+    sender.change(0, { stickX: -1, stickY: 0, tilt: null });
+    sender.change(0, { stickX: 1, stickY: 0, tilt: null });
+    sender.change(0, { stickX: 0, stickY: 0, tilt: null });
+    if (blocked) { clock.advance(20); refusing = false; }
+    clock.advance(40);
+    expect(inputs.sample().get(1)).toMatchObject({ axes: [-1, 0], held: 0, released: 16 });
+    expect(inputs.sample().get(1)?.axes).toEqual([0, 0]);
+    expect(times.slice(1).every((t, i) => t - (times[i] ?? 0) >= 1000 / 120 - 1e-6)).toBe(true);
+    sender.stop();
+  });
+});
+
+describe('NET-005 D-447 sent stick boundary', () => {
+  it.each([0, 0.01])('held update y=%s releases at the first permitted tick without an extra frame', y => {
+    const clock = new Clock();
+    const frames: { at: number; x: number; y: number }[] = [];
+    const sender = createPhoneInput(clock, bytes => {
+      const decoded = decodePhoneFrame(bytes);
+      if (!decoded.ok || decoded.value.kind !== 'input') throw new Error('Invalid input');
+      const frame = decoded.value.input;
+      frames.push({ at: clock.now(), x: frame.stickX, y: frame.stickY });
+    });
+    sender.change(0, { ...analog, stickX: -1 });
+    clock.advance(3);
+    sender.change(0, { ...analog, stickX: -1, stickY: y });
+    clock.advance(2);
+    sender.change(0, analog);
+    clock.advance(1000 / 120 - 5);
+    expect(frames).toEqual([{ at: 0, x: -127, y: 0 }, { at: 1000 / 120, x: 0, y: 0 }]);
+    sender.stop();
+  });
+  it('sends a genuine unsent flick then neutral at the capped ticks, keeping the first flick', () => {
+    const clock = new Clock();
+    const frames: { at: number; x: number }[] = [];
+    const sender = createPhoneInput(clock, bytes => {
+      const decoded = decodePhoneFrame(bytes);
+      if (!decoded.ok || decoded.value.kind !== 'input') throw new Error('Invalid input');
+      frames.push({ at: clock.now(), x: decoded.value.input.stickX });
+    });
+    sender.change(16, analog);
+    clock.advance(3);
+    sender.change(0, { ...analog, stickX: -0.5 });
+    sender.change(0, analog);
+    sender.change(0, { ...analog, stickX: 1 });
+    sender.change(0, analog);
+    clock.advance(1000 / 120 - 3);
+    expect(frames).toEqual([{ at: 0, x: 0 }, { at: 1000 / 120, x: protocol.unitToAxis(-0.5) }]);
+    clock.advance(1000 / 120);
+    expect(frames).toHaveLength(3);
+    expect(frames[2]).toEqual({ at: 1000 / 60, x: 0 });
+    sender.stop();
+  });
+});

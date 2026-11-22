@@ -45,7 +45,8 @@ describe('carried input edges', () => {
     buffer.receive('p', 3, 2, [1, -1]);
     buffer.receive('p', 4, 0);
     expect(sample(buffer)).toMatchObject({ held: 1, pressed: 1, released: 1, axes: [0, 0] });
-    expect(sample(buffer)).toMatchObject({ held: 0, pressed: 2, released: 3, axes: [0, 0] });
+    expect(sample(buffer)).toMatchObject({ held: 0, pressed: 2, released: 3, axes: [1, -1] });
+    expect(sample(buffer)).toMatchObject({ held: 0, pressed: 0, released: 0, axes: [0, 0] });
   });
 
   it('NET-005: loss recovery, duplicates and reordered frames across SEQ_MODULO', () => {

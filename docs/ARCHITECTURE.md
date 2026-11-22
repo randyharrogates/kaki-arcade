@@ -379,6 +379,15 @@ Only the cue's oscillators and envelope gains are created during playback; no fi
   state (D-068). After a silence release, a button still held gives no new press until it
   has been seen up, so a delay spike cannot repeat a tap (F-03c); a game then sees released,
   held with no pressed, and a second released when the player lets go.
+  A short stick flick is not lost when its press and release both arrive before a step
+  (D-447, C-105): the phone sends a flick released before its next permitted send, then
+  neutral at the normal cadence, and the host input buffer keeps such an excursion for one
+  sample when the newest stick is already neutral. Both keep only the first excursion that
+  started from rest since the last send or sample (the largest vector within it, earliest on
+  ties); a hold that was already sent or sampled never re-arms it, so a release costs no extra
+  step and held input gains no latency. Only the two stick axes take part; tilt stays current.
+  Pause discard, a channel reset and a stale release clear a pending excursion, and recorded
+  sampled frames replay unchanged.
 - **Link checks:** binary ping and pong on the input channel, one a second and a burst of 12
   on connect. Relay credentials (ICE servers) arrive in the pairing server's `created` and
   `joined` replies.
