@@ -222,3 +222,51 @@ it.each([2, 3, 4])('PLAT-025 marks the ranking compact when any of %i teams has 
   expect(nodes(Results(props)).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': true });
   expect(nodes(Results({ ...props, session: { ...props.session, results: { ...props.session.results, teams: teams.map(({ team, score, place }) => ({ team, score, place })) } } })).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': false });
 });
+
+it.each([
+  { stars: 0, headline: 'No stars this time' },
+  { stars: 1, headline: 'One star' },
+  { stars: 2, headline: 'Two stars' },
+  { stars: 3, headline: 'Three stars!' },
+  { stars: undefined, headline: 'Kitchen closed' },
+  { stars: -1, headline: 'Kitchen closed' },
+  { stars: 4, headline: 'Kitchen closed' },
+  { stars: 1.5, headline: 'Kitchen closed' },
+  { stars: '2', headline: 'Kitchen closed' },
+  { stars: null, headline: 'Kitchen closed' },
+])('TR-005 PLAT-025 co-op announces $headline and the shared kitchen score', ({ stars, headline }) => {
+  const players = [{ id: 'seat-1', place: 1, score: 3, joinedMidGame: false }];
+  const tree = Results({ room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: {
+    gameId: 'tabao-rush', view: null, results: { mode: 'coop', score: 1240, players,
+      ...(stars === undefined ? {} : { extras: { stars } }),
+      teams: [{ team: 0, place: 1, score: 1240 }, { team: 1, place: 1, score: 1240 }],
+    },
+  } });
+  expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe(headline);
+  expect(dependencies[1]).toEqual([headline, false, 'coop', headline]);
+  const summary = nodes(tree).find(node => node.props.class === 'winner-score');
+  const valid = typeof stars === 'number' && Number.isInteger(stars) && stars >= 0 && stars <= 3;
+  expect(nodes(summary).find(node => node.type === 'strong')?.props.children).toBe(`1,240 points${valid ? ` · ${String(stars)} of 3 stars` : ''}`);
+  expect(nodes(summary).find(node => node.props.class === 'winner-badges')?.props).toMatchObject({ 'aria-label': 'Cooks' });
+  const rows = nodes(tree).filter(node => node.type === 'li');
+  expect(rows).toHaveLength(1);
+  expect(nodes(rows[0]).filter(node => 'aria-hidden' in node.props).map(node => node.props)).toEqual([
+    { 'aria-hidden': 'true', children: null }, { 'aria-hidden': 'true', children: null },
+  ]);
+  expect(nodes(tree).some(node => 'data-team' in node.props)).toBe(false);
+});
+
+it.each([1, 4, 5, 8])('TR-005 co-op shows all %i cooks within the existing badge limit', count => {
+  let room = createRoom();
+  for (let i = 0; i < count; i++) room = applyPhoneEvent(room, { deviceId: `d${String(i)}`, connectionId: `c${String(i)}` }, { type: 'join', name: `Cook ${String(i + 1)}`, seatToken: String(i).repeat(32) }, 0).state;
+  const players = room.players.map(player => ({ id: `seat-${String(player.seat)}`, place: player.seat, score: 99, joinedMidGame: false }));
+  const tree = Results({ room, keyboard: false, back: vi.fn(), again: vi.fn(), session: { gameId: 'tabao-rush', view: null, results: { mode: 'coop', players, score: 1 } } });
+  const summary = nodes(tree).find(node => node.props.class === 'winner-score');
+  expect(nodes(summary).find(node => node.type === 'strong')?.props.children).toBe('1 point');
+  const group = nodes(summary).find(node => node.props.class === 'winner-badges');
+  expect(nodes(group).filter(node => node.props.class === 'seat-number')).toHaveLength(Math.min(count, 4));
+  if (count > 4) expect(nodes(group).find(node => node.props.class === 'announcements')?.props.children).toBe(`${String(count - 3)} more cooks`);
+  const rows = nodes(tree).filter(node => node.type === 'li');
+  expect(rows).toHaveLength(count);
+  expect(rows.map(row => nodes(row).find(node => node.props.class === 'ranking-name')?.props.children)).toEqual(room.players.map(player => player.name));
+});
