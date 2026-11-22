@@ -4219,3 +4219,65 @@ None established by the supplied failure or source audit. Missing or incorrect s
 ### Close-out and Requests
 
 Round 83 complete. Integrator to rerun C-09 and inspect the full phone matrix evidence; browser outcomes remain unverified in this round.
+
+## Round 84 — T-17 co-op Results columns (TR-005, NFR-TEST; D-430)
+
+Classification (D-437): **script fault**. Inspected the supplied T-17-one-level
+`rerun13-1122/REPORT.md` and `26-host-tv-solo-results.jpg` in the X-14 evidence
+worktree. The still shows shared 5 points / 0 of 3 stars, “No stars this time”,
+a cook badge and Cook 1; no individual score or place numeral. Source audit of
+`apps/web/src/results.tsx` confirms co-op rows retain empty, aria-hidden first
+span and strong elements to preserve grid columns. No app fault established;
+no app code changed. Runtime accessibility and painting still require the rerun.
+
+Evidence discrepancy: the request reports only the score check failed and asks
+why the place check passed. The supplied REPORT.md actually lists **both**
+“D-430 no per-cook scores” and “D-430 no place numerals” as soft failures,
+each `1 !== 0`. In the current source, `span:first-child:not(.seat-number):not(.ranking-name)`
+selects the empty first span: neither excluded class is present. Emptiness and
+aria-hidden do not affect CSS matching or count. Thus there is no demonstrated
+place-check pass to explain in this evidence; both original count assertions
+have the same fault. No speculative selector exception was introduced.
+
+`coopResults` now applies one exact rule separately to each row's direct strong
+and first-child span. An existing element must have only whitespace text and
+`aria-hidden="true"`; descendants must not supply accessible names/descriptions
+or opt back into accessibility. Positive-size, displayed boxes are inspected for
+replaced/graphic content, CSS content/background images and generated
+before/after/marker content. An empty grid box is allowed; painted content is
+not. Non-whitespace text fails even if hidden. Diagnostics identify row, column
+and reasons. Missing columns are allowed (nothing to show or announce), while
+the existing strict cook-row count remains. Both checks retain independent soft
+failure reporting; no thresholds or other Results checks changed.
+
+Audited every `uat/slices` importer: T-17-one-level (one cook) and
+X-13-wok-kaki-versus (variable cook count). Neither needs slice edits. Added
+parameterised Node unit coverage using the same browser callback for both
+columns: empty placeholders pass; text, absent aria-hidden, generated numeral,
+graphic content and accessible name each fail both checks.
+
+### Close-out and Requests
+
+With `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: both
+`pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json`, ESLint on both
+changed TypeScript files (`--max-warnings 0`), and
+`pnpm exec vitest run tools/uat/postconditions.test.ts` pass (7 tests).
+Module-load check of postconditions.ts plus both importing slices passes 3/3;
+design lint passes (763 files). Changed only the helper, its unit test and this
+appended section. No UAT/perf, DOM tests, git, installs or network run.
+Integrator: rerun the affected slices and inspect Results evidence; any score,
+place, accessible content or painted content in these columns remains a failure.
+
+## Round 85 — X-12 compact team identity and real TV backgrounding (RZ-004/005/007/012/016/031/032, PLAT-022/025)
+
+Classification (D-437): rendering 242 is a **stale expectation** against C-96 / D-438. Rerun 13's compact header JSON has no label ink because the label is intentionally hidden. The slice now branches strictly at 667 px: compact requires a 34 × 34 px chip, the team's first letter in both data-short-label and computed ::after content, display:none on the label, and exact full team name in title and aria-label. Wide requires the full expected team label and its ink inside the padding box. Both retain the unclipped-chip and visible-nickname requirements; a truncated nickname must use ellipsis with its full title. Measurements remain in the existing header JSON evidence.
+
+The hideTv timeout is a **script fault** in foreground setup, with runtime confirmation pending. The supplied log establishes that hidden was never observed within 3 s; it does not establish an app fault or identify which native window was active. Source audit found context.newPage() plus bringToFront() without first foregrounding the host or proving a shared window. The previous reveal cover was already closed in finally, so a leaked prior cover is not demonstrated. Eight-phone load may contribute to the short timeout, but the evidence does not prove that cause.
+
+Both backgrounding sites now use one real-tab helper: resume clocks, foreground the host and observe visible, open a blank tab from that host, verify matching native Chromium window IDs through read-only CDP, then foreground the cover and wait at most 10 s for genuine hidden. One failed attempt records actual visibility/focus and retries after foregrounding the host. A second failure still throws. The host must remain hidden after eight real seconds. Finally closes the cover before restoring the host, observes visible and restores paused clocks. Each exercise writes window IDs and attempt diagnostics to `<label>-visibility.json`; retries also enter harness notes. No visibility API or event is spoofed.
+
+Swept the slice's place checks for D-440: its phone summary already expects the shared-place `=` marker, and its Rabakz scoreboard/fixture checks already require tied markers. It has no numeric-only platform Results place assertion to migrate. Existing checks remain strict.
+
+### Close-out and Requests
+
+Changed only `uat/slices/X-12-rabakz-teams.mjs` and this appended section. With `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` pass; changed-file ESLint with `--max-warnings 0` passes; `/tmp/claude-502-loadcheck.mjs` reports 1/1 slice modules load. No UAT/perf, DOM tests, git, installs or network run. No app fault established by these two findings. Integrator: rerun X-12 and inspect compact/wide header stills plus both visibility JSON files; real headed-Chromium acceptance remains pending.
