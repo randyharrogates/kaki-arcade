@@ -4618,3 +4618,85 @@ confirm exact live rectangles and any additional failing subcondition on the
 next authorised C-09 rerun. Review the completed expand/collapse strips after
 the narrow crossfade correction; any collision with other header copy still
 fails with named text and geometry. Browser confirmation remains pending.
+
+## Round 90 — X-12 rerun 14 classification and tab visibility repair
+
+Scope: `uat/slices/X-12-rabakz-teams.mjs` only, plus this note. Requirements:
+RZ-004/005/007/012/016/031/032, PLAT-022/025. No app, harness, other slice,
+dependency or git operations. Current app read from sibling `X-14` through C-98.
+Read rerun14-1122 REPORT.md, run.json steps/softFailures, visibility JSON and
+`/tmp/claude-502-rerun14-logs/X-12-rabakz-teams.log`. Inspected stills
+38, 48, 55, 64 and 74 (phone failure images), covering each reported failure.
+
+### Classification (D-437)
+
+1. **Script fault — backgroundTv.** The visibility JSON proves host window 1 and
+   cover window 10. `window.open` created a window, then closing it before CDP
+   detach masked the same-window assertion. Use browser-level `Target.createTarget`
+   with `newWindow:false, background:false` in the host target’s browser context,
+   resolve the exact returned target to
+   its Playwright page, and retain `Browser.getWindowForTarget` equality. Real
+   foreground switching, hidden-state waits and eight-second hidden assertion stay.
+   Detach host, cover and browser sessions before closing the cover; record detach
+   failures without throwing. Other cleanup failures propagate only in the absence
+   of a primary failure. No synthetic visibility event or document override.
+2. **(a) Mixed: stale header ink expectation; outstanding app geometry fault.**
+   Still 38 shows the portrait leader's remote, shortened nickname/status and “R”
+   chip. Blanket `labelClipped(header)` rejects intentional ellipsis (D-413,
+   D-431–434 and D-438). Check individual header leaves instead: ellipsis is
+   permitted only for nickname/status with matching full title, visible first
+   character and containment; other header ink remains strict. Keep all viewport,
+   scroll and control-part containment thresholds. Failed geometry now includes
+   part IDs, viewport rects and client/scroll sizes, rather than class names alone.
+3. **(b) Stale expectation — compact chip.** Still 48 shows “R”, not missing team
+   identity. C-96 / D-438 uses `.ka-controller-badge-label { display:none }` and
+   `::after { content:attr(data-short-label) }` at widths <=667. Assert title and
+   aria-label “Red team”, red team colour, fully contained visible chip, hidden
+   label, data initial R, rendered pseudo-content R and exact 34×34 disc. Wider
+   phones still require visible full “Red team”.
+4. **(c) Stale expectation — hidden renderer fit marker.** Still 55 shows the
+   follower's portrait rotate prompt, with no painted private panel. The counted
+   phone marker is `.ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]`:
+   `LayoutEngine` in `packages/controller-kit/src/layout-renderer.ts` emits
+   `String(placement.fits && panelFits)`. There is no phone `data-fit="failed"`
+   producer. `ControllerShell` hides `.ka-controller-play` for this non-selection
+   gameplay scoreboard, so counting its inactive renderer is not a visible fit
+   check. Assert zero *visible* failing markers, and write every matched marker's
+   HTML/visibility plus viewport/selector to numbered fit-markers JSON files.
+   A visible failed renderer continues to fail, including the portrait leader.
+5. **(d) Stale expectation — portrait final Results, both audiences.** Stills 64
+   and 74 show header, personal Place/Score and rotate prompt. The current
+   phone.css explicitly displays `.ka-controller-play` to hold the summary while
+   hiding `.phone-game-controls`. Assert play and summary visible, controls hidden,
+   prompt visible and header/summary/prompt fit. Existing exact personal score,
+   team place/tie and leader/follower status assertions remain (D-436/D-440).
+   D-355's TV-selection rule is unchanged; D-435 tap delivery needs no expectation
+   change here.
+
+### App faults found
+
+- **Portrait leader scoreboard geometry remains strict (a).** Rerun 14 run.json
+  soft failure 66, still 38 and still 44's equivalent state: at 390×844 the fit
+  check reported `phone-game-controls` and three `ka-layout-part` elements in
+  addition to the separately explained header ink false positive. Rendering path:
+  `apps/web/src/phone-route.tsx` `GameController` mounts `.phone-game-controls`
+  and `LayoutEngine`; `packages/controller-kit/src/layout-renderer.ts`
+  `LayoutEngine` positions the `[data-part]` wrappers; portrait selection-remote
+  sizing is in `packages/controller-kit/src/shell.css` and header overrides in
+  `apps/web/src/phone.css`. D-355 allows the TV-selection remote in portrait;
+  D-413/D-432/D-438 do not authorise controls overflowing their viewport or boxes.
+  The still alone cannot distinguish scroll overflow from an out-of-viewport
+  rectangle, and rerun 14 saved only class names: no exact dimensions or individual
+  part IDs can honestly be recovered. No app edits or geometry exemptions made;
+  the next failure supplies those measurements. This is an outstanding measured
+  app-fit failure, not a claim that its CSS root cause has been proven.
+
+### Close-out and Requests
+
+Validation passed: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`,
+changed-file ESLint and module-load check (1/1). All commands used
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+No UAT/perf or DOM tests run in this lane. Integrator: review the retained portrait
+leader fit failure and use the new diagnostics to locate the exact overflowing
+parts; rerun X-12 after the script/app fixes are integrated. Browser execution is
+still required to establish same-window placement and real hidden-state behaviour.
