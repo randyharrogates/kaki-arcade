@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 
-it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle priority, cook-picker, selection, scoreboard and results headers contain every part', async () => {
+it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 RZ-012 TR-064 C-96 cook-long Cloud Noodle priority, cook-picker, selection, scoreboard and results headers contain every part', async () => {
   const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
   const entry = path('./phone-leader-header-fixture.tsx');
   // Match phone-results-fit.dom.test.ts: isolate browser dependencies before they
@@ -29,8 +29,9 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
             picker:{game:{id:theme},screen:screen.endsWith('selection') ? 'start' : undefined},
             resultStats:[{label:'Score',value:999999}],
             gameLayout:{revision:1,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]},
-            gamePrivateView:{revision:1,blocks:[],...(screen === 'scoreboard' && teams ? {headerBadge:{text:'Red team',colour:'seat-1'}} : {})}};
+            gamePrivateView:{revision:1,blocks:[],...(teams ? {headerBadge:{text:'Red team',colour:'seat-1'}} : {})}};
           if(screen === 'scoreboard' && !leader) view.gameLayout = {revision:1,controls:[{kind:'text',id:'header-heading',audience:'not-leader',text:'Watch the TV'}]};
+          if(screen === 'gameplay') view.gameLayout = {revision:1,controls:[{kind:'stick',id:'move'}]};
           if(cook) view.gameLayout = {revision:1,controls:[
             {kind:'text',id:'header-heading',text:screen === 'cook-long' ? 'Songkok · ○ to take' : 'Cap · ○ to take'},
             {kind:'stick',id:'move'},
@@ -58,7 +59,7 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => typeof Reflect.get(window, 'draw') === 'function');
-    for (const [width, height] of [[667, 375], [844, 390], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results']) for (const teams of screen === 'scoreboard' ? [false, true] : [false]) {
+    for (const [width, height] of [[667, 375], [844, 390], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results', 'gameplay']) for (const teams of [false, true]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(input => { (Reflect.get(window, 'draw') as (input: {leader: boolean; screen: string; teams: boolean}) => void)(input); }, {leader, screen, teams});
       const header = page.locator('.ka-controller-header');
@@ -81,10 +82,31 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
         if (header.getBoundingClientRect().height !== 50) failures.push('header height');
         const frame = header.getBoundingClientRect();
         const elements = [...header.querySelectorAll<HTMLElement>('.ka-controller-seat, .ka-controller-player strong, .ka-controller-badge, .ka-controller-heading, .ka-controller-link, button')];
-        for (const node of elements) {
+        const present = elements.filter(node => {
+          for (let ancestor: HTMLElement | null = node; ancestor; ancestor = ancestor.parentElement) {
+            const style = getComputedStyle(ancestor);
+            if (style.display === 'none' || style.visibility === 'hidden') return false;
+          }
+          return true;
+        });
+        for (const node of present) {
           const box = node.getBoundingClientRect();
           const label = node.getAttribute('class') ?? node.textContent;
           if (box.width <= 0 || box.height <= 0 || box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom) failures.push(`invisible ${label}`);
+          let left = box.left, right = box.right, top = box.top, bottom = box.bottom;
+          for (let ancestor = node.parentElement; ancestor; ancestor = ancestor.parentElement) {
+            const style = getComputedStyle(ancestor), clip = ancestor.getBoundingClientRect();
+            if (['hidden', 'clip', 'scroll', 'auto'].includes(style.overflowX)) {
+              left = Math.max(left, clip.left + ancestor.clientLeft);
+              right = Math.min(right, clip.left + ancestor.clientLeft + ancestor.clientWidth);
+            }
+            if (['hidden', 'clip', 'scroll', 'auto'].includes(style.overflowY)) {
+              top = Math.max(top, clip.top + ancestor.clientTop);
+              bottom = Math.min(bottom, clip.top + ancestor.clientTop + ancestor.clientHeight);
+            }
+          }
+          if (right <= left || bottom <= top) failures.push(`fully clipped ${label}`);
+          if (node.matches('.ka-controller-seat, .ka-controller-badge') && (left > box.left || right < box.right || top > box.top || bottom < box.bottom)) failures.push(`clipped identity ${label}`);
           const copy = node.querySelector<HTMLElement>('.phone-menu-status, .phone-session-pill') ?? node;
           const style = getComputedStyle(copy);
           const collapsed = style.textOverflow === 'ellipsis' && style.overflowX === 'hidden' && (Boolean(copy.getAttribute('aria-label')) || Boolean(copy.title));
@@ -108,8 +130,8 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
             if (after.content === 'none' || hitRight - hitLeft < 89 || hitBottom - hitTop < 68 || hitTop < 0 || hitLeft < 0 || hitRight > innerWidth || hitBottom > innerHeight) failures.push(`target ${label}`);
           }
         }
-        for (let i = 0; i < elements.length; i++) for (const other of elements.slice(i + 1)) {
-          const node = elements[i];
+        for (let i = 0; i < present.length; i++) for (const other of present.slice(i + 1)) {
+          const node = present[i];
           if (!node) continue;
           const a = node.getBoundingClientRect(), b = other.getBoundingClientRect();
           if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) failures.push(`overlap ${node.className}/${other.className}`);
