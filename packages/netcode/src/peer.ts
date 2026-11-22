@@ -136,7 +136,7 @@ export function createPeer(options: PeerOptions) {
     channel.onmessage = (event) => {
       let decodedControl: ReturnType<typeof decodePhoneMessage> | ReturnType<typeof decodeHostMessage> | undefined;
       const drop = (reason: string): void => {
-        if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && !isInput && options.role === 'host') {
+        if ((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true && !isInput && options.role === 'host') {
           try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'host-drop', reason, connectionId: options.connectionId, message: decodedControl?.ok ? decodedControl.value : event.data }); } catch { /* Diagnostics cannot affect delivery. */ }
         }
       };

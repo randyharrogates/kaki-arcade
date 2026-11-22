@@ -179,7 +179,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
       }));
       expect(gameBoxes).toHaveLength(17);
       for (const box of gameBoxes) {
-        expect(menuBox && (box.x + box.width <= menuBox.x || box.x >= menuBox.x + menuBox.width ||
+        expect((box.x + box.width <= menuBox.x || box.x >= menuBox.x + menuBox.width ||
           box.y + box.height <= menuBox.y || box.y >= menuBox.y + menuBox.height),
         `${String(width)} × ${String(height)}: ${String(box.id)} intersects Menu`).toBe(true);
       }

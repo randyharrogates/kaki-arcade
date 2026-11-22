@@ -246,7 +246,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .mounted-game-screen > .overlap { width: 100%; height: 100%; }
 /* Keep mounted raster warm-up paintable, behind the opaque Starting surface.
    Zero opacity / visibility:hidden can suppress browser rasterisation. */
-.mounted-game-preparation { position: absolute; inset: 0; pointer-events: none; }
+/* Full-stage attachment avoids centring a zero-height imperative root at half height. */
+.mounted-game-content, .mounted-game-preparation { position: absolute; inset: 0; }
+.mounted-game-preparation { pointer-events: none; }
 @media (max-width: 1000px) {
   /* Keep landing content and touch targets in one unscaled, scrolling flow. */
   .legal-footer { position: static; width: fit-content; max-width: 100%; margin-top: var(--ka-space-13); flex-wrap: wrap; gap: var(--ka-space-13); font-size: var(--ka-phone-type-21); line-height: var(--ka-line-body); }
