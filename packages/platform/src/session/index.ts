@@ -1,4 +1,4 @@
-import { developmentTapDrop } from '../game/tap-receipt';
+import { developmentTapDrop } from './tap-receipt';
 import { gamePlayers } from '../room/room';
 import { cloneState, copyInputFrame, createInputFrame, createSimLoop, resetClock } from '@kaki/sim-core';
 import type { InputBuffer, InputFrame, SimLoopOptions, SimLoop } from '@kaki/sim-core';
@@ -158,6 +158,12 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let stopFrames = (): void => { /* Not subscribed yet. */ };
   let stopTransport = (): void => { /* Not subscribed yet. */ };
   const dropTap = developmentTapDrop;
+  // One observer for game-filter refusals: the development receipt, plus the soak's per-connection receipt when asked for.
+  const refusedTap = o.tapReceipt ? (action: PlayerAction, reason: string, player: string) => {
+    dropTap(action, reason, player);
+    const seat = seats.find(s => s.player.id === player);
+    if (seat) try { o.tapReceipt?.(seat.room.connectionId, action, reason.replace(/^game-filter:/, '')); } catch { /* Diagnostics cannot affect delivery. */ }
+  } : dropTap;
   function clearTaps(reason: string): void {
     for (const action of taps) dropTap(action, reason, action.player);
     taps.length = 0;
@@ -347,10 +353,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       },
       step(state, input, dt) {
         operation = 'record'; o.record?.(input, loop?.tick ?? 0); o.recordInput?.({ kind: 'tick', tick: input }, loop?.tick ?? 0);
-        operation = 'step'; return driveStep(o.game, state, input, dt, o.tapReceipt ? (action, reason) => {
-          const seat = seats.find(s => s.player.id === action.player);
-          if (seat) o.tapReceipt?.(seat.room.connectionId, action, reason);
-        } : undefined);
+        operation = 'step'; return driveStep(o.game, state, input, dt, refusedTap);
       },
       onStep() { taps.length = 0; output(); operation = 'isOver'; if (loop && o.game.isOver(loop.state)) finish(); },
     });

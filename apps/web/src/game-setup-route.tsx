@@ -1,6 +1,6 @@
 import { TVSelectionFocus } from './TVSelectionFocus';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { fieldSummary, groupSelection } from './game-setup';
+import { fieldSummary, groupSelection, multiRows } from './game-setup';
 import type { FieldView } from './game-setup';
 import type { TeamSetupView } from './team-setup';
 import { TeamsToggle } from './team-setup-route';
@@ -61,7 +61,7 @@ export function GameSetupMirror({ setup, startProblem }: { setup: TeamSetupView 
   const fields = setup?.settings?.fields ?? [];
   const active = fields[focus.row];
   return <><dl class="game-setup-mirror" data-selecting="true">
-    <TVSelectionFocus revision={setup?.revision ?? 0} direct={setup?.direct}/>
+    {focus.option === null && <TVSelectionFocus revision={setup?.revision ?? 0} direct={setup?.direct}/>}
     {fields.map((field, index) => <div class="setup-mirror-row" data-focused={focus.row === index} data-refused={refusal?.field === field.id} data-field={field.id} key={field.id}>
       <dt>{field.label}</dt><dd><MirrorValue value={fieldSummary(field)} direct={setup?.direct}/></dd>
     </div>)}
@@ -69,11 +69,37 @@ export function GameSetupMirror({ setup, startProblem }: { setup: TeamSetupView 
     {setup && !setup.teamsOffered && <div class="setup-mirror-row"><dt>Teams</dt><dd>Unavailable</dd></div>}
     {setup && <div class="setup-mirror-row" data-focused={focus.row === fields.length + Number(Boolean(setup.teamsOffered))} aria-disabled={Boolean(problem) || setup.settings?.loading}><dt>○ Start</dt><dd>Confirm</dd></div>}
     {setup && <div class="setup-mirror-row" data-focused={focus.row === fields.length + Number(Boolean(setup.teamsOffered)) + 1}><dt>× Back</dt><dd>Return to games</dd></div>}
-    {active?.kind === 'multi' && focus.option !== null && <div class="tv-setting-choices ka-panel" aria-label={active.label}>
-      <strong>{active.label} · ↑ ↓ move · ○ toggle · × back</strong>
-      {active.options.map((option, index) => <div data-focused={focus.option === index} key={String(option.value)}>{option.chosen ? '✓' : '□'} {option.group && `${option.group} · `}{option.label}</div>)}
-    </div>}
+    {active?.kind === 'multi' && focus.option !== null && <TVMultiChoices field={active} option={focus.option}/>}
+
   </dl><MirrorProblem text={problem ?? (setup?.settings?.loading ? 'Loading settings…' : '')} warning={Boolean(problem)}/></>;
+}
+
+function TVMultiChoices({ field, option }: { field: Extract<FieldView, { kind: 'multi' | 'choice' }>; option: number }) {
+  const list = useRef<HTMLDivElement>(null);
+  const rows = multiRows(field);
+  const groups = [...new Set(rows.map(row => row.group))];
+  const group = rows[option]?.group ?? groups[0] ?? '';
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    // Scroll only this viewport: scrollIntoView can also move the TV stage.
+    const reveal = () => {
+      const focused = el.querySelector<HTMLElement>('[data-focused="true"]');
+      if (!focused) return;
+      const top = focused.offsetTop;
+      el.scrollTop = Math.max(top + focused.offsetHeight - el.clientHeight, Math.min(el.scrollTop, top));
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal); observer.observe(el);
+    return () => { observer.disconnect(); };
+  }, [option, field]);
+  return <div class="tv-setting-choices ka-panel" aria-label={field.label}>
+    <strong>{field.label} · ← → tab · ↑ ↓ move · ○ toggle · × back</strong>
+    <div class="tv-setting-tabs" role="tablist" aria-label={field.label}>{groups.map(name => <span role="tab" aria-selected={name === group} key={name}>{name || field.label}</span>)}</div>
+    <div class="tv-setting-list" role="tabpanel" aria-label={group || field.label} ref={list}>
+      {rows.map((row, index) => row.group === group && <div class="tv-setting-option" data-focused={option === index} key={row.label}>{row.chosen ? '✓' : '□'} {row.label}</div>)}
+    </div>
+  </div>;
 }
 
 function MirrorValue({ value, direct = false }: { value: string; direct?: boolean | undefined }) {

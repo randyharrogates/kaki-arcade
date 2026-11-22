@@ -10,7 +10,7 @@ SOURCE = Path(__file__).resolve().parents[2]/'assets/src/tabao-rush/levels'
 
 class LevelTests(unittest.TestCase):
     def test_exports_match_design_projection(self):
-        self.assertEqual(len(list(SOURCE.glob('*.json'))), 12)
+        self.assertEqual(len(list(SOURCE.glob('*.json'))), 13)  # 12 rounds + the tutorial kitchen (T-10, TR-055)
         for path in SOURCE.glob('*.json'):
             level = json.loads(path.read_text())
             # Exercise every source before rendering; freshness is checked separately.

@@ -1,4 +1,4 @@
-import type { PlayerAction } from './types';
+import type { PlayerAction } from '../game/types';
 
 // Weak keys prevent retaining a soak's action history. The same queued object can
 // be refused by driveStep and then cleared again if the game throws that step.

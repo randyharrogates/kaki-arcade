@@ -14,7 +14,7 @@ class LevelSelectTests(unittest.TestCase):
         config = P.load_config(P.ROOT / 'assets/src/pipeline.json')
         groups = [g for g in config['sets'] if g.get('type') == 'level-background'
                   and 'test-kitchen' not in g['id']]
-        self.assertEqual(len(groups), 11)  # Eight co-op levels plus three non-selectable arenas.
+        self.assertEqual(len(groups), 12)  # Eight co-op levels, three non-selectable arenas and the tutorial kitchen (T-10).
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             Image.new('RGB', (640, 360), '#abcdef').save(output / 'bake.png')
