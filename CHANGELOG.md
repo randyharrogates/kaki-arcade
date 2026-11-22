@@ -35,6 +35,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - On short landscape phones, the leader's controls keep a clear gap around the header's Leave button instead of sitting just under it; layouts that already fit are not shrunk (CTRL-005, PLAT-022; C-100).
 - In Rabakz, an answer pressed just after someone else's correct one is refused by name without costing points, and counts as that player's answer for the question; every refused press is now confirmed to the phone that made it (RZ-004, RZ-006, PERF-030; C-99).
 - In Wok Kaki, a bot left holding food with nothing to do puts it on a free counter after three seconds and goes to help, instead of standing still (TR-053; C-101).
+- A Rabakz match with teams off no longer carries hidden team scores after a team match in the same room (RZ-012, D-371; C-103).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
