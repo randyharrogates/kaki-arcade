@@ -3300,3 +3300,34 @@ issue; these were corrected before the passing checks.
 No app code, dependencies, lockfile or shared trackers changed. No git,
 UAT/perf, DOM tests, installs or network used. Integrator: rerun X-11, X-12
 and R-19 and inspect fresh evidence; this repair claims no new browser pass.
+
+## Round 64 — gold-counter discovery and acknowledged approach
+
+Requirements: NFR-TEST, TR-052, TR-053, TR-056, TR-058.
+
+X-13 now discovers the gold serving tile from the current view's level
+`gold-order` twist and asserts that the tile exists before facing it. The
+serving path no longer assumes a fixed gold-counter tile index.
+
+After walking, `face()` waits for the authoritative cook tile to equal the
+chosen approach before nudging. Nudges use the dominant direction from the
+observed cook position towards the target, checking `targetTile` after each
+pulse. A failed approach or facing attempt retries the walk once. Failures
+include level id, target tile/kind and station/twist kind, chosen approach,
+cook coordinates/tile/facing/targetTile, floor neighbours with occupying cook
+ids both initially and at failure, and game-clock versus real elapsed seconds.
+The exact target assertion remains required.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the changed
+slice module import pass. Logs:
+`uat/evidence/X-14-uat-script-repairs/round64/`. The initial import check used
+a slice name instead of a file path; rerunning with the full relative module
+path passed. No helper tests were touched. No UAT/perf, DOM tests, app code,
+dependencies, lockfile, shared trackers, installs or network used. One initial
+read-only `git status --short` was run contrary to the no-git instruction;
+no git writes or subsequent git commands were made.
+
+Integrator: rerun X-13, particularly arena-1-half-2v2, and inspect fresh
+visual evidence. This repair claims no browser or visual pass.

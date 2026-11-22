@@ -116,35 +116,64 @@ async function walkFloor(h,phone,seat,goal) {
 }
 /** @param {Harness} h @param {Page} p @param {number} seat @param {number} tile */
 async function face(h,p,seat,tile) {
-  let v=await view(h.host),w=v.level.width,c=cook(v,seat),anchor=v.level.tiles[tile];
-  // Prefer authored station access; twists use reachable cardinal neighbours.
-  const directions=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
-  const authored=anchor?.kind==='station'?directions[anchor.facing ?? 2]:undefined;
-  const candidates=authored?[authored]:[[1,0],[-1,0],[0,1],[0,-1]];
-  for (const [dx=0,dy=0] of candidates) {
-    const approach=tile+dx+dy*w;
-    if(v.level.tiles[approach]?.kind!=='floor')continue;
-    for(const blocker of v.cooks.filter(o=>o.id!==c.id&&Math.floor(o.y)*w+Math.floor(o.x)===approach)) {
-      const owner=v.players.find(player=>player.id===blocker.id&&!player.bot);
-      assert.ok(owner,`Access ${String(approach)} blocked by cook without a human phone`);
-      const phone=activePhones[owner.seat-1];assert.ok(phone);
-      let moved=false;
-      for(let goal=0;goal<v.level.tiles.length;goal++) {
-        if(goal===approach||v.level.tiles[goal]?.kind!=='floor'||v.cooks.some(o=>Math.floor(o.y)*w+Math.floor(o.x)===goal))continue;
-        try { floorRoute(v.level,blocker,goal); } catch { continue; }
-        await walkFloor(h,phone,owner.seat,goal);moved=true;break;
+  const started=performance.now(),initial=await view(h.host);
+  let v=initial,w=v.level.width,c=cook(v,seat),anchor=v.level.tiles[tile];
+  /** @type {number | undefined} */
+  let approach;
+  const neighbours=()=>[tile-1,tile+1,tile-w,tile+w]
+    .filter(t=>t>=0&&t<v.level.tiles.length&&Math.abs(t%w-tile%w)+Math.abs(Math.floor(t/w)-Math.floor(tile/w))===1&&v.level.tiles[t]?.kind==='floor')
+    .map(t=>({tile:t,occupiedBy:v.cooks.filter(o=>o.id!==c.id&&Math.floor(o.y)*w+Math.floor(o.x)===t).map(o=>o.id)}));
+  const initialNeighbours=neighbours();
+  try {
+    // Prefer authored station access; twists use reachable cardinal neighbours.
+    const directions=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+    const authored=anchor?.kind==='station'?directions[anchor.facing ?? 2]:undefined;
+    const candidates=authored?[authored]:[[1,0],[-1,0],[0,1],[0,-1]];
+    for (const [dx=0,dy=0] of candidates) {
+      const approach=tile+dx+dy*w;
+      if(v.level.tiles[approach]?.kind!=='floor')continue;
+      for(const blocker of v.cooks.filter(o=>o.id!==c.id&&Math.floor(o.y)*w+Math.floor(o.x)===approach)) {
+        const owner=v.players.find(player=>player.id===blocker.id&&!player.bot);
+        assert.ok(owner,`Access ${String(approach)} blocked by cook without a human phone`);
+        const phone=activePhones[owner.seat-1];assert.ok(phone);
+        let moved=false;
+        for(let goal=0;goal<v.level.tiles.length;goal++) {
+          if(goal===approach||v.level.tiles[goal]?.kind!=='floor'||v.cooks.some(o=>Math.floor(o.y)*w+Math.floor(o.x)===goal))continue;
+          try { floorRoute(v.level,blocker,goal); } catch { continue; }
+          await walkFloor(h,phone,owner.seat,goal);moved=true;break;
+        }
+        assert.ok(moved,`Move blocking seat ${String(owner.seat)} off access ${String(approach)}`);
+        v=await view(h.host);
       }
-      assert.ok(moved,`Move blocking seat ${String(owner.seat)} off access ${String(approach)}`);
-      v=await view(h.host);
     }
+    const access=candidates.filter(([x=0,y=0])=>v.level.tiles[tile+x+y*w]?.kind==='floor')
+      .filter(([x=0,y=0])=>v.cooks.every(o=>o.id===c.id||Math.hypot(o.x-(tile%w+x+0.5),o.y-(Math.floor(tile/w)+y+0.5))>0.45))
+      .find(([x=0,y=0])=>{try{floorRoute(v.level,c,tile+x+y*w);return true;}catch{return false;}});
+    assert.ok(access,`Reachable approach to ${String(tile)}`);
+    const [dx=0,dy=0]=access;approach=tile+dx+dy*w;
+    for(let attempt=0;attempt<2;attempt++) {
+      try {
+        await walkFloor(h,p,seat,approach);
+        await h.until(async()=>{const at=cook(await view(h.host),seat);return Math.floor(at.y)*w+Math.floor(at.x)===approach;},
+          {label:`Cook reached approach ${String(approach)}`,timeoutMs:10000});
+        for(let n=0;n<30;n++) {
+          const at=cook(await view(h.host),seat);
+          if(at.targetTile===tile)return;
+          // Use the observed position: a delayed walk acknowledgement can leave us
+          // off-centre even after entering the correct approach tile.
+          const x=tile%w+0.5-at.x,y=Math.floor(tile/w)+0.5-at.y;
+          await stick(p,Math.abs(x)>=Math.abs(y)?Math.sign(x)*0.25:0,Math.abs(y)>Math.abs(x)?Math.sign(y)*0.25:0,34);
+        }
+        assert.equal(cook(await view(h.host),seat).targetTile,tile,'Facing target after nudges');
+        return;
+      } catch(error) {if(attempt===1)throw error;}
+    }
+  } catch(error) {
+    v=await view(h.host);c=cook(v,seat);
+    const target=v.level.tiles[tile];
+    const twists=v.level.twists?.filter(t=>'tiles' in t&&t.tiles.includes(tile)).map(t=>t.kind);
+    assert.fail(`face failed: ${JSON.stringify({level:v.level.id,targetTile:tile,targetKind:target?.kind,stationKind:target?.kind==='station'?target.stationType:undefined,twists,approachTile:approach ?? null,cook:{x:c.x,y:c.y,tile:Math.floor(c.y)*w+Math.floor(c.x),facing:c.facing,targetTile:c.targetTile},floorNeighbours:neighbours(),initialFloorNeighbours:initialNeighbours,gameSeconds:initial.timer.remaining-v.timer.remaining,realSeconds:(performance.now()-started)/1000,cause:String(error)})}`);
   }
-  const access=candidates.filter(([x=0,y=0])=>v.level.tiles[tile+x+y*w]?.kind==='floor')
-    .filter(([x=0,y=0])=>v.cooks.every(o=>o.id===c.id||Math.hypot(o.x-(tile%w+x+0.5),o.y-(Math.floor(tile/w)+y+0.5))>0.45))
-    .find(([x=0,y=0])=>{try{floorRoute(v.level,c,tile+x+y*w);return true;}catch{return false;}});
-  assert.ok(access,`Reachable approach to ${String(tile)}`);
-  const [dx=0,dy=0]=access;await walkFloor(h,p,seat,tile+dx+dy*w);
-  for(let n=0;n<30;n++) {if(cook(await view(h.host),seat).targetTile===tile)return;await stick(p,-dx*0.25,-dy*0.25,34);}
-  assert.equal(cook(await view(h.host),seat).targetTile,tile);
 }
 /** @param {Harness} h @param {Page} p @param {number} seat */
 async function cross(h,p,seat) {
@@ -194,7 +223,10 @@ async function serve(h,p,seat,gold=false) {
     await h.shot('tv-gold-order-offered-plaque-and-shared-pantry');
     await h.frameStrip('tv-gold-order-offer-shared-pantry-and-clock',h.host,{frames:6,everyMs:89});
   }
-  await face(h,p,seat,gold?52:station(await view(h.host),seat,'serving'));
+  v=await view(h.host);
+  const servingTile=gold?v.level.twists?.find(t=>t.kind==='gold-order')?.tiles?.[0]:station(v,seat,'serving');
+  assert.ok(servingTile!==undefined&&v.level.tiles[servingTile],`Gold serving tile exists in ${v.level.id}`);
+  await face(h,p,seat,servingTile);
   const serving=await view(h.host),before=serving.kitchens.find(k=>k.id===cook(serving,seat).kitchen)?.score ?? 0;
   await cross(h,p,seat);
   const after=await view(h.host);
