@@ -142,7 +142,9 @@ export function createPeer(options: PeerOptions) {
       };
       if (closed) { drop('peer-closed'); return; }
       const now = options.clock.now();
-      const elapsed = (now - updated) / 1000; updated = now;
+      // Wall clocks can move backwards (including browser clock overrides).
+      // A rollback grants no refill and must never subtract existing capacity.
+      const elapsed = Math.max(0, now - updated) / 1000; updated = now;
       allowance = Math.min(RECEIVE_BURST, allowance + elapsed * (isInput ? INPUT_RECEIVE_HZ : CONTROL_RECEIVE_HZ));
       nonActionAllowance = Math.min(NON_ACTION_BURST, nonActionAllowance + elapsed * NON_ACTION_HZ);
       actionAllowance = Math.min(ACTION_BURST, actionAllowance + elapsed * ACTION_HZ);
