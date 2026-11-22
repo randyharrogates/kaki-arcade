@@ -4932,3 +4932,55 @@ installs, dependencies or app edits. Summary: `docs/slices/X-14.r95.last.txt`.
 Integrator should rerun X-13 to validate real controller selection and retain
 full-house's independent bot-progress fault for app follow-up. No assertion
 that tests the app was loosened.
+
+## Round 96 — X-12 Rabakz teams: simulated visibility and screen-aware settling
+
+Scope: RZ-004/005/007/012/016/031/032, PLAT-022/025; only
+`uat/slices/X-12-rabakz-teams.mjs` changed, plus this note and the requested summary.
+Read the r61/r49 brief, rerun15 REPORT/log, D-443 on main and current app code
+in the X-14 worktree. Inspected phone2 failure stills 41 and 62: portrait
+scoreboard, X12Guest2, seat 2, Red team, Watch the TV, rotate prompt.
+
+D-437 classifications and repairs:
+
+- Background TV: **script fault / harness limitation**, explicitly resolved by
+  D-443. Removed popup/CDP/window identity checks. Both steps now say
+  "simulated background TV (D-443)". Override both document visibility getters,
+  dispatch document visibilitychange and window blur, hold eight real seconds,
+  read back hidden/true before and after the hold, then restore the original
+  property descriptors and dispatch visibilitychange. Read back visible/false
+  and save labelled simulation evidence. X-14 `apps/web/src/browser.ts:113–120`
+  subscribes to hidden/pagehide/pageshow; `host-route.tsx:189–194` subscribes
+  to blur and document visibilitychange. A tab switch fires blur and visibility
+  change, not navigation pagehide/pageshow. No public per-event diagnostic is
+  exposed here, so use D-443's document readback fallback. Browser throttling
+  remains the real-device play-test limitation recorded by D-443.
+- Four final-results resize waits: **script fault**. X-14
+  `apps/web/src/phone-route.tsx:150–163` measures `.phone-game-controls`, not
+  `.ka-controller-play`; `phone.css:346` subtracts the 21px Results summary.
+  `packages/controller-kit/src/layout-renderer.ts:450` can transform the engine
+  under D-328. Settle on untransformed CSS engine width/height matching the
+  measured controls within 0.1px, requiring one engine. Portrait instead requires
+  the displayed rotate prompt and hidden controls (D-436). Keep fit checks intact.
+- Four post-condition 339 private-panel timeouts: **stale portrait expectation**.
+  These are the non-leader scoreboard portrait checks, not final Results or a
+  watcher. The stills above show the current rotate-only screen. The kit's
+  `shell.css:22–25` hides the play area in portrait; the panel is not visibly
+  available there. Assert exact rotate text, hidden panel and hidden controls;
+  retain Watch the TV, identity/badge and fit checks. Landscape still requires
+  all four private texts: Place, Red team, Team score, Your points.
+- Final fixture readiness hard stop (old line 609): **script fault**. The response
+  route patches Vite's already-transformed JavaScript, but injected
+  `fixtureIds[i] as 0 | 1 | 2 | 3`, which is TypeScript syntax and prevents module
+  parsing. Removed the type assertion in injected browser code. Demo readiness
+  is set after two animation frames by X-14 `games/rabakz/host/demo.tsx:25–31`.
+  Each fixture's readiness timeout is now collected; only that unusable fixture
+  is skipped, so later fixtures and the independent FFA join scenario can run.
+  All rendering and 1500/shared-place assertions remain strict when ready.
+
+Close-out: both TypeScript builds, changed-file ESLint and module-load check
+requested; results recorded in `docs/slices/X-14.r96.last.txt`. No UAT/perf,
+DOM tests, git operations, dependencies or app edits. No app assertion loosened.
+Requests: integrator rerun X-12 after this repair lands; visually inspect all
+new evidence. Browser execution and real hidden-tab throttling are not validated
+by this static-only round.

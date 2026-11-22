@@ -302,24 +302,25 @@ export default async function teamsAndClocks(h) {
         await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
         await resizeViewport(phone, { width: need(width), height: need(height) });
         await until(() => phone.locator(final ? '.phone-game-page[data-results="true"]' : '.ka-controller-shell').isVisible(), `${label} ${String(role)} ready`);
-        // ResizeObserver/Preact can still hold the previous landscape area when
-        // setViewportSize resolves. Paused phone clocks must render those frames.
-        // Match the app's resize test: current engine area equals current play area.
+        // The app measures phone-game-controls, excluding the Results summary.
+        // Compare untransformed CSS dimensions: D-328 scales the painted engine.
         await check(`${label} ${String(role)} resize settled`, async () => {
           await until(async () => {
             await phone.clock.runFor(50);
             return phone.evaluate(() => {
-              const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')].filter(el => {
-                const box = el.getBoundingClientRect();
-                return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
-              });
-              return engines.every(el => {
-                const engine = el.getBoundingClientRect();
-                const play = el.closest('.ka-controller-play')?.getBoundingClientRect();
-                return !!play && engine.width === play.width && engine.height === play.height;
+              const controls = document.querySelector('.phone-game-controls');
+              const portrait = matchMedia('(orientation: portrait)').matches;
+              const prompt = document.querySelector('.ka-controller-portrait');
+              if (portrait) return !!prompt && prompt.getBoundingClientRect().height > 0 &&
+                (!controls || getComputedStyle(controls).display === 'none' || getComputedStyle(controls).visibility === 'hidden' || controls.getClientRects().length === 0 || controls.getBoundingClientRect().height === 0);
+              const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')];
+              const area = controls?.getBoundingClientRect();
+              return !!area && engines.length === 1 && engines.every(el => {
+                const css = getComputedStyle(el);
+                return Math.abs(parseFloat(css.width) - area.width) < 0.1 && Math.abs(parseFloat(css.height) - area.height) < 0.1;
               });
             });
-          }, 'controller layout matches resized play area');
+          }, 'controller measured controls or portrait rotate-only screen settled');
         });
         const header = phone.locator('.ka-controller-header');
         if (final) {
@@ -391,8 +392,13 @@ export default async function teamsAndClocks(h) {
           catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
         } else {
           const panel = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
-          await until(async () => (await panel.innerText()).includes('Team score'), 'non-leader team stats');
-          for (const text of ['Place', 'Red team', 'Team score', 'Your points']) await check('X-12-rabakz-teams post-condition 339', async () => { assert.ok((await panel.innerText()).includes(text)); });
+          if (width === 390) {
+            await check(`${label} non-leader portrait rotate-only`, async () => {
+              assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible());
+              assert.ok(!await panel.isVisible());
+              assert.ok(!await phone.locator('.phone-game-controls').isVisible());
+            });
+          } else for (const text of ['Place', 'Red team', 'Team score', 'Your points']) await check('X-12-rabakz-teams post-condition 339', async () => { assert.ok((await panel.innerText()).includes(text)); });
           await check('X-12-rabakz-teams post-condition 325', async () => { const badge = header.locator('.ka-controller-badge');
             assert.equal(await badge.getAttribute('title'), 'Red team');
             assert.equal(await badge.getAttribute('aria-label'), 'Red team');
@@ -419,73 +425,51 @@ export default async function teamsAndClocks(h) {
       await resizeViewport(phone, { width: 844, height: 390 });
     }
   }
-  /** Real Chromium tab change; the popup must share the host window.
+  /** D-443: Playwright keeps pages visible; simulate app lifecycle only.
    * @param {string} label */
   async function backgroundTv(label) {
     await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(p => p.clock.resume()));
     await h.host.clock.resume();
-    await h.host.bringToFront();
-    await h.host.waitForFunction(() => document.visibilityState === 'visible', undefined, { timeout: 10000 });
-    const browser = h.host.context().browser(); assert.ok(browser, 'Chromium browser required');
-    const session = await h.host.context().newCDPSession(h.host);
-    /** @type {Page | undefined} */ let cover;
-    /** @type {import('playwright').CDPSession | undefined} */ let coverSession;
-    /** @type {unknown} */ let primaryError;
-    const diagnostics = [];
+    const original = await h.host.evaluate(() => {
+      // Preserve own descriptors as well as the native prototype getters.
+      Reflect.set(window, 'x12VisibilityDescriptors', {
+        visibilityState: Object.getOwnPropertyDescriptor(document, 'visibilityState'),
+        hidden: Object.getOwnPropertyDescriptor(document, 'hidden'),
+      });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      // host-route clears held keyboard input on blur. A tab switch does not
+      // navigate away, so it fires no pagehide (browser.ts also listens for it).
+      window.dispatchEvent(new Event('blur'));
+      return { visibilityState: document.visibilityState, hidden: document.hidden };
+    });
     try {
-      const hostWindow = await session.send('Browser.getWindowForTarget');
-      // Open from the TV with no popup features: Target.createTarget does not
-      // select the TV's native window, even when browserContextId matches.
-      [cover] = await Promise.all([
-        h.host.waitForEvent('popup'),
-        h.host.evaluate(() => { window.open('about:blank', '_blank'); }),
-      ]);
-      assert.equal(cover.context(), h.host.context(), 'Cover shares the host browser context');
-      assert.equal(await cover.opener(), h.host, 'Cover was opened by the TV');
-      coverSession = await h.host.context().newCDPSession(cover);
-      const coverWindow = await coverSession.send('Browser.getWindowForTarget');
-      diagnostics.push({ hostWindow, coverWindow });
-      assert.equal(coverWindow.windowId, hostWindow.windowId, 'Cover must be a tab in the host window');
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        await cover.bringToFront();
-        try {
-          await h.host.waitForFunction(() => document.visibilityState === 'hidden', undefined, { timeout: 10000 });
-          diagnostics.push({ attempt, hidden: true });
-          break;
-        } catch (error) {
-          const state = await h.host.evaluate(() => ({ visibility: document.visibilityState, focused: document.hasFocus() }));
-          diagnostics.push({ attempt, hidden: false, state, error: String(error) });
-          h.note(`${label}-foreground-retry`, attempt);
-          if (attempt === 2) throw new Error(`Host never became hidden: ${JSON.stringify(diagnostics)}`, { cause: error });
-          await h.host.bringToFront();
-        }
-      }
+      assert.deepEqual(original, { visibilityState: 'hidden', hidden: true });
       await delay(8000);
-      assert.equal(await h.host.evaluate(() => document.visibilityState), 'hidden', 'Host stays genuinely hidden for eight seconds');
-    } catch (error) {
-      primaryError = error; throw error;
+      assert.deepEqual(await h.host.evaluate(() => ({ visibilityState: document.visibilityState, hidden: document.hidden })), original, 'TV reads hidden throughout simulated background');
     } finally {
-      // Detach while the targets still exist. No cleanup error replaces the failure.
-      await Promise.all([session, coverSession].filter(s => s !== undefined).map(s => s.detach().catch(/** @param {unknown} error */ error => { diagnostics.push({ cleanup: 'detach', error: String(error) }); })));
-      try {
-      await writeFile(joinPath(h.evidence, `${label}-visibility.json`), JSON.stringify(diagnostics, null, 2) + '\n');
-      await cover?.close();
-      await h.host.bringToFront();
-      await h.host.waitForFunction(() => document.visibilityState === 'visible', undefined, { timeout: 10000 });
+      await h.host.evaluate(() => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Browser-local descriptor snapshot stored through Reflect.
+        const descriptors = /** @type {Record<string, PropertyDescriptor | undefined>} */ (/** @type {unknown} */ (Reflect.get(window, 'x12VisibilityDescriptors')));
+        for (const key of ['visibilityState', 'hidden']) {
+          const descriptor = descriptors[key];
+          if (descriptor) Object.defineProperty(document, key, descriptor);
+          else Reflect.deleteProperty(document, key);
+        }
+        Reflect.deleteProperty(window, 'x12VisibilityDescriptors');
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+      assert.deepEqual(await h.host.evaluate(() => ({ visibilityState: document.visibilityState, hidden: document.hidden })), { visibilityState: 'visible', hidden: false });
+      await writeFile(joinPath(h.evidence, `${label}-visibility.json`), JSON.stringify({ simulation: 'D-443', hidden: original, durationMs: 8000, restored: 'visible' }, null, 2) + '\n');
       await delay(300);
       await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
       await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
-      } catch (error) {
-        // eslint-disable-next-line no-unsafe-finally -- propagate cleanup failure only when no primary error exists.
-        if (primaryError === undefined) throw error;
-        diagnostics.push({ cleanup: 'restore', error: String(error) });
-        await writeFile(joinPath(h.evidence, `${label}-visibility.json`), JSON.stringify(diagnostics, null, 2) + '\n').catch(() => { /* Preserve the primary failure if evidence storage also fails. */ });
-      }
     }
   }
   /** @param {string} label */
   async function hideTv(label) {
-    await check(`${label} real background TV`, () => backgroundTv(label));
+    await check(`${label} simulated background TV (D-443)`, () => backgroundTv(label));
     await clocks(label);
     await shot(`${label}-resynchronised-tv`); await shot(`${label}-resynchronised-phone`, need(phones[0]));
   }
@@ -552,7 +536,7 @@ export default async function teamsAndClocks(h) {
       }
       if (round === 2 && seconds === 30) {
         // Hide during the reveal; inspect the returned phase and the next question's clocks.
-        await check('hidden-8s-during-reveal real background TV', () => backgroundTv('hidden-8s-during-reveal'));
+        await check('hidden-8s-during-reveal simulated background TV (D-443)', () => backgroundTv('hidden-8s-during-reveal'));
         const returned = await view();
         await check('X-12-rabakz-teams post-condition 444', () => { assert.ok(returned.phase === 'reveal' && returned.round === 2 || returned.phase === 'question' && returned.round === 3, 'Reveal hide returns to same reveal or its next question'); });
         await shot(`hidden-8s-during-reveal-returned-${returned.phase}-tv`);
@@ -595,7 +579,7 @@ export default async function teamsAndClocks(h) {
           const fixtureSplit = fixtureTeams === 3 ? [3, 1, 1] : [5, 1, 1, 1];
           const fixtureIds = fixtureSplit.flatMap((size, team) => Array.from({ length: size }, () => team));
           const members = state.players.map((p, i) => ({ ...p, score: 1500, gained: i === 0 ? 150 : 0,
-            info: { ...p.info, team: fixtureIds[i] as 0 | 1 | 2 | 3 } }));
+            info: { ...p.info, team: fixtureIds[i] } }));
           state = { ...state, teams: true, players: members,
             teamScores: Array.from({ length: fixtureTeams }, () => 1500),
             teamChanges: Array.from({ length: fixtureTeams }, (_, i) => i === 0 ? 150 : 0),
@@ -606,7 +590,12 @@ export default async function teamsAndClocks(h) {
     const demo = `/@fs${new URL('../../games/rabakz/dev/index.html', import.meta.url).pathname}`;
     for (const teams of [3, 4]) for (const phase of ['reveal-one-winner', 'scoreboard', 'podium']) {
       await h.host.goto(`${h.origin}${demo}?state=${phase}&players=${teams === 3 ? '5' : '8'}&at=2500&reduced=1&x12Teams=${String(teams)}`);
-      await h.host.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
+      const readiness = { ready: false };
+      await check(`fixture ${String(teams)} teams ${phase} ready`, async () => {
+        await h.host.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
+        readiness.ready = true;
+      });
+      if (!readiness.ready) continue; // This fixture is unusable; later fixtures and FFA remain independent.
       await h.host.evaluate(() => document.fonts.ready);
       await fits(h.host, '.rz-frame, .rz-team-player, .rz-team-panel, .rz-rank, [data-final-member]');
       if (phase === 'reveal-one-winner') {
