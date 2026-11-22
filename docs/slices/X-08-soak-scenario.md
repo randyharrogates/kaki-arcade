@@ -1496,3 +1496,79 @@ Validation: tools/perf/soak.test.ts 50/50 passed; tsc -b and tsc -b tsconfig.bui
 ### Requests
 
  integrator to review and run combined browser/soak validation with C-99. No new browser pass is claimed.
+
+
+## Round 27 — soak30n final Wok Kaki releases (PERF-030, NFR-REL)
+
+Source: `/Users/randy/projects/personal/web-apps/kaki-arcade-wt/_briefs/soak30n-raw.json.gz`,
+with the unchanged soak30n-1122 PERF.md, perf.json and REPORT.md. Extract:
+`uat/evidence/X-08-soak/round27/timings.json`.
+
+| Sample (zero-based) / phone / control | Press epoch ms | Applied epoch ms | Phone release epoch ms | Host marker epoch ms | Results elapsed ms | Pointer-up log elapsed ms | Results after pointer-up log ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| inputs[1][811] / 2 / square | 1795354861450.905 | 1795354861464.115 | 1795354861543.205 | 1795354861552.000 | 2206173.593 | 2206166.185 | 7.408 |
+| inputs[4][593] / 5 / circle | 1795354358151.917 | 1795354358165.150 | 1795354358245.817 | 1795354358262.400 | 1702883.493 | 1702868.702 | 14.790 |
+
+### Timing limits and classification
+
+The raw data does **not** save the scenario epoch origin. `origin` is calculated
+at scenario entry and used by the host timeline, but was not persisted. Matching
+phone event epochs with pointer event binding logs estimates origin near
+1795352655377.4 ms. For these samples the down/up differences are
+1795352655377.187/1795352655377.020 and
+1795352655377.227/1795352655377.114 ms. These are estimates: the Node binding
+logs arrival after the phone event, and the calibrated phone epoch has uncertainty
+of at least 2 ms. They cannot establish an exact epoch/elapsed offset.
+Using the estimate, host release markers map to elapsed 2206174.600 and
+1702885.000 ms, approximately 1.007 and 1.507 ms **after** Results.
+Those sub-2-ms differences do not establish authoritative ordering.
+The exact saved Results observations and same-clock pointer-up log differences
+are in the table. Results DOM observation is not the exact host completion event.
+
+`hostReleasedMs` is not a host transport receipt. In
+`uat/perf/X-08-soak.mjs`, after `thumb.up()` and reading dispatch, the driver
+calls `mark host release`, which assigns `arm.releasedMs` using a host evaluate.
+The host step hook records `clearedMs` only when this marker is already set AND
+a subsequent step has a neutral frame. A neutral final step before the marker
+would therefore not produce a clear observation. The host's saved sample has
+`clearedMs: null` in both cases; no independent neutral-frame history is saved.
+Phone Results records are 1795354861552.2 (phone 2) and 1795354358260.3
+(phone 5), in raw phone clocks, consistent with a completion race, not proof of
+a host release receipt or neutral frame.
+
+`apps/web/src/session-adapter.ts` calls the soak step hook after game.step,
+and the results event emits `complete` then stops frames. The host observer
+sets `arm.endedMs` on complete. The driver reads this value to classify skips
+but previously discarded it from ordinary failing input samples. Neither
+failing sample contains that authoritative completion epoch. Thus the raw host
+records cannot establish whether the final step cleared before the driver
+marker (case c), or whether completion prevented that step (case a).
+There is no evidence of >250 ms continued live play for either sample and no
+basis to name an app input-handling fault (case b).
+
+**Verdict: phase-end observation/accounting race is strongly supported, but the
+provided evidence cannot distinguish (a) from (c), or prove D-445's required
+release receipt ordering.** An exact completion time and categorical verdict
+would be invented. Accounting remains unchanged; both samples still fail.
+The 250 ms clear deadlines from the trusted phone release are
+1795354861793.205 and 1795354358495.817 ms; Results is approximately 242 and
+235 ms before them. Host-marker deadlines would be 1795354861802.000 and
+1795354358512.400, but the marker is not receipt evidence.
+
+### Close-out and Requests
+
+Preserved `epochOriginMs` on the result and `endedMs` on ordinary input
+observations for future diagnosis. These are diagnostic persistence changes,
+not a claim that a clear happened or a D-445 exemption. No gameplay or
+accounting change; existing per-sample phase-end skip reporting is unchanged.
+Added both exact sample shapes as regressions: absent completion evidence stays
+failing, and completion 251 ms after the host marker still cannot forgive an
+uncleared input. Targeted soak.test.ts: 52/52 passed. Both TypeScript builds,
+ESLint on the two changed source files and design lint (767 files) passed.
+No git, browser/DOM tests, perf/uat, installs, network or shared-tracker edits.
+
+Integrator: this run lacks the host release receipt / final neutral-frame record
+needed to authorise D-445 or an observation fix retrospectively. Retain the
+original PERF-030 failure. Persisted origin/completion fields remove two timing
+ambiguities on the next authorised run; an actual transport-release or final-step
+trace would still be needed to prove (c). No browser acceptance is claimed.

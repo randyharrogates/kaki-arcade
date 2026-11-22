@@ -31,6 +31,8 @@ const scenario = {
     let step = 'initialise', currentGame = 'initialise';
     const started = performance.now();
     const origin = performance.timeOrigin + started;
+    // PERF-030: retain the epoch/elapsed mapping even for failed observations.
+    Object.assign(result, { epochOriginMs: origin });
     /** @type {{elapsedMs:number,step:string,phoneIndex:number|null,control:string}[]} */
     const pressLog = [];
     const inputsSkippedAtPhaseEnd = /** @type {{phone:number,step:string,control?:string,target?:string,revision?:number|null,reason?:string,endedMs?:number|undefined}[]} */ ([]);
@@ -520,7 +522,7 @@ const scenario = {
         Object.assign(observation, { pressLayout: await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressLayout'))), game: currentGame, control: detail.control, target: detail.id, pressState });
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
-        Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, endedMs: observed?.endedMs, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
         if (releaseSkippedAtPhaseEnd(observation, observed?.endedMs)) {
           // Preserve the actual timings in skip evidence; never manufacture a clear receipt.
           result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);

@@ -467,3 +467,20 @@ it('PERF-030 matches named phone refusals to the control and current press windo
     expect(stuckInput({ ...sample, ...classified })).toBe(true);
   }
 });
+
+// PERF-030 / D-445: soak30n discarded completion epochs for these failures.
+// Without authoritative completion evidence neither may be retrospectively skipped.
+describe('soak30n missing completion evidence', () => {
+  it.each([
+    [1795354861450.9045, 1795354861464.1145, 1795354861543.2046, 1795354861552],
+    [1795354358151.9167, 1795354358165.1497, 1795354358245.8167, 1795354358262.4],
+  ])('retains the failure for press %s and for live play exceeding 250 ms', (pressedMs, appliedMs, releasedMs, hostReleasedMs) => {
+    const observation = { pressedMs, appliedMs, releasedMs, hostReleasedMs, clearedMs: null };
+    expect(releaseSkippedAtPhaseEnd(observation, undefined)).toBe(false);
+    expect(releaseSkippedAtPhaseEnd(observation, hostReleasedMs + 251)).toBe(false);
+    expect(stuckInput(observation)).toBe(true);
+    const result = complete();
+    result.inputs[0]?.push(observation);
+    expect(assessSoak(result)).toMatchObject({ status: 'fail', reason: 'unacknowledged/late input or uncleared release' });
+  });
+});
