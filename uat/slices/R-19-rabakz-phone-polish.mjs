@@ -327,6 +327,12 @@ export default async function phonePolish(h) {
       for (const [i,phone] of phones.entries()) {
         if (phone === leader) {
           await check(`${mode} leader platform Results status`, async () => {
+            // Host Results can render before its view reaches the phone (rerun 13).
+            // Require the complete, exact status; a retained Continue must time out.
+            await h.until(async () => {
+              const statuses = await phone.locator('.phone-menu-status').allTextContents();
+              return statuses.length === 1 && statuses[0] === '○ Play again · ✕ Game picker';
+            }, { label: `${mode} leader receives platform Results status`, page: phone, timeoutMs: 10000 });
             assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Play again · ✕ Game picker']);
           });
           await phone.locator('[data-part="console-menu-pad"]').waitFor();
