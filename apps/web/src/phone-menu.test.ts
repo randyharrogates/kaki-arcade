@@ -36,7 +36,7 @@ it('PLAT-023 an unavailable menu panel draws nothing on its first frame, even wi
 it('CTRL-001 CTRL-002 keeps the landscape status in the Board 4 bar with its full accessible name', () => {
   const status = 'Questions: 10 · ← → change';
   const heading = nodes(PhoneMenuHeading({ status, stats: [] })).find(node => node.props.class === 'phone-menu-status');
-  expect(heading?.props).toMatchObject({ 'aria-label': status, children: status });
+  expect(heading?.props).toMatchObject({ 'aria-label': status, title: status, children: status });
   const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
   const landscape = css.slice(css.indexOf('/* C-51 / Board 4:'));
   expect(landscape).toContain('@media (orientation: landscape)');
@@ -108,4 +108,19 @@ it.each([true, false])('PLAT-035 PLAT-023 PLAT-008 CTRL-001 rejoin wait → coun
   expect(button(playing, 'Resume')).toHaveLength(0);
   expect(button(playing, 'Carry on without them')).toHaveLength(0);
   expect(playing.find(node => node.props.class === 'phone-game-controls')?.props.inert).toBe(false);
+});
+
+
+it('PLAT-022 bounds the status text box inside its header before ellipsising in either orientation', () => {
+  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
+  const rule = '.phone-game-page .ka-controller-heading:has(.phone-menu-status) { display: grid; grid-template-columns: minmax(0, 1fr); }';
+  expect(css).toContain(rule);
+  // This rule follows the landscape block, outside any orientation query.
+  expect(css.indexOf(rule)).toBeGreaterThan(css.indexOf('/* C-68 / D-312:'));
+  expect(css.slice(css.indexOf('/* C-68 / D-312:'), css.indexOf(rule))).not.toContain('@media');
+  expect(css).toContain('.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
+  for (const status of ['Questions: 10', 'Watch the TV', 'The leader chooses']) {
+    const heading = nodes(PhoneMenuHeading({ status, stats: [] })).find(node => node.props.class === 'phone-menu-status');
+    expect(heading?.props).toMatchObject({ children: status, title: status, 'aria-label': status });
+  }
 });
