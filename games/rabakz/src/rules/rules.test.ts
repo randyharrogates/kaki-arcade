@@ -278,7 +278,7 @@ describe('Rabakz rules', () => {
       const rng = createRng(seed);
       let state = init(8, 50, seed % 2 === 0, seed);
       const seen = new Set<string>();
-      const teamTotals = [0, 0];
+      const teamTotals = seed % 2 === 0 ? [0, 0] : [];
       let observedRound = -1;
       for (let step = 0; step < 40000 && !rabakz.isOver(state); step += 1) {
         if (state.phase !== 'question') {
@@ -339,8 +339,9 @@ describe('Rabakz rules', () => {
               const presses = (state.wrongPresses[p.info.seat] ?? 0) - (old.wrongPresses[p.info.seat] ?? 0);
               if (p.info.team !== undefined) teamTotals[p.info.team] = Math.max(0, required(teamTotals[p.info.team]) - presses * 50);
             }
-            teamTotals[0] = required(teamTotals[0]) + required(awards[0]);
-            teamTotals[1] = required(teamTotals[1]) + required(awards[1]);
+            for (const [team, total] of teamTotals.entries()) {
+              teamTotals[team] = total + required(awards[team]);
+            }
           } else {
             for (const [index, player] of state.players.entries()) {
               const before = required(old.players[index]);
@@ -453,7 +454,7 @@ it('RZ-032 snapshots every five questions, keeps two-board deltas and survives s
           expect(p.previousScore).toBe(0);
           firstTotals.set(p.id, p.score);
         }
-        expect(view.previousTeamScores).toEqual([0, 0]);
+        expect(view.previousTeamScores).toEqual(teams ? [0, 0] : []);
         firstTeams = view.teamScores;
         expect(state.scoreboardTotals?.current.teams).toEqual(state.teamScores);
         expect(state.scoreboardTotals?.current.players.map(p => p.score)).toEqual(state.players.map(p => p.score));
