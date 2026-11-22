@@ -3977,3 +3977,216 @@ shared tracker, lockfile, `tools/uat/harness.ts` or `tools/uat/core.ts` was edit
 Integrator: integrate/review the named app fixes and Round-78 harness API before
 rerunning the affected slices; inspect every screenshot and the complete fault
 aggregate. Runtime/visual acceptance remains outstanding.
+
+
+## Round 79 — R-06-solo-best running-join TV row (RZ-013)
+
+### Classification and repair
+
+**Script fault (D-437 / rule 12).** Rerun 13 failed because the exact
+`/^Friend$/` text filter included the winner decoration inside `.rz-seat-name`.
+`games/rabakz/host/Screen.tsx`, `QuestionFrame`, always mounts the `✓` inside
+`.rz-winner`, clipping it and marking it aria-hidden outside a winning reveal.
+Playwright's hasText uses descendant text, including that tick: `Friend✓`.
+The arrow and status classes were correct. I inspected rerun 13's
+`37-host-failure.png` under
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/uat/evidence/R-06-solo-best/rerun13-1122/`:
+seat 2 Friend visibly shows `→ Next question`, consistent with the timeout log
+at `/tmp/claude-502-rerun13-logs/R-06-solo-best.log`.
+
+Clock handling is not the cause of this join failure. In
+`packages/platform/src/session/index.ts`, `updateRoom` calls `sync`, whose
+join path invokes `output()` directly; it does not await the next animation
+frame. `apps/web/src/session-adapter.ts` forwards room updates to that runner.
+The existing pause is retained so the waiting question cannot expire during
+phone join and evidence capture; no extra clock advance or timeout was added.
+
+Only `uat/slices/R-06-solo-best.mjs` changed: select the exact TV seat numeral
+2, then require its current name to be exactly Friend after removing only the
+separate `.rz-winner` decoration from a detached clone. Require its current
+status to match exactly `→ Next question`. The subsequent row-status check
+now uses the same current-copy locator and exactly `••• Thinking`, excluding
+outgoing `.rz-old` animation ghosts. Audited the rest of the slice: these are
+the only seat-name/status waits; best persistence, waiting flag, next-question
+entry, score and multiplayer no-best checks remain strict.
+
+### App faults found
+
+None identified for this failure. No app code changed. This source/evidence
+inspection does not claim a fresh runtime UAT pass.
+
+### Close-out and Requests
+
+With `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, `pnpm exec tsc -b`,
+`pnpm exec tsc -b tsconfig.build.json`, ESLint on the changed slice with
+`--max-warnings 0`, and the requested `/tmp/claude-502-loadcheck.mjs` module
+import check all pass (1/1 slice modules load). ESLint's first pass found a
+void-expression callback style issue; corrected and rechecked successfully.
+No UAT/perf, DOM tests, git, installs, network, tools/uat edits or other slice
+edits were run/made. Integrator: rerun R-06 and inspect the Friend waiting and
+playing stills plus the remaining independent post-conditions.
+
+## Round 81 — T-09 cook-picker header containment (TR-064, TR-061)
+
+### Classification and repair
+
+**Script fault (D-437 / rule 12).** Rerun 13's `REPORT.md` at
+`../X-14/uat/evidence/T-09-cook-picker/rerun13-1122/` reports only the overlap
+soft check failing at 390, 667 and 844; the status, instruction fit, nickname
+fit, connection role and Connected checks pass. `ControllerShell` in
+`packages/controller-kit/src/shell.ts` nests `.ka-controller-seat` and the
+nickname `strong` inside `.ka-controller-player`. The old all-pairs calculation
+therefore compares seat with its own containing player box. Both boxes share
+the seat's painted area, satisfying the existing intersection predicate even
+when all separate header parts are clear.
+
+Extracted the browser geometry callback as `cookHeaderGeometry` in the same
+slice. It now checks seat/nickname, plus every pair among player, status, link
+and session button (including non-adjacent pairs). Only the invalid
+seat/containing-player comparison is removed; the existing 1 px intersection
+tolerance, exact text/role expectations, fit checks, all three viewport checks
+and independent soft-check aggregation remain strict. Geometry now includes
+`overlappingPairs`, so any remaining real collision names its participants.
+
+The DOM-free regression fixture computes the old pair list explicitly: its
+only intersection is `seat/player`; the repaired measurement has none. Seven
+separate injected collisions prove every legitimate pair still fails, including
+seat/nickname and all six outer pairs. A ninth test preserves the 1 px boundary
+and detects 1.1 px overlap. These are synthetic geometry tests, not recovered
+rerun-13 DOM rectangles or a new live/visual acceptance run.
+
+### App faults found
+
+None newly established. The reported failure has a confirmed script cause;
+this round does not claim a live rerun excludes other collisions. Any real
+collision still fails the overlap check and will identify its pair in evidence.
+
+### Close-out and Requests
+
+With `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- `node --test uat/slices/T-09-cook-picker.test.mjs`: 9/9 pass.
+- ESLint on the slice and its regression test: passes, zero warnings.
+- `node /tmp/claude-502-loadcheck.mjs uat/slices/T-09-cook-picker.mjs`:
+  1/1 slice modules load.
+- Design lint: passes.
+- Both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` were run.
+  Final attempts fail only in the concurrently edited
+  `uat/slices/T-08-controller.mjs:220` (TS2554: Expected 2 arguments, but got 1).
+  No T-09 or regression-test type errors remain. Earlier attempts caught and
+  resolved local tuple/fixture typing errors; T-08 diagnostics changed while
+  the other round worked. T-08 was not edited by this round.
+
+Only T-09, its new regression test and this append-only Round 81 note were
+edited. No UAT/perf, DOM tests, git, installs, app-code or tools/uat edits.
+Integrator: complete the concurrent T-08 type-check repair, then include T-09
+in the next authorised failing-slice rerun and review the images and named
+pair diagnostics. Runtime/visual acceptance remains outstanding.
+
+## Round 80 — T-08-controller paused parts (D-348/D-355, CTRL-001)
+
+### Classification and repair
+
+**Script fault (D-437 / rule 12).** Rerun 13's REPORT.md records the sole soft
+failure at post-condition 185: the five gameplay parts accompanied the four
+console remote parts. Inspected `22-phone1-phone-paused.jpg` in
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/uat/evidence/T-08-controller/rerun13-1122/`:
+only the remote is painted under Paused. In
+`packages/controller-kit/src/layout-renderer.ts`, LayoutRenderer's transition
+layout effect inserts an outgoing snapshot with its data-part attributes,
+marks it inert and aria-hidden, strips input identifiers and removes it after
+the crossfade. Playwright `:visible` still includes its non-zero boxes while
+fading; it does not test opacity, inertness or pointer reachability.
+
+Changed only `uat/slices/T-08-controller.mjs`: await finite play-area animations,
+then audit every part for paint (including ancestor opacity/visibility) and
+pointer reachability via document.elementFromPoint across each part and its
+descendants. The exact four-part assertion remains; any painted OR hit-testable
+gameplay part fails, even if aria-hidden. A second exact assertion requires all
+four remote parts to be painted, hit-testable and outside inert/aria-hidden/hidden
+ancestors. Per-part audit details are recorded in the harness note. Resume and
+all other checks remain strict. No fixed sleep or increased timeout was added.
+
+### App faults found
+
+None identified for this failure. The retained DOM is an inert outgoing snapshot,
+not evidence of a live gameplay controller. This is source and existing-still
+inspection, not a fresh runtime UAT pass. Pointer probes sample a 5 × 5 grid per
+element; the independent paint assertion also rejects visible gameplay parts.
+
+### Close-out and Requests
+
+Both requested TypeScript builds, changed-file ESLint with zero warnings and
+module import check passed (1/1 slice modules load), using
+VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Initial
+checks found local typing issues, corrected before the successful checks; one
+initial build also observed a concurrent T-09 edit's transient typing error,
+which was gone on subsequent checks. No UAT/perf, DOM tests, git, app or tools/uat
+changes. Integrator: rerun T-08 and inspect paused/resumed stills and the new
+paint/pointer audit. Notes appended only to preserve concurrent round notes.
+
+## Round 82 — R-19 platform Results phone delivery (RZ-016, RZ-032, PLAT-022)
+
+### Classification and repair
+
+**Script fault (D-437 / rule 12): premature one-shot phone read.** Read the
+round-61 brief and its round-49 rules, rerun13 REPORT.md and
+`/tmp/claude-502-rerun13-logs/R-19-rabakz-phone-polish.log`. Inspected
+`43-host-failure.png` and `44-phone1-failure.png` in
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/uat/evidence/R-19-rabakz-phone-polish/rerun13-1122/`.
+The later leader phone still shows exactly `○ Play again · ✕ Game picker`:
+the failed read caught delivery in flight, not a permanently retained teams
+Continue status. The TV still shows platform Results and the matching actions.
+
+`apps/web/src/phone-route.tsx`, PhoneRoute's menu heading, selects
+`○ Continue` only for Results with picker screen `starting`, and the exact
+Play again/Game picker status otherwise. `selectionStatus` in
+`apps/web/src/menu-controller.ts` returns null outside lobby (C-95/D-436).
+`games/rabakz/src/rules/views.ts` supplies stats rather than this status.
+There is no teams-specific status branch to repair.
+
+Only `uat/slices/R-19-rabakz-phone-polish.mjs` changed. Inside the existing
+soft check, poll the complete status array until its length is exactly one
+and its sole value is exactly `○ Play again · ✕ Game picker`, bounded by
+10,000 ms with `h.until` and `page: phone`. The helper advances the paused
+host clock and yields to network delivery. Retain the original deep equality
+assertion afterwards. A retained Continue, extra element, missing element or
+any other text still fails; the aggregate still permits other checks to run.
+
+### App faults found
+
+No persistent phone status fault demonstrated; the later phone still proves
+delivery completed. No app code changed.
+
+**Standings audit:** team rows before individual rows are consistent with
+RZ-032 (team totals first) and RZ-012 (individual scores still shown) in
+`/Users/randy/projects/personal/web-apps/kaki-arcade/docs/games/rabakz.md`.
+D-375/D-377/D-378 govern phone remote/header/stats presentation and do not
+prohibit the individual TV ranking. `results(state)` in
+`games/rabakz/src/rules/views.ts` separately ranks teams and personal scores;
+Mango's personal third place with score 0 does not replace the team's first
+place on the phone. No suspected fault recorded for that ordering/ranking.
+
+**Suspected app fault, RZ-016 tie marker:** the same rule explicitly requires
+level placings to be shown with `=` on the big screen and phones. Inspected
+`43-host-failure.png` shows both tied team rows as `1`, and the two tied
+60-point player rows as `1`, without `=`. In `apps/web/src/results.tsx`,
+`Results` renders `team.place` and `player.place` directly in ranking spans;
+`games/rabakz/src/rules/views.ts`, `results(state)`, supplies numeric shared
+places. The headline does say teams share first, and the phone says `=1st`,
+but the TV ranking spans omit the required marker. Integrator to review/fix
+in the app lane; no existing slice check was weakened or removed.
+
+### Close-out and Requests
+
+With `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, both `pnpm exec tsc -b` and
+`pnpm exec tsc -b tsconfig.build.json` pass, ESLint on the changed slice with
+`--max-warnings 0` passes, and
+`node /tmp/claude-502-loadcheck.mjs uat/slices/R-19-rabakz-phone-polish.mjs`
+reports 1/1 slice modules load. No UAT/perf, DOM tests, git, installs or network
+were run. No tools/uat, app code or other slices edited. This section was
+appended only. Integrator: rerun R-19 and inspect the final Results phone
+stills; runtime acceptance of the bounded wait remains pending.

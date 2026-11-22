@@ -182,11 +182,49 @@ export default async function controller(h) {
   const choose=phone.getByRole('button',{name:'Choose',exact:true});
   await choose.waitFor();
   await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
-  // D-348 retains a console stick where the game has one; no gameplay parts survive pause.
-  const pausedParts=await phone.locator('.ka-controller-play [data-part]:visible')
-    .evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-part')).sort());
-  await check('T-08-controller post-condition 185', () => { assert.deepEqual(pausedParts,['console-menu-back','console-menu-choose','console-menu-pad','console-menu-stick'],
-    'D-348/D-355 paused phone must show only the console remote parts'); });
+  // Outgoing layout snapshots keep data-part and non-zero boxes while fading.
+  // Let finite layout transitions finish, then inspect paint AND real pointer reachability.
+  await phone.locator('.ka-controller-play').evaluate(async root => {
+    await Promise.allSettled(root.getAnimations({subtree:true})
+      .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+      .map(animation => animation.finished));
+  });
+  const pausedParts=await phone.locator('.ka-controller-play [data-part]').evaluateAll(nodes=>nodes.map(node=>{
+    const elements=[node,...node.querySelectorAll('*')];
+    const painted=elements.some(element=>{
+      const rect=element.getBoundingClientRect();
+      if (!rect.width || !rect.height || rect.right<=0 || rect.bottom<=0
+        || rect.left>=innerWidth || rect.top>=innerHeight) return false;
+      /** @type {Element | null} */
+      let ancestor=element;
+      while (ancestor) {
+        const style=getComputedStyle(ancestor);
+        if (style.display==='none' || style.visibility!=='visible' || Number(style.opacity)===0) return false;
+        ancestor=ancestor.parentElement;
+      }
+      return true;
+    });
+    // Do not exclude aria-hidden from this probe: it does not prevent pointer input.
+    const hitTestable=elements.some(element=>{
+      if (element.closest('[inert], [hidden]')) return false;
+      const rect=element.getBoundingClientRect();
+      for (const x of [0.1,0.3,0.5,0.7,0.9]) for (const y of [0.1,0.3,0.5,0.7,0.9]) {
+        const hit=document.elementFromPoint(rect.left+rect.width*x,rect.top+rect.height*y);
+        if (hit && node.contains(hit)) return true;
+      }
+      return false;
+    });
+    return {id:node.getAttribute('data-part'),painted,hitTestable,
+      excluded:Boolean(node.closest('[inert], [aria-hidden="true"], [hidden]'))};
+  }));
+  h.note(`Paused controller part paint and pointer audit: ${JSON.stringify(pausedParts)}`,pausedParts.length);
+  const remoteParts=['console-menu-back','console-menu-choose','console-menu-pad','console-menu-stick'];
+  await check('T-08-controller post-condition 185', () => {
+    assert.deepEqual(pausedParts.filter(part=>part.painted || part.hitTestable).map(part=>part.id).sort(),remoteParts,
+      'D-348/D-355 paused phone must show only the console remote parts; no game part may be painted or hit-testable');
+    assert.deepEqual(pausedParts.filter(part=>part.painted && part.hitTestable && !part.excluded).map(part=>part.id).sort(),remoteParts,
+      'Every paused console remote part must be visible, hit-testable and neither inert nor aria-hidden');
+  });
   await phone.locator('[data-part="console-menu-stick"] .ka-stick').waitFor();
   await h.shot('tv-paused');
   await h.shot('phone-paused',phone);
