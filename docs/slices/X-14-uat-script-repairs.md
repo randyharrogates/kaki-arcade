@@ -3676,3 +3676,72 @@ check (`1/1 slice modules load`) pass. Commands used
 Only T-08 and this appended note were edited; no UAT/perf, DOM tests, installs,
 network or git commands were run. Integrator: rerun T-08 to exercise Choose,
 clock progression and restored gameplay controls; no new runtime pass is claimed.
+
+## Round 74 — R-19 Results stats and stale selection status
+
+Requirements: RZ-016, RZ-031, RZ-032, PLAT-022, PLAT-023; D-312,
+D-355, D-375, D-377, D-378 and D-400.
+
+Read the inherited round-61/49/48 brief, rerun12 R-19 log and the decisions
+available in this checkout. Inspected rerun12-1122/35-host-failure.png and
+36-phone1-failure.png under the X-14 worktree: TV final results tie Red and
+Blue at 60; Mango has 0 personal points. The leader remote shows only
+`Place =1st` and header `Questions: 10`.
+
+### App faults found
+
+1. **Teams Results loses personal Score.** D-312 explicitly says “Results
+   show the team's place beside the player's own score.” D-378 retains the
+   shell's compact Results stats; D-375/377 change remote presentation, not
+   that requirement. There is no teams-place-only exception in these decisions.
+   `games/rabakz/src/rules/views.ts` `playerView()` emits Place, Team score
+   and text `Your points N` in team scoreboard/over phases, versus Place and
+   Score stats in players mode. `apps/web/src/phone.ts`'s `room` handler, when
+   `message.phase === 'results'`, constructs `resultStats` by retaining only
+   stat blocks labelled Place or Score. It drops both Team score and the
+   personal-points text. `phone-route.tsx` passes that snapshot to
+   `PhoneMenuStats`, explaining exactly the observed place-only line.
+   Expected Mango Results: `Place =1st · Score 0`, not team score 60.
+   Round 63's Your points label handling concerns scoreboard/private blocks;
+   it does not amend the compact Results requirement.
+2. **Retained settings focus leaks into Results status.** In
+   `menu-controller.ts`, `selectionStatus()` checks `teamSetup.screen` but
+   never checks `view.phase`. With retained `screen === 'choice'`, a leader
+   gets the focused field's label and summary (`Questions: 10`). In
+   `phone-route.tsx` `GamePage`, `selectionStatus(view)` precedes the Results
+   fallback in the `PhoneMenuHeading` status expression. This explains the
+   supplied still and is unrelated to the action Circle actually performs.
+   D-355 requires a controller status; D-400 identifies the single final-screen
+   action as Continue. D-377 specifies header/action layout, not literal
+   status wording. The new pre-Continue check accepts only the complete
+   action statuses `Continue`, `Circle to continue` or `○ Continue`; this is
+   an explicit semantic interpretation, not a quoted copy decision. It rejects
+   stale setup fields and generic Watch the TV. The later platform Results
+   screen has two choices (D-401), so this Continue check is confined to the
+   pre-Continue final screen.
+
+D-413 is referenced by earlier slice notes but has no entry in this checkout's
+`docs/DECISIONS.md`; no missing decision text was invented. The available
+D-312 requirement directly settles the score question.
+
+R-19 now waits for the stats container rather than waiting indefinitely for
+missing Score text, then asserts the exact independently derived Place and
+personal Score in both modes. Both this check and the header check retain
+failures in the existing final AggregateError. Per-mode/seat/stage JSON records
+actual and expected stats; status JSON records the header. Fault screenshots
+use the affected phone. The later Continue, heading, every-phone Results and
+team checks remain in place; missing Score after Continue is aggregated too.
+App code and shared helpers are untouched.
+
+### Close-out and Requests
+
+Validation logs: `uat/evidence/X-14-uat-script-repairs/round74/`.
+No git, UAT/perf, DOM tests, installs or network were used. Integrator: rerun
+R-19 and inspect the collected stats/status receipts and remaining evidence;
+no browser pass is claimed. Both faults need app-owner fixes.
+
+Both `tsc -b` and `tsc -b tsconfig.build.json` pass, as do changed-file
+ESLint with zero warnings, design lint and the R-19 module load check.
+Initial ESLint found an unused local left by the consolidated stats check;
+it was removed. The first load-check invocation omitted the slice path;
+the corrected full-path invocation loads 1/1 modules.

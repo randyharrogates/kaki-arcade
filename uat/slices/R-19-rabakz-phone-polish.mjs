@@ -11,7 +11,8 @@ export default async function phonePolish(h) {
   /** @type {Error[]} */
   const appFaults = [];
   // D-400: one action needs a TV hint; Circle advances by phase identity in tvAction.
-  async function continueChoice() {
+  /** @param {boolean} teams */
+  async function continueChoice(teams) {
     const leader = phones[0]; assert.ok(leader);
     await leader.locator('[data-part="console-menu-pad"]').waitFor();
     await leader.getByRole('button',{name:'Choose',exact:true}).waitFor();
@@ -21,7 +22,17 @@ export default async function phonePolish(h) {
     const results = await leader.locator('.phone-game-page[data-results="true"]').count() > 0;
     if (results) {
       await leader.getByRole('button',{name:'Leave',exact:true}).waitFor();
-      await leader.locator('.phone-menu-stats').filter({hasText:/Place .*Score /}).waitFor();
+      // D-312 requires personal Score in BOTH modes; collect app faults rather
+      // than blocking the remaining match on a missing label.
+      const totals = await view();
+      await checkResultsStats(leader, totals, 0, teams, 'before-continue');
+      await recordAppFault(`${teams ? 'teams' : 'ffa'}-before-continue-status`, async () => {
+        const status = (await leader.locator('.phone-menu-status').innerText()).trim();
+        await writeFile(join(h.evidence, `${teams ? 'teams' : 'ffa'}-results-status.json`), JSON.stringify({status},null,2)+'\n');
+        // D-355/D-400: the single action here is Continue. No decision mandates
+        // literal phone copy; require the whole status to name that action.
+        assert.match(status, /^(?:Continue|Circle to continue|○ Continue)$/u, `App fault: Results leader status must describe Continue, got ${JSON.stringify(status)}`);
+      });
     } else {
       await leader.getByText('Watch the TV',{exact:false}).waitFor();
       // D-375/R-21: non-leaders keep their Place and Score on the scoreboard; only the leader gets the remote.
@@ -74,6 +85,26 @@ export default async function phonePolish(h) {
     const score = teams ? required(totals.teamScores[required(player.team,'player team')], 'team score') : player.score;
     const place = 1+scores.filter(s=>s>score).length;
     return `${scores.filter(s=>s===score).length>1 ? '=' : ''}${String(place)}${place === 1 ? 'st' : 'nd'}`;
+  }
+  /** @param {string} label @param {() => Promise<void>} check @param {import('playwright').Page} [phone] */
+  async function recordAppFault(label, check, phone = leader) {
+    try { await check(); } catch (error) {
+      appFaults.push(error instanceof Error ? error : new Error(String(error)));
+      await h.shot(`app-fault-${label}`, phone);
+    }
+  }
+  /** @param {import('playwright').Page} phone @param {Public} totals @param {number} seat @param {boolean} teams @param {string} stage */
+  async function checkResultsStats(phone, totals, seat, teams, stage) {
+    const player = required(totals.players[seat], 'Results player');
+    const label = `${teams ? 'teams' : 'ffa'}-${stage}-phone${String(seat+1)}`;
+    await recordAppFault(label, async () => {
+      const stats = phone.locator('.phone-results, .phone-menu-stats').first();
+      await stats.waitFor();
+      const actual = (await stats.innerText()).replace(/\s+/gu,' ').trim();
+      const expected = `Place ${placing(totals,player,teams)} · Score ${String(player.score)}`;
+      await writeFile(join(h.evidence, `${label}-stats.json`), JSON.stringify({actual,expected,mode:teams ? 'teams' : 'players',seat},null,2)+'\n');
+      assert.equal(actual, expected, 'App fault: D-312 Results requires team/player place beside personal Score');
+    }, phone);
   }
   await click('Pick a game');
   for (const id of ['peek-poker','rabakz']) {
@@ -220,7 +251,7 @@ export default async function phonePolish(h) {
             const row = rows.filter({has:h.host.getByText(player.name,{exact:true})});
             assert.equal(await row.locator('.rz-total').textContent(),String(player.score),'app fault: settled TV player score');
           }
-          await continueChoice();
+          await continueChoice(teams);
           await h.settleAnimations(leader);
           await h.shot(`${mode}-continue`,leader);
           await h.shot(`${mode}-continue-hint-tv`);
@@ -259,7 +290,7 @@ export default async function phonePolish(h) {
       });
       await h.until(async () => (await view()).phase === 'over', { label: 'results', timeoutMs: 10000 });
       // The final standings show each phone's place; the leader's Continue then ends the match (as in R-06).
-      await continueChoice();
+      await continueChoice(teams);
       await h.shot(`${mode}-final-continue-hint-tv`);
       const totals = await view();
       assertTotals(totals);
@@ -291,7 +322,6 @@ export default async function phonePolish(h) {
         appFaults.push(error instanceof Error ? error : new Error(String(error)));
       }
       for (const [i,phone] of phones.entries()) {
-        const player = required(totals.players[i],'final player');
         if (phone === leader) {
           await phone.locator('[data-part="console-menu-pad"]').waitFor();
           await phone.getByRole('button',{name:'Choose',exact:true}).waitFor();
@@ -305,11 +335,7 @@ export default async function phonePolish(h) {
           assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),0,'Follower Results has no selection controls');
           await phone.getByText('R19Mango chooses',{exact:false}).waitFor();
         }
-        // Phone results: the console-menu phone shows 'Place x · Score y' in .phone-menu-stats; other phones show .phone-results (D-355).
-        const results = phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first();
-        await results.waitFor();
-        const text = (await results.innerText()).replace(/\s+/g,' ');
-        assert.ok(text.includes(`Place ${placing(totals,player,teams)}`) && text.includes(`Score ${String(player.score)}`), `phone results: ${text}`);
+        await checkResultsStats(phone, totals, i, teams, 'after-continue');
         await h.settleAnimations(phone);
         await h.shot(`${mode}-final-place-phone${String(i+1)}`,phone);
       }
