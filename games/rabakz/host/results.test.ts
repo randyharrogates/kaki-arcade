@@ -202,7 +202,9 @@ it('RZ-032 matrix fixtures include tied teams, solo and CJK/emoji results', () =
 it('RZ-032 round 17 header gap clears measured title descenders at every target scale', () => {
   const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
   expect(css).toContain('.rz-results .rz-header { align-items: baseline; margin-bottom: var(--ka-space-21); }');
-  expect(RESULTS_HEADER_GAP).toBe(space[21]);
+  expect(RESULTS_HEADER_GAP).toBe(space[13]);
+  expect(RESULTS_HINT_HEIGHT).toBeCloseTo(tvType.body * lineHeight.body + space[5] + space[13]);
+  expect(RESULTS_HEADER_HEIGHT + RESULTS_HEADER_GAP + RESULTS_HINT_HEIGHT).toBeCloseTo(130.2);
   expect(RESULTS_HEIGHT).toBe(SCREEN.innerHeight - RESULTS_HEADER_HEIGHT - RESULTS_HEADER_GAP);
   for (const scale of [2 / 3, 1, 2]) {
     const overhang = tvType.title * lineHeight.display * TITLE_DESCENDER_RATIO * scale;
@@ -302,7 +304,7 @@ it('RZ-012 RZ-016 RZ-032 final places contain all members once, without individu
     const body = tree.find(n => n.props.class === 'rz-results-body')?.props.style as Record<string, string>;
     expect(Number.parseFloat(body.height ?? '0')).toBeLessThanOrEqual(847);
     expect(tree[0]?.props['data-fit']).toBe('fits');
-    const start = SCREEN.safe + RESULTS_HEADER_HEIGHT + RESULTS_HEADER_GAP;
+    const start = SCREEN.safe + RESULTS_HEADER_HEIGHT + SCREEN.headerGap;
     expect(Number.parseFloat(body.top ?? '0') - start).toBeCloseTo(847 - Number.parseFloat(body.height ?? '0') - (Number.parseFloat(body.top ?? '0') - start));
   }
 });

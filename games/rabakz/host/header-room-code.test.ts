@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { space, tv, tvType } from '@kaki/ui';
+import { lineHeight, space, tv, tvType } from '@kaki/ui';
 import { codePlacement } from '../../../apps/web/src/room-code-layout';
 import { fallbackMeasure, headerFit, SCREEN } from './view-model';
 import { SCOREBOARD_STEPS } from '../src/rules/flow';
@@ -16,8 +16,13 @@ it.each([1280, 1920, 3840])('PLAT-034 RZ-032 headers clear the room code at %i',
   const scale = width / tv.width;
   expect((SCREEN.safe + available) * scale).toBeLessThan(panel.x * scale);
   // Scoreboard puts the entire hint beneath the heading, inside the reserved width.
-  expect(css).toContain('.rz-results:not([data-final]) .rz-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-8); }');
-  expect(css).toContain('.rz-results:not([data-final]) .rz-header > :last-child { white-space: normal; overflow-wrap: anywhere; }');
+  expect(css).toContain('.rz-results:not([data-final]) .rz-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); margin-bottom: var(--ka-space-13); }');
+  expect(css).toContain('.rz-results:not([data-final]) .rz-header > :last-child { white-space: normal; overflow-wrap: anywhere; line-height: var(--ka-line-body); }');
+  // Half the added leading sits below the baseline: 5.1px covers the
+  // measured 3px excess. Browser coverage checks actual scroll geometry.
+  const bottomSpare = tvType.body * (lineHeight.body - lineHeight.display) / 2;
+  expect(bottomSpare).toBeCloseTo(5.1);
+  expect(bottomSpare).toBeGreaterThan(3);
   const hint = `○ Leader continues · automatic after ${String(SCOREBOARD_STEPS * STEP_MS / 1000)} s`;
   expect(fallbackMeasure(hint, tvType.body, 'body') * scale).toBeLessThan(available * scale);
   // Question and reveal use the same reduced width in their copy-fit model.
