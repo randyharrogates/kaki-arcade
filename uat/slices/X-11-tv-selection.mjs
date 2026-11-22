@@ -244,14 +244,22 @@ export default async function tvSelection(h) {
     const overlay = h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
     await press(leader(), 'Circle', () => visible(overlay), 'open categories overlay');
     const option = () => overlay.locator('[data-focused="true"]');
+    // Mixed clears the selection; pressing it while already Mixed is a no-op.
+    const mixed = await option().innerText();
+    if (/^[✓□]\s*Mixed$/.test(mixed)) {
+      await press(leader(), 'Down', async () => await option().innerText() !== mixed, 'focus a category below Mixed');
+    }
     const initial = await option().innerText();
-    await press(leader(), 'Circle', async () => await option().innerText() !== initial, 'Circle toggles category');
-    const boxes = await overlay.locator('div').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
+    const category = initial.replace(/^[✓□]\s*/, '');
+    assert.doesNotMatch(category, /^(Mixed|All of )/);
+    assert.ok(initial.startsWith('□'), 'category starts unchecked');
+    await press(leader(), 'Circle', async () => await option().innerText() === initial.replace(/^□/, '✓'), 'Circle toggles category');
+    const boxes = await overlay.locator('.tv-setting-option, :scope > div[data-focused]').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
     assert.ok(boxes.length > 1 && boxes.every(b => Math.abs(b.x - (boxes[0]?.x ?? 0)) < 1), 'multi options form one column');
     await h.shot('02-settings-categories-one-column-circle-toggle-tv-1920');
     await press(leader(), 'Down', async () => (await option().innerText()).replace(/^[✓□]/, '') !== initial.replace(/^[✓□]/, ''), 'Down moves overlay focus');
     await press(leader(), 'Up', async () => (await option().innerText()).replace(/^[✓□]/, '') === initial.replace(/^[✓□]/, ''), 'Up restores overlay focus');
-    await press(leader(), 'Circle', async () => await option().innerText() === initial, 'restore Mixed categories');
+    await press(leader(), 'Circle', async () => await option().innerText() === initial, 'uncheck category and restore Mixed categories');
     await press(leader(), 'Cross', async () => !await overlay.count(), 'Cross closes overlay');
     // Eight players force teams; trying to switch them off is refused with visible copy.
     await focusRow('Teams');
@@ -489,8 +497,8 @@ export default async function tvSelection(h) {
     await resizeViewport(h.host, tv);
     for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
       await resizeViewport(leader(), size);
-      if (size.width < size.height) await until(() => visible(leader().locator('.ka-controller-portrait')), 'cook portrait rotation prompt');
-      else await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('○ to take'), 'cook status line');
+      // The cook picker is a selection remote, including in portrait (D-355).
+      await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('○ to take'), 'cook status line');
       await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
     }
     await resizeViewport(leader(), landscape);
@@ -540,6 +548,11 @@ export default async function tvSelection(h) {
     }
     await until(async () => (await cookView(h.host)).phase !== 'pick', 'all cooks ready starts round');
     await h.shot(`08-cook-picker-${String(count)}-phones-circle-all-ready-started-tv-1920`);
+    await resizeViewport(leader(), portrait);
+    await until(() => visible(leader().locator('.ka-controller-portrait')), 'cook gameplay portrait rotation prompt');
+    assert.ok(!await leader().locator('.ka-controller-play').isVisible(), 'cook gameplay controls hidden in portrait');
+    await shotPhone(leader(), `08-cook-gameplay-${String(count)}-phones-portrait-rotation-prompt`);
+    await resizeViewport(leader(), landscape);
   }, 240000);
 
   await step('08b TR-064 watcher rail display (real renderer, explicit presentation fixture)', async () => {

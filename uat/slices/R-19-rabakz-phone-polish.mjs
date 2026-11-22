@@ -99,13 +99,50 @@ export default async function phonePolish(h) {
       }
       await h.host.locator('.rz-question').waitFor();
       await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now())+50);
+      // RZ-007/RZ-012: an independent ledger; each planned winner answers only
+      // once, outside the final double round, so no streak bonus or multiplier.
+      const expectedPlayers = phones.map(() => 0);
+      const expectedTeams = [0, 0];
+      /** @type {string[]} */
+      const scoringSteps = [];
+      /** @param {Public} totals */
+      function assertTotals(totals) {
+        const diagnostic = `${mode} RZ-007 ledger: ${scoringSteps.join('; ')}`;
+        assert.deepEqual(totals.players.map(player => player.score), expectedPlayers, diagnostic);
+        if (teams) assert.deepEqual(totals.teamScores, expectedTeams, diagnostic);
+      }
+      /** @param {number} seat @param {string} answer @param {boolean} correct @param {number} markedWrong */
+      async function answerAtWorth(seat, answer, correct, markedWrong) {
+        const before = await view();
+        const player = required(before.players[seat], 'answering player');
+        const worth = required([100,60,30,10][markedWrong], 'planned worth');
+        assert.equal(before.wrong.length, markedWrong, 'Expected marked options before answering');
+        assert.equal(before.worth, worth, 'Paused question has not crossed a worth decay boundary');
+        await h.until(async () => await h.host.locator('.rz-worth-chip:not([inert])').getByText(`Worth ${String(worth)}`,{exact:true}).isVisible(), {label:'TV worth before answer', timeoutMs:10000});
+        assert.equal((await view()).worth, worth, 'TV worth remains unchanged before phone input');
+        // Host time stays paused. A fresh question must still be in its first
+        // five seconds, including after waiting for the wrong mark to arrive.
+        const oldScore = required(expectedPlayers[seat], 'expected player score');
+        const penalty = correct ? 0 : Math.min(50, oldScore);
+        expectedPlayers[seat] = correct ? oldScore + worth : Math.max(0, oldScore - 50);
+        let teamPenalty = 0;
+        if (teams) {
+          const team = required(player.team, 'answering team');
+          const oldTeam = required(expectedTeams[team], 'expected team score');
+          teamPenalty = correct ? 0 : Math.min(50, oldTeam);
+          // Exactly one correct responder per question: award once to their team.
+          expectedTeams[team] = correct ? oldTeam + worth : Math.max(0, oldTeam - 50);
+        }
+        scoringSteps.push(`Q${String(before.round)} ${player.name}: worth ${String(worth)}, ${correct ? 'correct award ' + String(worth) : 'wrong cost 50'}, player penalty ${String(penalty)}, team penalty ${String(teamPenalty)}`);
+        await required(phones[seat], 'answering phone').getByRole('button',{name:answer,exact:true}).click();
+      }
       for (let round=1;round<=10;round++) await h.step(`${mode} question ${String(round)}`,async () => {
         await h.until(async () => { const v=await view(); return v.round === round && v.phase === 'question'; }, { label: 'question', timeoutMs: 10000 });
         const current = await view(), q = current.question; assert.ok(q);
         const right = answers[q.id], wrong = q.options.find(option => option !== right);
         assert.ok(right && wrong);
         if (round === 1) {
-          await leader.getByRole('button',{name:wrong,exact:true}).click();
+          await answerAtWorth(0, wrong, false, 0);
           // The TV clock is paused: advance it until the host applies the wrong answer (as R-15 does).
           await h.until(async () => await panel(leader).getByText('Locked out',{exact:true}).count() > 0, { label: 'lock-out', timeoutMs: 10000 });
           assert.ok((await panel(leader).innerText()).includes(`Your answer: ${wrong}`));
@@ -126,16 +163,23 @@ export default async function phonePolish(h) {
               return animation;
             };
           });
-          await winner.getByRole('button',{name:right,exact:true}).click();
+          await answerAtWorth(1, right, true, 1);
         } else if (teams && round === 2) {
-          // One fresh correct answer per side gives equal totals despite the 2:1 split.
-          const winningTeam = current.players[1]?.team;
+          const winningTeam = required(current.players[1], 'round-one winner').team;
           assert.ok(winningTeam === 0 || winningTeam === 1);
-          const opponent = current.players.findIndex(player => player.team !== winningTeam);
-          assert.ok(opponent >= 0);
-          await required(phones[opponent],'opposite-team phone').getByRole('button',{name:right,exact:true}).click();
+          const opponents = current.players.flatMap((player, seat) => player.team !== winningTeam ? [seat] : []);
+          assert.equal(opponents.length, 2, 'Round-two team needs a wrong responder and a distinct correct responder');
+          const wrongSeat = required(opponents[0], 'round-two wrong responder');
+          const rightSeat = required(opponents[1], 'round-two correct responder');
+          const team = required(required(current.players[wrongSeat], 'wrong responder').team, 'zero team');
+          assert.equal(expectedTeams[team], 0, 'Wrong responder team is zero: penalty is floored away');
+          await answerAtWorth(wrongSeat, wrong, false, 0);
+          await h.until(async () => (await view()).wrong.length === 1, {label:'round-two wrong mark', timeoutMs:10000});
+          await panel(required(phones[wrongSeat], 'wrong phone')).getByText('Locked out',{exact:true}).waitFor();
+          await answerAtWorth(rightSeat, right, true, 1);
         } else await click('Skip');
         await h.until(async () => (await view()).phase === 'reveal', { label: 'reveal', timeoutMs: 10000 });
+        assertTotals(await view());
         if (round === 1) {
           await panel(leader).getByText('Wrong',{exact:true}).waitFor();
           await panel(winner).getByText('Right',{exact:true}).waitFor();
@@ -203,8 +247,13 @@ export default async function phonePolish(h) {
             await h.settleAnimations(phone);
             await h.shot(`${mode}-place-phone${String(i+1)}`,phone);
           }
+          assertTotals(totals);
           if (teams) assert.equal(totals.teamScores[0],totals.teamScores[1],'Teams tie for =1st');
-          if (!teams) assert.equal(totals.players.filter(p=>p.score === 0).length,2,'FFA has a tie for second');
+          if (!teams) {
+            const second = [...expectedPlayers].sort((a,b) => b-a)[1];
+            assert.equal(expectedPlayers.filter(score => score === second).length,2,'Ledger derives two tied runners-up');
+            assert.equal(totals.players.filter(player => player.score === second).length,2,`FFA tie for second: ${scoringSteps.join('; ')}`);
+          }
           await click('Continue');
         }
       });
@@ -213,6 +262,7 @@ export default async function phonePolish(h) {
       await continueChoice();
       await h.shot(`${mode}-final-continue-hint-tv`);
       const totals = await view();
+      assertTotals(totals);
       if (teams) assert.equal(totals.teamScores[0],totals.teamScores[1],'Final teams tie for =1st');
       await tvAction(h,leader,'Continue');
       // The TV clock is paused: advance it until the results controls reach the leader's phone.

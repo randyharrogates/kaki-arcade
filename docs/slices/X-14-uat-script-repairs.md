@@ -3331,3 +3331,166 @@ no git writes or subsequent git commands were made.
 
 Integrator: rerun X-13, particularly arena-1-half-2v2, and inspect fresh
 visual evidence. This repair claims no browser or visual pass.
+
+## Round 65 — C-86 category tabs and contained TV scrolling
+
+Requirements: NFR-TEST, RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
+
+Read the inherited round-61/49 brief and C-86's slice, D-424, TVMultiChoices,
+multiRows and settingsKey from the main checkout. This tree still contains the
+pre-C-86 app; no app changes or merges were made. R-04 now targets C-86's
+`.tv-setting-tabs`, `.tv-setting-list` and `.tv-setting-option` structure.
+
+Both exact tab names and their complementary aria-selected states are checked
+through phone Right/Left input. Rows have no group prefix; Mixed and All of
+Singapore remain the first group actions, with six Singapore categories.
+Repeated acknowledged phone Down presses reach each group's last row. After
+every move the focused row must fit fully inside both list viewport and panel;
+every painted row (its intersection with the clipped viewport) must fit the
+panel and avoid every Who's in card. The panel itself must also avoid the
+cards. Card count must match the run's phone count, including all eight in
+the eight-phone run.
+
+The script captures both tabs at top and bottom at 1920×1080 and retains
+667/844 phone captures, including categories-singapore-667. Circle must change
+the TV tick and Cross must reveal the corresponding setup summary. Reduced
+motion must still move focus with no panel/row animations. R-04's local grouped
+category driver preserves the existing qualified category call sites and the
+later summary, refusal, blocked Start, persistence and team checks; it skips
+group actions while setting individual choices through real phone controls.
+The shared pre-C-86 helper and all app files remain unchanged.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the R-04 module
+import pass. Logs: `uat/evidence/X-14-uat-script-repairs/round65/`.
+No UAT/perf, DOM tests, git commands, installs, network, app code, dependencies,
+lockfile or shared trackers were used or changed.
+
+Integrator: run R-04 against the C-86-integrated app at all supported phone
+counts, including eight, and inspect both tabs' top/bottom stills and the
+categories-singapore-667 phone capture. This script-only repair claims no new
+browser or visual pass; this worktree's old app cannot satisfy the new selectors.
+
+## Round 66 — solo match admits Friend at the next question
+
+Requirements: NFR-TEST, RZ-012, RZ-013, RZ-014.
+
+R-06 removes the obsolete held-lobby expectation, quit/rescan workaround and
+replacement match. Friend joins the running solo match as seat 2. The phone
+must say “You join at the next question”; the TV must show Friend with “Next
+question”. The public view must contain exactly two players, with Friend
+waiting at score 0. New `friend-waiting-tv` and `friend-waiting-phone` stills
+capture that state.
+
+The already installed host clock is paused without resetting time, then wound
+forward in one-second increments as in C-17. Admission must occur exactly one
+question later, in the question phase, with the same Friend seat no longer
+waiting and still at score 0. The phone must have answer controls and “Score 0”,
+and the TV must show Friend thinking. `friend-playing-tv` and
+`friend-playing-phone` capture the admitted state. C-17's host reconnect probe
+expectations are scoped to this signal origin and host room endpoint; both
+phones must show Connected after the clock resumes.
+
+RZ-013 says “With 1 player the match is a score attack against a personal best
+saved on the host device, kept separately for each match length.” RZ-014 says
+“A player who joins mid-match enters at the next question with a score of 0.”
+The rules do not require returning to the picker. The game's existing join
+implementation invalidates solo-best eligibility and removes soloBest when a
+second player joins. Accordingly, R-06 continues this same match through the
+halfway scoreboard and final results, checking that no Best/New best label
+appears in multiplayer phases. The complete saved bests map must equal its
+pre-join snapshot at the end: this match must not write a solo best.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the R-06 module
+import pass. Results: `uat/evidence/X-14-uat-script-repairs/round66/validation.txt`.
+No UAT/perf, DOM tests, git commands, installs, network, app code, dependencies,
+lockfile or shared trackers were used or changed.
+
+Integrator: rerun R-06 and inspect the new Friend waiting/playing TV and phone
+stills and the same match's two-player final. This script-only repair claims
+no new browser or visual pass.
+
+## Round 67 — derive R-19 ties from falling worth
+
+Requirements: NFR-TEST, RZ-007, RZ-012, RZ-016, RZ-031, RZ-032.
+
+R-19 replaces the obsolete fresh-answer teams plan with an independent scoring
+ledger. On question 1 the leader answers wrong at worth 100: the 50-point
+player/team penalty floors at zero. One option is then marked, so the winner
+answers at worth 60 and their team receives 60 once. On question 2, two distinct
+members of the opposite team are required. The first answers wrong at worth
+100 while their team is still zero (the penalty is neutral at the floor); the
+other answers at worth 60 after that wrong mark. The two teams therefore finish
+60–60. Each winner answers only once, before the final double round, so neither
+streak bonuses nor final-round multiplication applies. Other questions skip.
+
+The host clock remains paused. Before every answer the script checks the
+marked-option count, public worth and visible TV Worth chip against the rule's
+100/60 step, and rechecks worth after the TV wait so crossing the first decay
+boundary fails. Expected player totals and team totals are calculated from
+awards and floored penalties, checked after every reveal, before the scoreboard
+tie assertion and at final standings. Diagnostics list each answer's question,
+worth, award/wrong cost and effective player/team penalty. FFA uses the same
+ledger: leader 0, winner 60, third player 0; its second-place tie is derived from
+the expected scores and compared with actual scores.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the R-19 module
+import pass. Check evidence: `uat/evidence/X-14-uat-script-repairs/round67/`.
+No UAT/perf, DOM tests, git commands, installs, network or app edits were run.
+R-06 was untouched. Integrator: rerun R-19 and inspect the existing phone/TV
+captures; this script repair claims no browser or visual pass.
+
+## Round 68 — T-08 pause uses the TV menu and phone remote
+
+Requirements: NFR-TEST, PLAT-023, TR-020, CTRL-005; D-355, D-288.
+
+T-08 retains its level selection, cook picker and full gameplay input checks.
+After Menu it now requires the TV Paused dialog with Resume holding DOM focus,
+and the phone Paused heading with the console D-pad, Choose and Back. It captures
+`tv-paused` and `phone-paused`, then clicks Choose on the phone. Resume must hide
+the TV dialog, advance the observed game tick and decrease the public game timer,
+and restore the phone stick and all four gameplay face controls with the Paused
+heading and console D-pad hidden. `tv-resumed` and `phone-resumed` capture this.
+
+The requested Resume-name search found no other phone Resume wait after Menu.
+C-29's phone Resume assertion belongs to an automatic reconnect countdown, not
+Menu; C-29d clicks Resume on the TV. Both remain unchanged.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the T-08 module
+import pass. Check evidence: `uat/evidence/X-14-uat-script-repairs/round68/`.
+No UAT/perf, DOM tests, git commands, installs, network or app edits were run.
+Integrator: rerun T-08 and inspect the paused/resumed TV and phone captures.
+This script repair claims no new browser or visual pass.
+
+
+## Round 69 — X-11 real category toggles and gameplay rotation; X-12 painted header geometry
+
+Requirements: PLAT-020/025/022/034, TR-064/061/053, CTRL-002; D-355 and D-413.
+Script changes only, in X-11-tv-selection.mjs and X-12-rabakz-teams.mjs.
+
+### Causes and changes
+
+- **X-11 step 02:** `remotePress` calls the supplied `done` predicate; “host acknowledgement” here means the focused TV option's `innerText` differs from its initial text. It does not wait for a receipt, revision or attribute. Rerun11's `08-host-failure.png` visibly has `✓ Mixed`. The running app in sibling X-14 has `game-setup.ts:multiRows`: Mixed has `values: []`, and `tv-selection.ts:settingsKey` applies those values on Enter. Circle on already-selected Mixed therefore leaves the same text. Ordinary category rows invert their chosen membership. The script moves Down from Mixed to a real unchecked category, requires its exact `□` → `✓` text change on the TV, tests Down/Up, then unchecks it. It measures option rows rather than the new tabs/list wrappers for the one-column check. X-14b's older app source has direct category rows without the synthetic Mixed entry; the locator also supports those rows. No app edits or receipt workaround.
+- **X-11 step 07:** unchanged strict Results header/stats fit assertion. See App faults found below.
+- **X-11 step 08, 1/4/8 phones:** the timed-out predicate is visibility of `.ka-controller-portrait` on the phone, not a host phase attribute. “(host)” in the timeout identifies the default clock used by the harness. `phone-route.tsx` passes `isSelectionRemote(gameLayout)` to ControllerShell; `shell.css` deliberately hides the portrait prompt and keeps the play controls visible for selection remotes. The cook-picker DOM test explicitly expects that even at 390×844. No Team size confirmation is needed: `pickStep` starts play when everybody is ready and the leader is outside the Team size rail. Keep the picker status/remote matrix, drive the existing own-cursor, Team size, take/release and all-ready flow, then resize to portrait and require the rotation prompt and hidden gameplay controls. Solo Circle starts immediately, as already documented by the script. The prompt check is retained in the gameplay state where it applies.
+- **X-11 step 08b:** the snapshot assignment was after the failing portrait wait. Moving that check after all-ready leaves snapshot/portrait capture before the eight-player transition, with the fixture's strict snapshot assertion unchanged.
+- **X-12 resultPhones:** `.ka-controller-badge` is a real span containing `Red team`, provided by Rabakz `playerView().headerBadge`; it is neither an empty wrapper nor inherently hidden. At narrow widths its padding leaves a 16 px box (x84–100, y8–42), but the identity flex track clips overflow (`phone.css` C-58 `.ka-controller-player { overflow: hidden }`). Its box can extend into the heading (x87.5–154, y14.5–35.5) without painted overlap. Inspected `39-phone1-failure.png`: seat, truncated name, truncated Watch the TV, check mark, Menu and Leave; no team chip painted over the heading. D-413 requires the visible header to remain separated and retains the connection mark while dropping its word; it does not mandate measuring invisible layout boxes. The geometry check now excludes display:none, visibility:hidden, zero-opacity and fully ancestor-clipped elements. Partially visible elements retain their entire original rectangle and the existing containment/overlap tolerances. Missing required elements still fail. The adjacent `3-1-1-answer-grid-390x844-header.json` is from the earlier answering state: it contains Red team ink and `chipClipped: true`, not the scoreboard state. That separate C-83 fault remains strict and is already aggregated by the slice.
+- **X-12 continuation:** header geometry failures and the following leader fit failure are collected in the existing `appFaults` array, which throws at slice end. Each viewport writes `*-header-faults.json`; later questions, final Results and remaining scenarios can run even if a real header fault remains. Assertions and thresholds are retained.
+
+### App faults found
+
+- **C-91 / X-11 step 07, Results at 390×844:** `.phone-menu-status` clips text without an ellipsis. Rerun11 log measures left136, right251, top14.5, bottom35.5 (115×21 px); clientWidth115 versus scrollWidth204, clientHeight21 versus scrollHeight21. Keep `Results header and stats fit` strict. Fix belongs to C-91; no app modification here.
+- **Existing C-83 / X-12 answering header at 390×844:** adjacent JSON reports `Red team`, padding box x92–163.65625 / y8–42, ink extending to x184.84375 and `chipClipped:true`. This is distinct from the fully clipped scoreboard badge. Existing strict C-83 check and aggregate failure remain.
+
+### Close-out and Requests
+
+No UAT/perf, DOM tests, git commands, installs, network or app edits. Integrator should rerun X-11/X-12 and inspect the category toggle, all three gameplay rotation prompts, eight-player watcher fixture and post-scoreboard X-12 evidence. No browser pass is claimed by this repair. Validation results are recorded under `uat/evidence/X-14-uat-script-repairs/round69/`.
+
+Both TypeScript builds, changed-file ESLint, design lint and both slice imports pass. `round69/checks.json` records command outcomes; the final root typecheck log is `round69/typecheck.log`.

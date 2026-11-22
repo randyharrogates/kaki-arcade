@@ -8,7 +8,7 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
-/** @typedef {{level: import('../../games/tabao-rush/src/rules/state').Level, cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
+/** @typedef {{level: import('../../games/tabao-rush/src/rules/state').Level, cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number, timer: {remaining: number, total: number}}} View */
 /** @param {import('playwright').Page} page */
 async function view(page) {
   return page.evaluate(() => /** @type {{__trControllerView: View}} */ (/** @type {unknown} */ (window)).__trControllerView);
@@ -169,6 +169,28 @@ export default async function controller(h) {
   } finally {await phone.mouse.up();}
   // Start is blocked by the kit schema; exercise the existing shell pause route.
   await tvAction(h, phone, 'Menu');
-  await phone.getByRole('button',{name:'Resume',exact:true}).waitFor();
+  const paused=h.host.getByRole('dialog',{name:'Paused',exact:true});
+  await paused.waitFor();
+  await h.until(()=>paused.getByRole('button',{name:'Resume',exact:true}).evaluate(button=>document.activeElement===button),
+    {label:'TV Resume focused',timeoutMs:5000});
+  await phone.getByRole('heading',{name:'Paused',exact:true}).waitFor();
+  await phone.locator('[data-part="console-menu-pad"]').waitFor();
+  const choose=phone.getByRole('button',{name:'Choose',exact:true});
+  await choose.waitFor();
+  await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
+  await h.shot('tv-paused');
   await h.shot('phone-paused',phone);
+  const pausedView=await view(h.host);
+  await choose.click();
+  await paused.waitFor({state:'hidden'});
+  await h.host.waitForFunction(before=>{
+    const current=/** @type {{__trControllerView:View}} */ (/** @type {unknown} */ (window)).__trControllerView;
+    return current.tick>before.tick && current.timer.remaining<before.timer.remaining;
+  },pausedView,{timeout:5000});
+  await phone.getByRole('heading',{name:'Paused',exact:true}).waitFor({state:'hidden'});
+  await phone.locator('.ka-stick').waitFor();
+  for(const id of ['cross','circle','square','triangle']) await phone.locator(`[data-target="${id}"]`).waitFor();
+  await phone.locator('[data-part="console-menu-pad"]').waitFor({state:'hidden'});
+  await h.shot('tv-resumed');
+  await h.shot('phone-resumed',phone);
 }

@@ -285,17 +285,39 @@ export default async function teamsAndClocks(h) {
           const headerFaults = await header.evaluate(el => {
             const headerBox = el.getBoundingClientRect();
             const parts = ['.ka-controller-seat', '.ka-controller-player strong', '.ka-controller-badge', '.ka-controller-heading', '.ka-controller-link', '.phone-menu-actions'];
-            const boxes = parts.map(name => ({ name, box: el.querySelector(name)?.getBoundingClientRect() }));
+            // Exclude fully unpainted boxes, including clipping by the identity flex track.
+            // Partially visible elements retain their full box and strict checks.
+            // A badge can have a 16 px padding box entirely outside that track.
+            const boxes = parts.flatMap(/** @returns {{name: string, box: DOMRect | undefined}[]} */ name => {
+              const node = el.querySelector(name);
+              if (!node) return [{ name, box: undefined }];
+              const rect = node.getBoundingClientRect();
+              let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom;
+              /** @type {Element | null} */ let ancestor = node;
+              for (; ancestor; ancestor = ancestor.parentElement) {
+                const style = getComputedStyle(ancestor);
+                if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return [];
+                if (ancestor === node) continue;
+                const clip = ancestor.getBoundingClientRect();
+                if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowX)) { left = Math.max(left, clip.left); right = Math.min(right, clip.right); }
+                if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowY)) { top = Math.max(top, clip.top); bottom = Math.min(bottom, clip.bottom); }
+              }
+              if (right <= left || bottom <= top) return [];
+              return [{ name, box: rect }];
+            });
             const faults = boxes.flatMap(({ name, box }) => !box?.width || !box.height || box.left < headerBox.left - 1 || box.right > headerBox.right + 1 || box.top < headerBox.top - 1 || box.bottom > headerBox.bottom + 1 ? [`${name} outside header: ${JSON.stringify({ box, headerBox })}`] : []);
             for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
               if (a.box && b.box && a.box.left < b.box.right - 1 && b.box.left < a.box.right - 1 && a.box.top < b.box.bottom - 1 && b.box.top < a.box.bottom - 1) faults.push(`${a.name} overlaps ${b.name}: ${JSON.stringify({ a: a.box, b: b.box })}`);
             }
             return faults;
           });
-          assert.deepEqual(headerFaults, [], `D-413 header containment and separation at ${String(width)}×${String(height)}`);
+          await writeFile(joinPath(h.evidence, `${label}-${String(role)}-${String(width)}x${String(height)}-header-faults.json`), JSON.stringify(headerFaults, null, 2) + '\n');
+          try { assert.deepEqual(headerFaults, [], `D-413 header containment and separation at ${String(width)}×${String(height)}`); }
+          catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
           assert.doesNotMatch(await phone.locator('.ka-controller-shell').innerText(), /Place|Team score|Your points/);
           assert.match(await h.host.locator('body').innerText(), /continue/i);
-          await fits(phone, '.ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
+          try { await fits(phone, '.ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part]'); }
+          catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
         } else {
           const panel = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
           await until(async () => (await panel.innerText()).includes('Team score'), 'non-leader team stats');
