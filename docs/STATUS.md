@@ -268,7 +268,9 @@ None run yet (`UAT.md` §5).
 - Wok Kaki: one level-select Choose took the leader's cook in the production build (rerun 10b T-08, T-10); C-87 merged 2026-11-22; rerun 11 T-10 passed (stills seen), T-08 re-runs in rerun 12 after a script fix (D-427).
 - Wok Kaki co-op results named one cook the winner and showed no stars; C-90 shows the kitchen's stars and shared score (merged 2026-11-22, UAT in rerun 12 T-17; D-430).
 - Phone header: the cook picker said "1 cooks"; the portrait results status cut off with no ellipsis; the portrait cook-picker remote printed its status over "Connected" — C-91 and C-92 merged 2026-11-22 (UAT in rerun 12 X-11, T-09; D-431, D-432).
-- The 30-minute development soak: heap passes with Preact debug off (soak30j, 2.9 %); C-76's growth was Preact's development owner history. Input loss in soak30j was the soak driver pressing on an empty layout; X-08 r22 fixed it; soak30k running 2026-11-22.
+- The 30-minute development soak: heap passes with Preact debug off (soak30j, 2.9 %). soak30m (2026-11-22) had no crash and no phone close; its only PERF-030 fault was nine Rabakz answers refused with no acknowledgement. C-99 (merged, D-442) answers those with named receipts and X-08 r26 counts a named refusal as acknowledged; the full check then found C-99 regressions (C-102, D-444, in progress). The next soak waits for C-102.
+- Results places shared by two or more players or teams now show "=1" (C-98, D-440, merged; UAT in rerun 14 R-19 passed). The short-landscape leader remote keeps Choose clear of Leave (C-100, D-441, merged; rerun 15 C-09 passed, stills seen). A Wok Kaki bot holding food with nothing to do no longer stands still (C-101, merged; X-13 rerun pending).
+- A backgrounded TV tab cannot be made genuinely hidden in UAT, so X-12 simulates it (D-443); a real TV browser check is open (OQ-073).
 - Under heavy machine load Wok Kaki's game clock ran at about 0.69× real time (rerun 9 X-13); to be checked against PERF-001 on a quiet machine.
 - A tap made just before a pause ends can still land as play restarts (F-03).
 
