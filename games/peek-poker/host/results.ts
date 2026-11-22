@@ -10,6 +10,11 @@ export function resultsBoard(root: HTMLElement, view: PokerPublicView, reduced: 
   const title=document.createElement('h1');
   const winners=board.filter(p=>p.place === 1);
   title.textContent=final && view.players.length === 1 ? 'Match complete' : winners.length === 1 ? `${winners[0]?.name ?? ''} ${final ? 'wins!' : 'leads'}` : `${String(winners.length)} players share first`;
+  if(winners.length === 1 && !(final && view.players.length === 1)) {
+    const name=document.createElement('span');name.className='pp-winner-name';name.textContent=winners[0]?.name ?? '';name.title=name.textContent;
+    const outcome=document.createElement('span');outcome.textContent=final ? ' wins!' : ' leads';
+    title.className='pp-winner-title';title.replaceChildren(name,outcome);
+  }
   const score=document.createElement('strong');score.className='pp-winning-score';score.textContent=String(board[0]?.score ?? 0);
   const winnerLine=document.createElement('div');winnerLine.className='pp-winner-line';
   for(const p of winners) {const seat=document.createElement('b');seat.className='pp-seat';seat.style.background=p.colour;seat.style.color=SEAT_NUMERAL;seat.textContent=String(p.seat);seat.title=p.name;winnerLine.append(seat);}
