@@ -323,7 +323,12 @@ export default async function teamsAndClocks(h) {
           await until(async () => (await panel.innerText()).includes('Team score'), 'non-leader team stats');
           for (const text of ['Place', 'Red team', 'Team score', 'Your points']) assert.ok((await panel.innerText()).includes(text));
           assert.equal(await header.locator('.ka-controller-badge').innerText(), 'Red team');
-          assert.equal(await header.locator('.ka-controller-heading').innerText(), 'Watch the TV');
+          // Delivery strips leader-only Continue, so gameplayWatchHeading currently
+          // misses this scoreboard. Keep the intended status strict and collect the
+          // app fault without a missing-element innerText timeout stopping the slice.
+          try {
+            assert.deepEqual(await header.locator('.ka-controller-heading').allTextContents(), ['Watch the TV'], `${label} non-leader scoreboard heading at ${String(width)}×${String(height)}`);
+          } catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
           await fits(phone, '.ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-private-panel:not(.ka-private-ghost) > *');
         }
         await shot(`${label}-${String(role)}-${String(width)}x${String(height)}-${final && width === 390 ? 'rotate-only' : final ? 'compact-heading' : index === 0 ? 'remote-menu-leave' : 'team-stats-watch-tv'}-phone`, phone);

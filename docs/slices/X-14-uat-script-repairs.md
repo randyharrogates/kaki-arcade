@@ -3745,3 +3745,61 @@ ESLint with zero warnings, design lint and the R-19 module load check.
 Initial ESLint found an unused local left by the consolidated stats check;
 it was removed. The first load-check invocation omitted the slice path;
 the corrected full-path invocation loads 1/1 modules.
+
+## Round 76 — X-12 non-leader scoreboard heading
+
+Requirements: PLAT-022, PLAT-023, RZ-016, RZ-032.
+
+Read the round-61/49 brief, main's D-375, D-377, D-378 and D-413,
+R-21's slice note, and the rerun12 X-12 log. Inspected the supplied
+`X-14/uat/evidence/X-12-rabakz-teams/rerun12-1122/41-phone2-failure.png`:
+seat 2 / X12Guest2 has the Red team badge, Connected and Menu, with no
+heading; the private panel shows Place 1st, Red team, Team score 270 and
+Your points 60.
+
+### App faults found
+
+**Non-leader scoreboard status is lost after audience filtering.** D-375
+keeps Menu for every phone and gives only the leader the Continue remote.
+D-377 preserves the gameplay header for this follower view; D-378 explicitly
+keeps non-leaders on R-21's team-stat view. R-21 supplies the team badge and
+private stats, without declaring the badge a replacement for a status.
+D-413 concerns the connection word Connected on compact menu headers, not
+removing the gameplay heading. None of these decisions authorises replacing
+Watch the TV with the team chip; none explicitly dictates that literal status
+copy either. The existing app implementation and its non-DOM test establish
+the intended exact copy as `Watch the TV` (PLAT-022 / D-377 in the helper's
+comment), so that assertion remains strict.
+
+Exact cause: Rabakz `rules/views.ts` emits only a leader-audience `continue`
+control on the scoreboard. `packages/platform/src/session/index.ts` calls
+`layoutFor(sourceLayout, isLeader)`; `game/layout.ts` removes that control
+from the non-leader's delivered layout. In `apps/web/src/phone-route.tsx`,
+GamePage's non-menu heading falls through to `gameplayWatchHeading(view)`.
+That helper requires `scoreboardRemote(view)`, which recognises the phase by
+finding the now-absent Continue control in `view.gameLayout.controls`.
+It therefore returns undefined for the real follower, despite its test using
+an unfiltered layout. Rabakz `playerView()` independently supplies
+`headerBadge: Red team`; ControllerShell renders badge and heading separately,
+so the badge does not suppress or replace a heading.
+
+X-12 now asserts the heading text array is exactly `['Watch the TV']`.
+A missing element produces `[]` immediately instead of blocking on innerText.
+The assertion failure enters the existing `appFaults` list and final
+AggregateError, allowing the existing fit checks, screenshots, orientations
+and later scenarios to continue. The exact Red team badge and private-stat
+assertions remain unchanged. App code is untouched.
+
+### Close-out and Requests
+
+Runtime and visual acceptance remain with the integrator; no new screenshots
+or UAT pass are claimed. App owner: fix scoreboard recognition for the
+filtered non-leader layout. Integrator: rerun X-12 and inspect both phone
+orientations and the final aggregate faults after the app repair.
+
+Validation passed with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `pnpm exec tsc -b`,
+`pnpm exec tsc -b tsconfig.build.json`, changed-file ESLint with zero warnings,
+design lint and the X-12 module load check (1/1). Only the X-12 script and
+this appended Round 76 note were edited. No UAT/perf, DOM tests, installs,
+network or git commands were run.
