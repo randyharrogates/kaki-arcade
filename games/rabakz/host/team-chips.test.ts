@@ -59,7 +59,7 @@ it('RZ-012 awards a tied team once and retains a departed winner’s team award'
 it.each([[0, 0, 1, 100], [0, 2, 1, 150], [9, 2, 1, 300], [0, 0, 2, 100]] as const)(
   'RZ-012 published award equals team score change: round %i streak %i winners %i gain %i', (round, streak, count, gain) => {
     const open = scenario('open');
-    let state: State = { ...open, round, teams: true, players: open.players.map((p, i) => ({ ...p, streak, info: { ...p.info, team: (i % 2) as TeamId } })) };
+    let state: State = { ...open, round, teams: true, teamScores: [0, 0], teamChanges: [0, 0], players: open.players.map((p, i) => ({ ...p, streak, info: { ...p.info, team: (i % 2) as TeamId } })) };
     const before = state.teamScores;
     state = advance(state, [0, 2].slice(0, count).map(i => answer(state, i, state.questions[round]?.correct ?? 0)));
     while (state.phase === 'question') state = advance(state);
@@ -70,7 +70,7 @@ it.each([[0, 0, 1, 100], [0, 2, 1, 150], [9, 2, 1, 300], [0, 0, 2, 100]] as cons
 
 it('RZ-012 fits eight tied winners across both teams without a streak', () => {
   const open = scenario('open');
-  let state: State = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as TeamId } })) };
+  let state: State = { ...open, teams: true, teamScores: [0, 0], teamChanges: [0, 0], players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as TeamId } })) };
   state = advance(state, state.players.map((_, i) => answer(state, i, state.questions[0]?.correct ?? 0)));
   while (state.phase === 'question') state = advance(state);
   const view = rabakz.publicView(state);
