@@ -302,6 +302,25 @@ export default async function teamsAndClocks(h) {
         await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
         await resizeViewport(phone, { width: need(width), height: need(height) });
         await until(() => phone.locator(final ? '.phone-game-page[data-results="true"]' : '.ka-controller-shell').isVisible(), `${label} ${String(role)} ready`);
+        // ResizeObserver/Preact can still hold the previous landscape area when
+        // setViewportSize resolves. Paused phone clocks must render those frames.
+        // Match the app's resize test: current engine area equals current play area.
+        await check(`${label} ${String(role)} resize settled`, async () => {
+          await until(async () => {
+            await phone.clock.runFor(50);
+            return phone.evaluate(() => {
+              const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')].filter(el => {
+                const box = el.getBoundingClientRect();
+                return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+              });
+              return engines.every(el => {
+                const engine = el.getBoundingClientRect();
+                const play = el.closest('.ka-controller-play')?.getBoundingClientRect();
+                return !!play && engine.width === play.width && engine.height === play.height;
+              });
+            });
+          }, 'controller layout matches resized play area');
+        });
         const header = phone.locator('.ka-controller-header');
         if (final) {
           await check(`${label} ${String(role)} final status`, async () => {
@@ -408,7 +427,6 @@ export default async function teamsAndClocks(h) {
     await h.host.bringToFront();
     await h.host.waitForFunction(() => document.visibilityState === 'visible', undefined, { timeout: 10000 });
     const browser = h.host.context().browser(); assert.ok(browser, 'Chromium browser required');
-    const browserSession = await browser.newBrowserCDPSession();
     const session = await h.host.context().newCDPSession(h.host);
     /** @type {Page | undefined} */ let cover;
     /** @type {import('playwright').CDPSession | undefined} */ let coverSession;
@@ -416,21 +434,15 @@ export default async function teamsAndClocks(h) {
     const diagnostics = [];
     try {
       const hostWindow = await session.send('Browser.getWindowForTarget');
-      // Chromium creates a tab, rather than window.open's popup window. Match the
-      // returned target explicitly; unrelated phone pages must never become cover.
-      const { targetInfo: hostTarget } = await session.send('Target.getTargetInfo');
-      const { targetId } = await browserSession.send('Target.createTarget', { url: 'about:blank', newWindow: false, background: false, ...(hostTarget.browserContextId ? { browserContextId: hostTarget.browserContextId } : {}) });
-      for (let attempt = 0; attempt < 100 && !cover; attempt++) {
-        for (const page of h.host.context().pages()) {
-          if (page === h.host) continue;
-          const candidate = await h.host.context().newCDPSession(page);
-          const { targetInfo } = await candidate.send('Target.getTargetInfo');
-          if (targetInfo.targetId === targetId) { cover = page; coverSession = candidate; break; }
-          await candidate.detach().catch(/** @param {unknown} error */ error => { diagnostics.push({ cleanup: 'candidate detach', error: String(error) }); });
-        }
-        if (!cover) await delay(50);
-      }
-      assert.ok(cover && coverSession, 'Created cover target attached in host context');
+      // Open from the TV with no popup features: Target.createTarget does not
+      // select the TV's native window, even when browserContextId matches.
+      [cover] = await Promise.all([
+        h.host.waitForEvent('popup'),
+        h.host.evaluate(() => { window.open('about:blank', '_blank'); }),
+      ]);
+      assert.equal(cover.context(), h.host.context(), 'Cover shares the host browser context');
+      assert.equal(await cover.opener(), h.host, 'Cover was opened by the TV');
+      coverSession = await h.host.context().newCDPSession(cover);
       const coverWindow = await coverSession.send('Browser.getWindowForTarget');
       diagnostics.push({ hostWindow, coverWindow });
       assert.equal(coverWindow.windowId, hostWindow.windowId, 'Cover must be a tab in the host window');
@@ -454,7 +466,7 @@ export default async function teamsAndClocks(h) {
       primaryError = error; throw error;
     } finally {
       // Detach while the targets still exist. No cleanup error replaces the failure.
-      await Promise.all([session, coverSession, browserSession].filter(s => s !== undefined).map(s => s.detach().catch(/** @param {unknown} error */ error => { diagnostics.push({ cleanup: 'detach', error: String(error) }); })));
+      await Promise.all([session, coverSession].filter(s => s !== undefined).map(s => s.detach().catch(/** @param {unknown} error */ error => { diagnostics.push({ cleanup: 'detach', error: String(error) }); })));
       try {
       await writeFile(joinPath(h.evidence, `${label}-visibility.json`), JSON.stringify(diagnostics, null, 2) + '\n');
       await cover?.close();
@@ -473,7 +485,7 @@ export default async function teamsAndClocks(h) {
   }
   /** @param {string} label */
   async function hideTv(label) {
-    await backgroundTv(label);
+    await check(`${label} real background TV`, () => backgroundTv(label));
     await clocks(label);
     await shot(`${label}-resynchronised-tv`); await shot(`${label}-resynchronised-phone`, need(phones[0]));
   }
@@ -540,7 +552,7 @@ export default async function teamsAndClocks(h) {
       }
       if (round === 2 && seconds === 30) {
         // Hide during the reveal; inspect the returned phase and the next question's clocks.
-        await backgroundTv('hidden-8s-during-reveal');
+        await check('hidden-8s-during-reveal real background TV', () => backgroundTv('hidden-8s-during-reveal'));
         const returned = await view();
         await check('X-12-rabakz-teams post-condition 444', () => { assert.ok(returned.phase === 'reveal' && returned.round === 2 || returned.phase === 'question' && returned.round === 3, 'Reveal hide returns to same reveal or its next question'); });
         await shot(`hidden-8s-during-reveal-returned-${returned.phase}-tv`);

@@ -4798,3 +4798,49 @@ No UAT/perf, DOM tests, git commands, dependencies, app code, tools/uat or
 other slices changed. Integrator: rerun the two bot rounds and visually review
 cook arrival/neutral and exact one-human results. Static checks are not a
 browser pass.
+
+## Round 93 — X-12 Rabakz teams: native tab and settled resize
+
+### Classification and changes
+
+- **Script fault:** rerun15 hard stop at the old slice line 436 was a native
+  window-ID comparison, not a count: `hostWindow.windowId = 1`,
+  `coverWindow.windowId = 10` (both bounds 1920×1080). The log and
+  `hidden-8s-mid-question-30s-visibility.json` agree. Harness phone creation
+  (`tools/uat/harness.ts:276–295`) uses a separate context per phone; phones
+  were not ten tabs in the host context. `Target.createTarget` with the host's
+  browserContextId did not select its native window. Open the cover from the
+  host via `window.open('about:blank', '_blank')` without popup features, capture
+  the host's popup event, assert its context and opener, then keep the exact
+  native window-ID equality and genuine eight-second hidden-state assertions.
+- **Script fault:** post-condition 66 ran after `resizeViewport` with no render
+  settling while the phone clock was paused. At 390×844 the controls client was
+  390×772 but scroll was 844×772; pad left/right 94.234375/468.375, Choose
+  687/831 and Back 562.625/706.625. Inspected `38-phone1-failure.png`: the later
+  still has a portrait D-pad and Choose/Back within the viewport. Current app
+  `apps/web/src/phone-route.tsx:148–164` measures via ResizeObserver and resize
+  events, then updates area state; renderer dimensions come from that area
+  (`packages/controller-kit/src/layout-renderer.ts:477`). Result-phone checks
+  now advance the phone clock 50 ms per bounded settling poll and require each
+  visible engine's dimensions to equal its current play area, following the
+  geometry signal in `apps/web/src/phone-controller-resize.dom.test.ts:40–49`.
+  Settling failure is collected, and the original geometry and data-fits checks
+  still run unchanged. No fit threshold or assertion was loosened. No persistent
+  app fault is established by the supplied evidence; if the settled rerun still
+  overflows, retain the failure and report it as an app fault.
+- **D-437:** both background-TV call sites now use the existing postcondition
+  collector. A visibility/window failure remains a failure and cleanup restores
+  the TV before independent clocks, screenshots and subsequent questions run.
+  No stale expectation identified. No tools/uat or app fault requiring edits.
+
+### Close-out and Requests
+
+Passed `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`, ESLint on the
+changed slice and module-load check (1/1), with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. No UAT/perf, DOM tests, git,
+dependencies, app code, tools/uat or other slices changed. Integrator must
+rerun X-12 and confirm same-window cover/hidden evidence and settled portrait
+geometry; static checks do not establish a browser pass.
+
+The requested external summary path is outside the sandbox's writable roots;
+summary is saved as `docs/slices/X-14.r93.last.txt` instead.
