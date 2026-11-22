@@ -1,0 +1,60 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-99
+
+ ❯ packages/netcode/src/netcode.test.ts (37 tests | 1 failed) 66ms
+   × PERF-030 rate-limited actions receive named receipts; only malformed receipts report invalid-host-message 3ms
+ ❯ apps/web/src/view-channel.test.ts (8 tests | 1 failed) 7ms
+   × PLAT-011 CTRL-001 settings views preserve picker actions without admitting stale numeric revisions 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/view-channel.test.ts > PLAT-011 CTRL-001 settings views preserve picker actions without admitting stale numeric revisions
+AssertionError: expected { v: 1, t: 'action-receipt', …(4) } to match object { rev: 2 }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "rev": 2,
++   "rev": 0,
+  }
+
+ ❯ apps/web/src/view-channel.test.ts:48:19
+     46|   expect(channel.receive({ ...action, viewRev: 0 })).toBeNull();
+     47|   channel.send({ v: 1, t: 'view', rev: 8, view: null }, send);
+     48|   expect(sent.findLast(m => m.t === 'view')).toMatchObject({ rev: 2 });
+       |                   ^
+     49|   expect(channel.receive(action)).toBeNull();
+     50| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/netcode/src/netcode.test.ts > PERF-030 rate-limited actions receive named receipts; only malformed receipts report invalid-host-message
+AssertionError: expected [] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "reason": "peer-action-rate-limit",
+  "t": "action-receipt",
+}
+
++ Received:
+[]
+
+ ❯ packages/netcode/src/netcode.test.ts:639:20
+    637|   if (!channel) throw Error('Missing control');
+    638|   for (let i = 0; i < 41; i++) channel.onmessage?.({ data: JSON.string…
+    639|   clock.advance(25);
+       |                    ^
+    640|   expect(received).toContainEqual(expect.objectContaining({ t: 'action…
+    641|   host.sendHost({ v, t: 'view', rev: -1, view: null });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 8 passed (10)
+      Tests  2 failed | 546 passed (548)
+   Start at  18:55:02
+   Duration  38.76s (transform 770ms, setup 0ms, import 1.13s, tests 43.18s, environment 0ms)
+

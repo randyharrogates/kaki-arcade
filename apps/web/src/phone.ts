@@ -68,6 +68,7 @@ export const phoneCopy = {
 } as const;
 export type PhoneState = keyof typeof phoneCopy;
 export interface PhoneView {
+  actionReceipt?: Extract<HostMessage, { t: 'action-receipt' }>;
   settings?: PhoneSettings | null;
   rejoinSeats?: RejoinSeat[] | undefined;
   waiting?: { message: string | null; countdown: number | null } | undefined;
@@ -159,7 +160,12 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     changed(view);
   }
   function message(message: HostMessage): void {
-    if (message.t === 'view' && rejoinSeats(message.view)) { cancelConnecting(); view = { ...view, rejoinSeats: rejoinSeats(message.view) ?? [] }; changed(view); }
+    if (message.t === 'action-receipt') {
+      if (import.meta.env.DEV) {
+        try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-receipt', controlId: message.control, reason: message.reason, accepted: message.reason === null }); } catch { /* Diagnostics cannot affect delivery. */ }
+      }
+      view = { ...view, actionReceipt: message }; changed(view); }
+    else if (message.t === 'view' && rejoinSeats(message.view)) { cancelConnecting(); view = { ...view, rejoinSeats: rejoinSeats(message.view) ?? [] }; changed(view); }
     else if (message.t === 'view' && rejoinWaiting(message.view)) {
       const waiting = rejoinWaiting(message.view);
       // The host ends a rejoin with an explicit null/null snapshot, not an absent view.

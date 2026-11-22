@@ -1,3 +1,4 @@
+import { actionRefusal } from './action-refusal';
 import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
 import type { AppSessionEvent } from './session-adapter';
 import { rotateMusic } from '@kaki/platform';
@@ -491,6 +492,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       peer: (id, peer) => { if (pairing === 'closed-room') { peer.close(); return; } run(() => { peers.set(id, peer); roomAdapter?.attach(id, peer); }); },
       control: (id, message) => {
         const drop = (reason: string): void => {
+          const receipt = actionRefusal(message, reason);
+          if (receipt) peers.get(id)?.sendHost(receipt);
           if (import.meta.env.DEV) {
             try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason, connectionId: id, seat: roomAdapter?.room.players.find(p => p.connectionId === id)?.seat ?? 0, message }); } catch { /* Diagnostics cannot affect delivery. */ }
           }
@@ -500,7 +503,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (!checked.ok) { drop('host-invalid-message'); return; }
         if (!current() || terminal()) { drop('host-inactive-attempt'); return; }
         const abandoned = (): void => { drop('host-start-abandoned'); };
-        if (!roomAdapter && import.meta.env.DEV) pendingDrops.add(abandoned);
+        if (!roomAdapter) pendingDrops.add(abandoned);
         run(() => { pendingDrops.delete(abandoned); const value = checked.value;
           if ((value.t === 'action' || value.t === 'picker-input') && roomAdapter?.room.players.some(p => p.connectionId === id && p.disconnectedAt === null && !isLocalSeat(p))) deps.phonePress?.();
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && typeof value.data.control === 'string' && value.data.control.startsWith('console-')) { sessionInput(id, value); return; }

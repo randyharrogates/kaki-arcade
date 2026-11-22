@@ -128,7 +128,7 @@ it('DATA-003 wires load, reconnect and unavailable counts to drained lifecycle k
   await expect(f.deps.session?.start('rabakz', createRoom())).rejects.toThrow('offline');
   const callbacks = { peer: vi.fn(), control: vi.fn(), dropped: vi.fn(), quality: vi.fn(), state: vi.fn() } satisfies DialCallbacks;
   const pending = f.deps.dial(undefined, callbacks, () => undefined);
-  f.options.onPairingState?.('connected'); f.options.onPairingState?.('reconnecting'); f.options.onError('socket-unavailable');
+  f.options.onPairingState?.('connected'); f.options.onPairingState?.('reconnecting'); f.options.onError('socket-unavailable'); f.options.onError('invalid-host-message');
   await expect(pending).rejects.toThrow('socket-unavailable');
   f.documentEvents.dispatchEvent(new Event('visibilitychange'));
   expect(f.fetch).toHaveBeenCalledTimes(1);
@@ -139,7 +139,7 @@ it('DATA-003 wires load, reconnect and unavailable counts to drained lifecycle k
   expect(typeof init?.body).toBe('string');
   expect(init).toEqual({ method: 'POST', body: init?.body, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' });
   // A string body uses the browser's text/plain content type without preflight.
-  expect(JSON.parse(init?.body as string)).toEqual({ 'error:host:load': 1, 'reconnect:signal': 1, 'error:signal:unavailable': 1 });
+  expect(JSON.parse(init?.body as string)).toEqual({ 'error:host:load': 1, 'reconnect:signal': 1, 'error:signal:unavailable': 1, 'error:host:session': 1 });
   f.windowEvents.dispatchEvent(new Event('pagehide')); expect(f.fetch).toHaveBeenCalledTimes(1);
   await expect(f.deps.session?.start('rabakz', createRoom())).rejects.toThrow();
   f.windowEvents.dispatchEvent(new Event('pagehide')); expect(f.fetch).toHaveBeenCalledTimes(2);

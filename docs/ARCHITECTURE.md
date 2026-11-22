@@ -76,6 +76,8 @@ interface GameModule<State, Settings, View> {
   save?(state: State): JsonValue;                 // what the console may store at any time
   init(seed: number, players: PlayerInfo[], settings: Settings, context: InitContext): State;
   step(state: State, inputs: StepInputs, dtMs: number): State;   // pure, deterministic
+  actionReason?(state: State, action: PlayerAction): string | null;
+  actionOutcome?(before: State, after: State, action: PlayerAction): string | null;
   join(state: State, player: PlayerInfo): State;  // mid-match (PLAT-008)
   joinTeam?(state: State): TeamId; // running team match (PLAT-008, D-285)
   leave(state: State, player: PlayerId): State;
@@ -91,6 +93,33 @@ interface GameModule<State, Settings, View> {
   scrambleSecrets?(state: State, viewer: PlayerId | null, salt: number): State;
 }
 ```
+
+**Retired taps and receipts (C-99; RZ-006, PLAT-030, PERF-030).** The wire bridge
+and session validator retain eligibility for only the immediately previous layout for
+500 ms after its successful replacement. The tapped control/value must have been enabled
+and in that player's audience in the retained snapshot. Older or expired retired taps are
+refused. Existing unchanged-control continuity remains separate. Retired taps retain the
+original game layout `revision`, carry host-only `retired: true`, and carry a host-stamped
+`receivedAt` in milliseconds. `layoutRevision` preserves the original game layout identity
+even when unchanged-control continuity remaps `revision` to the current layout. The optional game layout `inputEpoch` is copied from the original snapshot to host-only action `layoutEpoch`; audience filtering preserves it, output comparison includes it, and continuity never crosses epochs. Phone JSON cannot set these host-stamped fields. Recordings retain these
+fields, keeping rules pure and replay deterministic; harness taps without a timestamp use
+simulation time.
+
+`GameModule.actionReason?(state, action)` returns null to admit or a named reason to refuse.
+For retired taps it replaces current-layout validation and requires explicit game opt-in;
+other games default to `closed`. For ordinary taps it supplements current-layout validation.
+`actionOutcome?(before, after, action)` optionally reports the final outcome when actions in
+a batch can close later actions. Rabakz checks retired answer question identity using the
+original layout revision (question) and `layoutEpoch` (all-wrong answer cycle) and uses host receive timestamps for its 250 ms tie rule. An earlier cycle is refused as `wrong-cycle`.
+The session maps wire revisions to game revisions without remapping a retired tap to the
+new question. The optional `SessionTransport.receipt` sends exactly one outcome for each
+validated tap, including session gates and queue disposal. The independent reliable host
+message `action-receipt` contains the original wire `rev`, bounded sanitised `control` echo, scalar/null `value`,
+and nullable `reason`: null means applied; a string names refusal. It never advances layout
+or view revision counters. The phone retains the latest receipt in `PhoneView.actionReceipt`.
+Receipts go only to the answering connection. The peer queues up to 256 receipts and retries every 25 ms under control-channel backpressure; overflow explicitly reports `receipt-queue-overflow` and closes the connection rather than silently dropping an outcome.
+These additive interface changes are necessary because current-layout validation otherwise
+discards an input before the game can apply its simultaneous-answer rule.
 
 `pauseOnDisconnect(state)` lets a game restrict automatic disconnect pauses to live
 play (for example, excluding scoreboards and final screens); omission defaults to true.

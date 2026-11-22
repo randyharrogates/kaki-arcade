@@ -177,6 +177,8 @@ export interface ControllerLayout {
    * whether an output from an older revision is stale and should be dropped.
    */
   readonly revision: number;
+  /** Game-owned answer/input cycle, independent of presentation revisions. */
+  readonly inputEpoch?: number;
   readonly controls: readonly LayoutControl[];
 }
 interface BlockBase {
@@ -550,9 +552,11 @@ export function checkLayout(layout: unknown): string[] {
   if (notJson !== null) return [notJson];
   if (!isObject(layout)) return ['layout: must be an object'];
   const problems = new Problems();
-  problems.keys('layout', layout, ['revision', 'controls']);
+  problems.keys('layout', layout, ['revision', 'inputEpoch', 'controls']);
   if (!isWhole(layout.revision, 0))
     problems.add('layout', 'revision must be a whole number of at least 0');
+  if (layout.inputEpoch !== undefined && !isWhole(layout.inputEpoch, 0))
+    problems.add('layout', 'inputEpoch must be a whole number of at least 0');
   const controls = layout.controls;
   if (!Array.isArray(controls)) {
     problems.add('layout', 'controls must be a list');
@@ -721,6 +725,7 @@ export function layoutFor(layout: ControllerLayout, isLeader: boolean): Controll
   if (layout.controls.every((control) => inAudience(control, isLeader))) return layout;
   return {
     revision: layout.revision,
+    ...(layout.inputEpoch === undefined ? {} : { inputEpoch: layout.inputEpoch }),
     controls: layout.controls.filter((control) => inAudience(control, isLeader)),
   };
 }

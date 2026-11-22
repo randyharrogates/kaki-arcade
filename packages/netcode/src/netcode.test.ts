@@ -602,3 +602,45 @@ it('C-80 bounds decoded actions and refuses aggregate floods before decoding (CT
     expect(receipts).toHaveLength(drops);
   } finally { host.close(); decode.mockRestore(); vi.unstubAllGlobals(); }
 });
+
+it('C-99 retries receipts under backpressure in order without duplicates, with a bounded queue', () => {
+  const clock = new Clock(), pc = new FakePC(clock), phonePC = new FakePC(clock);
+  const errors: string[] = [], received: unknown[] = [];
+  const host = createPeer({ ...peerOptions(clock, pc), role: 'host', onError: error => errors.push(error) });
+  const phone = createPeer({ ...peerOptions(clock, phonePC), role: 'phone', onControl: message => received.push(message) });
+  joinChannels(pc, phonePC);
+  const channel = pc.channels.find(c => c.label === 'kaki-control');
+  if (!channel) throw Error('Missing control');
+  channel.bufferedAmount = 16385;
+  const receipt: HostMessage = { v, t: 'action-receipt', rev: 1, control: 'answer', value: '0', reason: 'closed' };
+  expect(host.sendHost(receipt)).toBe(true);
+  expect(host.sendHost({ ...receipt, rev: 2 })).toBe(true);
+  clock.advance(100);
+  expect(received).toEqual([]);
+  channel.bufferedAmount = 0; clock.advance(25);
+  expect(received).toEqual([receipt, { ...receipt, rev: 2 }]);
+  clock.advance(100); expect(received).toHaveLength(2);
+  channel.bufferedAmount = 16385;
+  for (let i = 0; i < 256; i++) expect(host.sendHost(receipt)).toBe(true);
+  expect(host.sendHost(receipt)).toBe(false);
+  expect(errors).toEqual(['receipt-queue-overflow']); expect(host.closed).toBe(true);
+  phone.close();
+});
+
+it('PERF-030 rate-limited actions receive named receipts; only malformed receipts report invalid-host-message', () => {
+  const clock = new Clock(), pc = new FakePC(clock), phonePC = new FakePC(clock);
+  const received: unknown[] = [], errors: string[] = [];
+  const host = createPeer({ ...peerOptions(clock, pc), role: 'host', onError: e => errors.push(e) });
+  const phone = createPeer({ ...peerOptions(clock, phonePC), role: 'phone', onControl: m => received.push(m) });
+  joinChannels(pc, phonePC);
+  const channel = pc.channels.find(c => c.label === 'kaki-control');
+  if (!channel) throw Error('Missing control');
+  for (let i = 0; i < 41; i++) channel.onmessage?.({ data: JSON.stringify({ v: 1, t: 'action', rev: 1, viewRev: null, data: { control: 'answer', value: '0' } }) });
+  clock.advance(25);
+  expect(received).toContainEqual(expect.objectContaining({ t: 'action-receipt', reason: 'peer-action-rate-limit' }));
+  host.sendHost({ v, t: 'view', rev: -1, view: null });
+  expect(errors).toEqual([]);
+  host.sendHost({ v, t: 'action-receipt', rev: -1, control: 'answer', value: null, reason: 'closed' });
+  expect(errors).toEqual(['invalid-host-message']);
+  host.close(); phone.close();
+});
