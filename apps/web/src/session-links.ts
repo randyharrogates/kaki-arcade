@@ -1,3 +1,4 @@
+import { isShellControl } from './action-refusal';
 import { TEAM_KEYS, TEAM_LABELS, tapContinuity, unchangedTap, enabledTap, RETIRED_TAP_WINDOW_MS } from '@kaki/platform';
 import { validatePhoneMessage } from '@kaki/protocol';
 import { createHostInput } from '@kaki/netcode';
@@ -88,7 +89,7 @@ export function sessionLinks(now: () => number = () => performance.now()) {
         // not a refusal by the owner. Keep diagnostics, but never contradict it.
         if (reason !== 'no-receiver' && reason !== 'player-not-found' && checked.ok && checked.value.t === 'action') {
           const data = checked.value.data;
-          if (data && typeof data === 'object' && !Array.isArray(data) && typeof data.control === 'string' && !SHELL_CONTROLS.has(data.control)) peers.get(id)?.sendHost({ v: 1, t: 'action-receipt', rev: checked.value.rev, control: receiptControl(data.control), value: typeof data.value === 'string' || typeof data.value === 'number' ? data.value : null, reason });
+          if (data && typeof data === 'object' && !Array.isArray(data) && typeof data.control === 'string' && !isShellControl(data.control)) peers.get(id)?.sendHost({ v: 1, t: 'action-receipt', rev: checked.value.rev, control: receiptControl(data.control), value: typeof data.value === 'string' || typeof data.value === 'number' ? data.value : null, reason });
         }
         if (import.meta.env.DEV) {
           try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason, connectionId: id, seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, message, ...detail }); } catch { /* Diagnostics cannot affect delivery. */ }
@@ -104,7 +105,7 @@ export function sessionLinks(now: () => number = () => performance.now()) {
       // The shell has already handled these controls, including a team start
       // or rejoin that synchronously made a session available.
       const shellData = checked.value.data;
-      if (shellData && typeof shellData === 'object' && !Array.isArray(shellData) && typeof shellData.control === 'string' && SHELL_CONTROLS.has(shellData.control)) return;
+      if (shellData && typeof shellData === 'object' && !Array.isArray(shellData) && typeof shellData.control === 'string' && isShellControl(shellData.control)) return;
       const layout = layouts.get(id);
       if (!layout) { drop('no-layout'); return; }
       const data = checked.value.data;
@@ -145,4 +146,4 @@ export function sessionLinks(now: () => number = () => performance.now()) {
 function receiptControl(id: string): string { return id.replace(/[^a-zA-Z0-9_.:-]/g, "_").slice(0, 144) || "unknown"; }
 
 /** These actions belong to host team setup or room rejoining, never a game. */
-const SHELL_CONTROLS = new Set(['setting', 'teams-focus', 'teams-dismiss', 'teams-toggle', 'teams-back', 'teams-start', 'teams-switch', 'teams-move', 'rejoin-seat']);
+
