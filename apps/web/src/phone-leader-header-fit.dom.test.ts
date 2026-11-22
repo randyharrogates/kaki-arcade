@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 
-it('PLAT-022 CTRL-001 CTRL-005 scoreboard headers reserve status and D-407 targets', async () => {
+it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-92 cook-picker, selection, scoreboard and results headers contain every part', async () => {
   const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
   const entry = path('./phone-leader-header-fixture.tsx');
   // Match phone-results-fit.dom.test.ts: isolate browser dependencies before they
@@ -21,12 +21,21 @@ it('PLAT-022 CTRL-001 CTRL-005 scoreboard headers reserve status and D-407 targe
       if (id !== entry) return;
       return `import {render} from 'preact';
         import {GameController} from '${path('./phone-route.tsx')}';
-        window.draw = leader => {
+        window.draw = ({leader,screen}) => {
+          const cook = screen === 'cook' || screen === 'cook-long';
+          const theme = cook ? 'tabao-rush' : screen === 'ali-selection' ? 'peek-poker' : 'rabakz';
           const view = {connected:true,seat:leader?1:2,name:'R19Mango',colour:'var(--ka-seat-1)',leader,
-            phase:'playing',theme:'rabakz',title:'',detail:'',picker:{game:{id:'rabakz'}},
+            phase:screen === 'results' ? 'results' : screen.endsWith('selection') ? 'lobby' : 'playing',theme,title:'',detail:'',
+            picker:{game:{id:theme},screen:screen.endsWith('selection') ? 'start' : undefined},
+            resultStats:[{label:'Score',value:999999}],
             gameLayout:{revision:1,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]},
             gamePrivateView:{revision:1,blocks:[]}};
-          render(<GameController controller={{seat:view.seat,name:view.name,theme:'rabakz',link:'connected'}} view={view} send={()=>{}} sessionCommand={()=>{}} leave={()=>{}}/>,document.body);
+          if(cook) view.gameLayout = {revision:1,controls:[
+            {kind:'text',id:'header-heading',text:screen === 'cook-long' ? 'Songkok · ○ to take' : 'Cap · ○ to take'},
+            {kind:'stick',id:'move'},
+            {kind:'button',id:'circle',button:'face-right',label:'Control'},
+            {kind:'button',id:'cross',button:'face-bottom',label:'Control'}]};
+          render(<GameController controller={{seat:view.seat,name:view.name,theme,link:'connected'}} view={view} send={()=>{}} sessionCommand={()=>{}} leave={()=>{}}/>,document.body);
         };`;
     },
   }], build: { write: false, minify: false, lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
@@ -48,22 +57,23 @@ it('PLAT-022 CTRL-001 CTRL-005 scoreboard headers reserve status and D-407 targe
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => typeof Reflect.get(window, 'draw') === 'function');
-    for (const [width, height] of [[667, 375], [844, 390], [390, 844]] as const) for (const leader of [true, false]) {
+    for (const [width, height] of [[667, 375], [844, 390], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results']) {
       await page.setViewportSize({ width, height });
-      await page.evaluate(leader => { (Reflect.get(window, 'draw') as (leader: boolean) => void)(leader); }, leader);
+      await page.evaluate(input => { (Reflect.get(window, 'draw') as (input: {leader: boolean; screen: string}) => void)(input); }, {leader, screen});
       const header = page.locator('.ka-controller-header');
-      // Followers retain their gameplay Menu; only the scoreboard leader has Leave.
-      await expect.poll(() => header.locator('button').allTextContents()).toEqual(leader ? ['Menu', 'Leave'] : ['Menu']);
+      // Gameplay has Menu; selection/results have Leave; scoreboard leaders have both.
+      await expect.poll(() => header.locator('button').allTextContents()).toEqual(screen === 'scoreboard' && leader ? ['Menu', 'Leave'] : screen === 'results' || screen.endsWith('selection') ? ['Leave'] : ['Menu']);
       await page.evaluate(() => document.fonts.ready);
-      if (evidenceDir) await page.screenshot({ path: join(evidenceDir, `header-${String(width)}x${String(height)}-${leader ? 'leader' : 'follower'}.png`) });
+      if (evidenceDir) await page.screenshot({ path: join(evidenceDir, `${screen}-header-${String(width)}x${String(height)}-${leader ? 'leader' : 'follower'}.png`) });
       await expect.poll(() => header.evaluate(header => {
         const failures: string[] = [];
         if (header.getBoundingClientRect().height !== 50) failures.push('header height');
-        const elements = [...header.querySelectorAll<HTMLElement>('.ka-controller-heading, .ka-controller-link, button')];
+        const frame = header.getBoundingClientRect();
+        const elements = [...header.querySelectorAll<HTMLElement>('.ka-controller-seat, .ka-controller-player strong, .ka-controller-heading, .ka-controller-link, button')];
         for (const node of elements) {
           const box = node.getBoundingClientRect();
           const label = node.getAttribute('class') ?? node.textContent;
-          if (box.width <= 0 || box.height <= 0 || box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight) failures.push(`invisible ${label}`);
+          if (box.width <= 0 || box.height <= 0 || box.left < frame.left || box.right > frame.right || box.top < frame.top || box.bottom > frame.bottom) failures.push(`invisible ${label}`);
           const copy = node.querySelector<HTMLElement>('.phone-menu-status, .phone-session-pill') ?? node;
           const style = getComputedStyle(copy);
           const collapsed = style.textOverflow === 'ellipsis' && style.overflowX === 'hidden' && (Boolean(copy.getAttribute('aria-label')) || Boolean(copy.title));
@@ -71,6 +81,11 @@ it('PLAT-022 CTRL-001 CTRL-005 scoreboard headers reserve status and D-407 targe
           if (node.matches('.ka-controller-link')) {
             const word = node.querySelector('.ka-controller-word');
             if (word && getComputedStyle(word).display === 'none' && !node.getAttribute('aria-label')) failures.push('unnamed status glyph');
+          }
+          if (node.matches('.ka-controller-heading') && node.textContent.endsWith(' · ○ to take')) {
+            if (style.textOverflow !== 'ellipsis' || style.overflowX !== 'hidden' || style.whiteSpace !== 'nowrap') failures.push('unbounded cook status');
+            if (node.title !== node.textContent) failures.push('missing full cook status');
+            if (node.scrollWidth > node.clientWidth && node.clientWidth < 13) failures.push('no room for cook ellipsis');
           }
           if (node.matches('button')) {
             const after = getComputedStyle(node, '::after');
@@ -89,7 +104,7 @@ it('PLAT-022 CTRL-001 CTRL-005 scoreboard headers reserve status and D-407 targe
           if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) failures.push(`overlap ${node.className}/${other.className}`);
         }
         return failures;
-      }), { message: `${String(width)}x${String(height)} leader=${String(leader)}` }).toEqual([]);
+      }), { message: `${String(width)}x${String(height)} leader=${String(leader)} screen=${screen}` }).toEqual([]);
     }
   } finally { await browser.close(); }
 }, 120000);
