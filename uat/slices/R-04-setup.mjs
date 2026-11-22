@@ -278,6 +278,12 @@ export default async function setup(h) {
     await h.shot('match-started-tv', h.host);
   });
   await h.step('Retain settings across the completed match, picker and a leader reload', async () => {
+    // Documented C-17 host-clock artefact (X-14 repairs round 46; D-437 classification in round 108):
+    // fake-time keepalive failure -> browser.ts upgradeStatus HTTP GET -> room-object.ts 426.
+    // Restrict both exact events to this step and this room's signal host endpoint.
+    const signalHostUrl = `${h.signalOrigin}/rooms/${h.code}/host`;
+    h.expectError(/^Failed to load resource: the server responded with a status of 426 \(Upgrade Required\)$/, 'host', signalHostUrl);
+    h.expectError(/^net::ERR_ABORTED$/, 'host', signalHostUrl);
     // Advance the real idle match, as C-16 does; no state or settings are replaced.
     await h.host.clock.install();
     try {

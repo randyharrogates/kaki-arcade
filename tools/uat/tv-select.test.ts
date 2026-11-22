@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
-import { installMenuSends, captureControlTraffic, tvAction, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress } from './tv-select';
+import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress } from './tv-select';
 const clockHost = () => ({ clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
 describe('D-355 TV navigation decisions', () => {
@@ -315,4 +315,11 @@ it.each([1, 2])('RZ-007 remote refusal reads before/after notch %s', async after
   await remotePress(h, phone, 'Right', async () => presses > 0, 'Hard is refused', { expect: 'state' });
   expect(reads).toBe(2);
   expect(faults).toHaveLength(afterNotch === 1 ? 0 : 1);
+});
+
+ it('qualifies D-424 titles by tab and excludes aggregate rows (RZ-007)', () => {
+  expect(categoryLabels('Singapore', ['✓ All of Singapore', '□ Food', '✓ Life'])).toEqual(['Singapore · Food', 'Singapore · Life']);
+  expect(categoryLabels('Around the world', ['□ Mixed', '✓ Life'])).toEqual(['Around the world · Life']);
+  expect(() => categoryLabels('Singapore', ['□ Life'])).toThrow('aggregate');
+  expect(() => categoryLabels('Singapore', ['□ All of Singapore', '□ Singapore · Life'])).toThrow('unqualified');
 });
