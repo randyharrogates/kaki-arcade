@@ -33,8 +33,7 @@ const scenario = {
     const origin = performance.timeOrigin + started;
     /** @type {{elapsedMs:number,step:string,phoneIndex:number|null,control:string}[]} */
     const pressLog = [];
-    /** @type {{phone:number,step:string}[]} */
-    const inputsSkippedAtPhaseEnd = [];
+    const inputsSkippedAtPhaseEnd = /** @type {{phone:number,step:string,control?:string,target?:string,revision?:number|null,reason?:string}[]} */ ([]);
     const inputsRejectedByRule = /** @type {{phone:number,step:string,control:string,reason:string}[]} */ ([]);
     Object.assign(result, { inputsSkippedAtPhaseEnd, inputsRejectedByRule });
     /** @type {HostChange[]} */
@@ -84,13 +83,23 @@ const scenario = {
           if (type === 'pointerdown') {
             const button = target?.closest('[data-control], .ka-stick');
             /** @type {unknown} */ const raw_guard = Reflect.get(window, '__soakTargetRejection');
-          const guard = /** @type {(state: {phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined, control:string, target:string) => string|null} */ (raw_guard);
+            const guard = /** @type {typeof gameplayTargetRejection} */ (raw_guard);
             /** @type {unknown} */ const raw_state = Reflect.get(window, '__kakiSoakPhone');
-          const state = /** @type {{phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined} */ (raw_state);
-            const reason = Reflect.get(window, '__soakGameplay') ? guard(state, button?.closest('[data-part]')?.getAttribute('data-part') ?? '', button?.getAttribute('data-control') ?? '') : null;
+            const state = /** @type {{phase?:string,layout?:{revision?:number,controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined} */ (raw_state);
+            const rect = button?.getBoundingClientRect();
+            const expected = /** @type {unknown} */ (Reflect.get(window, '__soakExpectedTarget'));
+            const reason = Reflect.get(window, '__soakGameplay') ? guard(state,
+              button?.closest('[data-part]')?.getAttribute('data-part') ?? '', button?.getAttribute('data-control') ?? '', {
+                expected: button === expected,
+                visible: !!button?.isConnected && !!rect && rect.width > 0 && rect.height > 0 && getComputedStyle(button).visibility !== 'hidden',
+                enabled: !!button && !button.matches(':disabled, [aria-disabled="true"]'),
+                active: !!button && !button.closest('[inert], [aria-hidden="true"], .ka-layout-ghost'),
+              }) : null;
+            // This capture task checks the exact dispatch layout before any phone handler.
+            // A cancelled attempt never enters gameplay; valid dispatches remain accountable.
             if (reason) { event.preventDefault(); event.stopImmediatePropagation(); }
-            window.__soakPressState = { control: button?.closest('[data-part]')?.getAttribute('data-part') ?? '', id: button?.getAttribute('data-control') ?? '',
-              reason: reason ?? (button?.matches(':disabled, [aria-disabled="true"]') ? 'disabled at pointerdown' : button?.closest('[inert], [aria-hidden="true"], .ka-layout-ghost') ? 'inactive controller at pointerdown' : null) };
+            Reflect.set(window, '__soakDispatch', { reason, revision: state?.layout?.revision ?? null });
+            window.__soakPressState = { control: button?.closest('[data-part]')?.getAttribute('data-part') ?? '', id: button?.getAttribute('data-control') ?? '', reason };
             Reflect.set(window, '__soakPressLayout', state?.layout);
           }
           const control = target?.closest('[data-part]')?.getAttribute('data-part') ?? target?.closest('button')?.textContent ?? 'pointer';
@@ -472,12 +481,23 @@ const scenario = {
         await h.host.evaluate(() => { Reflect.set(window, '__soakPressReceipts', []); });
         pending = observation;
         result.inputs[i]?.push(observation);
+        await target.evaluate(node => { Reflect.set(window, '__soakExpectedTarget', node); Reflect.set(window, '__soakDispatch', null); });
         const thumb = await h.thumbs(phone);
         try {
           await thumb.down({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
           if (moving) await thumb.move([{ x: box.x + box.width / 2 + (random() < 0.5 ? -34 : 34), y: box.y + box.height / 2 + (random() < 0.5 ? -21 : 21) }], { steps: 1, everyMs: 0 });
           await phone.waitForTimeout(89);
         } finally { try { await thumb.up(); } finally { await thumb.dispose(); } }
+        const dispatch = /** @type {{reason:string|null,revision:number|null}|null} */ (await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakDispatch'))));
+        if (dispatch?.reason) {
+          // Only an explicitly cancelled pre-handler dispatch is removed. Missing dispatch
+          // evidence and valid controls without receipts still fail the normal assessment.
+          result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);
+          pending = null;
+          inputsSkippedAtPhaseEnd.push({ phone: i + 1, step, control: detail.control, target: detail.id,
+            revision: dispatch.revision, reason: dispatch.reason });
+          return true;
+        }
         await bounded('mark host release', () => h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.releasedMs = performance.timeOrigin + performance.now(); }));
         // Bound observation separately from the 250 ms stuck-input budget.
         await h.host.waitForFunction(() => {

@@ -219,7 +219,13 @@ export function continueSoak(allGames: boolean, measuredCycles: number, expired:
 }
 
 /** PERF-030: self-contained so the identical predicate can guard trusted pointerdown. */
-export function gameplayTargetRejection(state: { phase?: string | undefined; layout?: { controls: readonly { id: string; kind: string; cells?: readonly { state?: string }[] }[] } } | undefined, control: string, target: string): string | null {
+export function gameplayTargetRejection(state: { phase?: string | undefined; layout?: { controls: readonly { id: string; kind: string; cells?: readonly { state?: string }[] }[] } } | undefined, control: string, target: string, availability?: { visible: boolean; enabled: boolean; active: boolean; expected: boolean }): string | null {
+  if (availability) {
+    if (!availability.expected) return 'different target at dispatch';
+    if (!availability.visible) return 'target not visible at dispatch';
+    if (!availability.active) return 'controller inactive at dispatch';
+    if (!availability.enabled) return 'control disabled at dispatch';
+  }
   if (state?.phase !== 'playing') return 'non-play phase';
   if (/^(console-|session-|header-)/.test(control)) return 'shell or console control';
   const own = state.layout?.controls.find(item => item.id === control);

@@ -350,3 +350,31 @@ it('PERF-030 correlates every press boundary and keeps all explicit drops as fai
   expect(correlatePress([sent, { ...sent, at: 99 }, { ...sent, message: { ...message, rev: 55 } },
     { ...sent, seat: 4 }, { ...sent, target: 'answer:1' }, { ...sent, message: { ...message, data: { control: 'answer', value: '1' } } }], press, false).receipts).toEqual([sent]);
 });
+
+it('PERF-030 skips an empty dispatch layout rather than recording a lost input', () => {
+  const result = complete();
+  const before = result.inputs.flat().length;
+  const availability = { visible: true, enabled: true, active: true, expected: true };
+  // A stale rendered answer can remain under the pointer after its layout closes.
+  const layout = { revision: 189, controls: [] };
+  const reason = gameplayTargetRejection({ phase: 'playing', layout }, 'answer', 'answer:2', availability);
+  const skipped = reason ? [{ revision: layout.revision, reason }] : [];
+  if (!reason) result.inputs[0]?.push({ pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null });
+  expect(skipped).toEqual([{ revision: 189, reason: 'outside game layout' }]);
+  expect(result.inputs.flat()).toHaveLength(before);
+  expect(inputOutcomes(result.inputs).lost).toBe(0);
+  expect(assessSoak(result).status).toBe('pass');
+});
+
+it('PERF-030 keeps a present enabled dispatch with no host receipt as lost and failing', () => {
+  const result = complete();
+  const state = { phase: 'playing', layout: { revision: 210, controls: [{ id: 'answer', kind: 'options' }] } };
+  const availability = { visible: true, enabled: true, active: true, expected: true };
+  expect(gameplayTargetRejection(state, 'answer', 'answer:2', availability)).toBeNull();
+  result.inputs[0]?.push({ pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null });
+  expect(inputOutcomes(result.inputs).lost).toBe(1);
+  expect(assessSoak(result)).toMatchObject({ status: 'fail', reason: 'unacknowledged/late input or uncleared release' });
+  for (const key of ['visible', 'enabled', 'active', 'expected'] as const) {
+    expect(gameplayTargetRejection(state, 'answer', 'answer:2', { ...availability, [key]: false })).not.toBeNull();
+  }
+});

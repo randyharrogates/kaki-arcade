@@ -1146,3 +1146,45 @@ No DOM tests, UAT/perf execution, installs, network or git commands were run.
 
 Ready for integrator review and commit. This round verifies conflict resolution;
 it supplies no new browser soak or production performance acceptance evidence.
+
+## Round 22 — reject stale gameplay targets at dispatch
+
+Requirement: PERF-030. The supplied soak30j-1122 result passed the heap gate
+(30.25 → 31.13 MB, 2.9%) but recorded five Rabakz answer losses after the phone
+layout had already closed. This round changes the driver, not the application or
+the acceptance budget.
+
+The phone's trusted pointerdown capture handler now checks the actual target
+against the current gameplay layout, visibility, enabled state, active controller
+and retained selected node. The check and cancellation happen synchronously in
+the same dispatch task, before the phone handler; the layout revision is recorded
+there. This closes the gap between the earlier geometry probe and trusted input.
+A rejected attempt is cancelled before gameplay handling and removed from the
+provisional input observations, then counted in `inputsSkippedAtPhaseEnd` with
+phone, step, control, target, dispatch revision and reason. Pointer release and
+thumb disposal still run. This existing counter now also covers layouts closing
+within the playing phase.
+
+A valid target remains in `inputs`, including when its host receipt never
+arrives. Missing dispatch evidence also remains a failing observation. No
+post-dispatch phase change, layout revision change or absent receipt excuses a
+valid press; PERF-030's deadlines and host receipt rules are unchanged.
+
+Validation:
+
+- `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false VITEST_MAX_WORKERS=2 pnpm exec vitest run tools/perf/soak.test.ts`: 38 tests passed. Added empty-layout skip/not-lost and present-enabled/no-receipt lost/failing cases, plus unavailable-target checks.
+- `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec tsc -b`: passed.
+- `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec tsc -b tsconfig.build.json`: passed.
+- ESLint on the three changed source/test files, zero warnings: passed.
+- `node tools/lint_design.mjs`: passed (759 files).
+
+Initial type-check/lint runs found the skip counter's narrow annotation and
+untyped Reflect reads; those were corrected before the final passing checks.
+
+### Close-out and Requests
+
+Ready for independent review. No git commands, commits, DOM tests, UAT/perf
+commands, installs, network or dependency changes. The supplied soak result has
+not been rewritten or reclassified. Integrator: run the next authorised soak and
+inspect skipped dispatch revisions/reasons alongside host input outcomes. This
+round supplies targeted regression evidence, not a new 30-minute acceptance run.
