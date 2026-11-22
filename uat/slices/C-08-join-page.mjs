@@ -39,8 +39,16 @@ export default async function join(h) {
     await h.shot('all-eight-returned');
   });
   await h.step('Pairing alone stopped for 25 seconds; rename still reaches host', async () => {
-    h.expectSignalError(/^WebSocket connection to .* failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED$/, 'host');
-    h.expectSignalError(/^(Failed to load resource: net::ERR_CONNECTION_(REFUSED|RESET)|net::ERR_CONNECTION_(REFUSED|RESET))$/, 'host');
+    // D-437; X-14 round 108 R-04: stopping signalling deliberately refuses
+    // both reconnect WebSockets and browser.ts upgradeStatus HTTP probes.
+    // The context observes the reopened host first: host + nine phones => host-tab11
+    // (harness.ts init/observe/reopenHost). Scope to this page, room and step only.
+    const hostPage = 'host-tab11';
+    const signalUrl = `${h.signalOrigin}/rooms/${h.code}/host`;
+    const socketUrl = signalUrl.replace(/^http/, 'ws');
+    h.expectError(`WebSocket connection to '${socketUrl}' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED`, hostPage, socketUrl);
+    h.expectError('Failed to load resource: net::ERR_CONNECTION_REFUSED', hostPage, signalUrl);
+    h.expectError('net::ERR_CONNECTION_REFUSED', hostPage, signalUrl);
     await h.hostSeatContent().getByText(/^(Good|Weak|Relayed)$/).first().waitFor();
     await h.network.stopSignal(); await first.waitForTimeout(25000);
     for (const phone of h.phones.slice(0, 8)) await phone.locator('header').getByRole('img', { name: 'Connected', exact: true }).waitFor();
@@ -57,6 +65,15 @@ export default async function join(h) {
     }
     await h.shot('rename-during-pairing-outage'); await h.shot('phone-during-pairing-outage', first);
     await h.network.startSignal();
+    // Seat links alone cannot prove signalling recovered: they survive the outage.
+    // The host's header leaves Reconnecting only when pairing returns to ready.
+    await h.host.locator('header').getByRole('status').filter({ hasText: /^Lobby$/ }).waitFor({ timeout: 30000 });
+    for (const [index, name] of ['Mango Two', ...names.slice(1)].entries()) {
+      const phone = h.phones[index]; assert.ok(phone);
+      await phone.locator('header').getByRole('img', { name: 'Connected', exact: true }).waitFor();
+      await h.hostSeat(name).getByText(/^(Connected|Good|Weak|Relayed)$/).waitFor();
+    }
+    await h.shot('host-recovered-after-pairing-outage');
   });
   await h.step('Reduced motion rename reaches final host state within one frame', async () => {
     await h.reducedMotion(true);
