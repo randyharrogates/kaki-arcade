@@ -2,6 +2,15 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-70 to C-75 versus start, room code, headers and rejoin
+
+- A Wok Kaki round on a versus arena starts without a team prompt when teams are off, and a failed setup is logged instead of freezing the TV (TR-052, TR-058; C-70).
+- In versus, the room code is placed clear of both teams' order rows, the clock and the team chips before the round starts (PLAT-034; C-71).
+- Rabakz header items keep their width; two-team rows fit names, status marks and scores beside the room code; the tutorial's Skip stays on screen at 667 × 375 (RZ-009, RZ-012, PLAT-034, TR-055; C-72).
+- After a rejoin countdown, every phone returns to its controls instead of staying on the waiting panel (PLAT-035; C-73).
+- On narrow phones the leader's menu header drops the word "Connected" and keeps the ✓, so Menu and Leave stay full size (PLAT-022, CTRL-001, CTRL-005; C-74).
+- The cook picker's phone heading has its full width again after C-74 (CTRL-001, TR-061, TR-064; C-75).
+
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
 - Wok Kaki can be played as two teams; the level select then shows the versus arenas (TR-052, TR-058, TR-061, PLAT-025; T-25).

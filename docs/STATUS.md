@@ -4,7 +4,7 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-21 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+**Last updated:** 2026-11-22 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
@@ -83,6 +83,9 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   perspective; the phone takes each game's theme in play (K-05, C-16b; D-056, D-140).
 - On Android Chrome a landscape phone hides the browser bar after the first touch; a web app
   manifest lets "Add to Home screen" open full screen, the only route on iPhone (K-12; D-297, D-307).
+- Results phones keep one 50 px header bar with their own place and score on a line below it, matching the TV podium (C-68; seen in P-07 rerun 8b); the felt meets the bar edge to edge (C-66; seen in P-08).
+- After a rejoin countdown every phone returns to its controls (C-73, merged 2026-11-22, UAT pending in rerun 9 C-29; D-412).
+- On narrow phones the leader's menu header keeps Menu and Leave full size and shows ✓ without the word (C-74, C-75, merged 2026-11-22, UAT pending in rerun 9; D-413, D-414).
 
 ### Ali Bomb
 - Rules: deal, memorise, swaps, secret picks, lock in, random fill, hand evaluator, speed-bonus
@@ -137,6 +140,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   cards with large portraits; each phone steers its numbered cursor with the stick, takes a cook with
   Circle (taking readies it) and releases with Cross; the leader sets Team size from the rail; the
   round starts when all are ready.
+- Versus arenas start with teams off as well as on; the room code is placed clear of both teams' HUD before the round (C-70, C-71, merged 2026-11-22, UAT pending in rerun 9 X-13; D-409, D-410).
 - First-run tutorial in a practice kitchen (four lessons, each waits for every cook); only the
   leader can skip; it does not return once a round has finished in the room (T-10; D-311).
 
