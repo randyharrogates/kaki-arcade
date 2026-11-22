@@ -3494,3 +3494,24 @@ Script changes only, in X-11-tv-selection.mjs and X-12-rabakz-teams.mjs.
 No UAT/perf, DOM tests, git commands, installs, network or app edits. Integrator should rerun X-11/X-12 and inspect the category toggle, all three gameplay rotation prompts, eight-player watcher fixture and post-scoreboard X-12 evidence. No browser pass is claimed by this repair. Validation results are recorded under `uat/evidence/X-14-uat-script-repairs/round69/`.
 
 Both TypeScript builds, changed-file ESLint, design lint and both slice imports pass. `round69/checks.json` records command outcomes; the final root typecheck log is `round69/typecheck.log`.
+
+
+## Round 70 — X-13 late watcher drive and versus clock diagnostics (TR-052/053/056/058)
+
+### Cause and repair
+
+The failing drive clicked Join and polled only the final watch text. It neither observed intermediate phone screens nor handled a permission overlay or the app's explicit identity choice. The rerun11 log establishes only that the text was not visible for 30 seconds; the supplied failure images omit the late phone. The exact runtime cause is therefore **unconfirmed**, not proven to be a motion prompt.
+
+Read paths: `apps/web/src/phone-route.tsx` and `phone.ts` (nickname/code Join form, `rejoinSeats`, “I'm new” calling `claimSeat(null)`, gameplay rendering), `menu-controller.ts` (audience layout filtering), `packages/controller-kit/src/motion-parts.ts` and `layout.css` (motion permission and hiding underlying layout parts), `games/tabao-rush/src/rules/game.ts` (versus spectator join, WATCH_LAYOUT), and harness `openJoin` / `newPhone` / `failureShots`. `openJoin` fills the name and optional code; it does not submit or resolve later identity screens. WATCH_LAYOUT is exactly one text control, “Watch until the next round”, with no tilt/shake input. MotionParts normally prompts only for visible tilt/shake controls; a playing cook's prompt does not prove a watcher receives one.
+
+The X-13 drive now records changing phone URL/body text, gameplay-shell presence, rendered control IDs, host watcher record, tick and timer to `late-watcher-diagnostics.json` in the run evidence. This distinguishes a name/join form, refusal/full-room advice, connecting state, identity choice, permission prompt and watch screen. It chooses only the explicit “I'm new” action when offered, captures a motion prompt before using the shared “Not now” helper, then still requires the exact watch text. A prompt on a confirmed spectator is recorded as an app fault and fails a strict assertion after the screen is reached. Cook count, retained bots, spectator flag and zero watcher result assertions remain strict.
+
+No harness capture change is needed: `newPhone` pushes and observes the new page immediately, and `failureShots` iterates the live labels at failure time rather than a step-start snapshot. It also discovers unregistered browser pages. Thus the current harness includes the late phone even when created inside this step. The missing rerun11 late-phone image is not evidence that current registration excludes it.
+
+### App faults found
+
+No new app fault is confirmed by the available runtime evidence. The 3:00/Blue 77 still alone cannot establish a frozen timer: versus rounds start with 210 seconds, and scores can already exist at 180 seconds. The simulation increments `tick` each play step and public remaining time is `endTick - tick`. The repaired step samples real elapsed time and before/after tick, remaining/total and kitchen scores across the join plus a 1.2-second real-time observation, after checking that the browser clock runs. Non-advancing tick, non-decreasing remaining time, or unequal tick/timer deltas in play are recorded with exact values as an app fault and fail strictly. This JSON is written in `finally`, including when watch-text polling times out. A spectator motion prompt is likewise recorded with its tick; the pre-dismissal phone image preserves the visible fault. The integrator must add any confirmed runtime fault and exact JSON values here after the permitted rerun; none are invented in this round.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the X-13 slice import pass. Command outcomes are under `uat/evidence/X-14-uat-script-repairs/round70/`. No UAT/perf, DOM tests, network, installs, git or app-code edits. Integrator: rerun X-13 and inspect `late-watcher-diagnostics.json`, the late-phone failure capture if it fails, any pre-dismissal prompt capture and the final watch-screen still. Browser success and the exact original timeout cause remain unverified until that run.
