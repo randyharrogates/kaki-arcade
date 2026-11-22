@@ -90,14 +90,48 @@ export default async function consoleE2e(h) {
         // D-355: phones drive the TV pause menu; game controls are replaced, not veiled.
         await phone.locator('.phone-game-page[data-paused="true"][data-menu="true"]').waitFor();
         assert.equal(await phone.getByRole('button', { name: 'Advance', exact: true }).count(), 0);
+        // phone-route.tsx measures the board via ResizeObserver, then renders area.
+        // Wait for that render, not for target geometry to pass its conformance checks.
+        await phone.waitForFunction(({ width, height }) => {
+          const engine = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)');
+          const board = engine?.closest('.phone-game-controls');
+          const box = board?.getBoundingClientRect();
+          return innerWidth === width && innerHeight === height && engine instanceof HTMLElement && box?.width !== undefined
+            && parseFloat(engine.style.width) === box.width && parseFloat(engine.style.height) === box.height;
+        }, { width, height });
+        await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(null); }))));
         const targets = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(async (nodes, geometryPath) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
-    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.map(node => {
-          const r = geometryHelpers.hitBox(node);
-          return { width: r.width, height: r.height, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
-        }); }, geometryModule);
-        assert.ok(targets.length >= 2);
-        assert.ok(targets.every(r => r.width >= 55 && r.height >= 55 && r.inside), 'D-355 remote targets retain the 55px touch floor and viewport clearance');
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+          const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
+          return nodes.filter(node => {
+            // The renderer marks outgoing snapshots inert/aria-hidden, including
+            // ghosts nested inside a live engine. Hidden MotionParts fallbacks
+            // are not touch targets either. Do not filter by size or containment.
+            if (node.closest('.ka-layout-ghost, .ka-private-ghost, [inert], [aria-hidden="true"], [hidden]')) return false;
+            for (let ancestor = /** @type {Element | null} */ (node); ancestor; ancestor = ancestor.parentElement) {
+              const style = getComputedStyle(ancestor);
+              if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+            }
+            return true;
+          }).map(node => {
+            const labelledBy = node.getAttribute('aria-labelledby');
+            const name = labelledBy
+              ? labelledBy.split(/\s+/).map(id => document.getElementById(id)?.textContent ?? '').join(' ').trim()
+              : node.getAttribute('aria-label') ?? node.textContent.trim();
+            const rect = node.getBoundingClientRect();
+            const details = { name, class: node.getAttribute('class'), rect: { x: rect.x, y: rect.y, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }, viewport: { width: innerWidth, height: innerHeight } };
+            try {
+              const r = geometryHelpers.hitBox(node);
+              return { ...details, width: r.width, height: r.height, hitRect: r,
+                inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, error: null };
+            } catch (error) {
+              return { ...details, width: null, height: null, inside: false, error: String(error) };
+            }
+          });
+        }, geometryModule);
+        const failures = targets.filter(r => Number(r.width) < 55 || Number(r.height) < 55 || !r.inside);
+        assert.ok(targets.length >= 2, `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
+        assert.ok(failures.length === 0, `D-355 remote targets retain the 55px touch floor and viewport clearance (${role}): ${JSON.stringify(failures)}`);
         for (const name of ['Resume', 'Quit to picker']) {
           const button = h.host.getByRole('dialog', { name: 'Paused', exact: true }).getByRole('button', { name, exact: true });
           const r = await button.boundingBox(); assert.ok(r && r.width >= 89 && r.height >= 68);
