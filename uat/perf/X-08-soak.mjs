@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { releaseSkippedAtPhaseEnd, correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
+import { watchSoakPage, releaseSkippedAtPhaseEnd, correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -60,12 +60,18 @@ const scenario = {
     const enabledPhones = new Set();
     h.host.setDefaultTimeout(10000);
     h.host.setDefaultNavigationTimeout(30000);
+    /** @type {Parameters<typeof watchSoakPage>[3] extends (event: infer E, failure: string|null) => void ? E[] : never} */
+    const lifecycle = [];
+    Object.assign(result, { lifecycle });
+    /** @type {(() => void)[]} */
+    const stopLifecycle = [];
     /** @param {Page} page @param {string} name */
     function watch(page, name) {
       page.on('console', message => { if (watching && message.type() === 'error') result.crashes.push(`${name}: console error: ${message.text()}`); });
-      page.on('crash', () => { if (watching) result.crashes.push(`${name}: renderer crash`); });
+      stopLifecycle.push(watchSoakPage(page, name,
+        () => ({ elapsedMs: performance.now() - started, step, game: currentGame }),
+        (event, failure) => { if (watching) { lifecycle.push(event); if (failure) result.crashes.push(`${failure}; lifecycle=${JSON.stringify(event)}`); } }));
       page.on('pageerror', error => { if (watching) result.crashes.push(`${name}: ${error.message}`); });
-      page.on('close', () => { if (watching) result.crashes.push(`${name}: closed`); });
     }
     watch(h.host, 'host');
     const disconnected = () => { if (watching) result.crashes.push('browser disconnected'); };
@@ -667,6 +673,7 @@ const scenario = {
       await views().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final views: ${String(error)}`); });
       await heap().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final heap: ${String(error)}`); });
       watching = false;
+      stopLifecycle.forEach(stop => { stop(); });
       h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`CDP detach: ${String(error)}`); });
     }
   },

@@ -1,3 +1,4 @@
+import type { Page } from 'playwright';
 import { summary, type Assessment } from './metrics.js';
 
 /** PERF-030, NFR-REL: observation times use one calibrated monotonic clock. */
@@ -334,4 +335,28 @@ export function correlatePress(receipts: readonly PressReceipt[], press: {
   return { receipts: matched, stoppedAt: applied ? 'applied' : drop ? `${drop.stage}:${drop.reason ?? 'unknown'}` :
     last?.stage === 'phone-sent' ? 'transport-or-host-entry' : last?.stage === 'host-forward' ? 'after-host-forward' : last?.stage ?? 'before-phone-handler',
     failed: !applied };
+}
+
+/** PERF-030: preserve lifecycle event identity and its position in the drive. */
+export function watchSoakPage(page: Page, name: string,
+  snapshot: () => { elapsedMs: number; step: string; game: string },
+  record: (event: { page: string; kind: string; elapsedMs: number; step: string; game: string; detail?: string }, failure: string | null) => void,
+): () => void {
+  const context = page.context(), browser = context.browser();
+  const emit = (kind: string, failure: string | null, detail?: string) => {
+    record({ page: name, kind, ...snapshot(), ...(detail === undefined ? {} : { detail }) }, failure === null ? null : `${name}: ${failure}`);
+  };
+  const crash = () => { emit('renderer-crash', 'renderer crash'); };
+  const close = () => { emit('page-close', 'closed'); };
+  const contextClose = () => { emit('context-close', 'context closed'); };
+  const disconnected = () => { emit('browser-disconnected', 'browser disconnected'); };
+  const navigated = (frame: ReturnType<Page['mainFrame']>) => {
+    if (frame === page.mainFrame()) emit('navigation', null, frame.url());
+  };
+  page.on('crash', crash); page.on('close', close); page.on('framenavigated', navigated);
+  context.on('close', contextClose); browser?.on('disconnected', disconnected);
+  return () => {
+    page.off('crash', crash); page.off('close', close); page.off('framenavigated', navigated);
+    context.off('close', contextClose); browser?.off('disconnected', disconnected);
+  };
 }

@@ -1256,3 +1256,111 @@ both passed; ESLint on `tools/perf/soak.ts`, `tools/perf/soak.test.ts` and
 `uat/perf/X-08-soak.mjs` passed; `node tools/lint_design.mjs` passed (759 files).
 Initial validation exposed missing test receipt metadata and the skip evidence's
 optional timestamp annotation; both were corrected before the passing checks.
+
+## Round 24 — soak30l unexpected phone page close (PERF-030)
+
+Investigated the original `soak30l-1122/perf.json`, `PERF.md`, `run.json` and
+`/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-U1zjG3/raw.json.gz`.
+A small reproducible evidence extract is saved at
+`uat/evidence/X-08-soak/round24-analysis/phone8-close.json`.
+
+Classification under the supplied rule 12 / D-437: **unexpected page close,
+initiating cause unresolved**. The scenario already registered separate Playwright
+`crash` and `close` listeners before play. It recorded `phone 8: closed` and no
+`phone 8: renderer crash`. This is not evidence of a renderer crash reported as a
+close; absence of a crash event or macOS crash report also cannot prove that no
+browser/renderer fault occurred. Flat phone heaps and the supplied machine
+contention observation do not establish the cause. Keep the original failure.
+
+The five entries are one initial lifecycle failure and subsequent errors:
+phone 8 closed; the next page evaluation failed; the host reported a phone
+transport disconnect; final view and heap collection could no longer evaluate
+that page. These are not five independently demonstrated app crashes.
+
+### Placement against timeline and pressLog
+
+All following elapsed times use the scenario-start clock, not the measured clock
+which begins after warm-up. The final measured elapsed time is 1067679.594 ms.
+The original close listener did not timestamp its event, so its exact ordering
+against individual pointer events cannot be reconstructed.
+
+| Observation | Scenario elapsed ms |
+|---|---:|
+| Wok Kaki enters play | 1527276.908 |
+| Cook picker hidden, final host timeline entry (still play) | 1527592.408 |
+| Phone 8 Square pointerdown, revision 351 | 1567942.974 |
+| Phone 8 Square pointerup | 1568034.876 |
+| Phone 7 Move pointerup, final press log entry | 1569195.534 |
+
+Phone 8's final Square input was applied at epoch 1795335194883.311 ms and
+cleared at 1795335194967.411 ms (press 1795335194867.005 ms, release
+1795335194959.105 ms, uncertainty 2 ms). No input from that press was lost or
+left held. The drive then processed phones 1–7 and encountered the closed page
+around its next phone 8 evaluation, consistent with the supplied ~1569 s event.
+There is no Results/picker/rejoin transition recorded at this point. Last saved
+phone 8 receipt history remains `playing`, layout revision 351. The receipt
+history was sampled before the failure; it cannot exclude an unsampled later
+state change. Last two phone 8 heap reads were 12643157 and 12558381 bytes.
+
+### Drive and app path audit
+
+`X-08-soak.mjs` has no page/context/browser close, reload, rejoin or reset path.
+Its gameplay selection is limited to current layout controls and sticks, plus
+explicit dismissal of the motion prompt's “Not now” button. It does not select
+Leave, removal, Reload or Join again. Its bounded operations only reject and
+clear their timers. `tools/perf/browser.ts` navigates the host before running the
+scenario; it does not close phone pages. The separate controller-startup tool's
+context closure is not part of this scenario.
+
+`tools/uat/harness.ts` creates an isolated context for each phone. Its evaluation
+and step deadlines reject without closing a page. The frame-strip context close
+belongs to a newly created image-compositing page, not a phone; this scenario
+does not request frame strips. `tools/uat/runner.ts` closes browsers on abort or
+at final cleanup. The CLI gives this soak a 60-minute overall timeout. This run
+instead saved “Performance budget exceeded” after the scenario completed its
+failure handling; there is no recorded timeout, abort, server exit or interruption
+reason. Final cleanup cannot account for an event recorded while the scenario
+was still watching. No active driver closure has been demonstrated.
+
+The app's Leave/rejoin/remove paths operate on session state and transports:
+`packages/platform/src/reconnect/phone.ts` sends `leave` and publishes terminal
+`left`; removal sends a refusal and closes the peer in `host-room.ts`. These do
+not close a browser page. `phone-route.tsx` explicitly reloads only on its Reload
+button, outside the driver's gameplay selector. A source search found no
+`window.close`, `self.close` or `globalThis.close` in app/package production code.
+A seat departure is therefore not interchangeable with the recorded Playwright
+page close.
+
+### Diagnostic change
+
+Extracted lifecycle observation into tested `watchSoakPage` in `tools/perf/soak.ts`
+and wired it into the scenario. `soak.lifecycle` now preserves distinct
+`renderer-crash`, `page-close`, `context-close`, `browser-disconnected` and
+main-frame `navigation` records, with scenario elapsed time, game and drive step.
+Failures also include this record in `soak.crashes`. Each page observes its own
+context's browser, including the separate phone browser (previously only the
+host browser's disconnect was explicitly watched). Navigation is diagnostic;
+crash, close, context loss and browser disconnect all fail the existing gate.
+Listeners detach before normal runner cleanup. No crash/close is guessed from
+an evaluation error, and no failure or input threshold is weakened. These events
+identify which lifecycle signals arrive; they cannot by themselves identify who
+closed a target when the browser supplies no initiating reason.
+
+### App faults found
+
+No app fault established by this event. The unexpected phone page close remains
+an unresolved PERF-030 failure, not a measurement exemption. There is insufficient
+evidence to attribute it to a renderer crash, app seat removal or drive closure.
+The existing crash/close distinction was already correct; the change adds the
+missing timing, context and phone-browser evidence for the next run.
+
+### Close-out and Requests
+
+49 targeted soak tests passed, including distinct page crash/close, context close,
+phone-browser disconnect, crash then close, navigation and listener cleanup.
+Both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` passed. ESLint
+on the three changed source/test files passed; design lint passed (762 files).
+Vitest used `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+No UAT/perf run, DOM test, git command, dependency or shared-tracker change.
+Integrator: review the diagnostic change and inspect lifecycle evidence on the
+next authorised soak. Original soak30l evidence and failing verdict are unchanged.

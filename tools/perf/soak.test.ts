@@ -1,3 +1,6 @@
+import { EventEmitter } from 'node:events';
+import type { Page } from 'playwright';
+import { watchSoakPage } from './soak.js';
 import type { HeapSample } from './soak.js';
 import { describe, expect, it } from 'vitest';
 import { correlatePress, inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
@@ -405,5 +408,42 @@ describe('PERF-030 releases across round completion', () => {
       result.inputs[0]?.push(observation);
       expect(assessSoak(result)).toMatchObject({ status: 'fail', reason: 'unacknowledged/late input or uncleared release' });
     }
+  });
+});
+
+describe('PERF-030 page lifecycle evidence', () => {
+  function fixture() {
+    const page = new EventEmitter(), context = new EventEmitter(), browser = new EventEmitter();
+    const frame = { url: () => 'http://localhost/play' };
+    Object.assign(page, { context: () => context, mainFrame: () => frame });
+    Object.assign(context, { browser: () => browser });
+    const events: Parameters<Parameters<typeof watchSoakPage>[3]>[0][] = [];
+    const result = complete();
+    const stop = watchSoakPage(page as unknown as Page, 'phone 8',
+      () => ({ elapsedMs: 1569200, step: 'tabao-rush: gameplay', game: 'tabao-rush' }),
+      (event, failure) => { events.push(event); if (failure) result.crashes.push(failure); });
+    return { page, context, browser, frame, events, result, stop };
+  }
+  it.each([
+    ['page', 'crash', 'renderer-crash'], ['page', 'close', 'page-close'],
+    ['context', 'close', 'context-close'], ['browser', 'disconnected', 'browser-disconnected'],
+  ] as const)('records %s %s distinctly and keeps the gate failing', (source, event, kind) => {
+    const f = fixture(); f[source].emit(event);
+    expect(f.events).toEqual([{ page: 'phone 8', kind, elapsedMs: 1569200, step: 'tabao-rush: gameplay', game: 'tabao-rush' }]);
+    expect(assessSoak(f.result).status).toBe('fail');
+    f.stop();
+  });
+  it('preserves crash followed by close rather than relabelling a close as a crash', () => {
+    const f = fixture(); f.page.emit('crash'); f.page.emit('close');
+    expect(f.events.map(event => event.kind)).toEqual(['renderer-crash', 'page-close']);
+    expect(f.result.crashes).toEqual(['phone 8: renderer crash', 'phone 8: closed']);
+    f.stop();
+  });
+  it('records main-frame navigation without treating a navigation as a crash and detaches all listeners', () => {
+    const f = fixture(); f.page.emit('framenavigated', {}); f.page.emit('framenavigated', f.frame);
+    expect(f.events).toHaveLength(1); expect(f.events[0]).toMatchObject({ kind: 'navigation', detail: 'http://localhost/play' });
+    expect(f.result.crashes).toEqual([]);
+    f.stop(); f.page.emit('crash'); f.page.emit('close'); f.context.emit('close'); f.browser.emit('disconnected'); f.page.emit('framenavigated', f.frame);
+    expect(f.events).toHaveLength(1);
   });
 });
