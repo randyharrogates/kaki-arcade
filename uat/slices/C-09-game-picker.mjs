@@ -1,3 +1,4 @@
+import { postconditions } from '../../tools/uat/postconditions';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { settleAnimations, withClockRunning } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
@@ -13,6 +14,8 @@ const phoneMatrix = Object.fromEntries(/** @type {[number, number][]} */ ([
 ]).map(([width, height]) => [`${String(width)}x${String(height)}`, { width, height }]));
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function picker(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   // Enrich the harness-generated table using the actual filenames (including 4K .png).
   const save = h.save.bind(h);
   h.save = async (...args) => {
@@ -29,9 +32,10 @@ export default async function picker(h) {
       await h.step(`Start layout ${layout}, ${String(players)} seats, art ${String(art)}`, async () => {
         await h.host.goto(`${h.origin}/host?demo=picker&state=start&players=${String(players)}&art=${String(art)}`);
         await h.host.locator('[data-expanded="true"]').waitFor();
-        await h.shot(`layout-${layout}-${String(players)}-art-${String(art)}`); await noScroll(h.host);
+        await h.shot(`layout-${layout}-${String(players)}-art-${String(art)}`); await check('C-09 noScroll', () => noScroll(h.host));
       });
     }
+    if (appFaults.length) throw new AggregateError(appFaults, 'C-09 demo matrix: App faults found');
     return;
   }
   await h.createRoom();
@@ -62,8 +66,8 @@ export default async function picker(h) {
     await h.host.locator(`[data-game][data-focused="true"][data-expanded="${String(screen !== 'picker')}"]`).getByRole('heading', { name: game, exact: true }).waitFor();
     // D-355: the game name/focus is announced visually on TV; phone live text no longer names it.
     for (const page of [leader, watcher]) await page.locator('.phone-menu-status').waitFor();
-    assert.equal(await leader.locator('[data-part="console-menu-choose"] button').count(), 1);
-    assert.equal(await watcher.locator('[data-part="console-menu-choose"] button').count(), 0);
+    await check('C-09-game-picker post-condition 65', async () => { assert.equal(await leader.locator('[data-part="console-menu-choose"] button').count(), 1); });
+    await check('C-09-game-picker post-condition 66', async () => { assert.equal(await watcher.locator('[data-part="console-menu-choose"] button').count(), 0); });
   };
   await h.step('Real leader and watcher follow focus, expand, collapse and start', async () => {
     await action(leader, 'Pick a game'); await follows('Wok Kaki'); await watchTileSettles(h.host); await capture('real-picker');
@@ -78,16 +82,16 @@ export default async function picker(h) {
       for (const animation of animations) { animation.pause(); animation.currentTime = 150; }
     });
     await action(leader, 'Next'); await midMove;
-    await assertTileFrame(h.host, 'focus'); await h.shot('real-focus-150ms', h.host, undefined, false);
+    await check('C-09 focus frame text containment', () => assertTileFrame(h.host, 'focus')); await h.shot('real-focus-150ms', h.host, undefined, false);
     await h.host.evaluate(() => { for (const animation of document.getAnimations()) if (animation.playState === 'paused') animation.play(); });
     await follows('Ali Bomb'); await capture('real-focus');
     for (const page of [leader, watcher]) {
       const announcements = await page.locator('.phone-live').getAttribute('data-uat-announcements');
       // D-355: changing the TV tile does not duplicate its game-name announcement on phones.
       // Blank live-region clears are silent; every non-blank announcement still fails.
-      assert.deepEqual((announcements ?? '').split('\n').map(text => text.trim()).filter(Boolean), []);
-      assert.equal(await h.host.locator('.game-tile[data-focused="true"] h2').innerText(), 'Ali Bomb');
-      assert.equal(await page.locator('[aria-live]').count(), 1, 'Only one live region');
+      await check('C-09-game-picker post-condition 88', () => { assert.deepEqual((announcements ?? '').split('\n').map(text => text.trim()).filter(Boolean), []); });
+      await check('C-09-game-picker post-condition 89', async () => { assert.equal(await h.host.locator('.game-tile[data-focused="true"] h2').innerText(), 'Ali Bomb'); });
+      await check('C-09-game-picker post-condition 90', async () => { assert.equal(await page.locator('[aria-live]').count(), 1, 'Only one live region'); });
     }
     await withClockRunning(h.host, async () => {
     const continuity = h.host.evaluate(() => new Promise(/** @param {(result: {errors: unknown[], largestGap: number, motionSamples: number}) => void} resolve */ resolve => {
@@ -147,7 +151,7 @@ export default async function picker(h) {
     // rAF cadence is environmental; judge measured displacement against elapsed timeline time.
     // An occluded/throttled run must still observe motion, rather than pass on settled endpoints.
     assert.ok(result.motionSamples >= 6, 'inconclusive: fewer than six samples during tile motion');
-    assert.deepEqual(result.errors, [], 'Two real Next presses 60ms apart have no frame discontinuity');
+    await check('C-09-game-picker post-condition 150', () => { assert.deepEqual(result.errors, [], 'Two real Next presses 60ms apart have no frame discontinuity'); });
     });
     await follows('Wok Kaki'); await action(leader, 'Next'); await follows('Ali Bomb');
     await action(leader, 'Select'); await follows('Ali Bomb', 'start'); await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready); realHeadingSize = await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize); await capture('real-selected');
@@ -157,15 +161,15 @@ export default async function picker(h) {
     await action(leader, 'Start');
     // D-355: starting is shown by the TV transition, phones become game controllers.
     await h.until(async () => await h.host.locator('.pp-table').count() === 1, { label: 'Ali Bomb started', timeoutMs: 30000 });
-    assert.deepEqual(await h.host.evaluate(() => document.documentElement.getAttribute('data-uat-clip-errors') ?? '[]'), '[]', 'Every settled real expand/collapse releases its mask and canvas');
-    await noScroll(leader); await noScroll(watcher);
-    assert.deepEqual(phoneRuleRequests, [], 'Phones must never request game rules');
+    await check('C-09-game-picker post-condition 160', async () => { assert.deepEqual(await h.host.evaluate(() => document.documentElement.getAttribute('data-uat-clip-errors') ?? '[]'), '[]', 'Every settled real expand/collapse releases its mask and canvas'); });
+    await check('C-09 noScroll', () => noScroll(leader)); await check('C-09 noScroll', () => noScroll(watcher));
+    await check('C-09-game-picker post-condition 162', () => { assert.deepEqual(phoneRuleRequests, [], 'Phones must never request game rules'); });
   });
   await h.step('Host reload during picker restores lobby; leader departure transfers controls', async () => {
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle');
     await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle'); await h.waitSeated(watcher, 'Pebble Puff');
-    assert.equal(await h.host.locator('.picker-stage').count(), 0);
+    await check('C-09-game-picker post-condition 168', async () => { assert.equal(await h.host.locator('.picker-stage').count(), 0); });
     await leader.getByText("Pick a game when everyone’s in.", { exact: true }).waitFor();
     await watcher.getByText('Waiting for the leader to pick a game.', { exact: true }).waitFor();
     await capture('real-reload-lobby');
@@ -190,14 +194,14 @@ export default async function picker(h) {
         await h.host.goto(`${h.origin}/host?demo=picker&names=wide&${query}`);
         await h.host.locator('.picker-stage').waitFor();
         if (query === 'players=0') {
-          assert.equal(await h.host.getByText('Needs at least 1 player', { exact: true }).count(), 3);
-          await unclippedTileText(h.host);
+          await check('C-09-game-picker post-condition 193', async () => { assert.equal(await h.host.getByText('Needs at least 1 player', { exact: true }).count(), 3); });
+          await check('C-09 unclippedTileText', () => unclippedTileText(h.host));
         }
         if (query.includes('state=start')) {
           await h.host.locator('[data-expanded="true"]').waitFor();
           await tileSettled(h.host);
           await h.host.evaluate(() => document.fonts.ready);
-          await singleLineHeading(h.host);
+          await check('C-09 singleLineHeading', () => singleLineHeading(h.host));
           const layout = await h.host.locator('[data-expanded="true"]').evaluate(tile => {
             const content = tile.querySelector(':scope > .game-tile-content:not([data-snapshot])');
             const picture = content?.querySelector('.game-picture-slot')?.getBoundingClientRect();
@@ -216,12 +220,13 @@ export default async function picker(h) {
           assert.ok(layout.gapDesignPx !== null && Math.abs(layout.gapDesignPx - 13) <= 1,
             `Who's in sits 13 ± 1 design px below the taller picture/copy column: ${JSON.stringify(layout)}`);
         }
-        await h.shot(`demo-${preset}-${query.replace(/[=&]/g, '-')}`); await noScroll(h.host);
+        await h.shot(`demo-${preset}-${query.replace(/[=&]/g, '-')}`); await check('C-09 noScroll', () => noScroll(h.host));
       });
     }
   }
   for (const preset of /** @type {const} */ (['720p', '1080p'])) await h.step(`Stable stage band ${preset} with wide names`, async () => {
     await resizeViewport(h.host, hostPresets[preset]);
+    /** @type {({x:number,y:number,width:number,height:number} | null)[]} */
     const boxes = [];
     for (const state of ['picker', 'start']) {
       await h.host.goto(`${h.origin}/host?demo=picker&names=wide&state=${state}`);
@@ -229,14 +234,14 @@ export default async function picker(h) {
       await h.host.evaluate(() => document.fonts.ready);
       boxes.push(await h.host.locator('.picker-stage').boundingBox());
     }
-    assert.deepEqual(boxes[0], boxes[1], 'Picker and start reserve identical stage rectangles');
+    await check('C-09-game-picker post-condition 232', () => { assert.deepEqual(boxes[0], boxes[1], 'Picker and start reserve identical stage rectangles'); });
   });
   for (const [orientation, viewport] of Object.entries(phoneMatrix)) {
     for (const page of [leader, watcher]) for (const names of ['', '&names=wide']) {
       await resizeViewport(page, viewport);
       for (const state of ['', '&state=start', '&state=starting', '&players=0', '&state=start&players=0', '&state=start&failure=1']) {
         await page.goto(`${h.origin}/play?demo=picker-${page === leader ? 'leader' : 'watcher'}${state}${names}`);
-        await page.locator('.phone-menu-status').waitFor(); await leaveGeometry(page); if (orientation === '390x844' && !names) await h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page); await noScroll(page);
+        await page.locator('.phone-menu-status').waitFor(); await check('C-09 Leave/header geometry', () => leaveGeometry(page, check)); if (orientation === '390x844' && !names) await h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page); await check('C-09 noScroll', () => noScroll(page));
       }
     }
   }
@@ -244,12 +249,12 @@ export default async function picker(h) {
     await resizeViewport(leader, viewport);
     await leader.goto(`${h.origin}/play?demo=${state}&leader=1${names}`);
     await leader.getByRole('button', { name: 'Leave', exact: true }).waitFor();
-    await leaveGeometry(leader); await noScroll(leader); if (orientation === '320x568' && names) await h.shot(`phone-${state}-leave-${orientation}-wide`, leader);
+    await check('C-09 lobby Leave/header geometry', () => leaveGeometry(leader, check)); await check('C-09 noScroll', () => noScroll(leader)); if (orientation === '320x568' && names) await h.shot(`phone-${state}-leave-${orientation}-wide`, leader);
   }
   await resizeViewport(h.host, hostPresets['1080p']);
   await h.host.goto(`${h.origin}/host?demo=picker&state=start&players=2`);
   await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready);
-  assert.equal(await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize), realHeadingSize, 'Real and demo headers have identical typography at the same viewport and name');
+  await check('C-09-game-picker post-condition 252', async () => { assert.equal(await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize), realHeadingSize, 'Real and demo headers have identical typography at the same viewport and name'); });
   await h.host.goto(`${h.origin}/host?demo=picker&state=start&failure=1`);
   await h.host.locator('.picker-screen header p').filter({ hasText: 'Could not load Wok Kaki. Try again.' }).waitFor();
   await tileSettled(h.host);
@@ -260,7 +265,7 @@ export default async function picker(h) {
       // The script triggers the change after initial layout and content have settled.
       await h.host.goto(`${h.origin}/host?demo=picker&focus=tabao-rush&change=${change}${change === 'collapse' ? '&state=start' : ''}`);
       await h.host.locator('[data-game="tabao-rush"]').waitFor();
-      assert.equal(await h.settleAnimations(h.host, 1500), false, 'Demo entrance must settle');
+      await check('C-09-game-picker post-condition 263', async () => { assert.equal(await h.settleAnimations(h.host, 1500), false, 'Demo entrance must settle'); });
       await h.host.evaluate(() => {
         const url = new URL(location.href); url.searchParams.set('slow', '10'); history.replaceState(null, '', url);
       });
@@ -273,20 +278,20 @@ export default async function picker(h) {
       const clip = await h.host.locator('.picker-screen').boundingBox(); assert.ok(clip);
       const duration = await original.evaluate(node => Math.max(...node.getAnimations({ subtree: true }).map(a => Number(a.effect?.getTiming().duration))));
       await h.frameStrip(`demo-${change}-slow10`, h.host, { frames: 9, everyMs: duration / 8, clip, checkFrame: async frame => {
-        assert.equal(await original.evaluate(node => node === document.querySelector('[data-game="tabao-rush"]')), true, 'Tile must retain DOM identity');
+        await check('C-09-game-picker post-condition 276', async () => { assert.equal(await original.evaluate(node => node === document.querySelector('[data-game="tabao-rush"]')), true, 'Tile must retain DOM identity'); });
         // Frame nine covers the complete duration; frame two must be part-way.
         await assertTileFrame(h.host, change);
         if (change === 'collapse') for (const [index, width] of (await h.host.locator('.picker-players li').evaluateAll(seats => seats.map(seat => seat.getBoundingClientRect().width))).entries()) assert.ok(Math.abs(width - (seatWidths[index] ?? NaN)) <= 1, 'Collapse seat width stays at expanded geometry');
-        if (frame === 0 && change !== 'focus') assert.equal(await h.host.locator('[data-focused="false"]').evaluateAll(tiles => tiles.every(tile => getComputedStyle(tile).visibility === 'visible')), true, 'Siblings visible in first frame');
-        if (frame === 1) assert.equal(await original.evaluate(node => node.getAnimations({ subtree: true }).some(a => {
+        if (frame === 0 && change !== 'focus') await check('C-09-game-picker post-condition 280', async () => { assert.equal(await h.host.locator('[data-focused="false"]').evaluateAll(tiles => tiles.every(tile => getComputedStyle(tile).visibility === 'visible')), true, 'Siblings visible in first frame'); });
+        if (frame === 1) await check('C-09-game-picker post-condition 281', async () => { assert.equal(await original.evaluate(node => node.getAnimations({ subtree: true }).some(a => {
           const progress = a.effect?.getComputedTiming().progress;
           return a.playState === 'running' && progress !== null && progress !== undefined && progress > 0 && progress < 1;
-        })), true, 'Second strip frame must be mid-transition');
+        })), true, 'Second strip frame must be mid-transition'); });
       } });
       await cdp.send('Emulation.clearDeviceMetricsOverride'); await cdp.detach();
       await tileSettled(h.host);
       await h.shot(`demo-${change}-settled`);
-      if (change === 'expand') assert.equal(await h.host.locator('[data-focused="false"]').evaluateAll(tiles => tiles.every(tile => getComputedStyle(tile).visibility === 'hidden')), true, 'Siblings hide only after expansion');
+      if (change === 'expand') await check('C-09-game-picker post-condition 289', async () => { assert.equal(await h.host.locator('[data-focused="false"]').evaluateAll(tiles => tiles.every(tile => getComputedStyle(tile).visibility === 'hidden')), true, 'Siblings hide only after expansion'); });
     });
   }
   for (const interruptAt of [60, 144]) await h.step(`Interrupted focus at ${String(interruptAt)} ms preserves every rectangle`, async () => {
@@ -317,7 +322,7 @@ export default async function picker(h) {
     }, interruptAt);
     for (let i = 0; i < result.before.length; i++)
       assert.ok(result.after[i]?.every((value, j) => Math.abs(value - (result.before[i]?.[j] ?? NaN)) <= 2), `Interrupted first frame preserves tile ${String(i)}`);
-    assert.equal(result.focus, 'rabakz');
+    await check('C-09-game-picker post-condition 320', () => { assert.equal(result.focus, 'rabakz'); });
     for (let i = 0; i < result.final.length; i++)
       assert.ok(result.final[i]?.every((value, j) => Math.abs(value - (result.expected[i]?.[j] ?? NaN)) <= 2), `Two advances settle tile ${String(i)} to its grid`);
     await tileSettled(h.host);
@@ -331,16 +336,17 @@ export default async function picker(h) {
       await h.host.waitForFunction(change => change === 'focus'
         ? document.querySelector('[data-game="peek-poker"]')?.getAttribute('data-focused') === 'true'
         : document.querySelector('[data-game="tabao-rush"]')?.getAttribute('data-expanded') === String(change === 'expand'), change);
-      assert.equal(await h.host.evaluate(() => [...document.querySelectorAll('[data-game]')].some(node => node.getAnimations({ subtree: true }).some(a => a.playState === 'running' && Number(a.effect?.getTiming().duration) > 0))), false);
+      await check('C-09-game-picker post-condition 334', async () => { assert.equal(await h.host.evaluate(() => [...document.querySelectorAll('[data-game]')].some(node => node.getAnimations({ subtree: true }).some(a => a.playState === 'running' && Number(a.effect?.getTiming().duration) > 0))), false); });
       await tileSettled(h.host);
       await h.shot(`demo-reduced-${change}`);
     }
     for (const page of [leader, watcher]) {
       await page.goto(`${h.origin}/play?demo=picker-${page === leader ? 'leader' : 'watcher'}&state=start`);
       await page.locator('.phone-menu-status').waitFor();
-      await h.shot('demo-reduced-start', page); await noScroll(page);
+      await h.shot('demo-reduced-start', page); await check('C-09 noScroll', () => noScroll(page));
     }
   });
+  if (appFaults.length) throw new AggregateError(appFaults, 'C-09-game-picker: App faults found; independent post-conditions completed');
 }
 /** @param {import('playwright').Page} page */
 async function noScroll(page) {
@@ -350,22 +356,53 @@ async function noScroll(page) {
   }), true, 'No scrolling');
 }
 
-/** @param {import('playwright').Page} page */
-async function leaveGeometry(page) {
-  assert.equal(await page.locator('.phone-id strong, .ka-controller-player strong').evaluate(name => name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight && getComputedStyle(name).textOverflow !== 'ellipsis'), true, 'Full nickname fits without clipping');
+/** @param {import('playwright').Page} page
+ * @param {ReturnType<typeof postconditions>} check */
+async function leaveGeometry(page, check) {
+  await check('C-09 compact identity / Leave geometry', async () => { assert.equal(await page.locator('.phone-id strong, .ka-controller-player strong').evaluate(name => {
+    const style = getComputedStyle(name);
+    const fullFit = name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight;
+    if (!name.matches('.ka-controller-player strong')) return fullFit && style.textOverflow !== 'ellipsis';
+    // D-433: compact remote headers may truncate, preserving the full nickname in title.
+    return fullFit || style.textOverflow === 'ellipsis' && style.overflowX === 'hidden' &&
+      style.overflowY === 'hidden' && style.whiteSpace === 'nowrap' &&
+      name.getAttribute('title') === name.textContent && !!name.textContent &&
+      name.scrollHeight <= name.clientHeight;
+  }), true, 'Nickname fits fully or compact remote ellipsis preserves the full nickname in title'); });
+  if (await page.locator('.ka-controller-player strong').count()) {
+    await check('C-09 compact identity / Leave geometry', async () => { assert.equal(await page.locator('.ka-controller-seat').evaluate(seat => {
+      const header = seat.closest('.ka-controller-header');
+      if (!header) return false;
+      const box = seat.getBoundingClientRect();
+      const bounds = header.getBoundingClientRect();
+      const style = getComputedStyle(seat);
+      return box.width > 0 && box.height > 0 && style.visibility === 'visible' && Number(style.opacity) > 0 &&
+        seat.scrollWidth <= seat.clientWidth && seat.scrollHeight <= seat.clientHeight &&
+        box.left >= bounds.left && box.right <= bounds.right && box.top >= bounds.top && box.bottom <= bounds.bottom &&
+        [...header.querySelectorAll('*')].filter(other => other !== seat && !other.contains(seat) && !seat.contains(other)).every(other => {
+          const otherStyle = getComputedStyle(other);
+          const b = other.getBoundingClientRect();
+          if (otherStyle.visibility !== 'visible' || Number(otherStyle.opacity) === 0 || !b.width || !b.height) return true;
+          return b.right <= box.left || b.left >= box.right || b.bottom <= box.top || b.top >= box.bottom;
+        });
+    }), true, 'Seat badge fits fully inside the compact header without overlap'); });
+  }
   const leave = page.getByRole('button', { name: 'Leave', exact: true });
-  assert.equal(await leave.evaluate(async (button, geometryPath) => {
+  await check('C-09 compact identity / Leave geometry', async () => { assert.equal(await leave.evaluate(async (button, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
 
     const box = geometryHelpers.hitBox(button);
-    return box.width >= 55 && box.height >= 55 && getComputedStyle(button).fontSize === '21px' && button.classList.contains('ka-pressable') &&
+    const compact = !!button.closest('.ka-controller-header');
+    return box.width >= (compact ? 89 : 55) && box.height >= (compact ? 68 : 55) &&
+      getComputedStyle(button).fontSize === (compact ? '13px' : '21px') && button.classList.contains('ka-pressable') &&
+      box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight && !geometryHelpers.labelClipped(button) &&
       [...document.querySelectorAll('button, input')].filter(other => other !== button).every(other => {
         const b = geometryHelpers.hitBox(other);
         if (!b.width || !b.height) return true;
-        return Math.max(b.left - box.right, box.left - b.right, b.top - box.bottom, box.top - b.bottom) >= 21;
+        return Math.max(b.left - box.right, box.left - b.right, b.top - box.bottom, box.top - b.bottom) >= (compact && other.closest('.ka-controller-header') ? 8 : 21);
       });
-  }, geometryModule), true, 'Leave is 55×55, 21px text, pressable and clear of controls');
+  }, geometryModule), true, 'Leave keeps D-407 compact 89×68 targets / 13px labels (lobby 55×55 / 21px), fits and clears other targets'); });
 }
 
 /** Watch without delaying the real Select, Back, Select sequence.

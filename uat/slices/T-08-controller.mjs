@@ -1,3 +1,4 @@
+import { postconditions } from '../../tools/uat/postconditions';
 import { faceStation } from '../../tools/uat/walk';
 import { measureHitBox } from '../../tools/uat/hit-box';
 import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement';
@@ -23,6 +24,8 @@ async function stick(phone,x,y,ms) {
 }
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function controller(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones,2,'Use --phones 2');
   await h.createRoom();
   const phones=[];
@@ -75,24 +78,24 @@ export default async function controller(h) {
     const state = {...tabaoRush.init(42,[player],{},EMPTY_SETUP),phase:/** @type {const} */ ('play')};
     const layout = tabaoRush.controllerLayout(state,player.id);
     const placed = placeController(layout,tabaoRush.privateView(state,player.id),play,true,{},size,motionStatusHeight(layout,true));
-    assert.ok(placed.fits,'Shipped Wok Kaki placement must fit without scaling below its floors');
+    await check('T-08-controller rendering 81', () => { assert.ok(placed.fits,'Shipped Wok Kaki placement must fit without scaling below its floors'); });
     const inset = placed.margin;
     h.note(`Controller edge inset at ${String(size.width)}`,inset);
-    assert.ok(stickBox.y>=play.y+inset&&stickBox.x>=play.x+inset
+    await check('T-08-controller rendering 84', () => { assert.ok(stickBox.y>=play.y+inset&&stickBox.x>=play.x+inset
       &&stickBox.y+stickBox.height<=play.y+play.height-inset,
-      `Stick violates D-306/D-341 ${String(inset)} px inset at ${String(size.width)}`);
+      `Stick violates D-306/D-341 ${String(inset)} px inset at ${String(size.width)}`); });
     for(const id of ['cross','circle','square','triangle']) {
       const box=await measureHitBox(phone.locator(`[data-target="${id}"]`));assert.ok(box);
-      assert.ok(box.x>=play.x+inset&&box.y>=play.y+inset
+      await check('T-08-controller rendering 89', () => { assert.ok(box.x>=play.x+inset&&box.y>=play.y+inset
         &&box.x+box.width<=play.x+play.width-inset&&box.y+box.height<=play.y+play.height-inset,
-        `${id} ring overflows play area at ${String(size.width)}`);
+        `${id} ring overflows play area at ${String(size.width)}`); });
       const minimum=size.width>=844?110:89;
-      assert.ok(box.width>=minimum&&box.height>=minimum);
+      await check('T-08-controller post-condition 93', () => { assert.ok(box.width>=minimum&&box.height>=minimum); });
       const labels=await phone.locator(`[data-target="${id}"] > span`).evaluateAll(nodes=>nodes.map(label=>{
         const rect=label.getBoundingClientRect(),button=label.parentElement?.getBoundingClientRect();
         return {fits:label.scrollWidth<=label.clientWidth,inside:button!==undefined&&rect.left>=button.left&&rect.right<=button.right&&rect.top>=button.top&&rect.bottom<=button.bottom};
       }));
-      assert.ok(labels.length>0&&labels.every(label=>label.fits&&label.inside),`${id} label overflows at ${String(size.width)}`);
+      await check('T-08-controller rendering 98', () => { assert.ok(labels.length>0&&labels.every(label=>label.fits&&label.inside),`${id} label overflows at ${String(size.width)}`); });
     }
     await h.shot(`phone-${String(size.width)}`,phone);
   }
@@ -112,7 +115,7 @@ export default async function controller(h) {
       return cook !== undefined && cook.x>startX;
     },before.x,{timeout:5000}).catch(async (/** @type {unknown} */ error)=>{ await h.shot('failure-tv-stick'); throw error; });
   } finally { await phone.mouse.up(); }
-  const moved=(await view(h.host)).cooks[0];assert.ok(moved);assert.ok(moved.x>before.x);
+  const moved=(await view(h.host)).cooks[0];assert.ok(moved);await check('T-08-controller post-condition 118', () => { assert.ok(moved.x>before.x); });
   await h.shot('tv-stick-moved');
   // Route to the crate's standing tile before facing it; x=3.5 is one column east.
   const level = (await view(h.host)).level;
@@ -139,14 +142,14 @@ export default async function controller(h) {
     return cook && Math.hypot(cook.x-before.x,cook.y-before.y)>0.5;
   },preDash);
   const afterDash=(await view(h.host)).cooks[0];assert.ok(afterDash);
-  assert.ok(Math.hypot(afterDash.x-preDash.x,afterDash.y-preDash.y)>0.5);
+  await check('T-08-controller post-condition 145', () => { assert.ok(Math.hypot(afterDash.x-preDash.x,afterDash.y-preDash.y)>0.5); });
   await h.host.waitForFunction(()=>{
     const current=/** @type {{__trControllerView:View}} */ (/** @type {unknown} */ (window)).__trControllerView;
     return current.tick>(current.cooks[0]?.dashReadyAt??Infinity)+5;
   });
   const heldDash=(await view(h.host)).cooks[0];assert.ok(heldDash);
-  assert.equal(heldDash.dashReadyAt,afterDash.dashReadyAt,'held Square must not repeat');
-  assert.equal(heldDash.x,afterDash.x);assert.equal(heldDash.y,afterDash.y);
+  await check('T-08-controller post-condition 148', () => { assert.equal(heldDash.dashReadyAt,afterDash.dashReadyAt,'held Square must not repeat'); });
+  await check('T-08-controller post-condition 149', () => { assert.equal(heldDash.x,afterDash.x); });await check('T-08-controller post-condition 149', () => { assert.equal(heldDash.y,afterDash.y); });
   await phone.mouse.up();
   await dash.click();
   // The second edge starts a fresh cooldown; another immediate press must be ignored.
@@ -155,11 +158,11 @@ export default async function controller(h) {
     return (current.cooks[0]?.dashReadyAt??0)>previous;
   },heldDash.dashReadyAt??0);
   const freshDash=(await view(h.host)).cooks[0];assert.ok(freshDash);
-  assert.ok((freshDash.dashReadyAt??0)>(heldDash.dashReadyAt??0),'a fresh press after cooldown must dash');
+  await check('T-08-controller post-condition 161', () => { assert.ok((freshDash.dashReadyAt??0)>(heldDash.dashReadyAt??0),'a fresh press after cooldown must dash'); });
   await dash.click();await phone.waitForTimeout(89);
   const ignoredDash=(await view(h.host)).cooks[0];assert.ok(ignoredDash);
-  assert.equal(ignoredDash.dashReadyAt,freshDash.dashReadyAt);
-  assert.equal(ignoredDash.x,freshDash.x);assert.equal(ignoredDash.y,freshDash.y);
+  await check('T-08-controller post-condition 161', () => { assert.equal(ignoredDash.dashReadyAt,freshDash.dashReadyAt); });
+  await check('T-08-controller post-condition 162', () => { assert.equal(ignoredDash.x,freshDash.x); });await check('T-08-controller post-condition 162', () => { assert.equal(ignoredDash.y,freshDash.y); });
   await h.shot('tv-dashed');
   const act=await phone.getByRole('button',{name:'Act',exact:true}).boundingBox();assert.ok(act);
   await phone.mouse.move(act.x+act.width/2,act.y+act.height/2);await phone.mouse.down();
@@ -173,11 +176,18 @@ export default async function controller(h) {
   await paused.waitFor();
   await h.until(()=>paused.getByRole('button',{name:'Resume',exact:true}).evaluate(button=>document.activeElement===button),
     {label:'TV Resume focused',timeoutMs:5000});
-  await phone.getByRole('heading',{name:'Paused',exact:true}).waitFor();
+  const pausedStatus=phone.locator('.ka-controller-heading .phone-menu-status').getByText('Paused',{exact:true});
+  await pausedStatus.waitFor();
   await phone.locator('[data-part="console-menu-pad"]').waitFor();
   const choose=phone.getByRole('button',{name:'Choose',exact:true});
   await choose.waitFor();
   await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
+  // D-348 retains a console stick where the game has one; no gameplay parts survive pause.
+  const pausedParts=await phone.locator('.ka-controller-play [data-part]:visible')
+    .evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-part')).sort());
+  await check('T-08-controller post-condition 185', () => { assert.deepEqual(pausedParts,['console-menu-back','console-menu-choose','console-menu-pad','console-menu-stick'],
+    'D-348/D-355 paused phone must show only the console remote parts'); });
+  await phone.locator('[data-part="console-menu-stick"] .ka-stick').waitFor();
   await h.shot('tv-paused');
   await h.shot('phone-paused',phone);
   const pausedView=await view(h.host);
@@ -187,10 +197,13 @@ export default async function controller(h) {
     const current=/** @type {{__trControllerView:View}} */ (/** @type {unknown} */ (window)).__trControllerView;
     return current.tick>before.tick && current.timer.remaining<before.timer.remaining;
   },pausedView,{timeout:5000});
-  await phone.getByRole('heading',{name:'Paused',exact:true}).waitFor({state:'hidden'});
-  await phone.locator('.ka-stick').waitFor();
+  await pausedStatus.waitFor({state:'hidden'});
+  await phone.locator('[data-part="move"] .ka-stick').waitFor();
   for(const id of ['cross','circle','square','triangle']) await phone.locator(`[data-target="${id}"]`).waitFor();
-  await phone.locator('[data-part="console-menu-pad"]').waitFor({state:'hidden'});
+  for(const id of ['console-menu-stick','console-menu-pad','console-menu-choose','console-menu-back']) {
+    await phone.locator(`[data-part="${id}"]`).waitFor({state:'hidden'});
+  }
   await h.shot('tv-resumed');
   await h.shot('phone-resumed',phone);
+  if (appFaults.length) throw new AggregateError(appFaults, 'T-08-controller: App faults found; independent post-conditions completed');
 }

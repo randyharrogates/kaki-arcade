@@ -1,3 +1,4 @@
+import { coopResults, postconditions } from '../../tools/uat/postconditions';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -7,7 +8,7 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { remotePress } from '../../tools/uat/tv-select';
 import { floorRoute, walkPoints, stationWorkDone } from '../../tools/uat/walk';
-import { joinPhones, view, stick } from './T-17-one-level.mjs';
+import { chooseLevel, joinPhones, view, stick } from './T-17-one-level.mjs';
 
 /** TR-052, TR-053, TR-056, TR-058; D-358/368/374/376.
  * Integrator: --phones 8 --timeout-min 50 --max-mb 128 --frames.
@@ -78,7 +79,7 @@ async function setup(h,phones,versus,uneven=false) {
   }
   await pad(leader,'Down');
   await h.until(()=>h.host.locator('.setup-mirror-row[data-focused="true"]').filter({hasText:'○ Start'}).isVisible(),{label:'TV Start row',timeoutMs:3000});
-  await press(h,leader,'console-menu-choose',()=>versus?h.host.getByRole('main',{name:'Team setup',exact:true}).isVisible():h.host.getByRole('region',{name:'Cook picker'}).isVisible());
+  await press(h,leader,'console-menu-choose',()=>versus?h.host.getByRole('main',{name:'Team setup',exact:true}).isVisible():h.host.getByRole('region',{name:'Pick a level'}).isVisible());
   if(versus) {
     // Every phone moves its own marker with its stick, including the leader (D-376).
     for(const [i,p] of phones.entries()) {
@@ -91,8 +92,11 @@ async function setup(h,phones,versus,uneven=false) {
     }
     await h.shot(`tv-${uneven?'3-humans-against-1':'2v2'}-team-selection`);
     // Team screen initially focuses Start; own-stick moves leave that focus intact.
-    await press(h,leader,'console-menu-choose',()=>h.host.getByRole('region',{name:'Cook picker'}).isVisible());
+    await press(h,leader,'console-menu-choose',()=>h.host.getByRole('region',{name:'Pick a level'}).isVisible());
   }
+  const selectedLevel = await h.host.evaluate(() => new URL(location.href).searchParams.get('level'));
+  assert.ok(selectedLevel, 'Scenario names the intended level');
+  await chooseLevel(h, leader, selectedLevel);
   await h.until(async()=>(await view(h.host)).phase==='pick',{label:'Cook picker mounted',timeoutMs:30000});
 }
 
@@ -315,6 +319,8 @@ async function finish(h,bots=false,noSabo=false) {
 
 /** @param {Harness} h */
 export default async function versusUat(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones,8,'Use --phones 8 (four humans plus a late watcher; co-op has seven bots)');
   await resizeViewport(h.host, {width:1920,height:1080});
   h.coverage='TR-052/053/056/058, seed 808. Real paired controllers, full and half detail. T-16 integration required for level 7. Automated bot scores do not establish human playtest/star fairness (D-376). Every still and strip awaits integrator visual review.';
@@ -323,11 +329,11 @@ export default async function versusUat(h) {
     const name=`arena-${String(arena)}-${detail}-2v2`;
     await h.step(`${name}: TV cooks, centre interaction and team results (TR-052/058)`,async()=>{
       phones=await room(h,phones,4,`arena-${String(arena)}`,detail);await setup(h,phones,true);
-      assert.equal(await h.host.locator('html').getAttribute('data-chosen-detail'),detail==='half'?'lower':'full','Requested renderer detail is active');
-      assert.equal((await view(h.host)).players.filter(p=>p.bot).length,0);
+      await check('X-13-wok-kaki-versus post-condition 326', async () => { assert.equal(await h.host.locator('html').getAttribute('data-chosen-detail'),detail==='half'?'lower':'full','Requested renderer detail is active'); });
+      await check('X-13-wok-kaki-versus post-condition 327', async () => { assert.equal((await view(h.host)).players.filter(p=>p.bot).length,0); });
       await h.shot(`tv-${name}-cook-picker`);await ready(h,phones);
-      const v=await view(h.host);assert.equal(v.level.id,`arena-${String(arena)}`);assert.equal(v.cooks.length,4);
-      assert.deepEqual([0,1].map(t=>v.players.filter(p=>p.team===t).length),[2,2]);
+      const v=await view(h.host);await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.level.id,`arena-${String(arena)}`); });await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.cooks.length,4); });
+      await check('X-13-wok-kaki-versus post-condition 330', () => { assert.deepEqual([0,1].map(t=>v.players.filter(p=>p.team===t).length),[2,2]); });
       await h.shot(`tv-${name}-score-chips-and-centre`);await park(h,phones);
       const p=phones[0];assert.ok(p);
       if(arena===2) {
@@ -340,21 +346,21 @@ export default async function versusUat(h) {
         else {
           const tile=station(await view(h.host),1,'return-counter');
           await h.until(async()=>(await view(h.host)).items.some(i=>i.kind==='dirty-plate'&&i.place.kind==='counter'&&i.place.tile===tile),{label:'Served plate returns dirty',timeoutMs:10000});
-          await face(h,p,1,tile);await cross(h,p,1);assert.equal(held(await view(h.host),1)?.kind,'dirty-plate');
+          await face(h,p,1,tile);await cross(h,p,1);await check('X-13-wok-kaki-versus post-condition 343', async () => { assert.equal(held(await view(h.host),1)?.kind,'dirty-plate'); });
           await face(h,p,1,66);await flight(h,p,1,'cross',`tv-${name}-sabo-dirty-plate-arc`,'sabo');
         }
       }
       const result=await finish(h);h.note('completed',result.completed);
-      assert.equal(await h.host.locator('#results-ranking > [data-team]').count(),2);
+      await check('X-13-wok-kaki-versus post-condition 348', async () => { assert.equal(await h.host.locator('#results-ranking > [data-team]').count(),2); });
       await h.shot(`tv-${name}-results-team-marks`);
-    },420000);
+    },420000,{independent:true});
   }
   await h.step('3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058)',async()=>{
     phones=await room(h,phones,4,'arena-3','full');await setup(h,phones,true,true);
-    assert.equal((await view(h.host)).players.filter(p=>p.bot).length,0,'No versus bots before Ready');
+    await check('X-13-wok-kaki-versus post-condition 354', async () => { assert.equal((await view(h.host)).players.filter(p=>p.bot).length,0,'No versus bots before Ready'); });
     await h.shot('tv-3v1-before-ready-no-bots');await ready(h,phones);
-    const v=await view(h.host);assert.equal(v.players.filter(p=>p.bot).length,2);
-    assert.deepEqual([0,1].map(t=>v.cooks.filter(c=>v.players.find(p=>p.id===c.id)?.team===t).length),[3,3]);
+    const v=await view(h.host);await check('X-13-wok-kaki-versus post-condition 356', () => { assert.equal(v.players.filter(p=>p.bot).length,2); });
+    await check('X-13-wok-kaki-versus post-condition 357', () => { assert.deepEqual([0,1].map(t=>v.cooks.filter(c=>v.players.find(p=>p.id===c.id)?.team===t).length),[3,3]); });
     assert.ok(v.players.filter(p=>p.bot).every(p=>p.team===1));
     await h.shot('tv-3v1-ready-balances-to-3v3');
     const late=await h.newPhone();phones.push(late);await resizeViewport(late, {width:844,height:390});
@@ -397,20 +403,21 @@ export default async function versusUat(h) {
       await writeFile(join(h.evidence,'late-watcher-diagnostics.json'),JSON.stringify({states,finalPhone,motionDismissed,newIdentityChosen,
         clock:{ms,before:{tick:before.tick,timer:before.timer,scores:before.kitchens.map(k=>k.score)},after:{tick:after.tick,timer:after.timer,scores:after.kitchens.map(k=>k.score)},tickDelta,timerDelta},appFaults},null,2));
     }
-    assert.deepEqual(appFaults,[],'Late watcher / versus clock app faults; see late-watcher-diagnostics.json');
-    const joined=await view(h.host);assert.equal(joined.cooks.length,6);assert.equal(joined.players.filter(p=>p.bot).length,2);
+    for (const fault of appFaults) await check('Late watcher / versus clock app fault', () => { assert.fail(fault); });
+    const joined=await view(h.host);await check('X-13-wok-kaki-versus post-condition 401', () => { assert.equal(joined.cooks.length,6); });await check('X-13-wok-kaki-versus post-condition 401', () => { assert.equal(joined.players.filter(p=>p.bot).length,2); });
     assert.ok(joined.players.find(p=>p.name==='Late watcher')?.spectating);
     await h.shot('phone-mid-round-watcher-bots-retained',late);await h.shot('tv-mid-round-watcher-bots-retained');
     await h.frameStrip('tv-3v3-bots-work-without-sabo',h.host,{frames:8,everyMs:500});
     const result=await finish(h,true,true);assert.ok(result.completed>0,'Bots serve with idle human teammates');
-    assert.equal(await h.host.locator('#results-ranking > li').filter({hasText:'Late watcher'}).locator('strong').textContent(),'0','Versus watcher gets zero, D-358');
+    await check('X-13-wok-kaki-versus post-condition 406', async () => { assert.equal(await h.host.locator('#results-ranking > li').filter({hasText:'Late watcher'}).locator('strong').textContent(),'0','Versus watcher gets zero, D-358'); });
     await h.shot('tv-3v3-results-human-team-marks');
     // Play again reconstructs only humans; balancing must wait for the next Ready.
     const leader=phones[0];assert.ok(leader);
-    await press(h,leader,'console-menu-choose',()=>h.host.getByRole('region',{name:'Cook picker'}).isVisible());
-    const next=await view(h.host);assert.equal(next.players.filter(p=>p.bot).length,0);assert.equal(next.players.filter(p=>!p.bot).length,5);
+    await press(h,leader,'console-menu-choose',()=>h.host.getByRole('region',{name:'Pick a level'}).isVisible());
+    await chooseLevel(h,leader,'arena-3');
+    const next=await view(h.host);await check('X-13-wok-kaki-versus post-condition 411', () => { assert.equal(next.players.filter(p=>p.bot).length,0); });await check('X-13-wok-kaki-versus post-condition 411', () => { assert.equal(next.players.filter(p=>!p.bot).length,5); });
     await h.shot('tv-next-round-picker-bots-removed');
-  },420000);
+  },420000,{independent:true});
   for(const [level,size] of /** @type {const} */ ([['zi-char-full-house',8],['zi-char-toast-shift',3]]))await h.step(`${level}: ${String(size-1)} bots and one idle human (TR-053; T-12b/T-16)`,async()=>{
     phones=await room(h,phones,1,level,'full');await setup(h,phones,false);
     const p=phones[0];assert.ok(p);
@@ -419,23 +426,25 @@ export default async function versusUat(h) {
       const cursor=(await view(h.host)).picks?.[0]?.cursor ?? 0;
       for(let attempt=0;attempt<5&&((await view(h.host)).picks?.[0]?.cursor ?? 0)===cursor;attempt++)await stick(p,0,1,55);
     }
-    assert.equal((await view(h.host)).picks?.[0]?.cursor,8);
+    await check('X-13-wok-kaki-versus post-condition 422', async () => { assert.equal((await view(h.host)).picks?.[0]?.cursor,8); });
     for(let choice=1;choice<size;choice++) {
       for(let attempt=0;attempt<5&&((await view(h.host)).picks?.[0]?.teamChoice ?? 1)<choice+1;attempt++)await stick(p,1,0,55);
-      assert.equal((await view(h.host)).picks?.[0]?.teamChoice,choice+1);
+      await check('X-13-wok-kaki-versus post-condition 425', async () => { assert.equal((await view(h.host)).picks?.[0]?.teamChoice,choice+1); });
     }
     await press(h,p,'circle',async()=>(await view(h.host)).players.length===size);
     await stick(p,0,-1,55);
     await h.until(async()=>(await view(h.host)).picks?.[0]?.cursor!==8,{label:'Return to cook grid',timeoutMs:3000});
     await h.shot(`tv-${level}-${String(size)}-cook-bot-picker`);await ready(h,phones);
-    assert.equal((await view(h.host)).cooks.length,size);assert.equal((await view(h.host)).players.filter(p=>p.bot).length,size-1);
+    await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).cooks.length,size); });await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).players.filter(p=>p.bot).length,size-1); });
     await h.shot(`tv-${level}-bots-round-start`);
     const trolley=new Set();
     await h.frameStrip(`tv-${level}-bots-${size===8?'moving-trolley':'two-workers-serving'}`,h.host,{frames:8,everyMs:1000,checkFrame:async()=>{const v=await view(h.host);if(v.trolley)trolley.add(v.trolley.tile);}});
     const result=await finish(h,true);assert.ok(result.completed>0,'Bots must serve dishes while human stays idle');
     if(size===8)assert.ok(trolley.size>1||result.trolleyMoved,'Level 8 trolley moves');
-    const scores=await h.host.locator('#results-ranking strong').allTextContents();
+    await coopResults(h.host, size, check);
+    const scores=await h.host.locator('.winner-score > strong').allTextContents();
     h.coverage+=` ${level}: ${String(size-1)} bots + idle human; results score text ${scores.join(', ')}; served ${String(result.completed)}.`;
     await h.shot(`tv-${level}-results-recorded-score`);
-  },420000);
+  },420000,{independent:true});
+  if (appFaults.length) throw new AggregateError(appFaults, 'X-13-wok-kaki-versus: App faults found; independent post-conditions completed');
 }

@@ -1,11 +1,16 @@
+import { postconditions } from '../../tools/uat/postconditions';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction, changeSetting, focusSetting, settingRow, remotePress, visible, canContinue } from '../../tools/uat/tv-select';
 // RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { pool, setupProblem } from '../../games/rabakz/src/rules/setup';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function setup(h) {
   assert.ok([1, 2, 8].includes(h.maxPhones));
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   await h.createRoom();
   /** @type {import('playwright').Page[]} */
   const phones = [];
@@ -21,7 +26,7 @@ export default async function setup(h) {
   const size = async (page, width) => { await resizeViewport(page, { width, height: width === 667 ? 375 : 390 }); await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve(undefined); }); }); })); };
   /** @param {string} name @param {import('playwright').Page} page */
   async function shot(name, page) {
-    assert.equal(await h.settleAnimations(page), false, "Static layer must settle");
+    await check("Static layer must settle", async () => { assert.equal(await h.settleAnimations(page), false, "Static layer must settle"); });
     // A viewport resize reaches the page's resize listener only at the next frame; measure after it.
     await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve(undefined); }); }); }));
     const tv = page === h.host;
@@ -31,7 +36,7 @@ export default async function setup(h) {
       const ok = r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
       return ok ? [] : [`${el.getAttribute("class") ?? el.tagName} box ${String(Math.round(r.left))},${String(Math.round(r.top))}–${String(Math.round(r.right))},${String(Math.round(r.bottom))} in ${String(innerWidth)}×${String(innerHeight)}, scroll ${String(el.scrollWidth)}×${String(el.scrollHeight)} vs ${String(el.clientWidth)}×${String(el.clientHeight)}`];
     }));
-    assert.deepEqual(overflow, [], `${name}: setup must fit its screen`);
+    await check("R-04-setup.mjs assertion 39", () => { assert.deepEqual(overflow, [], `${name}: setup must fit its screen`); });
     if (tv) assert.ok(await page.locator('.setup-mirror-row dt, .setup-mirror-value > strong:not(.setup-value-outgoing)').evaluateAll(nodes => nodes.every(el => parseFloat(getComputedStyle(el).fontSize) >= 34)));
     else {
       const failures = await page.locator('button:visible').evaluateAll(async (nodes, geometryPath) => {
@@ -69,7 +74,7 @@ export default async function setup(h) {
         });
       }, geometryModule);
       if (failures.length) await h.shot(`${name}-button-failures`, page);
-      assert.deepEqual(failures, [], `${name}: phone button failures: ${JSON.stringify(failures)}`);
+      await check("R-04-setup.mjs assertion 77", () => { assert.deepEqual(failures, [], `${name}: phone button failures: ${JSON.stringify(failures)}`); });
       assert.ok(await page.locator('[aria-pressed]:visible, [aria-disabled]:visible').evaluateAll(nodes => nodes.every(el => ['true', 'false'].includes(el.getAttribute('aria-pressed') ?? el.getAttribute('aria-disabled') ?? ''))));
     }
     await h.shot(name, page);
@@ -94,7 +99,7 @@ export default async function setup(h) {
     // D-355: Wok Kaki's ready screen is on the TV.
     await h.host.locator('.game-tile[data-game="tabao-rush"][data-expanded="true"]').waitFor();
     await size(leader, 844); await shot(`${ids[0]?.split('-')[0] ?? ''}-no-settings-leader-844`, leader);
-    assert.equal(await leader.locator('.phone-game-setup').count(), 0);
+    await check("R-04-setup.mjs assertion 102", async () => { assert.equal(await leader.locator('.phone-game-setup').count(), 0); });
     await click('Back'); await click('Next'); await click('Next'); await click('Select');
     await settingRow(h, 'Questions').locator('dd').filter({ hasText: /^10$/ }).waitFor();
   });
@@ -143,6 +148,7 @@ export default async function setup(h) {
     await focusSetting(h, leader, 'Categories');
     await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open TV categories');
     const found = [];
+    const selected = [];
     for (const group of ['Around the world', 'Singapore']) {
       await tab(group);
       const labels = (await options().allTextContents()).map(text => text.replace(/^[✓□]\s*/, '').trim());
@@ -151,8 +157,10 @@ export default async function setup(h) {
         await categoryFocus(index);
         const chosen = wanted.includes(label), option = options().nth(index);
         if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, leader, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, `Toggle ${label}`);
+        if ((await option.innerText()).startsWith('✓')) selected.push(label);
       }
     }
+    assert.deepEqual(selected.sort(), [...wanted].sort(), 'Exactly the requested categories are ticked in their verified TV tabs');
     for (const label of wanted) assert.ok(found.includes(label), `Missing TV category ${label}`);
     await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories');
   }
@@ -169,11 +177,11 @@ export default async function setup(h) {
     await focusSetting(h, leader, 'Categories');
     await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open category choices');
     await tab('Around the world');
-    assert.match(await options().first().innerText(), /^[✓□] Mixed$/);
+    await check("R-04-setup.mjs assertion 180", async () => { assert.match(await options().first().innerText(), /^[✓□] Mixed$/); });
     await tab('Singapore');
-    assert.match(await options().first().innerText(), /^[✓□] All of Singapore$/);
+    await check("R-04-setup.mjs assertion 182", async () => { assert.match(await options().first().innerText(), /^[✓□] All of Singapore$/); });
     singapore = (await options().allTextContents()).slice(1).map(text => `Singapore · ${text.replace(/^[✓□]\s*/, '').trim()}`);
-    assert.equal(singapore.length, 6);
+    await check("R-04-setup.mjs assertion 184", () => { assert.equal(singapore.length, 6); });
     await tab('Around the world'); // Prove Left returns after Right opened Singapore.
     for (const group of ['Around the world', 'Singapore']) {
       await tab(group); await categoryFocus(0); await categoryGeometry();
@@ -188,21 +196,21 @@ export default async function setup(h) {
     const before = (await options().nth(1).innerText()).startsWith('✓');
     await remotePress(h, leader, 'Circle', async () => (await options().nth(1).innerText()).startsWith('✓') !== before, 'TV category tick changes');
     await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories');
-    assert.equal((await settingRow(h, 'Categories').locator('dd').innerText()).includes(category), !before, 'Setup summary reflects toggled category');
+    await check("Setup summary reflects toggled category", async () => { assert.equal((await settingRow(h, 'Categories').locator('dd').innerText()).includes(category), !before, 'Setup summary reflects toggled category'); });
     await h.host.emulateMedia({ reducedMotion: 'reduce' });
     try {
       await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Reopen categories with reduced motion');
       await tab('Around the world'); await categoryFocus(1);
-      assert.equal(await categoryPanel().evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'Reduced-motion category focus moves without animation');
+      await check("Reduced-motion category focus moves without animation", async () => { assert.equal(await categoryPanel().evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'Reduced-motion category focus moves without animation'); });
       await categoryGeometry(); await shot('categories-focus-reduced-tv', h.host);
       await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close reduced-motion categories');
     } finally { await h.host.emulateMedia({ reducedMotion: 'no-preference' }); }
     await setCategories(h, leader, singapore);
-    assert.match(await settingRow(h, 'Categories').locator('dd').innerText(), /Singapore/);
+    await check("R-04-setup.mjs assertion 209", async () => { assert.match(await settingRow(h, 'Categories').locator('dd').innerText(), /Singapore/); });
     await shot('categories-group-844', leader); await shot('setup-tv-categories', h.host);
     await resizeViewport(h.host, {width:1280,height:720}); await shot('setup-tv-categories-720', h.host); await resizeViewport(h.host, {width:1920,height:1080});
     await setCategories(h, leader, ['Food', 'Life', 'Nature', 'Places'].map(name => `Singapore · ${name}`));
-    assert.match(await settingRow(h, 'Categories').innerText(), /Food, Life, Nature \+1 more/);
+    await check("R-04-setup.mjs assertion 213", async () => { assert.match(await settingRow(h, 'Categories').innerText(), /Food, Life, Nature \+1 more/); });
     await shot('long-categories-phone', leader); await shot('long-categories-tv', h.host);
     await setCategories(h, leader, singapore);
   });
@@ -210,10 +218,10 @@ export default async function setup(h) {
     await size(leader, 667);
     await setCategories(h, leader, ['Singapore · Life']);
     await refuse('Difficulty', 'Right');
-    assert.match(await settingRow(h, 'Difficulty').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), /Mixed/);
+    await check("R-04-setup.mjs assertion 221", async () => { assert.match(await settingRow(h, 'Difficulty').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), /Mixed/); });
     // D-355: refusal and preserved choice are read on TV, not in a deleted phone footer.
-    assert.match(await refusal().innerText(), /Only \d+.*questions\./);
-    assert.doesNotMatch((await h.host.locator('footer').allTextContents()).join(' '), /Only \d+.*questions\./);
+    await check("R-04-setup.mjs assertion 223", async () => { assert.match(await refusal().innerText(), /Only \d+.*questions\./); });
+    await check("R-04-setup.mjs assertion 224", async () => { assert.doesNotMatch((await h.host.locator('footer').allTextContents()).join(' '), /Only \d+.*questions\./); });
     await shot('difficulty-refused-leader-667', leader); await shot('difficulty-refused-tv', h.host);
     await resizeViewport(h.host, {width:1280,height:720}); await shot('difficulty-refused-tv-720', h.host); await resizeViewport(h.host, {width:1920,height:1080});
   });
@@ -221,15 +229,39 @@ export default async function setup(h) {
     await size(leader, 844);
     // No category ticks means Mixed (the full pool), as in the original phone picker.
     await setCategories(h, leader, []); await click('50');
-    await setCategories(h, leader, ['Singapore · Nature']);
-    await h.until(async () => /Only \d+.*questions/.test(await refusal().innerText()), { label: 'Blocked question pool', timeoutMs: 15000 });
-    assert.equal(await settingRow(h, '○ Start').getAttribute('aria-disabled'), 'true');
+    // Read the same server-cached index/setup table as the app, including picture byte bounds.
+    const table = await h.host.evaluate(async sessionPath => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source import; module contract is checked below.
+      const session = /** @type {{ categories: () => import('../../games/rabakz/src/rules/setup').SetupTable }} */ (await import(sessionPath));
+      return session.categories();
+    }, `/@fs${new URL('../../content/rabakz/src/session.ts', import.meta.url).pathname}`);
+    const candidates = table.categories.map(category => ({ ...category, available: pool(table, [category.id], 'mixed') }));
+    const chosen = candidates.find(category => category.region === 'singapore' && category.available >= 30 && category.available < 50);
+    assert.ok(chosen, `Need a Singapore pool admitting 30 but refusing 50: ${JSON.stringify(candidates)}`);
+    const label = chosen.title.replace(/^Singapore /, '');
+    const tvLabel = label.charAt(0).toUpperCase() + label.slice(1);
+    const expected = setupProblem(table, { length: 50, categories: [chosen.id], difficulty: 'mixed' });
+    assert.ok(expected);
+    await writeFile(`${h.evidence}/category-pools.json`, JSON.stringify({ table, candidates, chosen, expected }, null, 2));
+    await setCategories(h, leader, [`Singapore · ${tvLabel}`]);
+    await check("R-04-setup.mjs assertion 247", async () => { assert.equal(await settingRow(h, 'Categories').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), tvLabel); });
+    try {
+      await h.until(async () => await refusal().count() > 0 && await refusal().innerText() === expected, { label: `Blocked question pool (${chosen.id}: ${String(chosen.available)})`, timeoutMs: 15000 });
+      await check("true", async () => { assert.equal(await settingRow(h, '○ Start').getAttribute('aria-disabled'), 'true'); });
+    } catch (error) {
+      const fault = { category: chosen.id, available: chosen.available, expected, actual: await refusal().allTextContents(), startDisabled: await settingRow(h, '○ Start').getAttribute('aria-disabled'), error: String(error) };
+      await writeFile(`${h.evidence}/category-pool-app-fault.json`, JSON.stringify(fault, null, 2));
+      appFaults.push(new Error(`RZ-001/010 category pool: ${JSON.stringify(fault)}`));
+    }
     await shot('start-blocked-leader-844', leader); await shot('start-blocked-tv', h.host);
     await click('10');
     // D-355 removes unavailable phone option buttons (cross-out/strike-through).
     // Prove the same behaviour by trying to advance from 30 to the unavailable 50 on TV.
-    await click('30'); await refuse('Questions', 'Right');
-    assert.equal(await settingRow(h, 'Questions').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), '30');
+    await click('30');
+    try {
+      await refuse('Questions', 'Right');
+      await check("30", async () => { assert.equal(await settingRow(h, 'Questions').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), '30'); });
+    } catch (error) { appFaults.push(new Error(`RZ-001/010 length refusal: ${String(error)}`)); }
     await shot('length-50-unavailable-844', leader);
     await click('10'); await setCategories(h, leader, singapore);
   });
@@ -267,8 +299,8 @@ export default async function setup(h) {
   await h.step('Team availability and team confirmation', async () => {
     if (h.maxPhones === 1) {
       // D-355: the TV Teams row explains why solo teams are unavailable.
-      assert.match(await settingRow(h, 'Teams').innerText(), /(?:Unavailable|at least|another|2 players)/); await shot('solo-teams-disabled-667', leader);
-      assert.equal(await settingRow(h, 'Teams').getAttribute('data-focused'), null, 'Unavailable Teams is outside the selection focus');
+      await check("R-04-setup.mjs assertion 302", async () => { assert.match(await settingRow(h, 'Teams').innerText(), /(?:Unavailable|at least|another|2 players)/); }); await shot('solo-teams-disabled-667', leader);
+      await check("Unavailable Teams is outside the selection focus", async () => { assert.equal(await settingRow(h, 'Teams').getAttribute('data-focused'), null, 'Unavailable Teams is outside the selection focus'); });
     } else {
       await size(leader, 844); await click('Teams'); await shot('teams-on-setup-leader-844', leader); await shot('teams-on-tv', h.host);
       await click('Start'); // D-355: team choices are on the TV.
@@ -276,4 +308,5 @@ export default async function setup(h) {
       await leader.getByRole('main', { name: 'Controller', exact: true }).waitFor(); await h.shot('team-match-tv', h.host);
     }
   });
+  assert.deepEqual(appFaults, [], 'App faults found (remaining R-04 steps completed)');
 }

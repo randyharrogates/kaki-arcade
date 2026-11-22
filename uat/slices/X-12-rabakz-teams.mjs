@@ -1,3 +1,4 @@
+import { postconditions } from '../../tools/uat/postconditions';
 import { writeFile } from 'node:fs/promises';
 import { join as joinPath } from 'node:path';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
@@ -14,6 +15,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function teamsAndClocks(h) {
   /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones, 8, 'X-12 requires --phones 8');
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
   await resizeViewport(h.host, { width: 1920, height: 1080 });
@@ -63,14 +65,14 @@ export default async function teamsAndClocks(h) {
   }
   /** @param {Page} page @param {string} selector */
   async function fits(page, selector, checkLayout = true) {
-    assert.deepEqual(await page.locator(selector).evaluateAll(async (nodes, geometryPath) => {
+    await check('X-12-rabakz-teams post-condition 66', async () => { assert.deepEqual(await page.locator(selector).evaluateAll(async (nodes, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
       const r = node.getBoundingClientRect(), style = getComputedStyle(node);
       if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
       return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('button, .ka-controller-header, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [node.getAttribute('class') ?? node.tagName] : [];
-    }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`);
-    if (checkLayout) assert.equal(await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').count(), 0);
+    }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`); });
+    if (checkLayout) await check('X-12-rabakz-teams post-condition 73', async () => { assert.equal(await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').count(), 0); });
   }
   /** @param {number} index */
   async function join(index) {
@@ -171,16 +173,16 @@ export default async function teamsAndClocks(h) {
   /** @param {number} count @param {number} teams @param {string} label */
   async function identities(count, teams, label) {
     const current = await view();
-    assert.equal(current.teamScores.length, teams);
-    assert.deepEqual(await h.host.locator('.rz-answered-team > header .rz-team-chip').allTextContents(), teamNames.slice(0, teams));
+    await check('X-12-rabakz-teams post-condition 174', () => { assert.equal(current.teamScores.length, teams); });
+    await check('X-12-rabakz-teams post-condition 175', async () => { assert.deepEqual(await h.host.locator('.rz-answered-team > header .rz-team-chip').allTextContents(), teamNames.slice(0, teams)); });
     for (let i = 0; i < count; i++) {
       const phone = need(phones[i]), player = current.players.find(p => p.seat === i + 1); assert.ok(player);
       const team = need(player.team), badge = phone.locator('.ka-controller-header .ka-controller-badge');
       await until(async () => await badge.innerText() === teamNames[team], 'phone identity');
-      assert.ok(await badge.evaluate((el, token) => {
+      await check('X-12-rabakz-teams post-condition 182', async () => { assert.ok(await badge.evaluate((el, token) => {
         const probe = document.createElement('span'); probe.style.backgroundColor = `var(--ka-${token})`; el.append(probe);
         const correct = getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor; probe.remove(); return correct;
-      }, need(tokens[team])));
+      }, need(tokens[team]))); });
       await shot(`${label}-phone-${String(i + 1)}-${need(teamNames[team]).replaceAll(' ', '-')}`, phone);
     }
     await shot(`${label}-tv-header-team-chips`);
@@ -202,9 +204,9 @@ export default async function teamsAndClocks(h) {
       return { fraction: fill && track ? fill.getBoundingClientRect().width / track.getBoundingClientRect().width : -1, digits: el.querySelector('span')?.textContent.trim() ?? '' };
     });
     const tv = await read(h.host, '.rz-timer'), phone = await read(need(phones[0]), '.ka-layout-engine:not(.ka-layout-ghost) .ka-timer');
-    assert.ok(tv.fraction >= 0 && phone.fraction >= 0);
-    assert.ok(Math.abs(tv.fraction - phone.fraction) < 0.06, `${label}: TV ${JSON.stringify(tv)}, phone ${JSON.stringify(phone)}`);
-    if (tv.digits && phone.digits) assert.ok(Math.abs(Number(tv.digits) - Number(phone.digits)) <= 1);
+    await check('X-12-rabakz-teams post-condition 207', () => { assert.ok(tv.fraction >= 0 && phone.fraction >= 0); });
+    await check('X-12-rabakz-teams rendering 208', () => { assert.ok(Math.abs(tv.fraction - phone.fraction) < 0.06, `${label}: TV ${JSON.stringify(tv)}, phone ${JSON.stringify(phone)}`); });
+    if (tv.digits && phone.digits) await check('X-12-rabakz-teams post-condition 209', () => { assert.ok(Math.abs(Number(tv.digits) - Number(phone.digits)) <= 1); });
     h.note(`${label}-tv-percent`, Math.round(tv.fraction * 100)); h.note(`${label}-phone-percent`, Math.round(phone.fraction * 100));
     return tv.fraction;
   }
@@ -237,18 +239,18 @@ export default async function teamsAndClocks(h) {
       try {
         await fits(phone, '.ka-controller-header', false);
         const paddingBox = header.paddingBox;
-        assert.ok(header.nameVisible && !header.chipClipped && header.ink.length && paddingBox && header.ink.every(r => r.left >= paddingBox.left - 1 && r.right <= paddingBox.right + 1 && r.top >= paddingBox.top - 1 && r.bottom <= paddingBox.bottom + 1), `C-83 header name and team chip fit: ${JSON.stringify(header)}`);
+        await check('X-12-rabakz-teams rendering 242', () => { assert.ok(header.nameVisible && !header.chipClipped && header.ink.length && paddingBox && header.ink.every(r => r.left >= paddingBox.left - 1 && r.right <= paddingBox.right + 1 && r.top >= paddingBox.top - 1 && r.bottom <= paddingBox.bottom + 1), `C-83 header name and team chip fit: ${JSON.stringify(header)}`); });
       } catch (error) {
         await shot(`${label}-${String(width)}x${String(height)}-app-fault-C-83-header`, phone);
         appFaults.push(error instanceof Error ? error : new Error(String(error)));
       }
       if (width === 390) {
-        assert.equal(await phone.locator('.ka-controller-portrait').innerText(), 'Turn your phone sideways');
-        assert.ok(await phone.locator('.ka-controller-portrait').isVisible());
-        assert.equal(await phone.locator('.ka-controller-play').isVisible(), false);
+        await check('X-12-rabakz-teams post-condition 246', async () => { assert.equal(await phone.locator('.ka-controller-portrait').innerText(), 'Turn your phone sideways'); });
+        await check('X-12-rabakz-teams post-condition 249', async () => { assert.ok(await phone.locator('.ka-controller-portrait').isVisible()); });
+        await check('X-12-rabakz-teams post-condition 248', async () => { assert.equal(await phone.locator('.ka-controller-play').isVisible(), false); });
         await fits(phone, '.ka-controller-portrait', false);
       } else {
-        assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').count(), 4);
+        await check('X-12-rabakz-teams post-condition 251', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').count(), 4); });
         await fits(phone, '.ka-private-panel:not(.ka-private-ghost), .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
       }
       await shot(`${label}-${String(width)}x${String(height)}-phone`, phone);
@@ -265,23 +267,36 @@ export default async function teamsAndClocks(h) {
         await resizeViewport(phone, { width: need(width), height: need(height) });
         await until(() => phone.locator(final ? '.phone-game-page[data-results="true"]' : '.ka-controller-shell').isVisible(), `${label} ${String(role)} ready`);
         const header = phone.locator('.ka-controller-header');
+        if (final) {
+          await check(`${label} ${String(role)} final status`, async () => {
+            assert.deepEqual(await header.locator('.phone-menu-status').allTextContents(), [index === 0 ? '○ Continue' : 'X12Guest1 chooses']);
+          });
+          await check(`${label} ${String(role)} personal Results score`, async () => {
+            const totals = await view(), player = need(totals.players[Number(index)]);
+            const score = need(totals.teamScores[need(player.team)]);
+            const place = 1 + totals.teamScores.filter(value => value > score).length;
+            const tied = totals.teamScores.filter(value => value === score).length > 1;
+            const ordinal = place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th';
+            assert.equal((await phone.locator('.phone-results-summary .phone-menu-stats').innerText()).trim(), `Place ${tied ? '=' : ''}${String(place)}${ordinal} · Score ${String(player.score)}`);
+          });
+        }
         if (final && width === 390) {
-          assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible());
-          for (const selector of ['.ka-controller-play', '.phone-game-controls']) assert.ok(!await phone.locator(selector).isVisible(), `${selector} hidden in portrait results`);
+          await check('X-12-rabakz-teams post-condition 284', async () => { assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible()); });
+          for (const selector of ['.ka-controller-play', '.phone-game-controls']) await check('X-12-rabakz-teams post-condition 285', async () => { assert.ok(!await phone.locator(selector).isVisible(), `${selector} hidden in portrait results`); });
           await fits(phone, '.ka-controller-portrait');
         } else if (final) {
-          const stats = header.locator('.phone-menu-stats');
+          const stats = phone.locator('.phone-results-summary .phone-menu-stats');
           await until(() => stats.isVisible(), 'compact final stats');
-          assert.match(await stats.innerText(), /Place/);
-          assert.match(await stats.innerText(), /Score/);
+          await check('X-12-rabakz-teams post-condition 275', async () => { assert.match(await stats.innerText(), /Place/); });
+          await check('X-12-rabakz-teams post-condition 276', async () => { assert.match(await stats.innerText(), /Score/); });
           await fits(phone, '.ka-controller-header, .ka-controller-heading, .phone-menu-stats');
         } else if (index === 0) {
           assert.ok(await phone.locator('[data-part="console-menu-choose"] button').isVisible(), 'Circle remote');
           const menu = phone.getByRole('button', { name: 'Menu', exact: true });
           const leave = phone.getByRole('button', { name: 'Leave', exact: true });
-          assert.ok(await menu.isVisible() && await leave.isVisible());
+          await check('X-12-rabakz-teams post-condition 297', async () => { assert.ok(await menu.isVisible() && await leave.isVisible()); });
           const m = await menu.boundingBox(), l = await leave.boundingBox(); assert.ok(m && l);
-          assert.ok(Math.abs(m.y - l.y) < 2 && (m.x + m.width <= l.x || l.x + l.width <= m.x), 'Menu beside Leave without overlap');
+          await check('X-12-rabakz-teams rendering 299', () => { assert.ok(Math.abs(m.y - l.y) < 2 && (m.x + m.width <= l.x || l.x + l.width <= m.x), 'Menu beside Leave without overlap'); });
           const headerFaults = await header.evaluate(el => {
             const headerBox = el.getBoundingClientRect();
             const parts = ['.ka-controller-seat', '.ka-controller-player strong', '.ka-controller-badge', '.ka-controller-heading', '.ka-controller-link', '.phone-menu-actions'];
@@ -312,18 +327,23 @@ export default async function teamsAndClocks(h) {
             return faults;
           });
           await writeFile(joinPath(h.evidence, `${label}-${String(role)}-${String(width)}x${String(height)}-header-faults.json`), JSON.stringify(headerFaults, null, 2) + '\n');
-          try { assert.deepEqual(headerFaults, [], `D-413 header containment and separation at ${String(width)}×${String(height)}`); }
+          try { await check('X-12-rabakz-teams post-condition 315', () => { assert.deepEqual(headerFaults, [], `D-413 header containment and separation at ${String(width)}×${String(height)}`); }); }
           catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
-          assert.doesNotMatch(await phone.locator('.ka-controller-shell').innerText(), /Place|Team score|Your points/);
-          assert.match(await h.host.locator('body').innerText(), /continue/i);
+          await check('X-12-rabakz-teams post-condition 317', async () => { assert.doesNotMatch(await phone.locator('.ka-controller-shell').innerText(), /Place|Team score|Your points/); });
+          await check('X-12-rabakz-teams post-condition 318', async () => { assert.match(await h.host.locator('body').innerText(), /continue/i); });
           try { await fits(phone, '.ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part]'); }
           catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
         } else {
           const panel = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
           await until(async () => (await panel.innerText()).includes('Team score'), 'non-leader team stats');
-          for (const text of ['Place', 'Red team', 'Team score', 'Your points']) assert.ok((await panel.innerText()).includes(text));
-          assert.equal(await header.locator('.ka-controller-badge').innerText(), 'Red team');
-          assert.equal(await header.locator('.ka-controller-heading').innerText(), 'Watch the TV');
+          for (const text of ['Place', 'Red team', 'Team score', 'Your points']) await check('X-12-rabakz-teams post-condition 339', async () => { assert.ok((await panel.innerText()).includes(text)); });
+          await check('X-12-rabakz-teams post-condition 325', async () => { assert.equal(await header.locator('.ka-controller-badge').innerText(), 'Red team'); });
+          // Delivery strips leader-only Continue, so gameplayWatchHeading currently
+          // misses this scoreboard. Keep the intended status strict and collect the
+          // app fault without a missing-element innerText timeout stopping the slice.
+          try {
+            await check('X-12-rabakz-teams post-condition 330', async () => { assert.deepEqual(await header.locator('.ka-controller-heading').allTextContents(), ['Watch the TV'], `${label} non-leader scoreboard heading at ${String(width)}×${String(height)}`); });
+          } catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
           await fits(phone, '.ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-private-panel:not(.ka-private-ghost) > *');
         }
         await shot(`${label}-${String(role)}-${String(width)}x${String(height)}-${final && width === 390 ? 'rotate-only' : final ? 'compact-heading' : index === 0 ? 'remote-menu-leave' : 'team-stats-watch-tv'}-phone`, phone);
@@ -353,12 +373,12 @@ export default async function teamsAndClocks(h) {
 
   await h.step('6 players default to three fixed quadrants and phone identities (D-349/350/353)', async () => {
     const leader = await setup(6, 15);
-    assert.equal(await h.host.locator('.team-quadrant:not([data-empty="true"])').count(), 3);
-    assert.equal(await h.host.locator('.team-quadrant[data-empty="true"]').count(), 1);
+    await check('X-12-rabakz-teams post-condition 361', async () => { assert.equal(await h.host.locator('.team-quadrant:not([data-empty="true"])').count(), 3); });
+    await check('X-12-rabakz-teams post-condition 362', async () => { assert.equal(await h.host.locator('.team-quadrant[data-empty="true"]').count(), 1); });
     await shot('6-players-3-teams-default-quadrants-tv');
     await choose(leader, 'Circle', () => h.host.locator('.rz-question').isVisible());
     await identities(6, 3, '6-players-default-3-teams');
-    assert.equal((await view()).totalSteps, 15 * 60);
+    await check('X-12-rabakz-teams post-condition 366', async () => { assert.equal((await view()).totalSteps, 15 * 60); });
     await clocks('15s-question');
     await h.host.clock.runFor(11000); await delay(100); await clocks('15s-last-five');
     await shot('15s-last-five-tv'); await shot('15s-last-five-phone', leader);
@@ -366,7 +386,7 @@ export default async function teamsAndClocks(h) {
 
   for (const config of [{ count: 5, split: [3, 1, 1], seconds: 20 }, { count: 8, split: [5, 1, 1, 1], seconds: 30 }]) await h.step(`${config.split.join('-')} full match: clocks, costs, scoreboard and podium`, async () => {
     const { count, split, seconds } = config, leader = await setup(count, seconds), label = split.join('-');
-    assert.equal(await h.host.locator('.team-quadrant:not([data-empty="true"])').count(), split.length);
+    await check('X-12-rabakz-teams post-condition 374', async () => { assert.equal(await h.host.locator('.team-quadrant:not([data-empty="true"])').count(), split.length); });
     await shot(`${String(count)}-players-${String(split.length)}-teams-default-quadrants-tv`);
     await assign(count, split);
     const oracle = await answers(); assert.ok(Object.keys(oracle).length >= 10);
@@ -374,7 +394,7 @@ export default async function teamsAndClocks(h) {
     for (let round = 1; round <= 10; round++) {
       await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, `question ${String(round)}`, 30000);
       const current = await view(), q = current.question; assert.ok(q);
-      assert.equal(current.totalSteps, seconds * 60);
+      await check('X-12-rabakz-teams post-condition 382', () => { assert.equal(current.totalSteps, seconds * 60); });
       const right = oracle[q.id], wrong = q.options.find(o => o !== right); assert.ok(right && wrong);
       if (round === 1) {
         await identities(count, split.length, label);
@@ -388,8 +408,8 @@ export default async function teamsAndClocks(h) {
         const team = need(current.players[0]?.team), before = need(current.teamScores[team]);
         await leader.getByRole('button', { name: wrong, exact: true }).click();
         await until(async () => (await view()).players[0]?.lockedOut === true, 'wrong lockout');
-        const after = await view(); assert.equal(after.teamScores[team], Math.max(0, before - 50));
-        assert.equal(after.players[0]?.score, Math.max(0, need(current.players[0]).score - 50));
+        const after = await view(); await check('X-12-rabakz-teams post-condition 396', () => { assert.equal(after.teamScores[team], Math.max(0, before - 50)); });
+        await check('X-12-rabakz-teams post-condition 397', () => { assert.equal(after.players[0]?.score, Math.max(0, need(current.players[0]).score - 50)); });
         await shot(`${label}-q${String(round)}-wrong-cost-tv`); await shot(`${label}-q${String(round)}-locked-out-phone`, leader);
       }
       if (round === 1) {
@@ -397,7 +417,7 @@ export default async function teamsAndClocks(h) {
         const index = split[0], phone = need(phones[need(index)]), team = need(current.players[need(index)]?.team);
         await phone.getByRole('button', { name: wrong, exact: true }).click();
         await until(async () => (await view()).players[need(index)]?.lockedOut === true, 'zero-floor wrong');
-        assert.equal((await view()).teamScores[team], 0); assert.equal((await view()).players[need(index)]?.score, 0);
+        await check('X-12-rabakz-teams post-condition 405', async () => { assert.equal((await view()).teamScores[team], 0); }); await check('X-12-rabakz-teams post-condition 405', async () => { assert.equal((await view()).players[need(index)]?.score, 0); });
         await shot(`${label}-zero-floor-tv`); await shot(`${label}-zero-floor-phone`, phone);
       }
       if (round !== 5) {
@@ -406,8 +426,8 @@ export default async function teamsAndClocks(h) {
       }
       await until(async () => (await view()).phase === 'reveal', 'reveal / timeout', (seconds + 3) * 1000);
       if (round <= 5) {
-        if (round === 3) assert.match(await h.host.locator('.rz-outcome').innerText(), /Streak/);
-        if (round === 5) assert.match(await h.host.locator('.rz-outcome').innerText(), /Nobody got it right/);
+        if (round === 3) await check('X-12-rabakz-teams post-condition 414', async () => { assert.match(await h.host.locator('.rz-outcome').innerText(), /Streak/); });
+        if (round === 5) await check('X-12-rabakz-teams post-condition 415', async () => { assert.match(await h.host.locator('.rz-outcome').innerText(), /Nobody got it right/); });
         await fits(h.host, '.rz-footer, .rz-team-player, .rz-outcome');
         await shot(`${label}-q${String(round)}-${round === 3 ? 'streak' : round === 5 ? 'timeout-nobody-right' : 'reveal'}-tv`);
       }
@@ -421,7 +441,7 @@ export default async function teamsAndClocks(h) {
         await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
         await Promise.all(phones.slice(0, count).map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
         const returned = await view();
-        assert.ok(returned.phase === 'reveal' && returned.round === 2 || returned.phase === 'question' && returned.round === 3, 'Reveal hide returns to same reveal or its next question');
+        await check('X-12-rabakz-teams post-condition 444', () => { assert.ok(returned.phase === 'reveal' && returned.round === 2 || returned.phase === 'question' && returned.round === 3, 'Reveal hide returns to same reveal or its next question'); });
         await shot(`hidden-8s-during-reveal-returned-${returned.phase}-tv`);
         await shot(`hidden-8s-during-reveal-returned-${returned.phase}-phone`, leader);
       }
@@ -430,21 +450,21 @@ export default async function teamsAndClocks(h) {
       if (round === 5) {
         await until(async () => (await view()).phase === 'scoreboard', 'five-question scoreboard');
         await h.host.clock.runFor(1000);
-        assert.equal(await h.host.locator('.rz-team-panel').count(), split.length);
-        assert.equal(await h.host.locator('.rz-rank .rz-place').count(), count);
-        assert.ok((await h.host.locator('.rz-place').allTextContents()).some(t => t.startsWith('=')), 'Tied player places');
+        await check('X-12-rabakz-teams post-condition 438', async () => { assert.equal(await h.host.locator('.rz-team-panel').count(), split.length); });
+        await check('X-12-rabakz-teams post-condition 439', async () => { assert.equal(await h.host.locator('.rz-rank .rz-place').count(), count); });
+        await check('X-12-rabakz-teams post-condition 455', async () => { assert.ok((await h.host.locator('.rz-place').allTextContents()).some(t => t.startsWith('=')), 'Tied player places'); });
         const panels = await h.host.locator('.rz-team-panel').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.x, bottom: r.bottom }; }));
-        assert.equal(new Set(panels.map(p => Math.round(p.x))).size, 2, 'Team totals use two columns');
+        await check('X-12-rabakz-teams post-condition 442', () => { assert.equal(new Set(panels.map(p => Math.round(p.x))).size, 2, 'Team totals use two columns'); });
         const rows = await h.host.locator('.rz-rank').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
-        assert.ok(Math.max(...panels.map(p => p.bottom)) <= Math.min(...rows), 'Teams appear before player rows');
-        assert.equal(await h.host.locator('.rz-results h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 55);
+        await check('X-12-rabakz-teams post-condition 459', () => { assert.ok(Math.max(...panels.map(p => p.bottom)) <= Math.min(...rows), 'Teams appear before player rows'); });
+        await check('X-12-rabakz-teams post-condition 445', async () => { assert.equal(await h.host.locator('.rz-results h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 55); });
         await shot(`${label}-scoreboard-team-totals-first-tied-player-places-tv`);
         await resultPhones(`${label}-scoreboard`, false);
         await continuePhase(leader);
       }
     }
     await until(async () => (await view()).phase === 'over', 'final podium', 30000);
-    assert.equal(await h.host.locator('.rz-results h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 55);
+    await check('X-12-rabakz-teams post-condition 452', async () => { assert.equal(await h.host.locator('.rz-results h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 55); });
     await shot(`${label}-final-podium-tv`); await resultPhones(`${label}-final-results`, true);
   }, 420000);
 
@@ -478,14 +498,14 @@ export default async function teamsAndClocks(h) {
       await fits(h.host, '.rz-frame, .rz-team-player, .rz-team-panel, .rz-rank, [data-final-member]');
       if (phase === 'reveal-one-winner') {
         const row = h.host.locator('.rz-team-player').first();
-        assert.equal(await row.locator('.rz-team-status-mark').innerText(), '✓');
+        await check('X-12-rabakz-teams post-condition 486', async () => { assert.equal(await row.locator('.rz-team-status-mark').innerText(), '✓'); });
         const player = (await readRabakz(h.host)).players[0]; assert.ok(player);
-        assert.equal(await row.locator('.rz-team-score').innerText(), String(player.score));
-        assert.ok(!await row.locator('[aria-hidden="true"]').last().innerText().then(text => text.includes(`+${String(player.gained)}`)));
+        await check('X-12-rabakz-teams post-condition 488', async () => { assert.equal(await row.locator('.rz-team-score').innerText(), String(player.score)); });
+        await check('X-12-rabakz-teams post-condition 504', async () => { assert.ok(!await row.locator('[aria-hidden="true"]').last().innerText().then(text => text.includes(`+${String(player.gained)}`))); });
       } else if (phase === 'scoreboard') {
-        assert.equal(await h.host.locator('.rz-team-panel').count(), teams);
-        assert.ok((await h.host.locator('.rz-place').allTextContents()).every(t => t.startsWith('=1')));
-      } else assert.match(await h.host.locator('.rz-step-place').innerText(), /=1/);
+        await check('X-12-rabakz-teams post-condition 491', async () => { assert.equal(await h.host.locator('.rz-team-panel').count(), teams); });
+        await check('X-12-rabakz-teams post-condition 507', async () => { assert.ok((await h.host.locator('.rz-place').allTextContents()).every(t => t.startsWith('=1'))); });
+      } else await check('X-12-rabakz-teams post-condition 493', async () => { assert.match(await h.host.locator('.rz-step-place').innerText(), /=1/); });
       await shot(`fixture-${String(teams)}-teams-${phase}-1500-tied-first-tv`);
     }
     await h.host.unroute('**/host/demo.tsx');
@@ -495,15 +515,15 @@ export default async function teamsAndClocks(h) {
     const leader = await setup(4, 20);
     for (let i = 4; i < 8; i++) await join(i);
     await until(async () => (await view()).players.length === 8, 'eight admitted');
-    assert.deepEqual((await view()).teamScores, []);
-    assert.ok((await view()).players.every(p => p.team === undefined));
-    assert.equal(await h.host.locator('.rz-team-chip').count(), 0);
+    await check('X-12-rabakz-teams post-condition 503', async () => { assert.deepEqual((await view()).teamScores, []); });
+    await check('X-12-rabakz-teams post-condition 519', async () => { assert.ok((await view()).players.every(p => p.team === undefined)); });
+    await check('X-12-rabakz-teams post-condition 505', async () => { assert.equal(await h.host.locator('.rz-team-chip').count(), 0); });
     await shot('ffa-started-with-4-now-8-tv'); await shot('ffa-eighth-joiner-waiting-phone', need(phones[7]));
     await leader.getByRole('button', { name: 'Skip', exact: true }).click();
     await until(async () => (await view()).phase === 'reveal', 'FFA reveal'); await continuePhase(leader);
     await until(async () => (await view()).phase === 'question' && (await view()).round === 2, 'FFA newcomers eligible');
-    assert.ok((await view()).players.every(p => !p.waiting && p.team === undefined));
-    assert.equal(await need(phones[7]).locator('[data-part="answer"] button').count(), 4);
+    await check('X-12-rabakz-teams post-condition 525', async () => { assert.ok((await view()).players.every(p => !p.waiting && p.team === undefined)); });
+    await check('X-12-rabakz-teams post-condition 511', async () => { assert.equal(await need(phones[7]).locator('[data-part="answer"] button').count(), 4); });
     await shot('ffa-8-next-question-tv'); await shot('ffa-eighth-joiner-answering-phone', need(phones[7]));
   }, 180000);
   if (appFaults.length) throw new AggregateError(appFaults, `X-12 app faults; remaining checks completed:\n${appFaults.map((fault, index) => `${String(index + 1)}. ${fault.message}`).join('\n')}`);

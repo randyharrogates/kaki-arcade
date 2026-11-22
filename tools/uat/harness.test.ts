@@ -483,3 +483,81 @@ it('NFR-TEST observes auxiliary host tabs and captures them on failure without d
     expect((h.host as unknown as FakePage).listenerCount('pageerror')).toBe(1);
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
+
+it('NFR-TEST defers every soft failure, captures host and phone at each check, and lists faults in reports', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'uat-soft-'));
+  class FakePage extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    isClosed() { return false; }
+    screenshot({ path }: { path: string }) { return writeFile(path, 'image'); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const host = new FakePage(); const phone = new FakePage();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }), contexts: () => [{ pages: () => [host, phone] }] } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(browser, 'http://localhost', folder, 'X-14', 1, network);
+    await h.init();
+    const reached: string[] = [];
+    await h.step('inspect', async () => {
+      await h.check('first label', () => { throw new Error('first fault'); });
+      reached.push('between');
+      await h.check('passing', () => { expect(true).toBe(true); });
+      await h.check('second label', () => Promise.reject(new Error('second fault')));
+      reached.push('after');
+    });
+    await h.step('later', () => { reached.push('later'); return Promise.resolve(); });
+    expect(reached).toEqual(['between', 'after', 'later']);
+    expect(h.softFailures.map(f => [f.step, f.label, f.screenshots.length])).toEqual([
+      ['inspect', 'first label', 2], ['inspect', 'second label', 2],
+    ]);
+    expect(new Set(h.softFailures.flatMap(f => f.screenshots)).size).toBe(4);
+    expect(h.steps[0]?.status).toBe('failed');
+    expect(() => { h.assertNoUnexpectedErrors(); }).toThrow('2 deferred failure(s)');
+    await h.save('failed');
+    const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { status: string; softFailures: unknown[] };
+    expect(run.status).toBe('failed'); expect(run.softFailures).toEqual(h.softFailures);
+    const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
+    for (const f of h.softFailures) {
+      expect(report).toContain(f.label); expect(report).toContain(f.step); expect(report).toContain(f.error);
+      for (const file of f.screenshots) expect(report).toContain(`](${file})`);
+    }
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('NFR-TEST hard failures stop the action and reject by default', async () => {
+  const { h } = await nestedFixture();
+  const after = vi.fn();
+  await expect(h.step('hard', async () => {
+    await h.check('soft first', () => { throw new Error('soft'); });
+    throw new Error('navigation failed');
+  }).then(after)).rejects.toThrow('navigation failed');
+  expect(after).not.toHaveBeenCalled();
+  expect(h.steps.at(-1)).toMatchObject({ name: 'hard', status: 'failed' });
+});
+
+it('NFR-TEST independent steps defer hard failures without resetting state and list them in reports', async () => {
+  const { h } = await nestedFixture();
+  const folder = await mkdtemp(join(tmpdir(), 'uat-independent-'));
+  const save = new Harness(h.browser, h.origin, folder, h.slice, 1, h.network);
+  try {
+    h.code = 'UNCHANGED';
+    await h.step('independent failure', () => Promise.reject(new Error('phase failed')), 100, { independent: true });
+    await h.step('next scenario', () => { expect(h.code).toBe('UNCHANGED'); return Promise.resolve(); });
+    expect(h.steps.map(s => s.status)).toEqual(['failed', 'completed']);
+    expect(() => { h.assertNoUnexpectedErrors(); }).toThrow('phase failed');
+    save.independentFailures.push(...h.independentFailures);
+    await save.save('failed');
+    expect(JSON.parse(await readFile(join(folder, 'run.json'), 'utf8'))).toMatchObject({ independentFailures: h.independentFailures });
+    expect(await readFile(join(folder, 'REPORT.md'), 'utf8')).toContain('independent failure: Error: phase failed');
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('NFR-TEST independent steps cannot swallow an overall abort', async () => {
+  const { h } = await nestedFixture();
+  await expect(h.step('aborted', () => {
+    h.abort(new Error('overall timeout'));
+    return Promise.resolve();
+  }, 100, { independent: true })).rejects.toThrow('overall timeout');
+});

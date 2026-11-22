@@ -29,6 +29,8 @@ export class Harness {
   private joinUrl = '';
   readonly errors: ErrorRecord[] = [];
   readonly steps: { name: string; ms: number; status: string; error?: string; notes?: Record<string, number> }[] = [];
+  readonly softFailures: { label: string; step: string; error: string; screenshots: string[] }[] = [];
+  readonly independentFailures: { step: string; error: string }[] = [];
   readonly joins: { name: string; ms: number }[] = [];
   readonly screenshots: string[] = [];
   readonly roomFailures: { websockets: { url: string; event: 'open' | 'close' | 'frameerror'; ms: number; error?: string }[]; console: { type: string; text: string; url: string }[]; requests: { url: string; status: number | null; timing: ReturnType<Request['timing']>; failure: string | null }[] }[] = [];
@@ -117,7 +119,8 @@ export class Harness {
       deadline(evaluate(...args), this.evaluateTimeoutMs, `page.evaluate (${this.activeStep ?? 'setup'})`)) as Page['evaluate'];
   }
   private failureShotsTaken = false;
-  async failureShots() {
+  async failureShots(fresh = false) {
+    if (fresh) this.failureShotsTaken = false;
     if (this.failureShotsTaken) return;
     this.failureShotsTaken = true;
     await captureControlTraffic(this, 'slice failure').catch((error: unknown) => { this.note(`Control traffic capture failed: ${String(error)}`, 1); });
@@ -134,15 +137,32 @@ export class Harness {
       this.screenshots.push(file); await this.assertSize();
     }));
   }
-  async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000): Promise<T> {
+  /** Assertion failures are deferred until slice completion; keep navigation outside checks. */
+  async check(label: string, assertion: () => unknown): Promise<void> {
+    if (!this.activeStep) throw new Error('Soft checks must run inside a step');
+    if (this.aborted) throw new Error('UAT run already aborted');
+    try { await assertion(); }
+    catch (error) {
+      if (this.isAborted()) throw error;
+      const failure = { label, step: this.activeStep, error: errorMessage(error), screenshots: [] as string[] };
+      this.softFailures.push(failure);
+      const before = this.screenshots.length;
+      await this.failureShots(true);
+      failure.screenshots = this.screenshots.slice(before);
+    }
+  }
+  async step<T>(name: string, action: () => Promise<T>, timeoutMs?: number, options?: { independent?: false }): Promise<T>;
+  async step<T>(name: string, action: () => Promise<T>, timeoutMs: number | undefined, options: { independent: true }): Promise<T | undefined>;
+  async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000, options: { independent?: boolean } = {}): Promise<T | undefined> {
     if (this.aborted) throw new Error('UAT run already aborted');
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Step timeout must be positive');
     if (!this.activeStep) this.failureShotsTaken = false;
     const outer = { stepNotes: this.stepNotes, activeStep: this.activeStep, rejectStep: this.rejectStep, expected: this.expected, stepStart: this.stepStart };
     this.expected = [...outer.expected];
+    const softStart = this.softFailures.length;
     const start = performance.now(); this.stepStart = start; this.activeStep = name; this.stepNotes = {};
-    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed', notes: { ...this.stepNotes } }); return result; }
-    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted() && !outer.activeStep) await this.failureShots(); throw error; }
+    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertBrowserErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: this.softFailures.length > softStart ? 'failed' : 'completed', notes: { ...this.stepNotes } }); return result; }
+    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted() && !outer.activeStep) await this.failureShots(); if (options.independent && !this.isAborted()) { this.independentFailures.push({ step: name, error: errorMessage(error) }); return undefined; } throw error; }
     finally { this.expected = outer.expected; this.rejectStep = outer.rejectStep; this.activeStep = outer.activeStep; this.stepNotes = outer.stepNotes; this.stepStart = outer.stepStart; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
   }
   async createRoom() {
@@ -391,7 +411,7 @@ export class Harness {
     if (total > this.maxBytes) throw new Error(`Evidence size ${(total / 1048576).toFixed(2)} MB exceeds --max-mb ${String(this.maxBytes / 1048576)}; reduce captures or raise --max-mb`);
   }
   async save(status = 'running', error?: unknown) {
-    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures };
+    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures, softFailures: this.softFailures, independentFailures: this.independentFailures };
     await writeFile(join(this.evidence, 'REPORT.md'), reportSkeleton(this.slice, this.screenshots, meta).replace(
       'Automated execution only.',
       `Host browser: ${this.engines?.host.engine ?? 'unrecorded'} ${this.engines?.host.version ?? ''}\nPhone browser: ${this.engines?.phone.engine ?? 'unrecorded'} ${this.engines?.phone.version ?? ''}\n\n${this.coverage ? `${this.coverage}\n\n` : ''}Automated execution only.`));
@@ -404,5 +424,10 @@ export class Harness {
     }
     await writeFile(join(this.evidence, 'run.json'), JSON.stringify(manifest, null, 2) + '\n');
   }
-  assertNoUnexpectedErrors() { const errors = this.errors.filter(e => !e.expected); if (errors.length) throw new Error(`Unexpected browser errors: ${JSON.stringify(errors)}`); }
+  assertNoUnexpectedErrors() {
+    this.assertBrowserErrors();
+    const failures = [...this.softFailures.map(f => `${f.step}: ${f.label}: ${f.error}`), ...this.independentFailures.map(f => `${f.step}: ${f.error}`)];
+    if (failures.length) throw new AggregateError(failures.map(message => new Error(message)), `UAT recorded ${String(failures.length)} deferred failure(s):\n${failures.join('\n')}`);
+  }
+  private assertBrowserErrors() { const errors = this.errors.filter(e => !e.expected); if (errors.length) throw new Error(`Unexpected browser errors: ${JSON.stringify(errors)}`); }
 }
