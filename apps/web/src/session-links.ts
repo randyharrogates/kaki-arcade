@@ -1,4 +1,4 @@
-import { TEAM_KEYS, TEAM_LABELS, tapContinuity, unchangedTap } from '@kaki/platform';
+import { TEAM_KEYS, TEAM_LABELS, tapContinuity, unchangedTap, enabledTap, RETIRED_TAP_WINDOW_MS } from '@kaki/platform';
 import { validatePhoneMessage } from '@kaki/protocol';
 import { createHostInput } from '@kaki/netcode';
 import type { HostInput } from '@kaki/netcode';
@@ -9,10 +9,11 @@ import { wireJson } from './session-adapter';
 
 export interface SessionPeer { sendHost(message: HostMessage): boolean; bindInput(input: HostInput): void; bindControl?(send: (message: PhoneMessage) => void): void }
 /** Only the current room-authenticated connection is allowed to feed its seat's buffer. */
-export function sessionLinks() {
+export function sessionLinks(now: () => number = () => performance.now()) {
+  const receiptRevisions = new WeakMap<object, number>();
   const peers = new Map<string, SessionPeer>();
   const inputs = new Map<string, HostInput>();
-  const layouts = new Map<string, { wire: number; session: number; layout: ControllerLayout; tapSince: Map<string, TapContinuity>; previous?: { wire: number; layout: ControllerLayout } }>();
+  const layouts = new Map<string, { wire: number; session: number; layout: ControllerLayout; tapSince: Map<string, TapContinuity>; previous?: { wire: number; session: number; layout: ControllerLayout; replacedAt: number } }>();
   const views = new Map<string, number>();
   const sendingViews = new Map<string, number>();
   const tapDrops = { superseded: 0 };
@@ -30,6 +31,10 @@ export function sessionLinks() {
     }
   }
   const transport: SessionTransport = {
+    receipt(id, action, reason) {
+      peers.get(id)?.sendHost({ v: 1, t: 'action-receipt', rev: receiptRevisions.get(action) ?? action.revision, control: receiptControl(action.control),
+        value: action.value ?? null, reason });
+    },
     sendLayout(id, layout) {
       const revision = (layouts.get(id)?.wire ?? -1) + 1;
       const sent = peers.get(id)?.sendHost({ v: 1, t: 'layout', rev: revision, layout: wireJson({ ...layout, revision }) }) ?? false;
@@ -37,7 +42,7 @@ export function sessionLinks() {
         const old = layouts.get(id);
         layouts.set(id, { wire: revision, session: layout.revision, layout: structuredClone(layout),
           tapSince: tapContinuity(old ? { ...old.layout, revision: layout.revision } : undefined, layout, old?.tapSince ?? new Map(), revision, views.get(id) ?? null),
-          ...(old ? { previous: { wire: old.wire, layout: old.layout } } : {}) });
+          ...(old ? { previous: { wire: old.wire, session: old.session, layout: old.layout, replacedAt: now() } } : {}) });
         if (import.meta.env.DEV) globalThis.__kakiSoak?.({ kind: 'layout', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision });
       }
       return sent;
@@ -78,7 +83,15 @@ export function sessionLinks() {
     peer(id: string, peer: SessionPeer) { peers.set(id, peer); peer.bindControl?.(message => { links.control(id, message); }); if (receive) bind(); },
     dropped(id: string) { inputs.get(id)?.pause(); inputs.delete(id); peers.delete(id); views.delete(id); sendingViews.delete(id); layouts.delete(id); receive?.({ type: 'connection', connectionId: id, connected: false }); },
     control(id: string, message: unknown) {
+      const receivedAt = now();
       const drop = (reason: string, detail: Record<string, unknown> = {}): void => {
+        const checked = validatePhoneMessage(message);
+        // Shell routing also forwards actions here; absence of a session/seat is
+        // not a refusal by the owner. Keep diagnostics, but never contradict it.
+        if (reason !== 'no-receiver' && reason !== 'player-not-found' && checked.ok && checked.value.t === 'action') {
+          const data = checked.value.data;
+          if (data && typeof data === 'object' && !Array.isArray(data) && typeof data.control === 'string' && !SHELL_CONTROLS.has(data.control)) peers.get(id)?.sendHost({ v: 1, t: 'action-receipt', rev: checked.value.rev, control: receiptControl(data.control), value: typeof data.value === 'string' || typeof data.value === 'number' ? data.value : null, reason });
+        }
         if (import.meta.env.DEV) {
           try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason, connectionId: id, seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, message, ...detail }); } catch { /* Diagnostics cannot affect delivery. */ }
         }
@@ -90,6 +103,10 @@ export function sessionLinks() {
       const checked = validatePhoneMessage(message);
       if (!checked.ok) { drop('invalid-message'); return; }
       if (checked.value.t !== 'action') { drop('not-action'); return; }
+      // The shell has already handled these controls, including a team start
+      // or rejoin that synchronously made a session available.
+      const shellData = checked.value.data;
+      if (shellData && typeof shellData === 'object' && !Array.isArray(shellData) && typeof shellData.control === 'string' && SHELL_CONTROLS.has(shellData.control)) return;
       const layout = layouts.get(id);
       if (!layout) { drop('no-layout'); return; }
       const data = checked.value.data;
@@ -109,7 +126,9 @@ export function sessionLinks() {
         const continuous = !old && boundary && checked.value.rev >= boundary.wire && checked.value.rev <= layout.wire;
         const cosmetic = !old && checked.value.viewRev === currentView &&
           boundary?.cosmeticView === currentView && checked.value.rev >= boundary.cosmeticSince && checked.value.rev <= layout.wire;
-        if (!viewKnown || !unchangedTap(continuous || cosmetic ? layout.layout : old, layout.layout, { control: data.control, revision: layout.session,
+        const retired = !unchangedTap(old, layout.layout, { control: data.control, revision: layout.session, ...(data.value === undefined ? {} : { value: data.value }) }) && checked.value.rev === layout.previous?.wire && receivedAt - layout.previous.replacedAt <= RETIRED_TAP_WINDOW_MS &&
+          enabledTap(layout.previous.layout, { control: data.control, revision: layout.previous.layout.revision, ...(data.value === undefined ? {} : { value: data.value }) }, player.seat === room?.leader);
+        if (!viewKnown || !retired && !unchangedTap(continuous || cosmetic ? layout.layout : old, layout.layout, { control: data.control, revision: layout.session,
           ...(data.value === undefined ? {} : { value: data.value }) }, cosmetic)) { tapDrops.superseded++;
           if (import.meta.env.DEV) {
             try { globalThis.__kakiSoakTapReceipt?.({ connectionId: id, seat: player.seat, control: data.control, ...(data.value === undefined ? {} : { value: data.value }), reason: 'superseded', at: performance.timeOrigin + performance.now() }); } catch { /* Diagnostics cannot affect delivery. */ }
@@ -119,9 +138,17 @@ export function sessionLinks() {
       if (import.meta.env.DEV) {
         try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-forward', connectionId: id, seat: player.seat, message }); } catch { /* Diagnostics cannot affect delivery. */ }
       }
-      receive({ type: 'tap', connectionId: id, action: { control: data.control, revision: layout.session, ...(data.value === undefined ? {} : { value: data.value }) } });
+      const action = { control: data.control, revision: checked.value.rev === layout.previous?.wire ? layout.previous.session : layout.session, ...(data.value === undefined ? {} : { value: data.value }) };
+      receiptRevisions.set(action, checked.value.rev);
+      receive({ type: 'tap', connectionId: id, receivedAt, action });
     },
     stop() { for (const input of inputs.values()) input.pause(); inputs.clear(); peers.clear(); views.clear(); sendingViews.clear(); layouts.clear(); room = undefined; buffer = undefined; receive = undefined; },
   };
   return links;
 }
+
+/** Receipt ids are diagnostic echoes, never executable controls. */
+function receiptControl(id: string): string { return id.replace(/[^a-zA-Z0-9_.:-]/g, "_").slice(0, 144) || "unknown"; }
+
+/** These actions belong to host team setup or room rejoining, never a game. */
+const SHELL_CONTROLS = new Set(['setting', 'teams-focus', 'teams-dismiss', 'teams-toggle', 'teams-back', 'teams-start', 'teams-switch', 'teams-move', 'rejoin-seat']);

@@ -1,0 +1,1136 @@
+[
+  {
+    "width": 568,
+    "height": 320,
+    "name": "selection",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 568,
+      "height": 249
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 79,
+        "left": 13.492647058823536,
+        "width": 300.0147058823529,
+        "height": 233
+      },
+      {
+        "id": "choose",
+        "top": 79,
+        "left": 434.9756097560976,
+        "width": 125.02439024390243,
+        "height": 125.02439024390243
+      },
+      {
+        "id": "back",
+        "top": 186.97560975609755,
+        "left": 327,
+        "width": 125.02439024390243,
+        "height": 125.02439024390243
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "name": "selection",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 568,
+      "height": 236
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 92,
+        "left": 28.5,
+        "width": 283,
+        "height": 220
+      },
+      {
+        "id": "choose",
+        "top": 92,
+        "left": 441.9512195121951,
+        "width": 118.04878048780488,
+        "height": 118.04878048780488
+      },
+      {
+        "id": "back",
+        "top": 193.9512195121951,
+        "left": 340,
+        "width": 118.04878048780488,
+        "height": 118.04878048780488
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "name": "selection",
+    "inset": 50,
+    "fits": false,
+    "scale": 0.9777777777777777,
+    "required": {
+      "width": 568,
+      "height": 225
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 103,
+        "left": 40.5,
+        "width": 277,
+        "height": 214
+      },
+      {
+        "id": "choose",
+        "top": 108,
+        "left": 450,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back",
+        "top": 203,
+        "left": 355,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "name": "Ali Bomb",
+    "inset": 21,
+    "fits": false,
+    "scale": 0.8440677966101695,
+    "required": {
+      "width": 568,
+      "height": 295
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 71,
+        "left": 38,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 123.5,
+        "left": 414,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "name": "Ali Bomb",
+    "inset": 34,
+    "fits": false,
+    "scale": 0.8,
+    "required": {
+      "width": 568,
+      "height": 295
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 84,
+        "left": 38,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 130,
+        "left": 414,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "name": "Ali Bomb",
+    "inset": 50,
+    "fits": false,
+    "scale": 0.7457627118644068,
+    "required": {
+      "width": 568,
+      "height": 295
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 100,
+        "left": 38,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 138,
+        "left": 414,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "name": "selection",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 667,
+      "height": 304
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 84,
+        "left": 14.906417112299437,
+        "width": 355.82352941176475,
+        "height": 278
+      },
+      {
+        "id": "choose",
+        "top": 88.81818181818183,
+        "left": 510,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": "back",
+        "top": 213.18181818181813,
+        "left": 385.6363636363636,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "name": "selection",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 667,
+      "height": 291
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 97,
+        "left": 25.095588235294088,
+        "width": 338.8088235294118,
+        "height": 265
+      },
+      {
+        "id": "choose",
+        "top": 97.00000000000001,
+        "left": 511.8048780487805,
+        "width": 142.1951219512195,
+        "height": 142.1951219512195
+      },
+      {
+        "id": "back",
+        "top": 219.8048780487805,
+        "left": 389,
+        "width": 142.1951219512195,
+        "height": 142.1951219512195
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "name": "selection",
+    "inset": 50,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 667,
+      "height": 275
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 113,
+        "left": 43.56617647058823,
+        "width": 317.86764705882354,
+        "height": 249
+      },
+      {
+        "id": "choose",
+        "top": 113,
+        "left": 520.390243902439,
+        "width": 133.60975609756096,
+        "height": 133.60975609756096
+      },
+      {
+        "id": "back",
+        "top": 228.390243902439,
+        "left": 405,
+        "width": 133.60975609756096,
+        "height": 133.60975609756096
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "name": "Ali Bomb",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 667,
+      "height": 303.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 79.5,
+        "left": 137,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 151,
+        "left": 513,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "name": "Ali Bomb",
+    "inset": 34,
+    "fits": false,
+    "scale": 0.9732441471571907,
+    "required": {
+      "width": 667,
+      "height": 299
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 88,
+        "left": 137,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 157.5,
+        "left": 513,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 667,
+    "height": 375,
+    "name": "Ali Bomb",
+    "inset": 50,
+    "fits": false,
+    "scale": 0.9322033898305084,
+    "required": {
+      "width": 667,
+      "height": 295
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 100,
+        "left": 137,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 165.5,
+        "left": 513,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "selection",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 844,
+      "height": 319
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 84,
+        "left": 93.59024064171123,
+        "width": 375.45588235294116,
+        "height": 293
+      },
+      {
+        "id": "choose",
+        "top": 96.31818181818183,
+        "left": 687,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": "back",
+        "top": 220.68181818181813,
+        "left": 562.6363636363636,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "selection",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 844,
+      "height": 306
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 97,
+        "left": 102.0975935828877,
+        "width": 358.44117647058823,
+        "height": 280
+      },
+      {
+        "id": "choose",
+        "top": 102.81818181818183,
+        "left": 687,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": "back",
+        "top": 227.18181818181813,
+        "left": 562.6363636363636,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "selection",
+    "inset": 50,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 844,
+      "height": 290
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 113,
+        "left": 114.75,
+        "width": 337.5,
+        "height": 264
+      },
+      {
+        "id": "choose",
+        "top": 113,
+        "left": 689.3414634146342,
+        "width": 141.65853658536585,
+        "height": 141.65853658536585
+      },
+      {
+        "id": "back",
+        "top": 235.34146341463415,
+        "left": 567,
+        "width": 141.65853658536585,
+        "height": 141.65853658536585
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "Ali Bomb",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 844,
+      "height": 315.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 82.5,
+        "left": 232,
+        "width": 380,
+        "height": 296
+      },
+      {
+        "id": "lock",
+        "top": 158.5,
+        "left": 690,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "Ali Bomb",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 844,
+      "height": 304.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 93.5,
+        "left": 236.5,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 165,
+        "left": 690,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "Ali Bomb",
+    "inset": 50,
+    "fits": false,
+    "scale": 0.9731543624161074,
+    "required": {
+      "width": 844,
+      "height": 298
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 103,
+        "left": 236.5,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 173,
+        "left": 690,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "name": "selection",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 932,
+      "height": 359
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 84,
+        "left": 111.41377005347593,
+        "width": 427.80882352941177,
+        "height": 333
+      },
+      {
+        "id": "choose",
+        "top": 116.31818181818183,
+        "left": 775,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": "back",
+        "top": 240.68181818181813,
+        "left": 650.6363636363636,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "name": "selection",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 932,
+      "height": 346
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 97,
+        "left": 119.92112299465242,
+        "width": 410.7941176470588,
+        "height": 320
+      },
+      {
+        "id": "choose",
+        "top": 122.81818181818183,
+        "left": 775,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": "back",
+        "top": 247.18181818181813,
+        "left": 650.6363636363636,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "name": "selection",
+    "inset": 50,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 932,
+      "height": 330
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 113,
+        "left": 130.3917112299465,
+        "width": 389.8529411764706,
+        "height": 304
+      },
+      {
+        "id": "choose",
+        "top": 130.8181818181818,
+        "left": 775,
+        "width": 144,
+        "height": 144
+      },
+      {
+        "id": "back",
+        "top": 255.18181818181813,
+        "left": 650.6363636363636,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "name": "Ali Bomb",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 932,
+      "height": 340.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 102.5,
+        "left": 276,
+        "width": 380,
+        "height": 296
+      },
+      {
+        "id": "lock",
+        "top": 178.5,
+        "left": 773,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "name": "Ali Bomb",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 932,
+      "height": 334
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 109,
+        "left": 276,
+        "width": 380,
+        "height": 296
+      },
+      {
+        "id": "lock",
+        "top": 185,
+        "left": 773,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "name": "Ali Bomb",
+    "inset": 50,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 932,
+      "height": 326
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 117,
+        "left": 276,
+        "width": 380,
+        "height": 296
+      },
+      {
+        "id": "lock",
+        "top": 193,
+        "left": 773,
+        "width": 146,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "selection",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 319,
+      "height": 379
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 281,
+        "left": 48.5,
+        "width": 293,
+        "height": 230
+      },
+      {
+        "id": "choose",
+        "top": 524,
+        "left": 78.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back",
+        "top": 524,
+        "left": 201.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "selection",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 319,
+      "height": 379
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 287.5,
+        "left": 48.5,
+        "width": 293,
+        "height": 230
+      },
+      {
+        "id": "choose",
+        "top": 530.5,
+        "left": 78.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back",
+        "top": 530.5,
+        "left": 201.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "selection",
+    "inset": 50,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 319,
+      "height": 379
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 295.5,
+        "left": 48.5,
+        "width": 293,
+        "height": 230
+      },
+      {
+        "id": "choose",
+        "top": 538.5,
+        "left": 78.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back",
+        "top": 538.5,
+        "left": 201.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "Ali Bomb",
+    "inset": 21,
+    "fits": false,
+    "scale": 0.7276119402985075,
+    "required": {
+      "width": 536,
+      "height": 538
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 314,
+        "left": 8,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 385.5,
+        "left": 384,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "Ali Bomb",
+    "inset": 34,
+    "fits": false,
+    "scale": 0.7276119402985075,
+    "required": {
+      "width": 536,
+      "height": 531.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 320.5,
+        "left": 8,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 392,
+        "left": 384,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "Ali Bomb",
+    "inset": 50,
+    "fits": false,
+    "scale": 0.7276119402985075,
+    "required": {
+      "width": 536,
+      "height": 523.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 328.5,
+        "left": 8,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 400,
+        "left": 384,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 360,
+    "height": 780,
+    "name": "selection",
+    "inset": 21,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 319,
+      "height": 379
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 249,
+        "left": 33.5,
+        "width": 293,
+        "height": 230
+      },
+      {
+        "id": "choose",
+        "top": 492,
+        "left": 63.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back",
+        "top": 492,
+        "left": 186.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "width": 360,
+    "height": 780,
+    "name": "selection",
+    "inset": 34,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 319,
+      "height": 379
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 255.5,
+        "left": 33.5,
+        "width": 293,
+        "height": 230
+      },
+      {
+        "id": "choose",
+        "top": 498.5,
+        "left": 63.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back",
+        "top": 498.5,
+        "left": 186.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "width": 360,
+    "height": 780,
+    "name": "selection",
+    "inset": 50,
+    "fits": true,
+    "scale": 1,
+    "required": {
+      "width": 319,
+      "height": 379
+    },
+    "parts": [
+      {
+        "id": "move",
+        "top": 263.5,
+        "left": 33.5,
+        "width": 293,
+        "height": 230
+      },
+      {
+        "id": "choose",
+        "top": 506.5,
+        "left": 63.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back",
+        "top": 506.5,
+        "left": 186.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "width": 360,
+    "height": 780,
+    "name": "Ali Bomb",
+    "inset": 21,
+    "fits": false,
+    "scale": 0.6716417910447762,
+    "required": {
+      "width": 536,
+      "height": 506
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 282,
+        "left": 8,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 353.5,
+        "left": 384,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 360,
+    "height": 780,
+    "name": "Ali Bomb",
+    "inset": 34,
+    "fits": false,
+    "scale": 0.6716417910447762,
+    "required": {
+      "width": 536,
+      "height": 499.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 288.5,
+        "left": 8,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 360,
+        "left": 384,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  },
+  {
+    "width": 360,
+    "height": 780,
+    "name": "Ali Bomb",
+    "inset": 50,
+    "fits": false,
+    "scale": 0.6716417910447762,
+    "required": {
+      "width": 536,
+      "height": 491.5
+    },
+    "parts": [
+      {
+        "id": "grid",
+        "top": 296.5,
+        "left": 8,
+        "width": 371,
+        "height": 287
+      },
+      {
+        "id": "lock",
+        "top": 368,
+        "left": 384,
+        "width": 144,
+        "height": 144
+      }
+    ]
+  }
+]

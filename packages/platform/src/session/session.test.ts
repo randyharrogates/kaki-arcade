@@ -353,7 +353,7 @@ it.each(['unchanged', 'disabled', 'absent', 'descriptor'] as const)('C-49 game r
   s.transport.tap('c1', 'answer', 0, '0'); s.frame();
   s.transport.tap('c2', 'answer', 0, '3'); s.frame();
   expect(s.session.state?.actions).toEqual((change === 'unchanged') ? ['seat-1:answer:0', 'seat-2:answer:3'] : ['seat-1:answer:0']);
-  expect(s.session.tapDrops.superseded).toBe((change === 'unchanged') ? 0 : 1);
+  expect(s.session.tapDrops.superseded).toBe(0); // Retained taps reach the game gate, which defaults to closed.
   if (change === 'unchanged') expect(s.log[1]?.actions[0]?.revision).toBe(1);
 });
 
@@ -421,4 +421,21 @@ it('C-80 a step failure does not report already-refused queued taps twice (PLAT-
     expect(receipts.map(r => r.reason).sort()).toEqual(['game-filter:duplicate-in-one-step', 'session-error']);
     expect(s.session.ended).toBe(true);
   } finally { vi.unstubAllGlobals(); }
+});
+
+it.each(['inside', '499', '501', 'outside', 'missing', 'disabled', 'older'] as const)('C-99 platform retained layout %s (PLAT-030)', scenario => {
+  const game = { ...fixture, actionReason: () => null,
+    controllerLayout: (state: FixtureState): ControllerLayout => ({ revision: state.step < -99 ? 0 : scenario === 'older' ? state.step + 100 : 1,
+      controls: state.step < -99 ? [{ kind: 'options', id: 'answer', options: [{ id: 'yes', label: 'Yes', ...(scenario === 'disabled' ? { state: 'disabled' as const } : {}) }] }] : [] }) };
+  const s = setup(2, game, 100);
+  s.frame(); // Retire initial wire 0.
+  if (scenario === 'outside') run(s, 31);
+  if (scenario === '499' || scenario === '501') s.frame(Number(scenario));
+  if (scenario === 'older') s.frame();
+  s.transport.tap('c2', scenario === 'missing' ? 'missing' : 'answer', 0, 'yes'); s.frame();
+  if (scenario === 'inside' || scenario === '499') {
+    expect(s.log.find(t => t.actions.length)?.actions[0]).toMatchObject({ revision: 0, retired: true, receivedAt: scenario === 'inside' ? STEP_MS : STEP_MS + 499 });
+    expect(s.session.state?.actions).toEqual(['seat-2:answer:yes']);
+  } else expect(s.session.state?.actions).toEqual([]);
+  s.session.dispose();
 });

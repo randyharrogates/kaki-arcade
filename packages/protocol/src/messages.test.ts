@@ -161,6 +161,7 @@ const phoneSamples: Samples<PhoneMessage> = {
 };
 
 const hostSamples: Samples<HostMessage> = {
+  'action-receipt': { v, t: 'action-receipt', rev: 1, control: 'answer', value: '0', reason: 'closed' },
   'picker-state': { v, t: 'picker-state', revision: 0, screen: 'lobby', leaderName: null, game: null, reason: null, failed: false },
   seat: {
     v,
@@ -410,7 +411,7 @@ describe.each(families)('$name', ({ samples, maxBytes, encode, decode, validate 
           ? [NaN, () => 1, 10n]
           : [
               // Where `null` is allowed the field may be a string or a number, so no guess here.
-              value === null ? true : typeof value === 'string' ? 7 : 'x',
+              value === null || typeOf(sample) === 'action-receipt' && key === 'value' ? true : typeof value === 'string' ? 7 : 'x',
               typeof value === 'boolean' ? 'true' : true,
               [[]],
               { nested: {} },

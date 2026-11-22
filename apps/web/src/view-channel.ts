@@ -1,12 +1,15 @@
+import { actionRefusal } from './action-refusal';
 import type { HostMessage } from '@kaki/protocol';
 import { validatePhoneMessage } from '@kaki/protocol';
 /** One view revision space shared by pre-game shell views and running sessions. */
 export function viewChannel(connectionId?: string) {
+  let receiptSend: ((message: HostMessage) => boolean) | undefined;
   let revision = -1;
   let latest: { wire: number; source: number } | undefined;
   let firstWire = 0;
   return {
     send(message: HostMessage, send: (message: HostMessage, revisioned?: boolean) => boolean): boolean {
+      receiptSend = send;
       if (message.t !== 'view') return send(message);
       // Shell projections do not replace the phone’s current game/setup action revision.
       if (message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.kind === 'string' && ['room-players', 'rejoin-seats', 'rejoin-waiting', 'console-settings'].includes(message.view.kind)) return send(message, false);
@@ -34,6 +37,8 @@ export function viewChannel(connectionId?: string) {
         if (import.meta.env.DEV) {
           try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason: 'view-revision-unmapped', connectionId, message }); } catch { /* Diagnostics cannot affect delivery. */ }
         }
+        const receipt = actionRefusal(message, 'view-revision-unmapped');
+        if (receipt) receiptSend?.(receipt);
         return null;
       }
       return { ...checked.value, viewRev: latest.source };

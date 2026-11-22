@@ -172,3 +172,54 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   const required = { width: Math.max(2*margin, ...parts.map(p => p.left+p.width+margin)), height: Math.max(2*margin,...parts.map(p => p.top+p.height+margin)) };
   return { parts, required, margin, gap, fits: minimum <= w + 0.001 && required.width <= area.width + 0.001 && required.height <= area.height + 0.001 && parts.every(p => p.top >= margin && p.left >= margin) };
 }
+
+/** Repack against local obstacle rectangles without reducing control floors.
+ * Preserve existing overlaps (face diamonds), but never introduce new ones. */
+export function avoidHeaderZones(parts:readonly PlacedPart[],zones:readonly Rect[],area:Size,viewport:Size,origin = {left:0,top:0},gap = 0,fixed:readonly Rect[] = []):PlacedPart[] | null {
+  const overlap = (a:Rect,b:Rect) => a.left < b.left+b.width-0.001 && b.left < a.left+a.width-0.001 && a.top < b.top+b.height-0.001 && b.top < a.top+a.height-0.001;
+  if (parts.every(p => zones.every(z => !overlap(p,z)))) return [...parts];
+  const candidates = parts.map(p => {
+    const xs = [p.left,origin.left, ...parts.flatMap(other => [other.left-p.width-gap,other.left+other.width+gap]),...zones.flatMap(z => [z.left-p.width,z.left+z.width])];
+    const ys = [p.top,...zones.map(z => z.top+z.height)];
+    const result = xs.flatMap(left => ys.map(top => ({...p,left,top})));
+    if (p.control.kind === 'button') {
+      const minimum = parts.some(p => p.control.kind === 'dpad') ? Math.max(PHONE.face,faceFloor(viewport)) : parts.filter(p => p.control.kind === 'button').length === 4 ? (viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width) : faceFloor(viewport);
+      if (minimum < p.width) result.push(...xs.flatMap(left => ys.map(top => ({...p,left,top,width:minimum,height:minimum}))));
+    }
+    if (p.control.kind === 'timer') {
+      for (const z of zones) if (z.left-p.left >= PHONE.inPlay.width) result.push({...p,width:z.left-p.left});
+    }
+    if (p.control.kind === 'stick' || p.control.kind === 'swipe') {
+      const minimum = parts.filter(p => p.control.kind === 'button').length === 4 ? (viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width) : 2*PHONE.inPlay.width;
+      for (const top of ys) if (p.top+p.height-top >= minimum) result.push({...p,top,height:p.top+p.height-top});
+      for (const left of xs) if (p.left+p.width-left >= minimum) result.push({...p,left,width:p.left+p.width-left});
+      for (const z of zones) if (z.left-p.left >= minimum) result.push({...p,width:z.left-p.left});
+    }
+    return result.filter(c => c.left >= origin.left && c.top >= origin.top && c.left+c.width <= area.width+0.001 && c.top+c.height <= area.height+0.001 && zones.every(z => !overlap(c,z)) && fixed.every(box => !overlap(c,box) || overlap(p,box)))
+      .sort((a,b) => Math.abs(a.left-p.left)+Math.abs(a.top-p.top)+Math.abs(a.width-p.width)+Math.abs(a.height-p.height) - Math.abs(b.left-p.left)-Math.abs(b.top-p.top)-Math.abs(b.width-p.width)-Math.abs(b.height-p.height));
+  });
+  const placed:PlacedPart[] = [];
+  // Bound the search so a dense layout can never stall a frame; give up (null) instead.
+  let budget = 20000;
+  const solve = (index:number):boolean => {
+    if (index === parts.length) return true;
+    for (const candidate of candidates[index] ?? []) {
+      if (--budget < 0) return false;
+      if (placed.some((p,i) => {
+        const original = parts[i], current = parts[index];
+        if (!original || !current) return true;
+        if (p.control.kind === 'button' && candidate.control.kind === 'button') {
+          if (p.width !== candidate.width) return true;
+          return Math.hypot(p.left+p.width/2-candidate.left-candidate.width/2,p.top+p.height/2-candidate.top-candidate.height/2) < (p.width+candidate.width)/2+gap-0.001;
+        }
+        const expanded = {...p,left:p.left-gap,top:p.top-gap,width:p.width+2*gap,height:p.height+2*gap};
+        return overlap(expanded,candidate) && !overlap({...original,left:original.left-gap,top:original.top-gap,width:original.width+2*gap,height:original.height+2*gap},current);
+      })) continue;
+      placed.push(candidate);
+      if (solve(index+1)) return true;
+      placed.pop();
+    }
+    return false;
+  };
+  return solve(0) ? placed : null;
+}

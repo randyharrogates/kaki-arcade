@@ -31,6 +31,9 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - Rabakz results phones show your own score in teams too; the leader's phone says what Circle does on results ("○ Continue", "○ Play again · ✕ Game picker"); other players see "Watch the TV" on the scoreboard; the Wok Kaki co-op score line no longer breaks mid-phrase (RZ-012, PLAT-022, TR-005; C-95).
 - A phone that joins a Wok Kaki versus round partway through now watches until the next round instead of waiting for the lobby (TR-056; C-97).
 - On small phones a team game's header shows your team as a coloured initial chip that is never cut off; a long nickname shortens first (PLAT-022, CTRL-001, RZ-012; C-96).
+- Final results on the TV show shared places as "=1", for teams and players (RZ-016; C-98).
+- On short landscape phones, the leader's controls keep a clear gap around the header's Leave button instead of sitting just under it; layouts that already fit are not shrunk (CTRL-005, PLAT-022; C-100).
+- In Rabakz, an answer pressed just after someone else's correct one is refused by name without costing points, and counts as that player's answer for the question; every refused press is now confirmed to the phone that made it (RZ-004, RZ-006, PERF-030; C-99).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
