@@ -59,7 +59,7 @@ export function createSessionAdapter(o: AdapterOptions) {
     cancelReady?.(); cancelReady = undefined;
     o.counts?.stop();
     revealResults = undefined; generation++; stopFrames?.(); stopFrames = undefined; stopTransport?.(); stopTransport = undefined;
-    runner?.dispose(); activeGame = undefined; runner = undefined; for (let seat = 1; seat <= 8; seat++) buffer.remove(`seat-${String(seat)}`); if (!preserveDisplay) o.display(null);
+    runner?.dispose(); activeGame = undefined; runner = undefined; if (!preserveDisplay) for (let seat = 1; seat <= 8; seat++) buffer.remove(`seat-${String(seat)}`); if (!preserveDisplay) o.display(null);
   }
   const adapter = {
     buffer, prefetch,
@@ -118,7 +118,15 @@ export function createSessionAdapter(o: AdapterOptions) {
         received.length = 0;
         return result;
       } }) : loaded.game;
-      const next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
+      // Selecting a level changes the module, not the phone's input channel. Retain
+      // sequence numbers and held state so retransmitted Choose is not a new edge.
+      // Only the initial seat registration skips reset; later reconnects still reset.
+      let registering = true;
+      const sessionBuffer = round ? { ...buffer, reset(id: string) {
+        if (!registering) buffer.reset(id);
+      } } : buffer;
+      if (round) buffer.discardEdges();
+      const next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer: sessionBuffer,
         ...(assignTeam ? { assignTeam } : {}),
         transport: { ...o.transport, sendLayout(connection, layout) {
           const sent = o.transport.sendLayout(connection, layout);
@@ -180,6 +188,7 @@ export function createSessionAdapter(o: AdapterOptions) {
         },
       });
       controller.signal.addEventListener('abort', () => { next.dispose(); }, { once: true });
+      registering = false;
       if (setup.failed || next.state === undefined) { next.dispose(); stop(); throw new Error('Session setup failed'); }
       try { await o.assets(loaded.game, next.state); }
       catch (error) { if (current === generation) stop(); throw error; }
