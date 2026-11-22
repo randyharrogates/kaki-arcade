@@ -14,6 +14,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - On Rabakz's team podium, three or four teams sharing a place keep a clear gap between their player columns (RZ-012, RZ-032; C-78).
 - A second finger tapping an answer or grid cell that another finger is still touching now counts as its own tap (CTRL-001, CTRL-003, PLAT-030; C-79).
 - In Wok Kaki, the Choose that picks a level no longer also takes the leader's cook (TR-061, TR-064; C-81).
+- Winner headings on the TV keep a player's name whole: they shrink to fit or, in Ali Bomb, end the name in an ellipsis (RZ-032; C-82).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
