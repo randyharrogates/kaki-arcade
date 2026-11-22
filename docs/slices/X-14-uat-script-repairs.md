@@ -4844,3 +4844,41 @@ geometry; static checks do not establish a browser pass.
 
 The requested external summary path is outside the sandbox's writable roots;
 summary is saved as `docs/slices/X-14.r93.last.txt` instead.
+## Round 94 — X-11 TV selection: settled phone resize (PLAT-022)
+
+### Classification and changes
+
+**Script fault (D-437):** rerun15 post-condition 99 measured stale landscape
+geometry after restoring 390×844: Choose left/right 687.9736328125/830.0263671875,
+Back 562.625/706.625, and an unlabelled pad 227.859375/334.734375. These match
+Round 93's X-12 signature. The script resized and immediately measured while
+phone clocks were paused. Current app code in the X-14 worktree measures the
+live controls box through ResizeObserver and resize events, then updates Preact
+area state (`apps/web/src/phone-route.tsx:149–164`); the renderer sizes engines
+from that area (`packages/controller-kit/src/layout-renderer.ts:477`).
+
+Applied Round 93's settled-resize pattern locally in X-11: after each phone
+viewport change, bounded polls advance its clock by 50 ms and require every
+visible non-ghost engine's width/height to equal its current play area. Settlement
+failure enters the existing postcondition aggregate, recording requested size
+and last engine/play dimensions and positions; original fit measurements still
+run. Post-condition 99, including target floors, viewport bounds and unclipped
+labels, is unchanged. No assertion or threshold was loosened.
+
+Rule 12 sweep covers every phone resize call: shared picker/setup/pause/scoreboard
+matrix, Results leader/follower matrix, cook-picker sizes and gameplay rotation,
+Settings rotations, reused-phone initial sizing and landscape restores. TV
+resizes contain no phone layout engines and retain their existing readiness
+checks. No stale expectation or persistent app fault is established by this
+report. If portrait never settles, retain the settling failure and strict fit
+failure as an app fault with the recorded numbers and code path above.
+
+### Close-out and Requests
+
+Validation: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`, ESLint on
+the changed slice, and module-load check. Commands use `VITEST_MAX_WORKERS=2`
+and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`; results are recorded in
+`docs/slices/X-14.r94.last.txt`. No UAT/perf, DOM tests, git commands, app code,
+tools/uat, dependencies or other slices changed. Integrator must rerun X-11 and
+inspect settled portrait Results geometry; static checks establish no browser
+or visual pass.
