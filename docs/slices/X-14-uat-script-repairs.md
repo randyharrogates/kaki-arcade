@@ -3371,3 +3371,44 @@ Integrator: run R-04 against the C-86-integrated app at all supported phone
 counts, including eight, and inspect both tabs' top/bottom stills and the
 categories-singapore-667 phone capture. This script-only repair claims no new
 browser or visual pass; this worktree's old app cannot satisfy the new selectors.
+
+## Round 66 — solo match admits Friend at the next question
+
+Requirements: NFR-TEST, RZ-012, RZ-013, RZ-014.
+
+R-06 removes the obsolete held-lobby expectation, quit/rescan workaround and
+replacement match. Friend joins the running solo match as seat 2. The phone
+must say “You join at the next question”; the TV must show Friend with “Next
+question”. The public view must contain exactly two players, with Friend
+waiting at score 0. New `friend-waiting-tv` and `friend-waiting-phone` stills
+capture that state.
+
+The already installed host clock is paused without resetting time, then wound
+forward in one-second increments as in C-17. Admission must occur exactly one
+question later, in the question phase, with the same Friend seat no longer
+waiting and still at score 0. The phone must have answer controls and “Score 0”,
+and the TV must show Friend thinking. `friend-playing-tv` and
+`friend-playing-phone` capture the admitted state. C-17's host reconnect probe
+expectations are scoped to this signal origin and host room endpoint; both
+phones must show Connected after the clock resumes.
+
+RZ-013 says “With 1 player the match is a score attack against a personal best
+saved on the host device, kept separately for each match length.” RZ-014 says
+“A player who joins mid-match enters at the next question with a score of 0.”
+The rules do not require returning to the picker. The game's existing join
+implementation invalidates solo-best eligibility and removes soloBest when a
+second player joins. Accordingly, R-06 continues this same match through the
+halfway scoreboard and final results, checking that no Best/New best label
+appears in multiplayer phases. The complete saved bests map must equal its
+pre-join snapshot at the end: this match must not write a solo best.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the R-06 module
+import pass. Results: `uat/evidence/X-14-uat-script-repairs/round66/validation.txt`.
+No UAT/perf, DOM tests, git commands, installs, network, app code, dependencies,
+lockfile or shared trackers were used or changed.
+
+Integrator: rerun R-06 and inspect the new Friend waiting/playing TV and phone
+stills and the same match's two-player final. This script-only repair claims
+no new browser or visual pass.

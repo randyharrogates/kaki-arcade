@@ -1,7 +1,7 @@
 import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction, canContinue } from '../../tools/uat/tv-select';
-// RZ-013, RZ-015, DATA-002. Run outside the sandbox; inspect every TV still.
+// RZ-013, RZ-014, RZ-015, DATA-002. Run outside the sandbox; inspect every TV still.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function soloBest(h) {
@@ -237,56 +237,62 @@ export default async function soloBest(h) {
   assert.equal(fit.overflow, false, `App fault: best status clips, ellipsises or leaves the header/safe area beyond 1 px (${JSON.stringify(fit)})`);
   assert.ok(fit.fontSize >= 34, 'Four-digit best respects the TV type floor');
   await h.shot('long-best-status-tv');
+  const readBests = () => h.host.evaluate(() => {
+    /** @type {unknown} */
+    const raw = JSON.parse(localStorage.getItem('kaki.host-device.game.rabakz.progress-v1') ?? '{}');
+    return /** @type {{ data: { bests: Record<string, number> } }} */ (raw).data.bests;
+  });
+  const bestsBeforeJoin = await readBests();
+  // As in C-17, accelerated keepalives may reconnect the host signal socket.
+  // Limit expected probe errors to this signal origin and the host room endpoint.
+  const signalHostUrl = new RegExp('^' + h.signalOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^http/, '(?:https?|wss?)') + '/rooms/[A-Z0-9]{8}/host$');
+  h.expectError(/^Failed to load resource: the server responded with a status of 426 \(Upgrade Required\)$/, 'host', signalHostUrl);
+  h.expectError(/^net::ERR_ABORTED$/, 'host', signalHostUrl);
+  // The host clock was installed once above; pause it without resetting time.
+  await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
   const second = await h.newPhone();
-  await h.openJoin(second, 'Friend');
-  await second.getByRole('button', { name: 'Join', exact: true }).click();
-  // The console holds a mid-match joiner until the game ends (RZ-014 in the console is a logged gap),
-  // so record that screen, quit to the picker, seat Friend there and start a two-player match.
-  await second.getByRole('heading', { name: 'Waiting for the lobby' }).waitFor();
-  await h.shot('friend-waits-for-lobby-phone', second);
-  await h.host.keyboard.press('Escape');
-  await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).click();
-  await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
-  // A held phone is not yet let in when the TV returns to the picker (C-17), so Friend scans again,
-  // as a player would.
-  await h.openJoin(second, 'Friend');
-  await second.getByRole('button', { name: 'Join', exact: true }).click();
-  // Joining while the picker is open shows "<leader> is choosing", not "You're in". Today the phone's
-  // held mid-match seat still counts, so it is seated again as "Friend 2" (C-17 follow-up: one phone, one seat).
   try {
-    // D-355: followers keep status, without a phone picker heading.
-    await second.locator('.phone-menu-status').filter({ hasText: /chooses/ }).waitFor({ timeout: 45000 });
-    // The picker shows no seat list; Friend's seat is proved below when Friend appears in the match.
-  } catch (error) {
-    await h.shot('fault-friend-after-rescan-phone', second, undefined, false);
-    await h.shot('fault-friend-after-rescan-tv');
-    throw error;
-  }
-  await tvAction(h, phone, 'Select');
-  // D-355: game settings live on the TV; the phone supplies the remote.
-    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
-  await tvAction(h, phone, 'Start');
-  // Until C-17, the rescanned phone has a second seat ("Friend 2") beside its held "Friend" seat.
-  const friend = h.host.locator('.rz-seat-name').filter({ hasText: 'Friend' }).first();
-  for (let i = 0; i < 60 && !(await friend.count()); i++) await h.host.clock.runFor(500);
-  await friend.waitFor();
-  await h.host.clock.runFor(1000);
-  assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'Two players show no best anywhere');
-  await h.shot('two-player-no-best-tv');
-  await h.host.keyboard.press('Escape');
-  await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).click();
-  await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
-  await tvAction(h, phone, 'Select');
-  // D-355: game settings live on the TV; the phone supplies the remote.
-    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
-  await tvAction(h, phone, 'Start');
-  await h.host.locator('.rz-question').waitFor();
-  assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0);
-  await h.shot('two-player-start-no-best-tv');
-  for (let second = 0; second < 500 && await h.host.locator('.rz-results[data-final="true"]').count() === 0; second++) {
-    await h.host.clock.runFor(1000);
-    assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'No Best in any multiplayer phase');
-  }
-  await h.host.locator('.rz-results[data-final="true"]').waitFor();
-  await h.shot('two-player-final-no-best-tv');
+    await h.openJoin(second, 'Friend');
+    await second.getByRole('button', { name: 'Join', exact: true }).click();
+    await second.getByText('You join at the next question', { exact: true }).waitFor();
+    assert.equal(await second.locator('.ka-controller-seat').innerText(), '2');
+    const joined = await publicView();
+    assert.equal(joined.players.length, 2, 'One phone has one new seat');
+    const waiting = joined.players.find(player => player.name === 'Friend');
+    assert.ok(waiting);
+    assert.equal(waiting.waiting, true);
+    assert.equal(waiting.score, 0);
+    const friendRow = h.host.locator('.rz-seat-row').filter({ has: h.host.locator('.rz-seat-name').filter({ hasText: /^Friend$/ }) });
+    await friendRow.locator('.rz-seat-status').filter({ hasText: 'Next question' }).waitFor();
+    await h.shot('friend-waiting-tv');
+    await h.shot('friend-waiting-phone', second);
+    for (let i = 0; i < 60 && (await publicView()).round === joined.round; i++) await h.host.clock.runFor(1000);
+    const entered = await publicView();
+    assert.equal(entered.round, joined.round + 1, 'Friend enters at the next question');
+    assert.equal(entered.phase, 'question');
+    const playing = entered.players.find(player => player.id === waiting.id);
+    assert.ok(playing);
+    assert.equal(playing.waiting, false);
+    assert.equal(playing.score, 0);
+    await second.locator('.ka-layout-options').first().waitFor();
+    await second.getByText('Score 0', { exact: true }).waitFor();
+    await friendRow.locator('.rz-seat-status').filter({ hasText: 'Thinking' }).waitFor();
+    assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'Two players show no best anywhere');
+    await h.shot('friend-playing-tv');
+    await h.shot('friend-playing-phone', second);
+    await h.shot('two-player-no-best-tv');
+  } finally { await h.host.clock.resume(); }
+  for (const page of [phone, second]) await page.getByText('Connected', { exact: true }).waitFor();
+  // Finish this same match, including its leader-driven halfway scoreboard.
+  await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+  try {
+    for (let elapsed = 0; elapsed < 500 && await h.host.locator('.rz-results[data-final="true"]').count() === 0; elapsed++) {
+      if (await canContinue(h)) await tvAction(h, phone, 'Continue');
+      await h.host.clock.runFor(1000);
+      assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'No Best in any multiplayer phase');
+    }
+    await h.host.locator('.rz-results[data-final="true"]').waitFor();
+    assert.deepEqual(await readBests(), bestsBeforeJoin, 'A match that became multiplayer writes no solo best (RZ-013)');
+    await h.shot('two-player-final-no-best-tv');
+  } finally { await h.host.clock.resume(); }
 }
