@@ -3,15 +3,15 @@ import type { VNode } from 'preact';
 import { HostGameScreen } from './host-game-screen';
 import type { MountedHostScreen, ScreenProps } from './session-adapter';
 
-const hooks = vi.hoisted(() => ({ slots: [] as unknown[], index: 0, effects: [] as (() => undefined | (() => void))[] }));
+const hooks = vi.hoisted(() => ({ loading: true, slots: [] as unknown[], index: 0, effects: [] as (() => undefined | (() => void))[] }));
 vi.mock('preact/hooks', () => ({
-  useState: () => [true, vi.fn()],
+  useState: () => [hooks.loading, vi.fn()],
   useRef: (initial: unknown) => hooks.slots[hooks.index++] ?? (hooks.slots[hooks.index - 1] = { current: initial }),
   useMemo: (make: () => unknown) => hooks.slots[hooks.index++] ?? (hooks.slots[hooks.index - 1] = make()),
   useCallback: (fn: unknown) => hooks.slots[hooks.index++] ?? (hooks.slots[hooks.index - 1] = fn),
   useLayoutEffect: (effect: () => undefined | (() => void)) => { hooks.effects.push(effect); },
 }));
-afterEach(() => { hooks.slots = []; hooks.index = 0; hooks.effects = []; vi.unstubAllGlobals(); });
+afterEach(() => { hooks.loading = true; hooks.slots = []; hooks.index = 0; hooks.effects = []; vi.unstubAllGlobals(); });
 it('TR-064 PERF-001 changing MountedScreen props keeps its root attached', () => {
   const root = { parentNode: null as unknown, style: {} };
   vi.stubGlobal('document', { createElement: () => root });
@@ -29,6 +29,14 @@ it('TR-064 PERF-001 changing MountedScreen props keeps its root attached', () =>
   attach(element as unknown as HTMLDivElement);
   const next = render({ phase: 'play' });
   expect(next).toBe(attach);
+  hooks.loading = false;
+  hooks.index = 0;
+  const readyNode = HostGameScreen({ Screen, view: {} as never, width: 1920, height: 1080 });
+  const readyTree = (readyNode.type as (props: ScreenProps) => VNode)(readyNode.props as ScreenProps);
+  const overlap = (readyTree.props as { children: VNode[] }).children[1];
+  const content = (overlap?.props as { children: VNode<{ class: string }> }).children;
+  expect(content.props.class).toBe('mounted-game-content');
+  expect(content.ref).toBe(attach);
   // Even a repeated ref application must not move an already attached renderer.
   next(element as unknown as HTMLDivElement);
   next(null);

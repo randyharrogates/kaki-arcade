@@ -45,6 +45,6 @@ function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { 
   }, [root]);
   return <div class="mounted-game-screen">
     {loading && <div class="mounted-game-preparation" ref={attach}/>}
-    <Overlap fade surface identity={loading ? 'starting' : 'ready'}>{loading ? starting : <div ref={attach}/>}</Overlap>
+    <Overlap fade surface identity={loading ? 'starting' : 'ready'}>{loading ? starting : <div class="mounted-game-content" ref={attach}/>}</Overlap>
   </div>;
 }
