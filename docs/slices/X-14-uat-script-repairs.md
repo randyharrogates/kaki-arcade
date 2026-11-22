@@ -3444,3 +3444,27 @@ import pass. Check evidence: `uat/evidence/X-14-uat-script-repairs/round67/`.
 No UAT/perf, DOM tests, git commands, installs, network or app edits were run.
 R-06 was untouched. Integrator: rerun R-19 and inspect the existing phone/TV
 captures; this script repair claims no browser or visual pass.
+
+## Round 68 — T-08 pause uses the TV menu and phone remote
+
+Requirements: NFR-TEST, PLAT-023, TR-020, CTRL-005; D-355, D-288.
+
+T-08 retains its level selection, cook picker and full gameplay input checks.
+After Menu it now requires the TV Paused dialog with Resume holding DOM focus,
+and the phone Paused heading with the console D-pad, Choose and Back. It captures
+`tv-paused` and `phone-paused`, then clicks Choose on the phone. Resume must hide
+the TV dialog, advance the observed game tick and decrease the public game timer,
+and restore the phone stick and all four gameplay face controls with the Paused
+heading and console D-pad hidden. `tv-resumed` and `phone-resumed` capture this.
+
+The requested Resume-name search found no other phone Resume wait after Menu.
+C-29's phone Resume assertion belongs to an automatic reconnect countdown, not
+Menu; C-29d clicks Resume on the TV. Both remain unchanged.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the T-08 module
+import pass. Check evidence: `uat/evidence/X-14-uat-script-repairs/round68/`.
+No UAT/perf, DOM tests, git commands, installs, network or app edits were run.
+Integrator: rerun T-08 and inspect the paused/resumed TV and phone captures.
+This script repair claims no new browser or visual pass.
