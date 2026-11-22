@@ -81,6 +81,7 @@ function Target(props: { box?:Size; selectionFade?: boolean; id: string; label: 
       if (!held) { const motion = press(false); if (motion.options.duration) node.animate(motion.keyframes, motion.options); }
     };
     return bindControlEvents(node, window, document, {
+      discrete: !latest.current.held,
       hit: event => (latest.current.item?.state === 'disabled' && !latest.current.held) ? null : controlHit([node], event, Boolean(latest.current.face && latest.current.held)),
       onPress: () => {
         const p = latest.current;
