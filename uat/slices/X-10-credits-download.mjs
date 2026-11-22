@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // RZ-021, DATA-004; D-232. Runs against dev Vite; production emission is covered by apps/web/src/pages/legal-download.test.ts.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -10,7 +11,7 @@ export default async function creditsDownload(h) {
   const measurements = [];
   const activations = [];
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
-    await h.host.setViewportSize(viewport);
+    await resizeViewport(h.host, viewport);
     requested = false;
     await h.host.goto(`${h.origin}/credits`);
     const link = h.host.getByRole('link', { name: 'Download our questions (CC BY‑SA 4.0)', exact: true });
@@ -25,8 +26,12 @@ export default async function creditsDownload(h) {
     const screenScale = await h.host.locator('.legal-page').evaluate(el => el.getBoundingClientRect().width / el.clientWidth);
     measurements.push({ viewport, fit, reading, screenScale });
     assert.ok(fit.scrollWidth <= fit.width);
-    if (viewport.width >= 1280) assert.ok(fit.scrollHeight <= fit.height);
-    else assert.ok(await link.evaluate(el => el.getBoundingClientRect().height >= 55));
+    // D-381: Credits intentionally scrolls; every photograph credit must be reachable.
+    assert.ok(await h.host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const lastCredit = h.host.getByRole('link', { name: 'Source photograph', exact: true }).last();
+    await lastCredit.scrollIntoViewIfNeeded();
+    assert.ok(await lastCredit.evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+    if (viewport.width < 1280) assert.ok(await link.evaluate(el => el.getBoundingClientRect().height >= 55));
     await link.scrollIntoViewIfNeeded();
     await h.shot(`credits-download-${String(viewport.width)}`);
     if (viewport.width === 1920 || viewport.width === 390) {

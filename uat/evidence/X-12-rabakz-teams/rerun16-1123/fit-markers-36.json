@@ -1,0 +1,8 @@
+{
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "selector": ".rz-frame, .rz-team-player, .rz-team-panel, .rz-rank, [data-final-member]",
+  "failed": []
+}

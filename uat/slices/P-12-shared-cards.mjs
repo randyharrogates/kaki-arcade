@@ -1,10 +1,12 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-004, PP-020, PP-031: real console, three phones, observed public snapshots.
 import assert from 'node:assert/strict';
 /** @typedef {{phase:string,shared:string[]|null,sharedCount:number,sharedFaceDown:boolean,grid:string[]|null,hands:unknown[]}} View */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function sharedCards(h) {
   assert.equal(h.maxPhones,3,'Use --phones 3');
-  await h.host.setViewportSize({width:1920,height:1080});
+  await resizeViewport(h.host, {width:1920,height:1080});
   await h.host.route('**/src/session-adapter.ts',async route=>{
     const response=await route.fetch(),source=await response.text();
     const marker=/publicView\(view\)\s*\{/;
@@ -20,12 +22,12 @@ export default async function sharedCards(h) {
     await h.waitSeated(phone,`Player ${String(i+1)}`);
   }
   const leader=phones[0];assert.ok(leader);
-  await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
+  await tvAction(h, leader, 'Pick a game');
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-  await leader.getByRole('button',{name:'Next',exact:true}).click();
+  await tvAction(h, leader, 'Next');
   await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-  await leader.getByRole('button',{name:'Select',exact:true}).click();
-  await leader.getByRole('button',{name:'Start',exact:true}).click();
+  await tvAction(h, leader, 'Select');
+  await tvAction(h, leader, 'Start');
   await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   await h.host.clock.install();
   /** @param {string} phase */
@@ -52,7 +54,7 @@ export default async function sharedCards(h) {
       assert.equal(await h.host.locator('.pp-hands li').count(),0);
       for(const phone of phones) {
         await phone.bringToFront();
-        await phone.waitForFunction(()=>document.getAnimations().every(animation=>animation.playState!=='running'));
+        assert.equal(await h.settleAnimations(phone), false, 'Phone animations settle');
       }
       for(const phone of phones) assert.equal(await phone.locator('.ka-layout-card-face').count(),0);
       if(reduced) for(const [index,phone] of phones.entries()) await h.shot(`round2-memorise-phone${String(index+1)}`,phone,undefined,false);

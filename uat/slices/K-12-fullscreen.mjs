@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // CTRL-004, D-297. Run with --phones 1 --phone-browser chromium.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -26,10 +27,28 @@ export default async function fullscreen(h) {
     /** @param {string} label @param {RTCDataChannelInit} [options] */
     RTCPeerConnection.prototype.createDataChannel = function (label, options) { return observe(original.call(this, label, options)); };
   });
-  const installation = 'link[rel="manifest"], meta[name="apple-mobile-web-app-capable"], meta[name="mobile-web-app-capable"]';
+  // D-327 supersedes D-307: the shared page head offers Home Screen installation on every route.
+  /** @param {import('playwright').Page} page */
+  const installationHead = async page => {
+    const manifestLink = page.locator('head link[rel="manifest"]');
+    assert.equal(await manifestLink.count(), 1, 'Page head links the manifest exactly once');
+    const href = await manifestLink.getAttribute('href');
+    assert.ok(href, 'Manifest link has a URL');
+    for (const [name, content] of Object.entries({
+      'apple-mobile-web-app-capable': 'yes',
+      'mobile-web-app-capable': 'yes',
+      'apple-mobile-web-app-status-bar-style': 'black-translucent',
+      'apple-mobile-web-app-title': 'Kaki Arcade',
+    })) {
+      const tag = page.locator(`head meta[name="${name}"]`);
+      assert.equal(await tag.count(), 1, `${name} is present once in the page head`);
+      assert.equal(await tag.getAttribute('content'), content, `${name} has the installation value`);
+    }
+    return new URL(href, page.url()).href;
+  };
   await h.host.goto(h.origin);
-  assert.equal(await h.host.locator(installation).count(), 0, 'Landing page has no phone installation tags');
-  const response = await h.host.request.get(new URL('/manifest.webmanifest', h.origin).href);
+  const manifestUrl = await installationHead(h.host);
+  const response = await h.host.request.get(manifestUrl);
   assert.ok(response.ok(), 'Manifest is served');
   const manifest = /** @type {unknown} */ (await response.json());
   assert.ok(manifest && typeof manifest === 'object');
@@ -39,14 +58,14 @@ export default async function fullscreen(h) {
   assert.equal(manifest.start_url, '/play');
   await h.createRoom();
   const phone = await h.newPhone();
-  await phone.setViewportSize({ width: 844, height: 390 });
+  await resizeViewport(phone, { width: 844, height: 390 });
   await h.openJoin(phone, 'Fern');
   await phone.getByRole('button', { name: 'Join', exact: true }).tap();
   await h.waitSeated(phone, 'Fern');
   await h.step('First landscape touch reaches the host once and enters fullscreen', async () => {
     await h.shot('before-tap', phone);
-    assert.equal(await phone.locator(installation).count(), 3);
-    assert.equal(await h.host.locator(installation).count(), 0);
+    assert.equal(await installationHead(phone), manifestUrl, 'Phone links the same full-screen manifest');
+    assert.equal(await installationHead(h.host), manifestUrl, 'Host retains the shared D-327 installation head');
     const box = await phone.getByRole('button', { name: 'Pick a game', exact: true }).boundingBox();
     assert.ok(box, 'Pick a game has a touch target');
     const cdp = await phone.context().newCDPSession(phone);
@@ -68,7 +87,7 @@ export default async function fullscreen(h) {
     await phone.waitForFunction(() => !document.fullscreenElement);
     // Out of fullscreen the window can be resized again: match the viewport so the still is portrait.
     await cdp.send('Emulation.clearDeviceMetricsOverride');
-    await phone.setViewportSize({ width: 390, height: 844 });
+    await resizeViewport(phone, { width: 390, height: 844 });
     assert.equal(await phone.evaluate(() => Boolean(document.fullscreenElement)), false);
     assert.ok(await phone.evaluate(() => matchMedia('(orientation: portrait)').matches), 'Phone is portrait');
     await h.shot('portrait', phone);

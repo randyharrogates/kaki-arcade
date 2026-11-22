@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // CTRL-005 / PERF-012. Chromium touch input exercises actual pointer capture.
 import assert from 'node:assert/strict';
 /** @typedef {{full:number, samples:{ms:number, distance:number, transform:string}[], duration:string, token:string}} ReleaseRecord */
@@ -47,7 +48,7 @@ export default async function leftStick(h) {
   });
   for (const [width, height] of /** @type {[number,number][]} */ ([[844, 390], [667, 375]])) {
     await h.step(`${String(width)}x${String(height)} touch tracking, rubber-band and multi-touch`, async () => {
-      await page.setViewportSize({ width, height });
+      await resizeViewport(page, { width, height });
       await page.goto(`${h.origin}/play?demo=controller`);
       const box = await page.locator('.ka-stick').boundingBox(); assert.ok(box);
       assert.ok(box.width >= 55 && box.height >= 55);

@@ -1,3 +1,7 @@
+import { measureHitBox } from '../../tools/uat/hit-box';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 // PP-005, PP-020. Integrator: run separately with --phones 1, 2 and 8.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -19,10 +23,11 @@ export default async function phonePick(h) {
     const response = await route.fetch(); const source = await response.text();
     const publicRe = /publicView\(view\)\s*\{/;
     const resultsRe = /if\s*\(event\.type\s*===\s*["']results["']\)\s*\{/;
-    const transportRe = /transport:\s*\{\s*\.\.\.o\.transport,\s*subscribe\(receive\)/;
+    const transportRe = /transport:\s*\{\s*\.\.\.o\.transport,\s*sendLayout\(connection,\s*layout\)\s*\{/;
     assert.ok(publicRe.test(source), 'session-adapter hook not found: publicView');
     assert.ok(resultsRe.test(source), 'session-adapter hook not found: results');
-    assert.ok(transportRe.test(source), 'session-adapter hook not found: transport');
+    // The DEV timing observer measures actions, not private/layout payloads; retain a guarded wire seam.
+    assert.equal([...source.matchAll(new RegExp(transportRe.source, 'g'))].length, 1, 'Exactly one transport payload seam');
     await route.fulfill({ response, body: source
       .replace(publicRe, `publicView(view) {
         window.__p03Phase = view.phase;
@@ -31,14 +36,12 @@ export default async function phonePick(h) {
       // Rules still finish normally and send the real over view.
       .replace(resultsRe, "if (event.type === 'results') { window.__p03Finished = true; return; } if (event.type === 'results') {")
       .replace(transportRe, `transport: { ...o.transport,
-        sendLayout(connection, layout) {
-          (window.__p03Sends ??= []).push({phase:window.__p03Phase,seat:latestRoom.players.find(p=>p.connectionId===connection)?.seat,kind:'layout',payload:structuredClone(layout)});
-          return o.transport.sendLayout(connection,layout);
-        },
         sendPrivateView(connection, view) {
           (window.__p03Sends ??= []).push({phase:window.__p03Phase,seat:latestRoom.players.find(p=>p.connectionId===connection)?.seat,kind:'view',payload:structuredClone(view)});
           return o.transport.sendPrivateView(connection,view);
-        }, subscribe(receive)`)
+        }, sendLayout(connection, layout) {
+          (window.__p03Sends ??= []).push({phase:window.__p03Phase,seat:latestRoom.players.find(p=>p.connectionId===connection)?.seat,kind:'layout',payload:structuredClone(layout)});`)
+
     });
   });
   await h.host.addInitScript(() => {
@@ -73,7 +76,7 @@ export default async function phonePick(h) {
         await route.fulfill({ response, body: source.replace(marker,
           'onControl: message => { window.p03Received(message); options.onControl(message); }') });
       });
-      await phone.setViewportSize({ width: index % 2 ? 844 : 667, height: index % 2 ? 390 : 375 });
+      await resizeViewport(phone, { width: index % 2 ? 844 : 667, height: index % 2 ? 390 : 375 });
       const name = `Player ${String(index + 1)}`;
       await h.openJoin(phone, name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -82,10 +85,10 @@ export default async function phonePick(h) {
     const leader = phones[0]; assert.ok(leader);
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, leader, 'Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     // The console does not load Ali Bomb's TV table yet (STATUS, P-04), so phases are read from
     // the host's own public view captured above, not from the TV's markup.
     await h.host.waitForFunction(() => Reflect.get(window, '__p03Phase') === 'memorise', undefined, { timeout: 30000 });
@@ -94,7 +97,7 @@ export default async function phonePick(h) {
     /** @param {string} label */
     const shots = async label => {
       for (const width of [667, 844]) {
-        await leader.setViewportSize({ width, height: width === 667 ? 375 : 390 });
+        await resizeViewport(leader, { width, height: width === 667 ? 375 : 390 });
         await leader.waitForFunction(() => {
           const play = document.querySelector('.ka-controller-play')?.getBoundingClientRect();
           const engine = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)')?.getBoundingClientRect();
@@ -117,7 +120,12 @@ export default async function phonePick(h) {
       throw Error(`Did not reach ${phase}`);
     };
     await h.step('Phone memorise, pick, lock and reveal', async () => {
-      await leader.getByText('Watch the TV', { exact: true }).waitFor();
+      // D-352: the initial public phase precedes host-ready / room-playing.
+      await advance('memorise');
+      // Keep polling non-blocking so h.until can run the paused TV's frames.
+      const watch = leader.locator('.ka-controller-play .ka-layout-engine:not(.ka-layout-ghost) [data-part="watch"]').getByText('Watch the TV', { exact: true });
+      await h.until(async () => await watch.count() === 1 && await watch.isVisible(),
+        { label: 'Ali Bomb memorise controller after host-ready', page: leader, timeoutMs: 15000 });
       await shots('memorise');
       await advance('pick');
       await leader.getByRole('button', { name: 'Card 1', exact: true }).waitFor();
@@ -125,7 +133,7 @@ export default async function phonePick(h) {
       const measurements = [];
       for (const size of [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 932, height: 430 }]) {
         const { width, height } = size;
-        await leader.setViewportSize(size);
+        await resizeViewport(leader, size);
         await leader.waitForFunction(({ width, height }) => {
           const play = document.querySelector('.ka-controller-play')?.getBoundingClientRect();
           const engine = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)');
@@ -137,14 +145,16 @@ export default async function phonePick(h) {
             targets.every(node => { const r = node.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= width && r.bottom <= height; });
         }, size);
         /** @type {{width:number,height:number,inside:boolean}[]} */
-        const geometry = await leader.locator('.ka-layout-grid .ka-layout-target').evaluateAll(nodes => nodes.map(node => {
-          const r = node.getBoundingClientRect(); return { width: r.width, height: r.height,
+        const geometry = await leader.locator('.ka-layout-grid .ka-layout-target').evaluateAll(async (nodes, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.map(node => {
+          const r = geometryHelpers.hitBox(node); return { width: r.width, height: r.height,
             inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
-        }));
+        }); }, geometryModule);
         assert.equal(geometry.length, 16);
         assert.ok(geometry.every(r => r.width >= 89 && r.height >= 68 && r.inside));
-        const lock = await leader.getByRole('button', { name: 'Lock in', exact: true }).boundingBox();
-        assert.ok(lock && lock.width >= 144 && lock.height >= 144 && lock.x >= 0 && lock.y >= 0 && lock.x + lock.width <= width && lock.y + lock.height <= height);
+        const lock = await measureHitBox(leader.getByRole('button', { name: 'Lock in', exact: true }));
+        assert.ok(lock.width >= 144 && lock.height >= 144 && lock.x >= 0 && lock.y >= 0 && lock.x + lock.width <= width && lock.y + lock.height <= height);
         assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'), 'true');
         const cover = await leader.locator('.phone-game-page').boundingBox();
         assert.deepEqual(cover, { x: 0, y: 0, width, height });
@@ -230,5 +240,10 @@ export default async function phonePick(h) {
       }
     }
     for (const frame of captured.frames) assert.equal(frame.hands, '', `Early TV hand: ${frame.text}`);
-  } finally { for (const phone of phones) await phone.close(); }
+  } finally {
+    // Preserve wire revisions even when a controller wait fails (before payloads.json.gz).
+    const sends = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__p03Sends')) ?? []);
+    await writeFile(join(h.evidence, 'controller-wire.json.gz'), gzipSync(JSON.stringify({ sends, received })));
+    for (const phone of phones) await phone.close();
+  }
 }

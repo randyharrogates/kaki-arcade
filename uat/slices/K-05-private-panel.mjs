@@ -1,17 +1,20 @@
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
+import { resizeViewport } from '../../tools/uat/viewport';
 // CTRL-003. Integrator runs this on web 5400 / signal 5401 / UAT 5402.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function privatePanel(h) {
   const phone = await h.newPhone();
   const settled = async () => {
-    await phone.waitForFunction(() => !document.querySelector('.ka-private-ghost') && [...document.getAnimations()].every(a => a.playState !== 'running'));
+    assert.equal(await h.settleAnimations(phone), false, 'Private panel animations settle');
+    await phone.locator('.ka-private-ghost').waitFor({ state: 'detached' });
     assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'),'true');
     await phone.locator('.ka-private-panel').waitFor({ state:'visible' });
     assert.ok(await phone.locator('.ka-private-panel:not(.ka-private-ghost) > .ka-private-block').evaluateAll(nodes => nodes.every(node => node instanceof HTMLElement && !node.style.backgroundImage && !node.style.zIndex && !node.style.position)),'settled live blocks have no temporary fade styles');
   };
   for (const [width,height] of [[667,375],[667,443],[844,390],[932,430]]) {
     assert.ok(width && height);
-    await phone.setViewportSize({ width,height });
+    await resizeViewport(phone, { width,height });
     const pairs = ['text','cards','cards-3','cards-5','stats','stats-second','rabakz','long-text','text-cards','grid','grid-words','empty','picker'].map(name => ({ layout:name === 'picker' ? 'picker' : 'empty',name }));
     pairs.push({ layout:'picker',name:'stats' },{ layout:'picker',name:'stats-second' },{ layout:'long-answer',name:'picker' },{ layout:'eight-long-options',name:'text' });
     for (const { layout,name } of pairs) await h.step(`${layout}-${name}-${String(width)}x${String(height)}`,async () => {
@@ -30,9 +33,12 @@ export default async function privatePanel(h) {
       }
       await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').waitFor();
       await phone.evaluate(async () => { await document.fonts.ready; });
-      const geometry = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').evaluate(engine => {
+      const geometry = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').evaluate(async (engine, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
+
         /** @param {Element} n */
-        const rect = n => { const r = n.getBoundingClientRect(); return { left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height }; };
+        const rect = n => { const r = n.matches('button') ? geometryHelpers.hitBox(n) : n.getBoundingClientRect(); return { left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height }; };
         const panel = engine.querySelector('.ka-private-panel');
         const labels = [...engine.querySelectorAll('.ka-private-panel:not(.ka-private-ghost) .ka-layout-text, .ka-private-panel:not(.ka-private-ghost) .ka-private-stat-value, .ka-private-panel:not(.ka-private-ghost) .ka-private-grid-label')].map(element => {
           assertElement(element);
@@ -55,7 +61,7 @@ export default async function privatePanel(h) {
             // D-132: title padding belongs to the fitting box, too.
             nextFits = peers.every(peer => {
               const span = peer.querySelector('span');
-              return peer.scrollWidth <= peer.clientWidth && peer.scrollHeight <= peer.clientHeight &&
+              return !geometryHelpers.labelClipped(peer, 0) &&
                 (!peer.classList.contains('ka-layout-title') || !span || span.scrollWidth <= span.clientWidth && span.scrollHeight <= span.clientHeight && span.offsetWidth <= peer.clientWidth && span.offsetHeight <= peer.clientHeight);
             });
             peers.forEach((peer,index) => { if (peer instanceof HTMLElement) peer.style.fontSize = originals[index] ?? ''; });
@@ -78,7 +84,7 @@ export default async function privatePanel(h) {
           return [...range.getClientRects()].every(r => r.left >= box.left-1 && r.right <= box.right+1 && r.top >= box.top && r.bottom <= box.bottom);
         });
         return { margin:Number(engine.getAttribute('data-margin')),box:rect(engine),statLines,controlText,fits:engine.getAttribute('data-fits'),panel:panel ? rect(panel) : null,parts:[...engine.querySelectorAll(':scope > [data-part]')].map(rect),targets:[...engine.querySelectorAll('button')].map(rect),text:[...engine.querySelectorAll('.ka-private-panel .ka-layout-text')].map(n => ({ fits:n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight })),labels,privateButtons:panel?.querySelectorAll('button').length ?? 0 };
-      });
+      }, geometryModule);
       for (const lines of geometry.statLines) assert.equal(lines,1,'stat figure occupies exactly one line');
       for (const fits of geometry.controlText) assert.ok(fits,'control text range stays inside its button or part');
       assert.equal(geometry.privateButtons,0);
@@ -123,7 +129,7 @@ export default async function privatePanel(h) {
   await h.frameStrip('private-arrangement-crossfade',phone,{ frames:4,everyMs:55 });
   await settled();
   for (const [width,height] of [[667,375],[932,430]]) {
-    assert.ok(width && height); await phone.setViewportSize({ width,height });
+    assert.ok(width && height); await resizeViewport(phone, { width,height });
     for (const [from,to] of [['cards','text'],['cards','stats'],['revealed','text'],['grid','text'],['stats','rabakz'],['rabakz','stats']]) {
       for (const name of [from,to]) {
         await phone.evaluate(name => { window.dispatchEvent(new CustomEvent('controller-demo-private',{ detail:name ?? 'empty' })); },name);

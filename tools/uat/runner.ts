@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { chromium, webkit } from 'playwright';
 import type { Browser } from 'playwright';
 import { errorMessage, prepareEvidence, parseArgs, selectPorts, memoryGate, assertPortFree, startGroup, stopGroup, ready } from './core.js';
+import { assertEvidence } from './evidence.mjs';
 import { Harness } from './harness.js';
 import { builtInSlices } from './slices.js';
 
@@ -117,6 +118,7 @@ export async function run(args = process.argv.slice(2), extension?: { production
       const slice = extension?.execute ?? builtInSlices[options.slice] ?? (await import(pathToFileURL(script).href) as { default: (harness: Harness) => Promise<void> }).default;
       await slice(harness); controller.signal.throwIfAborted(); harness.assertNoUnexpectedErrors();
       await harness.assertSize('completed-awaiting-visual-review');
+      await assertEvidence(evidence);
       completed = true;
       if (options.keep) {
         process.stdout.write('Evidence captured. Keeping browsers and servers until Ctrl-C (configured overall timeout still applies).\n');
@@ -130,7 +132,7 @@ export async function run(args = process.argv.slice(2), extension?: { production
   } catch (error) {
     if (cleanupPromise) await cleanupPromise.catch(() => undefined);
     if (isNormalStop()) return;
-    if (harness) { await harness.save('failed', interrupted ?? error); await harness.assertSize('failed', interrupted ?? error).catch((sizeError: unknown) => { process.stderr.write(`${errorMessage(sizeError)}\n`); }); }
+    if (harness) { await harness.failureShots().catch(() => undefined); await harness.save('failed', interrupted ?? error); await harness.assertSize('failed', interrupted ?? error).catch((sizeError: unknown) => { process.stderr.write(`${errorMessage(sizeError)}\n`); }); }
     else await writeFile(join(evidence, 'run.json'), JSON.stringify({ status: 'failed', error: errorMessage(interrupted ?? error) }, null, 2));
     process.exitCode = 1;
     process.stderr.write(`${errorMessage(interrupted ?? error)}\n`);

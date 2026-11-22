@@ -1,3 +1,6 @@
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import { chooseLevel } from './T-17-one-level.mjs';
 // PLAT-022, PLAT-023, PLAT-030, PLAT-031, PLAT-033, NN-1, NN-2.
 import assert from 'node:assert/strict';
@@ -9,8 +12,9 @@ export default async function startGame(h) {
   /** @type {number[]} */
   let cream = [];
   const sample = async () => {
-    // Empty right column below the results table; also clear of quiz text and dots.
-    const png = await h.host.screenshot({ clip: { x: 1800, y: 1020, width: 1, height: 1 } });
+    // At 1920×1080, (1300, 1020) is left of the room-code card and below
+    // quiz/player/results content. It falls between the 42px plum dot centres.
+    const png = await h.host.screenshot({ clip: { x: 1300, y: 1020, width: 1, height: 1 } });
     return decoder.evaluate(async source => {
       const image = new Image(); image.src = source; await image.decode();
       const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;
@@ -45,13 +49,13 @@ export default async function startGame(h) {
   const atColour = (pixel, colour) => { assert.ok(pixel); pixel.forEach((channel, index) => { const expected = colour[index]; assert.ok(expected !== undefined); assert.ok(Math.abs(channel - expected) <= 1, 'Surface finishes at the incoming colour'); }); };
   const phones = [await h.newPhone(), await h.newPhone()];
   const names = ['Cloud Noodle', 'Pebble Puff'];
-  for (const phone of phones) await phone.setViewportSize({ width: 844, height: 390 });
+  for (const phone of phones) await resizeViewport(phone, { width: 844, height: 390 });
   try {
   // Isolated presentation fixtures exercise results combinations without changing a live match.
   const fixture = await h.browser.newPage();
   try {
     for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
-      await fixture.setViewportSize(viewport);
+      await resizeViewport(fixture, viewport);
       await fixture.goto(`${h.origin}/host`);
       for (const scenario of [
         { id: 'ajay', name: 'Ajay Kumar', keyboard: true, mode: 'players', count: 1, expectedSize: 144 },
@@ -256,7 +260,7 @@ export default async function startGame(h) {
       await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
       if (game !== 'tabao-rush') {
         for (const target of (game === 'rabakz' ? ['peek-poker', 'rabakz'] : ['peek-poker'])) {
-          await leader.getByRole('button', { name: 'Next', exact: true }).click();
+          await tvAction(h, leader, 'Next');
           await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();
         }
       }
@@ -274,7 +278,7 @@ export default async function startGame(h) {
             return visible('.outgoing') && visible('.incoming');
           });
         } }),
-        leader.getByRole('button', { name: 'Select', exact: true }).click(),
+        tvAction(h, leader, 'Select'),
       ]);
       assert.ok(overlapSeen, 'Header strip contains both outgoing and incoming headings');
       await h.host.locator(`[data-game="${game}"][data-expanded="true"]`).waitFor();
@@ -286,7 +290,7 @@ export default async function startGame(h) {
       /** @type {number[][]} */
       const startPixels = [];
       await Promise.all([h.frameStrip(`${game}-start-crossfade`, h.host, { frames: 9, everyMs: 600, checkFrame: async () => { startPixels.push(await sample()); } }), (async () => {
-        await leader.getByRole('button', { name: 'Start', exact: true }).click();
+        await tvAction(h, leader, 'Start');
         if (game === 'rabakz') {
           await h.host.locator('.rz-question').getByRole('heading', { level: 1 }).waitFor();
           assert.ok((await h.host.locator('.rz-question').innerText()).trim().length, 'Real question is visible');
@@ -296,7 +300,9 @@ export default async function startGame(h) {
           for (const name of names) await h.host.locator('.pp-players').getByText(name, { exact: true }).waitFor();
         } else {
           await chooseLevel(h,leader);
-          await h.host.getByRole('heading', { name: 'Pick your cook on your phone', exact: true }).waitFor();
+          // TR-064 / D-355: every phone takes and readies a cook on the TV.
+          await readyPhones(phones, h.host);
+          await enterLevelPlay(phones, h.host);
         }
         for (const [index, phone] of phones.entries()) {
           const shell = phone.getByRole('main', { name: 'Controller', exact: true });
@@ -316,7 +322,7 @@ export default async function startGame(h) {
             await play.locator('[data-part="circle"] button').waitFor();
             await play.locator('[data-part="cross"] button').waitFor();
             assert.equal(await play.locator('[data-part="cooks"]').count(), 0);
-            await shell.locator('.ka-controller-heading').getByText(/^You are on .* · Circle to take$/).waitFor();
+            // D-355: the phone has play controls, with no cook list; TV picks are complete.
           }
         }
       })()]);
@@ -333,15 +339,25 @@ export default async function startGame(h) {
       // The cook picker has portraits and seat badges, not the retired placeholder's name list.
       // Each player's name is still checked in their controller shell above.
       if (game === 'rabakz') {
+        // The Start strip is complete. Keep gameplay/final entrances at production speed:
+        // slow=10 makes the finite 377 ms crossfade outlast the 3000 ms still limit.
+        await h.host.evaluate(() => {
+          const url = new URL(location.href); url.searchParams.delete('slow'); history.replaceState(null, '', url);
+        });
         // Existing browser test clock seam: run the real ten-question match to its idle end.
         // No game state, answer, settings or production timer is replaced.
         await h.host.clock.install();
         for (let second = 0; second < 400; second++) {
           await h.host.clock.runFor(1000);
-          if (await leader.getByRole('button', { name: 'Continue', exact: true }).count()) break;
+          if (await h.host.locator('.game-final-hint').count()) break;
+          if (await canContinue(h)) await tvAction(h, leader, 'Continue');
         }
         await h.host.clock.resume();
         await h.shot('rabakz-game-final');
+        // Slow the next shell transition only, after the settled final-game still.
+        await h.host.evaluate(() => {
+          const url = new URL(location.href); url.searchParams.set('slow', '10'); history.replaceState(null, '', url);
+        });
         let outgoingSeen = false; let resultsFrame = 0;
         /** @type {number[][]} */
         const resultsPixels = []; let resultsPixel;
@@ -354,14 +370,15 @@ export default async function startGame(h) {
             }));
             if (resultsFrame++ < 3) outgoingSeen ||= visible;
           } }),
-          leader.getByRole('button', { name: 'Continue', exact: true }).click(),
+          tvAction(h, leader, 'Continue'),
         ]);
         const first = resultsPixels[0] ?? [], last = resultsPixels.at(-1) ?? [];
         assertRamp(resultsPixels);
         assert.ok(first.some((channel, index) => Math.abs(channel - (last[index] ?? channel)) > 13), 'Results change the surface from the game to the console');
         assert.ok(outgoingSeen, 'The first transition frames retain the visible outgoing Rabakz viewport');
         await h.host.getByRole('main', { name: 'Results', exact: true }).waitFor();
-        await leader.getByRole('heading', { name: 'Results', exact: true }).waitFor();
+        // D-355: Results heading is on TV; phone keeps the console remote and stats.
+        await leader.locator('.phone-game-page[data-results="true"]').waitFor();
         await h.shot('rabakz-results-tv');
         await h.shot('rabakz-results-leader', leader);
         await h.shot('rabakz-results-phone2', phones[1]);
@@ -369,16 +386,16 @@ export default async function startGame(h) {
         await h.host.evaluate(() => {
           const url = new URL(location.href); url.searchParams.delete('slow'); history.replaceState(null, '', url);
         });
-        await leader.getByRole('button', { name: 'Back to game picker', exact: true }).click();
+        await tvAction(h, leader, 'Back to game picker');
         await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
         await h.shot('rabakz-returned-picker');
         assert.equal(await h.host.locator('.player-count').innerText(), '2 of 8 players');
         for (const [index, phone] of phones.entries()) {
-          assert.equal(await phone.locator('.phone-id strong').innerText(), names[index]);
+          assert.equal(await phone.locator('.ka-controller-player strong').innerText(), names[index]);
           await h.shot(`rabakz-returned-picker-phone${String(index + 1)}`, phone);
         }
-        await leader.getByRole('button', { name: 'Select', exact: true }).click();
-        await leader.getByRole('button', { name: 'Start', exact: true }).click();
+        await tvAction(h, leader, 'Select');
+        await tvAction(h, leader, 'Start');
         await h.host.locator('.rz-question').waitFor();
         for (const [index, phone] of phones.entries()) {
           await phone.getByRole('main', { name: 'Controller', exact: true }).waitFor();

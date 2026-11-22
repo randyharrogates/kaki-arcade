@@ -1,9 +1,11 @@
+import { prepareController } from './controller';
+import { until } from './helpers';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { DEAD_ZONE, stickRadius } from '../../packages/controller-kit/src/stick-model';
 
 interface Point { readonly x: number; readonly y: number }
-interface Level { readonly width: number; readonly tiles: readonly { readonly kind: string }[] }
+interface Level { readonly width: number; readonly tiles: readonly { readonly kind: string; readonly facing?: number }[] }
 
 /** Cardinal floor-only BFS; row edges never wrap. Include the goal even when already in it. */
 export function floorRoute(level: Level, start: Point, goal: number): number[] {
@@ -45,6 +47,7 @@ export function walkDeflection(position: Point, goal: Point, area: { width: numb
 
 /** Real held pointer input only; the caller supplies the public snapshot reader and waypoints. */
 export async function walkPoints(phone: Page, readCook: () => Promise<Point>, points: readonly Point[], finalTolerance = 0.2): Promise<void> {
+  await prepareController(phone);
   // Below about 0.08 tile the requested stick falls inside the game's own 0.12 dead zone and the cook stops.
   assert.ok(finalTolerance >= 0.08, `walkPoints finalTolerance ${String(finalTolerance)} is below the game's stick dead zone`);
   const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
@@ -58,8 +61,10 @@ export async function walkPoints(phone: Page, readCook: () => Promise<Point>, po
         const offset = walkDeflection(position, goal, box);
         await phone.mouse.move(anchor.x + offset.x, anchor.y + offset.y);
         await phone.waitForTimeout(68);
-        // Stop while reading the host so evaluation latency cannot extend a movement pulse.
-        await phone.mouse.move(anchor.x, anchor.y);
+        // Keep the analogue input held across host reads. A centre event can replace
+        // this direction before a delayed host consumes it; repeated short pulses
+        // then make no progress even on open floor. The next snapshot steers it,
+        // and finally releases the pointer on success or failure.
         position = await readCook();
       }
       assert.ok(walkArrived(position, goal, final, finalTolerance),
@@ -75,4 +80,44 @@ export function stationWorkDone(station: {
 } | undefined, itemId: number, output: string): boolean {
   return station?.status === 'done' && station.total > 0 && station.progress === station.total
     && station.contents?.id === itemId && station.contents.kind === output;
+}
+
+/** TR-001: hold a station-facing direction until the authoritative host consumes it. */
+export async function faceStation(host: Page, phone: Page,
+  readCook: () => Promise<Point & { readonly facing: number; readonly targetTile: number | null }>,
+  level: Level, target: number, direction: Point, timeoutMs = 10000): Promise<void> {
+  await prepareController(phone);
+  assert.ok(level.tiles[target] && direction.x * direction.x + direction.y * direction.y > 0);
+  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+  const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  let cook = await readCook();
+  if (cook.targetTile === target) return;
+  const facing = level.tiles[target].facing;
+  const outward = facing === undefined ? undefined : [
+    { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 },
+    { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
+  ][facing];
+  if (outward) direction = { x: -outward.x, y: -outward.y };
+  // direction points from the standing side into the station. A distant
+  // dominant-axis hold can pass it in the next row and run into a wall.
+  assert.equal(Math.abs(direction.x) + Math.abs(direction.y), 1, 'Station facing must be cardinal');
+  const goal = target - direction.x - direction.y * level.width;
+  assert.equal(Math.abs(goal % level.width - target % level.width)
+    + Math.abs(Math.floor(goal / level.width) - Math.floor(target / level.width)), 1, 'Standing tile must adjoin station');
+  const route = floorRoute(level, cook, goal);
+  await walkPoints(phone, readCook, route.map(tile => ({ x: tile % level.width + 0.5, y: Math.floor(tile / level.width) + 0.5 })));
+  cook = await readCook();
+  await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
+  try {
+    const offset = walkDeflection({ x: 0, y: 0 }, direction, box);
+    await phone.mouse.move(anchor.x + offset.x, anchor.y + offset.y);
+    // until advances a paused TV clock and yields real time for WebRTC. Never
+    // centre/release between snapshots: that can overwrite the pending direction.
+    await until(host, async () => {
+      cook = await readCook();
+      return cook.targetTile === target;
+    }, { label: `Face station tile ${String(target)}`, stepMs: 50, timeoutMs });
+  } catch (error) {
+    throw new Error(`app fault: held direction did not target station; cook tile ${String(Math.floor(cook.y) * level.width + Math.floor(cook.x))}, position (${String(cook.x)}, ${String(cook.y)}), facing ${String(cook.facing)}, targetTile ${String(cook.targetTile)}, station tile ${String(target)} (${String(target % level.width)}, ${String(Math.floor(target / level.width))}), direction (${String(direction.x)}, ${String(direction.y)})`, { cause: error });
+  } finally { await phone.mouse.up(); }
 }

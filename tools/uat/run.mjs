@@ -1,20 +1,17 @@
 #!/usr/bin/env node
-import { registerHooks } from 'node:module';
-// TypeScript's existing build uses .js specifiers. Node 24 strips the source types;
-// map only this library's .js specifiers to its .ts sources, without a loader dependency.
-const library = new URL('./', import.meta.url).href;
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    const url = new URL(specifier, context.parentURL ?? import.meta.url);
-    if (url.href.startsWith(library) && url.pathname.endsWith('.js')) return nextResolve(url.href.replace(/\.js$/, '.ts'), context);
-    // Workspace sources use extensionless relative imports (bundler resolution); try the .ts file.
-    try { return nextResolve(specifier, context); } catch (error) {
-      const missing = /** @type {{ code?: string }} */ (error).code === 'ERR_MODULE_NOT_FOUND';
-      if (!missing || !specifier.startsWith('.') || /\.[cm]?[jt]sx?$/.test(url.pathname)) throw error;
-      try { return nextResolve(`${url.href}.ts`, context); } catch { throw error; }
-    }
-  },
-});
+import './register.mjs';
 const entry = new URL('./runner.ts', import.meta.url).href;
-const loaded = /** @type {unknown} */ (await import(entry));
-await /** @type {{ run: () => Promise<void> }} */ (loaded).run();
+/** @typedef {(h: import('./harness.ts').Harness) => Promise<void>} Scenario */
+const module = /** @type {unknown} */ (await import(entry));
+const loaded = /** @type {{run: (args?: string[], extension?: {production: boolean, script: string, command: string, execute: Scenario}) => Promise<void>}} */ (module);
+const args = process.argv.slice(2);
+if (args.includes('--production')) {
+  const rest = args.filter(arg => arg !== '--production');
+  const slice = rest.find(arg => arg !== '--');
+  if (!slice || !/^[A-Z]-\d+[a-z]?-[a-z0-9-]+$/.test(slice)) throw new Error('Invalid production slice');
+  const script = new URL(`../../uat/slices/${slice}.mjs`, import.meta.url);
+  const imported = /** @type {unknown} */ (await import(script.href));
+  const scenario = /** @type {{productionChecks?: Scenario, default: Scenario}} */ (imported);
+  await loaded.run(rest, { production: true, script: script.pathname,
+    command: ['node tools/uat/run.mjs', ...args].join(' '), execute: scenario.productionChecks ?? scenario.default });
+} else await loaded.run();

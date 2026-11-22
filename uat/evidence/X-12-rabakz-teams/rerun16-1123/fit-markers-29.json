@@ -1,0 +1,8 @@
+{
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "selector": ".ka-controller-header, .ka-controller-heading, .phone-menu-stats",
+  "failed": []
+}

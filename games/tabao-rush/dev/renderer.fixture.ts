@@ -66,7 +66,8 @@ function fixture(name:string,at=0){
   if(name==='serve')items.push({id:202,kind:'plate',container:'plate',contents:[{id:203,kind:'cooked',ingredient:'rice'},{id:204,kind:'chopped',ingredient:'chicken'}],place:{kind:'held',cook:players[0]?.id ?? ''}});
   if(station && ['chop','stir','wash','extinguish','showcase','done','rejection','north'].includes(name)){stations[station.tile]={...station,worker:name==='north'?null:players[0]?.seat ?? 1,workedAt:state.tick-1,fire:name==='extinguish'||name==='showcase',progress:name==='done'?60:15,total:60,...(name==='rejection'?{rejection:{reason:{code:'dirty' as const},until:state.tick+60}}:{}),content:{id:300,kind:'raw',ingredient:'chicken',place:{kind:'counter',tile:station.tile}}};}
   if(name==='served-dishes'||name==='served-dishes-teh'||name==='held-dish'){
-    if(name==='held-dish')state={...state,cooks:state.cooks.map((c,i)=>i===0?{...c,facing:0}:c)};
+    // South-facing hands draw in front of the cook; east is also the base fixture facing.
+    if(name==='held-dish')state={...state,cooks:state.cooks.map((c,i)=>i===0?{...c,facing:2}:c)};
     const dishes=servedDishes(name==='served-dishes-teh'?'teh':'kopi');
     const counters=Object.values(stations).filter(s=>s.type!=='serving');
     for(let i=0;i<dishes.length;i++){const dish=dishes[i],counter=counters[i];if(dish&&counter)items.push({...dish,place:{kind:'counter',tile:counter.tile}});}
@@ -74,6 +75,9 @@ function fixture(name:string,at=0){
     if(first){
       items.push({...first,id:900,contents:first.contents?.slice(0,1) ?? [],place:{kind:'floor',tile:3*state.level.width+5}});
       items.push({...first,id:901,place:{kind:'held',cook:players[0]?.id ?? ''}});
+      const cook=state.cooks[0],plate=items.find(item=>item.id===901);
+      document.documentElement.dataset.trHeldDish=cook && plate?.kind==='plate' && plate.place.kind==='held' && plate.place.cook===cook.id && plate.contents?.length
+        ? cook.facing===2?'south-plated':'east-plated':'missing';
       if(serving)stations[serving.tile]={...serving,content:{...first,id:902,place:{kind:'counter',tile:serving.tile}}};
     }
   }

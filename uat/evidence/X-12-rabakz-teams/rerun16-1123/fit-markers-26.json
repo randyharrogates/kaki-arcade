@@ -1,0 +1,8 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "selector": ".ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part]",
+  "failed": []
+}

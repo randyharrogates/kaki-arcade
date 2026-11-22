@@ -2,8 +2,14 @@ import { describe, it, expect, vi } from 'vitest';
 import { mkdtemp, mkdir, writeFile, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import * as net from 'node:net';
+import * as childProcess from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import { once } from 'node:events';
-import { ready, prepareEvidence, parseArgs, selectPorts, memoryGate, evidenceName, reportSkeleton, thumbPath, matchesError, startGroup, stopGroup } from './core.js';
+import { assertPortFree, localFetch, ready, prepareEvidence, parseArgs, selectPorts, memoryGate, evidenceName, reportSkeleton, thumbPath, matchesError, startGroup, stopGroup } from './core.js';
+
+vi.mock('node:net', { spy: true });
+vi.mock('node:child_process', { spy: true });
 
 describe('F-07 harness primitives (NFR-TEST)', () => {
   it('parses pnpm separator, flags, environment and rejects unsafe input', () => {
@@ -109,4 +115,41 @@ it.each([1, 2])('reports attempt counts and flags %s click timeouts (NFR-TEST)',
   expect(report).toContain('seat-1 cross presses: 1\n');
   expect(report).toContain(`click timeouts: ${String(timeouts)} — click did not complete, retried`);
   expect(report).toContain('seat-2 cross presses: 0 — no press needed, already in state');
+});
+
+
+it('NFR-TEST retries local HTTP EINVAL once, preserving options and exposing the second failure', async () => {
+  const invalid = Object.assign(new Error('setTypeOfService EINVAL'), { code: 'EINVAL' });
+  const failure = new TypeError('fetch failed', { cause: invalid });
+  const response = new Response('ready');
+  const fetch = vi.fn().mockRejectedValueOnce(failure).mockResolvedValueOnce(response);
+  vi.stubGlobal('fetch', fetch);
+  const log = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const init = { signal: new AbortController().signal };
+  try {
+    expect(await localFetch('http://127.0.0.1:6850', init)).toBe(response);
+    expect(fetch.mock.calls).toEqual([['http://127.0.0.1:6850', init], ['http://127.0.0.1:6850', init]]);
+    expect(log).toHaveBeenCalledTimes(1);
+    fetch.mockReset().mockRejectedValue(invalid);
+    await expect(localFetch('http://localhost:6851')).rejects.toBe(invalid);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    for (const [url, error] of [['https://localhost', invalid], ['http://example.com', invalid], ['http://localhost', new Error('other failure')]] as const) {
+      fetch.mockReset().mockRejectedValue(error);
+      await expect(localFetch(url)).rejects.toBe(error);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+  } finally { vi.unstubAllGlobals(); log.mockRestore(); }
+});
+
+// NFR-TEST: refusal identifies the occupied port and listener before startup.
+it('fails pre-flight with the listener process on a busy port', async () => {
+  const server = new EventEmitter();
+  const listen = vi.fn(() => { queueMicrotask(() => server.emit('error', Object.assign(new Error('busy'), { code: 'EADDRINUSE' }))); });
+  const socket = vi.mocked(net.createServer).mockReturnValue(Object.assign(server, { listen }) as unknown as net.Server);
+  const owner = vi.mocked(childProcess.spawnSync).mockReturnValue({ stdout: 'COMMAND PID USER\nnode 123 randy', status: 0 } as childProcess.SpawnSyncReturns<string>);
+  try {
+    await expect(assertPortFree(6841)).rejects.toThrow('UAT pre-flight: port 6841 is busy on 127.0.0.1. Stop its listener before rerunning.\nCOMMAND PID USER\nnode 123 randy');
+    expect(owner).toHaveBeenCalledWith('lsof', ['-nP', '-iTCP:6841', '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 2000 });
+    expect(listen).toHaveBeenCalledTimes(1);
+  } finally { socket.mockRestore(); owner.mockRestore(); }
 });

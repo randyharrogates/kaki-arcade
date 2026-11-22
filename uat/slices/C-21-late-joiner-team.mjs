@@ -1,5 +1,8 @@
+import { phaseWait } from '../../tools/uat/phase-budget';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
 // RZ-014, PLAT-008, PLAT-025: D-234 team assignment and next-question participation.
 import assert from 'node:assert/strict';
+import { tvAction, pickGame } from '../../tools/uat/tv-select';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function lateTeam(h) {
@@ -27,64 +30,24 @@ export default async function lateTeam(h) {
   }
   const leader = phones[0] ?? (() => { throw new Error('Missing leader'); })();
   /** @param {string} label */
-  const click = label => leader.getByRole('button', { name: label, exact: true }).click();
-  await click('Pick a game');
-  for (const id of ['peek-poker', 'rabakz']) {
-    await click('Next'); await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
-  }
-  await click('Select'); await leader.getByRole('region', { name: 'Game settings' }).waitFor();
+  const click = label => tvAction(h, leader, label);
+  // RZ-014 / D-355: game/settings/team choices are on TV, driven by the remote.
+  await pickGame(h, leader, 'rabakz');
+  await h.until(async () => await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]').count() === 1,
+    { label: 'TV game settings', timeoutMs: 15000 });
   await click('Teams');
-  const answers = await h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */
-    const imported = await import(path);
-    const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-    return Object.fromEntries(loaded.default.files.flatMap(file => {
-      /** @type {unknown} */
-      const raw = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-    }));
-  });
+  const answers = await loadAnswerMap(h.host);
   await h.host.clock.install(); await click('Start');
-  await leader.getByRole('region', { name: 'Pick a side' }).waitFor(); await click('Start');
+  await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'TV team setup', timeoutMs: 15000 }); await click('Start');
   await h.host.locator('.rz-question').waitFor();
   await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
   /** @param {() => Promise<boolean>} ready */
   async function until(ready) {
-    for (let i = 0; i < 90; i++) {
-      if (await ready()) return;
-      await h.host.clock.runFor(100); await leader.waitForTimeout(30);
-    }
-    assert.fail('Timed out waiting for Rabakz');
+    await phaseWait(h, ready, 'Rabakz phase', 100);
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {
-    let expired = false;
-    const settled = async () => {
-      let quiet = 0;
-      while (quiet < 2 && !expired) {
-        const count = await page.evaluate(async () => {
-          const running = document.getAnimations().filter(a =>
-            (a.playState === 'running' || a.pending) && a.effect?.getComputedTiming().iterations !== Infinity);
-          await Promise.all(running.map(a => a.finished.catch(() => undefined)));
-          return running.length;
-        });
-        quiet = count === 0 ? quiet + 1 : 0;
-        // Runner time: host page timers are deliberately paused.
-        await new Promise(resolve => setTimeout(resolve, 20));
-      }
-    };
-    let timer;
-    try {
-      await Promise.race([settled(), new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          expired = true;
-          reject(new Error(`Still ${name}: finite animations did not settle within 3000 ms`));
-        }, 3000);
-      })]);
-    } finally { clearTimeout(timer); }
-    await h.shot(name, page, undefined, false);
+    await h.shot(name, page);
   }
   const before = await view();
   const red = before.players.filter(p => p.team === 0).length;
@@ -106,7 +69,7 @@ export default async function lateTeam(h) {
   await click('Skip');
   await until(async () => (await view()).round === 2 && (await view()).phase === 'question');
   const current = await view(); assert.ok(current.question);
-  const right = answers[current.question.prompt]; assert.ok(right);
+  const right = answers[current.question.id]; assert.ok(right);
   await newcomer.getByRole('button', { name: right, exact: true }).click();
   // Rabakz holds a correct answer for a 0.25 s tie window (rules/flow.ts).
   // Step finely until the host applies the pick, before advancing to the reveal.
@@ -132,8 +95,11 @@ export default async function lateTeam(h) {
   await h.host.clock.runFor(3000); await leader.waitForTimeout(30);
   assert.equal((await view()).phase, 'reveal');
   const revealed = await view();
-  assert.equal(revealed.players.find(p => p.name === 'Newcomer')?.score, 100);
-  assert.equal(revealed.teamScores[team], (before.teamScores[team] ?? 0) + 100);
+  const winner = revealed.players.find(p => p.name === 'Newcomer'); assert.ok(winner);
+  const award = winner.gained; assert.ok(award > 0);
+  assert.equal(winner.score, award, 'Newcomer first score equals the public award (D-349)');
+  const teamTotal = (before.teamScores[team] ?? 0) + award;
+  assert.equal(revealed.teamScores[team], teamTotal);
   await assertTeamBadge();
   await shot('next-question-settled-score-reveal-tv'); await shot('next-question-reveal-phone', newcomer);
   for (const round of [3, 4, 5]) {
@@ -141,7 +107,7 @@ export default async function lateTeam(h) {
     await click('Skip');
   }
   await until(async () => (await view()).phase === 'scoreboard');
-  assert.equal((await view()).teamScores[team], 100);
+  assert.equal((await view()).teamScores[team], teamTotal);
   assert.equal(await h.host.locator('.rz-team-panel').count(), 2);
   // The TV clock is paused: run it past the staggered count-up so the still shows settled totals.
   await h.host.clock.runFor(3000); await leader.waitForTimeout(30);

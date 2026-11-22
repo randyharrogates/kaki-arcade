@@ -1,10 +1,11 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 /** REL-002. @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function landing(h) {
   const names = ['Host a game', 'Put this on your TV', 'Privacy', 'Credits'];
   for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await h.step(`Landing and keyboard at ${String(width)} × ${String(height)}`, async () => {
-      await h.host.setViewportSize({ width, height });
+      await resizeViewport(h.host, { width, height });
       await h.host.goto(h.origin);
       const links = h.host.locator('.landing-screen a');
       if (width > 1000) await h.host.waitForFunction(() => document.activeElement?.textContent === 'Host a game');
@@ -41,7 +42,7 @@ export default async function landing(h) {
     });
   }
   await h.step('Enter on Host a game opens the room screen', async () => {
-    await h.host.setViewportSize({ width: 1920, height: 1080 });
+    await resizeViewport(h.host, { width: 1920, height: 1080 });
     await h.host.goto(h.origin);
     await h.host.waitForFunction(() => document.activeElement?.textContent === 'Host a game');
     await h.host.keyboard.press('Enter');

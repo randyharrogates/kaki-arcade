@@ -1,3 +1,5 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
+// D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -24,11 +26,11 @@ export default async function scores(h) {
     }
     const leader=phones[0];assert.ok(leader);
     await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
-    await leader.getByRole('button',{name:'Next',exact:true}).click();
+    await tvAction(h, leader, 'Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-    await leader.getByRole('button',{name:'Select',exact:true}).click();
+    await tvAction(h, leader, 'Select');
     await h.host.locator('[data-game="peek-poker"][data-expanded="true"]').waitFor();
-    await leader.getByRole('button',{name:'Start',exact:true}).click();
+    await tvAction(h, leader, 'Start');
     await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
     await h.host.clock.install();
     /** @param {string} phase */
@@ -117,7 +119,7 @@ export default async function scores(h) {
         await motionStrip(`match-${String(number)}-new-best-pulse`,'.pp-result-best');
       }
       await h.host.locator('.game-final-hint').waitFor();
-      for(const [index,phone] of phones.entries()) {await phone.locator('.phone-results').getByText(/^Place /).waitFor();await phone.locator('.phone-results').getByText(/^Score /).waitFor();await h.shot(`match-${String(number)}-phone-${String(index+1)}-final`,phone);}
+      for(const [index,phone] of phones.entries()) {await phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first().waitFor();await h.shot(`match-${String(number)}-phone-${String(index+1)}-final`,phone);}
       if(h.maxPhones === 1) await h.host.getByText(/^New best · \d+$/).waitFor();
       else {
         assert.equal(await h.host.locator('.pp-score-row > strong:first-child').filter({hasText:'=2'}).count(),h.maxPhones-1);
@@ -143,11 +145,11 @@ export default async function scores(h) {
       const record = /** @type {unknown} */ (JSON.parse(saved));
       assert.deepEqual(record,{schemaVersion:1,data:{best:first}});
       // The game's final screen uses the existing Continue hand-off to shell results.
-      await leader.getByRole('button',{name:'Continue',exact:true}).click();
+      await tvAction(h, leader, 'Continue');
       // Preparing the next match decodes art and waits on real frames; let the
       // page clock run naturally again, as it does in match 1 (runFor still jumps).
       await h.host.clock.resume();
-      await leader.getByRole('button',{name:'Play again',exact:true}).click();
+      await tvAction(h, leader, 'Play again');
       await h.host.locator('.pp-table[data-phase="memorise"]').waitFor({timeout:30000}).catch(async (/** @type {unknown} */ error)=>{
         await h.shot('stuck-real-time-before-memorise', h.host, undefined, false); throw error;
       });

@@ -1,0 +1,1375 @@
+{
+  "slice": "X-12-rabakz-teams",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs X-12-rabakz-teams --phones 8 --timeout-min 20 --max-mb 32 --out rerun16-1123",
+  "commit": "8e289b595e59cb3496330ead4c9bb894330e0362",
+  "viewports": [
+    "1920×1080",
+    "844×390",
+    "667×375",
+    "390×844"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1399.9407919999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 411.4657500000003,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 230.03708300000017,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 719.7838330000004,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Left acknowledged",
+      "ms": 221.95416699999987,
+      "status": "completed",
+      "notes": {
+        "Left acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 247.1421250000003,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 459.3268330000001,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "6 players default to three fixed quadrants and phone identities (D-349/350/353)",
+      "ms": 11104.146375,
+      "status": "completed",
+      "notes": {
+        "15s-question-tv-percent": 100,
+        "15s-question-phone-percent": 100,
+        "15s-last-five-tv-percent": 27,
+        "15s-last-five-phone-percent": 27
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 171.81595800000105,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 436.95408300000054,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 285.90179100000023,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 375.7599999999984,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 274.8555830000005,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 484.3585419999981,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 437.6701250000042,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "3-1-1 full match: clocks, costs, scoreboard and podium",
+      "ms": 79972.896,
+      "status": "completed",
+      "notes": {
+        "20s-full-tv-percent": 100,
+        "20s-full-phone-percent": 100
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 180.6480409999931,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 461.36308400001144,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 265.76566699999967,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 376.6303750000079,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 253.51124999999593,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 270.6148749999993,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 577.7934999999998,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 454.64487499999814,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "5-1-1-1 full match: clocks, costs, scoreboard and podium",
+      "ms": 103910.723833,
+      "status": "completed",
+      "notes": {
+        "30s-full-tv-percent": 100,
+        "30s-full-phone-percent": 100,
+        "hidden-8s-mid-question-30s-tv-percent": 73,
+        "hidden-8s-mid-question-30s-phone-percent": 73,
+        "reveal-hide-next-question-tv-percent": 87,
+        "reveal-hide-next-question-phone-percent": 87
+      }
+    },
+    {
+      "name": "Labelled R-20-style render fixtures: exact 1500 rows and shared first place",
+      "ms": 1286.7306249999965,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 281.4987909999909,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 461.5607500000042,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Right acknowledged",
+      "ms": 254.10404100001324,
+      "status": "completed",
+      "notes": {
+        "Right acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 352.26512500000536,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "Circle acknowledged",
+      "ms": 533.0343329999887,
+      "status": "completed",
+      "notes": {
+        "Circle acknowledged presses": 1
+      }
+    },
+    {
+      "name": "D-371: four-player FFA remains FFA after four real running joins",
+      "ms": 9414.583165999997,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-6-players-settings-15s-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-6-players-3-teams-default-quadrants-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-6-players-default-3-teams-phone-1-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone2-6-players-default-3-teams-phone-2-Blue-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone3-6-players-default-3-teams-phone-3-Gold-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone4-6-players-default-3-teams-phone-4-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone5-6-players-default-3-teams-phone-5-Blue-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone6-6-players-default-3-teams-phone-6-Gold-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-6-players-default-3-teams-tv-header-team-chips.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-15s-last-five-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-15s-last-five-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-5-players-settings-20s-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-5-players-3-teams-default-quadrants-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-3-1-1-moved-tv-team-quadrants.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-3-1-1-phone-1-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone2-3-1-1-phone-2-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-phone3-3-1-1-phone-3-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone4-3-1-1-phone-4-Blue-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone5-3-1-1-phone-5-Gold-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-3-1-1-tv-header-team-chips.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-3-1-1-answer-grid-844x390-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-phone1-3-1-1-answer-grid-667x375-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-3-1-1-answer-grid-390x844-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-3-1-1-zero-floor-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone4-3-1-1-zero-floor-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-3-1-1-q1-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-3-1-1-q2-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-3-1-1-q3-streak-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-3-1-1-q4-wrong-cost-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-phone1-3-1-1-q4-locked-out-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-3-1-1-q4-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-3-1-1-q5-wrong-cost-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone1-3-1-1-q5-locked-out-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-3-1-1-q5-timeout-nobody-right-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-3-1-1-scoreboard-team-totals-first-tied-player-places-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-phone1-3-1-1-scoreboard-leader-844x390-remote-menu-leave-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-phone1-3-1-1-scoreboard-leader-390x844-remote-menu-leave-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-phone2-3-1-1-scoreboard-non-leader-844x390-team-stats-watch-tv-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-phone2-3-1-1-scoreboard-non-leader-390x844-team-stats-watch-tv-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-host-3-1-1-final-podium-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-phone1-3-1-1-final-results-leader-844x390-compact-heading-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-phone1-3-1-1-final-results-leader-390x844-rotate-only-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-phone2-3-1-1-final-results-non-leader-844x390-compact-heading-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-phone2-3-1-1-final-results-non-leader-390x844-rotate-only-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-host-8-players-settings-30s-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-host-8-players-4-teams-default-quadrants-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-host-5-1-1-1-moved-tv-team-quadrants.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-phone1-5-1-1-1-phone-1-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-phone2-5-1-1-1-phone-2-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-phone3-5-1-1-1-phone-3-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-phone4-5-1-1-1-phone-4-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-phone5-5-1-1-1-phone-5-Red-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-phone6-5-1-1-1-phone-6-Blue-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-phone7-5-1-1-1-phone-7-Gold-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-phone8-5-1-1-1-phone-8-Green-team.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-host-5-1-1-1-tv-header-team-chips.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-phone1-5-1-1-1-answer-grid-844x390-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-phone1-5-1-1-1-answer-grid-667x375-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-phone1-5-1-1-1-answer-grid-390x844-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "60-host-hidden-8s-mid-question-30s-resynchronised-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-phone1-hidden-8s-mid-question-30s-resynchronised-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-host-5-1-1-1-zero-floor-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-phone6-5-1-1-1-zero-floor-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-host-5-1-1-1-q1-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-host-5-1-1-1-q2-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "66-host-hidden-8s-during-reveal-returned-question-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-phone1-hidden-8s-during-reveal-returned-question-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "68-host-reveal-hide-next-question-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "69-phone1-reveal-hide-next-question-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "70-host-5-1-1-1-q3-streak-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "71-host-5-1-1-1-q4-wrong-cost-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "72-phone1-5-1-1-1-q4-locked-out-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "73-host-5-1-1-1-q4-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "74-host-5-1-1-1-q5-wrong-cost-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "75-phone1-5-1-1-1-q5-locked-out-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "76-host-5-1-1-1-q5-timeout-nobody-right-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "77-host-5-1-1-1-scoreboard-team-totals-first-tied-player-places-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "78-phone1-5-1-1-1-scoreboard-leader-844x390-remote-menu-leave-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "79-phone1-5-1-1-1-scoreboard-leader-390x844-remote-menu-leave-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "80-phone2-5-1-1-1-scoreboard-non-leader-844x390-team-stats-watch-tv-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "81-phone2-5-1-1-1-scoreboard-non-leader-390x844-team-stats-watch-tv-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "82-host-5-1-1-1-final-podium-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "83-phone1-5-1-1-1-final-results-leader-844x390-compact-heading-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "84-phone1-5-1-1-1-final-results-leader-390x844-rotate-only-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "85-phone2-5-1-1-1-final-results-non-leader-844x390-compact-heading-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "86-phone2-5-1-1-1-final-results-non-leader-390x844-rotate-only-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "87-host-fixture-3-teams-reveal-one-winner-1500-tied-first-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "88-host-fixture-3-teams-scoreboard-1500-tied-first-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "89-host-fixture-3-teams-podium-1500-tied-first-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "90-host-fixture-4-teams-reveal-one-winner-1500-tied-first-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "91-host-fixture-4-teams-scoreboard-1500-tied-first-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "92-host-fixture-4-teams-podium-1500-tied-first-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "93-host-4-players-settings-20s-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "94-host-ffa-started-with-4-now-8-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "95-phone8-ffa-eighth-joiner-waiting-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "96-host-ffa-8-next-question-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "97-phone8-ffa-eighth-joiner-answering-phone.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-6-players-settings-15s-tv.jpg",
+    "02-host-6-players-3-teams-default-quadrants-tv.jpg",
+    "03-phone1-6-players-default-3-teams-phone-1-Red-team.jpg",
+    "04-phone2-6-players-default-3-teams-phone-2-Blue-team.jpg",
+    "05-phone3-6-players-default-3-teams-phone-3-Gold-team.jpg",
+    "06-phone4-6-players-default-3-teams-phone-4-Red-team.jpg",
+    "07-phone5-6-players-default-3-teams-phone-5-Blue-team.jpg",
+    "08-phone6-6-players-default-3-teams-phone-6-Gold-team.jpg",
+    "09-host-6-players-default-3-teams-tv-header-team-chips.jpg",
+    "10-host-15s-last-five-tv.jpg",
+    "11-phone1-15s-last-five-phone.jpg",
+    "12-host-5-players-settings-20s-tv.jpg",
+    "13-host-5-players-3-teams-default-quadrants-tv.jpg",
+    "14-host-3-1-1-moved-tv-team-quadrants.jpg",
+    "15-phone1-3-1-1-phone-1-Red-team.jpg",
+    "16-phone2-3-1-1-phone-2-Red-team.jpg",
+    "17-phone3-3-1-1-phone-3-Red-team.jpg",
+    "18-phone4-3-1-1-phone-4-Blue-team.jpg",
+    "19-phone5-3-1-1-phone-5-Gold-team.jpg",
+    "20-host-3-1-1-tv-header-team-chips.jpg",
+    "21-phone1-3-1-1-answer-grid-844x390-phone.jpg",
+    "22-phone1-3-1-1-answer-grid-667x375-phone.jpg",
+    "23-phone1-3-1-1-answer-grid-390x844-phone.jpg",
+    "24-host-3-1-1-zero-floor-tv.jpg",
+    "25-phone4-3-1-1-zero-floor-phone.jpg",
+    "26-host-3-1-1-q1-reveal-tv.jpg",
+    "27-host-3-1-1-q2-reveal-tv.jpg",
+    "28-host-3-1-1-q3-streak-tv.jpg",
+    "29-host-3-1-1-q4-wrong-cost-tv.jpg",
+    "30-phone1-3-1-1-q4-locked-out-phone.jpg",
+    "31-host-3-1-1-q4-reveal-tv.jpg",
+    "32-host-3-1-1-q5-wrong-cost-tv.jpg",
+    "33-phone1-3-1-1-q5-locked-out-phone.jpg",
+    "34-host-3-1-1-q5-timeout-nobody-right-tv.jpg",
+    "35-host-3-1-1-scoreboard-team-totals-first-tied-player-places-tv.jpg",
+    "36-phone1-3-1-1-scoreboard-leader-844x390-remote-menu-leave-phone.jpg",
+    "37-phone1-3-1-1-scoreboard-leader-390x844-remote-menu-leave-phone.jpg",
+    "38-phone2-3-1-1-scoreboard-non-leader-844x390-team-stats-watch-tv-phone.jpg",
+    "39-phone2-3-1-1-scoreboard-non-leader-390x844-team-stats-watch-tv-phone.jpg",
+    "40-host-3-1-1-final-podium-tv.jpg",
+    "41-phone1-3-1-1-final-results-leader-844x390-compact-heading-phone.jpg",
+    "42-phone1-3-1-1-final-results-leader-390x844-rotate-only-phone.jpg",
+    "43-phone2-3-1-1-final-results-non-leader-844x390-compact-heading-phone.jpg",
+    "44-phone2-3-1-1-final-results-non-leader-390x844-rotate-only-phone.jpg",
+    "45-host-8-players-settings-30s-tv.jpg",
+    "46-host-8-players-4-teams-default-quadrants-tv.jpg",
+    "47-host-5-1-1-1-moved-tv-team-quadrants.jpg",
+    "48-phone1-5-1-1-1-phone-1-Red-team.jpg",
+    "49-phone2-5-1-1-1-phone-2-Red-team.jpg",
+    "50-phone3-5-1-1-1-phone-3-Red-team.jpg",
+    "51-phone4-5-1-1-1-phone-4-Red-team.jpg",
+    "52-phone5-5-1-1-1-phone-5-Red-team.jpg",
+    "53-phone6-5-1-1-1-phone-6-Blue-team.jpg",
+    "54-phone7-5-1-1-1-phone-7-Gold-team.jpg",
+    "55-phone8-5-1-1-1-phone-8-Green-team.jpg",
+    "56-host-5-1-1-1-tv-header-team-chips.jpg",
+    "57-phone1-5-1-1-1-answer-grid-844x390-phone.jpg",
+    "58-phone1-5-1-1-1-answer-grid-667x375-phone.jpg",
+    "59-phone1-5-1-1-1-answer-grid-390x844-phone.jpg",
+    "60-host-hidden-8s-mid-question-30s-resynchronised-tv.jpg",
+    "61-phone1-hidden-8s-mid-question-30s-resynchronised-phone.jpg",
+    "62-host-5-1-1-1-zero-floor-tv.jpg",
+    "63-phone6-5-1-1-1-zero-floor-phone.jpg",
+    "64-host-5-1-1-1-q1-reveal-tv.jpg",
+    "65-host-5-1-1-1-q2-reveal-tv.jpg",
+    "66-host-hidden-8s-during-reveal-returned-question-tv.jpg",
+    "67-phone1-hidden-8s-during-reveal-returned-question-phone.jpg",
+    "68-host-reveal-hide-next-question-tv.jpg",
+    "69-phone1-reveal-hide-next-question-phone.jpg",
+    "70-host-5-1-1-1-q3-streak-tv.jpg",
+    "71-host-5-1-1-1-q4-wrong-cost-tv.jpg",
+    "72-phone1-5-1-1-1-q4-locked-out-phone.jpg",
+    "73-host-5-1-1-1-q4-reveal-tv.jpg",
+    "74-host-5-1-1-1-q5-wrong-cost-tv.jpg",
+    "75-phone1-5-1-1-1-q5-locked-out-phone.jpg",
+    "76-host-5-1-1-1-q5-timeout-nobody-right-tv.jpg",
+    "77-host-5-1-1-1-scoreboard-team-totals-first-tied-player-places-tv.jpg",
+    "78-phone1-5-1-1-1-scoreboard-leader-844x390-remote-menu-leave-phone.jpg",
+    "79-phone1-5-1-1-1-scoreboard-leader-390x844-remote-menu-leave-phone.jpg",
+    "80-phone2-5-1-1-1-scoreboard-non-leader-844x390-team-stats-watch-tv-phone.jpg",
+    "81-phone2-5-1-1-1-scoreboard-non-leader-390x844-team-stats-watch-tv-phone.jpg",
+    "82-host-5-1-1-1-final-podium-tv.jpg",
+    "83-phone1-5-1-1-1-final-results-leader-844x390-compact-heading-phone.jpg",
+    "84-phone1-5-1-1-1-final-results-leader-390x844-rotate-only-phone.jpg",
+    "85-phone2-5-1-1-1-final-results-non-leader-844x390-compact-heading-phone.jpg",
+    "86-phone2-5-1-1-1-final-results-non-leader-390x844-rotate-only-phone.jpg",
+    "87-host-fixture-3-teams-reveal-one-winner-1500-tied-first-tv.jpg",
+    "88-host-fixture-3-teams-scoreboard-1500-tied-first-tv.jpg",
+    "89-host-fixture-3-teams-podium-1500-tied-first-tv.jpg",
+    "90-host-fixture-4-teams-reveal-one-winner-1500-tied-first-tv.jpg",
+    "91-host-fixture-4-teams-scoreboard-1500-tied-first-tv.jpg",
+    "92-host-fixture-4-teams-podium-1500-tied-first-tv.jpg",
+    "93-host-4-players-settings-20s-tv.jpg",
+    "94-host-ffa-started-with-4-now-8-tv.jpg",
+    "95-phone8-ffa-eighth-joiner-waiting-phone.jpg",
+    "96-host-ffa-8-next-question-tv.jpg",
+    "97-phone8-ffa-eighth-joiner-answering-phone.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-6-players-settings-15s-tv.jpg",
+      "bytes": 219836
+    },
+    {
+      "file": "02-host-6-players-3-teams-default-quadrants-tv.jpg",
+      "bytes": 189578
+    },
+    {
+      "file": "03-phone1-6-players-default-3-teams-phone-1-Red-team.jpg",
+      "bytes": 218913
+    },
+    {
+      "file": "04-phone2-6-players-default-3-teams-phone-2-Blue-team.jpg",
+      "bytes": 212088
+    },
+    {
+      "file": "05-phone3-6-players-default-3-teams-phone-3-Gold-team.jpg",
+      "bytes": 213601
+    },
+    {
+      "file": "06-phone4-6-players-default-3-teams-phone-4-Red-team.jpg",
+      "bytes": 211255
+    },
+    {
+      "file": "07-phone5-6-players-default-3-teams-phone-5-Blue-team.jpg",
+      "bytes": 211829
+    },
+    {
+      "file": "08-phone6-6-players-default-3-teams-phone-6-Gold-team.jpg",
+      "bytes": 213600
+    },
+    {
+      "file": "09-host-6-players-default-3-teams-tv-header-team-chips.jpg",
+      "bytes": 274555
+    },
+    {
+      "file": "10-host-15s-last-five-tv.jpg",
+      "bytes": 284609
+    },
+    {
+      "file": "11-phone1-15s-last-five-phone.jpg",
+      "bytes": 219134
+    },
+    {
+      "file": "12-host-5-players-settings-20s-tv.jpg",
+      "bytes": 216288
+    },
+    {
+      "file": "13-host-5-players-3-teams-default-quadrants-tv.jpg",
+      "bytes": 179056
+    },
+    {
+      "file": "14-host-3-1-1-moved-tv-team-quadrants.jpg",
+      "bytes": 183081
+    },
+    {
+      "file": "15-phone1-3-1-1-phone-1-Red-team.jpg",
+      "bytes": 218913
+    },
+    {
+      "file": "16-phone2-3-1-1-phone-2-Red-team.jpg",
+      "bytes": 211779
+    },
+    {
+      "file": "17-phone3-3-1-1-phone-3-Red-team.jpg",
+      "bytes": 211765
+    },
+    {
+      "file": "18-phone4-3-1-1-phone-4-Blue-team.jpg",
+      "bytes": 211687
+    },
+    {
+      "file": "19-phone5-3-1-1-phone-5-Gold-team.jpg",
+      "bytes": 213238
+    },
+    {
+      "file": "20-host-3-1-1-tv-header-team-chips.jpg",
+      "bytes": 270177
+    },
+    {
+      "file": "21-phone1-3-1-1-answer-grid-844x390-phone.jpg",
+      "bytes": 218913
+    },
+    {
+      "file": "22-phone1-3-1-1-answer-grid-667x375-phone.jpg",
+      "bytes": 151489
+    },
+    {
+      "file": "23-phone1-3-1-1-answer-grid-390x844-phone.jpg",
+      "bytes": 102356
+    },
+    {
+      "file": "24-host-3-1-1-zero-floor-tv.jpg",
+      "bytes": 284898
+    },
+    {
+      "file": "25-phone4-3-1-1-zero-floor-phone.jpg",
+      "bytes": 195201
+    },
+    {
+      "file": "26-host-3-1-1-q1-reveal-tv.jpg",
+      "bytes": 296170
+    },
+    {
+      "file": "27-host-3-1-1-q2-reveal-tv.jpg",
+      "bytes": 266449
+    },
+    {
+      "file": "28-host-3-1-1-q3-streak-tv.jpg",
+      "bytes": 265497
+    },
+    {
+      "file": "29-host-3-1-1-q4-wrong-cost-tv.jpg",
+      "bytes": 270892
+    },
+    {
+      "file": "3-1-1-answer-grid-390x844-header.json",
+      "bytes": 341
+    },
+    {
+      "file": "3-1-1-answer-grid-667x375-header.json",
+      "bytes": 341
+    },
+    {
+      "file": "3-1-1-answer-grid-844x390-header.json",
+      "bytes": 461
+    },
+    {
+      "file": "3-1-1-scoreboard-leader-390x844-header-faults.json",
+      "bytes": 3
+    },
+    {
+      "file": "3-1-1-scoreboard-leader-844x390-header-faults.json",
+      "bytes": 3
+    },
+    {
+      "file": "30-phone1-3-1-1-q4-locked-out-phone.jpg",
+      "bytes": 181646
+    },
+    {
+      "file": "31-host-3-1-1-q4-reveal-tv.jpg",
+      "bytes": 277515
+    },
+    {
+      "file": "32-host-3-1-1-q5-wrong-cost-tv.jpg",
+      "bytes": 328833
+    },
+    {
+      "file": "33-phone1-3-1-1-q5-locked-out-phone.jpg",
+      "bytes": 185412
+    },
+    {
+      "file": "34-host-3-1-1-q5-timeout-nobody-right-tv.jpg",
+      "bytes": 338366
+    },
+    {
+      "file": "35-host-3-1-1-scoreboard-team-totals-first-tied-player-places-tv.jpg",
+      "bytes": 266615
+    },
+    {
+      "file": "36-phone1-3-1-1-scoreboard-leader-844x390-remote-menu-leave-phone.jpg",
+      "bytes": 164831
+    },
+    {
+      "file": "37-phone1-3-1-1-scoreboard-leader-390x844-remote-menu-leave-phone.jpg",
+      "bytes": 141971
+    },
+    {
+      "file": "38-phone2-3-1-1-scoreboard-non-leader-844x390-team-stats-watch-tv-phone.jpg",
+      "bytes": 132559
+    },
+    {
+      "file": "39-phone2-3-1-1-scoreboard-non-leader-390x844-team-stats-watch-tv-phone.jpg",
+      "bytes": 108153
+    },
+    {
+      "file": "40-host-3-1-1-final-podium-tv.jpg",
+      "bytes": 230110
+    },
+    {
+      "file": "41-phone1-3-1-1-final-results-leader-844x390-compact-heading-phone.jpg",
+      "bytes": 140629
+    },
+    {
+      "file": "42-phone1-3-1-1-final-results-leader-390x844-rotate-only-phone.jpg",
+      "bytes": 100602
+    },
+    {
+      "file": "43-phone2-3-1-1-final-results-non-leader-844x390-compact-heading-phone.jpg",
+      "bytes": 92553
+    },
+    {
+      "file": "44-phone2-3-1-1-final-results-non-leader-390x844-rotate-only-phone.jpg",
+      "bytes": 103724
+    },
+    {
+      "file": "45-host-8-players-settings-30s-tv.jpg",
+      "bytes": 227193
+    },
+    {
+      "file": "46-host-8-players-4-teams-default-quadrants-tv.jpg",
+      "bytes": 201987
+    },
+    {
+      "file": "47-host-5-1-1-1-moved-tv-team-quadrants.jpg",
+      "bytes": 194836
+    },
+    {
+      "file": "48-phone1-5-1-1-1-phone-1-Red-team.jpg",
+      "bytes": 218913
+    },
+    {
+      "file": "49-phone2-5-1-1-1-phone-2-Red-team.jpg",
+      "bytes": 211779
+    },
+    {
+      "file": "5-1-1-1-answer-grid-390x844-header.json",
+      "bytes": 341
+    },
+    {
+      "file": "5-1-1-1-answer-grid-667x375-header.json",
+      "bytes": 341
+    },
+    {
+      "file": "5-1-1-1-answer-grid-844x390-header.json",
+      "bytes": 461
+    },
+    {
+      "file": "5-1-1-1-scoreboard-leader-390x844-header-faults.json",
+      "bytes": 3
+    },
+    {
+      "file": "5-1-1-1-scoreboard-leader-844x390-header-faults.json",
+      "bytes": 3
+    },
+    {
+      "file": "50-phone3-5-1-1-1-phone-3-Red-team.jpg",
+      "bytes": 211765
+    },
+    {
+      "file": "51-phone4-5-1-1-1-phone-4-Red-team.jpg",
+      "bytes": 211255
+    },
+    {
+      "file": "52-phone5-5-1-1-1-phone-5-Red-team.jpg",
+      "bytes": 211532
+    },
+    {
+      "file": "53-phone6-5-1-1-1-phone-6-Blue-team.jpg",
+      "bytes": 212322
+    },
+    {
+      "file": "54-phone7-5-1-1-1-phone-7-Gold-team.jpg",
+      "bytes": 212976
+    },
+    {
+      "file": "55-phone8-5-1-1-1-phone-8-Green-team.jpg",
+      "bytes": 212578
+    },
+    {
+      "file": "56-host-5-1-1-1-tv-header-team-chips.jpg",
+      "bytes": 286947
+    },
+    {
+      "file": "57-phone1-5-1-1-1-answer-grid-844x390-phone.jpg",
+      "bytes": 218913
+    },
+    {
+      "file": "58-phone1-5-1-1-1-answer-grid-667x375-phone.jpg",
+      "bytes": 151489
+    },
+    {
+      "file": "59-phone1-5-1-1-1-answer-grid-390x844-phone.jpg",
+      "bytes": 102356
+    },
+    {
+      "file": "60-host-hidden-8s-mid-question-30s-resynchronised-tv.jpg",
+      "bytes": 298168
+    },
+    {
+      "file": "61-phone1-hidden-8s-mid-question-30s-resynchronised-phone.jpg",
+      "bytes": 218777
+    },
+    {
+      "file": "62-host-5-1-1-1-zero-floor-tv.jpg",
+      "bytes": 301700
+    },
+    {
+      "file": "63-phone6-5-1-1-1-zero-floor-phone.jpg",
+      "bytes": 195733
+    },
+    {
+      "file": "64-host-5-1-1-1-q1-reveal-tv.jpg",
+      "bytes": 312223
+    },
+    {
+      "file": "65-host-5-1-1-1-q2-reveal-tv.jpg",
+      "bytes": 282378
+    },
+    {
+      "file": "66-host-hidden-8s-during-reveal-returned-question-tv.jpg",
+      "bytes": 270508
+    },
+    {
+      "file": "67-phone1-hidden-8s-during-reveal-returned-question-phone.jpg",
+      "bytes": 164316
+    },
+    {
+      "file": "68-host-reveal-hide-next-question-tv.jpg",
+      "bytes": 270508
+    },
+    {
+      "file": "69-phone1-reveal-hide-next-question-phone.jpg",
+      "bytes": 164316
+    },
+    {
+      "file": "70-host-5-1-1-1-q3-streak-tv.jpg",
+      "bytes": 281458
+    },
+    {
+      "file": "71-host-5-1-1-1-q4-wrong-cost-tv.jpg",
+      "bytes": 288033
+    },
+    {
+      "file": "72-phone1-5-1-1-1-q4-locked-out-phone.jpg",
+      "bytes": 181646
+    },
+    {
+      "file": "73-host-5-1-1-1-q4-reveal-tv.jpg",
+      "bytes": 293426
+    },
+    {
+      "file": "74-host-5-1-1-1-q5-wrong-cost-tv.jpg",
+      "bytes": 345758
+    },
+    {
+      "file": "75-phone1-5-1-1-1-q5-locked-out-phone.jpg",
+      "bytes": 185412
+    },
+    {
+      "file": "76-host-5-1-1-1-q5-timeout-nobody-right-tv.jpg",
+      "bytes": 354215
+    },
+    {
+      "file": "77-host-5-1-1-1-scoreboard-team-totals-first-tied-player-places-tv.jpg",
+      "bytes": 288207
+    },
+    {
+      "file": "78-phone1-5-1-1-1-scoreboard-leader-844x390-remote-menu-leave-phone.jpg",
+      "bytes": 164831
+    },
+    {
+      "file": "79-phone1-5-1-1-1-scoreboard-leader-390x844-remote-menu-leave-phone.jpg",
+      "bytes": 141971
+    },
+    {
+      "file": "80-phone2-5-1-1-1-scoreboard-non-leader-844x390-team-stats-watch-tv-phone.jpg",
+      "bytes": 132559
+    },
+    {
+      "file": "81-phone2-5-1-1-1-scoreboard-non-leader-390x844-team-stats-watch-tv-phone.jpg",
+      "bytes": 108153
+    },
+    {
+      "file": "82-host-5-1-1-1-final-podium-tv.jpg",
+      "bytes": 244865
+    },
+    {
+      "file": "83-phone1-5-1-1-1-final-results-leader-844x390-compact-heading-phone.jpg",
+      "bytes": 140629
+    },
+    {
+      "file": "84-phone1-5-1-1-1-final-results-leader-390x844-rotate-only-phone.jpg",
+      "bytes": 100602
+    },
+    {
+      "file": "85-phone2-5-1-1-1-final-results-non-leader-844x390-compact-heading-phone.jpg",
+      "bytes": 92553
+    },
+    {
+      "file": "86-phone2-5-1-1-1-final-results-non-leader-390x844-rotate-only-phone.jpg",
+      "bytes": 103724
+    },
+    {
+      "file": "87-host-fixture-3-teams-reveal-one-winner-1500-tied-first-tv.jpg",
+      "bytes": 254393
+    },
+    {
+      "file": "88-host-fixture-3-teams-scoreboard-1500-tied-first-tv.jpg",
+      "bytes": 301093
+    },
+    {
+      "file": "89-host-fixture-3-teams-podium-1500-tied-first-tv.jpg",
+      "bytes": 245143
+    },
+    {
+      "file": "90-host-fixture-4-teams-reveal-one-winner-1500-tied-first-tv.jpg",
+      "bytes": 268938
+    },
+    {
+      "file": "91-host-fixture-4-teams-scoreboard-1500-tied-first-tv.jpg",
+      "bytes": 343999
+    },
+    {
+      "file": "92-host-fixture-4-teams-podium-1500-tied-first-tv.jpg",
+      "bytes": 252329
+    },
+    {
+      "file": "93-host-4-players-settings-20s-tv.jpg",
+      "bytes": 205336
+    },
+    {
+      "file": "94-host-ffa-started-with-4-now-8-tv.jpg",
+      "bytes": 299403
+    },
+    {
+      "file": "95-phone8-ffa-eighth-joiner-waiting-phone.jpg",
+      "bytes": 132832
+    },
+    {
+      "file": "96-host-ffa-8-next-question-tv.jpg",
+      "bytes": 271384
+    },
+    {
+      "file": "97-phone8-ffa-eighth-joiner-answering-phone.jpg",
+      "bytes": 164389
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 15808
+    },
+    {
+      "file": "fit-markers-1.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-10.json",
+      "bytes": 217
+    },
+    {
+      "file": "fit-markers-11.json",
+      "bytes": 203
+    },
+    {
+      "file": "fit-markers-12.json",
+      "bytes": 717
+    },
+    {
+      "file": "fit-markers-13.json",
+      "bytes": 158
+    },
+    {
+      "file": "fit-markers-14.json",
+      "bytes": 164
+    },
+    {
+      "file": "fit-markers-15.json",
+      "bytes": 158
+    },
+    {
+      "file": "fit-markers-16.json",
+      "bytes": 164
+    },
+    {
+      "file": "fit-markers-17.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-18.json",
+      "bytes": 187
+    },
+    {
+      "file": "fit-markers-19.json",
+      "bytes": 187
+    },
+    {
+      "file": "fit-markers-2.json",
+      "bytes": 187
+    },
+    {
+      "file": "fit-markers-20.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-21.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-22.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-23.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-24.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-25.json",
+      "bytes": 217
+    },
+    {
+      "file": "fit-markers-26.json",
+      "bytes": 217
+    },
+    {
+      "file": "fit-markers-27.json",
+      "bytes": 203
+    },
+    {
+      "file": "fit-markers-28.json",
+      "bytes": 717
+    },
+    {
+      "file": "fit-markers-29.json",
+      "bytes": 158
+    },
+    {
+      "file": "fit-markers-3.json",
+      "bytes": 187
+    },
+    {
+      "file": "fit-markers-30.json",
+      "bytes": 164
+    },
+    {
+      "file": "fit-markers-31.json",
+      "bytes": 158
+    },
+    {
+      "file": "fit-markers-32.json",
+      "bytes": 164
+    },
+    {
+      "file": "fit-markers-33.json",
+      "bytes": 169
+    },
+    {
+      "file": "fit-markers-34.json",
+      "bytes": 169
+    },
+    {
+      "file": "fit-markers-35.json",
+      "bytes": 169
+    },
+    {
+      "file": "fit-markers-36.json",
+      "bytes": 169
+    },
+    {
+      "file": "fit-markers-37.json",
+      "bytes": 169
+    },
+    {
+      "file": "fit-markers-38.json",
+      "bytes": 169
+    },
+    {
+      "file": "fit-markers-4.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-5.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-6.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-7.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-8.json",
+      "bytes": 136
+    },
+    {
+      "file": "fit-markers-9.json",
+      "bytes": 217
+    },
+    {
+      "file": "hidden-8s-during-reveal-visibility.json",
+      "bytes": 146
+    },
+    {
+      "file": "hidden-8s-mid-question-30s-visibility.json",
+      "bytes": 146
+    },
+    {
+      "file": "run.json",
+      "bytes": 35976
+    }
+  ],
+  "totalBytes": 21044916,
+  "maxBytes": 33554432
+}

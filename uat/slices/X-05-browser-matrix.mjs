@@ -1,8 +1,10 @@
+import { loadAnswerMap, observeRabakz, readRabakz } from '../../tools/uat/rabakz-oracle.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // REL-004 (automated Mac subset), REL-006 (supported routes). Integrator runs and reviews.
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function browserMatrix(h) {
+  await observeRabakz(h.host);
   h.coverage = 'REL-004 remains in progress. Automated Mac engines only: WebKit is not real Safari. Edge is not installed; real Safari, iPhone and Android await X-09 / K-07. TV browsers are not covered. REL-006 unsupported proof remains C-14.';
   assert.equal(h.maxPhones, 2, 'Run with --phones 2');
   // No slice-specific expected errors. The harness permits only the exact local favicon 404.
@@ -42,13 +44,14 @@ export default async function browserMatrix(h) {
     await shots('picker');
   });
   await h.step('Select and start Ali Bomb', async () => {
-    await first.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, first, 'Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-    await first.getByRole('button', { name: 'Select', exact: true }).click();
+    await tvAction(h, first, 'Select');
     await h.host.locator('.game-setup-mirror [data-field]').first().waitFor();
-    await first.locator('.phone-game-setup [data-field]').first().waitFor();
+    // D-355: fields are on the TV; the leader retains the selection remote.
+    await first.locator('[data-part="console-menu-choose"] button').waitFor();
     await shots('peek-settings');
-    await first.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, first, 'Start');
     await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
     await shots('peek-start');
   });
@@ -87,46 +90,41 @@ export default async function browserMatrix(h) {
     await shots('peek-scoreboard');
   });
   await h.step('Menu pauses and Resume returns to play', async () => {
-    await first.getByRole('button', { name: 'Menu', exact: true }).click();
-    for (const page of [h.host, ...h.phones]) await page.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
+    await tvAction(h, first, 'Menu');
+    // D-355: the TV owns Paused, phones provide the remote.
+    await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
+    for (const page of h.phones) await page.locator('.phone-game-page[data-paused="true"]').waitFor();
     await shots('paused');
-    await first.getByRole('button', { name: 'Resume', exact: true }).click();
-    for (const page of [h.host, ...h.phones]) await page.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });
+    await tvAction(h, first, 'Resume');
+    await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });
+    for (const page of h.phones) await page.locator('.phone-game-page[data-paused="false"]').waitFor();
     await shots('resumed');
   });
   await h.step('Quit to picker', async () => {
-    await first.getByRole('button', { name: 'Menu', exact: true }).click();
-    await first.getByRole('button', { name: 'Quit to picker', exact: true }).click();
+    await tvAction(h, first, 'Menu');
+    await tvAction(h, first, 'Quit to picker');
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await shots('quit-picker');
   });
   await h.step('Select and start Rabakz', async () => {
-    await first.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, first, 'Next');
     await h.host.locator('[data-game="rabakz"][data-focused="true"]').waitFor();
-    await first.getByRole('button', { name: 'Select', exact: true }).click();
+    await tvAction(h, first, 'Select');
     await h.host.locator('.game-setup-mirror [data-field]').first().waitFor();
-    await first.locator('.phone-game-setup [data-field]').first().waitFor();
+    // D-355: fields are on the TV; the leader retains the selection remote.
+    await first.locator('[data-part="console-menu-choose"] button').waitFor();
     await shots('rabakz-settings');
-    await first.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, first, 'Start');
     await h.host.getByText('Question 1 of 10', { exact: true }).waitFor();
     await first.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').first().waitFor();
     await shots('rabakz-question-1');
   });
   await h.step('Rabakz wrong answer holds, then correct answer and reveal', async () => {
     // Independent shipped-bank oracle: locate both options by text, never by seed position.
-    /** @type {{ prompt: string, options: string[], answer: string }[]} */
-    const bank = [];
-    for (const file of await readdir('content/rabakz/src/questions')) {
-      if (!file.endsWith('.json') || file === 'index.json') continue;
-      /** @type {unknown} */
-      const raw = JSON.parse(await readFile(`content/rabakz/src/questions/${file}`, 'utf8'));
-      const data = /** @type {{ questions: { prompt: string, options: string[], answer: string }[] }} */ (raw);
-      bank.push(...data.questions);
-    }
-    const prompt = (await h.host.locator('.rz-question').innerText()).trim();
-    const question = bank.find(q => q.prompt === prompt);
-    assert.ok(question, 'Visible question exists in shipped bank');
-    const wrong = question.options.find(option => option !== question.answer);
+    const answers = await loadAnswerMap(h.host);
+    const question = (await readRabakz(h.host)).question; assert.ok(question);
+    const right = answers[question.id]; assert.ok(right, `Shipped answer for ${question.id}`);
+    const wrong = question.options.find(option => option !== right);
     assert.ok(wrong, 'Question has a wrong option');
     await second.getByRole('button', { name: wrong, exact: true }).click();
     await second.getByText('Locked out', { exact: true }).waitFor();
@@ -134,10 +132,16 @@ export default async function browserMatrix(h) {
     await h.host.locator('.rz-option[data-wrong="true"]').filter({ hasText: wrong }).waitFor();
     assert.equal(await h.host.locator('[data-reveal="true"]').count(), 0);
     await shots('rabakz-answered');
-    await first.getByRole('button', { name: question.answer, exact: true }).click();
+    await first.getByRole('button', { name: right, exact: true }).click();
     await h.host.locator('[data-reveal="true"]').waitFor({ timeout: 45000 });
-    await h.host.locator('.rz-seat').filter({ hasText: 'Player 1' }).getByText('100 pts', { exact: true }).waitFor();
-    await first.getByText('Score 100', { exact: true }).waitFor();
+    // D-349: time and eliminated options reduce the award; compare both displays to the public reveal.
+    const reveal = await readRabakz(h.host);
+    assert.equal(reveal.phase, 'reveal');
+    const player = reveal.players.find(p => p.name === 'Player 1'); assert.ok(player);
+    assert.ok(player.gained > 0, 'Correct player earned points');
+    assert.equal(player.score, player.gained, 'First question score equals its award');
+    await h.host.locator('.rz-seat').filter({ hasText: 'Player 1' }).getByText(`${String(player.score)} pts`, { exact: true }).waitFor();
+    await first.getByText(`Score ${String(player.score)}`, { exact: true }).waitFor();
     await first.getByText('Right', { exact: true }).waitFor();
     await second.getByText('Wrong', { exact: true }).waitFor();
     await shots('rabakz-reveal');

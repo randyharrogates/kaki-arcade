@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous method contracts. */
 /* eslint-disable @typescript-eslint/unbound-method -- Assertions inspect mocked methods without invoking them. */
 import { expect, it, vi } from 'vitest';
 import type { Browser, Locator, Page } from 'playwright';
@@ -8,6 +9,7 @@ function fixture() {
   const clock = { install: vi.fn(() => Promise.resolve(undefined)), pauseAt: vi.fn(() => Promise.resolve(undefined)), resume: vi.fn(() => Promise.resolve(undefined)), runFor: vi.fn((ms: number) => Promise.resolve(ms).then(() => undefined)) };
   const page = { clock, evaluate: vi.fn(() => Promise.resolve(false)), goto: vi.fn(() => Promise.resolve(undefined)) } as unknown as Page;
   trackClock(page);
+  vi.spyOn(clock, 'runFor'); vi.spyOn(clock, 'install'); vi.spyOn(clock, 'resume');
   const network = { stopSignal: () => Promise.resolve(undefined), startSignal: () => Promise.resolve(undefined), resetSignal: () => Promise.resolve(undefined) };
   const h = new Harness({} as Browser, 'http://localhost', '', 'F-11', 3, network); h.host = page;
   return { h, page, clock };
@@ -31,7 +33,7 @@ it('reports phase label, real and simulated budget and last value; bounds a hung
 function toggle(accept = true) {
   let pressed = false;
   const button = { count: vi.fn(() => Promise.resolve(1)), isVisible: vi.fn(() => Promise.resolve(true)), getAttribute: vi.fn(() => Promise.resolve(pressed ? 'true' : 'false')), click: vi.fn(() => { pressed = accept; return Promise.resolve(); }) };
-  const phone = { getByRole: vi.fn((_role: string, options: { name: string | RegExp; exact?: boolean }) => { expect(typeof options.name === 'string' ? (options.exact ? (pressed ? 'Ready ✓' : 'Ready') === options.name : (pressed ? 'Ready ✓' : 'Ready').includes(options.name)) : options.name.test('Ready ✓')).toBe(true); return button; }) } as unknown as Page;
+  const phone = { locator: () => ({ count: async () => 0 }), getByRole: vi.fn((_role: string, options: { name: string | RegExp; exact?: boolean }) => { expect(typeof options.name === 'string' ? (options.exact ? (pressed ? 'Ready ✓' : 'Ready') === options.name : (pressed ? 'Ready ✓' : 'Ready').includes(options.name)) : options.name.test('Ready ✓')).toBe(true); return button; }) } as unknown as Page;
   return { button, phone };
 }
 it('acknowledges each phone own Ready state and accepts a locator (NFR-TEST)', async () => {
@@ -180,4 +182,62 @@ it.each(['holding', 'ended'])('reports T-10 cross already in state via %s with z
   // Any attempted press would fail: this fake page has no mouse or button locator.
   await h.step('already cross', () => crossUntil(h, h.host, 'seat-1', true, 'pickup', () => Promise.resolve(path === 'ended')));
   expect(reportSkeleton('F-11', [], { command: '', commit: '', viewports: [], joins: [], errors: [], steps: h.steps })).toContain('cross presses: 0 — no press needed, already in state');
+});
+
+it('settles the static layer while keeping finite transitions blocking (RZ-032)', () => {
+  expect(animationsUnsettled([{ playState: 'running', pending: false, live: true }])).toBe(false);
+  expect(animationsUnsettled([{ playState: 'running', pending: false, live: true }, { playState: 'running', pending: false }])).toBe(true);
+});
+
+it('holds a phase read/press pair and restores only clocks it paused (RZ-032)', async () => {
+  const { page } = fixture();
+  const paused = vi.spyOn(page.clock, 'pauseAt'), resumed = vi.spyOn(page.clock, 'resume');
+  const { withClockPaused } = await import('./helpers');
+  await withClockPaused(page, async () => { expect(paused).toHaveBeenCalledTimes(1); });
+  expect(resumed).toHaveBeenCalledTimes(1);
+  await page.clock.pauseAt(0);
+  await expect(withClockPaused(page, async () => { throw new Error('input failed'); })).rejects.toThrow('input failed');
+  expect(resumed).toHaveBeenCalledTimes(1);
+});
+
+it.each([false, true])('D-405 restores the previous clock state after a real-time sample (paused=%s)', async paused => {
+  const { withClockRunning } = await import('./helpers');
+  const { page, clock } = fixture();
+  await page.clock.install();
+  if (paused) await page.clock.pauseAt(0);
+  const pause = vi.spyOn(clock, 'pauseAt'), resume = vi.spyOn(clock, 'resume');
+  await expect(withClockRunning(page, () => Promise.reject(new Error('sample failed')))).rejects.toThrow('sample failed');
+  expect(resume).toHaveBeenCalledTimes(1);
+  expect(pause).toHaveBeenCalledTimes(paused ? 1 : 0);
+});
+it('D-405 does not install a fake clock to sample a fresh page', async () => {
+  const { withClockRunning } = await import('./helpers');
+  const { page, clock } = fixture();
+  const install = vi.spyOn(clock, 'install'), resume = vi.spyOn(clock, 'resume');
+  await withClockRunning(page, () => Promise.resolve());
+  expect(install).not.toHaveBeenCalled();
+  expect(resume).not.toHaveBeenCalled();
+});
+
+it('tracks implicit installation and resumes capture clocks without installing fresh clocks (TR-052)', async () => {
+  const { resumeClock, assertClockRunning } = await import('./helpers');
+  const { page, clock } = fixture();
+  await resumeClock(page);
+  expect(clock.install).not.toHaveBeenCalled(); expect(clock.resume).not.toHaveBeenCalled();
+  await page.clock.runFor(100);
+  await resumeClock(page);
+  expect(clock.resume).toHaveBeenCalledTimes(1);
+  await page.clock.pauseAt(0);
+  await expect(assertClockRunning(page, 'finish')).rejects.toThrow(/finish: TV clock is paused.*resume/);
+  expect(page.evaluate).not.toHaveBeenCalled();
+  await resumeClock(page);
+  vi.mocked(page.evaluate).mockResolvedValueOnce(100).mockResolvedValueOnce(201);
+  await expect(assertClockRunning(page, 'finish')).resolves.toBeUndefined();
+});
+it('detects an untracked frozen page timer and labels a running-clock timeout accurately (TR-052)', async () => {
+  const { assertClockRunning } = await import('./helpers');
+  const { page } = fixture();
+  vi.mocked(page.evaluate).mockResolvedValue(100);
+  await expect(assertClockRunning(page, 'finish')).rejects.toThrow(/TV clock is paused/);
+  await expect(until(page, () => false, { label: 'natural', timeoutMs: 5 })).rejects.toThrow(/^natural: phase wait timed out/);
 });

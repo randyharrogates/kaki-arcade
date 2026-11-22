@@ -1,0 +1,809 @@
+{
+  "slice": "A-09-shell-imagery",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs A-09-shell-imagery --phones 8 --timeout-min 20 --max-mb 32 --out rerun16-1123",
+  "commit": "db5138c98fb6f01b7b40a46cfbcfd9671782e1f1",
+  "viewports": [
+    "1920×1080",
+    "1280×720",
+    "390×844",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 853.4327920000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 123.35337499999969,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 115.55383299999994,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 164.01475000000028,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Collapse TV settings",
+      "ms": 133.34008300000005,
+      "status": "completed",
+      "notes": {
+        "Collapse TV settings presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 125.33783299999959,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 168.24270799999977,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Collapse TV settings",
+      "ms": 128.39987499999916,
+      "status": "completed",
+      "notes": {
+        "Collapse TV settings presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 131.36579100000017,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 173.140625,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus Categories",
+      "ms": 132.68795799999862,
+      "status": "completed",
+      "notes": {
+        "Focus Categories presses": 1
+      }
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 130.11583299999984,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 144.2704159999994,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 176.90879200000018,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 176.98133299999972,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 185.53562500000044,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 176.15604099999837,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 169.35604199999943,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 178.47162500000013,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 178.36904200000026,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 185.0625,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 175.47758299999987,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore categories",
+      "ms": 144.17649999999958,
+      "status": "completed",
+      "notes": {
+        "Open Singapore categories presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 146.8986249999998,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 175.317583,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 167.7396659999995,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 215.12762499999917,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Life",
+      "ms": 130.80441699999938,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Life presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 130.91179100000045,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Focus category",
+      "ms": 180.53054200000042,
+      "status": "completed",
+      "notes": {
+        "Focus category presses": 1
+      }
+    },
+    {
+      "name": "Close TV categories",
+      "ms": 138.45816699999887,
+      "status": "completed",
+      "notes": {
+        "Close TV categories presses": 1
+      }
+    },
+    {
+      "name": "Focus Difficulty",
+      "ms": 136.5961669999997,
+      "status": "completed",
+      "notes": {
+        "Focus Difficulty presses": 1
+      }
+    },
+    {
+      "name": "Focus Difficulty",
+      "ms": 213.81512499999917,
+      "status": "completed",
+      "notes": {
+        "Focus Difficulty presses": 1
+      }
+    },
+    {
+      "name": "Hard is refused",
+      "ms": 127.81308300000092,
+      "status": "completed",
+      "notes": {
+        "Hard is refused presses": 1
+      }
+    },
+    {
+      "name": "Collapse TV settings",
+      "ms": 124.21829100000105,
+      "status": "completed",
+      "notes": {
+        "Collapse TV settings presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 155.19908300000134,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Collapse TV settings",
+      "ms": 131.53529100000014,
+      "status": "completed",
+      "notes": {
+        "Collapse TV settings presses": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-landing-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-landing-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-landing-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-landing-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-landing-footer-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-picker-right-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-picker-right-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-picker-right-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-picker-right-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-picker-right-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-picker-right-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-picker-left-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-picker-left-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-picker-left-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-picker-left-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-picker-left-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-picker-left-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-tabao-rush-picker-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-tabao-rush-picker-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-tabao-rush-picker-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-tabao-rush-select-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-tabao-rush-select-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-tabao-rush-select-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-tabao-rush-select-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-tabao-rush-select-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-tabao-rush-select-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-tabao-rush-start-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-tabao-rush-start-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-tabao-rush-start-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-tabao-rush-back-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-tabao-rush-back-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-tabao-rush-back-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-tabao-rush-back-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-host-tabao-rush-back-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-host-tabao-rush-back-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-host-peek-poker-picker-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-host-peek-poker-picker-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-host-peek-poker-picker-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-host-peek-poker-start-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-host-peek-poker-start-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-host-peek-poker-start-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-host-rabakz-picker-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-host-rabakz-picker-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-host-rabakz-picker-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-host-rabakz-select-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-host-rabakz-select-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-host-rabakz-select-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-host-rabakz-select-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-host-rabakz-select-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-host-rabakz-select-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-host-rabakz-settings-loaded-start-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-host-rabakz-start-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-host-rabakz-start-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-host-rabakz-refusal-appear-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "60-host-rabakz-refusal-appear-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-host-rabakz-refusal-appear-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-host-rabakz-refusal-appear-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-host-rabakz-refusal-appear-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-host-rabakz-refusal-appear-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-host-rabakz-refusal-start-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-host-rabakz-refusal-clear-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "68-host-rabakz-refusal-clear-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "69-host-rabakz-refusal-clear-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "70-host-rabakz-refusal-clear-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "71-host-rabakz-refusal-clear-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "72-host-rabakz-refusal-clear-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "74-host-rabakz-held-long-name-start-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "75-host-rabakz-held-long-name-start-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "76-host-rabakz-back-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "77-host-rabakz-back-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "78-host-rabakz-back-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "79-host-rabakz-back-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "80-host-rabakz-back-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "81-host-rabakz-back-1920-frame06.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-landing-1920.jpg",
+    "02-host-landing-1280.jpg",
+    "03-host-landing-390.jpg",
+    "04-host-landing-844.jpg",
+    "05-host-landing-footer-844.jpg",
+    "12-strip-picker-right-1920.jpg",
+    "19-strip-picker-left-1920.jpg",
+    "20-host-tabao-rush-picker-1920.jpg",
+    "21-host-tabao-rush-picker-1280.jpg",
+    "22-host-tabao-rush-picker-390.jpg",
+    "29-strip-tabao-rush-select-1920.jpg",
+    "30-host-tabao-rush-start-1920.jpg",
+    "31-host-tabao-rush-start-1280.jpg",
+    "32-host-tabao-rush-start-390.jpg",
+    "39-strip-tabao-rush-back-1920.jpg",
+    "40-host-peek-poker-picker-1920.jpg",
+    "41-host-peek-poker-picker-1280.jpg",
+    "42-host-peek-poker-picker-390.jpg",
+    "43-host-peek-poker-start-1920.jpg",
+    "44-host-peek-poker-start-1280.jpg",
+    "45-host-peek-poker-start-390.jpg",
+    "46-host-rabakz-picker-1920.jpg",
+    "47-host-rabakz-picker-1280.jpg",
+    "48-host-rabakz-picker-390.jpg",
+    "55-strip-rabakz-select-1920.jpg",
+    "56-host-rabakz-settings-loaded-start-1920.jpg",
+    "57-host-rabakz-start-1280.jpg",
+    "58-host-rabakz-start-390.jpg",
+    "65-host-rabakz-refusal-start-1920.jpg",
+    "66-strip-rabakz-refusal-appear-1920.jpg",
+    "73-strip-rabakz-refusal-clear-1920.jpg",
+    "74-host-rabakz-held-long-name-start-1920.jpg",
+    "75-host-rabakz-held-long-name-start-1280.jpg",
+    "82-strip-rabakz-back-1920.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-landing-1920.jpg",
+      "bytes": 238882
+    },
+    {
+      "file": "02-host-landing-1280.jpg",
+      "bytes": 125454
+    },
+    {
+      "file": "03-host-landing-390.jpg",
+      "bytes": 37960
+    },
+    {
+      "file": "04-host-landing-844.jpg",
+      "bytes": 35897
+    },
+    {
+      "file": "05-host-landing-footer-844.jpg",
+      "bytes": 32814
+    },
+    {
+      "file": "12-strip-picker-right-1920.jpg",
+      "bytes": 1396158
+    },
+    {
+      "file": "19-strip-picker-left-1920.jpg",
+      "bytes": 1403710
+    },
+    {
+      "file": "20-host-tabao-rush-picker-1920.jpg",
+      "bytes": 246636
+    },
+    {
+      "file": "21-host-tabao-rush-picker-1280.jpg",
+      "bytes": 135747
+    },
+    {
+      "file": "22-host-tabao-rush-picker-390.jpg",
+      "bytes": 33823
+    },
+    {
+      "file": "29-strip-tabao-rush-select-1920.jpg",
+      "bytes": 1383968
+    },
+    {
+      "file": "30-host-tabao-rush-start-1920.jpg",
+      "bytes": 193698
+    },
+    {
+      "file": "31-host-tabao-rush-start-1280.jpg",
+      "bytes": 105172
+    },
+    {
+      "file": "32-host-tabao-rush-start-390.jpg",
+      "bytes": 29514
+    },
+    {
+      "file": "39-strip-tabao-rush-back-1920.jpg",
+      "bytes": 1375122
+    },
+    {
+      "file": "40-host-peek-poker-picker-1920.jpg",
+      "bytes": 242073
+    },
+    {
+      "file": "41-host-peek-poker-picker-1280.jpg",
+      "bytes": 131099
+    },
+    {
+      "file": "42-host-peek-poker-picker-390.jpg",
+      "bytes": 33879
+    },
+    {
+      "file": "43-host-peek-poker-start-1920.jpg",
+      "bytes": 195943
+    },
+    {
+      "file": "44-host-peek-poker-start-1280.jpg",
+      "bytes": 105502
+    },
+    {
+      "file": "45-host-peek-poker-start-390.jpg",
+      "bytes": 31130
+    },
+    {
+      "file": "46-host-rabakz-picker-1920.jpg",
+      "bytes": 235161
+    },
+    {
+      "file": "47-host-rabakz-picker-1280.jpg",
+      "bytes": 129352
+    },
+    {
+      "file": "48-host-rabakz-picker-390.jpg",
+      "bytes": 33840
+    },
+    {
+      "file": "55-strip-rabakz-select-1920.jpg",
+      "bytes": 1292487
+    },
+    {
+      "file": "56-host-rabakz-settings-loaded-start-1920.jpg",
+      "bytes": 194858
+    },
+    {
+      "file": "57-host-rabakz-start-1280.jpg",
+      "bytes": 106736
+    },
+    {
+      "file": "58-host-rabakz-start-390.jpg",
+      "bytes": 31076
+    },
+    {
+      "file": "65-host-rabakz-refusal-start-1920.jpg",
+      "bytes": 206150
+    },
+    {
+      "file": "66-strip-rabakz-refusal-appear-1920.jpg",
+      "bytes": 1248747
+    },
+    {
+      "file": "73-strip-rabakz-refusal-clear-1920.jpg",
+      "bytes": 1193413
+    },
+    {
+      "file": "74-host-rabakz-held-long-name-start-1920.jpg",
+      "bytes": 195836
+    },
+    {
+      "file": "75-host-rabakz-held-long-name-start-1280.jpg",
+      "bytes": 107443
+    },
+    {
+      "file": "82-strip-rabakz-back-1920.jpg",
+      "bytes": 1309466
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 6996
+    },
+    {
+      "file": "run.json",
+      "bytes": 18464
+    }
+  ],
+  "totalBytes": 13824243,
+  "maxBytes": 33554432
+}

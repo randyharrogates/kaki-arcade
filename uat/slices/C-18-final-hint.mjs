@@ -1,8 +1,12 @@
+import { loadAnswerMap, observeRabakz, currentQuestionId } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, canContinue } from '../../tools/uat/tv-select';
 import assert from 'node:assert/strict';
 
 /** PLAT-022, PLAT-024, PP-032, RZ-032: real eight-phone matches, accelerated only with the browser clock.
  * @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function finalHint(h) {
+  await observeRabakz(h.host);
   assert.equal(h.maxPhones, 8, 'Run with --phones 8');
   let installed = false;
   /** @type {import('playwright').Page[]} */
@@ -33,52 +37,48 @@ export default async function finalHint(h) {
       await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
       for (let i = 0; i < 3 && !(await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count()); i++) {
         const previous = await h.host.locator('[data-game][data-focused="true"]').getAttribute('data-game');
-        await leader.getByRole('button', { name: 'Next', exact: true }).click();
+        await tvAction(h, leader, 'Next');
         await h.host.waitForFunction(previous => document.querySelector('[data-game][data-focused="true"]')?.getAttribute('data-game') !== previous, previous);
       }
       await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
-      await leader.getByRole('button', { name: 'Select', exact: true }).click();
-      if (teams) await leader.getByRole('button', { name: 'Teams', exact: true }).click();
+      await tvAction(h, leader, 'Select');
+      if (teams) await tvAction(h, leader, 'Teams');
       // Read the shipped bank on the host, as in R-08, solely as an answer oracle.
-      const answers = scoring ? await h.host.evaluate(async () => {
-        const path = '/@id/__x00__virtual:rabakz-bank';
-        /** @type {unknown} */
-        const imported = await import(path);
-        const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-        return Object.fromEntries(loaded.default.files.flatMap(file => {
-          /** @type {unknown} */
-          const raw = JSON.parse(file.text);
-          const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-          return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-        }));
-      }) : {};
+      const answers = scoring ? await loadAnswerMap(h.host) : {};
       const answered = new Set();
       // Install the fake clock before Start, so the game's timers are created on it.
       if (!installed) { await h.host.clock.install(); installed = true; }
-      await leader.getByRole('button', { name: 'Start', exact: true }).click();
-      if (teams) {
+      await tvAction(h, leader, 'Start');
+      // RZ-004 / D-349: eight-player Rabakz requires four teams even for
+      // the nominal FFA variant. Confirm the actual TV phase, not the match name.
+      let teamCount = 0;
+      if (teams || game === 'rabakz' && count > 4) {
         await h.host.getByRole('main', { name: 'Team setup', exact: true }).waitFor();
-        await leader.getByRole('region', { name: 'Pick a side' }).waitFor();
-        await leader.getByRole('button', { name: 'Start', exact: true }).click();
+        // D-355: team choices are on the TV.
+        await h.host.locator('.team-screen').waitFor();
+        teamCount = await h.host.locator('.team-screen .team-quadrant:not([data-empty="true"]), .team-screen .team-label').count();
+        assert.ok(teamCount >= 2, 'TV shows the teams used for this match');
+        await tvAction(h, leader, 'Start');
       }
-      await h.host.locator(game === 'peek-poker' ? '.pp-table' : '.rz-question').waitFor();
+      await h.until(() => h.host.locator(game === 'peek-poker' ? '.pp-table' : '.rz-question').isVisible(), { label: `${match}: first game phase`, timeoutMs: 15000 });
       // Unanswered rounds use the games' normal timeout and automatic scoreboard continuation.
       await h.step(`${match}: run ${scoring ? 'scored' : 'unanswered'} rounds to the final screen`, async () => {
         // 100 ms steps, as P-07: one-second jumps left the round-1 reveal stuck at "1".
         for (let tick = 0; tick < 6000 && !(await h.host.locator('.game-final-hint').count()); tick++) {
           if (scoring && answered.size < 3) {
-            const prompt = await h.host.locator('.rz-question h1').evaluateAll(nodes => nodes[0]?.textContent ?? null);
-            const right = prompt ? answers[prompt] : undefined;
-            if (prompt && right && !answered.has(prompt)) {
-              // Give three different phones a win; seats 1 and 3 share a team.
+            const id = await currentQuestionId(h.host);
+            const right = answers[id];
+            if (right && !answered.has(id)) {
+              // Give three different phones a win; team membership comes from TV setup.
               const phone = phones[answered.size]; assert.ok(phone);
               const button = phone.getByRole('button', { name: right, exact: true });
               if (await button.isVisible() && await button.isEnabled()) {
                 await button.click();
-                answered.add(prompt);
+                answered.add(id);
               }
             }
           }
+          if (game === 'rabakz' && !await h.host.locator('.game-final-hint').count() && await canContinue(h)) await tvAction(h, leader, 'Continue');
           await h.host.clock.runFor(100);
         }
         if (!(await h.host.locator('.game-final-hint').count())) {
@@ -104,37 +104,52 @@ export default async function finalHint(h) {
       if (scoring) {
         assert.equal(answered.size, 3, 'Three phones answered correctly');
         const totals = await h.host.locator('[data-final-team-total]').allTextContents();
-        assert.equal(totals.length, 2);
-        assert.notEqual(totals[0], totals[1], 'Team final scores differ');
-        const leader = h.host.locator('.rz-step').filter({ has: h.host.locator('.rz-step-place', { hasText: /^1$/ }) });
-        assert.equal(await leader.locator('[data-final-team-title]').innerText(), 'Red team');
+        assert.equal(totals.length, teamCount);
+        assert.ok(new Set(totals).size > 1, 'Team final scores differ');
+        const leader = h.host.locator('.rz-step').filter({ has: h.host.locator('.rz-step-place', { hasText: /^=?1$/ }) });
+        const winningTotals = (await leader.locator('[data-final-team-total]').allTextContents()).map(text => Number.parseInt(text, 10));
+        assert.ok(winningTotals.every(score => score === Math.max(...totals.map(text => Number.parseInt(text, 10)))), 'First-place teams have the highest total');
       }
       if (game === 'rabakz' && count > 1) {
-        assert.equal(await h.host.locator('.rz-step').count(), scoring ? 2 : 1);
-        assert.deepEqual(await h.host.locator('.rz-step-place').allTextContents(), scoring ? ['2', '1'] : ['Tied for first']);
+        const scores = teamCount > 0
+          ? (await h.host.locator('[data-final-team-total]').allTextContents()).map(text => Number.parseInt(text.replace(/[^0-9-]/g, ''), 10))
+          : Array.from({ length: count }, () => 0);
+        const distinct = [...new Set(scores)].sort((a, b) => teamCount > 2 ? b - a : a - b);
+        assert.equal(await h.host.locator('.rz-step').count(), distinct.length);
+        const places = distinct.map(score => distinct.length === 1 && teamCount <= 2 ? 'Tied for first' : `${scores.filter(value => value === score).length > 1 ? '=' : ''}${String(1 + scores.filter(value => value > score).length)}`);
+        assert.deepEqual(await h.host.locator('.rz-step-place').allTextContents(), places);
       }
-      if (teams) {
-        assert.equal(await h.host.locator('[data-final-team-title]').count(), 2);
-        assert.equal(await h.host.locator('[data-final-team-total]').count(), 2);
+      if (teamCount > 0) {
+        assert.equal(await h.host.locator('[data-final-team-title]').count(), teamCount);
+        assert.equal(await h.host.locator('[data-final-team-total]').count(), teamCount);
         assert.equal(await h.host.locator('[data-final-team] [data-player]').count(), count);
       }
       for (const keyboard of [false, true]) {
         if (keyboard) await h.host.keyboard.press('Shift');
-        await h.host.getByText(keyboard ? 'Enter: Continue' : 'The leader continues on their phone', { exact: true }).waitFor();
+        // D-352: current GameFinalHint copy, shared by all games.
+        await h.host.getByText(keyboard ? 'Enter: Continue' : '○ Leader continues', { exact: true }).waitFor();
         for (const width of (count < 8 || scoring ? [1920] : [1920, 1280, 3840])) {
           await h.step(`${match}: ${String(width)} ${keyboard ? 'keyboard' : 'phone'} band clearance`, async () => {
-            await h.host.setViewportSize({ width, height: width * 1080 / 1920 });
+            await resizeViewport(h.host, { width, height: width * 1080 / 1920 });
             await h.host.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
             const geometry = await h.host.locator('.game-final-hint').evaluate((hint, rows) => {
               const box = hint.getBoundingClientRect();
-              return { height: box.height, clear: [...document.querySelectorAll(rows)].every(n => n.getBoundingClientRect().bottom <= box.top + 0.5) };
+              const margin = 55 * innerWidth / 1920;
+              return { height: box.height, clear: box.left >= margin - 0.5 && box.top >= margin - 0.5 && box.right <= innerWidth - margin + 0.5 && box.bottom <= innerHeight - margin + 0.5 && [...document.querySelectorAll(rows)].every(n => {
+                const row = n.getBoundingClientRect();
+                return row.right <= box.left || row.left >= box.right || row.bottom <= box.top || row.top >= box.bottom;
+              }) };
             }, game === 'rabakz' ? `${rows},.rz-podium` : rows);
             // The board scale settles after the resize; poll for up to 1 s before judging.
             for (let tries = 0; tries < 20 && Math.abs(geometry.height - 34 * width / 1920) >= 0.5; tries++) {
               await h.host.waitForTimeout(50);
               Object.assign(geometry, await h.host.locator('.game-final-hint').evaluate((hint, rows) => {
                 const box = hint.getBoundingClientRect();
-                return { height: box.height, clear: [...document.querySelectorAll(rows)].every(n => n.getBoundingClientRect().bottom <= box.top + 0.5) };
+                const margin = 55 * innerWidth / 1920;
+              return { height: box.height, clear: box.left >= margin - 0.5 && box.top >= margin - 0.5 && box.right <= innerWidth - margin + 0.5 && box.bottom <= innerHeight - margin + 0.5 && [...document.querySelectorAll(rows)].every(n => {
+                const row = n.getBoundingClientRect();
+                return row.right <= box.left || row.left >= box.right || row.bottom <= box.top || row.top >= box.bottom;
+              }) };
               }, game === 'rabakz' ? `${rows},.rz-podium` : rows));
             }
             assert.ok(Math.abs(geometry.height - 34 * width / 1920) < 0.5, `Hint follows board scale at ${String(width)} (${keyboard ? 'keyboard' : 'phone'}): ${String(geometry.height)} px, expected ${String(34 * width / 1920)}`);
@@ -158,7 +173,7 @@ export default async function finalHint(h) {
           });
           observer.observe(document.body, { childList: true, subtree: true });
         });
-        await leader.getByRole('button', { name: 'Continue', exact: true }).click();
+        await tvAction(h, leader, 'Continue');
         await h.host.locator('.outgoing .game-final-layer').waitFor();
         await h.frameStrip('rabakz-final-exit', h.host, { frames: 6, everyMs: 80, checkFrame: async index => {
           const state = await h.host.evaluate(index => {
@@ -181,5 +196,9 @@ export default async function finalHint(h) {
         await h.host.locator('.game-final-layer').waitFor({ state: 'detached' });
       }
     }
+  } catch (error) {
+    // Setup and post-round assertions can fail outside h.step; retain connected seats.
+    await h.failureShots();
+    throw error;
   } finally { for (const phone of phones) await phone.close(); }
 }

@@ -1,9 +1,11 @@
+import { assertEvidence } from './evidence.mjs';
 import { execFileSync } from 'node:child_process';
 import type * as Core from './core.js';
 import { EventEmitter } from 'node:events';
 import { it, expect, vi, beforeEach } from 'vitest';
 
 const state = vi.hoisted(() => ({ servers: [] as string[][], headless: undefined as boolean | undefined, refuse: '', events: [] as string[], launchAbort: false, kept: false, closed: 0, launches: [] as string[], closes: [] as string[], failLaunch: '', saved: [] as string[], engines: { host: { engine: '', version: '' }, phone: { engine: '', version: '' } }, exitServer: false, children: [] as EventEmitter[] }));
+vi.mock('./evidence.mjs', () => ({ assertEvidence: vi.fn(() => Promise.resolve()) }));
 vi.mock('node:fs/promises', () => ({
   access: (path: string) => path.endsWith('.wrangler') && state.refuse === 'wrangler' ? Promise.resolve() : path.endsWith('.wrangler') ? Promise.reject(Object.assign(new Error('missing'), { code: 'ENOENT' })) : Promise.resolve(),
   mkdtemp: () => Promise.resolve('/tmp/fake-uat'), readFile: () => Promise.resolve('"main": "src/worker.ts"'),
@@ -35,7 +37,7 @@ vi.mock('./harness.js', () => ({ Harness: class {
   set engines(value: { host: { engine: string; version: string }; phone: { engine: string; version: string } }) { state.engines = value; }
   init() { return Promise.resolve(); }
   abort() { /* Fake harness. */ }
-  failureShots() { return Promise.resolve(); }
+  failureShots() { state.events.push('failureShots'); return Promise.resolve(); }
   assertNoUnexpectedErrors() { /* Fake harness. */ }
   assertSize(status: string) { state.saved.push(status); if (state.kept) setTimeout(() => process.emit('SIGINT'), 0); return Promise.resolve(); }
   save(status: string) { state.saved.push(status); return Promise.resolve(); }
@@ -153,4 +155,24 @@ it.each([
 ])('records phone engine metadata for flags %j (REL-004)', async (flags, engine) => {
   await run(['F-07', ...flags]);
   expect(state.engines).toMatchObject({ phone: { engine, version: engine === 'webkit' ? 'webkit-version' : 'chromium-version' } });
+});
+
+it('captures images for a failure outside a step before saving the failed run (NFR-TEST)', async () => {
+  const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  try {
+    await run(['F-08'], { script: '/tmp/failing-scenario.mjs', execute: () => Promise.reject(new Error('outside step')) });
+    expect(state.events.filter(event => event === 'failureShots')).toHaveLength(1);
+    expect(state.saved).toContain('failed');
+    expect(process.exitCode).toBe(1);
+  } finally { stderr.mockRestore(); process.exitCode = 0; }
+});
+
+it('NFR-TEST refuses completion when the evidence guard rejects an empty run', async () => {
+  vi.mocked(assertEvidence).mockRejectedValueOnce(new Error('no evidence captured'));
+  const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  try {
+    await run(['F-07']);
+    expect(process.exitCode).toBe(1);
+    expect(stderr.mock.calls.flat().join('')).toContain('no evidence captured');
+  } finally { stderr.mockRestore(); process.exitCode = 0; }
 });

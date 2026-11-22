@@ -8,7 +8,11 @@ import { devices } from 'playwright';
 import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, Response, WebSocket } from 'playwright';
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
+import { waitForRoomRetry } from './room-retry.js';
+import { prepareController } from './controller.js';
+import { installViewportRestore } from './viewport.js';
 import { thumbs } from './thumb.js';
+import { installMenuSends, captureControlTraffic } from './tv-select';
 import { trackClock, until, settleAnimations } from './helpers.js';
 import type { UntilOptions } from './helpers.js';
 
@@ -25,6 +29,8 @@ export class Harness {
   private joinUrl = '';
   readonly errors: ErrorRecord[] = [];
   readonly steps: { name: string; ms: number; status: string; error?: string; notes?: Record<string, number> }[] = [];
+  readonly softFailures: { label: string; step: string; error: string; screenshots: string[] }[] = [];
+  readonly independentFailures: { step: string; error: string }[] = [];
   readonly joins: { name: string; ms: number }[] = [];
   readonly screenshots: string[] = [];
   readonly roomFailures: { websockets: { url: string; event: 'open' | 'close' | 'frameerror'; ms: number; error?: string }[]; console: { type: string; text: string; url: string }[]; requests: { url: string; status: number | null; timing: ReturnType<Request['timing']>; failure: string | null }[] }[] = [];
@@ -77,9 +83,15 @@ export class Harness {
   async init() {
     await mkdir(this.evidence, { recursive: true });
     this.hostContext = await this.browser.newContext({ viewport: hostPresets['1080p'], deviceScaleFactor: 1 });
+    // Auxiliary host tabs (C-24) use the same resize contract without slice changes.
+    if ('on' in this.hostContext) this.hostContext.on('page', page => {
+      this.observe(page, this.labels.size === 0 ? 'host' : `host-tab${String(this.labels.size + 1)}`);
+    });
     this.host = await this.hostContext.newPage(); this.observe(this.host, 'host');
   }
   private observe(page: Page, label: string) {
+    if (this.labels.has(page)) return;
+    installViewportRestore(page);
     this.boundEvaluations(page);
     if ('clock' in page) trackClock(page);
     page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(30000); this.labels.set(page, label);
@@ -106,21 +118,51 @@ export class Harness {
     page.evaluate = ((...args: Parameters<Page['evaluate']>) =>
       deadline(evaluate(...args), this.evaluateTimeoutMs, `page.evaluate (${this.activeStep ?? 'setup'})`)) as Page['evaluate'];
   }
-  async failureShots() {
+  private failureShotsTaken = false;
+  async failureShots(fresh = false) {
+    if (fresh) this.failureShotsTaken = false;
+    if (this.failureShotsTaken) return;
+    this.failureShotsTaken = true;
+    await captureControlTraffic(this, 'slice failure').catch((error: unknown) => { this.note(`Control traffic capture failed: ${String(error)}`, 1); });
+    // Include pages opened directly by slices, even outside the host context.
+    for (const browser of new Set([this.browser, this.phoneEngine?.browser])) {
+      if (!browser || !('contexts' in browser)) continue;
+      for (const context of browser.contexts()) for (const page of context.pages()) {
+        if (!this.labels.has(page)) this.labels.set(page, `page${String(this.labels.size + 1)}`);
+      }
+    }
     await Promise.allSettled([...this.labels].filter(([page]) => !page.isClosed()).map(async ([page, label]) => {
       const file = evidenceName(++this.sequence, label, 'failure');
       await deadline(page.screenshot({ path: join(this.evidence, file), timeout: 5000 }), 6000, 'Failure screenshot');
       this.screenshots.push(file); await this.assertSize();
     }));
   }
-  async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000): Promise<T> {
+  /** Assertion failures are deferred until slice completion; keep navigation outside checks. */
+  async check(label: string, assertion: () => unknown): Promise<void> {
+    if (!this.activeStep) throw new Error('Soft checks must run inside a step');
+    if (this.aborted) throw new Error('UAT run already aborted');
+    try { await assertion(); }
+    catch (error) {
+      if (this.isAborted()) throw error;
+      const failure = { label, step: this.activeStep, error: errorMessage(error), screenshots: [] as string[] };
+      this.softFailures.push(failure);
+      const before = this.screenshots.length;
+      await this.failureShots(true);
+      failure.screenshots = this.screenshots.slice(before);
+    }
+  }
+  async step<T>(name: string, action: () => Promise<T>, timeoutMs?: number, options?: { independent?: false }): Promise<T>;
+  async step<T>(name: string, action: () => Promise<T>, timeoutMs: number | undefined, options: { independent: true }): Promise<T | undefined>;
+  async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000, options: { independent?: boolean } = {}): Promise<T | undefined> {
     if (this.aborted) throw new Error('UAT run already aborted');
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Step timeout must be positive');
+    if (!this.activeStep) this.failureShotsTaken = false;
     const outer = { stepNotes: this.stepNotes, activeStep: this.activeStep, rejectStep: this.rejectStep, expected: this.expected, stepStart: this.stepStart };
     this.expected = [...outer.expected];
+    const softStart = this.softFailures.length;
     const start = performance.now(); this.stepStart = start; this.activeStep = name; this.stepNotes = {};
-    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed', notes: { ...this.stepNotes } }); return result; }
-    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted() && !outer.activeStep) await this.failureShots(); throw error; }
+    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertBrowserErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: this.softFailures.length > softStart ? 'failed' : 'completed', notes: { ...this.stepNotes } }); return result; }
+    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted() && !outer.activeStep) await this.failureShots(); if (options.independent && !this.isAborted()) { this.independentFailures.push({ step: name, error: errorMessage(error) }); return undefined; } throw error; }
     finally { this.expected = outer.expected; this.rejectStep = outer.rejectStep; this.activeStep = outer.activeStep; this.stepNotes = outer.stepNotes; this.stepStart = outer.stepStart; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
   }
   async createRoom() {
@@ -140,12 +182,30 @@ export class Harness {
       const requests = new Map<Request, { url: string; status: number | null }>();
       const onConsole = (message: ConsoleMessage) => { consoleMessages.push({ type: message.type(), text: message.text(), url: message.location().url }); };
       const onRequest = (request: Request) => { if (new URL(request.url()).origin === this.signalOrigin) requests.set(request, { url: request.url(), status: null }); };
-      const onResponse = (response: Response) => { const record = requests.get(response.request()); if (record) record.status = response.status(); };
+      let refused: ((header: string | undefined) => void) | undefined;
+      const roomUrl = `${this.signalOrigin}/rooms`;
+      const onResponse = (response: Response) => {
+        const record = requests.get(response.request()); if (record) record.status = response.status();
+        if (response.status() === 429 && response.url() === roomUrl && response.request().method() === 'POST') {
+          refused?.(response.headers()['retry-after']);
+        }
+      };
       this.host.on('websocket', onWebSocket); this.host.on('console', onConsole); this.host.on('request', onRequest); this.host.on('response', onResponse);
       try {
-        await this.host.goto(`${this.origin}/host`);
+        // Recognise only this endpoint's resource-load 429; a second refusal still
+        // fails the step. Wait outside the request: the app's fetch has a timeout.
+        this.expectError('Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'host', roomUrl);
         const code = this.host.getByLabel(/^Room code /);
-        await code.waitFor({ timeout: 45000 });
+        for (let attempt = 0; ; attempt++) {
+          const refusal = new Promise<{ header: string | undefined }>(resolve => { refused = header => { resolve({ header }); }; });
+          await this.host.goto(`${this.origin}/host`);
+          const result = await Promise.race([code.waitFor({ timeout: 45000 }).then(() => null), refusal]);
+          if (result === null) break;
+          if (attempt > 0) throw new Error('POST /rooms still rate-limited after pacing retry');
+          // Stop the failed page's own reconnect timers while pacing.
+          await this.host.goto('about:blank');
+          await waitForRoomRetry(result.header);
+        }
         this.code = (await code.getAttribute('aria-label') ?? '').replace(/^Room code /, '').replace(/\s/g, '');
         if (!/^[A-Z0-9]{8}$/.test(this.code)) throw new Error('Host did not expose an eight-character room code');
         const qrLabel = await this.host.getByRole('img', { name: /^Join at / }).getAttribute('aria-label');
@@ -157,11 +217,12 @@ export class Harness {
         this.roomFailures.push({ websockets, console: consoleMessages, requests: [...requests].map(([request, record]) => ({ ...record, timing: request.timing(), failure: request.failure()?.errorText ?? null })) });
         throw error;
       } finally { this.host.off('websocket', onWebSocket); for (const clean of cleanSockets) clean(); this.host.off('console', onConsole); this.host.off('request', onRequest); this.host.off('response', onResponse); }
-    }, 80000);
+    }, 150000);
   }
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
   /** Callers own button labels. orWhen is valid only after this phone has completed a click. pressedLabel matches the whole button name in both states. */
   async pressUntilPressed(phone: Page, locatorOrName: Locator | string | RegExp, { orWhen, pressedLabel }: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
+    await prepareController(phone);
     const button = typeof locatorOrName === 'string' || locatorOrName instanceof RegExp
       ? phone.getByRole('button', { name: pressedLabel ?? locatorOrName, exact: true }) : locatorOrName;
     const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
@@ -220,6 +281,17 @@ export class Harness {
       }),
       viewport: phonePresets[preset], reducedMotion: this.motion ? 'reduce' : 'no-preference',
     });
+    // PLAT-023: timestamp controller layout commits before any Menu press can be dropped.
+    await context.addInitScript(() => {
+      new MutationObserver(records => {
+        if (records.some(record => record.target instanceof Element &&
+          (record.target.closest('.ka-layout-engine') !== null || [...record.addedNodes].some(node => node instanceof Element && (node.matches('.ka-layout-engine') || node.querySelector('.ka-layout-engine')))))) {
+          Reflect.set(window, '__uatLastLayoutAt', performance.now());
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    // Capture before channel creation, including slices that bind their own send wrapper (R-08).
+    await context.addInitScript(installMenuSends);
     const page = await context.newPage(); this.phones.push(page); this.observe(page, `phone${String(this.phones.length)}`); return page;
   }
   async joinPhone(name: string) {
@@ -240,7 +312,8 @@ export class Harness {
   }
   async waitSeated(page: Page, name: string, timeout?: number) {
     // A host seat alone cannot prove that the phone received its acknowledgement.
-    await page.getByRole('heading', { name: /You.re in/ }).waitFor(timeout === undefined ? undefined : { timeout });
+    // D-355: the controller replaces the old join heading. Require its acknowledged shell.
+    await page.locator('.phone-lobby[data-seated="true"], .phone-game-page').first().waitFor(timeout === undefined ? undefined : { timeout });
     await this.hostSeat(name).waitFor(timeout === undefined ? undefined : { timeout });
   }
   hostSeatContent() { return this.host.getByRole('list', { name: 'Player seats' }).locator('[data-held]:not([aria-hidden="true"]):not([aria-hidden="true"] *)'); }
@@ -251,16 +324,20 @@ export class Harness {
   hostText() { return this.host.locator('body').innerText(); }
   phoneText(page: Page | undefined = this.phones[0]) { if (!page) throw new Error('No phone'); return page.locator('body').innerText(); }
   thumbs(page: Page) { return thumbs(page); }
-  readonly shotStates: { file: string; unsettled: boolean }[] = [];
+  readonly shotStates: { file: string; unsettled: boolean; liveAnimation?: boolean }[] = [];
   async shot(name: string, target: Page = this.host, clip?: { x: number; y: number; width: number; height: number }, settle = true, allowUnsettled = false) {
     // A still is taken once the page's transitions have ended, so it shows the state its name claims; strips pass settle = false.
     const unsettled = settle ? await this.settleAnimations(target) : false;
+    const live = settle ? await target.evaluate(() => document.getAnimations().filter(a =>
+      (a.playState === 'running' || a.pending) && (a.effect?.getComputedTiming().iterations === Infinity ||
+      (a.effect instanceof KeyframeEffect && a.effect.target instanceof Element && a.effect.target.matches('[data-question-timer-bar], .ka-timer-fill')))).map(() => true)) : [];
+    const liveAnimation = Array.isArray(live) && live.length > 0;
     const viewport = target.viewportSize(); if (viewport) this.viewports.add(`${String(viewport.width)}×${String(viewport.height)}`);
     // Preserve lossless 4K reference captures; compact the remaining evidence for git.
     const lossless = !clip && viewport?.width === hostPresets['4K'].width;
     const file = evidenceName(++this.sequence, this.labels.get(target) ?? 'page', name).replace(/\.png$/, lossless ? '.png' : '.jpg');
     await target.screenshot({ path: join(this.evidence, file), ...(lossless ? { type: 'png' as const } : { type: 'jpeg' as const, quality: 90 }), ...(clip ? { clip } : {}) });
-    this.screenshots.push(file); this.shotStates.push({ file, unsettled }); await this.assertSize();
+    this.screenshots.push(file); this.shotStates.push({ file, unsettled, ...(liveAnimation ? { liveAnimation: true } : {}) }); await this.assertSize();
     if (unsettled && !allowUnsettled) throw new Error(`Screenshot ${file} unsettled after 3000 ms`);
     return { file, unsettled };
   }
@@ -282,7 +359,8 @@ export class Harness {
       }
     }
     // A separate page avoids disturbing or injecting anything into the app under test.
-    const context = await this.browser.newContext(); const page = await context.newPage(); this.boundEvaluations(page);
+    const context = await this.browser.newContext(); const page = await context.newPage(); installViewportRestore(page);
+    this.boundEvaluations(page);
     try {
       const data = await page.evaluate(async ({ sources, times, background }) => {
         const decoded = await Promise.all(sources.map(async source => { const image = new Image(); image.src = source; await image.decode(); return image; }));
@@ -333,7 +411,7 @@ export class Harness {
     if (total > this.maxBytes) throw new Error(`Evidence size ${(total / 1048576).toFixed(2)} MB exceeds --max-mb ${String(this.maxBytes / 1048576)}; reduce captures or raise --max-mb`);
   }
   async save(status = 'running', error?: unknown) {
-    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures };
+    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures, softFailures: this.softFailures, independentFailures: this.independentFailures };
     await writeFile(join(this.evidence, 'REPORT.md'), reportSkeleton(this.slice, this.screenshots, meta).replace(
       'Automated execution only.',
       `Host browser: ${this.engines?.host.engine ?? 'unrecorded'} ${this.engines?.host.version ?? ''}\nPhone browser: ${this.engines?.phone.engine ?? 'unrecorded'} ${this.engines?.phone.version ?? ''}\n\n${this.coverage ? `${this.coverage}\n\n` : ''}Automated execution only.`));
@@ -346,5 +424,10 @@ export class Harness {
     }
     await writeFile(join(this.evidence, 'run.json'), JSON.stringify(manifest, null, 2) + '\n');
   }
-  assertNoUnexpectedErrors() { const errors = this.errors.filter(e => !e.expected); if (errors.length) throw new Error(`Unexpected browser errors: ${JSON.stringify(errors)}`); }
+  assertNoUnexpectedErrors() {
+    this.assertBrowserErrors();
+    const failures = [...this.softFailures.map(f => `${f.step}: ${f.label}: ${f.error}`), ...this.independentFailures.map(f => `${f.step}: ${f.error}`)];
+    if (failures.length) throw new AggregateError(failures.map(message => new Error(message)), `UAT recorded ${String(failures.length)} deferred failure(s):\n${failures.join('\n')}`);
+  }
+  private assertBrowserErrors() { const errors = this.errors.filter(e => !e.expected); if (errors.length) throw new Error(`Unexpected browser errors: ${JSON.stringify(errors)}`); }
 }

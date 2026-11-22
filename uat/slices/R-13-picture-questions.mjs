@@ -1,8 +1,12 @@
+import { phaseWait } from '../../tools/uat/phase-budget';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 // RZ-002, RZ-021, RZ-024: real two-phone picture questions, preload and attribution.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { findPictureSeed } from '../../tools/uat/picture-seed';
 
 /** @param {string} file */
 const picturePath = file => `/${file.replace(/^\/+/, '')}`;
@@ -57,12 +61,7 @@ export default async function pictureQuestions(h) {
   });
   /** @param {() => Promise<boolean>} predicate @param {string} label */
   async function until(predicate, label) {
-    for (let i = 0; i < 400; i++) {
-      if (await predicate()) return;
-      await h.host.clock.runFor(100);
-      await h.host.waitForTimeout(25); // Let real WebRTC deliver while TV time is paused.
-    }
-    assert.fail(`Timed out: ${label}`);
+    await phaseWait(h, predicate, label, 100);
   }
   // Explicitly exceed 80 s for any outer step containing createRoom.
   await h.step('R-13 real room and two fresh phone seats', async () => {
@@ -79,8 +78,8 @@ export default async function pictureQuestions(h) {
   }
   const leader = phones[0]; assert.ok(leader);
   /** @param {string} name */
-  const click = name => leader.getByRole('button', { name, exact: true }).click();
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  const click = name => tvAction(h, leader, name);
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
   await click('Pick a game');
   for (const id of ['peek-poker', 'rabakz']) {
@@ -88,58 +87,40 @@ export default async function pictureQuestions(h) {
     await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
   await click('Select');
-  await leader.getByRole('region', { name: 'Game settings' }).waitFor();
+  await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
 
   // No picture-only setting exists. Search with the actual pure production selector,
   // then apply R-06's existing Uint32 seed override. Never substitute question data.
-  const selection = await h.host.evaluate(async paths => {
-    const bankPath = '/@id/__x00__virtual:rabakz-bank';
+  const bank = await h.step('Read shipped Rabakz bank for picture seed search', () => h.host.evaluate(async () => {
+    const path = '/@id/__x00__virtual:rabakz-bank';
     /** @type {unknown} */
-    const rawBank = await import(bankPath);
-    /** @type {unknown} */
-    const rawSelect = await import(paths.select);
-    /** @type {unknown} */
-    const rawRng = await import(paths.rng);
-    const bankModule = /** @type {{default:{index:import('../../content/rabakz/src/schema').BankIndex,files:{name:string,text:string}[]}}} */ (rawBank);
-    const bank = bankModule.default;
-    const { selectQuestions } = /** @type {typeof import('../../content/rabakz/src/select')} */ (rawSelect);
-    const { createRng, nextFloat } = /** @type {typeof import('../../packages/sim-core/src/rng')} */ (rawRng);
-    const chunks = bank.index.categories.map(entry => {
-      const file = bank.files.find(file => file.name === entry.file); assertFile(file);
-      return { category: entry.id, hash: entry.hash, data: /** @type {unknown} */ (JSON.parse(file.text)) };
-    });
-    /** @param {{text:string}|undefined} file @returns {asserts file is {text:string}} */
-    function assertFile(file) { if (!file) throw new Error('Missing built chunk'); }
-    for (let seed = 1; seed <= 100000; seed++) {
-      const rng = createRng(seed);
-      const selected = selectQuestions({ index: bank.index, chunks, recentlyUsed: [],
-        settings: { count: 10, categories: 'mixed', difficulty: 'mixed', region: 'mixed' }, random: () => nextFloat(rng) });
-      if (!selected.ok) throw new Error(`Selection failed: ${selected.reason}`);
-      const early = selected.questions.slice(0, 5).filter(q => q.picture);
-      if (new Set(early.map(q => q.picture?.file)).size < 3) continue;
-      for (const key of Object.keys(localStorage)) if (key.startsWith('kaki.host-device.game.rabakz.')) localStorage.removeItem(key);
-      const original = crypto.getRandomValues.bind(crypto);
-      crypto.getRandomValues = array => {
-        if (array instanceof Uint32Array && array.length === 1) { array[0] = seed; return array; }
-        return original(array);
-      };
-      return { seed, questions: selected.questions, bankPictureCount: bank.index.categories.reduce((sum, c) => sum + c.pictures.length, 0) };
-    }
-    throw new Error('No seed puts three different pictures in the first five questions');
-  }, {
-    select: `/@fs${new URL('../../content/rabakz/src/select.ts', import.meta.url).pathname}`,
-    rng: `/@fs${new URL('../../packages/sim-core/src/rng.ts', import.meta.url).pathname}`,
-  });
+    const imported = await import(path);
+    return /** @type {{default:{index:import('../../content/rabakz/src/schema').BankIndex,files:{name:string,text:string}[]}}} */ (imported).default;
+  }));
+  // Production selection runs in Node: a long synchronous seed search must never
+  // monopolise the TV event loop or sit inside the harness's evaluate deadline.
+  const selection = await h.step('Find production seed with three early pictures', () => findPictureSeed(bank), 120000);
+  await h.step('Install picture match seed before Start', () => h.host.evaluate(seed => {
+    for (const key of Object.keys(localStorage)) if (key.startsWith('kaki.host-device.game.rabakz.')) localStorage.removeItem(key);
+    const original = crypto.getRandomValues.bind(crypto);
+    crypto.getRandomValues = array => {
+      if (array instanceof Uint32Array && array.length === 1) { array[0] = seed; return array; }
+      return original(array);
+    };
+  }, selection.seed));
   pictureFiles = new Set(selection.questions.flatMap(q => q.picture ? [q.picture.file] : []));
   assert.ok(selection.bankPictureCount >= 60, 'RZ-024 shipped bank has at least 60 pictures');
   await writeFile(join(h.evidence, 'picture-selection.json'), JSON.stringify(selection, null, 2) + '\n');
+  const pictureRounds = selection.questions.flatMap((q, index) => q.picture ? [index + 1] : []);
+  assert.ok(pictureRounds.length >= 3, 'Recorded production selection contains at least three picture questions');
+  const lastPictureRound = pictureRounds[2]; assert.ok(lastPictureRound && lastPictureRound <= selection.questions.length);
   await h.host.clock.install();
   /** @type {Question[]} */
   const shown = [];
   try {
     await h.step('Start real Rabakz match with preloaded pictures', async () => {
       await click('Start');
-      await h.host.locator('.rz-question').waitFor();
+      await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'Picture match question mounted', timeoutMs: 15000 });
       await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
       assert.ok(playing, 'Observed the asset-ready session boundary');
       const preplay = await h.host.evaluate(() => {
@@ -167,7 +148,7 @@ export default async function pictureQuestions(h) {
       }
       assert.deepEqual(network.filter(r => r.duringPlay), [], 'No picture request during play on TV or phones');
     }, 120000);
-    for (let round = 1; round <= 5 && shown.length < 3; round++) await h.step(`R-13 question ${String(round)}`, async () => {
+    for (let round = 1; round <= lastPictureRound && shown.length < 3; round++) await h.step(`R-13 question ${String(round)}`, async () => {
       await until(async () => { const v = await view(); return v?.round === round && v.phase === 'question'; }, 'question');
       const current = await view(); assert.ok(current?.question);
       const q = current.question;
@@ -207,7 +188,7 @@ export default async function pictureQuestions(h) {
         const revealed = await view(); assert.ok(revealed);
         assert.equal(revealed.correct, q.options.indexOf(right));
         assert.ok(revealed.players.some(p => p.name === 'R13Mango' && p.score > 0), 'Phone answer awarded points');
-        await frame.locator('[data-correct="true"]').waitFor();
+        await frame.locator('.rz-option[data-correct="true"]').waitFor();
         assert.ok(await image.evaluate(node => /** @type {HTMLImageElement} */ (node).naturalWidth > 0), 'Reveal retains decoded photo');
         await h.shot(`${label}-reveal-tv`, h.host, undefined, false);
         await h.shot(`${label}-reveal-phone`, leader);

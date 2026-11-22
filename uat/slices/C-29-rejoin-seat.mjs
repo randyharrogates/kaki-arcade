@@ -1,8 +1,12 @@
+import { loadAnswerMap, observeRabakz, currentQuestionId } from '../../tools/uat/rabakz-oracle.js';
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 /** PLAT-007, PLAT-034, PLAT-035. Real Rabakz session; no injected game state.
  * @param {import('../../tools/uat/harness.ts').Harness} h
  */
 export default async function rejoinSeat(h) {
+  await observeRabakz(h.host);
   assert.ok(h.maxPhones >= 3, 'C-29 needs --phones 3');
   await h.createRoom();
   let leader = (await h.joinPhone('Mei')).page;
@@ -10,39 +14,34 @@ export default async function rejoinSeat(h) {
   const third = (await h.joinPhone('Cloud')).page;
   await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
   for (const target of ['peek-poker', 'rabakz']) {
-    await leader.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, leader, 'Next');
     await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();
   }
-  await leader.getByRole('button', { name: 'Select', exact: true }).click();
-  const answers = await h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */
-    const imported = await import(path);
-    const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-    return Object.fromEntries(loaded.default.files.flatMap(file => {
-      /** @type {unknown} */
-      const raw = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-    }));
-  });
-  await leader.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, leader, 'Select');
+  const answers = await loadAnswerMap(h.host);
+  await tvAction(h, leader, 'Start');
   await h.host.locator('.rz-question').waitFor();
   await second.locator('.ka-controller-header').waitFor();
   /** @param {import('playwright').Page} page */
   const identity = async page => page.locator('.ka-controller-header').innerText();
-  const plain = (/** @type {string} */ text) => text.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim();
-  const prompt = await h.host.locator('.rz-question h1').innerText();
-  const right = Object.entries(answers).find(([question]) => plain(question) === plain(prompt))?.[1];
+  /** @param {import('playwright').Page} page */
+  const score = async page => {
+    assert.equal(await h.settleAnimations(page), false, 'Phone score transition settles');
+    // PLAT-035: read the current private view, excluding overlapping outgoing copies.
+    return page.getByRole('region', { name: 'Private display', exact: true })
+      .and(page.locator('.ka-private-panel:not(.ka-private-ghost):not(.outgoing):not([inert]):not(.outgoing *):not([inert] *)'))
+      .getByText(/^Score \d+$/).innerText();
+  };
+  const id = await currentQuestionId(h.host);
+  const right = answers[id];
   assert.ok(right, 'Shipped correct answer');
   await second.getByRole('button', { name: right, exact: true }).click();
   await h.host.locator('.rz-frame[data-reveal="true"]').waitFor();
   // The reveal waits for the leader's Continue (or its own longer timer): press it when offered.
-  const next = leader.getByRole('button', { name: 'Continue', exact: true });
-  if (await next.waitFor({ timeout: 5000 }).then(() => true, () => false)) await next.click().catch(() => undefined);
+  if (await canContinue(h)) await tvAction(h, leader, 'Continue');
   await h.host.locator('.rz-frame:not([data-reveal])').waitFor({ timeout: 60000 });
   const before = await identity(second);
-  const beforeScore = await second.getByText(/^Score \d+$/).innerText();
+  const beforeScore = await score(second);
   assert.notEqual(beforeScore, 'Score 0', 'Randy earns points before dropping');
   // Retain browser localStorage while discarding the page and its sessionStorage.
   const context = second.context();
@@ -50,7 +49,7 @@ export default async function rejoinSeat(h) {
   const waiting = h.host.getByRole('heading', { name: 'Waiting for Randy to rejoin', exact: true });
   await waiting.waitFor();
   for (const [width, height] of [[1920, 1080], [1280, 720]]) {
-    assert.ok(width && height); await h.host.setViewportSize({ width, height });
+    assert.ok(width && height); await resizeViewport(h.host, { width, height });
     await h.shot(`waiting-code-${String(width)}`);
     const code = await h.host.locator('.host-pause .room-code').innerText();
     assert.equal(code.replace(/\s/g, ''), h.code);
@@ -72,7 +71,7 @@ export default async function rejoinSeat(h) {
   await strip;
   await h.host.locator('.host-pause').waitFor({ state: 'detached' });
   assert.equal(await identity(second), before, 'same seat and nickname after code rejoin');
-  assert.equal(await second.getByText(/^Score \d+$/).innerText(), beforeScore, 'same score after rejoin');
+  assert.equal(await score(second), beforeScore, 'same score after rejoin');
   await h.shot('phone-2-same-seat-name-score', second);
   // A fresh browser can choose only an offline name, never a connected seat.
   await second.close(); await waiting.waitFor();
@@ -83,11 +82,11 @@ export default async function rejoinSeat(h) {
   await h.shot('fresh-browser-name-list', fresh);
   await fresh.getByRole('button', { name: /Randy/ }).click();
   await h.host.getByRole('status').filter({ hasText: 'Randy is back on a new phone' }).waitFor();
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.shot('claimed-seat-notice-1920');
   await h.host.locator('.host-pause').waitFor({ state: 'detached' });
   assert.equal(await identity(fresh), before, 'name choice restores the same seat');
-  assert.equal(await fresh.getByText(/^Score \d+$/).innerText(), beforeScore, 'claim keeps earned score');
+  assert.equal(await score(fresh), beforeScore, 'claim keeps earned score');
   const randy = h.host.locator('.rz-seat-row').filter({ hasText: 'Randy' });
   assert.match(await randy.innerText(), /Thinking/);
   assert.doesNotMatch(await randy.innerText(), /Next question/);
@@ -100,13 +99,13 @@ export default async function rejoinSeat(h) {
   await leader.getByRole('button', { name: 'Join', exact: true }).click();
   await h.shot('leader-carry-on', leader);
   for (const [width, height] of [[1920, 1080], [1280, 720]]) {
-    assert.ok(width && height); await h.host.setViewportSize({ width, height }); await h.shot(`tv-waiting-before-carry-on-${String(width)}`);
+    assert.ok(width && height); await resizeViewport(h.host, { width, height }); await h.shot(`tv-waiting-before-carry-on-${String(width)}`);
   }
   await h.host.getByRole('button', { name: 'Carry on without them', exact: true }).focus();
   await h.host.keyboard.press('Enter');
   await h.shot('tv-keyboard-carry-on');
   await h.host.locator('.host-pause').waitFor({ state: 'detached' });
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.shot('tv-after-carry-on-1920');
   // Reconnect, then drop another player to exercise reduced-motion auto resume.
   second = await context.newPage(); await h.openJoin(second, 'Randy');

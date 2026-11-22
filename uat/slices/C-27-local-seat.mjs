@@ -1,3 +1,6 @@
+import { joinKeyboard, focusKeyboardStart } from '../../tools/uat/keyboard.js';
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 /** @typedef {{players: {id: string}[]}} Public */
 /** CTRL-009, PLAT-006, PLAT-021, PLAT-024. Integrator: --phones 1. */
@@ -11,13 +14,18 @@ export default async function localSeat(h) {
       Reflect.set(window, 'c27Public', () => next.state ? loaded.game.publicView(next.state) : null);`) });
   });
   await h.createRoom();
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.getByRole('main', { name: 'Host lobby' }).waitFor();
-  await h.host.keyboard.press('KeyJ');
-  await h.host.getByText('L: leave', { exact: true }).waitFor();
-  /** @param {string} key */
-  async function press(key) { await h.host.keyboard.press(key); await h.host.waitForTimeout(600); }
-  await press('Enter'); await press('ArrowRight'); await press('Enter'); await press('Enter');
+  await joinKeyboard(h.host);
+  await h.host.keyboard.press('Enter');
+  await h.host.locator('.game-tile[data-focused="true"]').waitFor();
+  await h.settleAnimations();
+  await h.host.keyboard.press('ArrowRight');
+  await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
+  await h.settleAnimations();
+  await h.host.keyboard.press('Enter');
+  await focusKeyboardStart(h.host);
+  await h.host.keyboard.press('Enter');
   const refusal = 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.';
   await h.host.locator('.setup-mirror-problem [role="status"]').filter({ hasText: refusal }).waitFor();
   assert.equal(await h.host.getByRole('main', { name: 'Game picker' }).count(), 1);
@@ -29,11 +37,11 @@ export default async function localSeat(h) {
   const phone = await h.newPhone(); await h.openJoin(phone, 'Fern');
   await phone.getByRole('button', { name: 'Join', exact: true }).click();
   // Joining mid-setup goes straight to the setup controls, not the lobby's "You're in"; the TV heading names the seated phone.
-  await h.host.getByRole('heading', { name: 'Fern starts on their phone', exact: true }).waitFor();
-  await phone.getByRole('button', { name: 'Start', exact: true }).waitFor();
+  await h.host.getByRole('heading', { name: 'Fern starts with ○', exact: true }).waitFor();
+  await phone.locator('[data-part="console-menu-choose"] button').waitFor();
   await h.host.locator('.picker-player-text').filter({ hasText: 'Player 1' }).getByText('Watching', { exact: true }).waitFor();
   await h.shot('02-phone-leads-tv-watching');
-  await press('Enter');
+  await tvAction(h, phone, 'Start');
   await h.host.locator('.pp-table[data-phase="pick"]').waitFor({ timeout: 60000 });
   const grid = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="grid"] button');
   // The phone shows "Watch the TV" while the cards are memorised; its grid appears when picking opens.

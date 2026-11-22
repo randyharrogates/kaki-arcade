@@ -1,52 +1,112 @@
-import { chooseLevel, stick, readyPhones } from './T-17-one-level.mjs';
+import { postconditions } from '../../tools/uat/postconditions';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
+import { chooseLevel, stick } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
+/** Measure distinct header parts without treating parent/child containment as overlap.
+ * @param {Element} header
+ */
+export function cookHeaderGeometry(header) {
+  const status = header.querySelector('.ka-controller-heading');
+  const name = header.querySelector('.ka-controller-player strong');
+  const link = header.querySelector('.ka-controller-link');
+  const seat = header.querySelector('.ka-controller-seat');
+  const player = header.querySelector('.ka-controller-player');
+  const session = header.querySelector('.phone-session-button');
+  // Seat and nickname are siblings inside player; never compare a child
+  // with its containing player box. Keep all pairs between outer parts.
+  /** @type {[string, Element | null][]} */
+  const outer = [['player', player], ['status', status], ['link', link], ['session', session]];
+  /** @type {[string, Element | null, string, Element | null][]} */
+  const pairs = [['seat', seat, 'nickname', name], ...outer.flatMap(([label, node], i) =>
+    outer.slice(i + 1).map(([otherLabel, other]) => /** @type {[string, Element | null, string, Element | null]} */ ([label, node, otherLabel, other])))];
+  const overlappingPairs = pairs.flatMap(([label, node, otherLabel, other]) => {
+    const a = node?.getBoundingClientRect(), b = other?.getBoundingClientRect();
+    return a?.width && b?.width && a.left < b.right - 1 && b.left < a.right - 1
+      && a.top < b.bottom - 1 && b.top < a.bottom - 1 ? [`${label}/${otherLabel}`] : [];
+  });
+  return {
+    status: status?.textContent,
+    instructionFits: !!status && status.scrollWidth <= status.clientWidth + 1 && status.scrollHeight <= status.clientHeight + 1,
+    name: name?.textContent, title: name?.getAttribute('title'),
+    nameFits: !!name && (name.scrollWidth <= name.clientWidth + 1 || name.getAttribute('title') === name.textContent && getComputedStyle(name).textOverflow === 'ellipsis'),
+    connected: link?.querySelector('.ka-controller-word')?.textContent, role: link?.getAttribute('role'),
+    overlap: overlappingPairs.length > 0, overlappingPairs,
+  };
+}
 /** TR-064 TR-061; D-355, D-359, D-362. @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function cookPicker(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones,4,'Use --phones 4');
   await h.createRoom();
   const phones=[];
   for(let i=0;i<3;i++) {
     const phone=await h.newPhone(); phones.push(phone);
-    await phone.setViewportSize({width:844,height:390});
+    await resizeViewport(phone, {width:844,height:390});
     await h.openJoin(phone,`Cook ${String(i+1)}`);
     await phone.getByRole('button',{name:'Join',exact:true}).click();
     await h.waitSeated(phone,`Cook ${String(i+1)}`);
   }
   const leader=phones[0],second=phones[1];assert.ok(leader&&second);
-  await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
+  await tvAction(h, leader, 'Pick a game');
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-  await leader.getByRole('button',{name:'Select',exact:true}).click();
-  await leader.getByRole('button',{name:'Start',exact:true}).click();
+  await tvAction(h, leader, 'Select');
+  await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader);
   for(const size of [{width:390,height:844},{width:667,height:375},{width:844,height:390}]) {
-    await leader.setViewportSize(size);
+    await resizeViewport(leader, size);
     await leader.locator('.ka-layout-engine[data-fits="true"]').waitFor();
-    assert.equal(await leader.locator('.ka-layout-engine button').count(),2);
+    await check('T-09-cook-picker post-condition 27', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),2); });
+    await check(`D-431–434 cook-picker header ${String(size.width)}`, async () => {
+      const geometry = await leader.locator('.ka-controller-header').evaluate(cookHeaderGeometry);
+      await check(`cook header status ${String(size.width)}`, () => { assert.equal(geometry.status, 'Cap · ○ to take'); });
+      await check(`cook header instructionFits ${String(size.width)}`, () => { assert.equal(geometry.instructionFits, true, JSON.stringify(geometry)); });
+      await check(`cook header nameFits ${String(size.width)}`, () => { assert.equal(geometry.nameFits, true, JSON.stringify(geometry)); });
+      await check(`cook header role ${String(size.width)}`, () => { assert.equal(geometry.role, 'status'); });
+      await check(`cook header connected ${String(size.width)}`, () => { assert.equal(geometry.connected, 'Connected'); });
+      await check(`cook header overlap ${String(size.width)}`, () => { assert.equal(geometry.overlap, false, JSON.stringify(geometry)); });
+    });
     await h.shot(`phone-remote-${String(size.width)}`,leader);
   }
-  await leader.setViewportSize({width:844,height:390});
+  await resizeViewport(leader, {width:844,height:390});
   for(const size of [{width:1920,height:1080},{width:1280,height:720}]) {
-    await h.host.setViewportSize(size);await h.shot(`tv-picker-${String(size.width)}`);
+    await resizeViewport(h.host, size);await h.shot(`tv-picker-${String(size.width)}`);
   }
   // Seat 2 starts on Uncle. Move left to Cap, taken by Seat 1, to inspect refusal.
   await leader.locator('[data-part="circle"] button').click();
-  await stick(second,-1,0,55);
-  await second.getByText('Taken by Seat 1',{exact:true}).waitFor();
+  // D-355: taken ownership is shown on the TV tile, readiness in its seat footer.
+  const cap = h.host.locator('.tr-cook-card').filter({has: h.host.getByText('Cap',{exact:true})});
+  await cap.getByText('✓ Taken · Seat 1',{exact:true}).waitFor();
+  await stick(second,-1,0,() => h.until(async () => {
+    const badge = await h.host.locator('.tr-cook-cursor').getByLabel('Seat 2',{exact:true}).boundingBox();
+    const tile = await cap.boundingBox();
+    return !!badge && !!tile && badge.x >= tile.x && badge.x + badge.width <= tile.x + tile.width
+      && badge.y >= tile.y && badge.y + badge.height <= tile.y + tile.height;
+  },{label:'Seat 2 TV cursor reaches the taken Cap tile',timeoutMs:5000}));
+  await h.host.locator('.tr-cook-person').filter({has: h.host.getByLabel('Seat 1',{exact:true})}).getByText('Cook 1 · Cap · ✓ Ready',{exact:true}).waitFor();
   await second.locator('[data-part="circle"] button').click();
+  await cap.getByText('✓ Taken · Seat 1',{exact:true}).waitFor();
+  await h.host.getByText('Cook 2 · choosing',{exact:true}).waitFor();
   await h.shot('phone-taken',second);
-  await stick(second,1,0,55);
-  await second.getByText('You are on Uncle · Circle to take',{exact:true}).waitFor();
+  await stick(second,1,0,() => h.until(async () => await second.getByText('Uncle · ○ to take',{exact:true}).isVisible(),{label:'Seat 2 returns to Uncle with stick held',timeoutMs:5000}));
+  await second.getByText('Uncle · ○ to take',{exact:true}).waitFor();
   const fourth=await h.newPhone(); phones.push(fourth);
-  await fourth.setViewportSize({width:844,height:390});
+  await resizeViewport(fourth, {width:844,height:390});
   await h.openJoin(fourth,'Cook 4');await fourth.getByRole('button',{name:'Join',exact:true}).click();
   // A joiner receives the lowest head not assigned to an existing seat.
-  await fourth.getByText('You are on Makcik · Circle to take',{exact:true}).waitFor();
+  await fourth.getByText('Makcik · ○ to take',{exact:true}).waitFor();
   await h.shot('phone-join-lowest-free',fourth);await h.shot('tv-join-during-pick');
-  await stick(fourth,0,1,55);
-  await fourth.getByText('You are on Songkok · Circle to take',{exact:true}).waitFor();
+  await stick(fourth,0,1,() => h.until(async () => await fourth.getByText('Songkok · ○ to take',{exact:true}).isVisible(),{label:'Seat 4 reaches Songkok with stick held',timeoutMs:5000}));
+  await fourth.getByText('Songkok · ○ to take',{exact:true}).waitFor();
   // Release Seat 1 before taking all cooks through the shared Circle flow.
   await leader.locator('[data-part="cross"] button').click();
-  await readyPhones(phones);
+  await leader.getByText('Cap · ○ to take',{exact:true}).waitFor();
+  await h.host.getByText('Cook 1 · choosing',{exact:true}).waitFor();
+  await readyPhones(phones,h.host);
+  await enterLevelPlay(phones,h.host);
   await h.host.locator('.tr-cook-picker[hidden]').waitFor({state:'attached'});
   await h.shot('tv-round-picked-heads');
+  if (appFaults.length) throw new AggregateError(appFaults, 'T-09-cook-picker: App faults found; independent post-conditions completed');
 }

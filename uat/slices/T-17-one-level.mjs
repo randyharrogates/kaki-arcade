@@ -1,5 +1,9 @@
+import { coopResults, postconditions } from '../../tools/uat/postconditions';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+import { tvAction } from '../../tools/uat/tv-select';
+// D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
-import { floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk.js';
+import { faceStation, floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('../../tools/uat/harness.ts').Harness} Harness */
 /** @param {Page} host */
@@ -16,29 +20,21 @@ export async function joinPhones(h,count,existing=[]) {
   }
   return phones;
 }
-/** @param {Page[]} phones */
-export async function readyPhones(phones) {
-  for(const phone of phones) {
-    const circle=phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
-    await circle.waitFor({timeout:30000});
-    const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
-    for (let attempt=0; attempt<5 && !await acknowledged(); attempt++) {
-      await circle.click();
-      await phone.waitForFunction(()=>document.querySelector('.ka-controller-heading')?.textContent==='Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, {timeout:2000}).catch(()=>undefined);
-    }
-    assert.ok(await acknowledged(), 'Circle must ready the seat or leave the selection remote');
-  }
-}
 /** Choose through real leader input, acknowledging each move and the kitchen mount.
- * @param {Harness} h @param {Page} leader @param {number} index */
-export async function chooseLevel(h,leader,index=0) {
+ * @param {Harness} h @param {Page} leader @param {number | string} selection */
+export async function chooseLevel(h,leader,selection=0) {
+  const { LEVELS, ARENAS } = await import('../../games/tabao-rush/src/levels/catalogue');
   const cards=h.host.locator('.tr-level-select:not([hidden]) .tr-level-card');
   await cards.first().waitFor();
-  for(let move=0;move<8;move++) {
+  const catalogue = await cards.count() === ARENAS.length ? ARENAS : LEVELS;
+  const index = typeof selection === 'number' ? selection : catalogue.findIndex(level => level.id === selection);
+  assert.ok(index >= 0, `Missing intended level ${String(selection)}`);
+  const count = catalogue.length;
+  for(let move=0;move<count;move++) {
     const current=await cards.evaluateAll(nodes=>nodes.findIndex(node=>node.getAttribute('aria-current')==='true'));
     if(current===index)break;
-    const direction=(index-current+8)%8>4?-1:1;
-    const next=(current+direction+8)%8;
+    const direction=(index-current+count)%count>count/2?-1:1;
+    const next=(current+direction+count)%count;
     const box=await leader.locator('[data-part="move-level"] .ka-stick').boundingBox();assert.ok(box);
     for(let attempt=0;attempt<5;attempt++) {
       await leader.mouse.move(box.x+box.width/2,box.y+box.height/2);await leader.mouse.down();
@@ -52,12 +48,52 @@ export async function chooseLevel(h,leader,index=0) {
   }
   assert.equal(await cards.nth(index).getAttribute('aria-current'),'true');
   const kitchen=h.host.getByRole('region',{name:'Cook picker'});
-  for(let attempt=0;attempt<20&&!await kitchen.isVisible();attempt++) {
-    const choose=leader.getByRole('button',{name:'Choose',exact:true});
-    if(await choose.isVisible())await choose.click();
-    await kitchen.waitFor({timeout:2000}).catch(()=>undefined);
+  const development=await h.host.evaluate(()=>Reflect.has(document.querySelector('[data-tr-texture-bytes]') ?? {},'__trView'));
+  const build=development?'development':'production';
+  if(development)await leader.evaluate(()=>{
+    if(Reflect.has(window,'x14ChooseWire'))return;
+    /** @type {string[]} */ const wire=[];
+    Reflect.set(window,'x14ChooseWire',wire);
+    const channels=new WeakSet();
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- forwarded with the original channel as this.
+    const send=/** @type {(this: RTCDataChannel, data: string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>) => void} */ (/** @type {unknown} */ (RTCDataChannel.prototype.send));
+    /** @param {string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>} data */
+    RTCDataChannel.prototype.send=function(data) {
+      if(!channels.has(this)) {
+        channels.add(this);
+        this.addEventListener('message',event=>{wire.push(`received: ${String(event.data)}`);if(wire.length>200)wire.shift();});
+      }
+      wire.push(`sent: ${typeof data==='string'?data:'[binary payload]'}`);
+      if(wire.length>200)wire.shift();
+      send.call(this,data);
+    };
+  });
+  for(let attempt=0;attempt<2;attempt++) {
+    await leader.getByRole('button',{name:'Choose',exact:true}).click();
+    try { await kitchen.waitFor({timeout:60000}); break; }
+    catch(error) {
+      const sameCard=await cards.nth(index).isVisible() && await cards.nth(index).getAttribute('aria-current')==='true';
+      if(attempt===1 || !sameCard) {
+        await h.shot('choose-level-picker-entry-failure');
+        const diagnostics=development?{view:await view(h.host),wire:await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire')))}:undefined;
+        throw new Error(`Picker missing after Choose; build=${build}; diagnostics=${JSON.stringify(diagnostics)}`,{cause:error});
+      }
+    }
   }
   await kitchen.waitFor();
+  // Observe the same public readiness signals in both builds; never rely on a dev hook.
+  await leader.locator('.ka-controller-heading').filter({hasText:/○ to take|Ready/}).waitFor();
+  const statuses=await kitchen.locator('.tr-cook-card .tr-cook-taken').allTextContents();
+  const heading=await leader.locator('.ka-controller-heading').innerText();
+  const entry=development?await view(h.host):undefined;
+  const wire=development?await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire'))):undefined;
+  const message=`app fault: leader Ready on picker entry after single Choose; build=${build}; TV statuses=${JSON.stringify(statuses)}; phone heading=${JSON.stringify(heading)}; view=${JSON.stringify(entry)}; sent receipts/revisions=${JSON.stringify(wire)}`;
+  const tvNotReady=statuses.length===8 && !statuses.some(status=>status.trim()==='✓ Taken · Seat 1');
+  const phoneNotReady=heading.includes('○ to take') && !heading.includes('Ready');
+  if(!tvNotReady || !phoneNotReady || (development && entry?.picks?.[0]?.ready!==false))await h.shot('choose-level-ready-on-entry-app-fault');
+  assert.ok(tvNotReady,message);
+  assert.ok(phoneNotReady,message);
+  if(development)assert.equal(entry?.picks?.[0]?.ready,false,message);
   // Visible kitchen controls imply its assets and mount are ready, in production too.
   await h.host.locator('[data-tr-texture-bytes]').filter({has:h.host.locator('.tr-cook-picker:not([hidden])')}).waitFor();
 }
@@ -66,19 +102,18 @@ export async function start(h,phones,index=0) {
   const leader=phones[0];assert.ok(leader);
   await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-  await leader.getByRole('button',{name:'Select',exact:true}).click();await leader.getByRole('button',{name:'Start',exact:true}).click();
+  await tvAction(h, leader, 'Select');await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader,index);
-  await readyPhones(phones);
-  await leader.getByRole('button',{name:'Skip tutorial',exact:true}).click();
-  await leader.getByRole('button',{name:'Skip tutorial',exact:true}).waitFor({state:'hidden'});
+  await readyPhones(phones,h.host);
+  await enterLevelPlay(phones,h.host);
   await leader.locator('[data-part="cross"] button').waitFor();
 }
-/** @param {Page} phone @param {number} x @param {number} y @param {number} ms */
-export async function stick(phone,x,y,ms) {
-  const box=await phone.locator('.ka-stick').boundingBox();assert.ok(box);
+/** @param {Page} phone @param {number} x @param {number} y @param {number | (() => Promise<unknown>)} msOrAcknowledgement */
+export async function stick(phone,x,y,msOrAcknowledgement) {
+  const box=await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
   const cx=box.x+box.width/2,cy=box.y+box.height/2;
   await phone.mouse.move(cx,cy);await phone.mouse.down();
-  try {await phone.mouse.move(cx+x*89,cy+y*89);await phone.waitForTimeout(ms);}finally{await phone.mouse.up();}
+  try {await phone.mouse.move(cx+x*89,cy+y*89);if(typeof msOrAcknowledgement==='function')await msOrAcknowledgement();else await phone.waitForTimeout(msOrAcknowledgement);}finally{await phone.mouse.up();}
 }
 /** Hold real pointer input until the host acknowledges it; always release on failure.
  * @param {Harness} h @param {Page} phone @param {string} control
@@ -132,15 +167,12 @@ async function walk(h,phone,tile) {
   const route=floorRoute(level,cook,goal);
   await walkPoints(phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
     route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
-  for(let attempt=0;attempt<30;attempt++){
-    if((await view(h.host)).cooks[0]?.targetTile===tile)return;
-    await stick(phone,-vx*0.2,-vy*0.2,21);
-  }
-  assert.equal((await view(h.host)).cooks[0]?.targetTile,tile,`Failed to face target tile ${String(tile)} after 30 short nudges`);
+  await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
+    level,tile,{x:-vx,y:-vy});
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
 async function still(h,name,phones) {
-  for(const page of [h.host,...phones])await page.evaluate(async()=>{await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined)));});
+  for(const page of [h.host,...phones]) assert.equal(await h.settleAnimations(page), false, 'Still animations settle');
   await h.shot(`tv-${name}`);for(const [i,p] of phones.entries())await h.shot(`phone-${String(i+1)}-${name}`,p);
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
@@ -161,9 +193,11 @@ async function finish(h) {
 }
 /** @param {Harness} h */
 export default async function oneLevel(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones,8,'Use --phones 8');await h.host.setViewportSize({width:1920,height:1080});await h.createRoom();
   const solo=await joinPhones(h,1),phone=solo[0];assert.ok(phone);
-  await h.step('Solo level 1, tutorial skipped',async()=>{await start(h,solo);assert.equal((await view(h.host)).level.id,'kopitiam-first-shift');await still(h,'solo-start',solo);});
+  await h.step('Solo level 1, tutorial skipped',async()=>{await start(h,solo);await check('T-17-one-level post-condition 195', async () => { assert.equal((await view(h.host)).level.id,'kopitiam-first-shift'); });await still(h,'solo-start',solo);});
   await h.step('Cook and serve chicken rice using the paired phone',async()=>{
     const level=(await view(h.host)).level;
     const station=(/** @type {string} */ kind)=>level.tiles.findIndex(t=>t.kind==='station'&&t.stationType===kind&&!t.ingredient);
@@ -176,13 +210,14 @@ export default async function oneLevel(h) {
     }
     await cross(h,phone);await walk(h,phone,station('serving'));
     await h.frameStrip('dish-served',h.host,{frames:8,everyMs:89,checkFrame:async i=>{if(i===1)await cross(h,phone);}});
-    assert.ok(((await view(h.host)).kitchens[0]?.score ?? 0)>=100);await still(h,'served',solo);
+    await check('T-17-one-level post-condition 213', async () => { assert.ok(((await view(h.host)).kitchens[0]?.score ?? 0)>=100); });await still(h,'served',solo);
   },180000);
-  await h.step('Solo results',async()=>{await finish(h);await phone.getByRole('button',{name:'Play again',exact:true}).waitFor();await still(h,'solo-results',solo);},240000);
+  await h.step('Solo results',async()=>{await finish(h);await h.host.getByText('Play again',{exact:true}).waitFor(); // D-355: the choice is on the TV; the phone is the remote
+    await check('T-17-one-level post-condition 211', async () => { assert.equal(await phone.getByRole('button',{name:'Play again',exact:true}).count(),0,'No Play again button on the phone (D-355)'); });await coopResults(h.host, 1, check);await check('D-436 solo Results status', async () => { assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Play again · ✕ Game picker']); });await still(h,'solo-results',solo);},240000);
   await h.step('New room: three cooks, fourth phone joins mid-round, eight phones connected',async()=>{
     const oldCode=h.code;
     await h.host.goto(h.origin);await h.host.evaluate(()=>{sessionStorage.clear();});await h.createRoom();
-    assert.notEqual(h.code,oldCode,'The TV opened a new room');
+    await check('T-17-one-level post-condition 215', () => { assert.notEqual(h.code,oldCode,'The TV opened a new room'); });
     const phones=await joinPhones(h,3,solo);await start(h,phones);await still(h,'three-cooks',phones);
     for(let i=3;i<8;i++) {
       const p=await h.newPhone();await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();phones.push(p);
@@ -192,13 +227,14 @@ export default async function oneLevel(h) {
     }
     const threeBefore=(await view(h.host)).cooks;
     await movingStrip(h,'cooks-moving',phones.slice(0,3));
-    const threeAfter=(await view(h.host)).cooks;assert.ok(threeAfter.length>=3&&threeAfter.every(c=>{const old=threeBefore.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}),'a cook did not move in the three-cook strip');
+    const threeAfter=(await view(h.host)).cooks;await check('T-17-one-level post-condition 230', () => { assert.ok(threeAfter.length>=3&&threeAfter.every(c=>{const old=threeBefore.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}),'a cook did not move in the three-cook strip'); });
     await still(h,'eight-phones-five-watching',phones);
-    await finish(h);const leader=phones[0];assert.ok(leader);await leader.getByRole('button',{name:'Play again',exact:true}).click();await chooseLevel(h,leader);await readyPhones(phones);
-    await phones[3]?.locator('[data-part="cross"] button').waitFor();assert.equal((await view(h.host)).cooks.length,8);
+    await finish(h);const leader=phones[0];assert.ok(leader);await tvAction(h, leader, 'Play again');await chooseLevel(h,leader);await readyPhones(phones,h.host);
+    await phones[3]?.locator('[data-part="cross"] button').waitFor();await check('T-17-one-level post-condition 228', async () => { assert.equal((await view(h.host)).cooks.length,8); });
     const before=(await view(h.host)).cooks;
     await movingStrip(h,'eight-cooks-moving',phones);
-    const after=(await view(h.host)).cooks;assert.ok(after.every(c=>{const old=before.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}));
+    const after=(await view(h.host)).cooks;await check('T-17-one-level post-condition 236', () => { assert.ok(after.every(c=>{const old=before.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;})); });
     await still(h,'play-again-eight-cooks',phones);
   },360000);
+  if (appFaults.length) throw new AggregateError(appFaults, 'T-17-one-level: App faults found; independent post-conditions completed');
 }

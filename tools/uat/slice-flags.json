@@ -1,0 +1,543 @@
+{
+  "C-14-unsupported-browser": {
+    "flags": [
+      "--production",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Production build and preview through the shared runner"
+  },
+  "C-29d-production-chip": {
+    "flags": [
+      "--production",
+      "--phones",
+      "3",
+      "--frames",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Production build and preview through the shared runner"
+  },
+  "P-08-production-atlas": {
+    "flags": [
+      "--production",
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Production build and preview through the shared runner"
+  },
+  "K-12-fullscreen": {
+    "flags": [
+      "--phones",
+      "1",
+      "--phone-browser",
+      "chromium",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Explicit Chromium Android emulation assertion"
+  },
+  "X-13-wok-kaki-versus": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "50",
+      "--max-mb",
+      "128",
+      "--frames"
+    ],
+    "reason": "Documented frame-strip invocation"
+  },
+  "C-18-final-hint": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "K-10-selected-card": {
+    "flags": [
+      "--phones",
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "T-09-cook-picker": {
+    "flags": [
+      "--phones",
+      "4",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "P-13-steady-mode": {
+    "flags": [
+      "--phones",
+      "3",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "PP-033 three-phone Steady rounds; solo PP-011 best-score coverage requires a separate --phones 1 invocation"
+  },
+  "P-12-shared-cards": {
+    "flags": [
+      "--phones",
+      "3",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "T-10-tutorial": {
+    "flags": [
+      "--phones",
+      "3",
+      "--timeout-min",
+      "30",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion; full-frame real round allows a 20-minute step plus tutorial setup and replay"
+  },
+  "X-12-rabakz-teams": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "C-21-late-joiner-team": {
+    "flags": [
+      "--phones",
+      "4",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "C-12-host-keyboard": {
+    "flags": [
+      "--phones",
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "C-15-console-e2e": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "C-25-detail-benchmark": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "R-19-rabakz-phone-polish": {
+    "flags": [
+      "--phones",
+      "3",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "X-11-tv-selection": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "25",
+      "--max-mb",
+      "64"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "R-13-picture-questions": {
+    "flags": [
+      "--phones",
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "A-12-music": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "X-05-browser-matrix": {
+    "flags": [
+      "--phones",
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "R-15-team-chips": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "T-08-controller": {
+    "flags": [
+      "--phones",
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "P-10-final-scoreboard": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "R-18-tv-streak": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "T-17-one-level": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Exact phone-count assertion"
+  },
+  "C-11-team-setup": {
+    "flags": [
+      "--phones",
+      "4",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Four-phone team setup assertion"
+  },
+  "P-07-full-match": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "24"
+    ],
+    "reason": "Earlier rerun chain evidence cap"
+  },
+  "T-07-tv-renderer": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "48"
+    ],
+    "reason": "Earlier rerun chain evidence cap"
+  },
+  "R-06-solo-best": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "RZ-013 solo best matches, followed by a second phone for multiplayer exclusion"
+  },
+  "R-17-no-answer": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "C-27-local-seat": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-01-controller-shell": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-02-left-stick": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-03-buttons": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-04-layout-engine": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-05-private-panel": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-11-could-not-connect": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "R-07-pause-levels": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "D-282 Rabakz requires one phone; TV keyboard drives RZ-033 pause levels"
+  },
+  "X-03-privacy-credits": {
+    "flags": [
+      "--max-mb",
+      "32"
+    ],
+    "reason": "DATA-001..005 distinct legal page sections and viewports require the full still set"
+  },
+  "X-04-counts": {
+    "flags": [
+      "--phones",
+      "1",
+      "--signal-var",
+      "COUNTS_DEV_READ:true"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "A-09-shell-imagery": {
+    "flags": [
+      "--phones",
+      "1"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "R-02-phone-layouts": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "P-06-table-in-console": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-09-game-picker": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-16b-private-panel": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "P-03-phone-pick": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-23-host-kick": {
+    "flags": [
+      "--phones",
+      "3"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "P-05-scores-podium": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-17-late-join": {
+    "flags": [
+      "--phones",
+      "3"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "R-08-full-match": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-29-rejoin-seat": {
+    "flags": [
+      "--phones",
+      "3"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-08-join-page": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-16-start-game": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  }
+}

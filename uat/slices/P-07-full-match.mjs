@@ -1,3 +1,6 @@
+import { pressOnce } from '../../tools/uat/press-once.js';
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-001..013, PP-020..022, PP-030..032, PLAT-033 (see slice note for limits).
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -87,36 +90,7 @@ export default async function fullMatch(h) {
   };
   /** @param {string} name @param {import('playwright').Page} page */
   const still = async (name,page) => {
-    let expired = false;
-    const settled = async () => {
-      let quiet = 0;
-      while (quiet < 2 && !expired) {
-        const count = await page.evaluate(async () => {
-          const running = document.getAnimations().filter(a =>
-            (a.playState === 'running' || a.pending) && a.effect?.getComputedTiming().iterations !== Infinity);
-          await Promise.all(running.map(a => a.finished.catch(() => undefined)));
-          return running.length;
-        });
-        quiet = count === 0 ? quiet + 1 : 0;
-        // Use the runner's clock: the host's page timers are deliberately paused.
-        await new Promise(resolve => setTimeout(resolve,20));
-      }
-    };
-    let timer;
-    try {
-      await Promise.race([settled(),new Promise((_,reject) => {
-        timer = setTimeout(() => {
-          expired = true;
-          reject(new Error(`Still ${name}: finite animations did not settle within 3000 ms`));
-        },3000);
-      })]);
-    } finally { clearTimeout(timer); }
-    if(page===h.host && (await view()).phase==='reveal') {
-      // document.getAnimations() cannot see the canvas requestAnimationFrame flip.
-      await h.host.clock.runFor(600); // More than duration.slow (377 ms).
-      await h.host.waitForFunction(n=>document.querySelectorAll('.pp-hands li').length===n,phones.length);
-    }
-    await h.shot(name,page,undefined,false);
+    await h.shot(name,page);
   };
   /** @param {string} label */ const shots = async label => {
     await h.host.clock.runFor(600);
@@ -128,7 +102,7 @@ export default async function fullMatch(h) {
     await step('Lobby: all phones join through real pairing', async () => {
       for (let i=0;i<h.maxPhones;i++) {
         const phone = await h.newPhone(); phones.push(phone);
-        await phone.setViewportSize({width:844,height:390});
+        await resizeViewport(phone, {width:844,height:390});
         // CSS-resolution stills avoid ninefold pixel duplication from mobile DPR 3.
         const screenshot=phone.screenshot.bind(phone);
         phone.screenshot=options=>screenshot({...options,scale:'css'});
@@ -161,11 +135,11 @@ export default async function fullMatch(h) {
     });
     const leader = phones[0]; assert.ok(leader);
     await step('Picker → default five rounds → Start real Ali Bomb',async () => {
-      await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
-      await leader.getByRole('button',{name:'Next',exact:true}).click();
+      await tvAction(h, leader, 'Pick a game');
+      await tvAction(h, leader, 'Next');
       await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-      await leader.getByRole('button',{name:'Select',exact:true}).click();
-      await leader.getByRole('button',{name:'Start',exact:true}).click();
+      await tvAction(h, leader, 'Select');
+      await tvAction(h, leader, 'Start');
       await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
       await h.host.clock.install();
       await h.host.clock.pauseAt(await h.host.evaluate(() => new Date(Date.now()+50)));
@@ -217,9 +191,8 @@ export default async function fullMatch(h) {
           const phone=required(phones[i], `phone ${String(i+1)}`);
           for(const cell of (pairs[i] ?? [])) {
             taps[i]=required(taps[i], 'tap count')+1;
-            await phone.getByRole('button',{name:`Card ${String(cell+1)}`,exact:true}).click();
-            await h.host.clock.runFor(50);
-            await phone.locator(`[data-target="grid:${String(cell)}"][data-state="selected"]`).waitFor();
+            await pressOnce(h, phone, phone.getByRole('button',{name:`Card ${String(cell+1)}`,exact:true}),
+              () => phone.locator(`[data-target="grid:${String(cell)}"][data-state="selected"]`).isVisible(), `Card ${String(cell+1)}`);
           }
           if(i===0) {
             assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-state="selected"]').count(),2);
@@ -323,14 +296,27 @@ export default async function fullMatch(h) {
             assert.deepEqual(Object.keys(m).sort(),['v','t','rev','view'].sort());
             // A cleared private view (view: null) carries nothing and is allowed.
             if(m.view===null) continue;
-            // The leader's remove-a-player list (C-23) carries only public seat numbers and names.
-            const shell=/** @type {{kind?: unknown, players?: Record<string, unknown>[]}} */ (/** @type {unknown} */ (m.view));
+            // D-355/D-375: the shell roster carries public leader/name/seat/connection data.
+            const shell=/** @type {{kind?: unknown, leaderName?: unknown, players?: Record<string, unknown>[], message?: unknown, countdown?: unknown}} */ (/** @type {unknown} */ (m.view));
+            // PLAT-008/034: exact shell rejoin payload, with public names only.
+            if(shell.kind==='rejoin-waiting') {
+              assert.deepEqual(Object.keys(shell).sort(),['countdown','kind','message']);
+              assert.ok(shell.countdown===null || (typeof shell.countdown==='number' && Number.isInteger(shell.countdown) && shell.countdown>=1 && shell.countdown<=3));
+              const names=required(current, 'TV public view').players.map(p=>p.name);
+              const messages=names.flatMap(a=>[`Waiting for ${a} to rejoin`,...names.filter(b=>b!==a).map(b=>`Waiting for ${a} and ${b} to rejoin`)]);
+              for(let count=3;count<=names.length;count++) messages.push(`Waiting for ${String(count)} players to rejoin`);
+              assert.ok(shell.message===null || (typeof shell.message==='string' && messages.includes(shell.message)), 'Waiting message contains only public player names or a public player count');
+              continue;
+            }
             if(shell.kind==='room-players') {
-              assert.deepEqual(Object.keys(shell).sort(),['kind','players']);
-              assert.equal(row.seat,1,'Only the leader receives room-players');
+              assert.deepEqual(Object.keys(shell).sort(),['kind','leaderName','players']);
+              // D-355/D-375: public leader identity and roster go to every phone.
+              assert.equal(typeof shell.leaderName,'string');
+              assert.equal(shell.leaderName,required(current, 'TV public view').players.find(p=>p.seat===1)?.name);
               assert.ok(Array.isArray(shell.players));
               for(const p of shell.players) {
-                assert.deepEqual(Object.keys(p).sort(),['name','seat']);
+                assert.deepEqual(Object.keys(p).sort(),['connected','name','seat']);
+                assert.equal(typeof p.connected,'boolean');
                 assert.ok(typeof p.seat==='number' && Number.isInteger(p.seat) && p.seat>=1 && p.seat<=8);
                 assert.equal(typeof p.name,'string');
               }
@@ -448,20 +434,23 @@ export default async function fullMatch(h) {
         assert.deepEqual(await row.locator('strong').allTextContents(),[`${tied?'=':''}${String(place)}`,String(totals[seat])]);
       }
       for(const width of [1920,1280]) {
-        await h.host.setViewportSize({width,height:width===1920?1080:720});
+        await resizeViewport(h.host, {width,height:width===1920?1080:720});
         await h.host.clock.runFor(600);
         await still(`podium-${String(width)}`,h.host);
       }
       for(const [i,phone] of phones.entries()) {
-        await phone.locator('.phone-results').waitFor();
+        // Phone results: the console-menu phone shows 'Place x · Score y' in .phone-menu-stats; other phones show .phone-results (D-355).
+        const stats=phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first();
+        await stats.waitFor();
         const place=1+totals.filter(t=>t>required(totals[i], 'phone total')).length;
         const tied=totals.filter(t=>t===totals[i]).length>1;
-        assert.deepEqual(await phone.locator('.phone-results p strong').allTextContents(),[`${tied?'=':''}${String(place)}`,String(totals[i])]);
+        const text=(await stats.innerText()).replace(/\s+/g,' ');
+        assert.deepEqual([/Place (\S+)/.exec(text)?.[1],/Score (\S+)/.exec(text)?.[1]],[`${tied?'=':''}${String(place)}`,String(totals[i])]);
         await still(`podium-phone${String(i+1)}`,phone);
       }
-      await leader.getByRole('button',{name:'Continue',exact:true}).click();
+      await tvAction(h, leader, 'Continue');
       await h.host.clock.runFor(600);
-      await leader.getByRole('button',{name:'Back to game picker',exact:true}).click();
+      await tvAction(h, leader, 'Back to game picker');
       await h.host.clock.runFor(600);
       await h.host.getByRole('main',{name:'Game picker',exact:true}).waitFor();
       await still('continue-picker',h.host);

@@ -1,6 +1,9 @@
-import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
+import { readyPhones } from '../../tools/uat/cook-picker';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
-import { walkPoints } from '../../tools/uat/walk.js';
+import { walkPoints } from '../../tools/uat/walk';
 /** @typedef {import('playwright').Page} Page */
 /** Read only the renderer's public snapshot; every action goes through a paired phone. @param {Page} host */
 async function view(host) {
@@ -71,7 +74,7 @@ export default async function tutorial(h) {
   await h.host.clock.install();
   /** @type {Page[]} */ const phones = [];
   for (let index = 0; index < 3; index++) {
-    const phone = await h.newPhone(); phones.push(phone); await phone.setViewportSize({ width: 844, height: 390 });
+    const phone = await h.newPhone(); phones.push(phone); await resizeViewport(phone, { width: 844, height: 390 });
     await h.openJoin(phone, `Cook ${String(index + 1)}`); await phone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(phone, `Cook ${String(index + 1)}`);
   }
   const leaderPhone = phones[0], otherPhone = phones[1];
@@ -80,38 +83,49 @@ export default async function tutorial(h) {
   async function start() {
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     await chooseLevel(h,leader);
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-    await readyPhones(phones);
+    await readyPhones(phones,h.host);
     await tutorialUp.waitFor();
   }
   /** @param {number} step */
   async function stills(step) {
     await h.host.locator(`.tr-tutorial[data-step="${String(step)}"]:not([hidden])`).waitFor();
-    await h.host.setViewportSize({ width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
-    // Decode the actual composite screenshot, including the Pixi canvas.
-    const png = await h.host.screenshot();
-    const pixels = await h.host.evaluate(async source => {
-      const image = new Image(); image.src = source; await image.decode();
-      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
-      const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Pixel context'); ctx.drawImage(image, 0, 0);
-      const dpr = window.devicePixelRatio;
-      const sample = (/** @type {number} */ x, /** @type {number} */ y) => Array.from(ctx.getImageData(Math.round(x*dpr), Math.round(y*dpr), 1, 1).data).slice(0, 3);
-      // Sample above and below the rail throughout the formerly black column.
-      const edge = [1560, 1700, 1850, 1910].flatMap(x => [13, 1067].map(y => sample(x,y)));
-      const ink = [];
-      for (let x=45;x<90;x++) for(let y=20;y<56;y++) {
-        const rgb=sample(x,y); if (rgb.every(c=>c<160)) { ink.push(x); break; }
-      }
-      return { edge, captionStart: Math.min(...ink) };
-    }, `data:image/png;base64,${png.toString('base64')}`);
-    assert.ok(pixels.edge.every(rgb => rgb.some(c => c > 30)), 'Tutorial backdrop covers x >= 1560');
-    assert.ok(pixels.captionStart >= 53 && pixels.captionStart <= 60, `Caption begins near x=55: ${String(pixels.captionStart)}`);
+    await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
+    // TR-055: the shipped tutorial has a right-hand DOM panel and a kitchen target.
+    const lessons = [
+      { title: 'Move', instruction: 'Walk to the glowing ring' },
+      { title: 'Pick up', instruction: 'Press cross at the cucumber crate' },
+      { title: 'Act', instruction: 'Put it down with cross. Hold circle until it’s done, then pick it up with cross.' },
+      { title: 'Serve', instruction: 'Pick it up. Press cross at the serving counter' },
+    ];
+    const lesson = lessons[step - 1]; assert.ok(lesson);
+    const panel = h.host.locator('.tr-tutorial-rail');
+    await panel.getByText('Tutorial · about 60 seconds',{exact:true}).waitFor();
+    await panel.getByRole('heading',{name:lesson.title,exact:true}).waitFor();
+    await panel.getByText(lesson.instruction,{exact:true}).waitFor();
+    await panel.getByText('Leader: Skip on your phone',{exact:true}).waitFor();
+    const rows = panel.locator('.tr-tutorial-steps li');
+    assert.equal(await rows.count(),4);
+    assert.equal(await panel.locator('li[data-state="current"]').count(),1);
+    for (let i=0;i<4;i++) {
+      assert.equal(await rows.nth(i).getAttribute('data-state'),i < step-1 ? 'done' : i === step-1 ? 'current' : 'next');
+      assert.equal(await rows.nth(i).locator('.tr-tutorial-number').textContent(),i < step-1 ? '✓' : String(i+1));
+    }
+    const ring = h.host.locator('.tr-tutorial-ring');
+    await ring.waitFor();
+    const target = await ring.boundingBox(), rail = await panel.boundingBox();
+    assert.ok(target && rail && target.width > 0 && target.height > 0 && target.x >= 0 && target.x + target.width < rail.x,
+      'Tutorial glowing target must remain in the kitchen left of the panel');
+    assert.ok(await ring.evaluate(node => {
+      const style=getComputedStyle(node);
+      return parseFloat(style.borderTopWidth)>0 && style.borderTopStyle==='solid' && style.borderTopColor!=='rgba(0, 0, 0, 0)';
+    }), 'Tutorial target has a visible ring stroke');
     await h.shot(`phone-leader-step-${String(step)}`, leader); await h.shot(`phone-cook-step-${String(step)}`, other);
     assert.equal(await other.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0);
-    if (step === 1) { await h.host.setViewportSize({ width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await h.host.setViewportSize({ width: 1920, height: 1080 }); }
+    if (step === 1) { await resizeViewport(h.host, { width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await resizeViewport(h.host, { width: 1920, height: 1080 }); }
   }
   /** Hold circle until the same ingredient on the faced board is chopped.
    * @param {Page} phone @param {string} id */
@@ -186,19 +200,21 @@ export default async function tutorial(h) {
   await h.step('After a completed real round the same room has no tutorial', async () => {
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     try {
-      // Execute every simulation frame, yielding between chunks for real WebRTC delivery.
-      await h.until(async () => await leader.getByRole('button', { name: 'Play again', exact: true }).isVisible(),
-        { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 230000 });
+      // Preserve every simulation frame and real WebRTC yields. Rerun7 advanced
+      // only 13 game seconds in 55 real seconds: a 210-second round needs about
+      // 15 real minutes here. Allow 18 minutes, inside the 20-minute step budget.
+      await h.until(async () => await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible(),
+        { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 1080000 });
     } finally { await h.host.clock.resume(); }
-    await leader.getByRole('button', { name: 'Play again', exact: true }).click();
+    await tvAction(h, leader, 'Play again');
     await chooseLevel(h,leader);
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
     await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
     // The last Ready starts the round at once, so the picker hiding also counts as acknowledged.
-    await readyPhones(phones);
+    await readyPhones(phones,h.host);
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
-  }, 55000);
+  }, 1200000);
   await h.step('New room with reduced motion and leader skip at step two', async () => {
     await h.newRoom();
     for (const [index, phone] of phones.entries()) {

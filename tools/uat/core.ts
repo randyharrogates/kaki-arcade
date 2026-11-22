@@ -58,7 +58,11 @@ export function memoryGate(run: () => { status: number | null; stdout: string; s
 }
 export async function assertPortFree(port: number) {
   for (const host of ['127.0.0.1', '::1', 'localhost']) await new Promise<void>((resolve, reject) => {
-    const server = createServer(); server.once('error', reject);
+    const server = createServer(); server.once('error', (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EADDRINUSE') { reject(error); return; }
+      const owner = spawnSync('lsof', ['-nP', `-iTCP:${String(port)}`, '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 2000 });
+      reject(new Error(`UAT pre-flight: port ${String(port)} is busy on ${host}. Stop its listener before rerunning.\n${(owner.stdout || '').trim() || 'Listener process unavailable (lsof returned no process details).'}`, { cause: error }));
+    });
     server.listen(port, host, () => { server.close(error => { if (error) reject(error); else resolve(); }); });
   });
 }
@@ -86,11 +90,25 @@ export function stopGroup(pid: number | undefined, graceMs = 1000): Promise<void
   return stopping;
 }
 
+/** NFR-TEST: retry only the local Node/undici EINVAL socket failure, once. */
+export async function localFetch(url: string, init?: RequestInit): Promise<Response> {
+  const local = new URL(url);
+  try { return await fetch(url, init); }
+  catch (error) {
+    const cause = error instanceof Error && error.cause ? error.cause : error;
+    if (local.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes(local.hostname)
+      || !(cause instanceof Error) || (cause as NodeJS.ErrnoException).code !== 'EINVAL') throw error;
+    init?.signal?.throwIfAborted();
+    console.warn(`[uat] local HTTP EINVAL; retrying once: ${url}`);
+    return fetch(url, init);
+  }
+}
+
 export async function ready(url: string, check: () => void, signal: AbortSignal, timeoutMs = 60000, accepts: (response: Response) => Promise<boolean> = response => Promise.resolve(response.ok)) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     signal.throwIfAborted(); check();
-    try { const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) }); const accepted = await accepts(response); if (!response.bodyUsed) await response.body?.cancel(); check(); if (accepted) return; }
+    try { const response = await localFetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) }); const accepted = await accepts(response); if (!response.bodyUsed) await response.body?.cancel(); check(); if (accepted) return; }
     catch { signal.throwIfAborted(); }
     await delay(200, undefined, { signal });
   }
@@ -126,8 +144,10 @@ export async function prepareEvidence(root: string, slice: string, out: string) 
   return folder;
 }
 export interface ReportMetadata {
+  softFailures?: { label: string; step: string; error: string; screenshots: string[] }[];
+  independentFailures?: { step: string; error: string }[];
   roomFailures?: { console: unknown[]; requests: unknown[]; websockets?: unknown[] }[];
-  shotStates?: { file: string; unsettled: boolean }[];
+  shotStates?: { file: string; unsettled: boolean; liveAnimation?: boolean }[];
   command: string; commit: string; viewports: string[];
   steps: { name: string; ms: number; status: string; notes?: Record<string, number> }[];
   joins: { name: string; ms: number }[]; errors: ErrorRecord[];
@@ -156,6 +176,12 @@ ${[...(meta?.steps ?? []), ...(meta?.joins ?? []).map(j => ({ ...j, status: 'joi
 Attempt counts (above 1 are retries; flags also mark 0 presses and click timeouts):
 ${(meta?.steps ?? []).flatMap(step => Object.entries(step.notes ?? {}).map(([key, count]) => `- ${step.name}: ${key}: ${String(count)}${key.includes('click timeouts') ? (count >= 1 ? ' — click did not complete, retried' : '') : count === 0 && key.includes('presses') ? ' — no press needed, already in state' : count > 1 ? ' — retried' : ''}`)).join('\n') || 'None'}
 
+Soft check failures:
+${meta?.softFailures?.length ? meta.softFailures.map(f => `- ${f.step} — ${f.label}: ${f.error}\n  Evidence: ${f.screenshots.map(file => `[${file}](${file})`).join(', ') || 'No screenshot available'}`).join('\n') : 'None'}
+
+Independent step failures:
+${meta?.independentFailures?.length ? meta.independentFailures.map(f => `- ${f.step}: ${f.error}`).join('\n') : 'None'}
+
 Room creation failure diagnostics (console, pairing requests and WebSockets, including timing):
 ${meta?.roomFailures?.length ? JSON.stringify(meta.roomFailures, null, 2) : 'None'}
 
@@ -166,7 +192,7 @@ ${[...groups].map(([section, files]) => `## ${section}
 
 | Screenshot | What it shows | Looked at by |
 |---|---|---|
-${files.map(file => `| ![${file}](${file}) | ${meta?.shotStates?.find(s => s.file === file)?.unsettled ? "UNSETTLED " : ""}| |`).join('\n')}`).join('\n\n')}
+${files.map(file => `| ![${file}](${file}) | ${meta?.shotStates?.find(s => s.file === file)?.unsettled ? "UNSETTLED " : meta?.shotStates?.find(s => s.file === file)?.liveAnimation ? "unsettled (live animation) " : ""}| |`).join('\n')}`).join('\n\n')}
 
 | Acceptance statement | Pass / fail | Evidence |
 |---|---|---|

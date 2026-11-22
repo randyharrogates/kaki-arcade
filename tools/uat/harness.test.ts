@@ -1,3 +1,4 @@
+import * as roomRetry from './room-retry';
 import { stripTypeScriptTypes } from 'node:module';
 import { readdir } from 'node:fs/promises';
 import { devices } from 'playwright';
@@ -14,7 +15,7 @@ it('collects errors per page, scopes expectations, and persists failing steps wi
   class FakePage extends EventEmitter { url() { return 'http://localhost'; } evaluate() { return Promise.resolve(); } isClosed() { return false; } screenshot({ path }: { path: string }) { return writeFile(path, 'screenshot'); } setDefaultTimeout() { /* No browser in this test. */ } setDefaultNavigationTimeout() { /* No browser in this test. */ } }
   const host = new FakePage(); const phone = new FakePage();
   const pages = [host, phone];
-  const fakeBrowser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(pages.shift()) }) } as unknown as Browser;
+  const fakeBrowser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(pages.shift()) }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const harness = new Harness(fakeBrowser, 'http://localhost', folder, 'F-07', 1, network);
@@ -60,7 +61,7 @@ it('collects errors per page, scopes expectations, and persists failing steps wi
 it('uses separate browser contexts and landscape touch emulation for each phone (NFR-TEST)', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'kaki-uat-context-'));
   const contexts: unknown[] = [];
-  const fakeBrowser = { newContext: (options: unknown) => { contexts.push(options); return Promise.resolve({ newPage: () => Promise.resolve({ evaluate: () => Promise.resolve(), setDefaultTimeout() { /* No browser in this test. */ }, setDefaultNavigationTimeout() { /* No browser in this test. */ }, on() { /* No browser events in this test. */ }, emulateMedia: () => Promise.resolve(), isClosed: () => false } as unknown as Page) }); } } as unknown as Browser;
+  const fakeBrowser = { newContext: (options: unknown) => { contexts.push(options); return Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve({ evaluate: () => Promise.resolve(), setDefaultTimeout() { /* No browser in this test. */ }, setDefaultNavigationTimeout() { /* No browser in this test. */ }, on() { /* No browser events in this test. */ }, emulateMedia: () => Promise.resolve(), isClosed: () => false } as unknown as Page) }); } } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const harness = new Harness(fakeBrowser, '', folder, 'F-07', 2, network); await harness.init();
@@ -79,7 +80,7 @@ it('uses separate browser contexts and landscape touch emulation for each phone 
 it('bounds a never-resolving step and evaluation, captures every page, and persists the step name (NFR-TEST)', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'kaki-uat-timeout-'));
   const captured: string[] = [];
-  const fakeBrowser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve({
+  const fakeBrowser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve({
     evaluate: () => new Promise(() => { /* Deliberately hung browser promise. */ }),
     isClosed: () => false,
     screenshot: async ({ path }: { path: string }) => { captured.push(path); await import('node:fs/promises').then(fs => fs.writeFile(path, 'screenshot')); },
@@ -105,7 +106,7 @@ it('expires step expectations and requires the page and location; records crashe
     setDefaultTimeout() { /* Fake page. */ } setDefaultNavigationTimeout() { /* Fake page. */ }
   }
   const host = new FakePage(); const phone = new FakePage(); const pages = [host, phone];
-  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(pages.shift()) }) } as unknown as Browser;
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(pages.shift()) }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   const consoleError = (url: string) => ({ type: () => 'error', text: () => 'offline', location: () => ({ url }) });
   const failed = (url: string) => ({ url: () => url, failure: () => ({ errorText: 'offline' }) });
@@ -142,7 +143,7 @@ it('checks each capture against the cap and retains strip frames only on request
     screenshot: ({ path }: { path: string }) => writeFile(path, image),
     setDefaultTimeout() { /* Fake page. */ }, setDefaultNavigationTimeout() { /* Fake page. */ }, on() { /* Fake page. */ },
   };
-  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(page), close: () => Promise.resolve() }) } as unknown as Browser;
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(page), close: () => Promise.resolve() }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, '', folder, 'F-07', 1, network); await h.init();
@@ -169,7 +170,7 @@ it('matches a pairing address named in console text but rejects an APP address (
     setDefaultTimeout() { /* Fake page. */ } setDefaultNavigationTimeout() { /* Fake page. */ }
   }
   const host = new FakePage();
-  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(host) }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, 'http://localhost:8000', folder, 'F-07', 1, network);
@@ -194,7 +195,7 @@ it('records unsettled shots, fails their step, and permits explicit opt-in (NFR-
     screenshot: ({ path }: { path: string }) => writeFile(path, 'image'),
     on() { /* Fake page. */ }, setDefaultTimeout() { /* Fake page. */ }, setDefaultNavigationTimeout() { /* Fake page. */ },
   };
-  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(page) }) } as unknown as Browser;
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(page) }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, '', folder, 'F-07', 1, network); await h.init();
@@ -211,8 +212,8 @@ it.each(['chromium', 'webkit'] as const)('uses explicit %s phone descriptors and
   const folder = await mkdtemp(join(tmpdir(), 'uat-webkit-'));
   const contexts: unknown[] = [];
   const page = { evaluate: () => Promise.resolve(), setDefaultTimeout() { /* Fake page. */ }, setDefaultNavigationTimeout() { /* Fake page. */ }, on() { /* Fake page. */ } };
-  const host = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(page) }) } as unknown as Browser;
-  const phone = { newContext: (options: unknown) => { contexts.push(options); return Promise.resolve({ newPage: () => Promise.resolve(page) }); } } as unknown as Browser;
+  const host = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(page) }) } as unknown as Browser;
+  const phone = { newContext: (options: unknown) => { contexts.push(options); return Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(page) }); } } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(host, '', folder, 'X-05', 2, network, { browser: phone, engine });
@@ -252,7 +253,7 @@ it.each([
     setDefaultNavigationTimeout() { /* Fake page. */ }
   }
   const host = new FakePage();
-  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(host) }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, 'http://localhost:8000', folder, 'X-05', 1, network);
@@ -291,7 +292,7 @@ it('records host console and all pairing requests on room creation failure (NFR-
     }
   }
   const host = new Host();
-  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(host) }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, 'http://localhost', folder, 'F-11', 1, network);
@@ -324,7 +325,7 @@ async function nestedFixture() {
     setDefaultTimeout() { /* Fake page. */ } setDefaultNavigationTimeout() { /* Fake page. */ }
   }
   const host = new Host();
-  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(host) }) } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   const h = new Harness(browser, 'http://localhost', tmpdir(), 'F-11', 1, network);
   await h.init(); vi.spyOn(h, 'assertSize').mockResolvedValue();
@@ -390,4 +391,173 @@ it('takes failure shots once in the outermost failing step (NFR-TEST)', async ()
   })))).rejects.toThrow('nested failure');
   expect(shots).toHaveBeenCalledTimes(1);
   expect(h.steps.map(step => step.status)).toEqual(['failed', 'failed', 'failed']);
+});
+
+
+it('PLAT-001 retries host navigation once after a room 429 and its admission wait', async () => {
+  const visits: string[] = [];
+  let attempts = 0;
+  class Host extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+    getByLabel() { return { waitFor: () => attempts === 1 ? new Promise<void>(() => undefined) : Promise.resolve(), getAttribute: () => Promise.resolve('Room code ABCD1234') }; }
+    getByRole() { return { getAttribute: () => Promise.resolve('Join at http://localhost/play?code=ABCD1234. Room code ABCD1234') }; }
+    goto(url: string) {
+      visits.push(url);
+      if (url.endsWith('/host') && ++attempts === 1) {
+        const request = { url: () => 'http://localhost:4921/rooms', method: () => 'POST' };
+        this.emit('response', { request: () => request, url: request.url, status: () => 429, headers: () => ({ 'retry-after': '60' }) });
+        this.emit('console', { type: () => 'error', text: () => 'Failed to load resource: the server responded with a status of 429 (Too Many Requests)', location: () => ({ url: request.url() }) });
+      }
+      return Promise.resolve();
+    }
+  }
+  const host = new Host();
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  const wait = vi.spyOn(roomRetry, 'waitForRoomRetry').mockImplementation(() => {
+    expect(visits).toEqual(['http://localhost/host', 'about:blank']);
+    return Promise.resolve();
+  });
+  try {
+    const h = new Harness(browser, 'http://localhost', tmpdir(), 'F-11', 1, network);
+    h.signalOrigin = 'http://localhost:4921'; await h.init();
+    vi.spyOn(h, 'assertSize').mockResolvedValue();
+    expect(await h.createRoom()).toBe('ABCD1234');
+    expect(wait).toHaveBeenCalledExactlyOnceWith('60');
+    expect(visits).toEqual(['http://localhost/host', 'about:blank', 'http://localhost/host']);
+    expect(h.errors).toMatchObject([{ expected: true }]);
+    expect(host.listenerCount('response')).toBe(0);
+  } finally { wait.mockRestore(); }
+});
+
+it('takes failure images once when a step failure reaches the runner catch (NFR-TEST)', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'kaki-uat-failure-'));
+  class FakePage extends EventEmitter {
+    url() { return 'http://localhost'; }
+    evaluate() { return Promise.resolve(); }
+    isClosed() { return false; }
+    screenshot({ path }: { path: string }) { return writeFile(path, 'image'); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const page = new FakePage();
+  const screenshot = vi.spyOn(page, 'screenshot');
+  const browser = { newContext: () => Promise.resolve({ addInitScript: () => Promise.resolve(), newPage: () => Promise.resolve(page) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const harness = new Harness(browser, 'http://localhost', folder, 'F-07', 1, network);
+    await harness.init();
+    await expect(harness.step('fails', () => Promise.reject(new Error('step failure')))).rejects.toThrow('step failure');
+    await harness.failureShots();
+    expect(screenshot).toHaveBeenCalledTimes(1);
+    expect(harness.screenshots).toHaveLength(1);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('NFR-TEST observes auxiliary host tabs and captures them on failure without duplicate listeners', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'kaki-extra-tab-'));
+  class FakePage extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    isClosed() { return false; }
+    screenshot({ path }: { path: string }) { return writeFile(path, 'image'); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const context = Object.assign(new EventEmitter(), {
+    newPage: () => { const page = new FakePage(); context.emit('page', page); return Promise.resolve(page); },
+  });
+  const outside = new FakePage();
+  const browser = { newContext: () => Promise.resolve(context), contexts: () => [{ pages: () => [outside] }] } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(browser, 'http://localhost', folder, 'C-24', 1, network);
+    await h.init(); const direct = await context.newPage(); const closed = await context.newPage();
+    closed.isClosed = () => true;
+    expect(direct.listenerCount('pageerror')).toBe(1);
+    await expect(h.step('extra TV failed', () => Promise.reject(new Error('direct failed')))).rejects.toThrow('direct failed');
+    await h.failureShots();
+    expect(h.screenshots).toHaveLength(3);
+    expect(h.screenshots.some(name => name.includes('host-tab2'))).toBe(true);
+    expect((h.host as unknown as FakePage).listenerCount('pageerror')).toBe(1);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('NFR-TEST defers every soft failure, captures host and phone at each check, and lists faults in reports', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'uat-soft-'));
+  class FakePage extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    isClosed() { return false; }
+    screenshot({ path }: { path: string }) { return writeFile(path, 'image'); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const host = new FakePage(); const phone = new FakePage();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }), contexts: () => [{ pages: () => [host, phone] }] } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(browser, 'http://localhost', folder, 'X-14', 1, network);
+    await h.init();
+    const reached: string[] = [];
+    await h.step('inspect', async () => {
+      await h.check('first label', () => { throw new Error('first fault'); });
+      reached.push('between');
+      await h.check('passing', () => { expect(true).toBe(true); });
+      await h.check('second label', () => Promise.reject(new Error('second fault')));
+      reached.push('after');
+    });
+    await h.step('later', () => { reached.push('later'); return Promise.resolve(); });
+    expect(reached).toEqual(['between', 'after', 'later']);
+    expect(h.softFailures.map(f => [f.step, f.label, f.screenshots.length])).toEqual([
+      ['inspect', 'first label', 2], ['inspect', 'second label', 2],
+    ]);
+    expect(new Set(h.softFailures.flatMap(f => f.screenshots)).size).toBe(4);
+    expect(h.steps[0]?.status).toBe('failed');
+    expect(() => { h.assertNoUnexpectedErrors(); }).toThrow('2 deferred failure(s)');
+    await h.save('failed');
+    const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { status: string; softFailures: unknown[] };
+    expect(run.status).toBe('failed'); expect(run.softFailures).toEqual(h.softFailures);
+    const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
+    for (const f of h.softFailures) {
+      expect(report).toContain(f.label); expect(report).toContain(f.step); expect(report).toContain(f.error);
+      for (const file of f.screenshots) expect(report).toContain(`](${file})`);
+    }
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('NFR-TEST hard failures stop the action and reject by default', async () => {
+  const { h } = await nestedFixture();
+  const after = vi.fn();
+  await expect(h.step('hard', async () => {
+    await h.check('soft first', () => { throw new Error('soft'); });
+    throw new Error('navigation failed');
+  }).then(after)).rejects.toThrow('navigation failed');
+  expect(after).not.toHaveBeenCalled();
+  expect(h.steps.at(-1)).toMatchObject({ name: 'hard', status: 'failed' });
+});
+
+it('NFR-TEST independent steps defer hard failures without resetting state and list them in reports', async () => {
+  const { h } = await nestedFixture();
+  const folder = await mkdtemp(join(tmpdir(), 'uat-independent-'));
+  const save = new Harness(h.browser, h.origin, folder, h.slice, 1, h.network);
+  try {
+    h.code = 'UNCHANGED';
+    await h.step('independent failure', () => Promise.reject(new Error('phase failed')), 100, { independent: true });
+    await h.step('next scenario', () => { expect(h.code).toBe('UNCHANGED'); return Promise.resolve(); });
+    expect(h.steps.map(s => s.status)).toEqual(['failed', 'completed']);
+    expect(() => { h.assertNoUnexpectedErrors(); }).toThrow('phase failed');
+    save.independentFailures.push(...h.independentFailures);
+    await save.save('failed');
+    expect(JSON.parse(await readFile(join(folder, 'run.json'), 'utf8'))).toMatchObject({ independentFailures: h.independentFailures });
+    expect(await readFile(join(folder, 'REPORT.md'), 'utf8')).toContain('independent failure: Error: phase failed');
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('NFR-TEST independent steps cannot swallow an overall abort', async () => {
+  const { h } = await nestedFixture();
+  await expect(h.step('aborted', () => {
+    h.abort(new Error('overall timeout'));
+    return Promise.resolve();
+  }, 100, { independent: true })).rejects.toThrow('overall timeout');
 });

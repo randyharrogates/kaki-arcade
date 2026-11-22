@@ -1,0 +1,8 @@
+{
+  "viewport": {
+    "width": 667,
+    "height": 375
+  },
+  "selector": ".ka-private-panel:not(.ka-private-ghost), .ka-layout-engine:not(.ka-layout-ghost) [data-part]",
+  "failed": []
+}
