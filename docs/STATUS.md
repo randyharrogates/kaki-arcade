@@ -84,7 +84,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - On Android Chrome a landscape phone hides the browser bar after the first touch; a web app
   manifest lets "Add to Home screen" open full screen, the only route on iPhone (K-12; D-297, D-307).
 - Results phones keep one 50 px header bar with their own place and score on a line below it, matching the TV podium (C-68; seen in P-07 rerun 8b); the felt meets the bar edge to edge (C-66; seen in P-08).
-- After a rejoin countdown every phone returns to its controls (C-73, merged 2026-11-22, UAT pending in rerun 9 C-29; D-412).
+- After a rejoin countdown every phone returns to its controls (C-73; seen in C-29 rerun 9; D-412).
 - On narrow phones the leader's menu header keeps Menu and Leave full size and shows ✓ without the word (C-74, C-75, merged 2026-11-22, UAT pending in rerun 9; D-413, D-414).
 
 ### Ali Bomb
