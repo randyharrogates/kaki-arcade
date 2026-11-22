@@ -215,6 +215,7 @@ async function face(h,p,seat,tile) {
     .filter(t=>t>=0&&t<v.level.tiles.length&&Math.abs(t%w-tile%w)+Math.abs(Math.floor(t/w)-Math.floor(tile/w))===1&&v.level.tiles[t]?.kind==='floor')
     .map(t=>({tile:t,occupiedBy:v.cooks.filter(o=>o.id!==c.id&&Math.floor(o.y)*w+Math.floor(o.x)===t).map(o=>o.id)}));
   const initialNeighbours=neighbours();
+  let presses=0,nudges=0;
   try {
     // Prefer authored station access; twists use reachable cardinal neighbours.
     const directions=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
@@ -244,6 +245,7 @@ async function face(h,p,seat,tile) {
     const [dx=0,dy=0]=access;approach=tile+dx+dy*w;
     for(let attempt=0;attempt<2;attempt++) {
       try {
+        presses++;
         await walkFloor(h,p,seat,approach);
         await h.until(async()=>{const at=cook(await view(h.host),seat);return Math.floor(at.y)*w+Math.floor(at.x)===approach;},
           {label:`Cook reached approach ${String(approach)}`,timeoutMs:10000});
@@ -253,6 +255,7 @@ async function face(h,p,seat,tile) {
           // Use the observed position: a delayed walk acknowledgement can leave us
           // off-centre even after entering the correct approach tile.
           const x=tile%w+0.5-at.x,y=Math.floor(tile/w)+0.5-at.y;
+          nudges++;
           await stick(p,Math.abs(x)>=Math.abs(y)?Math.sign(x)*0.25:0,Math.abs(y)>Math.abs(x)?Math.sign(y)*0.25:0,34);
         }
         assert.equal(cook(await view(h.host),seat).targetTile,tile,'Facing target after nudges');
@@ -264,6 +267,9 @@ async function face(h,p,seat,tile) {
     const target=v.level.tiles[tile];
     const twists=v.level.twists?.filter(t=>'tiles' in t&&t.tiles.includes(tile)).map(t=>t.kind);
     assert.fail(`face failed: ${JSON.stringify({level:v.level.id,targetTile:tile,targetKind:target?.kind,stationKind:target?.kind==='station'?target.stationType:undefined,twists,approachTile:approach ?? null,cook:{x:c.x,y:c.y,tile:Math.floor(c.y)*w+Math.floor(c.x),facing:c.facing,targetTile:c.targetTile},floorNeighbours:neighbours(),initialFloorNeighbours:initialNeighbours,gameSeconds:initial.timer.remaining-v.timer.remaining,realSeconds:(performance.now()-started)/1000,cause:String(error)})}`);
+  } finally {
+    h.note(`Face tile ${String(tile)} seat ${String(seat)} presses`,presses);
+    h.note(`Face tile ${String(tile)} seat ${String(seat)} nudge presses`,nudges);
   }
 }
 /** @param {Harness} h @param {Page} p @param {number} seat */

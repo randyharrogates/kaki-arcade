@@ -13,6 +13,15 @@ export default async function detailBenchmark(h) {
     const url = new URL(location.href); url.searchParams.set('fixture', 'console-e2e');
     history.replaceState(null, '', url);
   });
+  // Measure the actual probe promise, independently of total preparation.
+  await h.host.route('**/src/detail-preparation.ts', async route => {
+    const response = await route.fetch(); const source = await response.text();
+    const marker = 'const probe = probeIdleCadence(browserCadenceSource());';
+    assert.ok(source.includes(marker), 'Idle probe observation seam still matches');
+    await route.fulfill({ response, body: source.replace(marker, `${marker}
+      const probeStarted = performance.now();
+      probe.result.then(() => { document.documentElement.dataset.uatIdleProbeMs = String(performance.now() - probeStarted); });`) });
+  });
   await h.createRoom();
   const { page: phone } = await h.joinPhone('Benchmark');
   const results = [];
@@ -26,6 +35,7 @@ export default async function detailBenchmark(h) {
       history.replaceState(null, '', url);
       if (scenario !== 'cached') localStorage.removeItem('kaki.host-device.platform.detail-benchmark-console-e2e-v3');
       localStorage.setItem('kaki.host-device.platform.settings', JSON.stringify({ schemaVersion: 1, data: { detailMode: scenario === 'explicit-full' ? 'full' : 'auto', measurement: null } }));
+      delete document.documentElement.dataset.uatIdleProbeMs;
       delete document.documentElement.dataset.benchmarkAssets;
       delete document.documentElement.dataset.benchmarkAtlas;
       return Number(document.documentElement.dataset.benchmarkRuns ?? 0);
@@ -42,7 +52,7 @@ export default async function detailBenchmark(h) {
       } else await h.shot(`${scenario}-starting-1920`);
     }
     await h.host.getByRole('main', { name: 'Console test game' }).waitFor();
-    const result = await h.host.evaluate(() => ({ measurement: /** @type {unknown} */ (JSON.parse(localStorage.getItem('kaki.host-device.platform.detail-benchmark-console-e2e-v3') ?? 'null')), detail: document.documentElement.dataset.chosenDetail, assets: document.documentElement.dataset.benchmarkAssets, atlas: document.documentElement.dataset.benchmarkAtlas, costMs: Number(document.documentElement.dataset.detailPreparationMs), runs: Number(document.documentElement.dataset.benchmarkRuns ?? 0) }));
+    const result = await h.host.evaluate(() => ({ measurement: /** @type {unknown} */ (JSON.parse(localStorage.getItem('kaki.host-device.platform.detail-benchmark-console-e2e-v3') ?? 'null')), detail: document.documentElement.dataset.chosenDetail, assets: document.documentElement.dataset.benchmarkAssets, atlas: document.documentElement.dataset.benchmarkAtlas, probeMs: Number(document.documentElement.dataset.uatIdleProbeMs), costMs: Number(document.documentElement.dataset.detailPreparationMs), runs: Number(document.documentElement.dataset.benchmarkRuns ?? 0) }));
     const sceneRuns = result.runs - beforeRuns;
     // Persist diagnostics before assertions so a failed scenario retains its measured value.
     results.push({ scenario, sceneRuns, ...result });
@@ -50,8 +60,15 @@ export default async function detailBenchmark(h) {
     h.note(`${scenario} detail preparation ms (diagnostic)`, result.costMs);
     await writeFile(join(h.evidence, 'detail-timings.md'), ['| Scenario | Preparation ms (diagnostic) | Scene runs |', '|---|---:|---:|', ...results.map(row => `| ${row.scenario} | ${String(row.costMs)} | ${String(row.sceneRuns)} |`)].join('\n') + '\n');
     if (scenario === 'slow') { assert.equal(result.detail, 'lower'); assert.equal(result.assets, 'half'); assert.ok(result.atlas?.endsWith('.webp')); }
-    if (['cached', 'explicit-full', 'no-scene'].includes(scenario)) { assert.equal(sceneRuns, 0); assert.equal(result.assets, undefined); assert.equal(result.atlas, undefined); assert.equal(result.detail, 'full'); /* PERF-023: cached auto still probes idle cadence; elapsed preparation is diagnostic. */ }
-    if (scenario === 'explicit-full' || scenario === 'no-scene') assert.equal(result.detail, 'full');
+    if (['cached', 'explicit-full', 'no-scene'].includes(scenario)) { assert.equal(sceneRuns, 0); assert.equal(result.assets, undefined); assert.equal(result.atlas, undefined); assert.equal(result.detail, 'full');  }
+    if (['cached', 'explicit-full', 'no-scene'].includes(scenario)) {
+      await h.step(scenario === 'cached' ? 'Cached preparation < measured idle probe cost + 100 ms' : `${scenario} preparation < 100 ms`, async () => {
+        await h.check('PERF-023 skip cost', () => {
+        if (scenario === 'cached') assert.ok(Number.isFinite(result.probeMs) && result.probeMs >= 0, 'Measured idle probe required');
+        assert.ok(Number.isFinite(result.costMs) && result.costMs >= 0 && result.costMs < (scenario === 'cached' ? result.probeMs + 100 : 100), 'PERF-023 bounded skip preparation cost');
+        });
+      });
+    }
     if (scenario === 'no-scene') assert.equal(result.measurement, null);
     await h.shot(`${scenario}-ready-1920`);
     // Sampling and cost recording are finished before changing the viewport.

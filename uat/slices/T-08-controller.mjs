@@ -80,6 +80,10 @@ export default async function controller(h) {
     const placed = placeController(layout,tabaoRush.privateView(state,player.id),play,true,{},size,motionStatusHeight(layout,true));
     await check('T-08-controller rendering 81', () => { assert.ok(placed.fits,'Shipped Wok Kaki placement must fit without scaling below its floors'); });
     const inset = placed.margin;
+    await check('D-306 edge inset ladder', () => {
+      assert.ok([13, 8, 5].includes(inset), `Illegal edge inset ${String(inset)}`);
+      if (size.width === 844 && play.height >= 310) assert.equal(inset, 13, 'D-306: 310 px play height at 844 wide keeps 13 px');
+    });
     h.note(`Controller edge inset at ${String(size.width)}`,inset);
     await check('T-08-controller rendering 84', () => { assert.ok(stickBox.y>=play.y+inset&&stickBox.x>=play.x+inset
       &&stickBox.y+stickBox.height<=play.y+play.height-inset,

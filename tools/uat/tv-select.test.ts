@@ -58,7 +58,7 @@ it('starts a settled game without setup rows using Circle (PLAT-022)', async () 
   };
   const button = { count: () => Promise.resolve(1), isVisible: () => Promise.resolve(true), click: () => { started = true; return Promise.resolve(); } };
   const phone = { locator: () => ({ count: async () => 0, locator: () => button }) };
-  const h = { host, until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); } };
+  const h = { step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined, host, until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); } };
   await tvAction(h as unknown as Harness, phone as unknown as Page, 'Start');
   expect(started).toBe(true);
 });
@@ -81,7 +81,7 @@ it('acknowledges progress while waiting for a scoreboard remote (RZ-032)', async
   let moved = false;
   const button = { count: async () => 0, isVisible: async () => false, click: async () => { throw new Error('stale remote'); } };
   const phone = { locator: () => ({ locator: () => button }) } as unknown as Page;
-  const h = { host: clockHost(), until: async (done: () => Promise<boolean>) => {
+  const h = { step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined, host: clockHost(), until: async (done: () => Promise<boolean>) => {
     expect(await done()).toBe(false); moved = true; expect(await done()).toBe(true);
   } } as unknown as Harness;
   await remotePress(h, phone, 'Circle', async () => moved, 'Continue');
@@ -97,12 +97,13 @@ it('advances a paused TV while marker focus and the remote are absent (PLAT-025)
       install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined,
       runFor: async () => { steps++; seat = '2'; },
     },
+    evaluate: async () => null,
     locator: () => ({ evaluateAll: async () => seat }),
   } as unknown as Page;
   trackClock(host); await host.clock.pauseAt(0);
   const absent = { count: async () => 0, getByRole: () => absent };
   const phone = { locator: () => ({ locator: () => absent }) } as unknown as Page;
-  const h = { host, until: (predicate: () => Promise<boolean>, options: UntilOptions) => until(host, predicate, options) } as unknown as Harness;
+  const h = { step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined, host, until: (predicate: () => Promise<boolean>, options: UntilOptions) => until(host, predicate, options) } as unknown as Harness;
   expect(await focusedMarkerSeat(h)).toBeNull();
   // No phone click is possible: progress arrives during the remote-mounted wait.
   await remotePress(h, phone, 'Down', async () => await focusedMarkerSeat(h) !== null, 'Focus team marker 2');
@@ -192,4 +193,36 @@ it('NFR-TEST saves follower traffic, unavailable phones and top three kinds on f
   expect(saved).toContain('closed');
   expect(saved).toContain('slice failure');
   await rm(evidence, { recursive: true });
+});
+
+it.each([0, 1, 2])('PLAT-020 records %s presses and rejects a two-step highlight as a soft failure', async moves => {
+  const { remotePress } = await import('./tv-select');
+  let presses = 0;
+  const notes: unknown[] = [], faults: string[] = [];
+  const before = { group: 'games', index: 0, count: 4, wrap: true };
+  const host = { ...clockHost(), evaluate: async () => presses ? { ...before, index: moves } : before } as unknown as Page;
+  const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
+  const phone = { locator: () => ({ count: async () => 0, locator: () => ({ getByRole: () => button }) }) } as unknown as Page;
+  const h = { step: (_label: string, action: () => Promise<void>) => action(), host, confirmStable: (predicate: () => Promise<boolean>) => predicate(), note: (label: string, n: number) => notes.push([label, n]),
+    check: async (_label: string, assertion: () => unknown) => { try { assertion(); } catch (error) { faults.push(String(error)); } },
+    until: async (done: () => Promise<boolean>) => { if (!await done()) throw new Error('phase wait timed out'); },
+  } as unknown as Harness;
+  await remotePress(h, phone, 'Right', async () => moves === 0 || presses > 0, 'One game');
+  expect(notes).toEqual([['One game presses', moves === 0 ? 0 : 1]]);
+  expect(faults).toHaveLength(moves === 2 ? 1 : 0);
+});
+
+it.each([2, 6])('PLAT-020 reports all remote retries including exhaustion (ack on %s)', async ackOn => {
+  const { remotePress } = await import('./tv-select');
+  let presses = 0;
+  const notes: unknown[] = [];
+  const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
+  const phone = { locator: () => ({ count: async () => 0, locator: () => button }) } as unknown as Page;
+  const h = { host: clockHost(), step: (_label: string, action: () => Promise<void>) => action(),
+    note: (label: string, n: number) => { notes.push([label, n]); },
+    until: async (done: () => Promise<boolean>) => { if (!await done()) throw new Error('phase wait timed out'); },
+  } as unknown as Harness;
+  const result = remotePress(h, phone, 'Circle', async () => presses >= ackOn, 'Choose');
+  if (ackOn > 5) await expect(result).rejects.toThrow('five presses'); else await result;
+  expect(notes).toEqual([['Choose presses', Math.min(ackOn, 5)]]);
 });

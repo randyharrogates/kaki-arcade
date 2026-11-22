@@ -19,6 +19,20 @@ export default async function lateJoin(h) {
       const url = new URL(location.href); url.searchParams.set('fixture', 'console-e2e'); history.replaceState(null, '', url);
     }
   });
+  // Observe elapsed simulation time at acceptance, never use app-computed worth as the oracle.
+  await h.host.route('**/games/rabakz/src/index.ts', async route => {
+    const response = await route.fetch(); const source = await response.text();
+    assert.ok(source.includes('const rabakz'), 'Rabakz step observation seam still matches');
+    await route.fulfill({ response, body: source + `
+      const c17OriginalStep = rabakz.step;
+      rabakz.step = (state, inputs, dt) => {
+        const next = c17OriginalStep(state, inputs, dt);
+        if (state.phase === 'question' && next.players.some((p, i) => p.gained > state.players[i].gained)) {
+          Reflect.set(window, 'c17AcceptedTime', { elapsedSteps: state.elapsed + 1, wrong: state.wrong.length });
+        }
+        return next;
+      };` });
+  });
   await h.createRoom();
   const leader = await h.newPhone(), second = await h.newPhone(), late = await h.newPhone();
   const phones = [leader, second, late];
@@ -106,6 +120,14 @@ export default async function lateJoin(h) {
     await click(answer);
     await h.host.locator('[data-reveal="true"]').waitFor();
     rabakzAward = (await view()).players.find(p => p.id === 'seat-1')?.gained ?? 0;
+    const accepted = await h.host.evaluate(() => {
+      /** @type {unknown} */ const observed = Reflect.get(window, 'c17AcceptedTime');
+      return /** @type {{elapsedSteps: number; wrong: number} | undefined} */ (observed);
+    });
+    assert.ok(accepted && Number.isInteger(accepted.elapsedSteps) && accepted.elapsedSteps >= 0, 'Accepted question time recorded');
+    assert.equal(accepted.wrong, 0, 'No options eliminated before first answer');
+    const independentAward = Math.max(50, 100 - 10 * Math.floor(accepted.elapsedSteps / (60 * 5)));
+    assert.equal(rabakzAward, independentAward, 'RZ-007 no-elimination award from elapsed question time');
     // A correct answer ends question 1 at once: join only once question 2 is open, so the newcomer waits for question 3.
     await h.host.getByText('Question 2 of 10', { exact: true }).waitFor();
     await join(2); await late.getByText('You join at the next question', { exact: true }).waitFor();
