@@ -18,6 +18,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - The team chip in a phone's header keeps its padding and shortens with an ellipsis, and the player's name no longer disappears on narrow screens (RZ-012, CTRL-002; C-83).
 - The TV no longer loses a valid tap when a phone has sent other messages or the phone's screen has just updated; every refused tap is now recorded by name in development builds (CTRL-001, PLAT-030; C-80).
 - Wok Kaki's level select now starts at the top of the TV instead of halfway down, so every level card is visible (TR-064; C-84).
+- Rabakz's category list on the TV now shows Around the world and Singapore as two tabs inside the setup panel, scrolling within it, instead of running over the player cards (RZ-010, RZ-011, PLAT-006, PLAT-025; C-86).
+- A phone's Menu press is no longer refused after the TV's clock steps backwards (CTRL-001, PLAT-020; C-85).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
