@@ -28,6 +28,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - On a phone held upright, the remote's header status no longer prints over "Connected"; small phones keep just the ✓ (CTRL-001, PLAT-022; C-92).
 - A Rabakz answer tapped just as other players answer at the start of a question is no longer dropped (PLAT-030; C-93).
 - On a phone held upright, the cook instruction keeps its full text and a long nickname shortens first (CTRL-001, PLAT-022; C-94).
+- Rabakz results phones show your own score in teams too; the leader's phone says what Circle does on results ("○ Continue", "○ Play again · ✕ Game picker"); other players see "Watch the TV" on the scoreboard; the Wok Kaki co-op score line no longer breaks mid-phrase (RZ-012, PLAT-022, TR-005; C-95).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
