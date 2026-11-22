@@ -13,7 +13,10 @@ it('PLAT-020 focus follows scaled TV coordinates, eases taps and tracks held inp
   let left=100;
   const cancel=vi.fn();
   const animate=vi.fn(()=>({cancel}));
-  const target={getBoundingClientRect:()=>({left,top:100,width:150,height:40})};
+  vi.stubGlobal('getComputedStyle',()=>({opacity:'1'}));
+  vi.stubGlobal('requestAnimationFrame',vi.fn(()=>1));
+  vi.stubGlobal('cancelAnimationFrame',vi.fn());
+  const target={contains:()=>false,parentElement:null,getBoundingClientRect:()=>({left,top:100,width:150,height:40})};
   const parent={offsetWidth:1000,offsetHeight:600,closest:()=>null,getBoundingClientRect:()=>({left:50,top:50,width:500,height:300}),querySelector:()=>target};
   const ring={parentElement:parent,style:{},hidden:true,animate};
   vi.stubGlobal('ResizeObserver',class {constructor(private callback: () => void) {} observe(){this.callback();} disconnect(){/* Cleanup. */}});
