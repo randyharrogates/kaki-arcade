@@ -942,3 +942,93 @@ describe('against a simulated bad link', () => {
     }
   });
 });
+
+describe('NET-005 PLAT-032 D-447 unsampled stick excursions', () => {
+  it('round 110: samples the excursion once, then newest neutral with buttons unchanged', () => {
+    const buffer = one({ axisCount: 4 });
+    buffer.receive('p1', 0, A, [-1, 0, 0, 0]);
+    buffer.receive('p1', 1, 0, [0, 0, 0.3, 0]);
+    expect(step(buffer)).toMatchObject({ axes: [-1, 0, 0.3, 0], held: 0, pressed: A, released: A });
+    expect(step(buffer)).toMatchObject({ axes: [0, 0, 0.3, 0], held: 0, pressed: 0, released: 0 });
+  });
+  it('retains the largest excursion, earliest on ties, and replays deterministically', () => {
+    const run = () => {
+      const buffer = one();
+      for (const [seq, x] of [0.2, -1, 1, 0].entries()) buffer.receive('p1', seq, 0, [x, 0]);
+      return [step(buffer), step(buffer), step(buffer)];
+    };
+    expect(run().map(f => f.axes)).toEqual([[-1, 0], [0, 0], [0, 0]]);
+    expect(run()).toEqual(run());
+  });
+  it('uses newest held axes every step without an extra excursion after release', () => {
+    const buffer = one();
+    for (let seq = 0; seq < 100; seq++) {
+      buffer.receive('p1', seq * 2, 0, [-1, 0]);
+      buffer.receive('p1', seq * 2 + 1, 0, [0.5, 0]);
+      expect(step(buffer).axes).toEqual([0.5, 0]);
+    }
+    buffer.receive('p1', 200, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+  it.each(['reset', 'discardEdges'] as const)('%s fences an unsampled flick', method => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    buffer.receive('p1', 1, 0, [0, 0]);
+    buffer[method]('p1');
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+});
+
+describe('NET-005 PLAT-032 D-447 excursion boundaries', () => {
+  it.each([0, 0.01])('PERF-010 a sampled hold update y=%s never delays release', y => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    expect(step(buffer).axes).toEqual([-1, 0]);
+    buffer.receive('p1', 1, 0, [-1, y]);
+    buffer.receive('p1', 2, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+  it('keeps only the first excursion from neutral, including after a sampled hold', () => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    step(buffer);
+    buffer.receive('p1', 1, 0, [0, 0]);
+    buffer.receive('p1', 2, 0, [0.5, 0]);
+    buffer.receive('p1', 3, 0, [0, 0]);
+    buffer.receive('p1', 4, 0, [-1, 0]);
+    buffer.receive('p1', 5, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([0.5, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+  it('older axes never arm a latch', () => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0);
+    buffer.receive('p1', 2, 0);
+    expect(buffer.receive('p1', 1, 0, [-1, 0])).toBe('late');
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+  it('stale silence rests the stick and does not replay its excursion', () => {
+    const buffer = one({ staleAfterSteps: 1 });
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    expect(step(buffer).axes).toEqual([-1, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+    buffer.receive('p1', 1, 0, [0.5, 0]);
+    buffer.receive('p1', 2, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([0.5, 0]);
+  });
+  it('PLAT-032 resume discard fences paused and blocked-period flicks', () => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    buffer.receive('p1', 1, 0, [0, 0]);
+    buffer.discardEdges(); // Resume: clear input accumulated while paused.
+    buffer.receive('p1', 2, 0, [1, 0]);
+    buffer.receive('p1', 3, 0, [0, 0]);
+    buffer.discardEdges('p1'); // Reliable resume acknowledgement clears blocked input.
+    expect(step(buffer).axes).toEqual([0, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+    buffer.receive('p1', 4, 0, [-1, 0]);
+    buffer.receive('p1', 5, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([-1, 0]);
+  });
+});
