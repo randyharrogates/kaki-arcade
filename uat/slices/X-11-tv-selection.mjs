@@ -1,3 +1,4 @@
+import { until as waitFor } from '../../tools/uat/helpers';
 import { postconditions } from '../../tools/uat/postconditions';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { tvAction } from '../../tools/uat/tv-select';
@@ -7,6 +8,7 @@ import { joinKeyboard } from '../../tools/uat/keyboard';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
 
 // Source contracts: phone-route.tsx:213 mounts ControllerShell; :217 renders the
@@ -94,8 +96,8 @@ export default async function tvSelection(h) {
     }
     assert.ok(await done(), label);
   }
-  /** Hold the live move part until the authoritative seat acknowledges, then neutralise.
-   * An 80 ms pulse can disappear between host samples with several connected phones.
+  /** One flick, released before polling the host: picker repeats after 12 steps.
+   * Never hold through an until poll (which can advance the TV by 100 ms).
    * @param {Page} phone @param {number} seat @param {number} x @param {number} y
    * @param {() => Promise<boolean>} done @param {string} label */
   async function cookMove(phone, seat, x, y, done, label) {
@@ -106,18 +108,19 @@ export default async function tvSelection(h) {
     await phone.mouse.move(cx, cy); await phone.mouse.down();
     try {
       await phone.mouse.move(cx + x * 89, cy + y * 89);
-      await until(done, `${label}: seat ${String(seat + 1)}`);
+      await delay(80);
     } finally { await phone.mouse.up(); }
+    await until(done, `${label}: seat ${String(seat + 1)} after flick`);
     await until(async () => (await cookView(h.host)).picks?.[seat]?.direction === 0, `${label}: neutral acknowledged`);
   }
   /** Reach a specific grid tile, releasing and checking each cardinal leg.
    * @param {Page} phone @param {number} seat @param {number} target */
   async function cookTarget(phone, seat, target) {
     assert.ok(Number.isInteger(target) && target >= 0 && target < 8, 'cook grid target');
-    for (const axis of ['row', 'column']) {
+    for (const axis of ['row', 'column', 'column', 'column']) {
       const cursor = (await cookView(h.host)).picks?.[seat]?.cursor;
       assert.ok(cursor !== undefined && cursor < 8, 'seat starts on cook grid');
-      const next = axis === 'row' ? Math.floor(target / 4) * 4 + cursor % 4 : target;
+      const next = axis === 'row' ? Math.floor(target / 4) * 4 + cursor % 4 : cursor + Math.sign(target - cursor);
       if (cursor === next) continue;
       const x = axis === 'column' ? Math.sign(next - cursor) : 0;
       const y = axis === 'row' ? Math.sign(next - cursor) : 0;
@@ -135,7 +138,7 @@ export default async function tvSelection(h) {
     /** @type {unknown} */ let geometry;
     let previous = '';
     try {
-      await until(async () => {
+      await waitFor(phone, async () => {
         await phone.clock.runFor(50);
         const measured = await phone.evaluate(({ size, selectors }) => {
           /** @param {Element | null} el */
@@ -178,7 +181,7 @@ export default async function tvSelection(h) {
         const settled = measured.matches && signature === previous;
         previous = signature;
         return settled;
-      }, 'phone viewport and layout stable across two 50 ms polls');
+      }, { label: 'phone viewport and layout stable across two 50 ms polls', timeoutMs: 15000 });
     } catch (cause) {
       const error = new Error(`Controller resize ${JSON.stringify(size)} did not settle: ${JSON.stringify(geometry)}`, { cause });
       if (!resizeFailureCaptured) {
@@ -562,7 +565,29 @@ export default async function tvSelection(h) {
     assert.ok(await visible(leader().locator('.phone-menu-actions .phone-session-button')));
     assert.ok(await visible(follower().locator('.ka-controller-header > .phone-session-button')));
     await h.shot('06-rabakz-scoreboard-tv-1920');
-    for (const [index, phone] of [leader(), follower()].entries()) await matrix(phone, `06-scoreboard-${index === 0 ? 'leader-choose-continues-menu-beside-leave' : 'non-leader-watch-tv-menu-chip'}`, [landscape, portrait]);
+    // Phone-only evidence waits must not consume the scoreboard's 20 s TV budget.
+    // Use the phone as the wait clock, leaving the paused TV untouched.
+    for (const [index, phone] of [leader(), follower()].entries()) {
+      const name = `06-scoreboard-${index === 0 ? 'leader-choose-continues-menu-beside-leave' : 'non-leader-watch-tv-menu-chip'}`;
+      for (const size of [landscape, portrait]) {
+        await resizePhone(phone, size);
+        await waitFor(phone, async () => await phone.evaluate(height => Math.abs((document.querySelector('.phone-game-page, .phone-page')?.getBoundingClientRect().height ?? 0) - height) < 2, size.height), { page: phone, label: `${name}: rotation layout`, timeoutMs: 15000 });
+        if (index === 1 && size === portrait) {
+          // D-355: this follower layout is not a selection remote. The hidden
+          // engine has no measurable private panel; assert the rotate-only UI.
+          assert.ok(await visible(phone.locator('.ka-controller-portrait')));
+          assert.equal(await phone.locator('.phone-game-controls').isVisible(), false);
+          await h.shot(`${name}-${String(size.width)}x${String(size.height)}`, phone);
+        } else {
+          await waitFor(phone, async () => await phone.locator('.ka-layout-engine[data-fits="false"]').count() === 0, { page: phone, label: `${name}: controller fit`, timeoutMs: 15000 });
+          await h.shot(`${name}-${String(size.width)}x${String(size.height)}`, phone);
+        }
+        assert.ok(await visible(scoreboard()), 'scoreboard retained throughout phone evidence');
+      }
+      await resizePhone(phone, landscape);
+      // Retain the engine fit assertion after restoring its visible viewport.
+      await waitFor(phone, async () => await phone.locator('.ka-layout-engine[data-fits="false"]').count() === 0, { page: phone, label: `${name}: restored controller fit`, timeoutMs: 15000 });
+    }
     await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'leader Circle continues scoreboard');
     await h.shot('06-circle-continued-next-question-tv-1920');
   }, 300000);
