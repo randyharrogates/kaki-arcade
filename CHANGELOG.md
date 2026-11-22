@@ -23,6 +23,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - In Wok Kaki, the Choose that picks a level no longer takes the leader's cook in the production build either (TR-061, TR-064; C-87).
 - In Wok Kaki versus, the room code no longer covers the gold-order plaque when it appears mid-round (TR-058, PLAT-034; C-88).
 - On the TV start screen, a game's title and copy line up with the top of its picture again, and "Who's in" sits just below them (PLAT-005, PLAT-006; C-89).
+- Wok Kaki co-op results show the kitchen's stars and shared score with every cook, instead of naming one cook as the winner (TR-005, PLAT-025; C-90).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
