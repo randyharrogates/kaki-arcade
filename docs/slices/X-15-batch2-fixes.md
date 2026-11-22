@@ -115,3 +115,16 @@ Wrapped each viewport's existing work in named `credits-download-1920`, `credits
 **Validation / Close-out.** Both required TypeScript builds, changed-slice ESLint, absolute-path module-load through tools/uat/register.mjs and design lint passed, using VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false for pnpm commands. Initial type-check failures from callback array inference were corrected with annotations before both builds passed. No helper changed, so helper unit tests do not apply. No UAT/perf, DOM tests, installs or network. A read-only git status was inadvertently run before the no-git rule was noticed; no subsequent git command ran. Only the two user-authorised files were edited; the rules' separate round-summary file was omitted to honour the explicit touch-only scope.
 
 **Requests.** Integrator: rerun X-10-credits-download with one phone and inspect all three viewport stills plus the four named REPORT.md steps. No fresh browser pass or visual acceptance is claimed.
+
+
+## Round 9 — Review fixes (NFR-TEST; PLAT-002/003/004/007/009)
+
+**Findings and fixes — all script faults.** C-08's outage step inherited the 60000 ms deadline, leaving insufficient recovery time after the deliberate outage. It now explicitly allows 120000 ms, with the budget documented: 25 s outage + 30 s seat/rename/screenshots + 30 s retry cap + 15 s HOST_REOPEN_TIMEOUT_MS + 20 s margin.
+
+C-08's text locator could match both incoming and outgoing Scan to join headings during MaskOverlap. The accessible heading role locator excludes the outgoing aria-hidden layer. Readiness requires both the Lobby chip (which excludes reconnecting) and the Scan to join heading. After both waits, a single locator evaluateAll asserts exactly those two elements are visible together and have no hidden/inert ancestry. The no-expired-room assertion and all connection checks remain.
+
+The harness beforeNavigate callback is now a vi.fn, with an explicit exactly-once assertion in addition to the existing before-navigation timing checks. C-16 now appends a failure-screenshot rejection to the original Error's message before rethrowing that same error; its stack is not replaced. This replaces a top-level h.note that no step recorded.
+
+**Validation / Close-out.** Both required TypeScript builds, changed-file ESLint, design lint, absolute-path C-08/C-16 module-load checks and the non-DOM harness suite passed (28/28 tests). Commands used VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No validation failure or app fault was observed. No git, network, installs, DOM tests or UAT/perf runs. No fresh browser or visual acceptance is claimed.
+
+**Requests.** Integrator: rerun the affected browser slices and inspect their evidence, including C-08 recovery through the MaskOverlap wipe. Summary: docs/slices/X-15.r9.last.txt.

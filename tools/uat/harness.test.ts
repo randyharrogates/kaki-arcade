@@ -479,10 +479,12 @@ it('NFR-TEST observes auxiliary host tabs and captures them on failure without d
     expect(h.pageLabel(h.host)).toBe('host');
     expect(h.pageLabel(direct as unknown as Page)).toBe('host-tab2');
     expect(() => h.pageLabel(outside as unknown as Page)).toThrow('Page has not been observed');
-    await h.reopenHost(() => {
+    const beforeNavigate = vi.fn(() => {
       expect(h.pageLabel(h.host)).toBe('host-tab4');
       expect((h.host as unknown as FakePage).goto).not.toHaveBeenCalled();
     });
+    await h.reopenHost(beforeNavigate);
+    expect(beforeNavigate).toHaveBeenCalledTimes(1);
     expect(h.pageLabel(h.host)).toBe('host-tab4');
     expect(direct.listenerCount('pageerror')).toBe(1);
     await expect(h.step('extra TV failed', () => Promise.reject(new Error('direct failed')))).rejects.toThrow('direct failed');

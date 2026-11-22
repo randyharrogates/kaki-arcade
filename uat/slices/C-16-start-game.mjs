@@ -255,7 +255,7 @@ export default async function startGame(h) {
     // The harness host is still about:blank until createRoom below. Preserve the
     // separate results page before finally closes it; host-failure cannot show it.
     await h.shot('results-fixture-failure', fixture).catch((/** @type {unknown} */ screenshotError) => {
-      h.note(`Results fixture failure screenshot failed: ${String(screenshotError)}`, 1);
+      if (error instanceof Error) error.message += `\nResults fixture failure screenshot failed: ${String(screenshotError)}`;
     });
     throw error;
   } finally { await fixture.close(); }

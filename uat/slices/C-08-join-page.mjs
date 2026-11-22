@@ -65,10 +65,15 @@ export default async function join(h) {
     await h.shot('rename-during-pairing-outage'); await h.shot('phone-during-pairing-outage', first);
     await h.network.startSignal();
     // Seat links alone cannot prove signalling recovered: they survive the outage.
-    // Lobby alone also covers non-ready states; Scan to join proves ready.
+    // Ready requires the Lobby chip (excludes reconnecting) AND Scan to join.
     // Allow the 30 s retry-delay cap + 15 s HOST_REOPEN_TIMEOUT_MS probe + 5 s margin.
-    await h.host.locator('header').getByRole('status').filter({ hasText: /^Lobby$/ }).waitFor({ timeout: 50000 });
-    await h.host.getByText('Scan to join', { exact: true }).waitFor({ timeout: 50000 });
+    const lobbyChip = h.host.locator('header').getByRole('status').filter({ hasText: /^Lobby$/ });
+    const joinHeading = h.host.getByRole('heading', { name: 'Scan to join', exact: true });
+    await lobbyChip.waitFor({ timeout: 50000 });
+    await joinHeading.waitFor({ timeout: 50000 });
+    assert.equal(await lobbyChip.or(joinHeading).evaluateAll(elements => elements.length === 2 && elements.every(element =>
+      element.checkVisibility() && !element.closest('[aria-hidden="true"], [inert], [hidden]'))), true,
+    'Lobby chip and Scan to join heading must be visible together');
     assert.equal(await h.host.getByRole('heading', { name: 'This room has expired', exact: true }).count(), 0);
     for (const [index, name] of ['Mango Two', ...names.slice(1)].entries()) {
       const phone = h.phones[index]; assert.ok(phone);
@@ -76,7 +81,8 @@ export default async function join(h) {
       await h.hostSeat(name).getByText(/^(Connected|Good|Weak|Relayed)$/).waitFor();
     }
     await h.shot('host-recovered-after-pairing-outage');
-  });
+  // 25 s outage + 30 s seat/rename/shots + 30 s retry cap + 15 s HOST_REOPEN_TIMEOUT_MS + 20 s margin.
+  }, 120000);
   await h.step('Reduced motion rename reaches final host state within one frame', async () => {
     await h.reducedMotion(true);
     // Start observing before the real rename arrives, then inspect its next painted frame.
