@@ -265,7 +265,7 @@ None run yet (`UAT.md` §5).
 - Privacy limiter wording (OQ-030) and how the adapted bank is offered (OQ-045) are open; serving
   the questions file on production hosting is unproven (X-06).
 - The Results Play again / Continue still carries a cross (OQ-056).
-- Wok Kaki: in the production build one level-select Choose still takes the leader's cook (rerun 10b T-08; C-87 in progress); C-81 fixed the development build (D-418).
+- Wok Kaki: one level-select Choose took the leader's cook in the production build (rerun 10b T-08, T-10); C-87 merged 2026-11-22, UAT pending in rerun 11 (D-427).
 - The 30-minute development soak's host heap grows about 3.9 MB per all-games cycle (PERF-030 fail in soak30f; C-76 diagnosis in progress, soak30i with heap diffs queued).
 - Under heavy machine load Wok Kaki's game clock ran at about 0.69× real time (rerun 9 X-13); to be checked against PERF-001 on a quiet machine.
 - A tap made just before a pause ends can still land as play restarts (F-03).

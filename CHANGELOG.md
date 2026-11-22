@@ -20,6 +20,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - Wok Kaki's level select now starts at the top of the TV instead of halfway down, so every level card is visible (TR-064; C-84).
 - Rabakz's category list on the TV now shows Around the world and Singapore as two tabs inside the setup panel, scrolling within it, instead of running over the player cards (RZ-010, RZ-011, PLAT-006, PLAT-025; C-86).
 - A phone's Menu press is no longer refused after the TV's clock steps backwards (CTRL-001, PLAT-020; C-85).
+- In Wok Kaki, the Choose that picks a level no longer takes the leader's cook in the production build either (TR-061, TR-064; C-87).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 

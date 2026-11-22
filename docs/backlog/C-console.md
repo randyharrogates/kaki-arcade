@@ -252,3 +252,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-84 | Wok Kaki level select renders 540 px too low on the TV; cards run off the bottom (rerun 10 C-12 geometry) | TR-064, PLAT-006, PLAT-025 | — | — | merged (D-422) |
 | C-85 | The phone's Menu (pause) is ignored during a Rabakz team match (rerun 10 C-17: five presses, no pause) | PLAT-020, CTRL-001, RZ-012 | — | — | merged (D-425) |
 | C-86 | Rabakz categories list on the TV overflows the setup panel over the seat cards; show D-157's two tabs (rerun 10b R-04) | RZ-010, RZ-011, PLAT-006, PLAT-025 | — | — | merged (D-424) |
+| C-87 | In the production build one level-select Choose still takes the leader's cook (rerun 10b T-08, T-10) | TR-061, TR-064, CTRL-001, PLAT-030 | C-81 | — | merged (D-427) |
