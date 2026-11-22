@@ -2,10 +2,14 @@ import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
 import { tvAction } from '../../tools/uat/tv-select';
 // RZ-016 RZ-031 RZ-032 PLAT-022: three real phones, FFA ties and team places.
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function phonePolish(h) {
   assert.equal(h.maxPhones,3,'Use --phones 3');
+  /** @type {Error[]} */
+  const appFaults = [];
   // D-400: one action needs a TV hint; Circle advances by phase identity in tvAction.
   async function continueChoice() {
     const leader = phones[0]; assert.ok(leader);
@@ -208,6 +212,29 @@ export default async function phonePolish(h) {
       await tvAction(h,leader,'Continue');
       // The TV clock is paused: advance it until the results controls reach the leader's phone.
       await h.until(async () => await h.host.getByRole('main',{name:'Results',exact:true}).isVisible(), { label: 'final controls', timeoutMs: 10000 });
+      // C-82: keep this app-fault check independent so phone and team checks continue.
+      const heading = h.host.getByRole('main',{name:'Results',exact:true}).locator('h1');
+      const words = await heading.evaluate(node => {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        const words = [];
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          for (const match of (text.textContent ?? '').matchAll(/\S+/gu)) {
+            const range = document.createRange();
+            range.setStart(text, match.index); range.setEnd(text, match.index + match[0].length);
+            const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.height > 0).map(r => ({x:r.x,y:r.y,width:r.width,height:r.height}));
+            const style = getComputedStyle(text.parentElement ?? node);
+            words.push({ word:match[0], rects, ellipsis:style.textOverflow === 'ellipsis' && ['hidden','clip'].includes(style.overflowX) && style.whiteSpace === 'nowrap' });
+          }
+        }
+        return words;
+      });
+      await writeFile(join(h.evidence, `${mode}-winner-heading.json`), JSON.stringify(words,null,2)+'\n');
+      try {
+        assert.ok(words.length > 0 && words.every(word => word.rects.length > 0 && (word.ellipsis || word.rects.every(rect => Math.abs(rect.y - (word.rects[0]?.y ?? Infinity)) <= 1))), 'App fault C-82: TV winner heading breaks inside a word; see winner-heading.json');
+      } catch (error) {
+        await h.shot(`${mode}-app-fault-C-82-winner-heading`);
+        appFaults.push(error instanceof Error ? error : new Error(String(error)));
+      }
       for (const [i,phone] of phones.entries()) {
         const player = required(totals.players[i],'final player');
         if (phone === leader) {
@@ -215,7 +242,14 @@ export default async function phonePolish(h) {
           await phone.getByRole('button',{name:'Choose',exact:true}).waitFor();
           await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
           await phone.getByRole('button',{name:'Leave',exact:true}).waitFor();
-        } else await phone.getByText('Watch the TV',{exact:false}).waitFor();
+          assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),6,'Leader Results has exactly D-pad, Choose and Back');
+        } else {
+          // menuScreen(results) is true for all seats; controllerLayout returns
+          // an empty layout for followers. Their status names the leader.
+          await phone.locator('.phone-game-page[data-results="true"]').waitFor();
+          assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),0,'Follower Results has no selection controls');
+          await phone.getByText('R19Mango chooses',{exact:false}).waitFor();
+        }
         // Phone results: the console-menu phone shows 'Place x · Score y' in .phone-menu-stats; other phones show .phone-results (D-355).
         const results = phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first();
         await results.waitFor();
@@ -226,4 +260,5 @@ export default async function phonePolish(h) {
       }
     }
   } finally { await h.host.clock.resume(); }
+  if (appFaults.length) throw new AggregateError(appFaults,'R-19 app faults; remaining phone and team checks completed');
 }

@@ -36,6 +36,15 @@ describe('U-01 TR-001 UAT walking', () => {
     expect(() => floorRoute(level, origin, 1)).toThrow('must be floor');
   });
 
+  it('TR-001 routes the T-08 east-of-crate position below tile 13 before facing north', () => {
+    const level = compileLevel(FIRST_KITCHEN);
+    // Rerun 9 started the hold at (3.5, 2.5), which sent it west past x=2.
+    const route = floorRoute(level, { x: 3.5, y: 2.5 }, 13 + level.width);
+    expect(route.at(-1)).toBe(24);
+    expect(route.map(tile => level.tiles[tile]?.kind)).toEqual(route.map(() => 'floor'));
+    expect({ x: 24 % level.width + 0.5, y: Math.floor(24 / level.width) + 0.5 }).toEqual({ x: 2.5, y: 2.5 });
+  });
+
   it('allows intermediate drift while keeping the final standing point precise enough', () => {
     expect(walkArrived({ x: 0.3, y: 0 }, origin, false)).toBe(true);
     expect(walkArrived({ x: 0.3, y: 0 }, origin, true)).toBe(false);
@@ -160,7 +169,7 @@ it('TR-001 holds facing across host clock reads and reports blocked station deta
     } } as unknown as Page;
     trackClock(host); await host.clock.pauseAt(0);
     const result = faceStation(host, phone, () => { reads++; return Promise.resolve({ ...cook }); },
-      { width: 3, tiles: Array.from({ length: 9 }, () => ({ kind: 'station' })) }, 1, { x: 0, y: -1 }, 150);
+      { width: 3, tiles: Array.from({ length: 9 }, (_, tile) => ({ kind: tile === 1 ? 'station' : 'floor', ...(tile === 1 ? { facing: 2 } : {}) })) }, 1, { x: 0, y: -1 }, 150);
     if (blocked) await expect(result).rejects.toThrow(/app fault:.*cook tile 4, position \(1.5, 1.5\), facing 6, targetTile null, station tile 1/);
     else await result;
     expect(consumed).toBeGreaterThanOrEqual(2); expect(reads).toBeGreaterThan(consumed);

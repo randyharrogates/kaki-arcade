@@ -2865,3 +2865,63 @@ that brief; no further git operation was performed. No app code,
 dependencies, lockfile or shared trackers changed. Integrator: rerun R-06,
 R-08 solo and both eight-phone flag variants, inspect the generated evidence,
 and record any genuine app fault with evidence while continuing the run.
+
+## Round 55 — seeded pictures, final phones and station approach
+
+Requirements: RZ-002/RZ-021/RZ-024 (R-13), RZ-016/RZ-031/RZ-032 and
+PLAT-022 (R-19), TR-001 and the existing T-08 controller requirements.
+Read the round 49 brief, rerun9 findings, relevant logs, Rabakz rules views,
+apps/web/src/menu-controller.ts and phone-route.tsx, walk.ts, FIRST_KITCHEN
+and its compiler. Opened the supplied R-19 TV failure still: “R19Noodle”
+breaks before its final “e”. This is app fault C-82. A copy is saved at
+uat/evidence/X-14-uat-script-repairs/round55/C-82-supplied-rerun9.png;
+the original rerun9 evidence remains untouched.
+
+- R-13 derives picture round indices from the selection produced by the shipped
+  bank and production selector with the installed seed. Before Start it requires
+  at least three picture questions, then plays through the third picture index,
+  bounded by the recorded match length. The real-question ID checks, distinct
+  photos, preload checks, and timer-expiry abstention between pictures remain.
+- R-19 final shell Results now checks the leader's D-pad, Choose and Back
+  (exactly six layout buttons) and Leave. The follower no longer waits for
+  “Watch the TV”: menuScreen(results) is true for every seat, but
+  controllerLayout explicitly returns empty controls for a non-leader outside
+  pause/team setup. The route displays “R19Mango chooses” and personal stats.
+  Both those follower properties are asserted; the scoreboard's separate
+  Watch-the-TV expectation remains. This distinction follows the code rather
+  than giving followers leader controls. Place and Score assertions remain.
+- R-19 checks every word's Range rectangles in the shell winner h1, allowing
+  actual non-wrapping ellipsis. A word whose ink occupies multiple y positions
+  fails as C-82. Every mode saves `<mode>-winner-heading.json`; failures save
+  `<mode>-app-fault-C-82-winner-heading` screenshots, accumulate as app faults,
+  and are reported after remaining phone and teams checks. No app code changed.
+- T-08's x-only approach aimed at x=3.5, while rerun9's station 13 was at
+  (2,1). The old dominant-axis face hold therefore went west along row 2,
+  never north into the station, and reached x=0.2 at the wall. faceStation now
+  derives the standing side from the station facing (caller direction remains
+  the fallback for levels without facing metadata), routes over floor to that
+  adjacent tile's centre, and only then holds the inward direction until the
+  authoritative targetTile equals the station. The original non-response app
+  fault diagnostic and pointer release remain. T-08 reads its actual public
+  level and locates the cucumber crate, replacing the imported catalogue level
+  and fixed station index; this also handles the shipped level layout in rerun9.
+  Walking tests cover the east-of-station route and facing metadata as well as
+  delayed host consumption and blocked-station diagnostics.
+
+### Close-out and Requests
+
+Validation: VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false;
+walk.test.ts passed (9 tests), both TypeScript builds passed, changed-file
+ESLint passed with zero warnings, design lint passed (748 files), and all
+three changed slice modules passed loadcheck. Initial ESLint flagged a
+redundant optional chain; corrected it. Initial loadcheck invocation omitted
+file paths; reran with the required paths successfully.
+
+The inherited brief forbids browser UAT/perf, DOM tests, installs, network,
+full verify and git. No runtime pass or commit is claimed. An initial read-only
+git status was run before the inherited brief was read; no git mutation was
+performed. No app code, shared trackers, dependencies or lockfile changed.
+T-10/T-17 Ready assertions remain unchanged: C-81 is an app fault.
+Integrator: rerun R-13 (two phones), R-19 (three phones, both modes) and T-08
+(two phones), inspect new evidence and retain C-82/C-81 as app faults while
+continuing other items.
