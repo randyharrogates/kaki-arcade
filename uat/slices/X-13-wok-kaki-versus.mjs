@@ -125,7 +125,7 @@ async function setup(h,phones,versus,uneven=false) {
   if(versus)for(const [i] of phones.entries())assert.equal(player(picked,i+1).team,uneven?(i===3?1:0):i%2,'TV team assignment reaches the cook picker');
 }
 
-/** Reach an exact cook tile through held input and authoritative neutral acknowledgement.
+/** Reach an exact cook tile one step at a time, acknowledging release between steps.
  * @param {Harness} h @param {Page} phone @param {number} seat @param {number} target */
 async function cookTarget(h,phone,seat,target) {
   assert.ok(Number.isInteger(target)&&target>=0&&target<8,'Cook grid target');
@@ -142,12 +142,15 @@ async function cookTarget(h,phone,seat,target) {
   const initial=(await own()).cursor;
   assert.ok(initial!==undefined&&initial<8,'Human starts on cook grid');
   const targets=initial===target?[target%4===3?target-1:target+1,target]:[target];
-  for(const destination of targets)for(const axis of ['row','column']) {
+  for(const destination of targets)while((await own()).cursor!==destination) {
     const cursor=(await own()).cursor;
     assert.ok(cursor!==undefined&&cursor<8,'Human starts on cook grid');
-    const next=axis==='row'?Math.floor(destination/4)*4+cursor%4:destination;
-    if(cursor===next)continue;
-    // Mirror X-11 cookMove: hold the live stick until exact arrival, then release.
+    const axis=Math.floor(cursor/4)!==Math.floor(destination/4)?'row':'column';
+    const delta=axis==='row'?Math.sign(destination-cursor)*4:Math.sign(destination-cursor);
+    const next=cursor+delta;
+    // pickStep repeats after 12 simulation steps (200 ms at 60 Hz). Unlike
+    // X-11's whole-leg/default-100 ms wait, observe each tile every 16 ms and
+    // release immediately; never wait through repeats to reach a distant tile.
     const part=phone.locator(`${engine} [data-part="move"] .ka-stick`);
     await part.waitFor({state:'visible'});
     const box=await part.boundingBox();assert.ok(box,'Live cook stick has bounds');
@@ -155,13 +158,13 @@ async function cookTarget(h,phone,seat,target) {
     await phone.mouse.move(cx,cy);await phone.mouse.down();
     try {
       await phone.mouse.move(cx+(axis==='column'?Math.sign(next-cursor)*89:0),cy+(axis==='row'?Math.sign(next-cursor)*89:0));
-      await h.until(async()=>(await own()).cursor===next,{label:`Seat ${String(seat)} reaches cook ${String(next)}`,timeoutMs:5000});
+      await h.until(async()=>(await own()).cursor===next,{label:`Seat ${String(seat)} reaches cook ${String(next)}`,stepMs:16,timeoutMs:5000});
     } finally {await phone.mouse.up();}
     await h.until(async()=>{
       const pick=await own();
       assert.notEqual(pick.direction,undefined,`Missing picks.direction after release for seat ${String(seat)}`);
       return pick.direction===0;
-    },{label:`Seat ${String(seat)} stick neutral`,timeoutMs:5000});
+    },{label:`Seat ${String(seat)} stick neutral`,stepMs:16,timeoutMs:5000});
     assert.equal((await own()).cursor,next,'Exact cook retained after neutral');
   }
   const arrived=await own();

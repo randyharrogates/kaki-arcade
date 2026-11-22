@@ -5012,3 +5012,37 @@ X-11 script, this appended note and the requested summary were edited. No
 UAT/perf, DOM tests, git, installs, dependencies or app edits. Integrator should
 rerun X-11 and visually inspect the resulting evidence; this static-only round
 does not establish a browser or visual pass.
+
+## Round 98 — X-13 exact cook movement without whole-leg holds (TR-064/061)
+
+D-437 classification: **script fault**. Rerun 15's seven exact-retention
+failures match the integrator's still review: Uncle (1) was requested but
+Auntie (2) remained after release. Both zi-char bot rounds passed; no C-101
+app repair is needed here.
+
+Read the r61/r49 briefs, X-11's Round 91 cookMove/cookTarget and the app in
+X-14. The concrete comparison: both helpers held until the destination,
+used h.until's default 100 ms interval, sent release with phone.mouse.up()
+in finally, and awaited public direction === 0. Neither had a fixed hold
+duration. X-13 additionally moves away and back for a seat already on its
+target, to establish an explicit neutral acknowledgement. X-11 passing does
+not make that shared timing safe. In games/tabao-rush/src/rules/cook-picker.ts,
+pickStep moves immediately on a direction change and repeats every 12 steps;
+packages/sim-core/src/timestep.ts defaults to 60 Hz (200 ms to first repeat).
+The kit's stick pointer-up routes neutral immediately through onChange.
+
+X-13 now chooses one adjacent tile at a time (row first, then column), polls
+public arrival at 16 ms rather than 100 ms, and releases immediately in finally.
+It waits for public neutral at 16 ms and asserts the exact tile was retained
+before another press. This also removes multi-tile holds that intentionally
+waited through repeat ticks. Exact final arrival, explicit neutral, availability
+and per-human Ready acknowledgements remain unchanged. No expectation or
+threshold was loosened. The same helper covers all six arena 2v2 rounds and
+3 humans against 1, as well as the passing co-op bot scenarios.
+
+### Close-out and Requests
+
+Checks and results are recorded in docs/slices/X-14.r98.last.txt. No UAT/perf,
+DOM tests, git operations, dependencies or app edits. Integrator should rerun
+X-13 and inspect the evidence; static validation cannot establish a browser
+pass or a bound on real transport latency.
