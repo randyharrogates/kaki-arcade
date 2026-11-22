@@ -5046,3 +5046,49 @@ Checks and results are recorded in docs/slices/X-14.r98.last.txt. No UAT/perf,
 DOM tests, git operations, dependencies or app edits. Integrator should rerun
 X-13 and inspect the evidence; static validation cannot establish a browser
 pass or a bound on real transport latency.
+
+## Round 99 — X-12 scoreboard settlement and real running joins (PLAT-022/025, RZ-012/014)
+
+D-437 classification: both rerun 15 failures are **script faults / stale
+expectations**, with no app fault established. Read r61 and its r49 rules,
+rerun15-1122/REPORT.md and /tmp/claude-502-rerun15-logs/X-12-rabakz-teams.log;
+used the integrator's still findings for 38-phone1-failure.png and
+110-host-failure.png. App inspection was in X-14 (main through C-102).
+
+`apps/web/src/menu-controller.ts` makes the playing scoreboard leader a menu
+remote; `phone-route.tsx` sets selectionRemote for that screen, retaining its
+controls in portrait. The follower is a gameplay watch screen and rotates;
+final Results also rotates and hides phone-game-controls, while preserving
+personal stats (D-436). Settlement now selects the branch by screen and
+audience as well as orientation: the scoreboard leader requires one measured
+engine matching the controls box in both orientations, with the existing
+0.1px tolerance; the other portrait cases require the rotate-only signal.
+All fit assertions remain unchanged.
+
+D-371 explicitly says: “A free-for-all started with 1–4 players stays a
+free-for-all when players join mid-match, up to 8.” The previous full match
+is not reused: setup(4, 20) unloads old phones, creates a fresh room, joins
+four, then presses Start; four players bypass team setup and enter Question 1.
+The generic join helper then incorrectly called harness.waitSeated, whose
+hostSeat selector requires the lobby Player seats list and data-held markup.
+That markup describes lobby seats, not a requirement that Guest5 be held
+while a question is running. The observed five-player question is consistent
+with successful admission before the stale locator timed out.
+
+Running joins now require an acknowledged phone controller plus the exact
+name/seat in the public running roster. Those checks collect failures so all
+four joins and subsequent independent checks can run. Added strict checks for
+a fresh four-player FFA Question 1, the exact eight named participants still
+in Question 1, original players eligible, and all four newcomers waiting at
+zero points. Each newcomer must show “You join at the next question” with no
+answer buttons (RZ-014; games/rabakz/src/rules/views.ts). Existing checks for
+no teams, next-question eligibility and the eighth player's four answers
+remain intact. Navigation and required phase transitions remain hard waits.
+
+### Close-out and Requests
+
+Both tsc builds, changed-file ESLint and module loading passed; details in
+`docs/slices/X-14.r99.last.txt`. Only the authorised script, this appended
+section and requested summary were written. No UAT/perf, DOM tests, git,
+app edits, dependencies, installs or network. Integrator should rerun X-12
+and inspect the evidence; static checks do not establish a browser pass.

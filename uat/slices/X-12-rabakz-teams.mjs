@@ -90,8 +90,8 @@ export default async function teamsAndClocks(h) {
     }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`); });
     if (checkLayout) await check('X-12-rabakz-teams post-condition 73', async () => { const failed = await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').evaluateAll(nodes => nodes.map(node => ({ element: node.outerHTML.slice(0, 800), visible: !!(node.getBoundingClientRect().width && node.getBoundingClientRect().height) && getComputedStyle(node).visibility !== 'hidden' }))); await writeFile(joinPath(h.evidence, `fit-markers-${String(++fitProbe)}.json`), JSON.stringify({ viewport: page.viewportSize(), selector, failed }, null, 2) + '\n'); assert.deepEqual(failed.filter(node => node.visible), [], 'Every visible layout fits (hidden portrait renderer is inactive)'); });
   }
-  /** @param {number} index */
-  async function join(index) {
+  /** @param {number} index @param {boolean} [running] */
+  async function join(index, running = false) {
     const existing = phones[index];
     const phone = existing ?? await h.newPhone(); phones[index] = phone;
     if (existing) await phone.clock.resume();
@@ -102,7 +102,14 @@ export default async function teamsAndClocks(h) {
     await phone.emulateMedia({ reducedMotion: 'reduce' });
     await h.openJoin(phone, `X12Guest${String(index + 1)}`);
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
-    await h.waitSeated(phone, `X12Guest${String(index + 1)}`);
+    if (running) {
+      // D-371/RZ-014: a running room has no lobby Player seats list.
+      // Collect acknowledgement faults so the other joins and next question still run.
+      await check(`D-371 running join ${String(index + 1)} acknowledged`, async () => {
+        await until(async () => await phone.locator('.phone-game-page .ka-controller-shell').isVisible() &&
+          (await view()).players.some(p => p.name === `X12Guest${String(index + 1)}` && p.seat === index + 1), 'running phone and public roster acknowledge exact joiner');
+      });
+    } else await h.waitSeated(phone, `X12Guest${String(index + 1)}`);
     // Keep join/render timers running; freeze only seated controllers for stable stills.
     await phone.clock.pauseAt(await phone.evaluate(() => Date.now()) + 50);
     return phone;
@@ -307,11 +314,11 @@ export default async function teamsAndClocks(h) {
         await check(`${label} ${String(role)} resize settled`, async () => {
           await until(async () => {
             await phone.clock.runFor(50);
-            return phone.evaluate(() => {
+            return phone.evaluate(rotateOnly => {
               const controls = document.querySelector('.phone-game-controls');
               const portrait = matchMedia('(orientation: portrait)').matches;
               const prompt = document.querySelector('.ka-controller-portrait');
-              if (portrait) return !!prompt && prompt.getBoundingClientRect().height > 0 &&
+              if (portrait && rotateOnly) return !!prompt && prompt.getBoundingClientRect().height > 0 &&
                 (!controls || getComputedStyle(controls).display === 'none' || getComputedStyle(controls).visibility === 'hidden' || controls.getClientRects().length === 0 || controls.getBoundingClientRect().height === 0);
               const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')];
               const area = controls?.getBoundingClientRect();
@@ -319,8 +326,9 @@ export default async function teamsAndClocks(h) {
                 const css = getComputedStyle(el);
                 return Math.abs(parseFloat(css.width) - area.width) < 0.1 && Math.abs(parseFloat(css.height) - area.height) < 0.1;
               });
-            });
-          }, 'controller measured controls or portrait rotate-only screen settled');
+            // Only Results and the scoreboard follower rotate; the leader keeps a remote.
+            }, final || index !== 0);
+          }, 'screen-specific measured controls or portrait rotate-only screen settled');
         });
         const header = phone.locator('.ka-controller-header');
         if (final) {
@@ -615,8 +623,26 @@ export default async function teamsAndClocks(h) {
 
   await h.step('D-371: four-player FFA remains FFA after four real running joins', async () => {
     const leader = await setup(4, 20);
-    for (let i = 4; i < 8; i++) await join(i);
-    await until(async () => (await view()).players.length === 8, 'eight admitted');
+    await check('D-371 starts a fresh four-player FFA question', async () => {
+      const start = await view();
+      assert.equal(start.phase, 'question'); assert.equal(start.round, 1);
+      assert.equal(start.players.length, 4); assert.deepEqual(start.teamScores, []);
+      assert.ok(start.players.every(p => !p.waiting && p.team === undefined));
+    });
+    for (let i = 4; i < 8; i++) await join(i, true);
+    await check('D-371 eight exact running participants admitted', async () => {
+      const current = await view();
+      assert.equal(current.phase, 'question'); assert.equal(current.round, 1);
+      assert.deepEqual(current.players.map(p => p.name), Array.from({ length: 8 }, (_, i) => `X12Guest${String(i + 1)}`));
+      assert.ok(current.players.slice(0, 4).every(p => !p.waiting));
+      assert.equal(current.players.slice(4).length, 4);
+      assert.ok(current.players.slice(4).every(p => p.waiting && p.score === 0));
+    });
+    for (let i = 4; i < 8; i++) await check(`D-371 joiner ${String(i + 1)} waits for next question`, async () => {
+      const phone = need(phones[i]);
+      await until(() => phone.getByText('You join at the next question', { exact: true }).isVisible(), 'joiner waiting notice');
+      assert.equal(await phone.locator('[data-part="answer"] button').count(), 0);
+    });
     await check('X-12-rabakz-teams post-condition 503', async () => { assert.deepEqual((await view()).teamScores, []); });
     await check('X-12-rabakz-teams post-condition 519', async () => { assert.ok((await view()).players.every(p => p.team === undefined)); });
     await check('X-12-rabakz-teams post-condition 505', async () => { assert.equal(await h.host.locator('.rz-team-chip').count(), 0); });
