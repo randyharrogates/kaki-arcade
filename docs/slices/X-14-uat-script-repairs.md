@@ -3142,3 +3142,192 @@ or lockfile changed. Integrator: rerun C-17 against main with C-80, inspect
 menu-press-receipts.json alongside screenshots, and retain C-85 as unresolved
 until the observed boundary establishes a cause. Browser receipt evidence is
 to be produced by that authorised rerun; no runtime pass is claimed here.
+
+## Round 60 — C-09 expanded-copy geometry follows A-09 / D-199
+
+Requirements: PLAT-020, REL-002. Read the inherited round-49 brief and A-09's
+2026-11-18 close-out. A-09 round 6 item 7 states: “All expanded copy is
+top-aligned, including Tabao Rush without settings.” Round 7 item 1 specifies:
+“‘Who's in’ is 13 ± 1 design px below the taller of picture and copy column”.
+These supersede C-09's original picture-bottom alignment expectation (D-199).
+
+Replaced that assertion in every expanded state covered by the existing demo
+viewport/player-count loop. It now checks the full `.game-copy` column's top
+against the picture top within 1 screen px, and the heading gap below the
+maximum of their bottoms within 13 ± 1 design px. The enclosing `.screen`'s
+rendered width divided by its layout width supplies the uniform stage scale,
+including 2/3 at 720p. Queries exclude outgoing snapshots; missing geometry or
+invalid scale fails rather than silently passing. Failure messages include the
+measured top difference, design-pixel gap and scale. Searching `uat/` for
+`picture bottom` found only this superseded C-09 assertion; no other slice
+needed changing.
+
+Inspected the supplied 19-host-failure.png and read its log. Both original
+artefacts are copied to `uat/evidence/X-14-uat-script-repairs/round60/` for
+reference; they are historical failure evidence, not a new runtime result.
+
+### Close-out and Requests
+
+With VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false, both
+TypeScript builds and changed-file ESLint passed. Slice loadcheck passed
+(1/1); design lint passed. TypeScript and ESLint logs are in round60 evidence.
+The inherited brief prohibits git, browser UAT/perf, DOM tests, installs,
+network and full verify. Initial read-only git status/branch queries preceded
+reading that brief; no git mutation or commit was performed. No app code,
+shared trackers, dependencies or lockfile changed.
+
+Integrator: rerun C-09 and inspect all expanded-state stills against A-09's
+alignment and scaled gap rule. No fresh browser or visual pass is claimed.
+
+## Round 61 — name control traffic floods
+
+Requirements: NFR-TEST, PLAT-020, CTRL-001, RZ-012 (C-85).
+Diagnostics only. Every harness phone's existing pre-pairing/reload send wrapper
+now counts every RTCDataChannel.send invocation, across all channel labels,
+by message `t` and, for actions, `data.control`. Binary, malformed JSON and
+missing-type payloads have explicit kinds. Counts include native send errors;
+the original receiver, payload and thrown errors are preserved. The existing
+200-entry raw control-message ring remains separate from these full counters.
+
+Counters use a captured native monotonic clock, one-second buckets and the
+latest 30 buckets (current partial second plus 29 preceding seconds). Sending
+and snapshotting expire older buckets; idle phones retain at most 30 bucket
+keys. Sparse counts omit zero buckets. Each phone includes its current bucket
+number so its page-local elapsed-time origin is explicit.
+
+Every attempted Menu window writes all phones' retained counts to
+`control-traffic.json`; snapshots accumulate with reason and capture time.
+The harness failure-shot hook also captures them, including failures outside
+Menu or outside steps, before taking screenshots. Closed/unavailable phones
+produce an error record without suppressing other phones. Each dropped-press
+note and saved Menu window includes the three busiest distinct phone/channel/
+message/control kinds, ranked by peak sends in a one-second bucket, with rates
+and bucket numbers. Retry counts, timeouts and acknowledgement predicates are
+unchanged.
+
+Host receipt windows continue collecting every stage and connection, without
+filtering by the pressing phone. Tests explicitly include a follower receipt.
+The existing 200-receipt bound and hostTruncated flag still apply; a truncated
+raw receipt window does not truncate the per-second send counters.
+
+### Close-out and Requests
+
+With VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false, targeted
+non-DOM tv-select and harness tests pass (39 tests). Both TypeScript builds,
+changed-file ESLint, design lint and C-17 slice module loadcheck pass. Logs:
+`uat/evidence/X-14-uat-script-repairs/round61/`. Tests cover all-channel counts,
+action kinds, native errors, 30-second expiry, follower traffic/receipts,
+unavailable phones and failure evidence. An initial test used a parameter
+property rejected by Node strip-only syntax; this was corrected before the
+passing run.
+
+The inherited round-49 brief prohibits git, full verify, browser UAT/perf,
+DOM tests, installs and network. Initial read-only git status preceded reading
+that brief; no git mutation or commit was performed. No app code, shared
+trackers, dependencies or lockfile changed. Integrator: rerun the affected
+slice against main with C-80 and inspect control-traffic.json alongside Menu
+receipts and screenshots. No fresh browser result or C-85 fix is claimed.
+
+## Round 62 — font containment and follower Start revision
+
+Requirements: NFR-TEST, CTRL-009, RZ-012, RZ-013.
+
+R-06 now uses the best-status element's line box for vertical header and
+55 px safe-area containment. Horizontal Range rect containment, nonempty
+text checks and clipping/ellipsis ancestor checks remain intact. Font content
+rects may extend above an unclipped line box; this alone no longer fails the
+header assertion. The shared `tools/uat/hit-box.ts` helper already applies
+this rule to containment and retains Range checks for actual clipping
+ancestors, so no helper change was needed.
+
+R-08 passively captures each received view's wire `rev` alongside r08Private,
+resets it on page load, and requires a valid received revision when sending
+the follower's raw teams-start. This follows phone.ts's revisioned team action
+rather than triggering the host's null-revision fence. The existing not-leader
+receipt and unchanged-TV assertions remain. A bounded 200-entry host
+__kakiSoakPressReceipt collector chains the previous callback and includes all
+connections and stages, including host-drop receipts, in the Start failure
+report alongside team receipts and phone wire.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint, the existing
+non-DOM hit-box helper tests (3 tests) and both changed slice module imports
+pass. Logs: `uat/evidence/X-14-uat-script-repairs/round62/`. Initial ESLint
+flagged unsafe Reflect assignments; explicit unknown types fixed them before
+the passing run. No helper tests were modified.
+
+No app code, dependencies, lockfile or shared trackers changed. No git,
+UAT/perf, DOM tests, installs or network used. Integrator: rerun R-06 and
+R-08 and inspect their evidence; no browser or visual pass is claimed.
+
+## Round 63 — scoreboard labels and line-box/header geometry
+
+Requirements: NFR-TEST, CTRL-009, RZ-032, PLAT-022.
+
+Read the inherited round-61/49 brief and rerun10b logs; inspected X-11's
+42-phone2-failure.png and X-12's 38-phone1-failure.png in rerun10-1122.
+X-11 step 06 now finds Place, Team score and Your points by an anchored
+label prefix and checks their numeric values (Place allows a tied ordinal).
+Separate stat label/value nodes are read through their shared parent. R-19's
+exact Place lookup receives the same treatment. X-12 has no exact-match
+lookup for these labels and retains its existing panel checks.
+
+The hit-box helper judges vertical containment against the text element's
+line box and clipping ancestors' element boxes. Scroll-height overshoot up
+to the Range content-area excess above/below that line box is allowed;
+larger overflow still fails. Horizontal Range containment, scroll-width
+and ellipsis checks retain their original strictness. Helper tests cover a
+visible nowrap hidden-overflow label with excess font metrics, truncated
+ellipsis, excessive vertical overflow and horizontal overflow. X-11 step 07
+now reports each failing node's class, viewport, box and both scroll/client
+dimensions. Steps 08 and 08b remain unchanged (C-87/D-427).
+
+X-12 replaces the two-header-row assumption with D-413 containment and
+pairwise separation at both 844×390 and 390×844. Identity seat/name, team
+chip, heading, link and actions must all have nonempty boxes inside the
+header; any overlap reports the pair's names and boxes. Seat and name are
+measured separately because the identity wrapper also contains the team chip.
+
+### Close-out and Requests
+
+Validation logs: `uat/evidence/X-14-uat-script-repairs/round63/`.
+Both TypeScript builds, changed-file ESLint, design lint, five non-DOM
+hit-box tests and all three changed slice module imports pass. Initial ESLint
+found a non-null assertion, untyped DOMRect JSON and an optional-chain style
+issue; these were corrected before the passing checks.
+
+No app code, dependencies, lockfile or shared trackers changed. No git,
+UAT/perf, DOM tests, installs or network used. Integrator: rerun X-11, X-12
+and R-19 and inspect fresh evidence; this repair claims no new browser pass.
+
+## Round 64 — gold-counter discovery and acknowledged approach
+
+Requirements: NFR-TEST, TR-052, TR-053, TR-056, TR-058.
+
+X-13 now discovers the gold serving tile from the current view's level
+`gold-order` twist and asserts that the tile exists before facing it. The
+serving path no longer assumes a fixed gold-counter tile index.
+
+After walking, `face()` waits for the authoritative cook tile to equal the
+chosen approach before nudging. Nudges use the dominant direction from the
+observed cook position towards the target, checking `targetTile` after each
+pulse. A failed approach or facing attempt retries the walk once. Failures
+include level id, target tile/kind and station/twist kind, chosen approach,
+cook coordinates/tile/facing/targetTile, floor neighbours with occupying cook
+ids both initially and at failure, and game-clock versus real elapsed seconds.
+The exact target assertion remains required.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the changed
+slice module import pass. Logs:
+`uat/evidence/X-14-uat-script-repairs/round64/`. The initial import check used
+a slice name instead of a file path; rerunning with the full relative module
+path passed. No helper tests were touched. No UAT/perf, DOM tests, app code,
+dependencies, lockfile, shared trackers, installs or network used. One initial
+read-only `git status --short` was run contrary to the no-git instruction;
+no git writes or subsequent git commands were made.
+
+Integrator: rerun X-13, particularly arena-1-half-2v2, and inspect fresh
+visual evidence. This repair claims no browser or visual pass.

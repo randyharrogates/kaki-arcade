@@ -1,4 +1,5 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 /* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous method contracts. */
@@ -6,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
-import { tvAction, rowDirection, valueDirection, waitSettingsSettled } from './tv-select';
+import { installMenuSends, captureControlTraffic, tvAction, rowDirection, valueDirection, waitSettingsSettled } from './tv-select';
 const clockHost = () => ({ clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
 describe('D-355 TV navigation decisions', () => {
@@ -126,7 +127,7 @@ it('requires an incoming game node to acknowledge team Start (PLAT-022, PLAT-025
 it.each([2, 6])('PLAT-023 reports every dropped Menu press and bounds retries (ack on %s)', async ackOn => {
   const evidence = await mkdtemp(join(tmpdir(), 'menu-receipts-'));
   let presses = 0;
-  const snapshot = (key: unknown) => typeof key === 'string' ? { sequence: presses, entries: [{ sequence: presses, receipt: { stage: 'host-drop', reason: 'view-revision-unmapped' }, raw: 'console-pause' }] } : { phase: 'playing', age: 123, layoutRevision: '7' };
+  const snapshot = (key: unknown) => typeof key === 'string' ? { sequence: presses, entries: [{ sequence: presses, receipt: { connection: 'pressing', stage: 'host-drop', reason: 'view-revision-unmapped' }, raw: 'console-pause' }, { sequence: presses, receipt: { connection: 'follower', stage: 'host-drop' } }] } : { phase: 'playing', age: 123, layoutRevision: '7' };
   const notes: string[] = [];
   const ack = { count: async () => 1, isVisible: async () => presses >= ackOn };
   const phone = {
@@ -136,7 +137,7 @@ it.each([2, 6])('PLAT-023 reports every dropped Menu press and bounds retries (a
     getByRole: () => ({ click: async () => { presses++; } }),
   } as unknown as Page;
   const host = { ...clockHost(), evaluate: async (_fn: unknown, key: unknown) => snapshot(key), getByRole: () => ack } as unknown as Page;
-  const h = { host, evidence, step: (_label: string, action: () => Promise<void>) => action(), note: (key: string) => { notes.push(key); }, until: async (done: () => Promise<boolean>) => {
+  const h = { host, phones: [], evidence, step: (_label: string, action: () => Promise<void>) => action(), note: (key: string) => { notes.push(key); }, until: async (done: () => Promise<boolean>) => {
     if (!await done()) throw new Error('phase wait timed out');
   } } as unknown as Harness;
   const action = tvAction(h, phone, 'Menu');
@@ -144,9 +145,51 @@ it.each([2, 6])('PLAT-023 reports every dropped Menu press and bounds retries (a
   expect(presses).toBe(Math.min(ackOn, 5));
   expect(notes.map(note => note.slice(0, note.indexOf(' {')))).toEqual(Array.from({ length: Math.min(ackOn - 1, 5) }, (_, index) =>
     `dropped press: Menu (attempt ${String(index + 1)}, playing, 123 ms since last layout)`));
-  expect(notes.every(note => note.includes('view-revision-unmapped') && note.includes('console-pause'))).toBe(true);
+  expect(notes.every(note => note.includes('view-revision-unmapped') && note.includes('console-pause') && note.includes('follower'))).toBe(true);
   const windows = JSON.parse(await readFile(join(evidence, 'menu-press-receipts.json'), 'utf8')) as { acknowledged: boolean }[];
   expect(windows).toHaveLength(Math.min(ackOn, 5));
   expect(windows.at(-1)?.acknowledged).toBe(ackOn <= 5);
+  await rm(evidence, { recursive: true });
+});
+
+
+it('NFR-TEST counts every channel and payload kind in real-second buckets and expires old traffic', () => {
+  let now = 0;
+  class Channel {
+    label: string;
+    constructor(label: string) { this.label = label; }
+    send(data: unknown) { if (data === 'throw') throw new Error('native error'); }
+  }
+  const window = {};
+  runInNewContext(`(${installMenuSends.toString()})()`, { window, RTCDataChannel: Channel, performance: { now: () => now }, Reflect, Blob, ArrayBuffer });
+  const control = new Channel('kaki-control'), other = new Channel('other');
+  control.send(JSON.stringify({ t: 'action', data: { control: 'console-pause' } }));
+  control.send(JSON.stringify({ t: 'action', data: { control: 'console-pause' } }));
+  other.send(JSON.stringify({ t: 'ping' }));
+  other.send(new ArrayBuffer(1));
+  expect(() => { other.send('throw'); }).toThrow('native error');
+  const state = Reflect.get(window, '__uatControlTraffic') as { buckets: Map<number, Map<string, number>> };
+  expect([...(state.buckets.get(0)?.values() ?? [])]).toEqual([2, 1, 1, 1]);
+  now = 29000;
+  other.send('{}');
+  expect(state.buckets.size).toBe(2);
+  now = 30000;
+  other.send('{}');
+  expect(state.buckets.has(0)).toBe(false);
+});
+
+it('NFR-TEST saves follower traffic, unavailable phones and top three kinds on failure', async () => {
+  const evidence = await mkdtemp(join(tmpdir(), 'traffic-'));
+  const counts = [{ second: 12, channel: 'other', t: 'ping', control: null, count: 900 }];
+  const phones = [
+    { url: () => 'follower', evaluate: async () => ({ second: 12, counts }) },
+    { url: () => 'closed', evaluate: async () => { throw new Error('closed'); } },
+  ];
+  const h = { phones, evidence } as unknown as Harness;
+  expect(await captureControlTraffic(h, 'slice failure')).toEqual([{ phone: 1, ...counts[0], ratePerSecond: 900 }]);
+  const saved = await readFile(join(evidence, 'control-traffic.json'), 'utf8');
+  expect(saved).toContain('follower');
+  expect(saved).toContain('closed');
+  expect(saved).toContain('slice failure');
   await rm(evidence, { recursive: true });
 });

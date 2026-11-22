@@ -12,7 +12,7 @@ import { waitForRoomRetry } from './room-retry.js';
 import { prepareController } from './controller.js';
 import { installViewportRestore } from './viewport.js';
 import { thumbs } from './thumb.js';
-import { installMenuSends } from './tv-select';
+import { installMenuSends, captureControlTraffic } from './tv-select';
 import { trackClock, until, settleAnimations } from './helpers.js';
 import type { UntilOptions } from './helpers.js';
 
@@ -120,6 +120,7 @@ export class Harness {
   async failureShots() {
     if (this.failureShotsTaken) return;
     this.failureShotsTaken = true;
+    await captureControlTraffic(this, 'slice failure').catch((error: unknown) => { this.note(`Control traffic capture failed: ${String(error)}`, 1); });
     // Include pages opened directly by slices, even outside the host context.
     for (const browser of new Set([this.browser, this.phoneEngine?.browser])) {
       if (!browser || !('contexts' in browser)) continue;

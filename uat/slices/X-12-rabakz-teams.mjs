@@ -282,11 +282,17 @@ export default async function teamsAndClocks(h) {
           assert.ok(await menu.isVisible() && await leave.isVisible());
           const m = await menu.boundingBox(), l = await leave.boundingBox(); assert.ok(m && l);
           assert.ok(Math.abs(m.y - l.y) < 2 && (m.x + m.width <= l.x || l.x + l.width <= m.x), 'Menu beside Leave without overlap');
-          assert.ok(await header.evaluate(el => {
-            const row = ['.ka-controller-player', '.ka-controller-link', '.phone-menu-actions'].map(selector => el.querySelector(selector)?.getBoundingClientRect());
-            const heading = el.querySelector('.ka-controller-heading')?.getBoundingClientRect();
-            return !!heading && row.every(box => !!box && box.bottom <= heading.top + 1) && row.every((box, i) => row.slice(i + 1).every(other => !!box && !!other && (box.right <= other.left + 1 || other.right <= box.left + 1)));
-          }), 'Two header rows, with identity, connection and actions clear of one another');
+          const headerFaults = await header.evaluate(el => {
+            const headerBox = el.getBoundingClientRect();
+            const parts = ['.ka-controller-seat', '.ka-controller-player strong', '.ka-controller-badge', '.ka-controller-heading', '.ka-controller-link', '.phone-menu-actions'];
+            const boxes = parts.map(name => ({ name, box: el.querySelector(name)?.getBoundingClientRect() }));
+            const faults = boxes.flatMap(({ name, box }) => !box?.width || !box.height || box.left < headerBox.left - 1 || box.right > headerBox.right + 1 || box.top < headerBox.top - 1 || box.bottom > headerBox.bottom + 1 ? [`${name} outside header: ${JSON.stringify({ box, headerBox })}`] : []);
+            for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
+              if (a.box && b.box && a.box.left < b.box.right - 1 && b.box.left < a.box.right - 1 && a.box.top < b.box.bottom - 1 && b.box.top < a.box.bottom - 1) faults.push(`${a.name} overlaps ${b.name}: ${JSON.stringify({ a: a.box, b: b.box })}`);
+            }
+            return faults;
+          });
+          assert.deepEqual(headerFaults, [], `D-413 header containment and separation at ${String(width)}×${String(height)}`);
           assert.doesNotMatch(await phone.locator('.ka-controller-shell').innerText(), /Place|Team score|Your points/);
           assert.match(await h.host.locator('body').innerText(), /continue/i);
           await fits(phone, '.ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
