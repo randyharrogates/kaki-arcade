@@ -307,6 +307,8 @@ export interface GameModule<
   readonly controllerImages?: Readonly<Record<string, string>>;
   /** Leave out for `returns-new`. */
   readonly stepMode?: StepMode;
+  /** Admit enabled taps from the immediately previous layout for 500 ms. Default false. */
+  readonly retiredTaps?: boolean;
   /** Opt out of the structural-sharing check only for genuinely tiny states. Explain why. */
   readonly tinyStateReason?: string;
   /**
