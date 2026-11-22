@@ -51,6 +51,9 @@ export function assertRemoteEffect(effect: RemoteEffect, before: HighlightState 
       assert.ok(effect.delta === 'toggle' || Math.abs(effect.delta) === 1, 'Value must declare exactly one notch');
       assert.ok(typeof beforeValue === 'number' && typeof afterValue === 'number' && Number.isFinite(beforeValue) && Number.isFinite(afterValue), 'Value notch must be finite');
       assert.equal(effect.delta === 'toggle' ? Math.abs(afterValue - beforeValue) : afterValue - beforeValue, effect.delta === 'toggle' ? 1 : effect.delta, 'retry changed value by more than one notch');
+    } else {
+      assert.ok(Number.isFinite(beforeValue) && Number.isFinite(afterValue), 'State notch must be finite');
+      assert.equal(afterValue, beforeValue, 'Refused state press changed row value');
     }
   }
 }
@@ -95,7 +98,18 @@ export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done:
   try { await withClockPaused(h.host, async () => {
     if (!effect) h.note(`${label}: undeclared effect; done predicate only (${key})`, 1);
     const before = effect && effect.expect !== 'group' && effect.expect !== 'open' ? await highlight(h.host, effect.expect === 'move' ? key : 'Down') : null;
-    const readValue = effect?.expect === 'value' ? effect.read ?? (() => settingNotch(h.host)) : null;
+    const readValue = effect?.expect === 'value' ? effect.read ?? (() => settingNotch(h.host))
+      : effect?.expect === 'state' ? () => settingNotch(h.host) : null;
+    const opening = effect?.expect === 'group' || effect?.expect === 'open';
+    const initialGroup = opening ? await openedGroupState(h.host) : null;
+    let freshOpen: string | null = null;
+    const observedDone = async () => {
+      if (effect?.expect === 'group' || effect?.expect === 'open') {
+        const state = await openedGroupState(h.host);
+        if (freshOpen === null && state !== null && state.split('\n')[0] !== initialGroup?.split('\n')[0]) freshOpen = state;
+      }
+      return done();
+    };
     const beforeValue = readValue ? await readValue() : null;
     const validate = async () => {
       if (!effect || presses === 0) return;
@@ -104,21 +118,37 @@ export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done:
       await h.check(`${label}: expected ${effect.expect} effect`, async () => {
         const afterValue = readValue ? await readValue() : null;
         assertRemoteEffect(effect, before, after, beforeValue, afterValue, await done());
+        if (presses > 1 && freshOpen !== null) {
+          assert.equal(await openedGroupState(h.host), freshOpen, 'retry acted inside the opened group');
+        }
       });
     };
     for (let attempt = 0; attempt < 5; attempt++) {
-      if (await done()) { await validate(); return; }
-      await h.until(async () => await done() || await visible(remoteControl(phone, key)), { label: `${label}: remote mounted`, timeoutMs: 15000 });
-      if (await done()) { await validate(); return; }
+      if (await observedDone()) { await validate(); return; }
+      await h.until(async () => await observedDone() || await visible(remoteControl(phone, key)), { label: `${label}: remote mounted`, timeoutMs: 15000 });
+      if (await observedDone()) { await validate(); return; }
       await prepareController(phone);
       presses++;
       await remoteControl(phone, key).click();
-      try { await h.until(done, { label, timeoutMs: 1800 }); await validate(); return; }
+      try { await h.until(observedDone, { label, timeoutMs: 1800 }); await validate(); return; }
       catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
     }
-    assert.ok(await done(), `${label}: no host acknowledgement after five presses`);
+    assert.ok(await observedDone(), `${label}: no host acknowledgement after five presses`);
     await validate();
   }); } finally { h.note(`${label} presses`, presses); }
+  });
+}
+/** Snapshot only actionable destinations, including every tick/value and focused row. */
+async function openedGroupState(host: Page): Promise<string | null> {
+  return host.evaluate(() => {
+    const group = document.querySelector('.tv-setting-choices') ?? document.querySelector('.game-tile[data-expanded="true"] .game-setup-mirror');
+    if (!(group instanceof HTMLElement) || group.offsetParent === null) return null;
+    const nodes = [...group.querySelectorAll('.tv-setting-option, .setup-mirror-row')];
+    return (group.matches('.tv-setting-choices') ? 'choices\n' : 'setup\n') + JSON.stringify(nodes.map(node => ({
+      focused: node.getAttribute('data-focused'),
+      value: node.matches('.tv-setting-option') ? node.textContent.trim()
+        : (node.querySelector('.setup-mirror-value > strong:not(.setup-value-outgoing)') ?? node.querySelector('dd'))?.textContent.trim(),
+    })));
   });
 }
 /** Lists whose arrows mean one adjacent item; capture the starting index across retries. */

@@ -5213,3 +5213,34 @@ Non-DOM tests cover one move, overshoot, one value notch, two notches, value foc
 ### Close-out and Requests
 
 Validation: both TypeScript builds, changed-file ESLint, tools/uat/tv-select.test.ts (28 tests) and all five changed slice module loads passed, with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No git, app edits, dependencies, UAT/perf or DOM tests. Integrator review and targeted browser reruns remain required; inspect effect failures and press counts. Summary: docs/slices/X-14.r105.last.txt.
+
+
+## Round 107
+
+Scope: X-13-wok-kaki-versus only (TR-052/053/056/058), this appended note and X-14.r107.last.txt. Read the round-61/49 briefs, X-11 cookMove/cookTarget, the read-only shared cook-picker helper, rerun16-1123 run.json steps 20/27/34/41/48/53, REPORT.md and the log. Round 105's seven Teams highlight soft failures are already addressed and were left alone. No round-106 files were edited; its section was not yet present when this section was appended.
+
+D-437 classification: **script fault** for the four exact-cook failures. X-14 games/tabao-rush/src/rules/cook-picker.ts pickStep repeats nonzero direction every 12 simulation steps, and neutral cannot move the cursor. X-13 held the pointer until a host poll saw the target, allowing a repeat before release arrived. Reused X-11's physical-input approach locally: one 80 ms flick per adjacent tile, release in finally before polling, then exact destination and published direction=0 acknowledgement. Kept “Exact cook retained after neutral”, “Human on intended cook”, and neutral-before-Circle assertions. Every flick records its press count in finally, including failures; no retry steers back to conceal overshoot. The shared helper handles readiness rather than grid movement and was not changed.
+
+The arena-2-half-2v2 “Seat 2 reaches cook 1” timeout is in that same held-until-target path: a repeat can pass cook 1 before the poll and continue to the row edge, so the target never reappears while held. Classified as the same script input race and fixed by the released flick. The supplied timeout has no cursor/direction trace proving which intermediate tiles were observed; this is code-based attribution, not a newly reproduced browser result.
+
+The zi-char-full-house “Return to cook grid” timeout is **a separate script acknowledgement fault**, not a demonstrated consequence of cookTarget overshoot (ready/cookTarget has not run yet). That path used an unacknowledged 55 ms Up immediately after confirming Team size; preceding team-choice flicks also did not await published neutral. App code returns cursor 8 to gridCursor on Up, and further Up repeats can only move within the grid, never return to 8. Thus ordinary Up overshoot cannot explain remaining on the rail; the evidence does not identify an ignored/late pulse versus an app input fault. Replaced all rail approach/choice/return pulses with the same released 80 ms helper, exact per-tile/per-choice acknowledgement and neutral settlement. Return now requires exactly the saved gridCursor, stricter than merely cursor != 8. No assertion or timeout budget was loosened; an ignored flick still fails without retry. No app fault is established by the available trace; if this exact acknowledged sequence still cannot leave the rail, record the app fault rather than editing app code or relaxing the check.
+
+### Close-out and Requests
+
+Passed: pnpm exec tsc -b; pnpm exec tsc -b tsconfig.build.json; ESLint on uat/slices/X-13-wok-kaki-versus.mjs; module load via /tmp/claude-502-loadcheck.mjs (1/1). Environment: VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No git, app edits, dependencies, UAT/perf or DOM tests. No browser acceptance claimed. Integrator: rerun X-13 and inspect cook flick press counts, exact-neutral checks and rail return; retain independent scenario failures. Summary: docs/slices/X-14.r107.last.txt.
+
+## Round 106
+
+PLAT-020/025, RZ-007, CTRL-002/004/005, TR-020: tightened the round 105 should-fix items within the authorised files. Read the round 61/49/48 briefs and X-14 app sources; no app edits.
+
+`remotePress` now observes newly appearing category-choice and expanded-tile setup groups during its acknowledgement polling, preserving the first destination snapshot (ordered focus flags and all option ticks/row values). Existing parent setup groups are excluded from the fresh-open snapshot when opening a nested choice group. After settlement, multiple presses must leave that snapshot unchanged; mutation records the soft failure “retry acted inside the opened group”. Non-DOM retry tests cover a late open whose retry toggles an option and a late open whose retry leaves it unchanged. Refusal `state` reads `settingNotch` before and after and requires equality as well as stationary focus and the refusal predicate; A-09 “Hard is refused” consumes this check. Tests cover unchanged and changed refusal values, including actual helper reads.
+
+RZ-007 reading: “10 every 5 seconds after the first 5 seconds” means no deduction through the first five-second interval, first deduction at 10 s, then 15/20 s. D-349 repeats that wording; D-351 independently confirms an untouched question is worth 70 at 20 s. No later RZ-007 decision found changes that timing. C-17 now computes `max(50, 100 - 10 * max(0, floor(elapsedSeconds / 5) - 1))` independently of the app and notes elapsed simulation seconds at answer acceptance. It does not use app worth as its oracle.
+
+Exact app discrepancy for an app issue: X-14 `games/rabakz/src/rules/flow.ts` `worth` explicitly says “first drop at 5 seconds” and deducts `10 * floor(state.elapsed / secondsToSteps(5))`. With no eliminated options it yields 90 at 5 s, 80 at 10 s, 70 at 15 s and 60 at 20 s; the spec/decisions require 100, 90, 80 and 70 respectively. The corrected C-17 assertion remains strict and will fail when acceptance occurs in the affected interval. No runtime elapsed value is claimed: browser UAT was not run.
+
+T-08 derives the exact inset at 667, 844 and 932 independently of `placeController`, using floors 89/110/110, D-384 preferred faces 108/110/121, outward 1/64 px diagonal rounding and D-340/D-341's 21 px full-row versus stick-column reservation. It also independently derives the gap/face-size ladder and compares the placement to it at every width, retaining floor-before-edge checks.
+
+### Close-out and Requests
+
+Validation: both TypeScript builds, ESLint on all five changed source/test files, the non-DOM tv-select test file (33 tests), and module-load checks for all three slices passed with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No git, app edits, dependencies, network, UAT/perf or DOM tests. Integrator review and targeted browser/visual checks remain pending. Request an app issue for the exact RZ-007 timing discrepancy above; do not change the oracle to match the app. Summary: docs/slices/X-14.r106.last.txt.

@@ -125,6 +125,32 @@ async function setup(h,phones,versus,uneven=false) {
   if(versus)for(const [i] of phones.entries())assert.equal(player(picked,i+1).team,uneven?(i===3?1:0):i%2,'TV team assignment reaches the cook picker');
 }
 
+/** One physical flick, released before host polling; never hold through picker repeats.
+ * @param {Harness} h @param {Page} phone @param {number} seat
+ * @param {number} x @param {number} y @param {()=>Promise<boolean>} done @param {string} label @param {number} [timeoutMs] */
+async function cookMove(h,phone,seat,x,y,done,label,timeoutMs=5000) {
+  let presses=0;
+  try {
+    const part=phone.locator(`${engine} [data-part="move"] .ka-stick`);
+    await part.waitFor({state:'visible'});
+    const box=await part.boundingBox();assert.ok(box,'Live cook stick has bounds');
+    const cx=box.x+box.width/2,cy=box.y+box.height/2;
+    await phone.mouse.move(cx,cy);await phone.mouse.down();presses++;
+    try {
+      await phone.mouse.move(cx+x*89,cy+y*89);
+      await delay(80);
+    } finally {await phone.mouse.up();}
+    await h.until(done,{label,stepMs:16,timeoutMs});
+    await h.until(async()=>{
+      const v=await view(h.host),pick=v.picks?.find(p=>p.player===player(v,seat).id);
+      assert.ok(pick,'Human has a cook pick after flick');
+      assert.notEqual(pick.direction,undefined,'Cook stick publishes direction after flick');
+      return pick.direction===0;
+    },{label:`${label}: stick neutral`,stepMs:16,timeoutMs:5000});
+    assert.ok(await done(),`${label}: exact destination retained after neutral`);
+  } finally {h.note(`${label} presses`,presses);}
+}
+
 /** Reach an exact cook tile one step at a time, acknowledging release between steps.
  * @param {Harness} h @param {Page} phone @param {number} seat @param {number} target */
 async function cookTarget(h,phone,seat,target) {
@@ -148,23 +174,8 @@ async function cookTarget(h,phone,seat,target) {
     const axis=Math.floor(cursor/4)!==Math.floor(destination/4)?'row':'column';
     const delta=axis==='row'?Math.sign(destination-cursor)*4:Math.sign(destination-cursor);
     const next=cursor+delta;
-    // pickStep repeats after 12 simulation steps (200 ms at 60 Hz). Unlike
-    // X-11's whole-leg/default-100 ms wait, observe each tile every 16 ms and
-    // release immediately; never wait through repeats to reach a distant tile.
-    const part=phone.locator(`${engine} [data-part="move"] .ka-stick`);
-    await part.waitFor({state:'visible'});
-    const box=await part.boundingBox();assert.ok(box,'Live cook stick has bounds');
-    const cx=box.x+box.width/2,cy=box.y+box.height/2;
-    await phone.mouse.move(cx,cy);await phone.mouse.down();
-    try {
-      await phone.mouse.move(cx+(axis==='column'?Math.sign(next-cursor)*89:0),cy+(axis==='row'?Math.sign(next-cursor)*89:0));
-      await h.until(async()=>(await own()).cursor===next,{label:`Seat ${String(seat)} reaches cook ${String(next)}`,stepMs:16,timeoutMs:5000});
-    } finally {await phone.mouse.up();}
-    await h.until(async()=>{
-      const pick=await own();
-      assert.notEqual(pick.direction,undefined,`Missing picks.direction after release for seat ${String(seat)}`);
-      return pick.direction===0;
-    },{label:`Seat ${String(seat)} stick neutral`,stepMs:16,timeoutMs:5000});
+    await cookMove(h,phone,seat,axis==='column'?Math.sign(next-cursor):0,axis==='row'?Math.sign(next-cursor):0,
+      async()=>(await own()).cursor===next,`Seat ${String(seat)} reaches cook ${String(next)}`);
     assert.equal((await own()).cursor,next,'Exact cook retained after neutral');
   }
   const arrived=await own();
@@ -512,19 +523,22 @@ export default async function versusUat(h) {
   for(const [level,size] of /** @type {const} */ ([['zi-char-full-house',8],['zi-char-toast-shift',3]]))await h.step(`${level}: ${String(size-1)} bots and one idle human (TR-053; T-12b/T-16)`,async()=>{
     phones=await room(h,phones,1,level,'full');await setup(h,phones,false);
     const p=phones[0];assert.ok(p);
-    // Cap -> Bun -> Team size row, then choose desired total including the idle human.
-    for(let n=0;n<2;n++) {
-      const cursor=(await view(h.host)).picks?.[0]?.cursor ?? 0;
-      for(let attempt=0;attempt<5&&((await view(h.host)).picks?.[0]?.cursor ?? 0)===cursor;attempt++)await stick(p,0,1,55);
-    }
-    await check('X-13-wok-kaki-versus post-condition 422', async () => { assert.equal((await view(h.host)).picks?.[0]?.cursor,8); });
+    // Cap -> Bun -> Team size; acknowledge each flick and neutral before another input.
+    const own=async()=>{
+      const v=await view(h.host),pick=v.picks?.find(p=>p.player===player(v,1).id);
+      assert.ok(pick,'Leader has a cook pick');return pick;
+    };
+    for(const next of [4,8])await cookMove(h,p,1,0,1,async()=>(await own()).cursor===next,`Team size path reaches ${String(next)}`);
+    await check('X-13-wok-kaki-versus post-condition 422', async () => { assert.equal((await own()).cursor,8); });
     for(let choice=1;choice<size;choice++) {
-      for(let attempt=0;attempt<5&&((await view(h.host)).picks?.[0]?.teamChoice ?? 1)<choice+1;attempt++)await stick(p,1,0,55);
-      await check('X-13-wok-kaki-versus post-condition 425', async () => { assert.equal((await view(h.host)).picks?.[0]?.teamChoice,choice+1); });
+      await cookMove(h,p,1,1,0,async()=>(await own()).teamChoice===choice+1,`Team size reaches ${String(choice+1)}`);
+      await check('X-13-wok-kaki-versus post-condition 425', async () => { assert.equal((await own()).teamChoice,choice+1); });
     }
     await press(h,p,'circle',async()=>(await view(h.host)).players.length===size);
-    await stick(p,0,-1,55);
-    await h.until(async()=>(await view(h.host)).picks?.[0]?.cursor!==8,{label:'Return to cook grid',timeoutMs:3000});
+    const gridCursor=(await own()).gridCursor;
+    assert.ok(gridCursor!==undefined&&gridCursor<8,'Team size retains a cook-grid destination');
+    await cookMove(h,p,1,0,-1,async()=>(await own()).cursor===gridCursor,'Return to cook grid',3000);
+    assert.equal((await own()).cursor,gridCursor,'Return to exact saved cook after neutral');
     await h.shot(`tv-${level}-${String(size)}-cook-bot-picker`);await ready(h,phones);
     await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).cooks.length,size); });await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).players.filter(p=>p.bot).length,size-1); });
     await h.shot(`tv-${level}-bots-round-start`);
