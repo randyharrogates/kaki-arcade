@@ -4,6 +4,7 @@ import { summary, type Assessment } from './metrics.js';
 /** PERF-030, NFR-REL: observation times use one calibrated monotonic clock. */
 export interface HeapSample { elapsedMs: number; bytes: number; boundary?: 'baseline' | 'cycle-end' }
 export interface InputObservation {
+  endedMs?: number | undefined;
   interrupted?: boolean;
   phoneReceipt?: { at: number; reason: string | null; accepted: boolean };
   refusal?: { reason: string; at: number; connectionId: string };
@@ -83,6 +84,7 @@ export function stuckInput(sample: InputObservation, budgetMs = STUCK_INPUT_MS):
     return !valid(budgetMs) || latency === null || latency > budgetMs;
   }
   if (sample.refusal) return !invalidTargetReason(sample.refusal.reason) || !valid(sample.refusal.at);
+  if (releasedAtRoundEnd(sample)) return false;
   const { pressedMs, appliedMs, releasedMs, clearedMs } = sample;
   return !valid(budgetMs) || !valid(pressedMs) || !valid(releasedMs) || releasedMs < pressedMs ||
     appliedMs === null || clearedMs === null || !valid(appliedMs) || !valid(clearedMs) ||
@@ -97,6 +99,24 @@ export function releaseSkippedAtPhaseEnd(sample: InputObservation, endedMs: numb
   return endedMs !== undefined && valid(endedMs) && endedMs >= sample.pressedMs &&
     endedMs <= sample.releasedMs && sample.clearedMs === null && !sample.refusal &&
     !stuckInput({ ...sample, clearedMs: sample.releasedMs });
+}
+
+/** D-445: host completion for this arm prevents any later gameplay clear.
+ * Use the trusted phone release epoch, never the later driver release marker.
+ */
+export function releasedAtRoundEnd(sample: InputObservation): boolean {
+  const { endedMs, pressedMs, appliedMs, releasedMs } = sample;
+  return endedMs !== undefined && valid(endedMs) && valid(pressedMs) && valid(releasedMs) &&
+    releasedMs >= pressedMs && endedMs >= releasedMs && endedMs - releasedMs <= STUCK_INPUT_MS &&
+    appliedMs !== null && valid(appliedMs) && appliedMs <= endedMs && appliedMs - pressedMs <= STUCK_INPUT_MS &&
+    sample.clearedMs === null && !sample.refusal &&
+    !(sample.phoneReceipt?.reason && !sample.phoneReceipt.accepted);
+}
+
+/** Keep every D-445 sample and its actual epochs independently reviewable. */
+export function roundEndReleases(inputs: readonly (readonly InputObservation[])[]) {
+  return inputs.flatMap((samples, phone) => samples.flatMap((sample, index) =>
+    releasedAtRoundEnd(sample) ? [{ ...sample, phone: phone + 1, sample: index, classification: 'released at round end' }] : []));
 }
 
 /** A later revision supersedes the expected revision for the same phone. */
@@ -191,7 +211,7 @@ export function assessSoak(result: SoakResult): Assessment {
   if (growth === null || result.warmupComplete === false || !valid(result.elapsedMs) || result.elapsedMs < 1800000 || (result.cycleBoundaries && result.heap.filter(s => s.boundary === 'cycle-end').length < 2) || !coverage || !cadence || result.heap[0]?.elapsedMs !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
     return { id: 'PERF-030', status: 'insufficient samples', reason: 'Requires a complete all-games warm-up cycle plus two measured complete cycles at the picker (D-390); PERF-030 requires 30 measured minutes; eight observed phones and timer heap samples with no gap over 61 seconds' };
   }
-  return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String(growth * 100)}% <10%; every observed press/release acknowledged within ${String(STUCK_INPUT_MS)} ms; all eight phone views converged within 1 second` };
+  return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String(growth * 100)}% <10%; every observed press/release acknowledged or released at recorded round end within ${String(STUCK_INPUT_MS)} ms; all eight phone views converged within 1 second` };
 }
 
 /** Harness-injected browser state, never imported by the application. */
@@ -300,7 +320,7 @@ export function invalidTargetReason(reason: string): boolean {
   return reason === 'superseded' || /^(no control ".*" in the layout|option ".*" is disabled|cell \d+ is disabled|card ".*" is disabled|".*" has no (option|cell|card) .*)$/.test(reason);
 }
 export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) {
-  const counts = { applied: 0, refused: 0, lost: 0, interrupted: 0 };
+  const counts = { applied: 0, refused: 0, lost: 0, interrupted: 0, releasedAtRoundEnd: 0 };
   let refusedNamed = 0;
   const namedReasons: Record<string, number> = {};
   const reasons: Record<string, number> = {};
@@ -308,6 +328,7 @@ export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) 
     if (sample.phoneReceipt?.reason && !sample.phoneReceipt.accepted) {
       refusedNamed++; namedReasons[sample.phoneReceipt.reason] = (namedReasons[sample.phoneReceipt.reason] ?? 0) + 1;
     }
+    else if (releasedAtRoundEnd(sample)) { counts.releasedAtRoundEnd++; }
     else if (sample.refusal) { counts.refused++; reasons[sample.refusal.reason] = (reasons[sample.refusal.reason] ?? 0) + 1; }
     else if (sample.appliedMs !== null) counts.applied++;
     else if (sample.interrupted) counts.interrupted++;

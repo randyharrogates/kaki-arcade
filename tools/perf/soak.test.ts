@@ -4,7 +4,7 @@ import { watchSoakPage } from './soak.js';
 import type { HeapSample } from './soak.js';
 import { describe, expect, it } from 'vitest';
 import { classifyPress, correlatePress, inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
-import { releaseSkippedAtPhaseEnd, needsTeamSetup, inputObservationTimeout } from './soak.js';
+import { releasedAtRoundEnd, roundEndReleases, releaseSkippedAtPhaseEnd, needsTeamSetup, inputObservationTimeout } from './soak.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
@@ -314,7 +314,7 @@ it('NFR-REL classifies host refusals without forgiving lost or duplicate presses
   expect(stuckInput(refused('duplicate-in-one-step'))).toBe(true);
   expect(stuckInput(refused('unknown'))).toBe(true);
   expect(stuckInput(lost)).toBe(true);
-  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 0, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
+  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 1, lost: 1, interrupted: 0, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
 });
 
 it('PERF-030 retries stale choices before dispatch and bounds layout churn', async () => {
@@ -331,7 +331,7 @@ it('PERF-030 separates interrupted observation from lost and preserves host rece
   const sample = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
   expect(inputOutcomes([[sample, { ...sample, interrupted: true }, { ...sample, interrupted: true, appliedMs: 120 },
     { ...sample, interrupted: true, refusal: { reason: 'superseded', at: 110, connectionId: 'a' } }]]))
-    .toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 1, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
+    .toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 1, lost: 1, interrupted: 1, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
   const result = complete();
   result.crashes.push('scenario crash');
   result.inputs[0]?.push({ ...sample, interrupted: true });
@@ -482,5 +482,38 @@ describe('soak30n missing completion evidence', () => {
     const result = complete();
     result.inputs[0]?.push(observation);
     expect(assessSoak(result)).toMatchObject({ status: 'fail', reason: 'unacknowledged/late input or uncleared release' });
+  });
+});
+
+// PERF-030 / D-445: synthetic completion evidence, never retroactive soak30n evidence.
+describe('released at recorded round end', () => {
+  it.each([
+    [1795354861450.9045, 1795354861464.1145, 1795354861543.2046, 1795354861552, 7.4],
+    [1795354358151.9167, 1795354358165.1497, 1795354358245.8167, 1795354358262.4, 14.8],
+  ])('classifies press %s only with timely completion evidence', (pressedMs, appliedMs, releasedMs, hostReleasedMs, delta) => {
+    const sample = { pressedMs, appliedMs, releasedMs, hostReleasedMs, clearedMs: null, endedMs: releasedMs + delta };
+    expect(releasedAtRoundEnd(sample)).toBe(true);
+    expect(stuckInput(sample)).toBe(false);
+    expect(inputOutcomes([[sample]])).toMatchObject({ applied: 0, lost: 0, releasedAtRoundEnd: 1 });
+    expect(roundEndReleases([[sample]])).toEqual([{ ...sample, phone: 1, sample: 0, classification: 'released at round end' }]);
+    const result = complete();
+    result.inputs[0]?.push(sample);
+    expect(assessSoak(result).status).toBe('pass');
+    for (const endedMs of [undefined, releasedMs + 251, releasedMs + 1000, releasedMs - 1]) {
+      const missingClear = { ...sample, endedMs };
+      expect(releasedAtRoundEnd(missingClear)).toBe(false);
+      expect(stuckInput(missingClear)).toBe(true);
+      expect(roundEndReleases([[missingClear]])).toEqual([]);
+      result.inputs = [[missingClear]];
+      expect(assessSoak(result).status).toBe('fail');
+    }
+    expect(releasedAtRoundEnd({ ...sample, endedMs: releasedMs })).toBe(true);
+    expect(releasedAtRoundEnd({ ...sample, endedMs: releasedMs + 250 })).toBe(true);
+    for (const patch of [
+      { appliedMs: null }, { appliedMs: pressedMs + 251 }, { endedMs: NaN },
+      { refusal: { reason: 'superseded', at: appliedMs, connectionId: 'test' } },
+      { phoneReceipt: { reason: 'closed', accepted: false, at: appliedMs } },
+      { clearedMs: releasedMs + 251 },
+    ]) expect(releasedAtRoundEnd({ ...sample, ...patch })).toBe(false);
   });
 });

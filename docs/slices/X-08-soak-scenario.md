@@ -1572,3 +1572,32 @@ needed to authorise D-445 or an observation fix retrospectively. Retain the
 original PERF-030 failure. Persisted origin/completion fields remove two timing
 ambiguities on the next authorised run; an actual transport-release or final-step
 trace would still be needed to prove (c). No browser acceptance is claimed.
+
+## Round 28 — recorded round-end release accounting (PERF-030, NFR-REL)
+
+Implemented D-445 for the next soak. Ordinary input observations retain the host
+completion epoch for their active arm. A missing clear is classified `released at
+round end` only with a finite completion epoch at or after the trusted phone
+release and no more than 250 ms later, a press applied within 250 ms and before
+completion, and no host or named phone refusal. Completion stops gameplay frames,
+so no gameplay clear can follow. The later driver host-release marker is not used
+as transport receipt evidence. Existing releaseSkippedAtPhaseEnd rules are unchanged.
+
+Samples remain in ordinary inputs for coverage and diagnostics. inputOutcomes
+counts them separately as releasedAtRoundEnd (neither applied nor lost); perf.json
+has inputsReleasedAtRoundEnd with each sample's actual press/apply/release/end
+epochs and phone/sample indices, and the Markdown report notes list those records.
+No clear receipt is manufactured. Missing completion, completion 251 ms later,
+continued play without a clear, unapplied/late presses and refusals do not qualify.
+The 250 ms threshold is unchanged. Round 27's original samples still fail without
+completion evidence; the new test completion epochs are explicitly synthetic.
+
+### Close-out and Requests
+
+Targeted non-DOM tests: soak.test.ts 54/54 and browser.test.ts 18/18 (mock harness,
+no browser launched). Both tsc -b and tsc -b tsconfig.build.json passed. ESLint on
+soak.ts, soak.test.ts and browser.ts passed; design lint passed (767 files).
+Evidence: uat/evidence/X-08-soak/round28/checks.json. No git, DOM/browser execution,
+perf/uat, network, installs or shared-tracker edits. Integrator: run the next
+permitted soak to validate real completion records; no browser acceptance claimed.
+Summary saved beside this slice as X-08.r28.last.txt.
