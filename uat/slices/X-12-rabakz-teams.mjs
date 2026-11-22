@@ -478,5 +478,5 @@ export default async function teamsAndClocks(h) {
     assert.equal(await need(phones[7]).locator('[data-part="answer"] button').count(), 4);
     await shot('ffa-8-next-question-tv'); await shot('ffa-eighth-joiner-answering-phone', need(phones[7]));
   }, 180000);
-  if (appFaults.length) throw new AggregateError(appFaults, 'X-12 app faults; remaining checks completed');
+  if (appFaults.length) throw new AggregateError(appFaults, `X-12 app faults; remaining checks completed:\n${appFaults.map((fault, index) => `${String(index + 1)}. ${fault.message}`).join('\n')}`);
 }

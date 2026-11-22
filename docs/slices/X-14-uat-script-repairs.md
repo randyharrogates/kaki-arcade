@@ -3051,3 +3051,45 @@ Integrator: rerun X-13 unloaded, inspect new throw strips and results evidence,
 and retain the unchanged timeout. If the game still advances slowly on a running
 clock, record the timing notes as a performance diagnostic and continue other
 UAT items; this round does not claim to repair an app performance fault.
+
+## Round 58 — C-09 picker lifetime and app-fault messages
+
+Requirements: PLAT-006/PLAT-009/PLAT-020/PLAT-021, NFR-A11Y/NFR-DES/NFR-TEST
+(C-09); existing C-12, R-19 and X-12 fault checks retain their requirement scope.
+Read the inherited round 49 brief and rerun10 notes. The supplied C-09 log
+identifies line 159, after the Ali Bomb `.pp-table` wait, as the failing
+`tileSettled` call. Inspected 11-host-failure.png: Ali Bomb round 1 is active.
+Copied that screenshot and log into
+`uat/evidence/X-14-uat-script-repairs/round58/`.
+
+Moved that settled-tile check before Start, after the second real Select.
+All other call sites remain in picker/demo-picker flows. The helper now scopes
+to picker tiles, excludes outgoing/inert/aria-hidden ancestors, and fails if
+no active tiles exist rather than passing an empty array. Its unchanged
+clip-path:none and 0.5px rectangle checks report every failing tile's data-game,
+clip-path and actual/layout [x,y,width,height]. The asynchronous finish watcher
+also ignores detached or departing picker tiles and includes data-game in its
+saved fault diagnostics. The accumulated expand/collapse assertion remains.
+
+Searched all slices for AggregateError/appFaults: C-12, R-19 and X-12 are the
+three users. Each thrown message now includes a numbered list of every member's
+message, preserving the original Error objects in AggregateError.errors and
+continuing the existing remaining checks before throwing. C-12's level-select
+geometry assertion (C-84) and C-17's Menu assertion (C-85) are unchanged. No app
+code changed and neither app fault is claimed fixed.
+
+### Close-out and Requests
+
+With VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false, both
+`pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` passed; ESLint on
+all four changed slices passed with zero warnings; design lint passed (748
+files); loadcheck passed (4/4 modules). A focused Node check evaluated each
+actual AggregateError expression with two distinct faults: all three messages
+included both numbered member messages and retained the original error array.
+
+The inherited brief forbids browser UAT/perf, DOM tests, installs, network,
+full verify and git. No runtime pass or commit is claimed. An initial read-only
+git status ran before reading the inherited no-git instruction; no git mutation
+was performed. No shared trackers, app code, dependencies or lockfile changed.
+Integrator: rerun C-09 and the fault-accumulating slices, inspect evidence, and
+retain C-84/C-85 as app faults while carrying on with remaining checks.
