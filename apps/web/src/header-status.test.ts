@@ -203,3 +203,30 @@ it.each([true, false])('PLAT-021 keeps seated lobby status for leader=%s', leade
   const view = { ...phoneView('lobby', { seat: 1, leader }), picker: { screen: 'lobby' as const } };
   expect(selectionStatus(view as Parameters<typeof selectionStatus>[0])).toContain(view.detail);
 });
+
+it('TR-064 CTRL-002 K-16 cook-long + teams + leader reserves separate portrait boxes', () => {
+  const rule = css.slice(css.indexOf('/* K-16 / TR-064, CTRL-002:'));
+  expect(rule).toContain('@media (orientation: portrait) and (max-width: 667px)');
+  expect(rule).toContain('.phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) {');
+  expect(rule).toContain('grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-34)), 1fr) minmax(0, max-content) auto auto;');
+  expect(rule).toContain('.phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-player:has(.ka-controller-badge) strong { min-width: var(--ka-space-5); }');
+  // Same specificity as the badge rule and later than both competing rules.
+  expect(css.indexOf('/* K-16 / TR-064')).toBeGreaterThan(css.indexOf('/* TR-064 / PLAT-022:'));
+  // Sweep possible fractional font widths, including the complete cook-long
+  // instruction. This is a track-budget check, not a browser font measurement.
+  const identityMinimum = 2 * space[34] + 3 * space[5];
+  for (const width of [360, 375, 390]) {
+    const flexible = width - space[13] - (space[89] + space[21]) - 3 * space[5] - space[21];
+    expect(flexible - identityMinimum).toBeGreaterThanOrEqual(118);
+    for (let heading = 100; heading <= 118; heading += 0.125) {
+      const identity = flexible - heading;
+      const name = identity - 2 * space[34] - 2 * space[5];
+      expect(name).toBeGreaterThanOrEqual(space[5]);
+      const badgeRight = space[13] + space[34] + space[5] + name + space[5] + space[34];
+      const headingLeft = space[13] + identity + space[5];
+      expect(badgeRight).toBeLessThan(headingLeft);
+      const connectionRight = headingLeft + heading + space[5] + space[21];
+      expect(connectionRight).toBeLessThan(width - space[13] - space[89]);
+    }
+  }
+});

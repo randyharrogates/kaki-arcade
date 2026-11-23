@@ -1,12 +1,12 @@
-K-16 round 3: resize test geometry fixed; cook heading compact rule restored.
-5.149872605 reproduced exactly from invisible capture rectangle as a circle.
-Visible stick slot now measured as rectangle; faces use circular rims.
-844×390 face rim minimum 13.01448; visible stick gap minimum 372.
-932×430 face rim minimum 13.01883; visible stick gap minimum 417.
-No placement fault; every full gap, size floor and inset check retained.
-Header fault: cook-long 390×844 leader/no teams, horizontal overflow.
-Selection-heading now also suppresses compact connection word/gap.
-Strict heading diagnostics include screen, role, size and measured geometry.
-36 Node tests passed; both tsc builds, changed ESLint and design lint passed.
-Standalone browser diagnostic blocked at launch by sandbox; no DOM tests run.
-Round-3 table/evidence appended; integrator browser run and review required.
+K-16 round 4: cook-long + teams portrait overlap fixed in app CSS.
+Cause: cook selection's 63px identity minimum overrode team-aware C-96.
+Fixed team selection minimum: 83px, including seat, chip, gaps and nickname.
+Nickname yields to 5px; full-name title and ellipsis retained.
+360px layout leaves 118px for the whole 13px-token cook instruction.
+Menu/Leave targets, heading text and every browser assertion unchanged.
+Added scoped CSS-rule and fractional track-budget Node regression.
+11 Node tests passed with VITEST_MAX_WORKERS=2.
+Root/build tsc, changed ESLint and design lint passed.
+Evidence: uat/evidence/K-16/round4/; round-4 old→new table appended.
+No git commands or DOM test runs.
+Integrator browser run and rendered-fit review remain required.

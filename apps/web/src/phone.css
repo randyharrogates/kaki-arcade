@@ -430,3 +430,13 @@
   .phone-game-page[data-selection-heading="true"] .ka-controller-word { display: none; }
   .phone-game-page[data-selection-heading="true"] .ka-controller-link { gap: 0; }
 }
+
+/* K-16 / TR-064, CTRL-002: portrait cook instructions keep their whole
+   text beside a team chip. The nickname yields before either fixed identity
+   box; the generic selection minimum does not include the chip. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) {
+    grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-34)), 1fr) minmax(0, max-content) auto auto;
+  }
+  .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-player:has(.ka-controller-badge) strong { min-width: var(--ka-space-5); }
+}
