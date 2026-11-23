@@ -252,24 +252,24 @@
     }
   ],
   "decodedPixelSHA256": {
-    "head-turban-s.png": "82eea848ac117211366f95cca6429e1e10e8f671045d2284d6777028a9af79fa",
+    "head-turban-s.png": "e3778d94fd6fdaf54fdfac3c6f583db92765077868fe4b71a3eab896a8b43ee8",
     "head-turban-s-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-turban-se.png": "03f288cbcd4d31d932e284b87ff14c5cba3001deb6a9a2a215edc1aba5849107",
+    "head-turban-se.png": "7676ffbe944931fe3a9d42c7b4d86c846276bf96d25c69fdee9124789b93d40c",
     "head-turban-se-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-turban-e.png": "8f32fd3d951d1fd8a92bbfdc3810415ac475393a970c210dfd7742d8628fbb5e",
+    "head-turban-e.png": "9250b29a87fe1d80024490b9ac8f7fc8163bc97920c45fa5d754ee041e561f78",
     "head-turban-e-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-turban-ne.png": "b8d68c0f35bfa2e328cd58617cb5aa17329b163b5ae51b67e866f12ea0a03ed1",
+    "head-turban-ne.png": "f8940024a2a97b6987351db3a2be4247ea601451deb8f62510a825322efd17b9",
     "head-turban-ne-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-turban-n.png": "5766e29017976f5c19a21c1553a6ef72d45cd2be01a9d26101223d28c6ce1758",
     "head-turban-n-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-turban-nw.png": "5eeaad522c303a20f4abf3e306c735d6d37a93d5bc629af96dba6bd4c52d0183",
+    "head-turban-nw.png": "78459898bf72d2cccf567718b343d2d0ab62595ed001ed658dd5a52519d0ab6b",
     "head-turban-nw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-turban-w.png": "df4b95ec4009fd426db5031c0cc02085cd5e910497e8c64b39964921b92f0780",
     "head-turban-w-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-turban-sw.png": "f80fd055f41f5d9867cd652fc885954dfa7de66e1c0837637936ed4a482356ab",
+    "head-turban-sw.png": "a70e28e70470d4bc592b693b50ecc50d128a95bb6cf404642f913b8d278ea0f4",
     "head-turban-sw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29"
   },
-  "setupSeconds": 0.5432471670210361,
-  "secondsPerFrame": 0.2343189999992319,
-  "totalSeconds": 4.292351167008746
+  "setupSeconds": 0.9937669159844518,
+  "secondsPerFrame": 0.5869483411879628,
+  "totalSeconds": 10.384940374991857
 }

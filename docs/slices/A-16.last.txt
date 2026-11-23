@@ -1,0 +1,12 @@
+A-16 round 12 — TR-034/TR-035 final review fixes implemented.
+Cook comments restored exactly; all 17 cook jobs are fresh.
+Only 17 level-* jobs remain stale; integrator renders once on main after merge.
+Thrower badge clamps only during horizontal overlap and clears the overlap arc peak.
+Versus cook 5 uses a free red-side floor tile with >=0.8-tile cook separation.
+Showcase thrower has no held chicken; fixture regressions pass in both modes.
+Held badge sweep adds extinguisher, plate, empty/filled cup and chopped cucumber.
+Final screen/fixture + supporting/importer tests pass (101 unique TS tests).
+Python carry-board/pose tests pass (25); cook-body has 17 deferred level freshness failures.
+Root/build-project tsc, ESLint, design lint and build/pack PERF-023/024 pass.
+Logs: uat/evidence/A-16-item-legibility/round-12/; round 12 appended to A-16.md.
+No git mutation, Blender, browser/DOM run, dependency or shared-tracker edit.

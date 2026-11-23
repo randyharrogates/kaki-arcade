@@ -10,6 +10,7 @@ def frame_record(rig, ident, folder, heads=False):
     result = original_record(rig, ident, folder, heads)
     if not heads:
         for side in ('l', 'r'):
+            # Source-only gait landmarks; excluded from production packed anchors.
             result['anchors']['hand_'+side] = cook.project(cook.empty_world(cook.HANDS[side]))
             result['anchors']['foot_'+side] = cook.project(cook.bone_world(rig, 'leg_'+side))
     return result

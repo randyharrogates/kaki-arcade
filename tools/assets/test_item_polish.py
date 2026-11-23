@@ -31,6 +31,7 @@ class ItemPolishTests(unittest.TestCase):
         with patch.object(m, 'model', SimpleNamespace(children=[]), create=True), \
                 patch.object(m, 'ball', primitive('ball')), \
                 patch.object(m, 'box', primitive('box')), \
+                patch.object(m, 'cylinder', primitive('cylinder')), \
                 patch.object(m, 'strand', primitive('strand')), \
                 patch.object(m, 'rice_ribbon', primitive('ribbon')):
             build()
@@ -134,10 +135,11 @@ class ItemPolishTests(unittest.TestCase):
         self.assertEqual(len(calls), len(chunks)*3)
         self.assertEqual({args[2] for _,args,_ in calls}, {m.TURNIP_EDGE,m.TURNIP_FACE,m.TURNIP_SKIN})
 
-    def test_chicken_has_five_low_fanned_slices_and_skin(self):
+    def test_chicken_has_five_parallel_pieces_and_skin(self):
         slices = m.chicken_slices()
         self.assertEqual(len(slices), 5)
-        self.assertGreater(max(p[2] for p in slices)-min(p[2] for p in slices), .7)
+        # D-453 option A: parallel pieces, exact spacing and low descending stack.
+        self.assertEqual(slices, [(((i-2)*.075, .025*(i%2), .052+(4-i)*.009), (.17,.24,.065), 0) for i in reversed(range(5))])
         for _, size, _ in slices:
             self.assertGreaterEqual(size[0]/size[2], 2)
             self.assertLessEqual(size[1]/size[0], 2)
@@ -159,6 +161,17 @@ class ItemPolishTests(unittest.TestCase):
             angle = obj.rotation_euler.z
             self.assertAlmostEqual(-dx*math.sin(angle)+dy*math.cos(angle), 0)
             self.assertAlmostEqual(dx*math.cos(angle)+dy*math.sin(angle), size[0]/2-m.CHICKEN_BAND_WIDTH/2)
+
+    def test_raw_rice_and_broth_have_distinct_value_and_geometry_cues(self):
+        raw = self.capture(lambda: m.ingredient('rice', 'raw'))
+        cooked = self.capture(lambda: m.ingredient('rice', 'cooked'))
+        self.assertEqual(len(raw), 72)
+        self.assertTrue(all(max(args[1]) <= .032 for _, args, _ in raw))
+        self.assertTrue(any(max(args[1]) >= .20 for _, args, _ in cooked))
+        self.assertGreater(m.colour_contrast(raw[1][1][2], cooked[1][1][2]), 1.5)
+        raw_broth = self.capture(lambda: m.ingredient('laksa-broth', 'raw'))
+        cooked_broth = self.capture(lambda: m.ingredient('laksa-broth', 'cooked'))
+        self.assertGreater(m.colour_contrast(raw_broth[1][1][3], cooked_broth[1][1][3]), 1.25)
 
     def test_turnip_options_and_default(self):
         for option in (None, 'tan', 'cream', 'lilac'):
