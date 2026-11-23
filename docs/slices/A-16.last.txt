@@ -1,12 +1,11 @@
-A-16 round 8 — TR-034 / D-455 carry arm sphere geometry fix.
-Input folder has README only; log/PNGs were cleaned up, so pixels not inspectable.
-Likely cavity cause: carry stretched sleeve + limb end-cap balls 3× A / 2.8× B.
-Keep all arm balls round; only connecting cones extend; grip sockets unchanged.
-Integrator make_props fix preserved; compare .99 and all pose coverage unchanged.
-Regression executes real pose updater for both options × 8 facings × 8 samples.
-19 pose + 3 carry-board tests pass; py_compile passes.
-Cook-body 8/9 pass: existing stamp assertion fails on missing aborted carry stamp.
-Pyflakes unavailable; careful read of all four requested scripts found no more names.
-Exact carry render and A/B board commands: A-16.md round 8; Blender pass pending.
-Evidence: uat/evidence/A-16-item-legibility/round-8/; no TS/assets/stamp edits.
-No Blender/browser/whole verify/git mutation; integrator render/visual review needed.
+A-16 round 9 — TR-034 / D-455
+Looked at annotated s5/reference/head/s4; black arms confirmed in body pass.
+Body/reference share capped cone geometry, positive scales and skin material.
+Fixed camera-hidden head remaining in body shadow/SSS paths: scoped all-ray hide.
+Reference visibility restored, including on exceptions; geometry/guards unchanged.
+Failed cook renders retain publish/, heads/, reference.png in .failed-<job>/.
+Failure folders git-ignored; failed frames never published/stamped.
+24 Python tests passed; py_compile passed. No Blender or visual-pass claim.
+Round 9 appended to docs/slices/A-16.md with exact render/board/pack commands.
+Integrator: rerender carry A/B, inspect all frames; refresh other cook jobs to pack.
+No git mutation; inherited no-git brief observed after initial read-only status.

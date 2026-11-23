@@ -25,3 +25,7 @@ uat/evidence/*/perf-[148]/
 tools/boards/out/
 uat/evidence/*/perf-controller*/
 *.heapsnapshot
+
+# Partial cook renders retained for diagnosis; never packed.
+assets/src/tabao-rush/cook-body/.failed-*/
+assets/src/tabao-rush/cook-heads/**/.failed-*/

@@ -1,6 +1,7 @@
 """A-02 / TR-060 / NN-4: staged cook action and registered cap-head renders."""
 import argparse
 from array import array
+from contextlib import contextmanager
 import hashlib
 import json
 import math
@@ -512,6 +513,39 @@ def publish(stage, out):
         shutil.rmtree(backup)
 
 
+@contextmanager
+def retained_stage(out):
+    """TR-034: retain all partial frames/reference on failure, never publish them."""
+    with tempfile.TemporaryDirectory(prefix='.cook-', dir=out.parent) as temp:
+        try:
+            yield Path(temp)
+        except BaseException:
+            failed = out.with_name('.failed-'+out.name)
+            if failed.exists():
+                shutil.rmtree(failed)
+            shutil.copytree(temp, failed)
+            print(f'Failed cook render frames retained at {failed}', file=sys.stderr)
+            raise
+
+
+@contextmanager
+def body_surfaces(head):
+    """TR-034: omit the separately composited head from every body ray type.
+
+    Camera-only hiding leaves an invisible cap casting opaque shadows onto
+    raised arms. The head sprite cannot cover those sleeve pixels. Restore
+    visibility even when rendering/validation throws, before the reference pass.
+    """
+    previous = [(obj, obj.hide_render) for obj in head]
+    try:
+        for obj, _ in previous:
+            obj.hide_render = True
+        yield
+    finally:
+        for obj, hidden in previous:
+            obj.hide_render = hidden
+
+
 def main():
     parser = argparse.ArgumentParser()
     selection = parser.add_mutually_exclusive_group(required=True)
@@ -542,7 +576,7 @@ def main():
         print(json.dumps(checks, sort_keys=True))
         return
     out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.cook-', dir=out.parent) as temp:
+    with retained_stage(out) as temp:
         stage = Path(temp)/'publish'
         stage.mkdir()
         scratch = Path(temp)/'heads'
@@ -575,11 +609,10 @@ def main():
                     pose(rig, actions, selected, frame, direction)
                     visible_props(selected)
                     ident = f'{selected}-{name}-{frame}'
-                    for obj in head:
-                        obj.visible_camera = False
                     floor.hide_render = False
                     path = stage/(ident+'.png')
-                    pre_shadow_alpha = render_frame(path)
+                    with body_surfaces(head):
+                        pre_shadow_alpha = render_frame(path)
                     body_pixels, hashes[path.name] = validate(path)
                     mp = stage/(ident+'-mask.png')
                     for obj in head:
@@ -589,7 +622,6 @@ def main():
                     check_mask(mask_pixels, pre_shadow_alpha, ident)
                     for obj in head:
                         obj.hide_render = False
-                        obj.visible_camera = True
                     floor.hide_render = False
                     reference = Path(temp)/'reference.png'
                     render_frame(reference)
