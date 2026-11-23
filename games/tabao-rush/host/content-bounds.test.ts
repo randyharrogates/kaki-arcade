@@ -8,7 +8,7 @@ import { cueLayout } from './station-cue';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
 import { expect, it, vi } from 'vitest';
-import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
+import { tutorialKitchenBounds, tvTopReservations, kitchenDrawnBounds, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
   const element = { closest: vi.fn<(selector: string) => object | null>(() => null), getBoundingClientRect: () => ({ x: 200, y: 100, width: 80, height: 40 }) };
   const root = { querySelectorAll: (selectors: string) => selectors.includes(selector) ? [element] : [] } as unknown as ParentNode;
@@ -119,4 +119,24 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
     }}
   }
   expect(Math.min(...scales)).toBeGreaterThanOrEqual(0.94);
+});
+
+
+it('PLAT-034 D-472 tutorial clears the complete north wall and rail', () => {
+  const source = kitchenDrawnBounds(8, 6);
+  const kitchen = { ...source, x: source.x - Math.round((1920 - 1187) / 2) };
+  const rail = { x: 1208, y: 55, width: 657, height: 970 };
+  const obstacles = [kitchen, rail, { x: 55, y: 34, width: 960, height: 21 }];
+  const placement = adaptiveCorner(obstacles);
+  expect(placement).toMatchObject({ corner: 'bottom-left', compact: false });
+  for (const box of obstacles) expect(intersects(placement.rect, box)).toBe(false);
+  // The former top-centre fallback covered the wall despite clearing the floor.
+  expect(intersects({ x: 547, y: 55, width: 301, height: 89 }, kitchen)).toBe(true);
+});
+
+it('PLAT-034 picker to tutorial reserves the tutorial destination rather than the previous fitted kitchen', () => {
+  const source = kitchenDrawnBounds(8, 6);
+  const target = tutorialKitchenBounds(source, Math.round((1920 - 1187) / 2));
+  expect(target).toEqual({ ...source, x: source.x - 367 });
+  expect(target).not.toEqual(kitchenFit(8, 6).bounds);
 });

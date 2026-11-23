@@ -36,9 +36,39 @@ export default async function productionChip(h) {
   // Real-time waits alone cannot settle either on the paused host timeline.
   async function settleChip() {
     await budgetStep(h, 'settle room chip measurement and fade', () => h.host.clock.runFor(duration.slow + duration.base), 15000);
-    await until(async () => await h.host.locator('.room-code-chip:not([data-outgoing])').evaluateAll(chips =>
+    const settled = () => h.host.locator('.room-code-chip:not([data-outgoing])').evaluateAll(chips =>
       chips.length === 1 && chips.every(el => getComputedStyle(el).opacity === '1' && el.getAnimations().length === 0)
-      && !document.querySelector('.room-code-chip[data-outgoing]')), 'room chip settled');
+      && !document.querySelector('.room-code-chip[data-outgoing]'));
+    if (!await settled()) await budgetStep(h, 'final room chip settle step (100 ms)', () => h.host.clock.runFor(100), 15000);
+    await h.check('room chip settled within slow + base + 100 ms', async () => { assert.ok(await settled()); });
+  }
+  /** D-472: include incoming and outgoing visible chips, with browser layout-unit edges.
+   * @param {string} label */
+  async function clearance(label) {
+    const result = await h.host.evaluate(() => {
+      /** @typedef {{x:number,y:number,width:number,height:number}} Box */
+      const root = document.querySelector('[data-tr-kitchen-bounds]');
+      /** @type {Box | null} */
+      const kitchen = root ? /** @type {Box | null} */ (JSON.parse(root.getAttribute('data-tr-kitchen-bounds') ?? 'null')) : null;
+      /** @type {Box[]} */
+      const cards = root ? /** @type {Box[]} */ (JSON.parse(root.getAttribute('data-tr-card-bounds') ?? '[]')) : [];
+      const scale = innerWidth / 1920;
+      const board = (/** @type {Box} */ box) => ({ x: box.x * scale, y: box.y * scale, width: box.width * scale, height: box.height * scale });
+      const rail = document.querySelector('.tr-tutorial:not([hidden]) .tr-tutorial-rail')?.getBoundingClientRect();
+      const obstacles = [...(kitchen ? [board(kitchen)] : []), ...cards.map(board), ...(rail ? [rail] : [])];
+      const lu = (/** @type {number} */ value) => Math.round(value * 64) / 64;
+      const overlap = (/** @type {Box} */ a, /** @type {Box} */ b) => lu(a.x) < lu(b.x + b.width) && lu(a.x + a.width) > lu(b.x) && lu(a.y) < lu(b.y + b.height) && lu(a.y + a.height) > lu(b.y);
+      const collisions = [...document.querySelectorAll('.room-code-chip')].filter(el => {
+        const style = getComputedStyle(el);
+        return Number(style.opacity) > 0 && style.visibility !== 'hidden' && style.display !== 'none';
+      }).flatMap(el => {
+        const rect = el.getBoundingClientRect();
+        return obstacles.filter(box => overlap(rect, box)).map(box => ({ outgoing: el.hasAttribute('data-outgoing'), chip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, obstacle: box }));
+      });
+      return { published: kitchen !== null, collisions };
+    });
+    await h.check(`${label}: published drawn kitchen bounds`, () => { assert.ok(result.published); });
+    await h.check(`${label}: every visible chip clears kitchen, rail and cards`, () => { assert.deepEqual(result.collisions, []); });
   }
   /** @param {string} name */
   async function capture(name) {
@@ -52,13 +82,14 @@ export default async function productionChip(h) {
         assert.equal(await chip.evaluate(el => getComputedStyle(el).opacity), '1', `${name}: chip fully opaque at capture`);
         if(name.startsWith('wok-kaki'))assert.equal(await chip.getAttribute('data-fit'),'fits',`${name}: chip must avoid reserved content`);
         assert.equal((await chip.locator('strong').innerText()).replace(/\s/g, ''), h.code);
+        if (name === 'wok-kaki-tutorial') await clearance(`${name}-${String(width)}`);
         await h.shot(`${name}-${String(width)}`);
       }
     });
   }
   let failed = false;
   try {
-    for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
+    for (const [game, switchWidth] of /** @type {[string, number][]} */ ([['tabao-rush', 1920], ['tabao-rush', 1280], ['peek-poker', 1920], ['rabakz', 1920]])) {
       await budgetStep(h, `${game}: production chip flow`, async () => {
         await h.host.clock.resume();
         await h.host.goto(h.origin);
@@ -86,10 +117,12 @@ export default async function productionChip(h) {
           await readyPhones(phones,h.host);
           await tutorial.waitFor(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
           await capture('wok-kaki-tutorial');
-          await resizeViewport(h.host, { width: 1920, height: 1080 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
-          const strip = h.frameStrip('tutorial-to-kitchen-chip-clearance', h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
+          await resizeViewport(h.host, { width: switchWidth, height: switchWidth * 1080 / 1920 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
+          const strip = h.frameStrip(`tutorial-to-kitchen-chip-clearance-${String(switchWidth)}`, h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
             if (index === 1) await press(leader.getByRole('button', { name: 'Skip tutorial', exact: true }), async () => !await tutorial.isVisible());
+            await clearance(`switch frame ${String(index)} before clock step`);
             await budgetStep(h, 'clock.runFor blocked (100 ms)', () => h.host.clock.runFor(100), 15000);
+            await clearance(`switch frame ${String(index)}`);
           } });
           await strip; await until(async () => !await tutorial.isVisible(), 'kitchen');
           await settleChip();

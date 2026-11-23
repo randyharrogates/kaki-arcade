@@ -1,0 +1,9 @@
+PLAT-034 / T-31 round 1
+Targeted tests.log: 109 passed / 9 files.
+Subsequent fade tests: 4 passed in intermediate-tests.log; screen tests: 39 passed in screen-final.log after removing render-time allocations.
+Final tsc -b: exit 0.
+Final tsc -b tsconfig.build.json: exit 0.
+Changed-file ESLint: exit 0; final type-only test annotation lint: exit 0.
+Design lint: exit 0 (806 files).
+Conditional-import fixture: expected exit 1, exactly one no-restricted-syntax diagnostic citing D-472/T-30; fixture removed.
+No browser, DOM tests or git commands.

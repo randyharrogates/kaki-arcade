@@ -28,7 +28,7 @@ export function tutorialOutline(step: number, level: View['level']) {
   };
 }
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */
-export function createTutorial(root: HTMLElement) {
+export function createTutorial(root: HTMLElement, onHidden: () => void = () => undefined) {
   const styles = document.createElement('style'); styles.textContent = tutorialCss; root.append(styles);
   const layer = document.createElement('section'); layer.className = 'tr-tutorial';
   layer.dataset.theme = 'tabao-rush'; layer.setAttribute('aria-label', 'Tutorial'); layer.hidden = true;
@@ -54,7 +54,7 @@ export function createTutorial(root: HTMLElement) {
   let previous = -1, point = { x: 0, y: 0 };
   const animations = new Map<Animation, HTMLElement>();
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  const stopMotion = () => { if (media.matches) { animations.forEach((_, a) => { a.cancel(); }); animations.clear(); layer.hidden = !wasVisible; titles.querySelectorAll('h1').forEach((node, index, nodes) => { if (index < nodes.length - 1) node.remove(); }); } };
+  const stopMotion = () => { if (media.matches) { animations.forEach((_, a) => { a.cancel(); }); animations.clear(); layer.hidden = !wasVisible; if (layer.hidden) onHidden(); titles.querySelectorAll('h1').forEach((node, index, nodes) => { if (index < nodes.length - 1) node.remove(); }); } };
   media.addEventListener('change', stopMotion);
   function animate(node: HTMLElement, motion: ReturnType<typeof pulse>, finish?: () => void) {
     if (!motion.options.duration) { finish?.(); return; }
@@ -76,7 +76,7 @@ export function createTutorial(root: HTMLElement) {
         wasVisible = visible;
         if (visible) layer.hidden = false;
         const distance = space[34];
-        animate(rail, { keyframes: visible ? [{ opacity: 0, transform: `translateX(${String(distance)}px)` }, { opacity: 1, transform: 'translateX(0)' }] : [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${String(distance)}px)` }], options: { duration: reducedMotion() ? 0 : visible ? duration.base : exitDuration('base'), delay: 0, easing: easing.out, fill: 'both' }, style: {} }, () => { if (!wasVisible) layer.hidden = true; });
+        animate(rail, { keyframes: visible ? [{ opacity: 0, transform: `translateX(${String(distance)}px)` }, { opacity: 1, transform: 'translateX(0)' }] : [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${String(distance)}px)` }], options: { duration: reducedMotion() ? 0 : visible ? duration.base : exitDuration('base'), delay: 0, easing: easing.out, fill: 'both' }, style: {} }, () => { if (!wasVisible) { layer.hidden = true; onHidden(); } });
       }
       if (!visible) { previous = -1; return; }
       const scale = Math.min(width / 1920, height / 1080);

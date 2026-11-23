@@ -6,22 +6,23 @@ import { measureContent, subscribeContentBounds } from './room-code-measure';
 import { selectRoomCode, subscribeRoomCode } from './room-code-state';
 import type { sessionDisplayStore } from './session-display';
 import './room-code.css';
-import { fadeChip } from './room-code-fade';
+import { fadeChip, discardUnsafeChip, chipClearsContent, reconcileChipPlacement, chipPlacementVisible } from './room-code-fade';
 export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays: ReturnType<typeof sessionDisplayStore>; codeGroups: string[]; joinLink: string; playing: boolean }) {
   const [display, setDisplay] = useState(() => selectRoomCode(displays.get()));
   const [fallback, setFallback] = useState(false);
   const [size, setSize] = useState(0);
   const chip = useRef<HTMLElement>(null);
-  const measuredScreen = useRef('');
   const previous = useRef<HTMLElement | null>(null);
   const stopFade = useRef<(() => void) | undefined>(undefined);
   const [placement, setPlacement] = useState<ReturnType<typeof adaptiveCorner> | null>(null);
+  const measured = useRef<ReturnType<typeof adaptiveCorner> | null>(null);
+  const measuredVisible = useRef(false);
   const { screenKey } = display;
   const addressHost = useMemo(() => joinLink ? `${new URL(joinLink).host}/play` : '', [joinLink]);
   useLayoutEffect(() => {
     stopFade.current?.();
     previous.current = null;
-    measuredScreen.current = '';
+    measured.current = null;
     setPlacement(null);
     setFallback(false);
   }, [playing, display.gameId]);
@@ -33,22 +34,37 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
   }, []);
   useLayoutEffect(() => {
     if (!playing || !display.hasScreen) return;
-    // Allow the outgoing game screen to finish its fade before measuring the new screen.
-    const key = `${screenKey}:${String(size)}`;
-    const delay = measuredScreen.current === key ? 0 : duration.slow;
-    measuredScreen.current = key;
-    // One settled measurement per screen/viewport change, never on publication/frame.
-    const timer = window.setTimeout(() => {
+    const measure = (settled = false) => {
       const boxes = measureContent();
+      const safeSnapshot = discardUnsafeChip(previous.current, boxes);
+      if (previous.current && !safeSnapshot) stopFade.current?.();
+      previous.current = safeSnapshot;
+      const live = measured.current ?? placement;
+      // Hide the live old footprint before Preact commits its replacement.
+      if (chip.current && live && !chipClearsContent(live.rect, boxes)) chip.current.style.visibility = 'hidden';
       const next = adaptiveCorner(boxes ?? [{ x: 0, y: 0, width: tv.width, height: tv.height }]);
+      const visible = settled || !('fallback' in next && next.fallback) && chipPlacementVisible(next, boxes);
+      measuredVisible.current = visible;
+      if (!visible) {
+        if (chip.current) chip.current.style.visibility = 'hidden';
+        return;
+      }
+      const resolved = reconcileChipPlacement(live, next);
+      measured.current = resolved;
       setFallback('fallback' in next && next.fallback);
-      setPlacement(old => old?.corner === next.corner && old.compact === next.compact && old.rect.x === next.rect.x && old.rect.y === next.rect.y ? old : next);
-    }, delay);
+      setPlacement(resolved);
+      // Equivalent placements do not trigger an effect: restore them here too.
+      if (chip.current && resolved === live) chip.current.style.visibility = '';
+    };
+    measure(); // D-472: do not leave the old chip over new cards for duration.slow.
+    // Reconcile once the game's own outgoing surface has completed its move.
+    const timer = window.setTimeout(() => { measure(true); }, duration.slow);
     return () => { clearTimeout(timer); };
   }, [screenKey, size, playing, display.gameId, display.hasScreen, displays]);
   useLayoutEffect(() => {
     const el = chip.current;
     if (!el) return;
+    el.style.visibility = (placement === measured.current ? measuredVisible.current : chipPlacementVisible(placement, measureContent())) ? '' : 'hidden';
     const address = el.querySelector('span');
     el.removeAttribute('data-small-address');
     if (address && address.scrollWidth > address.clientWidth) el.dataset.smallAddress = 'true';
