@@ -2,6 +2,11 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — T-32 merged: the room code on first tutorial entry
+
+- The room code no longer appears over the kitchen when the Wok Kaki tutorial first opens: a screen only places the code using its own content, and the tutorial always keeps its kitchen clear (PLAT-034; T-32; D-473).
+- UAT: T-07 checks the seat colour on each cook's cap at the kitchen's current fit (TR-030, TR-031).
+
 ## 2026-11-24 — K-17, T-31 and X-20 merged; reruns on main
 
 - Answer labels on the phone fit inside their drawn border and padding on every phone size, accented capitals and emoji included; eight long answers beside a private message keep the panel at 667×375 by scaling the whole layout (CTRL-001, CTRL-002, CTRL-003; K-17; D-471).
