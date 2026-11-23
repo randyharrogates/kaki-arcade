@@ -38,3 +38,24 @@ it('TR-035 reuses the bake pixels and prepares one ordered view per solid tile',
   }
   texture.destroy(true);
 });
+
+it('TR-035 orders every approach to perimeter and divider tiles in both cameras, including cook 5 edge ties', async () => {
+  const { cookDepth } = await import('./cook-drawing');
+  const { roundLevel } = await import('../src/levels/round');
+  const { versusProjectY } = await import('./versus-model');
+  for (const level of [roundLevel(), roundLevel({versus:true})]) {
+    for (const camera of [projectY, versusProjectY]) {
+      for (const [tile, entry] of level.tiles.entries()) {
+        if (entry.kind !== 'counter' && entry.kind !== 'station') continue;
+        const row = Math.floor(tile / level.width);
+        const front = camera(row + 1, level.height) * 10;
+        // North, west/east at mid-row, exact south edge (showcase cook 5), south.
+        for (const [y, hidden] of [[row-0.2,true],[row+0.5,true],[row+1,true],[row+1.2,false]] as const) {
+          for (let part=0;part<4;part++) {
+            expect(cookDepth(camera(y,level.height),part)<front).toBe(hidden);
+          }
+        }
+      }
+    }
+  }
+});

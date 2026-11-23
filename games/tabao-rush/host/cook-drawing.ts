@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/prefer-for-of -- Publication loops must not allocate iterators (PERF-001). */
 import { space } from '../../../packages/ui/src/scale';
 import { Rectangle, Sprite, Texture } from 'pixi.js';
 import type { Packed } from './assets';
@@ -8,6 +9,19 @@ import type { Level } from '../src/rules/state';
  * A counter occupies the entire tile; its south edge occludes cooks to its north. */
 export function counterDepth(row: number, height: number): number {
   return projectY(row + 1, height) * 10;
+}
+/** Counter wins an exact floor-edge tie, including all four cook parts.
+ * Applies equally to perimeter, island and divider crops in either camera. */
+export function cookDepth(projectedFeetY: number, part: number): number {
+  return projectedFeetY * 10 - 1 + part * 0.1;
+}
+/** Plaques must also clear the next row's elevated crop on side/divider runs.
+ * Existing cue/seat layers remain above these unchanged plaque rasters. */
+export function restorePlaqueDepths(
+  labels: readonly {sprite: Sprite}[], stations: readonly {sprite: Sprite}[],
+): void {
+  for (let i=0;i<labels.length;i++) { const label=labels[i]; if(label)label.sprite.zIndex=19999; }
+  for (let i=0;i<stations.length;i++) { const station=stations[i]; if(station)station.sprite.zIndex=19999; }
 }
 /** TR-034: the item bottom clears the head and the existing 55 px seat badge by a token gap, in every facing.
  * Anchors are untrimmed full-resolution pixels, including in half detail. */

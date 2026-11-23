@@ -119,12 +119,12 @@ it('drives the mounted update through changing cooks, items, station progress an
   isolated.render(907,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBeGreaterThan(1);
   isolated.render(914,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
   isolated.render(907,true);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
-  const burning={...view,stations:view.stations.map(s=>({...s,fire:true})),cooks:view.cooks.map(c=>({...c,y:view.level.height-1.5}))};
+  const burning={...view,tick:200,orderEvents:[],stations:view.stations.map(s=>({...s,fire:true,worker:null})),cooks:view.cooks.map(c=>({...c,y:view.level.height-1.5,facing:0 as const}))};
   screen?.update({view:burning,width:1920,height:1080});
   const actual=apps.stages[0]?.children[1]?.children ?? [];
   const fires=actual.filter(s=>s.visible&&s.zIndex===19999.5);
   expect(fires.length).toBeGreaterThan(0);
-  const expectedCook=projectY(view.level.height-1.5,view.level.height)*10;
+  const expectedCook=projectY(view.level.height-1.5,view.level.height)*10-1;
   const cookSprites=actual.filter(s=>s.visible&&Math.abs(s.zIndex-expectedCook)<0.2);
   expect(cookSprites.length).toBeGreaterThan(0);
   const deepestCook=Math.max(...cookSprites.map(s=>s.zIndex));
@@ -299,7 +299,7 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   if(stale){expect(view.roundLevelId).toBeUndefined();expect(view.level.id).toBe('zi-char-test-kitchen');expect(background?.texture).not.toBe(texture);expect(background?.scale.x).toBe(1);screen?.destroy();return;}
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
   expect(background?.position).toMatchObject({x:13,y:21});
-  const labels=stage.children.filter(n=>n.zIndex===-0.5);
+  const labels=stage.children.filter(n=>n.zIndex===19999&&n.texture?.source.pixelHeight===34);
   expect(labels).toHaveLength(3);
   expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===34)).toBe(true);
   for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===34).some(c=>c.words.includes(word))).toBe(true);
@@ -566,4 +566,33 @@ it('TR-041/TR-042 D-453 composes chicken rice with the exact A serving anchors',
     {frame:'portion-cucumber-chopped',slot:'cucumber',order:30},
   ]);
   expect(dish?.composition?.map(layer=>plate?.anchors?.[layer.slot])).toEqual([[31.5,36.5],[56.5,51.5],[60.5,27.5]]);
+});
+
+it.each([false,true])('TR-035 retains every plaque above every counter crop (versus=%s)',async versus=>{
+  const words:string[]=[];
+  const ctx=new Proxy({fillText:(s:string)=>words.push(s),measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {createRound}=await import('../src/rules/game');
+  const game=createRound(versus?{versus:true,levelId:'arena-1'}:{});
+  const view=versus ? game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{},{data:{},saved:null,teams:true})) as View : tabaoRush.publicView(required(loadLevel(FULL_KITCHEN,808,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state)) as View;
+  const {Texture}=await import('pixi.js');
+  const texture=new Texture();
+  const frame={rect:[0,0,1920,1080],trim:[0,0],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}} satisfies Packed['frame'];
+  const bodies=view.level.tiles.flatMap((t,i)=>t.kind==='station'&&t.stationId?[{id:t.stationId,tile:i}]:[]);
+  assetConfig.override={frames:new Map([['kitchen',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor:1,levelBackgrounds:{[view.level.id]:{set:'kitchen',bakedBodies:bodies.map(b=>b.id)}} as Assets['levelBackgrounds'],stationAnchors:{[view.level.id]:{stations:bodies}},destroy(){}};
+  const {createScreen}=await import('./screen');
+  const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
+  const expected=view.level.tiles.filter((t,i)=>(t.kind==='counter'&&!!t.label)||i===view.level.extinguisherTile||(t.kind==='station'&&!!t.ingredient)).length+view.stations.length;
+  const plaques=stage.children.filter(s=>s.visible&&s.zIndex===19999);
+  expect(plaques).toHaveLength(expected);
+  expect(expected).toBeGreaterThan(20);
+  const fronts=stage.children.filter(s=>s.visible&&s.zIndex>0&&s.zIndex<10000);
+  expect(fronts.length).toBeGreaterThan(20);
+  for(const plaque of plaques)for(const front of fronts)expect(stage.children.indexOf(plaque)).toBeGreaterThan(stage.children.indexOf(front));
+  for(const name of ['Chop','Serve','Rack'])expect(words).toContain(name);
+  screen?.update({view:{...view,tick:view.tick+1},width:1920,height:1080});
+  expect(stage.children.filter(s=>s.visible&&s.zIndex===19999)).toHaveLength(expected);
+  screen?.destroy();
 });

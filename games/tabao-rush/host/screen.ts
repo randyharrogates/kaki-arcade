@@ -1,4 +1,4 @@
-import { counterDepth, counterOccluders, occludingAppliance, heldItemY, ITEM_PRESENTATION } from './cook-drawing';
+import { counterDepth, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, heldItemY, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
@@ -272,7 +272,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
           place(cached.masks[cook.facing],x+head[0]-origin[0],y+head[1]-origin[1],'head',1,tint,true);
         }
       }
-      for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
+      for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,cookDepth(y,slot-cookBegin));}
     }
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
     for(let i=0;i<stationBodies.length;i++){
@@ -288,6 +288,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if(fire)setDepth(fire,19999.5);
     }
     panels.update(view,motion.matches);
+    restorePlaqueDepths(panels.labels,panels.stations);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
       if(publishedCards!==panels.vm.count){root.dataset.trCards=String(panels.vm.count);publishedCards=panels.vm.count;}
       if(panels.vm.dirty){const hud=`[${String(panels.vm.seconds)},${String(panels.vm.score)},${String(panels.vm.tips)},${String(panels.vm.stars)}]`;if(root.dataset.trHud!==hud)root.dataset.trHud=hud;}
