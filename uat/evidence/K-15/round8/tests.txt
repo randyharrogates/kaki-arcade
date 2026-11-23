@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c
+
+ ❯ packages/platform/src/game/lone-option.test.ts (12 tests | 1 failed) 46ms
+   × CTRL-002 captures every existing layout fixture placement 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/lone-option.test.ts > CTRL-002 captures every existing layout fixture placement
+AssertionError: disabled-faces: expected 2731425731 to be 2840821495 // Object.is equality
+
+- Expected
++ Received
+
+- 2840821495
++ 2731425731
+
+ ❯ packages/platform/src/game/lone-option.test.ts:51:35
+     49|     // These are the only catalogue layouts with a lone option beside …
+     50|     if (name === 'picker' || name === 'selected-picker') expect(after[…
+     51|     else expect(after[name],name).toBe(hash);
+       |                                   ^
+     52|   }
+     53| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 31 passed (32)
+      Tests  1 failed | 533 passed (534)
+   Start at  20:25:53
+   Duration  11.03s (transform 2.62s, setup 0ms, import 5.01s, tests 12.90s, environment 2ms)
+

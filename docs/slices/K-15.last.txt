@@ -1,11 +1,13 @@
-K-15 round 9 implemented in K-15c; no git or browser commands.
-Clock app fault: fixed-step cap discarded elapsed time beyond six steps/frame.
-Production sessions now retain debt and repay deterministic fixed steps within the same six-step budget.
-Compiled clock: quiet 1.000→1.000; recurring 250ms stalls 0.850→1.000; 500ms stalls 0.600→1.000.
-Eight-player Wok test: 210 game seconds in 210 simulated real seconds; ≤1% drift, ≤6 steps/callback.
-Pause/debt, exact end, interpolation and replay tests pass; correction assertions preserved in explicit discard fixtures.
-T-10 scoped to live non-ghost layout, adds exactly-one-stick check; inert ghost regression tested.
-40 unique targeted/importer files, 498 tests pass after adapter/Rabakz discard-fixture rechecks; initial failures retained.
-Root/build tsc, changed ESLint, design lint and T-10 node --check passed.
-Evidence kept under uat/evidence/K-15/round9/; mechanism, file:line, old→new table and Requests in K-15.md.
-Integrator owns quiet-machine production browser T-17/PERF-001 and T-10 visual acceptance.
+K-15 round 10 implemented in K-15c; no git or browser commands.
+MUST 1: UAT markerHighlight now follows D-466(1); actual app/UAT calculations agree for Up/Down from every marker in uneven 2/3/4-team rosters.
+SHOULD 2: round8/round9 *.log renamed to *.txt; round10 evidence uses .txt, for integrator commit.
+SHOULD 3: X-12 strict scrollWidth <= clientWidth + 2 restored; explicit slot and non-capture descendant viewport bounds added; all capture/part containment retained.
+SHOULD 4: C-09 checks 844x390 and 667x375 then restores 844x390 for each phone.
+SHOULD 5: disabled-during-hold release still sends original release without animation; regression tested.
+SHOULD 6: empty observations reset rate sample; stopped timer-zero clock skips sampling; 0.94 rejects, 0.95 accepts.
+SHOULD 7: round8 P-07 wording attributes controls: [] to views.ts and five disabled controls to platform padding.
+Validation: 9 targeted/importer non-DOM files, 188 tests passed (VITEST_MAX_WORKERS=2); root/build tsc, changed ESLint, design lint, both changed slice syntax checks passed.
+Initial failed test output and interrupted overbroad run retained; final scope excludes unrelated conformance file.
+Protected timestep.ts and session/index.ts untouched. No dependencies or shared tracker edits.
+Evidence: uat/evidence/K-15/round10/. Per-item classification and old→new table appended to docs/slices/K-15.md.
+Integrator: commit retained evidence and run C-09/X-12 browser visual acceptance.

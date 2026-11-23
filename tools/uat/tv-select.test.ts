@@ -1,3 +1,4 @@
+import { markerFocusDestination } from '../../apps/web/src/tv-selection';
 import { transpileModule, ModuleKind } from 'typescript';
 import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -9,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
-import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress, remoteStep, settingNotch, canContinue } from './tv-select';
+import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress, remoteStep, settingNotch, canContinue, markerHighlight } from './tv-select';
 /** CTRL-001: directional remotes deflect a stick; one release is one press. */
 function stickPhone(step: () => void): Page {
   const stick = {count:async () => 1,isVisible:async () => true,boundingBox:async () => ({x:0,y:0,width:178,height:178})};
@@ -399,4 +400,14 @@ it.each(['Up','Down', 'CrossColumnUp', 'CrossColumnDown'] as const)('PLAT-025 %s
   }) as (h:unknown, phone:unknown, seat:number) => Promise<void>;
   await invoke(h, phone, wanted);
   expect(calls).toEqual([direction]);
+});
+
+it.each([[3, 1], [3, 1, 2], [1, 3, 2, 1], [5, 1, 1, 1]])('PLAT-025 D-466 UAT and app agree on every vertical marker destination for %j', (...counts: number[]) => {
+  const players = counts.flatMap((count, team) => Array.from({ length: count }, (_, row) => ({ id: `${String(team)}-${String(row)}`, team, seat: row + 1 })));
+  for (const player of players) for (const key of ['Up', 'Down'] as const) {
+    const markers = players.map(p => ({ ...p, focused: p.id === player.id }));
+    const expected = markerHighlight(markers, key).expected;
+    expect(expected === undefined || expected < 0 ? null : players[expected]?.id,
+      `${counts.join('/')} ${player.id} ${key}`).toBe(markerFocusDestination(players, player.id, `Arrow${key}`));
+  }
 });

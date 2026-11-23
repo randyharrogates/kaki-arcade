@@ -1,0 +1,73 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c
+
+ ❯ tools/uat/round-end.test.ts (12 tests | 1 failed) 13ms
+   × TR-055 enforces sampled real-time rate 0.94 4ms
+ ❯ tools/uat/tv-select.test.ts (49 tests | 2 failed) 140ms
+   × RZ-007 remote refusal reads before/after notch 1 3ms
+   × RZ-007 remote refusal reads before/after notch 2 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/uat/round-end.test.ts > TR-055 enforces sampled real-time rate 0.94
+AssertionError: expected "vi.fn()" to be called with arguments: [ { realSeconds: 5, …(5) } ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -2,12 +2,12 @@
+    {
+      "document": {
+        "browserNow": 5000,
+        "visibility": "visible",
+      },
+-     "gameSeconds": 4.699999999999999,
+-     "gameSecondsPerRealSecond": 0.94,
++     "gameSeconds": 4.7,
++     "gameSecondsPerRealSecond": 0.9400000000000001,
+      "realSeconds": 5,
+      "remaining": 12450,
+      "tick": 282,
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ tools/uat/round-end.test.ts:51:24
+     49|     if (rate < 0.95) await expect(result).rejects.toThrow(`slow clock:…
+     50|     else await expect(result).resolves.toBeUndefined();
+     51|     expect(diagnostic).toHaveBeenCalledWith({realSeconds:5,gameSeconds…
+       |                        ^
+     52|   } finally { now.mockRestore(); }
+     53| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tools/uat/tv-select.test.ts > RZ-007 remote refusal reads before/after notch 1
+ FAIL  tools/uat/tv-select.test.ts > RZ-007 remote refusal reads before/after notch 2
+AssertionError: expected 4 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ tools/uat/tv-select.test.ts:323:17
+    321|   } as unknown as Harness;
+    322|   await remotePress(h, phone, 'Right', async () => presses > 0, 'Hard …
+    323|   expect(reads).toBe(2);
+       |                 ^
+    324|   expect(faults).toHaveLength(afterNotch === 1 ? 0 : 1);
+    325| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  2 failed | 3 passed (5)
+      Tests  3 failed | 126 passed (129)
+   Start at  20:41:59
+   Duration  1.38s (transform 1.24s, setup 0ms, import 1.81s, tests 230ms, environment 0ms)
+

@@ -100,7 +100,10 @@ it('CTRL-002 releases an enabled press at its original revision after disabling 
   try {
     pointer('pointerdown');
     renderTarget({ ...layout, revision:2, controls:[{kind:'button',id:'face',button:'face-top',label:'Act',disabled:true}] });
+    const heldTransform = button.style.transform;
     pointer('pointerup');
+    expect(button.animate).not.toHaveBeenCalled();
+    expect(button.style.transform).toBe(heldTransform);
     expect(onOutput.mock.calls.map(call => call[0])).toEqual([
       {control:'face',phase:'press',value:true,revision:1},
       {control:'face',phase:'release',value:false,revision:1},

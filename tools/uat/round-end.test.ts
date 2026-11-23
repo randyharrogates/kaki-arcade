@@ -38,7 +38,7 @@ it('TR-005 undefined observations wait for a real snapshot or Results', async ()
   isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   await expect(waitForRoundEnd(host, [], () => Promise.resolve(undefined), 240000)).resolves.toBeUndefined();
 });
-it.each([0.5, 1])('TR-055 enforces sampled real-time rate %s', async rate => {
+it.each([0.5, 0.94, 0.95, 1])('TR-055 enforces sampled real-time rate %s', async rate => {
   const { host, isVisible } = fixture();
   isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(5000);
@@ -46,9 +46,9 @@ it.each([0.5, 1])('TR-055 enforces sampled real-time rate %s', async rate => {
   const read = vi.fn().mockResolvedValueOnce({tick:0,timer:{remaining:12600}}).mockResolvedValue({tick:300*rate,timer:{remaining:12450}});
   try {
     const result = waitForRoundEnd(host, [], read, 240000, diagnostic);
-    if (rate < 0.95) await expect(result).rejects.toThrow(/slow clock.*0.5/);
+    if (rate < 0.95) await expect(result).rejects.toThrow(`slow clock: game seconds per real second=${String(rate)}`);
     else await expect(result).resolves.toBeUndefined();
-    expect(diagnostic).toHaveBeenCalledWith({realSeconds:5,gameSeconds:5*rate,gameSecondsPerRealSecond:rate,tick:300*rate,remaining:12450,document:{visibility:'visible',browserNow:5000}});
+    expect(diagnostic).toHaveBeenCalledWith({realSeconds:5,gameSeconds:(300*rate)/60,gameSecondsPerRealSecond:((300*rate)/60)/5,tick:300*rate,remaining:12450,document:{visibility:'visible',browserNow:5000}});
   } finally { now.mockRestore(); }
 });
 
@@ -66,5 +66,28 @@ it('TR-055 starts the empty-state bound on the first missing observation', async
   try {
     await expect(waitForRoundEnd(host, [], read, 240000)).rejects.toThrow(/empty for 15 s/);
     expect(read).toHaveBeenCalledTimes(4);
+  } finally { now.mockRestore(); }
+});
+
+it('TR-055 drops a partial rate sample across missing snapshots', async () => {
+  const { host, isVisible } = fixture();
+  isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValueOnce(4000).mockReturnValue(9000);
+  const read = vi.fn().mockResolvedValueOnce({ tick: 0, timer: { remaining: 700 } }).mockResolvedValueOnce(undefined)
+    .mockResolvedValue({ tick: 240, timer: { remaining: 460 } });
+  const diagnostic = vi.fn();
+  try {
+    await expect(waitForRoundEnd(host, [], read, 240000, diagnostic)).resolves.toBeUndefined();
+    expect(diagnostic).not.toHaveBeenCalled();
+  } finally { now.mockRestore(); }
+});
+it('TR-055 skips rate sampling after the completed clock stops while waiting for Results', async () => {
+  const { host, isVisible } = fixture();
+  isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(5000);
+  const diagnostic = vi.fn();
+  try {
+    await expect(waitForRoundEnd(host, [], () => Promise.resolve({ tick: 12600, timer: { remaining: 0 } }), 240000, diagnostic)).resolves.toBeUndefined();
+    expect(diagnostic).not.toHaveBeenCalled();
   } finally { now.mockRestore(); }
 });

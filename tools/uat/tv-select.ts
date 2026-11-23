@@ -164,22 +164,27 @@ async function openedGroupState(host: Page): Promise<string | null> {
     })));
   });
 }
+/** PLAT-025 / D-466(1): UAT's independent marker destination model. */
+export function markerHighlight(markers: readonly { team: number; seat: number; focused: boolean }[], key: RemoteKey): HighlightState {
+  const vertical = key === 'Up' || key === 'Down';
+  const upper = Math.max(1, ...[0, 1].map(team => markers.filter(n => n.team === team).length));
+  const positions = markers.map((n, index) => ({ index, column: n.team % 2,
+    row: markers.filter(other => other.team === n.team && other.seat <= n.seat).length + (n.team > 1 ? upper + 2 : 0) }));
+  const index = markers.findIndex(n => n.focused);
+  const current = positions[index];
+  const destination = !current ? key === 'Up' ? [...positions].sort((a,b) => b.row-a.row || a.column-b.column)[0] : undefined
+    : !vertical ? positions.filter(p => p.column === (key === 'Left' ? 0 : 1)).sort((a,b) => Math.abs(a.row-current.row)-Math.abs(b.row-current.row) || a.row-b.row)[0] ?? current
+    : positions.filter(p => p.column === current.column && (key === 'Up' ? p.row < current.row : p.row > current.row)).sort((a,b) => key === 'Up' ? b.row-a.row : a.row-b.row)[0] ?? (key === 'Down' ? positions.filter(p => p.column > current.column).sort((a,b) => a.column-b.column || a.row-b.row)[0] : positions.filter(p => p.column < current.column).sort((a,b) => b.column-a.column || b.row-a.row)[0] ?? current);
+  return { group: 'team markers', index, count: markers.length, wrap: false, expected: destination?.index ?? -1 };
+}
 /** Lists whose arrows mean one adjacent item; capture the starting index across retries. */
 async function highlight(host: Page, key: RemoteKey) {
-  return host.evaluate(key => {
+  const snapshot = await host.evaluate(key => {
     const vertical = key === 'Up' || key === 'Down';
-    const markers = [...document.querySelectorAll<HTMLElement>('.team-player')];
-    if (markers.length && !markers.some(n => n.getAttribute('data-held') === 'true')) {
-      const upper = Math.max(1, ...[0, 1].map(team => markers.filter(n => Number(n.dataset.team) === team).length));
-      const positions = markers.map((n, index) => ({ index, column: Number(n.dataset.team) % 2,
-        row: markers.filter(other => other.dataset.team === n.dataset.team && Number(other.dataset.seat) <= Number(n.dataset.seat)).length + (Number(n.dataset.team) > 1 ? upper + 2 : 0) }));
-      const index = markers.findIndex(n => n.dataset.focused === 'true');
-      const current = positions[index];
-      const destination = !current ? key === 'Up' ? [...positions].sort((a,b) => b.row-a.row || a.column-b.column)[0] : undefined
-        : !vertical ? positions.filter(p => p.column === (key === 'Left' ? 0 : 1)).sort((a,b) => Math.abs(a.row-current.row)-Math.abs(b.row-current.row) || a.row-b.row)[0] ?? current
-        : positions.filter(p => p.column === current.column && (key === 'Up' ? p.row < current.row : p.row > current.row)).sort((a,b) => key === 'Up' ? b.row-a.row : a.row-b.row)[0] ?? (key === 'Up' ? current : undefined);
-      return { group: 'team markers', index, count: markers.length, wrap: false, expected: destination?.index ?? -1 };
-    }
+    const markers = [...document.querySelectorAll<HTMLElement>('.team-player')].map(n => ({
+      team: Number(n.dataset.team), seat: Number(n.dataset.seat), focused: n.dataset.focused === 'true', held: n.dataset.held === 'true',
+    }));
+    if (markers.length && !markers.some(n => n.held)) return { markers };
     const groups = [
       { selector: '.settings-screen:not([inert]) .settings-row', wrap: true, vertical: true },
       { selector: '.game-tile', wrap: true, vertical: false },
@@ -196,6 +201,7 @@ async function highlight(host: Page, key: RemoteKey) {
     }
     return null;
   }, key);
+  return snapshot && 'markers' in snapshot ? markerHighlight(snapshot.markers, key) : snapshot;
 }
 const expanded = (h: Harness) => h.host.locator('.game-tile[data-expanded="true"]');
 const rows = (h: Harness) => expanded(h).locator('.setup-mirror-row');

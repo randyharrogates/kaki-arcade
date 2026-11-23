@@ -1,0 +1,6 @@
+{"cause":"quiet 60 Hz","policy":"discard (old)","realSeconds":209.99999999996933,"gameSeconds":210,"rate":1.000000000000146,"droppedMs":0,"debtMs":0,"maxSteps":1}
+{"cause":"quiet 60 Hz","policy":"retain (fixed)","realSeconds":209.99999999996933,"gameSeconds":210,"rate":1.000000000000146,"droppedMs":0,"debtMs":0,"maxSteps":1}
+{"cause":"250 ms stall per second","policy":"discard (old)","realSeconds":209.99999999997698,"gameSeconds":178.5,"rate":0.8500000000000931,"droppedMs":31500,"debtMs":0,"maxSteps":6}
+{"cause":"250 ms stall per second","policy":"retain (fixed)","realSeconds":209.99999999997698,"gameSeconds":210,"rate":1.0000000000001097,"droppedMs":0,"debtMs":0,"maxSteps":6}
+{"cause":"500 ms stall per second","policy":"discard (old)","realSeconds":209.9999999999847,"gameSeconds":126,"rate":0.6000000000000437,"droppedMs":84000,"debtMs":0,"maxSteps":6}
+{"cause":"500 ms stall per second","policy":"retain (fixed)","realSeconds":209.9999999999847,"gameSeconds":210,"rate":1.0000000000000728,"droppedMs":0,"debtMs":0,"maxSteps":6}

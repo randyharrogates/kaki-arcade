@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c
+
+ ❯ games/rabakz/src/session.test.ts (7 tests | 1 failed) 5833ms
+   × RZ-004 emits drops held in reveal before the next real question starts 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/src/session.test.ts > RZ-004 emits drops held in reveal before the next real question starts
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ games/rabakz/src/session.test.ts:97:59
+     95|   expect(t.session.state?.phase).toBe('reveal');
+     96|   t.session.advance(1000 / 60 * 8); // hold a 33 ms remainder in reveal
+     97|   expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength…
+       |                                                           ^
+     98|   t.session.advance(200); // threshold crossed before the phone thrott…
+     99|   expect(t.session.state?.phase).toBe('reveal');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  1 failed | 216 passed (217)
+   Start at  20:35:38
+   Duration  14.70s (transform 2.51s, setup 0ms, import 4.55s, tests 21.38s, environment 1ms)
+

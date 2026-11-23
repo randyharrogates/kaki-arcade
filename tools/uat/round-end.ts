@@ -16,6 +16,7 @@ export async function waitForRoundEnd(host: Page, phones: readonly Page[], read:
     if (await host.getByRole('main', { name: 'Results', exact: true }).isVisible()) return true;
     const current = await read(); const now = performance.now();
     if (!current) {
+      baseline = undefined;
       emptySince ??= now;
       if (now - emptySince >= 15000) throw new Error(`Round completion state empty for 15 s; game seconds per real second=${String(rate)}`);
       return false;
@@ -23,7 +24,8 @@ export async function waitForRoundEnd(host: Page, phones: readonly Page[], read:
     emptySince = undefined;
     if (previous && current.tick > previous.tick) progressedAt = now;
     if (!baseline) { baseline = current; sampledAt = now; }
-    if (now - sampledAt >= 5000) {
+    if (current.timer.remaining <= 0 && current.tick === previous?.tick) baseline = undefined;
+    if (baseline && now - sampledAt >= 5000) {
       const realSeconds = (now - sampledAt) / 1000;
       const gameSeconds = (current.tick - baseline.tick) / 60;
       rate = gameSeconds / realSeconds;

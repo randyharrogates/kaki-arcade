@@ -175,8 +175,8 @@ export default async function picker(h) {
       const status = page.locator('.ka-controller-heading .phone-menu-status');
       await status.filter({ hasText: instruction }).waitFor({ state: 'visible' });
       assert.ok((await status.innerText()).includes(instruction));
-      for (const width of [844, 667]) {
-        await resizeViewport(page, { width, height: 375 });
+      for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+        await resizeViewport(page, viewport);
         assert.ok(await status.evaluate(el => {
           const header = el.closest('.ka-controller-header');
           if (!header) return false;
@@ -186,6 +186,7 @@ export default async function picker(h) {
             [...header.querySelectorAll('.ka-controller-link, .phone-menu-actions')].every(node => { const b = node.getBoundingClientRect(); return r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top; });
         }), 'D-465 whole instruction inside header, at most two lines, no clipping or overlap');
       }
+      await resizeViewport(page, { width: 844, height: 390 });
     }
     await capture('real-reload-lobby');
     await action(leader, 'Pick a game'); await follows('Wok Kaki');

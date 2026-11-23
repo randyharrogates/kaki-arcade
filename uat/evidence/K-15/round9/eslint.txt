@@ -1,0 +1,6 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c/packages/platform/src/session/clock-fidelity.test.ts
+  23:3  error  Unexpected console statement  no-console
+
+✖ 1 problem (1 error, 0 warnings)
+
