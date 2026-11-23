@@ -2,7 +2,7 @@ import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, s
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
-import { isolatedTutorialCrate } from './text';
+import { isolatedTutorialCrate } from './crate-label';
 import tutorialCss from './tutorial.css?inline';
 export const TUTORIAL_OFFSET = Math.round((1920 - 1187) / 2);
 /** One perimeter; the Act lesson encloses all three adjacent boards (TR-055). */

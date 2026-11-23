@@ -1,0 +1,9 @@
+T-28 round 1 — TR-055
+Confirmed both fixtures emitted five chunks through tutorial→text→content-bounds→versus-model→cook-drawing→Pixi.
+Extracted unchanged isolatedTutorialCrate into pure host/crate-label.ts; both consumers import it.
+Added Node-only regression builds matching both DOM fixtures; each now emits exactly one chunk.
+Existing geometry assertions retained.
+Targeted tests: 6 files, 84 tests passed (VITEST_MAX_WORKERS=2).
+Root tsc -b and tsconfig.build.json passed; changed-file ESLint and design lint passed.
+No DOM tests or git commands run.
+Integrator: review and run both tutorial DOM tests.
