@@ -1,0 +1,8 @@
+Root tsc -b: PASS
+Build-project tsc -b tsconfig.build.json: PASS
+Changed-file ESLint --max-warnings 0: PASS
+Design lint: PASS (775 files)
+pnpm build: PASS; Vite bundle budgets pass.
+Temporary asset pack: PERF-023/024 PASS, 32 atlases, manifest 631387 bytes.
+Build uses existing render pixels; new Blender renders remain integrator work.
+No Blender, DOM/browser, UAT, perf, installation, network, push or commit.

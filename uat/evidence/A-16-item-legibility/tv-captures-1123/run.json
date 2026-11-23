@@ -1,0 +1,210 @@
+{
+  "slice": "ZZ-a16-tv",
+  "status": "failed",
+  "error": "Error: no evidence captured: /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/uat/evidence/ZZ-a16-tv/tv4-1123 requires steps, REPORT.md and at least one screenshot\n    at assertEvidence (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/uat/evidence.mjs:25:11)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/uat/runner.ts:121:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/uat/run.mjs:17:8",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "coverage": "Integrator TV capture for A-16 r11 (temporary, not committed).",
+  "command": "node tools/uat/run.mjs ZZ-a16-tv --phones 1 --timeout-min 10 --max-mb 64 --out tv4-1123",
+  "commit": "b8cf2b4ffc967c26c50c420ffa9e083de4b12f9e",
+  "viewports": [],
+  "steps": [
+    {
+      "name": "scenes players=8",
+      "ms": 24412.173708000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "scenes players=8&versus=1",
+      "ms": 22848.444582999997,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-failure.png",
+      "bytes": 1012812
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1052
+    },
+    {
+      "file": "carry-walk-players-8-0.png",
+      "bytes": 1173054
+    },
+    {
+      "file": "carry-walk-players-8-versus-1-0.png",
+      "bytes": 972077
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 226
+    },
+    {
+      "file": "extinguish-players-8-0.png",
+      "bytes": 1198113
+    },
+    {
+      "file": "extinguish-players-8-versus-1-0.png",
+      "bytes": 1005008
+    },
+    {
+      "file": "held-dish-players-8-0.png",
+      "bytes": 1226114
+    },
+    {
+      "file": "held-dish-players-8-versus-1-0.png",
+      "bytes": 1042913
+    },
+    {
+      "file": "serve-players-8-0.png",
+      "bytes": 1195309
+    },
+    {
+      "file": "serve-players-8-1.png",
+      "bytes": 1198184
+    },
+    {
+      "file": "serve-players-8-2.png",
+      "bytes": 1196981
+    },
+    {
+      "file": "serve-players-8-3.png",
+      "bytes": 1198410
+    },
+    {
+      "file": "serve-players-8-4.png",
+      "bytes": 1197854
+    },
+    {
+      "file": "serve-players-8-5.png",
+      "bytes": 1198828
+    },
+    {
+      "file": "serve-players-8-6.png",
+      "bytes": 1196510
+    },
+    {
+      "file": "serve-players-8-versus-1-0.png",
+      "bytes": 1001432
+    },
+    {
+      "file": "serve-players-8-versus-1-1.png",
+      "bytes": 1008266
+    },
+    {
+      "file": "serve-players-8-versus-1-2.png",
+      "bytes": 1006273
+    },
+    {
+      "file": "serve-players-8-versus-1-3.png",
+      "bytes": 1011255
+    },
+    {
+      "file": "serve-players-8-versus-1-4.png",
+      "bytes": 1008837
+    },
+    {
+      "file": "serve-players-8-versus-1-5.png",
+      "bytes": 1014860
+    },
+    {
+      "file": "serve-players-8-versus-1-6.png",
+      "bytes": 1016365
+    },
+    {
+      "file": "showcase-players-8-versus-1.png",
+      "bytes": 1064263
+    },
+    {
+      "file": "showcase-players-8.png",
+      "bytes": 1251843
+    },
+    {
+      "file": "throw-players-8-0.png",
+      "bytes": 1196181
+    },
+    {
+      "file": "throw-players-8-1.png",
+      "bytes": 1196372
+    },
+    {
+      "file": "throw-players-8-2.png",
+      "bytes": 1197584
+    },
+    {
+      "file": "throw-players-8-3.png",
+      "bytes": 1199157
+    },
+    {
+      "file": "throw-players-8-4.png",
+      "bytes": 1202395
+    },
+    {
+      "file": "throw-players-8-5.png",
+      "bytes": 1204327
+    },
+    {
+      "file": "throw-players-8-6.png",
+      "bytes": 1200035
+    },
+    {
+      "file": "throw-players-8-versus-1-0.png",
+      "bytes": 1002096
+    },
+    {
+      "file": "throw-players-8-versus-1-1.png",
+      "bytes": 1007577
+    },
+    {
+      "file": "throw-players-8-versus-1-2.png",
+      "bytes": 1007102
+    },
+    {
+      "file": "throw-players-8-versus-1-3.png",
+      "bytes": 1012857
+    },
+    {
+      "file": "throw-players-8-versus-1-4.png",
+      "bytes": 1010267
+    },
+    {
+      "file": "throw-players-8-versus-1-5.png",
+      "bytes": 1015854
+    },
+    {
+      "file": "throw-players-8-versus-1-6.png",
+      "bytes": 1017679
+    },
+    {
+      "file": "run.json",
+      "bytes": 4893
+    }
+  ],
+  "totalBytes": 40871252,
+  "maxBytes": 67108864
+}

@@ -1,0 +1,5 @@
+960 packed body records; zero retired hand/foot landmarks
+throwHand: 960 records retained
+nozzle: 64 records retained
+Source carry gait landmarks retained
+Runtime container ingredient sockets retained

@@ -1,0 +1,23 @@
+{
+  "a": {
+    "sourcePngBytes": 485792,
+    "additionalDevDecodedBytes": 0,
+    "occluderDecodedBytes": 0,
+    "textureBudgetMB": 256,
+    "baselineReportedMB": 83.2
+  },
+  "b": {
+    "sourcePngBytes": 485933,
+    "additionalDevDecodedBytes": 2112476,
+    "occluderDecodedBytes": 0,
+    "textureBudgetMB": 256,
+    "baselineReportedMB": 83.2
+  },
+  "c": {
+    "sourcePngBytes": 490105,
+    "additionalDevDecodedBytes": 2112476,
+    "occluderDecodedBytes": 0,
+    "textureBudgetMB": 256,
+    "baselineReportedMB": 83.2
+  }
+}

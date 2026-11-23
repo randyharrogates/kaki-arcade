@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16
+
+
+ Test Files  2 passed (2)
+      Tests  39 passed (39)
+   Start at  16:43:22
+   Duration  1.65s (transform 1.18s, setup 0ms, import 1.19s, tests 1.39s, environment 0ms)
+

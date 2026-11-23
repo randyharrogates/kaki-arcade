@@ -1,0 +1,26 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16
+
+ ❯ games/tabao-rush/host/screen.test.ts (33 tests | 1 failed) 4036ms
+   × TR-034 mounted badges clear real held compositions across every carry facing/sample 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/host/screen.test.ts > TR-034 mounted badges clear real held compositions across every carry facing/sample
+AssertionError: expected Infinity to be close to NaN, received difference is NaN, but expected 0.005
+ ❯ games/tabao-rush/host/screen.test.ts:689:46
+    687|     const sprites=stage.children.filter(n=>n.visible&&textures.include…
+    688|     expect(sprites.length).toBe(model.used);
+    689|     expect(Math.min(...sprites.map(n=>n.y))).toBeCloseTo(top);
+       |                                              ^
+    690|     const badge=required(stage.children.find(n=>n.visible&&n.zIndex===…
+    691|     expect(badge.y+55/2+MARKER_OUTER_RADIUS).toBeLessThanOrEqual(top-8…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 61 passed (62)
+   Start at  17:05:20
+   Duration  4.61s (transform 525ms, setup 0ms, import 803ms, tests 4.08s, environment 0ms)
+

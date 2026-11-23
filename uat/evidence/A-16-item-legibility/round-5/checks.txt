@@ -1,0 +1,10 @@
+TR-035 round 5 validation
+PASS pnpm exec tsc -b
+PASS pnpm exec tsc -b tsconfig.build.json
+PASS pnpm exec eslint games/tabao-rush/host/cook-drawing.ts games/tabao-rush/host/cook-drawing.test.ts games/tabao-rush/host/screen.ts games/tabao-rush/host/screen.test.ts
+PASS node tools/lint_design.mjs (775 files)
+PASS targeted Vitest: 2 files, 36 tests (tests.log)
+Viewed: ZZ-a16-tv/tv-1123/tv-players-8-1920.png
+Viewed: ZZ-a16-tv/tv-1123/tv-players-8-versus-1-1920.png
+Viewed main: T-07-tv-renderer/c110r3b-1123/03-host-8-cooks-1920-showcase.jpg
+No new browser screenshot or production performance measurement; integrator pending.

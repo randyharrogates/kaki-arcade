@@ -1,0 +1,16 @@
+{
+  "option": "a",
+  "extraFrames": 64,
+  "extraDecodedUpperBytes": 16777216,
+  "extraSourcePngBytes": 1274030,
+  "baselineMB": 83.2,
+  "projectedUpperMB": 99.977216,
+  "textureLimitMB": 256,
+  "transferLimitBytes": 8000000,
+  "transferAssessment": "Full pipeline PERF-023/024 pack/check passed",
+  "variantsShipped": 1,
+  "bodyFrameMultiplier": 1.5,
+  "cookAtlasBytes": 2000830,
+  "extraAtlasBytes": 146452,
+  "extraAtlasGpuBytes": 8136480
+}

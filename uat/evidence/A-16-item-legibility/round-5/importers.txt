@@ -1,0 +1,11 @@
+games/tabao-rush/host/arena-bakes.dom.test.ts:26:          import {createScreen} from '/games/tabao-rush/host/screen.ts';
+games/tabao-rush/host/screen.test.ts:66:  const {createScreen}=await import('./screen');const screen=await createScreen(root,{view:views[0],width:1920,height:1080},()=>false);expect(screen).toBeDefined();expect(Number(root.dataset.trTextureBytes)).toBeGreaterThan(0);
+games/tabao-rush/host/screen.test.ts:254:  const {createScreen}=await import('./screen');
+games/tabao-rush/host/screen.test.ts:267:  const { uploadedTextureBytes } = await import('./screen');
+games/tabao-rush/host/screen.test.ts:293:  const {createScreen}=await import('./screen');
+games/tabao-rush/host/screen.test.ts:331:  const { createScreen } = await import('./screen');
+games/tabao-rush/host/screen.test.ts:425:  const {createScreen}=await import('./screen');
+games/tabao-rush/host/screen.test.ts:479:  const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
+games/tabao-rush/host/screen.test.ts:584:  const {createScreen}=await import('./screen');
+games/tabao-rush/host/room-code-versus.dom.test.ts:36:          import {createScreen} from '/games/tabao-rush/host/screen.ts';
+games/tabao-rush/host/cook-drawing.test.ts:2:import { counterDepth, heldItemY, ITEM_PRESENTATION } from './cook-drawing';

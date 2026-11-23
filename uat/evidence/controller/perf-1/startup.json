@@ -19,13 +19,13 @@
     "latency": 20
   },
   "samplesMs": [
-    257.39999997615814,
-    175.30000007152557,
-    175.5,
-    168.5,
-    181.5
+    293.2000000476837,
+    171.60000002384186,
+    172.89999997615814,
+    169.89999997615814,
+    176.39999997615814
   ],
-  "medianMs": 175.5,
+  "medianMs": 172.89999997615814,
   "budgetMs": 2000,
   "status": "pass",
   "measurement": "Navigation start to painted room-code control accepting synthetic pointerdown in its attached handler"
