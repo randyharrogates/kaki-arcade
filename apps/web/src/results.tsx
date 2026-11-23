@@ -17,8 +17,7 @@ export function headlineInkFits(lines: readonly { text: string; baseline: number
       (line.left ?? 0) - ink.actualBoundingBoxLeft >= bounds.left && (line.left ?? 0) + ink.actualBoundingBoxRight <= bounds.right;
   });
 }
-function paintedHeadlineFits(element: HTMLHeadingElement, scale: number): boolean {
-  const context = document.createElement('canvas').getContext('2d');
+function paintedHeadlineFits(element: HTMLHeadingElement, scale: number, context: CanvasRenderingContext2D | null): boolean {
   if (!context) return false;
   const style = getComputedStyle(element);
   context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
@@ -42,6 +41,17 @@ function paintedHeadlineFits(element: HTMLHeadingElement, scale: number): boolea
   element.style.clipPath = `inset(${String(free.top)}px ${String(rect.width / scale - free.right)}px ${String(rect.height / scale - free.bottom)}px ${String(free.left)}px)`;
   const lines: { text: string; baseline: number; left?: number }[] = [];
   const range = document.createRange();
+  // The usual co-op headline is one line. Read its range once instead of once
+  // per grapheme; keep the existing fallback-font/wrapped-line path below.
+  range.setStart(element.firstChild, 0);
+  range.setEnd(element.firstChild, text.length);
+  const whole = [...range.getClientRects()].filter(box => box.width > 0);
+  const box = whole[0];
+  if (whole.length === 1 && box && /^[\x20-\x7e]*$/.test(text)) {
+    const metrics = context.measureText(text);
+    return headlineInkFits([{ text, left: (box.left - rect.left) / scale,
+      baseline: (box.bottom - rect.top) / scale - metrics.fontBoundingBoxDescent }], free, () => metrics);
+  }
   let lineTop = -Infinity;
   for (const { segment, index } of new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)) {
     range.setStart(element.firstChild, index);
@@ -103,6 +113,8 @@ export function Results({ session, room, back, again, keyboard, active = true }:
   useLayoutEffect(() => {
     const element = heading.current;
     if (!element) return;
+    // One context per mount, shared by every size/fallback candidate.
+    const context = document.createElement('canvas').getContext('2d');
     const fit = () => {
       const column = element.parentElement;
       const screen = column?.closest('.screen');
@@ -120,7 +132,7 @@ export function Results({ session, room, back, again, keyboard, active = true }:
           element.style.fontSize = `var(--ka-type-${String(size)})`;
           const first = column.firstElementChild?.getBoundingClientRect();
           const last = column.lastElementChild?.getBoundingClientRect();
-          if (first && last && first.top >= top && last.bottom <= bottom && paintedHeadlineFits(element, scale)) {
+          if (first && last && first.top >= top && last.bottom <= bottom && paintedHeadlineFits(element, scale, context)) {
             if (text !== headline) element.setAttribute('aria-describedby', 'results-headline-description');
             else element.removeAttribute('aria-describedby');
             return;
@@ -131,9 +143,12 @@ export function Results({ session, room, back, again, keyboard, active = true }:
       if (element.textContent !== headline) element.setAttribute('aria-describedby', 'results-headline-description');
       else element.removeAttribute('aria-describedby');
     };
+    const fontsLoading = document.fonts.status === 'loading';
     fit(); window.addEventListener('resize', fit);
     let alive = true;
-    void document.fonts.ready.then(() => { if (alive) fit(); });
+    // A resolved fonts.ready used to repeat all forced layouts in the same frame.
+    // Only an actual font load can invalidate the fit computed above.
+    if (fontsLoading) void document.fonts.ready.then(() => { if (alive) fit(); });
     return () => { alive = false; window.removeEventListener('resize', fit); };
   }, [headline, keyboard, session.results?.mode, fallbackHeadline]);
   const summary = coop ? session.results : teams[0] ?? winner;
