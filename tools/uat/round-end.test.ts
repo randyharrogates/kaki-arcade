@@ -38,14 +38,33 @@ it('TR-005 undefined observations wait for a real snapshot or Results', async ()
   isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   await expect(waitForRoundEnd(host, [], () => Promise.resolve(undefined), 240000)).resolves.toBeUndefined();
 });
-it('TR-055 samples simulation seconds per real second, even when ticks keep advancing slowly', async () => {
+it.each([0.5, 1])('TR-055 enforces sampled real-time rate %s', async rate => {
   const { host, isVisible } = fixture();
   isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(5000);
   const diagnostic = vi.fn();
-  const read = vi.fn().mockResolvedValueOnce({tick:0,timer:{remaining:12600}}).mockResolvedValue({tick:150,timer:{remaining:12450}});
+  const read = vi.fn().mockResolvedValueOnce({tick:0,timer:{remaining:12600}}).mockResolvedValue({tick:300*rate,timer:{remaining:12450}});
   try {
-    await waitForRoundEnd(host, [], read, 240000, diagnostic);
-    expect(diagnostic).toHaveBeenCalledWith({realSeconds:5,gameSeconds:2.5,gameSecondsPerRealSecond:0.5,tick:150,remaining:12450,document:{visibility:'visible',browserNow:5000}});
+    const result = waitForRoundEnd(host, [], read, 240000, diagnostic);
+    if (rate < 0.95) await expect(result).rejects.toThrow(/slow clock.*0.5/);
+    else await expect(result).resolves.toBeUndefined();
+    expect(diagnostic).toHaveBeenCalledWith({realSeconds:5,gameSeconds:5*rate,gameSecondsPerRealSecond:rate,tick:300*rate,remaining:12450,document:{visibility:'visible',browserNow:5000}});
+  } finally { now.mockRestore(); }
+});
+
+it('TR-055 bounds undefined state reads at 15 s', async () => {
+  const { host } = fixture();
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(15000);
+  try { await expect(waitForRoundEnd(host, [], () => Promise.resolve(undefined), 240000)).rejects.toThrow(/empty for 15 s.*real second=undefined/); }
+  finally { now.mockRestore(); }
+});
+
+it('TR-055 starts the empty-state bound on the first missing observation', async () => {
+  const { host } = fixture();
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValueOnce(10000).mockReturnValueOnce(24999).mockReturnValue(25000);
+  const read = vi.fn().mockResolvedValueOnce({tick:1,timer:{remaining:700}}).mockResolvedValue(undefined);
+  try {
+    await expect(waitForRoundEnd(host, [], read, 240000)).rejects.toThrow(/empty for 15 s/);
+    expect(read).toHaveBeenCalledTimes(4);
   } finally { now.mockRestore(); }
 });

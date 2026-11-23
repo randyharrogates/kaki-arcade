@@ -27,7 +27,7 @@ it('CTRL-002 captures every existing layout fixture placement', () => {
   // Frozen fingerprints of full pre-K-09 placements (parts, fits, margins, gaps, required).
   const before = {
     "cards": 2005821451,
-    "disabled-faces": 2840821495,
+    "disabled-faces": 2731425731, // CTRL-001 / D-465: five disabled standard slots, including stick.
     "disabled-options": 631658731,
     "dpad-only": 714148047,
     "empty": 4041900605,

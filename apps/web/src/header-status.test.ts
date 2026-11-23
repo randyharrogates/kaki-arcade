@@ -96,9 +96,14 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
   expect(css).toContain('.phone-game-controls { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }');
   expect(css).toContain('.phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }');
   const portraitStart = css.lastIndexOf('@media (orientation: portrait) {');
-  const portraitResults = css.slice(portraitStart);
+  let depth = 1, portraitEnd = css.indexOf('{', portraitStart) + 1;
+  for (; depth > 0 && portraitEnd < css.length; portraitEnd++) {
+    if (css[portraitEnd] === '{') depth++;
+    if (css[portraitEnd] === '}') depth--;
+  }
+  const portraitResults = css.slice(portraitStart, portraitEnd);
   expect(portraitResults).toContain(hideResults);
-  expect(css.slice(0, portraitStart)).not.toContain(hideResults);
+  expect(css.slice(0, portraitStart) + css.slice(portraitEnd)).not.toContain(hideResults);
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }');

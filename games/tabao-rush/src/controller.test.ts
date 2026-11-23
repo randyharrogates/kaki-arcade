@@ -34,7 +34,7 @@ describe('TR-020 phone controls', () => {
       for (const [width,height] of [[844,390],[667,375],[932,430]] as const) {
         const placed = shippedPlacement(layout,view,{width,height:height-68},true,{}, {width,height});
         expect(placed.fits, `${String(width)} ${String(state.phase)}`).toBe(true);
-        if (state.phase === 'play') expect(placed.gap).toBe(({ 667: 13, 844: 13, 932: 13 })[width]); // D-306 / D-384.
+        if (state.phase === 'play') expect(placed.gap).toBe(({ 667: 13, 844: 13, 932: 13 })[width]); // D-465.
         const buttons = placed.parts.filter(p => p.control.kind === 'button');
         expect(buttons).toHaveLength(4);
         for (const part of buttons) {

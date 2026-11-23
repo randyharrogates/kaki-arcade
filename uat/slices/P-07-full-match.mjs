@@ -118,7 +118,7 @@ export default async function fullMatch(h) {
             if(message.t === 'layout') {
               const controls = message.layout.controls;
               if(controls.some(c=>c.kind==='grid')) window.p07Phase='pick';
-              else if(!controls.length) window.p07Phase='reveal';
+              else if(controls.length===5 && ['unused-stick','unused-face-right','unused-face-bottom','unused-face-left','unused-face-top'].every(id=>controls.some(c=>c.id===id && c.disabled===true))) window.p07Phase='reveal';
               else if(controls.some(c=>c.text==='Watch the TV')) {
                 if(window.p07Phase!=='memorise') window.p07Round=(window.p07Round ?? 0)+1;
                 window.p07Phase='memorise';
@@ -232,15 +232,17 @@ export default async function fullMatch(h) {
             roundSkew.push({seat:row.seat,phone:row.round,host:row.hostRound,phase:row.phase});
           }
           const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,privatePick?:boolean,feedback?:'success'|'error',controls:{kind:string,id:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
-          if(['reveal','scoreboard','over'].includes(row.phase) && preReveal(row.hostPhase)) {
+          if(row.phase === 'reveal' || (['scoreboard','over'].includes(row.phase) && preReveal(row.hostPhase))) {
+            assert.equal(row.phase, 'reveal', 'Only reveal may lead the host pre-reveal phase');
             // These callbacks arrive on independent channels; only a bounded host lag is allowed.
-            let reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && v.receivedAt>=row.receivedAt);
+            let reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && Math.abs(v.receivedAt-row.receivedAt)<=500);
             while(!reveal && performance.now()<row.receivedAt+500) {
               await new Promise(resolve=>setTimeout(resolve,10));
               reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && v.receivedAt>=row.receivedAt);
             }
-            assert.ok(reveal,'Host reveal must arrive after a phone-leading boundary row');
-            const gapMs=reveal.receivedAt-row.receivedAt;
+            reveal ??= views.find(v=>v.round===row.round && v.phase==='reveal' && Math.abs(v.receivedAt-row.receivedAt)<=500);
+            assert.ok(reveal,'Host reveal must arrive within 500 ms of a reveal row');
+            const gapMs=Math.abs(reveal.receivedAt-row.receivedAt);
             assert.ok(gapMs<=500,'Host reveal must arrive within 500 ms');
             const player=reveal.players.find(p=>p.seat===row.seat);
             const hand=reveal.hands.find(hand=>hand.id===player?.id);
@@ -295,11 +297,11 @@ export default async function fullMatch(h) {
               const state=required(required(required(controls[1], 'lock control').options[0], 'lock option').state, 'lock option state');
               assert.ok(['plain','disabled'].includes(state));
               assert.deepEqual(controls[1],{kind:'options',id:'lock',size:'large',options:[{id:'go',label:'Lock in',state}]});
-            } else if (controls[0]?.id === 'unused-stick') {
+            } else if (row.phase === 'reveal') {
               assert.deepEqual(controls,[{kind:'stick',id:'unused-stick',disabled:true},
                 .../** @type {const} */ (['face-right','face-bottom','face-left','face-top']).map((button,index)=>({kind:'button',id:`unused-${button}`,button,label:['Circle','Cross','Square','Triangle'][index],disabled:true}))], 'Reveal has exactly five disabled standard controls, no private cards on the wire');
             } else {
-              assert.ok(['Watch the TV','Locked in'].includes(required(controls[0], 'watch control').text));
+              assert.equal(required(controls[0], 'watch control').text, row.phase === 'pick' ? 'Locked in' : 'Watch the TV');
               assert.deepEqual(controls,[{kind:'text',id:'watch',text:required(controls[0], 'watch control').text,tone:'title'},
                 {kind:'stick',id:'unused-stick',disabled:true},
                 .../** @type {const} */ (['face-right','face-bottom','face-left','face-top']).map((button,index)=>({kind:'button',id:`unused-${button}`,button,label:['Circle','Cross','Square','Triangle'][index],disabled:true}))]);

@@ -560,20 +560,13 @@ export async function focusMarker(h: Harness, phone: Page, seat: number): Promis
   const signature = () => focusedMarkerSeat(h);
   const move = async (key: RemoteKey) => {
     const before = await signature();
-    // D-454(6): only horizontal focus lacks a phone path; Up/Down stay on the leader phone.
-    if (key === 'Up' || key === 'Down') {
-      await remotePress(h, phone, key, async () => await signature() !== before, `Phone focuses team marker ${String(seat)}`, { expect: 'move', delta: key === 'Up' ? -1 : 1 });
-      return;
-    }
-    await h.host.keyboard.press(({ Up: 'ArrowUp', Down: 'ArrowDown', Left: 'ArrowLeft', Right: 'ArrowRight', Circle: 'Enter', Cross: 'Escape' })[key]);
-    await h.until(async () => await signature() !== before, { label: `Keyboard focuses team marker ${String(seat)}`, timeoutMs: 15000 });
+    await remotePress(h, phone, key, async () => await signature() !== before, `Phone focuses team marker ${String(seat)}`, { expect: 'move', delta: key === 'Up' ? -1 : 1 });
   };
   if (!await focus.count()) await move('Up');
-  if (await focus.getAttribute('data-team') !== team) await move(team === '0' ? 'Left' : 'Right');
   for (let i = 0; i < 8; i++) {
     if (await marker.getAttribute('data-focused') === 'true') return;
     const current = Number(await focus.getAttribute('data-seat'));
-    await move(current < seat ? 'Down' : 'Up');
+    await move(await focus.getAttribute('data-team') !== team ? (team === '1' ? 'Down' : 'Up') : current < seat ? 'Down' : 'Up');
   }
   assert.fail(`Could not focus team marker ${String(seat)}`);
 }

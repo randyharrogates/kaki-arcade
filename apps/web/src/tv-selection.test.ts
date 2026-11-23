@@ -34,14 +34,16 @@ it('PLAT-020 settings focus, bounded value changes, multi toggle and Cross retur
   expect(settingsKey(focus, fields, true, 'Escape').action).toBe('back');
 });
 
-it('PLAT-025 D-pad follows columns and rows and reaches Start below the last row', () => {
+it('PLAT-025 D-466 phone focus follows columns in reading order and then reaches Start', () => {
   const players = [{id:'a',seat:1,team:0},{id:'b',seat:2,team:1},{id:'c',seat:3,team:0},{id:'d',seat:4,team:1}];
   expect(markerFocusDestination(players, null, 'ArrowUp')).toBe('c');
   expect(markerFocusDestination(players, 'a', 'ArrowUp')).toBe('a');
   expect(markerFocusDestination(players, 'a', 'ArrowRight')).toBe('b');
   expect(markerFocusDestination(players, 'b', 'ArrowDown')).toBe('d');
   expect(markerFocusDestination(players, 'd', 'ArrowLeft')).toBe('c');
-  expect(markerFocusDestination(players, 'c', 'ArrowDown')).toBeNull();
+  expect(markerFocusDestination(players, 'c', 'ArrowDown')).toBe('b');
+  expect(markerFocusDestination(players, 'b', 'ArrowUp')).toBe('c');
+  expect(markerFocusDestination(players, 'd', 'ArrowDown')).toBeNull();
 });
 
 it('PLAT-020/025 reconciles reordered and removed fields and Teams rows, closing options', () => {
@@ -69,4 +71,15 @@ it('RZ-010 RZ-011 PLAT-006 PLAT-025 bounds movement within tabs and toggles Mixe
   field.options.forEach(o => { o.chosen = true; });
   expect(press(11,'Enter').change?.value).toEqual([0,1,2,3,4,5,6,7,8,9]);
   expect(press(17,'Escape').focus.option).toBeNull();
+});
+
+it.each([2, 3, 4])('PLAT-025 D-466 traverses every marker in uneven %i-team columns using only Up/Down', count => {
+  const players = Array.from({length:8}, (_, i) => ({id:String(i),seat:i+1,team:i < 5 ? 0 : (i-5) % (count-1) + 1}));
+  const upperRows = Math.max(...[0,1].map(team => players.filter(p => p.team === team).length));
+  const order = [...players].sort((a,b) => a.team % 2 - b.team % 2 ||
+    (a.team > 1 ? upperRows + 2 : 0) - (b.team > 1 ? upperRows + 2 : 0) || a.seat - b.seat);
+  for (let i = 0; i < order.length; i++) {
+    expect(markerFocusDestination(players, order[i]?.id ?? null, 'ArrowDown')).toBe(order[i+1]?.id ?? null);
+    expect(markerFocusDestination(players, order[i]?.id ?? null, 'ArrowUp')).toBe(order[i-1]?.id ?? order[i]?.id);
+  }
 });

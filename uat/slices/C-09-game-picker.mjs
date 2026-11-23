@@ -175,7 +175,17 @@ export default async function picker(h) {
       const status = page.locator('.ka-controller-heading .phone-menu-status');
       await status.filter({ hasText: instruction }).waitFor({ state: 'visible' });
       assert.ok((await status.innerText()).includes(instruction));
-      assert.ok(await status.evaluate(el => [el, el.parentElement].every(node => node && node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight && getComputedStyle(node).textOverflow !== 'ellipsis')), 'D-465 whole visible instruction, no clipping or ellipsis');
+      for (const width of [844, 667]) {
+        await resizeViewport(page, { width, height: 375 });
+        assert.ok(await status.evaluate(el => {
+          const header = el.closest('.ka-controller-header');
+          if (!header) return false;
+          const r = el.getBoundingClientRect(), h = header.getBoundingClientRect();
+          return [el, el.parentElement].every(node => node && node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight && getComputedStyle(node).textOverflow !== 'ellipsis') &&
+            r.left >= h.left && r.right <= h.right && r.top >= h.top && r.bottom <= h.bottom && r.height <= 2 * parseFloat(getComputedStyle(el).lineHeight) &&
+            [...header.querySelectorAll('.ka-controller-link, .phone-menu-actions')].every(node => { const b = node.getBoundingClientRect(); return r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top; });
+        }), 'D-465 whole instruction inside header, at most two lines, no clipping or overlap');
+      }
     }
     await capture('real-reload-lobby');
     await action(leader, 'Pick a game'); await follows('Wok Kaki');
@@ -259,10 +269,16 @@ export default async function picker(h) {
           const starting = state === '&state=starting';
           const leaderName = state.includes('players=0') ? 'The leader' : names ? 'WWWWWWWWWWWW' : 'Cloud Noodle';
           const expected = role === 'leader' ? 'Watch the TV' : `${leaderName} chooses`;
+          await stateCheck('seated identity', async () => {
+            const player = page.locator('.ka-controller-player');
+            assert.ok((await player.innerText()).includes(names ? 'WWWWWWWWWWWW' : role === 'leader' ? 'Cloud Noodle' : 'Pebble Puff'));
+            assert.equal((await player.locator('.ka-controller-seat').innerText()).trim(), role === 'leader' ? '1' : '2');
+          });
           await stateCheck('exact header status', async () => {
             if (starting) {
               await page.locator('.ka-controller-heading .phone-menu-status').filter({ hasText: /^Starting Wok Kaki$/ }).waitFor();
               assert.equal(await page.locator('.ka-controller-header').count(), 1, 'Starting retains one seated header');
+
               assert.equal(await page.locator('.phone-menu-status').count(), 1, 'Starting has one standard header status');
             } else {
               await page.waitForFunction(expected => {

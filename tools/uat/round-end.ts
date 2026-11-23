@@ -10,11 +10,17 @@ export async function waitForRoundEnd(host: Page, phones: readonly Page[], read:
   for (const page of [host, ...phones]) await resumeClock(page);
   await assertClockRunning(host, 'Round completion');
   let previous = await read(); let progressedAt = performance.now();
+  let emptySince: number | undefined = previous ? undefined : progressedAt;
   let baseline = previous; let sampledAt = progressedAt; let rate: number | undefined;
-  await until(host, async () => {
+  try { await until(host, async () => {
     if (await host.getByRole('main', { name: 'Results', exact: true }).isVisible()) return true;
     const current = await read(); const now = performance.now();
-    if (!current) return false;
+    if (!current) {
+      emptySince ??= now;
+      if (now - emptySince >= 15000) throw new Error(`Round completion state empty for 15 s; game seconds per real second=${String(rate)}`);
+      return false;
+    }
+    emptySince = undefined;
     if (previous && current.tick > previous.tick) progressedAt = now;
     if (!baseline) { baseline = current; sampledAt = now; }
     if (now - sampledAt >= 5000) {
@@ -24,9 +30,11 @@ export async function waitForRoundEnd(host: Page, phones: readonly Page[], read:
       const document = await host.evaluate(() => ({ visibility: globalThis.document.visibilityState, browserNow: performance.now() }));
       diagnostic({ realSeconds, gameSeconds, gameSecondsPerRealSecond: rate, tick: current.tick, remaining: current.timer.remaining, document });
       baseline = current; sampledAt = now;
+      if (rate < 0.95 && now - progressedAt < 15000) throw new Error(`Round completion slow clock: game seconds per real second=${String(rate)}`);
     }
     if (now - progressedAt >= 15000) throw new Error(`Round completion stalled for 15 s: phase=${String(current.phase)}, tick=${String(current.tick)}, remaining=${String(current.timer.remaining)}; game seconds per real second=${String(rate)}; check pause/rejoin, frame cost and TV background throttling`);
     previous = current;
     return false;
   }, { label: 'Real round reaches Results', stepMs: 1000, timeoutMs });
+  } catch (error) { throw new Error(`${error instanceof Error ? error.message : String(error)}; last game seconds per real second=${String(rate)}`, { cause: error }); }
 }

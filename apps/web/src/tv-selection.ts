@@ -20,8 +20,8 @@ export function markerFocusDestination(players: readonly { id: string; seat: num
     if (column === current.column) return focused;
     return positions.filter(p => p.column === column).sort((a, b) => Math.abs(a.row - current.row) - Math.abs(b.row - current.row) || a.row - b.row)[0]?.id ?? focused;
   }
-  if (key === 'ArrowDown') return positions.filter(p => p.column === current.column && p.row > current.row).sort((a, b) => a.row - b.row)[0]?.id ?? null;
-  if (key === 'ArrowUp') return positions.filter(p => p.column === current.column && p.row < current.row).sort((a, b) => b.row - a.row)[0]?.id ?? focused;
+  if (key === 'ArrowDown') return positions.filter(p => p.column === current.column && p.row > current.row).sort((a, b) => a.row - b.row)[0]?.id ?? positions.filter(p => p.column > current.column).sort((a, b) => a.column - b.column || a.row - b.row)[0]?.id ?? null;
+  if (key === 'ArrowUp') return positions.filter(p => p.column === current.column && p.row < current.row).sort((a, b) => b.row - a.row)[0]?.id ?? positions.filter(p => p.column < current.column).sort((a, b) => b.column - a.column || b.row - a.row)[0]?.id ?? focused;
   return focused;
 }
 export interface SettingsFocus { row: number; option: number | null }

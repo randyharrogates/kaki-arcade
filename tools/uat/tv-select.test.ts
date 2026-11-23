@@ -378,29 +378,16 @@ it.each([['Up',0,-1],['Down',0,1],['Left',-1,0],['Right',1,0]] as const)('CTRL-0
   expect(down).toHaveBeenCalledOnce(); expect(up).toHaveBeenCalledOnce();
 });
 
-it('PLAT-025 CTRL-009 crosses focus columns with the TV keyboard only (D-454 horizontal exception)', async () => {
-  const { focusMarker } = await import('./tv-select');
-  let seat = '2';
-  const keys: string[] = [];
-  const marker = { getAttribute: async (name: string) => name === 'data-team' ? '0' : String(seat === '1') };
-  const focus = { count: async () => 1, getAttribute: async (name: string) => name === 'data-team' ? '1' : seat };
-  const h = { host: {
-    locator: (selector: string) => selector.includes('data-seat') ? marker : { ...focus, evaluateAll: async () => seat },
-    keyboard: { press: async (key: string) => { keys.push(key); seat = '1'; } },
-  }, until: async (predicate: () => Promise<boolean>) => { expect(await predicate()).toBe(true); } } as unknown as Harness;
-  await focusMarker(h, { locator: () => { throw Error('Phone stick must not navigate other seats'); } } as unknown as Page, 1);
-  expect(keys).toEqual(['ArrowLeft']);
-});
-
-it.each(['Up','Down'] as const)('PLAT-025 %s marker focus is acknowledged through the leader phone', async key => {
+it.each(['Up','Down', 'CrossColumnUp', 'CrossColumnDown'] as const)('PLAT-025 %s marker focus is acknowledged through the leader phone', async key => {
   const source = readFileSync(new URL('./tv-select.ts', import.meta.url), 'utf8');
   const start = source.indexOf('export async function focusMarker(');
   const body = source.slice(start, source.indexOf('export async function moveMarker(', start)).replace('export ', '');
-  let seat = key === 'Up' ? 2 : 1;
-  const wanted = key === 'Up' ? 1 : 2;
+  const direction = key.endsWith('Up') ? 'Up' : 'Down';
+  let seat = direction === 'Up' ? 2 : 1;
+  const wanted = direction === 'Up' ? 1 : 2;
   const calls: string[] = [];
-  const marker = {getAttribute: async (name: string) => name === 'data-team' ? '0' : String(seat === wanted)};
-  const focus = {count: async () => 1, getAttribute: async (name: string) => name === 'data-team' ? '0' : String(seat)};
+  const marker = {getAttribute: async (name: string) => name === 'data-team' ? (key === 'CrossColumnDown' ? '1' : '0') : String(seat === wanted)};
+  const focus = {count: async () => 1, getAttribute: async (name: string) => name === 'data-team' ? (key === 'CrossColumnUp' ? '1' : '0') : String(seat)};
   const h = {host:{locator:(selector:string) => selector.includes('data-seat') ? marker : focus}};
   const phone = {};
   const invoke = runInNewContext(transpileModule(body + '\nfocusMarker;', {compilerOptions:{module:ModuleKind.ESNext}}).outputText, {
@@ -411,5 +398,5 @@ it.each(['Up','Down'] as const)('PLAT-025 %s marker focus is acknowledged throug
     },
   }) as (h:unknown, phone:unknown, seat:number) => Promise<void>;
   await invoke(h, phone, wanted);
-  expect(calls).toEqual([key]);
+  expect(calls).toEqual([direction]);
 });

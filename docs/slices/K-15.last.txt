@@ -1,12 +1,12 @@
-K-15 round 7: fixes and full per-item / old→new tables appended to K-15.md.
-D-465 visible lobby wrapping; C-09 checks visible copy and clipping, fixes starting fixtures.
-Phone Up/Down marker navigation restored; keyboard only for cross-column focus.
-K-04 core margins preserved; disabled demo now has all five standard controls.
-T-08 capture border-origin fix; enabled sticks omit aria-disabled.
-C-11 live-face count, P-03 exact reveal, P-07 exact current wire forms repaired.
-X-11 modes explicit; X-12 portrait checks migrated and mid-match navigation fails with reason.
-Round-end sampled game/real rate plus visibility; room load bounded at15s.
-Root/build tsc, ESLint, design/syntax and targeted non-browser checks recorded in round7 evidence.
-Two misnamed Chromium importer tests inadvertently attempted; sandbox launch failed; not retried.
-OPEN: slow-clock root cause, historical reload cause, X-13 cook cursor after neutral.
-No git/UAT/merge; no closure or browser pass claimed; integrator review/rerun required.
+K-15 round 8 implemented in K-15c; no git/browser/UAT commands.
+D-466 clock: reject sampled rate<0.95; independent empty-read15s bound; last rate on errors.
+D-466 marker focus crosses columns via phone Up/Down; helper keyboard branch removed.
+K-04 app fault fixed: disabled latest props no longer discard original held release/revision.
+P-07 stale phase decoder fixed; reveal exact own-hand privacy checks; text-free only reveal.
+X-12 intentional capture misread as slot overflow; separate strict capture/visual bounds.
+X-12 navigation/fetch faults aggregate once; C-09 identity/status geometry strengthened.
+Portrait CSS guard bounded to matching brace; Wok decision citation updated.
+R7 targeted tests rerun; stale disabled-faces exact fingerprint migrated; rechecks pass.
+Evidence/logs/geometry audit retained under uat/evidence/K-15/round8/.
+Round-8 classifications and full assertion old→new table appended to docs/slices/K-15.md.
+Integrator owns browser visual/UAT acceptance and T-17/T-10/X-13 next-round results.

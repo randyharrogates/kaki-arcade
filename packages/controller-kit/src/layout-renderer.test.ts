@@ -69,6 +69,47 @@ it('CTRL-006 disabled held faces remain silent and stationary without sending in
   } finally { if (typeof dispose === 'function') dispose(); }
 });
 
+it('CTRL-002 releases an enabled press at its original revision after disabling the surviving face', () => {
+  const onOutput = vi.fn<(output:LayoutOutput) => void>();
+  const vibrate = vi.fn(); vi.stubGlobal('navigator', { vibrate });
+  const layout:Layout = { revision:1,controls:[{ kind:'button',id:'face',button:'face-top',label:'Act',disabled:false }] };
+  const renderTarget = (input:Layout) => {
+    const wrapper = children(engine(input,onOutput))[1]; if (!wrapper) throw new Error('No part');
+    // Component hook storage belongs to each mounted instance.
+    hooks.index = 10;
+    const partNode = children(wrapper)[0]; if (!partNode) throw new Error('No content');
+    const part = invoke(partNode);
+    hooks.index = 20;
+    const targetNode = children(part)[0]; if (!targetNode) throw new Error('No target');
+    return invoke(targetNode);
+  };
+  const target = renderTarget(layout);
+  expect((target.props as Record<string,unknown>)['aria-disabled']).toBe(false);
+  expect((target.props as Record<string,unknown>).disabled).toBeUndefined();
+  expect((target.props as Record<string,unknown>)['aria-pressed']).toBeUndefined();
+  class Button extends EventTarget {
+    dataset = { control:'face',held:'false' }; style = { transform:'' }; offsetWidth = 110; offsetHeight = 110;
+    getBoundingClientRect() { return { left:0,top:0,width:110,height:110 }; }
+    getAnimations() { return []; } animate = vi.fn(); setPointerCapture() { /* browser stub */ }
+  }
+  const button = new Button();
+  vi.stubGlobal('window',new EventTarget()); vi.stubGlobal('document',Object.assign(new EventTarget(),{ hidden:false }));
+  const ref = hooks.refs[20]; if (!ref) throw new Error('No target ref'); ref.current = button;
+  const effect = hooks.effects.at(-1); const dispose = effect?.();
+  const pointer = (type:string) => { const event = new Event(type,{ cancelable:true }); Object.assign(event,{ button:0,pointerId:1,clientX:55,clientY:55 }); button.dispatchEvent(event); };
+  try {
+    pointer('pointerdown');
+    renderTarget({ ...layout, revision:2, controls:[{kind:'button',id:'face',button:'face-top',label:'Act',disabled:true}] });
+    pointer('pointerup');
+    expect(onOutput.mock.calls.map(call => call[0])).toEqual([
+      {control:'face',phase:'press',value:true,revision:1},
+      {control:'face',phase:'release',value:false,revision:1},
+    ]);
+    pointer('pointerdown'); pointer('pointerup');
+    expect(onOutput).toHaveBeenCalledTimes(2);
+  } finally { if (typeof dispose === 'function') dispose(); }
+});
+
 it('CTRL-002 D-pad releases retain the press revision across a surviving update', () => {
   const onOutput = vi.fn<(output:LayoutOutput) => void>();
   const pad = (revision:number) => {

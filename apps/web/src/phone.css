@@ -411,3 +411,7 @@
   .phone-game-page .ka-controller-shell .ka-controller-badge-label { display: none; }
   .phone-game-page .ka-controller-shell .ka-controller-badge::after { content: attr(data-short-label); }
 }
+
+@media (orientation: landscape) and (max-width: 667px) {
+  .phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { font-size: var(--ka-phone-type-13); }
+}

@@ -32,11 +32,13 @@ export default async function teamsAndClocks(h) {
       matchNavigations.push(failure); h.note(`X-12 unexpected mid-match navigation: ${JSON.stringify(failure)}`, 1);
     }
   });
-  const assertMatchDocument = () => { assert.deepEqual(matchNavigations, [], `TV document reloaded mid-match: ${JSON.stringify(matchNavigations)}`); };
+  const assertMatchDocument = () => {
+    for (const failure of matchNavigations.splice(0)) appFaults.push(new Error(`TV document reloaded mid-match: ${JSON.stringify(failure)}`));
+  };
   await h.host.exposeFunction('x12MatchStarted', () => { matchStarted = true; });
   // Fixed seed and read-only public observation, as in R-08. Never expose bank/state to phones.
   await h.host.route('**/src/session-adapter.ts*', async route => {
-    assert.equal(matchStarted, false, `Session adapter fetched mid-match: ${route.request().url()}; ${navigationReason}`);
+    if (matchStarted) matchNavigations.push({ url: route.request().url(), reason: `Session adapter fetched mid-match; ${navigationReason}` });
     const response = await route.fetch(), source = await response.text();
     assert.ok(source.includes('const seed = o.seed();') && source.includes('runner = next;'));
     await route.fulfill({ response, body: source.replace('const seed = o.seed();', 'const seed = 1212;').replace('runner = next;', `runner = next;
@@ -116,6 +118,18 @@ export default async function teamsAndClocks(h) {
         return geometryHelpers.labelClipped(el, 2);
       });
       if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
+      if (node.matches('[data-part]') && node.querySelector('.ka-stick-slot')) {
+        const stick = node.querySelector('.ka-stick'), container = node.closest('.ka-layout-engine');
+        if (!stick || !container) return [{ element: 'Missing stick capture or engine' }];
+        const capture = stick.getBoundingClientRect();
+        const engine = container.getBoundingClientRect();
+        // D-454: capture intentionally extends beyond the visual slot, but must
+        // stay within the play area. Validate both boxes independently.
+        if (capture.left < engine.left || capture.top < engine.top || capture.right > engine.right || capture.bottom > engine.bottom || capture.left > r.left || capture.top > r.top || capture.right < r.right || capture.bottom < r.bottom || node.scrollHeight > node.clientHeight + 2 || node.scrollWidth > Math.max(node.clientWidth, capture.right - r.left) + 2 || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
+          return [{ element: 'stick capture or visual slot outside play bounds', part: node.getAttribute('data-part') }];
+        return [];
+      }
+
       return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.ka-controller-header') ? headerClipped : node.matches('button, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [{ element: node.getAttribute('class') ?? node.tagName, part: node.getAttribute('data-part'), rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight] }] : [];
     }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`); });
     if (checkLayout) await check('X-12-rabakz-teams post-condition 73', async () => { const failed = await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').evaluateAll(nodes => nodes.map(node => ({ element: node.outerHTML.slice(0, 800), visible: !!(node.getBoundingClientRect().width && node.getBoundingClientRect().height) && getComputedStyle(node).visibility !== 'hidden' }))); await writeFile(joinPath(h.evidence, `fit-markers-${String(++fitProbe)}.json`), JSON.stringify({ viewport: page.viewportSize(), selector, failed }, null, 2) + '\n'); assert.deepEqual(failed.filter(node => node.visible), [], 'Every visible layout fits (hidden portrait renderer is inactive)'); });
@@ -609,8 +623,8 @@ export default async function teamsAndClocks(h) {
     // Transform only the existing dev demo, never the production session or game rules.
     await h.host.clock.resume();
     await h.host.route('**/host/demo.tsx', async route => {
-      assert.equal(matchStarted, false, `Session adapter fetched mid-match: ${route.request().url()}; ${navigationReason}`);
-    const response = await route.fetch(), source = await response.text();
+      if (matchStarted) matchNavigations.push({ url: route.request().url(), reason: `Demo fetched mid-match; ${navigationReason}` });
+      const response = await route.fetch(), source = await response.text();
       const seam = 'let state = scenario(from ?? stateName, count);';
       assert.ok(source.includes(seam), 'R-20 demo fixture seam changed');
       await route.fulfill({ response, body: source.replace(seam, `${seam}
