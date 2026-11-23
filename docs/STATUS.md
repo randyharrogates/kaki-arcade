@@ -148,6 +148,17 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - First-run tutorial in a practice kitchen (four lessons, each waits for every cook); only the
   leader can skip; it does not return once a round has finished in the room (T-10; D-311).
 - The level select starts at the top of the TV with every card visible (C-84; seen in rerun 10b C-12; D-422).
+- From Randy's 2026-11-23 play-test (D-450), merged 2026-11-23, final UAT batch pending (D-318):
+  items drawn to be recognisable, an overhead carry pose with hands on the item, and cooks drawn
+  behind counters (A-16; TR-034, TR-035, TR-041, TR-042); order cards show the whole route in
+  station words, stations that take the held item glow in the holder's colour, a guided first
+  dish, and the versus HUD per DESIGN §4 (T-26; TR-032, TR-033, TR-055; D-462–D-464); the
+  tutorial's Cucumber crate stands on open floor and is drawn whole (T-27; D-464). Closing the TV
+  screen no longer throws (33c23051). Kitchens and the tutorial re-rendered and packed.
+- Main's full check after these merges: stale art and test expectations fixed, tutorial test
+  pages bundle to one file again, and the tutorial walk avoids the moved crate (T-28, T-29).
+  The two long Wok Kaki simulations pass alone well inside their limits (16 s of 60 s, 114 s of
+  526 s); their earlier timeouts were machine contention.
 
 ### Art and assets
 - Asset pipeline: `pnpm assets` packs atlases at full and half size with a manifest and fails over

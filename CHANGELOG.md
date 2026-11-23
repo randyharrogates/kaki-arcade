@@ -2,6 +2,14 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-23 — Wok Kaki play-test fixes merged (A-16, T-26 to T-29), final UAT pending
+
+- Items are drawn to be recognisable, cooks carry them overhead with their hands on the item, and cooks are drawn behind counters instead of on top of them (TR-034, TR-035, TR-041, TR-042; A-16).
+- Order cards show the whole dish route in station words joined by arrows; stations that accept the held item glow in the holder's colour; the first dish is guided; the versus HUD follows DESIGN §4 (TR-032, TR-033, TR-055; T-26; D-462 to D-464).
+- In the tutorial the Cucumber crate stands on open floor and is drawn whole (TR-041, TR-055; T-27; D-464).
+- Closing the TV screen no longer throws while the kitchen textures are released (TR-042).
+- The tutorial's test pages build into one file again, and the tutorial walk and ring checks match the moved crate and the labels the game draws (TR-055, TR-040, PERF-024; T-28, T-29).
+
 ## 2026-11-22 — C-70 to C-75 versus start, room code, headers and rejoin
 
 - Wok Kaki's round end no longer stalls the TV: order cards repaint only their patience bar (C-108), the results headline fit is cheaper (C-109), and the results screen is prepared in the round's last seconds and swapped in place while the game screen is disposed after it paints (C-110). Longest frame 64 → 33 ms in production Chrome with 8 phones. Perf runs meet their own evidence rule (X-18).
