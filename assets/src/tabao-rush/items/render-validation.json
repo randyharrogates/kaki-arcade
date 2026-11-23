@@ -1,7 +1,7 @@
 {
   "item-rice-raw": {
     "opaquePixels": 2322,
-    "luminanceVariance": 0.02969918977512461
+    "luminanceVariance": 0.029699320764203237
   },
   "item-rice-cooked": {
     "opaquePixels": 2346,
@@ -133,7 +133,7 @@
   },
   "container-plate-dirty": {
     "opaquePixels": 4076,
-    "luminanceVariance": 0.028326420679658567
+    "luminanceVariance": 0.028326360737125876
   },
   "container-bowl-clean": {
     "opaquePixels": 3328,
