@@ -195,7 +195,7 @@ export default async function layoutEngine(h) {
     assert.deepEqual((await outputs()).map(o => [o.control,o.phase,o.value,o.revision]),[['pick','press',true,1],['pick','release',false,1]]);
   });
   await h.step('stick vector and neutral carry revision',async () => {
-    await down(page.locator('.ka-stick')); await finger.up();
+    await down(page.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick')); await finger.up();
     const stick = (await outputs()).filter(o => o.control === 'move');
     assert.ok(stick.length); assert.ok(stick.every(o => o.revision === 1));
     assert.deepEqual(stick.at(-1)?.value,{ x:0,y:0 });

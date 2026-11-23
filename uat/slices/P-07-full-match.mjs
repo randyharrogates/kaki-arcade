@@ -17,6 +17,39 @@ function required(value, name) {
   assert.ok(value !== undefined && value !== null, `Missing ${name}`);
   return value;
 }
+/** PP-005/007 CTRL-001/002: inspect occupied blocks and actual text, excluding fade ghosts.
+ * @param {import('playwright').Page} phone */
+async function assertPrivatePlacement(phone) {
+  await phone.waitForFunction(() => !document.querySelector('.ka-layout-engine:not(.ka-layout-ghost) .ka-private-ghost'));
+  await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const faults = await phone.evaluate(() => {
+    const engine = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)');
+    if (!engine) return ['Missing live controller'];
+    const panel = engine.querySelector('.ka-private-panel:not(.ka-private-ghost)');
+    const blocks = [...(panel?.querySelectorAll(':scope > .ka-private-block:not(.ka-private-ghost)') ?? [])];
+    const slots = [...engine.querySelectorAll('.ka-stick-slot, .ka-layout-face')];
+    /** @param {Element} node */
+    const rect = node => node.getBoundingClientRect();
+    /** @param {DOMRect} a @param {DOMRect} b */
+    const overlaps = (a,b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const faults = panel ? [] : ['Missing private panel'];
+    if (panel && getComputedStyle(panel).visibility !== 'visible') faults.push('Private panel is hidden');
+    for (const [i,block] of blocks.entries()) {
+      const occupied = [block,...block.querySelectorAll('.ka-layout-card, .ka-layout-text > span, .ka-private-stat-label, .ka-private-stat-value')];
+      for (const [index,node] of occupied.entries()) {
+        for (const sibling of occupied.slice(index+1)) {
+          if (!node.contains(sibling) && !sibling.contains(node) && overlaps(rect(node),rect(sibling))) faults.push(`Private block ${String(i)} has overlapping content`);
+        }
+        const box = rect(node);
+        if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) faults.push(`Private block ${String(i)} outside viewport`);
+        for (const slot of [...slots,...blocks.filter(other => other !== block)]) if (overlaps(box,rect(slot))) faults.push(`Private block ${String(i)} overlaps ${slot.className}`);
+        if (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(`Private block ${String(i)} clips ${node.className}`);
+      }
+    }
+    return faults;
+  });
+  assert.deepEqual(faults, [], 'Private cards, text and control slots never overlap');
+}
 /** Independent five-card oracle; no game evaluator or private simulation state. @param {string[]} cards */
 function rank(cards) {
   const values = cards.map(c => '23456789TJQKA'.indexOf(c[0] ?? '') + 2).sort((a,b) => b-a);
@@ -197,6 +230,13 @@ export default async function fullMatch(h) {
           if(i===0) {
             assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-state="selected"]').count(),2);
             assert.equal(await phone.getByRole('button',{name:'Lock in',exact:true}).getAttribute('aria-disabled'),'false');
+            if (round === 1) {
+              for (const [width,height] of /** @type {const} */ ([[667,375],[844,390],[932,430]])) {
+                await resizeViewport(phone,{width,height});
+                await assertPrivatePlacement(phone);
+              }
+              await resizeViewport(phone,{width:844,height:390});
+            } else await assertPrivatePlacement(phone);
             if(round===1) await still('r1-phone1-two-selected',phone);
             await h.host.clock.runFor(5000);
           }
@@ -403,6 +443,13 @@ export default async function fullMatch(h) {
           await required(phones[i], 'reveal phone').getByText('Points',{exact:true}).waitFor();
           const faces=required(phones[i], 'reveal phone').locator('.ka-private-panel:not(.ka-private-ghost) .ka-layout-card-face');
           await faces.nth(4).waitFor();
+          if (round === 1) {
+            for (const [width,height] of /** @type {const} */ ([[667,375],[844,390],[932,430]])) {
+              await resizeViewport(required(phones[i], 'reveal phone'),{width,height});
+              await assertPrivatePlacement(required(phones[i], 'reveal phone'));
+            }
+            await resizeViewport(required(phones[i], 'reveal phone'),{width:844,height:390});
+          } else await assertPrivatePlacement(required(phones[i], 'reveal phone'));
           assert.deepEqual(await faces.locator('span:first-child').allTextContents(),hand.cards.map(c=>c.startsWith('T')?'10':c[0]));
           assert.deepEqual(await faces.locator('span:last-child').allTextContents(),hand.cards.map(c=>'♣♦♥♠'['CDHS'.indexOf(required(c[1], 'card suit'))]));
         }

@@ -16,7 +16,7 @@ async function view(page) {
 }
 /** @param {import('playwright').Page} phone @param {number} x @param {number} y @param {number} ms */
 async function stick(phone,x,y,ms) {
-  const box = await phone.locator('.ka-stick').boundingBox();assert.ok(box);
+  const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
   const cx=box.x+box.width/2,cy=box.y+box.height/2;
   await phone.mouse.move(cx,cy);await phone.mouse.down();
   try { await phone.mouse.move(cx+x*55,cy+y*55);await phone.waitForTimeout(ms); }
@@ -154,7 +154,7 @@ export default async function controller(h) {
   await resizeViewport(phone, {width:844,height:390});
   await stick(second,0,1,700);
   const before=(await view(h.host)).cooks[0];assert.ok(before);
-  const box=await phone.locator('.ka-stick').boundingBox();assert.ok(box);
+  const box=await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
   const cx=box.x+box.width/2,cy=box.y+box.height/2;
   await phone.mouse.move(cx,cy);await phone.mouse.down();
   try {

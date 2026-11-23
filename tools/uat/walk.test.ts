@@ -90,7 +90,7 @@ it('TR-001 keeps walking input held until a delayed host observes progress and r
     let pointer = { x: 89, y: 89 }, position = { x: 6.810770392143863, y: 4.4715866040765615 };
     let held = false, released = false;
     const phone = {
-      locator: (selector: string) => selector === '.ka-stick'
+      locator: (selector: string) => selector === '.ka-layout-engine:not(.ka-layout-ghost) .ka-stick'
         ? { boundingBox: () => Promise.resolve({ x: 0, y: 0, width: area.width, height: area.height }) }
         : { count: () => Promise.resolve(0) },
       mouse: {
@@ -150,7 +150,7 @@ it('TR-001 holds facing across host clock reads and reports blocked station deta
     let pointer = { x: 89, y: 89 };
     const cook = { x: 1.5, y: 1.5, facing: 0, targetTile: null as number | null };
     const phone = {
-      locator: (selector: string) => selector === '.ka-stick'
+      locator: (selector: string) => selector === '.ka-layout-engine:not(.ka-layout-ghost) .ka-stick'
         ? { boundingBox: () => Promise.resolve({ ...area, x: 0, y: 0 }) } : { count: () => Promise.resolve(0) },
       mouse: {
         move: (x: number, y: number) => { pointer = { x, y }; return Promise.resolve(); },

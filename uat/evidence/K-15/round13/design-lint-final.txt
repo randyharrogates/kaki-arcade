@@ -1,0 +1,4 @@
+$ node tools/lint_design.mjs
+design lint passed: 797 file(s) scanned
+
+Exit code: 0

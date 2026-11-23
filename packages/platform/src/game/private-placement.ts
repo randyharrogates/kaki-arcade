@@ -438,7 +438,13 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
     const restMetrics = panelMetrics(rest, right - restLeft, area.height - base.margin - restTop, gap);
     let index = 0, y = restTop - top;
     const boxes = blocks.map((_, i) => {
-      if (i === cards) return { left: 0, top: 0, width: full.width, height: cardHeight };
+      if (i === cards) {
+        // The CSS row fills this box. Its width must match the measured
+        // card aspect ratio, otherwise grid tracks stretch cards into the stick/text.
+        const height = cardMetrics.heights[0] ?? 0;
+        const width = card.kind === 'cards' ? card.cards.length * height * PHONE.card.width / PHONE.card.height + Math.max(0, card.cards.length - 1) * gap : full.width;
+        return { left: (full.width - width) / 2, top: 0, width, height };
+      }
       const height = restMetrics.heights[index++] ?? 0;
       const box = { left: restLeft - full.left, top: y, width: right - restLeft, height };
       y += height + gap; return box;

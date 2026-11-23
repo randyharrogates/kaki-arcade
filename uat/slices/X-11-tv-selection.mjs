@@ -316,7 +316,7 @@ export default async function tvSelection(h) {
   async function simultaneousMoves(moves, done) {
     try {
       for (const { phone, x, y } of moves) {
-        const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+        const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox(); assert.ok(box);
         await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await phone.mouse.down();
         await phone.mouse.move(box.x + box.width / 2 + x * 89, box.y + box.height / 2 + y * 89);

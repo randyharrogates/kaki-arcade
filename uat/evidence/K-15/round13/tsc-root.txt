@@ -1,0 +1,11 @@
+uat/slices/P-07-full-match.mjs(29,18): error TS7006: Parameter 'node' implicitly has an 'any' type.
+uat/slices/P-07-full-match.mjs(30,23): error TS7006: Parameter 'a' implicitly has an 'any' type.
+uat/slices/P-07-full-match.mjs(30,25): error TS7006: Parameter 'b' implicitly has an 'any' type.
+uat/slices/P-07-full-match.mjs(227,45): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+uat/slices/P-07-full-match.mjs(227,51): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+uat/slices/P-07-full-match.mjs(441,73): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+uat/slices/P-07-full-match.mjs(441,79): error TS2322: Type 'number | undefined' is not assignable to type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
