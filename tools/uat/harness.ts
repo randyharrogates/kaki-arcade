@@ -260,7 +260,7 @@ export class Harness {
   }
   async newRoom() {
     const previous = this.code;
-    await this.host.goto(this.origin);
+    await this.host.goto(this.origin, { waitUntil: 'domcontentloaded' });
     await this.host.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
     const code = await this.createRoom();
     if (code === previous) throw new Error('Host reload restored the same room: clear kaki.host-reconnect.v1 in sessionStorage before creating a new room');

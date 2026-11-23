@@ -20,13 +20,25 @@ export default async function teamsAndClocks(h) {
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
   await resizeViewport(h.host, { width: 1920, height: 1080 });
   // Fixed seed and read-only public observation, as in R-08. Never expose bank/state to phones.
-  await h.host.route('**/src/session-adapter.ts', async route => {
+  await h.host.route('**/src/session-adapter.ts*', async route => {
     const response = await route.fetch(), source = await response.text();
     assert.ok(source.includes('const seed = o.seed();') && source.includes('runner = next;'));
     await route.fulfill({ response, body: source.replace('const seed = o.seed();', 'const seed = 1212;').replace('runner = next;', `runner = next;
       Reflect.set(window, 'x12Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
   });
-  const view = () => h.host.evaluate(() => (/** @type {{ x12Public(): Public }} */ (/** @type {unknown} */ (window))).x12Public());
+  const view = async () => {
+    // Navigation can replace window before its module observer is installed.
+    // Bound that handover; never accept a missing snapshot as a game phase.
+    await h.until(() => h.host.evaluate(() => typeof Reflect.get(window, 'x12Public') === 'function'),
+      { label: 'X-12 current-document public observer installed', timeoutMs: 5000 });
+    return h.host.evaluate(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Read-only browser observer injected at the checked module seam.
+      const read = /** @type {undefined | (() => Public | null)} */ (/** @type {unknown} */ (Reflect.get(window, 'x12Public')));
+      const current = read?.();
+      if (!current) throw new Error(`X-12 public observer unavailable after navigation: ${location.href}; document=${document.readyState}; TV=${document.body.innerText.slice(0, 300)}`);
+      return current;
+    });
+  };
   /** @type {Page[]} */ const phones = [];
   // Advance installed phone clocks with the TV, so accelerated waits exercise both local timers.
   const runHost = h.host.clock.runFor.bind(h.host.clock);

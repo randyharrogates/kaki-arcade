@@ -66,7 +66,13 @@ export default async function tvSelection(h) {
     resizeFailureCaptured = false;
     const previousErrors = h.errors.splice(0);
     try { await h.step(label, action, timeout); }
-    catch (error) { failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`); }
+    catch (error) { failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+      // Closing failed pages cancels outstanding Playwright work before the next
+      // independent room. A deadline alone cannot cancel its action promise.
+      await Promise.allSettled([h.host, ...phones].map(page => page.context().close()));
+      phones.length = 0; h.phones.length = 0; installed = false; matchReady = false;
+      await h.init();
+    }
     finally { h.errors.unshift(...previousErrors); }
   }
   /** @param {() => Promise<boolean>} predicate @param {string} label @param {number} [timeoutMs] */
@@ -233,7 +239,7 @@ export default async function tvSelection(h) {
     if (!installed) { await h.host.clock.install(); installed = true; }
     // Room navigation and UI waits use a running clock; only phase traversal pauses it.
     await h.host.clock.resume();
-    for (const phone of phones) await phone.clock.resume();
+    for (const phone of phones) { await phone.clock.resume(); await h.resetPhone(phone); await phone.goto('about:blank'); }
     await resizeViewport(h.host, tv);
     await h.newRoom();
     // Same narrow seed override as R-06/R-13; transport's larger entropy buffers stay real.

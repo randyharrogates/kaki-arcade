@@ -78,7 +78,7 @@ it('PP-020 reveal notes reserve 13 px text while Points retains its large fit st
   }
 });
 
-it('TR-020 keeps rings and stick 13 px inside every intermediate landscape board', () => {
+it('TR-020 keeps rings and stick inside the D-306/D-341 inset on every intermediate landscape board', () => {
   const layout = layoutFixtures['stick-faces'];
   if (!layout) throw Error('Missing stick-faces');
   for (let width = 667; width <= 932; width++) {
@@ -88,11 +88,16 @@ it('TR-020 keeps rings and stick 13 px inside every intermediate landscape board
       const area = { width,height:height-reserved };
       const placed = placeController(layout,null,area,true,{}, { width,height });
       expect(placed.fits, `${String(width)} / ${String(reserved)}`).toBe(true);
+      const floor = width >= 844 ? 110 : 89;
+      const extent = Math.ceil(floor+2*Math.ceil((floor+13)/Math.SQRT2*64)/64);
+      const ringHeight = area.height-(area.height >= extent+10+21 ? 21 : 0);
+      const inset = [13,8,5].find(edge => ringHeight >= extent+2*edge) ?? 5;
+      expect(placed.margin).toBe(inset);
       for (const part of placed.parts) {
-        expect(part.left).toBeGreaterThanOrEqual(13-0.001);
-        expect(part.top).toBeGreaterThanOrEqual(13-0.001);
-        expect(part.left+part.width).toBeLessThanOrEqual(area.width-13+0.001);
-        expect(part.top+part.height).toBeLessThanOrEqual(area.height-13+0.001);
+        expect(part.left).toBeGreaterThanOrEqual(inset-0.001);
+        expect(part.top).toBeGreaterThanOrEqual(inset-0.001);
+        expect(part.left+part.width).toBeLessThanOrEqual(area.width-inset+0.001);
+        expect(part.top+part.height).toBeLessThanOrEqual(area.height-inset+0.001);
         if (part.control.kind === 'button') {
           expect(part.width).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
           expect(part.height).toBe(part.width);

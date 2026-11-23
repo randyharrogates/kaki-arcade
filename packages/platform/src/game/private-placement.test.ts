@@ -61,7 +61,7 @@ it.each(areas)('CTRL-002 no motion preserves placement at %i × %i', (width,heig
     '844,301':[8,115,178,178,552,8,110,13],
     '874,301':[8,115,178,178,582,8,110,13],
     '874,290':[5,107,178,178,585,5,110,13],
-    '844,322':[13,131,178,178,535,13,110,21],
+    '844,322':[8,136,178,178,552,29,110,13],
     '390,776':[13,34,178,178,(390-(110+2*(110+13)/Math.SQRT2))/2,225,110,13],
   };
   const golden = goldens[`${String(width)},${String(height)}`];
@@ -235,24 +235,24 @@ it.each([[390,776,241,750],[375,599,247,573]])('CTRL-002 keeps the compact two-f
 });
 
 // D-306 exhausts ring gaps before shrinking the D-122 preferred face.
-it.each([[667,375,307,110,281,13,108],[844,390,322,110,296,21,110],[932,430,362,121,336,21,121]])(
-  'CTRL-002 D-306 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face) => {
+it.each([[667,375,307,110,260,13,100,13],[844,390,322,110,285,13,110,8],[932,430,362,121,315,13,121,13]])(
+  'CTRL-002 D-306 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face,margin) => {
     const viewport = {width,height};
     const placed = placeController(plain,null,{width,height:playHeight},false,{},viewport);
     expect(buttonSizes(viewport).face).toBe(preferred);
-    expect(placed.margin).toBe(13);
+    expect(placed.margin).toBe(margin);
     const floor = width >= PHONE.width ? PHONE.face : PHONE.inPlay.width;
-    expect(Math.floor(Math.min(playHeight-2*placed.margin,width-3*placed.margin-floor))).toBe(available);
+    expect(Math.floor(Math.min(playHeight-21-2*placed.margin,width-3*placed.margin-floor))).toBe(available);
     expect(placed.fits).toBe(true);
     expect(placed.gap).toBe(gap);
     for (const part of placed.parts) {
       if (part.control.kind === 'button') expect(part.width).toBe(face);
       expect(part.width).toBeGreaterThanOrEqual(floor);
       expect(part.height).toBeGreaterThanOrEqual(floor);
-      expect(part.left).toBeGreaterThanOrEqual(13);
-      expect(part.top).toBeGreaterThanOrEqual(13);
-      expect(part.left+part.width).toBeLessThanOrEqual(width-13);
-      expect(part.top+part.height).toBeLessThanOrEqual(playHeight-13);
+      expect(part.left).toBeGreaterThanOrEqual(margin);
+      expect(part.top).toBeGreaterThanOrEqual(margin);
+      expect(part.left+part.width).toBeLessThanOrEqual(width-margin);
+      expect(part.top+part.height).toBeLessThanOrEqual(playHeight-margin);
     }
   });
 

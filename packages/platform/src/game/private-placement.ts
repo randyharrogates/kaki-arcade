@@ -188,13 +188,15 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     // Face floor: 110 px from 844 px wide; below that it reuses the 89 px in-play control floor (D-306).
     const minimum = viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width;
     const desired = buttonSizes(viewport).face;
-    const span = (size: number, gap: number) => size + 2 * (size + gap) / Math.SQRT2;
+    const span = (size: number, gap: number) => Math.ceil(size + 2 * Math.ceil((size + gap) / Math.SQRT2 * 64) / 64);
     const availableAt = (margin: number) => Math.floor(Math.min(area.height - 2 * margin, area.width - 3 * margin - minimum));
     // Exhaust ring gaps and diameter slack before yielding edge clearance; floors never yield.
     const margin = [space[13], space[8], space[5]].find(m => Math.ceil(span(minimum, space[13])) <= availableAt(m)) ?? space[5];
     const available = availableAt(margin);
     const gap = [space[34], space[21], space[13]].find(g => span(desired, g) <= available) ?? space[13];
-    const size = Math.max(minimum, Math.min(desired, Math.floor((available - Math.SQRT2 * gap) / (1 + Math.SQRT2))));
+    let size = desired;
+    while (size > minimum && span(size, gap) > available) size--;
+    size = Math.max(minimum, size);
     // Browser layout uses fractional CSS pixels. Round outward so quantisation cannot
     // reduce D-306's clearance between the outer edges of the white border rings.
     const step = Math.ceil((size + gap) / Math.SQRT2 * 64) / 64;
@@ -341,7 +343,11 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
   // Raw kit diagnostics may still exercise the legacy D-pad. phoneLayout
   // removes it before any standard phone or conformance placement.
   if (visible.some(c => c.kind === 'dpad') || core.length !== 5 || !core.some(c => c.kind === 'stick')) return legacyPlacement(layout, view, area, leader, widths, viewport, statusHeight, zones);
-  let base = legacyPlacement({ ...layout, controls: core }, null, area, leader, {}, viewport, 0, zones);
+  // D-340/D-341: reserve the motion row in every landscape phase so
+  // enabling motion cannot move the CTRL-001 slots. The legacy ladder chooses
+  // a full row when floors fit and otherwise reserves only the stick column.
+  const reservedStatus = area.width >= area.height ? space[21] : 0;
+  let base = legacyPlacement({ ...layout, controls: core }, null, area, leader, {}, viewport, reservedStatus, zones);
   // Short, narrow landscape canvases can widen the diamond while retaining
   // every circular rim clearance and face diameter.
   if (!base.fits && area.width < PHONE.width && area.width > area.height) {

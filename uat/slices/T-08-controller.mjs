@@ -70,7 +70,12 @@ export default async function controller(h) {
     await resizeViewport(phone, size);await phone.locator('.ka-layout-engine[data-fits="true"]').waitFor();
     await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{resolve(null);}))));
     const play=await phone.locator('.ka-controller-play').boundingBox();assert.ok(play);
-    const stickBox=await phone.locator('.ka-stick').boundingBox();assert.ok(stickBox);
+    const stickBox=await phone.locator('[data-part="move"] .ka-stick-slot').boundingBox();assert.ok(stickBox);
+    const captureBox=await phone.locator('[data-part="move"] .ka-stick').boundingBox();assert.ok(captureBox);
+    await check('D-454 capture covers fixed stick', () => {
+      assert.ok(captureBox.x <= stickBox.x && captureBox.y <= stickBox.y && captureBox.x+captureBox.width >= stickBox.x+stickBox.width && captureBox.y+captureBox.height >= stickBox.y+stickBox.height);
+      assert.ok(captureBox.width > stickBox.width, 'Free centre remains touchable');
+    });
     // D-306's edge ladder is 13 → 8 → 5, not an unconditional 13 px.
     // D-341 reserves motion status in the stick column if a full row cannot fit.
     // Query the shipped pure placement with the actual play area, keeping its floors.

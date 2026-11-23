@@ -72,16 +72,18 @@ export default async function layoutEngine(h) {
       if (cannotFit) { assert.equal(fits,'false','square diamond retains its floor on an insufficient canvas'); await h.shot(`${name}-${String(width)}`,page); return; }
       const margin = Number(await page.locator('.ka-layout-engine').getAttribute('data-margin'));
       const gap = Number(await page.locator('.ka-layout-engine').getAttribute('data-gap'));
-      assert.ok((name === 'stick-faces' ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
-      if (gap === 5) assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
+      assert.ok((name === 'shoulders' ? [5] : diamond ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
+      if (gap === 5 && !diamond) assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
       // Independent floor sums: D-122 scaled diamond, 296 px grid, and edge margins.
       // D-306 gives the stick + four faces its own ring-gap and edge ladder.
-      const ring = name === 'stick-faces';
+      const ring = diamond;
       const ringFloor = width >= 844 ? 110 : 89;
       /** @param {number} size @param {number} ringGap */
       const ringSpan = (size, ringGap) => size + 2*(size+ringGap)/Math.SQRT2;
-      const ringMargin = [13,8,5].find(m => Math.ceil(ringSpan(ringFloor,13)) <= Math.floor(Math.min(geometry.height-2*m,geometry.width-3*m-ringFloor))) ?? 5;
-      const ringAvailable = Math.floor(Math.min(geometry.height-2*ringMargin,geometry.width-3*ringMargin-ringFloor));
+      const floorExtent = Math.ceil(ringFloor+2*Math.ceil((ringFloor+13)/Math.SQRT2*64)/64);
+      const ringHeight = geometry.height-(geometry.height >= floorExtent+10+21 ? 21 : 0);
+      const ringMargin = [13,8,5].find(m => Math.ceil(ringSpan(ringFloor,13)) <= Math.floor(Math.min(ringHeight-2*m,geometry.width-3*m-ringFloor))) ?? 5;
+      const ringAvailable = Math.floor(Math.min(ringHeight-2*ringMargin,geometry.width-3*ringMargin-ringFloor));
       const ringPreferred = await page.evaluate(async ({ width,height,path }) => {
         /** @type {unknown} */
         const loaded = await import(path);
@@ -89,8 +91,8 @@ export default async function layoutEngine(h) {
         return kit.buttonSizes({ width,height }).face;
       },{ width,height,path:`/@fs${join(process.cwd(),'packages/ui/src/buttons.ts')}` });
       const ringGap = [34,21,13].find(g => ringSpan(ringPreferred,g) <= ringAvailable) ?? 13;
-      const expectedMargin = ring ? ringMargin : (diamond && geometry.height < faceFloor*(1+2*95/110)+26) || (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
-      const expectedGap = ring ? ringGap : ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
+      const expectedMargin = ring ? ringMargin : (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
+      const expectedGap = name === 'shoulders' ? 5 : ring ? ringGap : ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
       assert.equal(margin,expectedMargin,`${name}: D-117 margin from floor sums`);
       assert.equal(gap,expectedGap,`${name}: D-118 spacing from floor sums`);
       if (diamond) {
@@ -134,7 +136,7 @@ export default async function layoutEngine(h) {
         for (const b of geometry.targets.slice(index+1)) {
           // D-306 reports face-ring spacing only. The stick column keeps
           // the edge step (13 → 8 → 5); other fixtures retain D-117/118.
-          const pairGap = ring && !(a.face && b.face) ? margin : gap;
+          const pairGap = ring && a.face && b.face ? ringGap : ring && name !== 'shoulders' ? margin : gap;
           const minimumGap = a.grid && b.grid && pairGap === 13 ? 8 : pairGap;
           const distance = a.face && b.face ? Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)-(a.width+b.width)/2 : Math.hypot(Math.max(a.left-b.right,b.left-a.right,0),Math.max(a.top-b.bottom,b.top-a.bottom,0));
           assert.ok(distance >= minimumGap-0.01,`${name}: ${a.id} gap to ${b.id} at least ${String(minimumGap)}`);

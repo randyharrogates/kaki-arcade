@@ -231,7 +231,7 @@ export default async function fullMatch(h) {
               `Seat ${String(row.seat)} round skew: phone round ${String(row.round)}, host round ${String(row.hostRound)}`);
             roundSkew.push({seat:row.seat,phone:row.round,host:row.hostRound,phase:row.phase});
           }
-          const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,controls:{kind:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
+          const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,privatePick?:boolean,feedback?:'success'|'error',controls:{kind:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
           if(['reveal','scoreboard','over'].includes(row.phase) && preReveal(row.hostPhase)) {
             // These callbacks arrive on independent channels; only a bounded host lag is allowed.
             let reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && v.receivedAt>=row.receivedAt);
@@ -275,7 +275,11 @@ export default async function fullMatch(h) {
             assert.equal(m.phase,'playing'); assert.equal(typeof m.leader,'boolean'); assert.equal(m.team,null);
           } else if(m.t==='layout') {
             assert.deepEqual(Object.keys(m).sort(),['v','t','rev','layout'].sort());
-            assert.deepEqual(Object.keys(m.layout).sort(),['revision','controls'].sort());
+            const privatePick = m.layout.controls[0]?.kind === 'grid';
+            const locked = m.layout.controls[0]?.text === 'Locked in';
+            assert.deepEqual(Object.keys(m.layout).sort(),['revision','controls',...(privatePick ? ['privatePick'] : []),...(locked ? ['feedback'] : [])].sort());
+            if (privatePick) assert.equal(m.layout.privatePick,true);
+            if (locked) assert.equal(m.layout.feedback,'success');
             const controls=m.layout.controls;
             if(controls[0]?.kind==='grid') {
               assert.equal(controls.length,2);
@@ -293,7 +297,9 @@ export default async function fullMatch(h) {
               assert.deepEqual(controls[1],{kind:'options',id:'lock',size:'large',options:[{id:'go',label:'Lock in',state}]});
             } else {
               assert.ok(['Watch the TV','Locked in'].includes(required(controls[0], 'watch control').text));
-              assert.deepEqual(controls,[{kind:'text',id:'watch',text:required(controls[0], 'watch control').text,tone:'title'}]);
+              assert.deepEqual(controls,[{kind:'text',id:'watch',text:required(controls[0], 'watch control').text,tone:'title'},
+                {kind:'stick',id:'unused-stick',disabled:true},
+                .../** @type {const} */ (['face-right','face-bottom','face-left','face-top']).map((button,index)=>({kind:'button',id:`unused-${button}`,button,label:['Circle','Cross','Square','Triangle'][index],disabled:true}))]);
             }
           } else if(m.t==='view') {
             assert.deepEqual(Object.keys(m).sort(),['v','t','rev','view'].sort());

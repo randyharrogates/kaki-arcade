@@ -1,3 +1,4 @@
+import { waitForRoundEnd } from '../../tools/uat/round-end';
 import { coopResults, postconditions } from '../../tools/uat/postconditions';
 import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
 import { tvAction } from '../../tools/uat/tv-select';
@@ -189,7 +190,7 @@ async function movingStrip(h,name,phones) {
 async function finish(h) {
   // Keep the paired phones and host on real time: fast-forwarding only the host
   // would also advance its disconnect deadlines ahead of the phones' heartbeats.
-  await h.host.getByText('Play again',{exact:true}).waitFor({timeout:240000});
+  await waitForRoundEnd(h.host, h.phones, () => view(h.host), 225000);
 }
 /** @param {Harness} h */
 export default async function oneLevel(h) {

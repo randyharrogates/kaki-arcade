@@ -1,3 +1,4 @@
+import { waitForRoundEnd } from '../../tools/uat/round-end';
 import { readyPhones } from '../../tools/uat/cook-picker';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
@@ -198,14 +199,7 @@ export default async function tutorial(h) {
     await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' }); assert.equal((await view(h.host)).phase, 'play'); await h.shot('tv-first-real-round');
   }, 90000);
   await h.step('After a completed real round the same room has no tutorial', async () => {
-    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-    try {
-      // Preserve every simulation frame and real WebRTC yields. Rerun7 advanced
-      // only 13 game seconds in 55 real seconds: a 210-second round needs about
-      // 15 real minutes here. Allow 18 minutes, inside the 20-minute step budget.
-      await h.until(async () => await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible(),
-        { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 1080000 });
-    } finally { await h.host.clock.resume(); }
+    await waitForRoundEnd(h.host, phones, () => view(h.host), 240000);
     await tvAction(h, leader, 'Play again');
     await chooseLevel(h,leader);
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
@@ -214,7 +208,7 @@ export default async function tutorial(h) {
     await readyPhones(phones,h.host);
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
-  }, 1200000);
+  }, 270000);
   await h.step('New room with reduced motion and leader skip at step two', async () => {
     await h.newRoom();
     for (const [index, phone] of phones.entries()) {

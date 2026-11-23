@@ -158,7 +158,9 @@ export default async function teamSetup(h) {
     const newcomer = await join('New Friend', true);
     // D-355: the newcomer sees their side on the TV.
     await h.host.locator(`.team-player[data-team="${redCount <= blueCount ? '0' : '1'}"]`).filter({ hasText: 'New Friend' }).waitFor();
-    await newcomer.locator('[data-part="console-menu-choose"] button').waitFor();
+    // D-451: this follower is in Teams, with its own marker stick and standard faces.
+    await newcomer.locator('.ka-layout-engine [data-part="console-menu-stick"] .ka-stick').waitFor();
+    assert.equal(await newcomer.locator('.ka-layout-engine button.ka-layout-face').count(), 4);
     assert.equal(await h.host.locator('.team-player').count(), h.maxPhones);
     await h.shot('join-during-setup');
   });

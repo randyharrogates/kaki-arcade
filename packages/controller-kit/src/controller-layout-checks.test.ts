@@ -27,18 +27,19 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-001 CTRL-005 K-03 fac
   expect(css).toContain('(var(--control-size) + var(--ka-space-13)) / var(--diagonal-axis) - var(--ka-space-13)');
 });
 
-it.each([[667,375,307,183],[844,390,322,344],[932,430,362,406]])('CTRL-002 K-04 D-306 ring placement at %s × %s', (width,height,playHeight,privateWidth) => {
+it.each([[667,375,307,203],[844,390,322,366],[932,430,362,417]])('CTRL-002 K-04 D-306 ring placement at %s × %s', (width,height,playHeight,privateWidth) => {
   const layout = layoutFixtures['stick-faces'];
   if (!layout) throw new Error('Missing stick fixture');
   const placed = placeController(layout,null,{ width,height:playHeight },false,{}, { width,height });
   expect(placed.fits).toBe(true);
-  expect(placed.gap).toBe(width === 667 ? 13 : 21);
-  expect(placed.margin).toBe(13);
+  expect(placed.gap).toBe(13);
+  const inset = width === 844 ? 8 : 13;
+  expect(placed.margin).toBe(inset);
   for (const part of placed.parts) {
-    expect(part.left).toBeGreaterThanOrEqual(13);
-    expect(part.top).toBeGreaterThanOrEqual(13);
-    expect(part.left+part.width).toBeLessThanOrEqual(width-13);
-    expect(part.top+part.height).toBeLessThanOrEqual(playHeight-13);
+    expect(part.left).toBeGreaterThanOrEqual(inset);
+    expect(part.top).toBeGreaterThanOrEqual(inset);
+    expect(part.left+part.width).toBeLessThanOrEqual(width-inset);
+    expect(part.top+part.height).toBeLessThanOrEqual(playHeight-inset);
   }
   const faces = placed.parts.filter(p => p.control.kind === 'button');
   const stick = placed.parts.find(p => p.control.kind === 'stick');
@@ -97,7 +98,7 @@ it.each([[667,375,307],[667,443,375],[844,390,322],[932,430,362]])('CTRL-003 D-2
 
 // K-04: reproduce the renderer's inline border boxes and CSS layout precision,
 // rather than testing only ideal floating-point placement coordinates.
-it.each([[667,375,307,108,13],[844,390,322,110,21],[932,430,362,121,21]])(
+it.each([[667,375,307,100,13],[844,390,322,110,13],[932,430,362,121,13]])(
   'CTRL-002 rendered outer rim boxes at %s × %s', (width,height,playHeight,size,gap) => {
     const layout = layoutFixtures['stick-faces'];
     if (!layout) throw Error('Missing stick fixture');

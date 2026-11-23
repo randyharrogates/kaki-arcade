@@ -192,3 +192,11 @@ it.each(['lobby', 'paused', 'playing', 'results'] as const)('CTRL-004 D-454 only
   const tree = nodes(GameController({ view, controller: { seat: 1, name: 'Fern', link: 'connected', theme: 'console' }, send: vi.fn() }));
   expect(tree.find(node => (node.type as unknown) === ControllerShell)?.props.selectionRemote).toBe(phase === 'lobby' || phase === 'paused');
 });
+
+it('PLAT-006 keeps lobby title and detail individually addressable after reload', () => {
+  const view = { ...phoneView('lobby', { seat: 1, leader: true, phase: 'lobby' }), picker: { screen: 'lobby' as const } };
+  const tree = nodes(GameController({ view: view as Parameters<typeof GameController>[0]['view'], controller: { seat: 1, name: 'Fern', link: 'connected', theme: 'console' }, send: vi.fn() }));
+  const sentences = tree.filter(node => node.type === 'span').map(node => node.props.children);
+  expect(sentences).toContain(view.title);
+  expect(sentences).toContain('Pick a game when everyone’s in.');
+});

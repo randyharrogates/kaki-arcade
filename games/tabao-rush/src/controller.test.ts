@@ -34,11 +34,11 @@ describe('TR-020 phone controls', () => {
       for (const [width,height] of [[844,390],[667,375],[932,430]] as const) {
         const placed = shippedPlacement(layout,view,{width,height:height-68},true,{}, {width,height});
         expect(placed.fits, `${String(width)} ${String(state.phase)}`).toBe(true);
-        if (state.phase === 'play') expect(placed.gap).toBe(({ 667: 13, 844: 21, 932: 21 })[width]); // D-306 / D-384.
+        if (state.phase === 'play') expect(placed.gap).toBe(({ 667: 13, 844: 13, 932: 13 })[width]); // D-306 / D-384.
         const buttons = placed.parts.filter(p => p.control.kind === 'button');
         expect(buttons).toHaveLength(4);
         for (const part of buttons) {
-          if (state.phase === 'play') expect(part.width).toBeCloseTo(({ 667: 108, 844: 110, 932: 121 })[width]);
+          if (state.phase === 'play') expect(part.width).toBeCloseTo(({ 667: 100, 844: 110, 932: 121 })[width]);
           expect(part.width).toBeGreaterThanOrEqual((width >= 844 ? 110 : 89)-0.01);
           expect(part.height).toBe(part.width);
         }
@@ -78,11 +78,11 @@ describe('TR-020 phone controls', () => {
       // CTRL-001/002: motion status uses free space without moving any slot.
       expect(placed.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
       const portrait = height === 776;
-      const margin = portrait || height === 322 ? 13 : height === 290 ? 5 : 8;
-      const size = 110, gap = height === 322 ? 21 : 13;
+      const margin = portrait ? 13 : height === 290 ? 5 : 8;
+      const size = 110, gap = 13;
       const step = portrait ? (size+gap)/Math.SQRT2 : Math.ceil((size+gap)/Math.SQRT2*64)/64;
-      const left = portrait ? (width-size-2*step)/2 : height === 322 ? 535 : width-(height === 290 ? 289 : 292);
-      const top = portrait ? 225 : margin;
+      const left = portrait ? (width-size-2*step)/2 : height === 322 ? 552 : width-(height === 290 ? 289 : 292);
+      const top = portrait ? 225 : height === 322 ? margin+21 : margin;
       expect(placed.status).toEqual(portrait
         ? {left:margin,top:top+size+2*step+5,width:width-2*margin,height:21}
         : {left:margin+183,top:margin,width:left-margin-188,height:21});

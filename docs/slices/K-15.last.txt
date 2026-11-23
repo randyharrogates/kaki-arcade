@@ -1,12 +1,12 @@
-K-15 round 5: classified/fixed controller batch; table in K-15.md.
-Cook blocker: script required obsolete selection-remote wrapper; no Circle sent.
-App: restore lobby shared status, individual results labels, portrait results summary.
-Scripts: D-454 portrait prompts, D-451 stick steps, Ali Bomb reveal recognition.
-C-11 administrative marker focus uses TV keyboard; own-marker stick preserved.
-K-04 visual slot margins remain strict; capture checked separately.
-X-11 watcher snapshot captured before independent phone checks.
-Sweep includes X-08 soak cook selector and authoritative readiness acknowledgement.
-Targeted non-DOM checks pass: 96 Vitest tests and 11 Node tests.
-Root/build tsc, changed ESLint, design lint, full build/budgets pass.
-Evidence: uat/evidence/K-15/round5/; browser reruns remain with integrator.
-No commit: inherited brief prohibits git operations.
+K-15 round 6: per-slice classification table appended to K-15.md.
+T-08 app repair restores D-340/341 row in fixed landscape slots and quantised ring sizing.
+K-04/T-08 separate visual slots, capture and auxiliary/ring spacing; floors retained.
+C-09 exact lobby sentences restored as separate live-region elements.
+C-11 checks follower Teams stick/four faces; P-07 pins full current wire layout/flags.
+T-10/T-17 resume clocks and require real Results; stalled simulation fails after 15 s.
+X-11 unloads old remotes and cancels failed contexts before independent recovery.
+X-12 bounds observer handover and matches cache-busted URLs; document-loss cause unconfirmed.
+X-13 readiness now reports HTTP/process causes; startup cause unconfirmed.
+Targeted non-DOM/importer checks, root/build tsc, ESLint, design lint and syntax checks pass.
+Evidence/check logs: uat/evidence/K-15/round6/; no browser/UAT pass claimed.
+No commit: inherited brief prohibits git operations; integrator reruns/reviews.
