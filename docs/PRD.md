@@ -108,12 +108,12 @@ These came directly from Randy and override convenience.
 
 | ID | Pri | Requirement |
 |---|---|---|
-| CTRL-001 | MUST | The phone shows a console-style controller assembled from a standard kit: left stick, D-pad, A/B/X/Y face buttons, L and R shoulder buttons, Start/Pause. |
-| CTRL-002 | MUST | Each game declares which kit parts it uses per phase. Unused parts are not drawn, and used parts grow to fill the space. |
+| CTRL-001 | MUST | The phone shows one standard controller on every screen and in every game: a left stick and four face buttons ○ ✕ □ △, always in the same place. Buttons a screen does not use stay in place, dimmed. Exception (Randy, 2026-11-23): the private pick screens, Ali Bomb's card grid and Rabakz's answers, show only the private panel, with no controller. |
+| CTRL-002 | MUST | Each game declares, per phase, what the stick and each face button do and which are unused. Outside the CTRL-001 exception, a private panel may sit beside the controller but never replaces or moves the stick or the buttons. |
 | CTRL-003 | MUST | Optional kit parts a game may request: tilt, shake, swipe area, and a private display panel (text, cards, choices). |
 | CTRL-004 | MUST | The controller works in landscape, fills the screen, prevents page scroll, zoom, text selection and pull-to-refresh, and keeps the screen awake while in a room. |
 | CTRL-005 | MUST | Touch targets are at least 55 px. The stick tracks the thumb 1:1 with no smoothing and re-centres on release. Multi-touch works (stick and two buttons together). |
-| CTRL-006 | MUST | Every press gives feedback on the phone within one frame: visual always, vibration where the browser supports it. |
+| CTRL-006 | MUST | Every press gives feedback on the phone within one frame: visual always, vibration where the browser supports it. On iPhone (iOS 18+) a press also gives a haptic tick where Safari allows it; on Android, vibration distinguishes a press, a success and an error. |
 | CTRL-007 | MUST | Motion parts (tilt, shake) ask for permission with a clear tap-to-enable step on iPhone and degrade to a button alternative if refused. |
 | CTRL-008 | MUST | The controller shows the player's colour, seat and nickname, and a connection indicator. |
 | CTRL-009 | SHOULD | A physical keyboard or gamepad attached to the host can act as one extra player for development and accessibility. |

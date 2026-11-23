@@ -54,6 +54,11 @@ plating counter · serving counter · sink and dish rack · bin.
 |---|---|---|
 | TR-030 | MUST | Every station shows its state at a glance from 3 m: empty, working (with progress), done, burning. |
 | TR-031 | MUST | Progress and state are readable without colour alone (NFR-A11Y). |
+| TR-032 | MUST | Each order card shows the dish's route as station names joined by arrows, e.g. "Chop → Grill → Plate + cucumber → Serve". |
+| TR-033 | MUST | While a cook holds an item, every station that accepts it glows in that cook's colour. |
+| TR-034 | MUST | What each cook is holding is readable on the TV from 3 m. |
+| TR-035 | MUST | Cooks never appear to stand on counters or appliances. |
+| TR-036 | MUST | Every station's label says what it does in plain words. |
 
 ## 4. Dishes (7 at launch)
 
@@ -71,6 +76,7 @@ plating counter · serving counter · sink and dish rack · bin.
 |---|---|---|
 | TR-040 | MUST | 7 dishes at launch, introduced gradually across levels. |
 | TR-041 | MUST | Each dish is recognisable as itself at game size on a TV (checked at the design gate and in UAT). |
+| TR-042 | MUST | Every ingredient and dish is recognisable as itself in each state (raw, chopped, cooked, plated, burnt), on stations and in hands, at TV size. |
 
 ## 5. Levels and modes
 
@@ -81,7 +87,7 @@ plating counter · serving counter · sink and dish rack · bin.
 | TR-052 | MUST | Team versus mode: two teams of up to 4 run mirrored kitchens side by side on the one screen and compete on score. Cooks are the same size as in co-op. Each team has a colour theme (PLAT-025) carried by its cooks' aprons and caps, its kitchen trim and its score. 3 versus arenas. Teams can be uneven; score is normalised per player. |
 | TR-053 | MUST | Solo and short-handed play can add bots to reach a chosen team size. Bots do useful work, do not block doorways, and yield to humans. |
 | TR-054 | MUST | Level select shows stars earned per level, saved on the host device (DATA-002). |
-| TR-055 | MUST | A 60-second playable tutorial on first run teaches move, pick up, act and serve. Skippable. |
+| TR-055 | MUST | On first run, a playable tutorial walks through one full dish step by step (pick up, chop, cook, plate, serve), prompting each step on the TV. Skippable. |
 | TR-056 | MUST | A player who joins mid-round enters at the next round, and spectates until then. |
 | TR-057 | MUST | Every level and arena fits the whole 16:9 screen at once. Nothing scrolls and the camera never moves. |
 | TR-058 | MUST | The two mirrored kitchens in a versus arena interact: every arena has at least one thing both teams can reach or contest. The four forms, chosen by Randy on board 3 (D-046): a **shared pantry** (a scarce ingredient and plates on the middle counter), **trade across** (each side holds an ingredient the other needs and must throw it over), a **gold order** (a shared hatch where the first team to serve scores double) and **sabo** (a cook puts a dirty plate on a hatch on the centre line, which sends it on an arc into the other team's sink; players never throw plates, TR-009). An arena uses one or two of them, never all four at once. |
