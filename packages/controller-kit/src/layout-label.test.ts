@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { lineHeight } from '@kaki/ui';
+import { EDGE_WIDTH, lineHeight } from '@kaki/ui';
 import { expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { LayoutEngine } from './layout-renderer';
@@ -362,12 +362,12 @@ it('CTRL-002 keeps Lock in at its type step with token leading and measures the 
     expect(body).toContain('line-height: var(--ka-line-body)');
   }
   const leading = `${String(34 * lineHeight.body)}px`;
-  let availableHeight = 55;
+  let availableHeight = 55 + 2*EDGE_WIDTH;
   const label = { style:{},textContent:'Lock in' };
   const button = {style:{},dataset:{labelStep:'34'},querySelector:(selector:string) => selector === ':scope > span' ? label : null,
     getBoundingClientRect:() => ({width:130})};
   const mounted: {style:Record<string,string>}[] = [];
-  vi.stubGlobal('getComputedStyle',() => ({fontSize:'34px',lineHeight:leading,width:'130px',paddingTop:'5px',paddingBottom:'5px'}));
+  vi.stubGlobal('getComputedStyle',() => ({fontSize:'34px',lineHeight:leading,width:'130px',paddingTop:'5px',paddingBottom:'5px',borderTopWidth:String(EDGE_WIDTH),borderBottomWidth:String(EDGE_WIDTH),borderLeftWidth:String(EDGE_WIDTH),borderRightWidth:String(EDGE_WIDTH)}));
   vi.stubGlobal('document',{body:{append:(probe:{style:Record<string,string>}) => mounted.push(probe)},
     createRange:() => ({selectNodeContents:vi.fn(),getClientRects:() => [{width:104}]}),
     createElement:() => {
@@ -385,11 +385,39 @@ it('CTRL-002 keeps Lock in at its type step with token leading and measures the 
     expect(button.dataset.labelStep).toBe('34');
     expect(button.style).toMatchObject({fontSize:'var(--ka-phone-type-34)'});
     // Width still fits, but a box shorter than the token line must step down.
-    availableHeight = 54;
+    availableHeight = 54 + 2*EDGE_WIDTH;
     measure();
     expect(button.dataset.labelStep).toBe('21');
-    availableHeight = 55;
+    availableHeight = 55 + 2*EDGE_WIDTH;
     measure();
     expect(button.dataset.labelStep).toBe('34');
+  } finally { vi.unstubAllGlobals(); }
+});
+
+
+it('CTRL-002 rejects three wrapped lines at 21 in the smallest 667 option/grid cell', () => {
+  const label = { style:{},textContent:'Three wrapped lines' };
+  const button = {style:{},dataset:{},querySelector:(selector:string) => selector === ':scope > span' ? label : null,
+    getBoundingClientRect:() => ({width:150})};
+  vi.stubGlobal('getComputedStyle',() => ({fontSize:'34px',lineHeight:String(34*lineHeight.body),width:'150px',
+    paddingTop:'5px',paddingBottom:'5px',borderTopWidth:String(EDGE_WIDTH),borderBottomWidth:String(EDGE_WIDTH),borderLeftWidth:String(EDGE_WIDTH),borderRightWidth:String(EDGE_WIDTH)}));
+  vi.stubGlobal('document',{body:{append:vi.fn()},
+    createRange:() => ({selectNodeContents:vi.fn(),getClientRects:() => [{width:100}]}),
+    createElement:() => {
+      const probe = {style:{} as Record<string,string>,textContent:'',remove:vi.fn(),clientWidth:100,scrollWidth:100,
+        get clientHeight() { return Math.round(probe.getBoundingClientRect().height); },
+        get scrollHeight() { return probe.clientHeight; },
+        getBoundingClientRect:() => ({width:probe.style.whiteSpace === 'nowrap' ? 300 : 100,
+          height:parseFloat(probe.style.lineHeight ?? '0')*(probe.style.whiteSpace === 'nowrap' ? 1 : 3)})};
+      return probe;
+    }});
+  try {
+    for (const kind of ['options','grid'] as const) {
+      const box = labelCellBox(kind,667-26,375-76,kind === 'grid' ? 4 : 2,4,13);
+      expect(3*21*lineHeight.body).toBeCloseTo(81.9);
+      expect(measureLabelGroup([button as unknown as HTMLButtonElement],box)).toBe(false);
+      expect(button.dataset).toMatchObject({labelStep:'21'});
+      expect(measureLabelGroup([button as unknown as HTMLButtonElement],{...box,height:98})).toBe(true);
+    }
   } finally { vi.unstubAllGlobals(); }
 });

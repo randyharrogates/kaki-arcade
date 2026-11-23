@@ -43,7 +43,7 @@ function selectionStep(state: TabaoState, inputs: StepInputs): TabaoState {
 }
 export function selectionLayout(state: TabaoState): ControllerLayout {
   const leader = state.players.find(p => p.id === state.selection?.leader);
-  return standardController({ revision: state.pickRevision ?? 0, controls: [
+  return standardController({ revision: state.pickRevision ?? 0, portraitRemote: true, controls: [
     { kind: 'stick', id: 'move-level', audience: 'leader' },
     { kind: 'button', id: 'choose-level', button: 'face-right', label: 'Choose', audience: 'leader' },
     { kind: 'button', id: 'back-level', button: 'face-bottom', label: 'Back', audience: 'leader' },

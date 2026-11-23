@@ -94,7 +94,7 @@ export function measureOptionWidth(button: HTMLElement, label: HTMLElement): num
 }
 
 /** D-127: one placed options/grid group shares its smallest measured type step. */
-export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: Size): void {
+export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: Size): boolean {
   const targets = buttons.flatMap(button => {
     const label = button.querySelector<HTMLElement>(':scope > span');
     return label?.textContent ? [{ button,label }] : [];
@@ -116,7 +116,7 @@ export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: S
         -px(css.paddingLeft)-px(css.paddingRight)-(icon ? px(getComputedStyle(icon).width)+px(css.columnGap) : 0),
       height:(box?.height ?? button.clientHeight)-(box ? px(css.borderTopWidth)+px(css.borderBottomWidth) : 0)-px(css.paddingTop)-px(css.paddingBottom),
     };
-    return { label,available,typography:{ fontFamily:text.fontFamily,fontSize:css.fontSize,fontWeight:text.fontWeight,
+    return { label,icon,iconWidth:icon ? px(getComputedStyle(icon).width) : 0,available,typography:{ fontFamily:text.fontFamily,fontSize:css.fontSize,fontWeight:text.fontWeight,
       fontStyle:text.fontStyle,lineHeight:text.lineHeight,letterSpacing:text.letterSpacing,wordSpacing:text.wordSpacing,
       overflowWrap:text.overflowWrap,wordBreak:text.wordBreak } };
   });
@@ -132,6 +132,7 @@ export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: S
     return { ...input,natural:make(false),wrapped:make(true) };
   });
   let steps: (34 | 21)[];
+  let fits = true;
   try {
     steps = probes.map(({ natural,wrapped,available,typography }) => {
       const bounds = natural.getBoundingClientRect(), height = wrapped.getBoundingClientRect().height;
@@ -141,6 +142,25 @@ export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: S
       return labelTypeStep({ width:Math.max(Math.min(bounds.width,available.width),wrapped.scrollWidth > wrapped.clientWidth ? wrapped.scrollWidth : 0),
         height:Math.max(bounds.height,height,wrapped.scrollHeight > wrapped.clientHeight ? wrapped.scrollHeight : 0) },limit);
     });
+    if (steps.includes(21)) {
+      // The minimum type step can still overflow; never treat stepping as proof of fit.
+      targets.forEach(({ button }) => {
+        button.dataset.labelStep = '21';
+        button.style.fontSize = 'var(--ka-phone-type-21)';
+      });
+      probes.forEach(({ natural,wrapped,available,typography,label,icon,iconWidth }) => {
+        const widthAt21 = available.width + iconWidth - (icon ? px(getComputedStyle(icon).width) : 0);
+        wrapped.style.width = `${String(Math.max(0,widthAt21))}px`;
+        const leading = px(typography.lineHeight) * 21 / 34;
+        for (const probe of [natural,wrapped]) Object.assign(probe.style, {
+          fontSize:'var(--ka-phone-type-21)',fontWeight:getComputedStyle(label).fontWeight,lineHeight:`${String(leading)}px`,
+        });
+        const bounds = natural.getBoundingClientRect(), wrappedBounds = wrapped.getBoundingClientRect();
+        const width = Math.max(Math.min(bounds.width,widthAt21),wrapped.scrollWidth > wrapped.clientWidth ? wrapped.scrollWidth : 0);
+        const height = Math.max(bounds.height,wrappedBounds.height,wrapped.scrollHeight > wrapped.clientHeight ? wrapped.scrollHeight : 0);
+        fits = fits && width <= widthAt21 && height <= Math.min(available.height,3*leading);
+      });
+    }
   } finally { probes.forEach(({ natural,wrapped }) => { natural.remove(); wrapped.remove(); }); }
   const step = steps.includes(21) ? '21' : '34';
   targets.forEach(({ button }) => {
@@ -152,6 +172,7 @@ export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: S
     const width = widths[index];
     if (width) label.style.width = `${String(Math.ceil(width))}px`;
   });
+  return fits;
 }
 
 /** The interactive grid draws the 5/8 gap, independently of placement spacing. */
@@ -161,13 +182,14 @@ export function labelCellBox(kind:'options' | 'grid', width:number, height:numbe
 }
 
 /** D-205: one owner and one frame-deduplicated pass per placed group. */
-export function observeLabelGroup(group:HTMLElement, box:Size): () => void {
+export function observeLabelGroup(group:HTMLElement, box:Size, onFits?: (fits:boolean) => void): () => void {
   let active = true, frame:number | undefined;
   const invalidate = () => {
     if (!active || frame !== undefined) return;
     frame = requestAnimationFrame(() => {
       frame = undefined;
-      measureLabelGroup([...group.querySelectorAll<HTMLButtonElement>(':scope > button')],box);
+      const fits = measureLabelGroup([...group.querySelectorAll<HTMLButtonElement>(':scope > button')],box);
+      onFits?.(fits);
     });
   };
   // ResizeObserver delivers an initial notification even without a size change.
@@ -186,7 +208,8 @@ export function observeLabelGroup(group:HTMLElement, box:Size): () => void {
   // Part installs this owner in a layout effect after placement changes. Measure
   // before paint so keyed targets cannot expose the previous box's 21 px step
   // while the first RAF is still pending. Later notifications remain deduplicated.
-  measureLabelGroup([...group.querySelectorAll<HTMLButtonElement>(':scope > button')],box);
+  const fits = measureLabelGroup([...group.querySelectorAll<HTMLButtonElement>(':scope > button')],box);
+  onFits?.(fits);
   return () => {
     active = false;
     if (frame !== undefined) cancelAnimationFrame(frame);

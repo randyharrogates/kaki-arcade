@@ -20,6 +20,13 @@ it('CTRL-001/002 excludes only the capture wrapper scroll width, retaining text 
     outsideViewport: (r: typeof box) => r.left < -1 || r.right > 845,
   }) as boolean;
   expect(invalid()).toBe(false);
+  element.children.push({} as typeof slot);
+  expect(invalid()).toBe(true);
+  element.children.pop();
+  slot.firstElementChild = {};
+  expect(invalid()).toBe(true);
+  slot.firstElementChild = stick;
+  expect(invalid()).toBe(false);
   element.textContent = 'Label';
   expect(invalid()).toBe(true);
   element.textContent = '';

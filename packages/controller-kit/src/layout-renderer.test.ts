@@ -6,15 +6,15 @@ import { Stick } from './stick';
 import { LayoutEngine } from './layout-renderer';
 import { phoneLayout } from '@kaki/platform/layout';
 import type { Layout, LayoutOutput } from './layout-types';
-const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
+const hooks = vi.hoisted(() => ({ labelFits:undefined as Record<string,boolean> | undefined, updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
 vi.mock('preact/hooks',() => ({
   useEffect: () => undefined,
   useMemo:(compute:() => unknown) => compute(),
   useRef:(initial:unknown) => hooks.refs[hooks.index++] ?? (hooks.refs[hooks.index-1] = { current:initial }),
-  useState:(initial:unknown) => [initial,(value:unknown) => { hooks.updates.push(value); }],
+  useState:(initial:unknown) => [initial && typeof initial === 'object' && !Array.isArray(initial) ? hooks.labelFits ?? initial : initial,(value:unknown) => { hooks.updates.push(value); }],
   useLayoutEffect:(effect:() => undefined | (() => void), deps:unknown[]) => { hooks.effects.push(effect); hooks.deps.push(deps); },
 }));
-afterEach(() => { hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; hooks.deps = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { hooks.labelFits = undefined; hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; hooks.deps = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
 function engine(layout:Layout,onOutput:(output:LayoutOutput) => void = vi.fn()) {
   hooks.index = 0; hooks.effects = []; hooks.deps = [];
   return LayoutEngine({ layout,viewport:{ width:844,height:390 }, area:{ width:844,height:322 },onOutput });
@@ -843,4 +843,16 @@ it('CTRL-001 CTRL-003 transition keeps one live stick and its outgoing copy cann
   expect(children(next).filter(node => (node.props as Record<string, unknown>)['data-part'] === 'move')).toHaveLength(1);
   const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
   expect(css).toMatch(/\.ka-layout-ghost, \.ka-layout-ghost \* \{ pointer-events: none !important;/);
+});
+
+
+it('CTRL-002 reports a measured minimum-step label overflow through engine data-fits', () => {
+  const layout:Layout = {revision:1,privatePick:true,controls:[{kind:'grid',id:'cells',rows:1,cols:1,cells:[{label:'Answer'}]}]};
+  expect(engine(layout).props['data-fits']).toBe('true');
+  hooks.labelFits = {cells:false};
+  expect(engine(layout).props['data-fits']).toBe('false');
+  hooks.labelFits = {cells:true};
+  expect(engine(layout).props['data-fits']).toBe('true');
+  hooks.labelFits = {removed:false};
+  expect(engine(layout).props['data-fits']).toBe('true');
 });

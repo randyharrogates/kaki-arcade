@@ -1,0 +1,50 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15
+
+stdout | games/tabao-rush/src/level-select-placement.test.ts > TR-054 CTRL-001 diagnoses standard level selection placement
+390 844 true false [
+  {
+    control: {
+      kind: 'text',
+      id: 'choose-title',
+      tone: 'title',
+      text: 'Watch the TV.\n1. Kopitiam first shift',
+      audience: 'leader'
+    },
+    left: 13,
+    top: 760,
+    width: 338,
+    height: 133
+  }
+]
+
+ ❯ games/tabao-rush/src/level-select-placement.test.ts (1 test | 1 failed) 5ms
+   × TR-054 CTRL-001 diagnoses standard level selection placement 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/level-select-placement.test.ts > TR-054 CTRL-001 diagnoses standard level selection placement
+AssertionError: {"width":390,"height":844,"leader":true,"parts":[{"control":{"kind":"stick","id":"move-level","audience":"leader"},"left":13,"top":13,"width":89,"height":742},{"control":{"kind":"button","id":"choose-level","button":"face-right","label":"Choose","audience":"leader"},"left":260.6875,"top":338.84375,"width":90,"height":90},{"control":{"kind":"button","id":"back-level","button":"face-bottom","label":"Back","audience":"leader"},"left":187.84375,"top":411.6875,"width":90,"height":90},{"control":{"kind":"button","id":"unused-face-left","button":"face-left","label":"Square","disabled":true},"left":115,"top":338.84375,"width":90,"height":90},{"control":{"kind":"button","id":"unused-face-top","button":"face-top","label":"Triangle","disabled":true},"left":187.84375,"top":266,"width":90,"height":90},{"control":{"kind":"text","id":"choose-title","tone":"title","text":"Watch the TV.\n1. Kopitiam first shift","audience":"leader"},"left":13,"top":760,"width":338,"height":133}]}: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ games/tabao-rush/src/level-select-placement.test.ts:13:80
+     11|  const placed = placeController(layout,null,{width:width-26,height:hei…
+     12|  console.log(width,height,leader,placed.fits,placed.parts.filter(p=>p.…
+     13|  expect(placed.fits, JSON.stringify({width,height,leader,parts:placed.…
+       |                                                                                ^
+     14|  }
+     15| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  23:58:18
+   Duration  318ms (transform 203ms, setup 0ms, import 250ms, tests 5ms, environment 0ms)
+

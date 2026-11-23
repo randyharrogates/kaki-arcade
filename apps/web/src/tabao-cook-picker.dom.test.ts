@@ -37,7 +37,10 @@ it('TR-064 TR-061 D-355 phone status, stick, Circle/Cross and TV cursors',async(
         expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
         expect(await page.locator('.ka-controller-heading').textContent()).toBe('Cap · ○ to take');
         expect(await page.locator('.ka-stick').count()).toBe(1);
-        expect(await page.locator('.ka-layout-engine button').count()).toBe(2);
+        expect(await page.locator('.ka-layout-engine button').count()).toBe(4);
+      expect(await page.locator('.ka-layout-engine button[aria-disabled="false"]').count()).toBe(2);
+      for (const shape of ['circle','cross']) expect(await page.locator(`.ka-layout-engine button.ka-kit-${shape}`).getAttribute('aria-disabled')).toBe('false');
+      for (const shape of ['square','triangle']) expect(await page.locator(`.ka-layout-engine button.ka-kit-${shape}`).getAttribute('aria-disabled')).toBe('true');
         expect(await page.locator('[data-part="circle"] button').count()).toBe(1);
         expect(await page.locator('[data-part="cross"] button').count()).toBe(1);
         expect(await page.locator('.ka-controller-play').isVisible()).toBe(true);

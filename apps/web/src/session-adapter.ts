@@ -247,7 +247,7 @@ export function createSessionAdapter(o: AdapterOptions) {
       if (registration?.roundAfterSelection && !registration.selecting?.(display.view)) o.event({ type: 'waiting', message: null, countdown: null, roundStarted: true });
       if (!next.ended) {
         o.counts?.begin();
-        try { stopFrames = o.frames.subscribe((ms, now) => { if (current === generation) { o.counts?.frame(ms); const started = soak || clock ? performance.now() : 0; const before = next.step; next.advance(ms, now);
+        try { stopFrames = o.frames.subscribe((ms, now) => { if (current === generation) { o.counts?.frame(ms); const started = soak || clock ? performance.now() : 0; const before = clock ? next.step : 0; next.advance(ms, now);
           if (clock) {
             const cost = performance.now() - started;
             clock.frames++; clock.elapsedMs += ms; clock.advanceMs += cost;
