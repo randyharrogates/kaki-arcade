@@ -29,4 +29,8 @@ it('TR-036 names rack contents, dirty returns and shared unnumbered plating coun
   for(const label of plating)expect(label).toMatch(/^Plate/);
   expect(stationLabel(TUTORIAL_LEVEL,42)).toBe('Plates');
   expect(STATION_WORDS.grill).toBe('Grill');
+  expect(stationLabel('rice')).toBe('Cook');
+  expect(dishRoute('chicken-rice')).toMatch(/^Cook rice →/);
+  const rawRice=level.tiles.findIndex(tile=>tile.kind==='station'&&tile.ingredient==='rice');
+  expect(stationLabel(level,rawRice)).toBe('Rice');
 });

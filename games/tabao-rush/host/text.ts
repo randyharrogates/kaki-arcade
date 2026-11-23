@@ -1,4 +1,4 @@
-import { DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
+import { stationLabel, DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
 import { VERSUS_CARD_WIDTH, GOLD_BOX } from './versus-model';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
@@ -120,42 +120,84 @@ export function drawStationIcon(ctx:CanvasRenderingContext2D,operation:string,x:
   if(operation==='serving'){ctx.moveTo(x+5,y+26);ctx.lineTo(x+17,y+5);ctx.lineTo(x+29,y+26);}
   else if(operation==='chop'){ctx.rect(x+5,y+21,26,8);ctx.moveTo(x+8,y+18);ctx.lineTo(x+26,y+5);}
   else if(operation==='grill'){ctx.rect(x+5,y+8,26,21);for(let i=0;i<3;i++){ctx.moveTo(x+10+i*8,y+8);ctx.lineTo(x+10+i*8,y+29);}}
-  else {ctx.arc(x+17,y+17,13,0,Math.PI*2);ctx.moveTo(x+5,y+17);ctx.lineTo(x+29,y+17);}
+  else if(operation==='rice'){ctx.rect(x+5,y+13,26,16);ctx.moveTo(x+5,y+13);ctx.lineTo(x+17,y+5);ctx.lineTo(x+31,y+13);ctx.moveTo(x+13,y+21);ctx.lineTo(x+23,y+21);}
+  else if(operation==='pot'){ctx.rect(x+5,y+13,26,16);ctx.moveTo(x+2,y+13);ctx.lineTo(x+34,y+13);ctx.moveTo(x+13,y+8);ctx.lineTo(x+13,y+2);ctx.moveTo(x+23,y+8);ctx.lineTo(x+23,y+2);}
+  else if(operation==='wok'){ctx.arc(x+17,y+13,13,0,Math.PI);ctx.moveTo(x+4,y+13);ctx.lineTo(x+30,y+13);ctx.lineTo(x+34,y+5);}
+  else if(operation==='drinks'){ctx.rect(x+5,y+5,21,26);ctx.rect(x+26,y+10,8,13);}
+  else {ctx.ellipse(x+17,y+17,16,10,0,0,Math.PI*2);ctx.ellipse(x+17,y+17,10,5,0,0,Math.PI*2);
+    if(operation==='mix'){ctx.moveTo(x+13,y+26);ctx.lineTo(x+26,y+5);}
+    if(operation==='spread'){ctx.moveTo(x+5,y+29);ctx.lineTo(x+29,y+5);ctx.lineTo(x+29,y+13);}}
+
   ctx.stroke();
 }
-export const ROUTE_CARD = { width:411, height:199, gap:13, x:55, y:826 };
+// Three rows reserve up to two lines per chip; the shared card band is fixed before play.
+export const ROUTE_CARD = { width:411, height:322, gap:13, x:55, y:703 };
 export function routeChips(dish:string) {
-  const chips:{word:string;operation:string;count:number}[]=[];
+  const chips:{word:string;operation:string}[]=[];
   for(const stop of DISH_ROUTES.get(dish) ?? []){
-    const word=stop.word,count=stop.count ?? 1,last=chips[chips.length-1];
-    if(last?.word===word && last.operation===stop.operation)last.count+=count;
-    else chips.push({word,operation:stop.operation,count});
+    const last=chips.at(-1);
+    if(last?.operation===stop.operation)last.word+=', '+stop.word.slice(stationLabel(stop.operation).length+1);
+    else chips.push({word:stop.word,operation:stop.operation});
   }
   return chips;
 }
-/** Preparation-only pages retain 34 px words and two rows when the complete route cannot fit. */
+/** Preparation only: enumerate contiguous rows, keeping icons unless no three-row fit exists. */
 export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number) {
   ctx.font=`34px ${fontStack.body}`;
-  let x:number=space[8],row=0,page=0;
-  return routeChips(dish).map((stop,index)=>{
-    const word=stop.word+(stop.count>1?' ×'+String(stop.count):'');
-    const chipWidth=ctx.measureText(word).width+34+space[8]+2*space[5];
-    const arrow=index>0?34+space[8]:0;
-    if(x+arrow+chipWidth>width-space[8]){x=space[8];row++;}
-    if(row===2){page++;row=0;}
-    const arrowX=index>0?x:undefined;x+=arrow;
-    const result={...stop,word,x,y:34+row*55,width:chipWidth,page,arrowX};x+=chipWidth+space[8];return result;
-  });
+  const chips=routeChips(dish),available=width-2*space[8];
+  const measure=(value:string)=>ctx.measureText(value).width;
+  const attempt=(icons:boolean)=>{
+    const options=chips.map(stop=>{
+      const words=stop.word.split(' ');
+      let lines=[stop.word],lineWidth=measure(stop.word);
+      for(let split=1;split<words.length;split++){
+        const candidate=[words.slice(0,split).join(' '),words.slice(split).join(' ')];
+        const w=Math.max(...candidate.map(measure));
+        if(w<lineWidth){lines=candidate;lineWidth=w;}
+      }
+      const inset=2*space[5]+(icons?34+space[8]:0);
+      return {stop,single:{lines:[stop.word],width:measure(stop.word)+inset},wrapped:{lines,width:lineWidth+inset}};
+    });
+    interface Row {start:number;end:number;wrapped:boolean;height:number}
+    let best:Row[]|undefined,bestHeight=Infinity;
+    const visit=(start:number,rows:Row[],height:number)=>{
+      if(height>ROUTE_CARD.height-55-34)return;
+      if(start===chips.length){if(height<bestHeight){best=rows;bestHeight=height;}return;}
+      if(rows.length===3)return;
+      for(let end=start+1;end<=chips.length;end++)for(const wrapped of [false,true]){
+        const parts=options.slice(start,end).map(o=>wrapped?o.wrapped:o.single);
+        const rowWidth=parts.reduce((sum,p)=>sum+p.width,0)+(parts.length-1)*(34+2*space[8]);
+        if(rowWidth>available)continue;
+        const rowHeight=parts.some(p=>p.lines.length===2)?89:55;
+        visit(end,[...rows,{start,end,wrapped,height:rowHeight}],height+rowHeight);
+      }
+    };
+    visit(0,[],0);
+    if(!best)return undefined;
+    let y=0;
+    return best.flatMap((row,rowIndex)=>{
+      let x:number=space[8];
+      const result=options.slice(row.start,row.end).map((o,index)=>{
+        const part=row.wrapped?o.wrapped:o.single;
+        const arrowX=index>0?x:undefined;
+        if(index>0)x+=34+space[8];
+        const placed={...o.stop,...part,x,y:34+y,row:rowIndex,height:row.height,icons,arrowX};
+        x+=part.width+space[8];return placed;
+      });
+      y+=row.height;return result;
+    });
+  };
+  const layout=attempt(true) ?? attempt(false);
+  if(!layout)throw new Error('TR-032 route exceeds three rows: '+dish);
+  return layout;
 }
-export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number,page=0) {
+export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number) {
   const layout=routeChipLayout(ctx,dish,width);
   ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
   for(const stop of layout){
-    if(stop.page!==page)continue;
     if(stop.arrowX!==undefined)ctx.fillText('→',stop.arrowX,stop.y);
-    ctx.beginPath();ctx.roundRect(stop.x,stop.y-34,stop.width,55,space[5]);ctx.stroke();
-    drawStationIcon(ctx,stop.operation,stop.x+space[5],stop.y-34);
-    ctx.fillText(stop.word,stop.x+space[5]+34+space[8],stop.y);
+    ctx.beginPath();ctx.roundRect(stop.x,stop.y-34,stop.width,stop.height,space[5]);ctx.stroke();
+    if(stop.icons)drawStationIcon(ctx,stop.operation,stop.x+space[5],stop.y-34);
+    stop.lines.forEach((line,index)=>{ctx.fillText(line,stop.x+space[5]+(stop.icons?34+space[8]:0),stop.y+index*34);});
   }
-  return (layout.at(-1)?.page ?? 0)+1;
 }

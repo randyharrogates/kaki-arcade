@@ -6,7 +6,7 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { GOLD_BOX as LEGACY_GOLD_BOX, VersusModel, teamTheme, versusProjectY, hatchPosition, VERSUS_CLOCK_WIDTH } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { routeChipLayout, paintOrderRoute, ROUTE_CARD, fittedText, goldDishTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
+import { paintOrderRoute, ROUTE_CARD, fittedText, goldDishTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
 import { botMarkerBox, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -63,8 +63,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const glows=createStationGlows(stage,stationCount);
   const routeRows=new Map<string,ReturnType<typeof raster>[]>();
   for(const [dish] of RECIPE_LABELS){
-    const probe=raster(cardWidth,110),count=(routeChipLayout(probe.ctx,dish,cardWidth).at(-1)?.page ?? 0)+1;
-    const pages=Array.from({length:count},(_,page)=>{const r=page===0?probe:raster(cardWidth,110);paintOrderRoute(r.ctx,dish,cardWidth,page);r.texture.source.update();return r;});routeRows.set(dish,pages);
+    const route=raster(cardWidth,ROUTE_CARD.height-55-34);
+    paintOrderRoute(route.ctx,dish,cardWidth);route.texture.source.update();routeRows.set(dish,[route]);
   }
 
   const overflows=Array.from({length:versusPrepared?2:1},(_,ki)=>{
@@ -367,8 +367,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
 
     for(let cardIndex=0;cardIndex<cards.length;cardIndex++){const card=cards[cardIndex];if(!card)continue;if(!card.sprite.visible)continue;
-      const pages=routeRows.get(card.dish),routeSprite=card.steps[0];
-      if(pages?.length&&routeSprite){const page=pages[Math.floor(Math.max(0,nowTick-card.arrival)/180)%pages.length];if(page&&routeSprite.texture!==page.texture)routeSprite.texture=page.texture;}
+
       const elapsed=(nowTick-(card.exiting?card.exitAt:card.moved))*1000/60;
       const progress=reduced?1:Math.max(0,Math.min(1,elapsed/(card.exiting?exitDuration('base'):duration.base)));
       const curve=card.exiting?exitCurve:card.arrival===card.moved?entranceCurve:moveCurve;

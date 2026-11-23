@@ -1,3 +1,4 @@
+import { ROUTE_CARD } from './text';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import { versusProjectY, WALL_Z } from './versus-model';
 import { space, tv } from '../../../packages/ui/src/scale';
@@ -38,13 +39,13 @@ export function rasterContentBounds<T extends { visible: boolean; alpha: number;
 
 /** TR-032/TR-034/TR-042: fit the complete wall, brackets and south trim into
  * the remaining safe area. The top band ends at 144, with 5px clearance;
- * cards start at 826, with 5px clearance above them. */
+ * cards start at ROUTE_CARD.y, with 5px clearance above them. */
 export function kitchenFit(width: number, height: number, versus = false) {
   const project = versus ? versusProjectY : projectY;
   const northClearance=versus?space[5]:space[21];
   const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-northClearance,
     width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+northClearance+space[13]};
-  const top=versus?space[55]+space[89]+space[5]:space[89]+space[55]+space[5], bottom=826-space[5];
+  const top=versus?space[55]+space[89]+space[5]:space[89]+space[55]+space[5], bottom=ROUTE_CARD.y-space[5];
   const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
   const x=960-(source.x+source.width/2)*scale, y=bottom-(source.y+source.height)*scale;
   return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};

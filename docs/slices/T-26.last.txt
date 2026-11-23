@@ -1,12 +1,12 @@
-T-26 r6 — TR-032/TR-033/TR-036/TR-055; D-456 applied.
-55px safe HUD/cards/gold/teams/badges/pops; 411×199 cards at y826.
-Kitchen fit: 92.1154% main co-op; 94.1810% main versus; both resolutions tested.
-Each versus pair has its own 55px overflow badge; four full cards total.
-34px contextual chips, drawn icons +8px gap, one arrow/gap; prepared 2–3-page routes.
-Bin glows; plain counters do not; cached cook/station preview pairs and prepared state.
-Tutorial labels complete; recovery Bin tile44; 4/8-cook recovery; nine-step UAT sweep.
-Root/build tsc, changed-file ESLint, design lint pass; targeted checks pass.
-Importer sweep: 24 files pass; only six unchanged stale-bake asset failures.
-Round-6 note/evidence includes per-finding close-out, costs and exact rebake commands.
-Integrator: rebake, inspect paging/icons/clearance/transitions, browser UAT/perf.
-No commit/push, assets, shared trackers, dependency or lockfile edits.
+T-26 r8 — TR-032/TR-036/TR-055; D-459 applied (r7 measurements folded in).
+Whole routes prepared once; no paging or timed route texture selection.
+Consecutive station ingredients grouped; 34px words, two lines/chip, ≤3 rows.
+All seven launch routes retain icons; fallback tested on a narrower satay fixture.
+364 measured recipe/layout/mode/viewport combinations pass; full JSON in round8.
+Cards 411×322 at y703; 4 co-op / 2 per team; arrows only within rows.
+Kitchen/main: co-op 75.254962%, versus 76.942482%, at both 1920 and 1280.
+Cook plaque / Cook rice chip; distinct Cook, Soup, Plate, Wok and Drinks icons.
+Tutorial overview Grill; hint “Leader: Skip at the top of your phone”.
+13 non-DOM files / 171 tests pass; root/build tsc, ESLint, design lint pass.
+Rebaked tutorial test accepts current asset and rejects an explicit stale fixture.
+Integrator: combined browser UAT/perf and visual review; no git/shared tracker edits.

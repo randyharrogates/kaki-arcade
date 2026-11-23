@@ -93,8 +93,8 @@ it('TR-032 every kitchen including the tallest fits above the card row at both T
         const x=versus&&index>=2?966+(index-2)*(ROUTE_CARD.width+13):55+index*(ROUTE_CARD.width+13);
         expect(intersects(box,{x,y:ROUTE_CARD.y,width:ROUTE_CARD.width,height:ROUTE_CARD.height})).toBe(false);
       }
-      // Main renders the authored 120px tiles at scale 1 in both modes.
-      expect(fit.scale,`${level.id} ${String(viewport)} ${String(versus)}`).toBeGreaterThanOrEqual(0.90);
+      // D-459 reserves the full three-row route band; fit the largest kitchen into the remaining safe space.
+      expect(fit.scale,`${level.id} ${String(viewport)} ${String(versus)}`).toBeCloseTo(versus?0.7694248234106963:0.7525496216690427,10);
       for(const box of tvTopReservations(versus))expect(intersects(b,box),level.id).toBe(false);
       const obstacles=[b,...tvTopReservations(versus),...panelContentReservations(versus,true)];
       const room=adaptiveCorner(obstacles);

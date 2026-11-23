@@ -3,7 +3,7 @@ import type { Level, Process } from './state';
 
 /** TR-032/TR-036: the route and the station plaques share these words. */
 export const STATION_WORDS: Readonly<Record<string, string>> = {
-  chop: 'Chop', grill: 'Grill', wok: 'Wok', pot: 'Soup', rice: 'Rice',
+  chop: 'Chop', grill: 'Grill', wok: 'Wok', pot: 'Soup', rice: 'Cook',
   drinks: 'Drinks', plating: 'Plate', serving: 'Serve', sink: 'Wash',
   bin: 'Bin', 'return-counter': 'Dishes', 'dish-rack': 'Clean dishes',
 };
@@ -15,7 +15,7 @@ export const DISH_ROUTES = new Map(RECIPES.map(recipe => {
     for (const operation of part.steps) {
       if (operation === 'spread') continue;
       const ingredient=part.ingredient==='laksa-broth'?'broth':part.ingredient==='kway-teow'?'kway teow':part.ingredient;
-      const detail = operation === 'drinks' ? ' · cup' : operation==='rice' ? '' : ' ' + ingredient;
+      const detail = operation === 'drinks' ? ' · cup' : ' ' + ingredient;
       stops.push({word: stationLabel(operation) + detail, operation});
     }
   }

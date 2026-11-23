@@ -107,7 +107,7 @@ export default async function tutorial(h) {
     await panel.getByText(`Satay · step ${String(step)} of 9`,{exact:true}).waitFor();
     await panel.getByRole('heading',{name:lesson.title,exact:true}).waitFor();
     await panel.getByText(lesson.instruction,{exact:true}).waitFor();
-    await panel.getByText('Leader: Skip on your phone',{exact:true}).waitFor();
+    await panel.getByText('Leader: Skip at the top of your phone',{exact:true}).waitFor();
     const rows = panel.locator('.tr-tutorial-steps li');
     assert.equal(await rows.count(),5);
     assert.equal(await panel.locator('li[data-state="current"]').count(),1);

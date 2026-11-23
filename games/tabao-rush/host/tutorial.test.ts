@@ -40,3 +40,9 @@ it('keeps the Chop baseline and a 13 px descender band inside the stroke (TR-055
     }
   }
 });
+
+it('TR-055 overview uses the Grill plaque and D-459 names the header Skip',()=>{
+  const source=readFileSync(new URL('./tutorial.ts',import.meta.url),'utf8');
+  expect(source).toContain("['Pick up satay', 'Chop', 'Grill', 'Plate', 'Serve']");
+  expect(source).toContain('Leader: Skip at the top of your phone');
+});

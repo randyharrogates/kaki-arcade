@@ -36,13 +36,13 @@ export function createTutorial(root: HTMLElement) {
   const titles = document.createElement('div'); titles.className = 'tr-tutorial-titles';
   const instruction = document.createElement('p'); instruction.className = 'tr-tutorial-instruction';
   const list = document.createElement('ol'); list.className = 'tr-tutorial-steps';
-  const groups = ['Pick up satay', 'Chop', 'Cook', 'Plate', 'Serve'];
+  const groups = ['Pick up satay', 'Chop', 'Grill', 'Plate', 'Serve'];
   const rows = groups.map((rowText, index) => {
     const row = document.createElement('li');
     const number = document.createElement('span'); number.className = 'tr-tutorial-number'; number.textContent = String(index + 1);
     row.append(number, document.createTextNode(rowText)); list.append(row); return row;
   });
-  const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Leader: Skip on your phone';
+  const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Leader: Skip at the top of your phone';
   rail.append(count, titles, instruction, list, hint);
   const ring = document.createElement('div'); ring.className = 'tr-tutorial-ring'; ring.setAttribute('aria-hidden', 'true');
   ring.classList.add('tr-tutorial-main');
@@ -69,7 +69,7 @@ export function createTutorial(root: HTMLElement) {
   return {
     update(view: View, width: number, height: number, localLeader = false) {
       const visible = view.phase === 'tutorial' && view.tutorial !== undefined;
-      if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip on your phone'; }
+      if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip at the top of your phone'; }
       if (visible !== wasVisible) {
         wasVisible = visible;
         if (visible) layer.hidden = false;
