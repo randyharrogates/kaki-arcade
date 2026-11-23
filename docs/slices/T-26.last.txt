@@ -1,0 +1,12 @@
+T-26 round 3 — D-452 option A only (TR-032/TR-033/TR-036).
+Kept rounds 1–2; no commit/push or repository changes via git.
+Removed b/c, cards switch, next-step/crossfade, plaque glyphs, unused icon rows.
+Plaques/chips share stationLabel; Cook rice, Soup pot, Plate exactly.
+Cards 437×270, 34px words; four co-op / two per team, plus overflow.
+Kitchen ends y734; cards start y755: 21px clearance at 1080p, 14px at 720p.
+World bands: 569px co-op / 446px versus; card ratio remains 1.6185:1.
+Guidance surfaces 7,785,924 RGBA bytes; route+cards 7,009,480.
+Co-op saves 6,184,424 bytes against r2 default b.
+8 files / 114 non-DOM tests pass; both tsc builds, ESLint, design lint pass.
+Evidence: uat/evidence/T-26-recipe-guidance/round-3/.
+Integrator: new TV screenshots, live PERF-001/024 checks; tutorial rebake still A-16.

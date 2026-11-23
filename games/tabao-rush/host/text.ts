@@ -1,12 +1,14 @@
+import { DISH_ROUTES, STATION_WORDS, stationLabel } from '../src/rules/route';
 import { VERSUS_CARD_WIDTH, GOLD_BOX } from './versus-model';
+import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { TILE } from './model';
 import type { Level } from '../src/rules/state';
 import type { Rejection } from '../src/rules/recipes';
-const names:Readonly<Record<string,string>>={'return-counter':'Return',extinguisher:'Extinguisher',serving:'Serve',plating:'Plate','dish-rack':'Rack',rice:'Rice pot','laksa-broth':'Broth','kway-teow':'Kway teow',noodles:'Noodles'};
+const names:Readonly<Record<string,string>>={'return-counter':'Dirty plates',extinguisher:'Extinguisher',serving:'Serve',plating:'Plate','dish-rack':'Clean dishes',rice:'Rice pot','laksa-broth':'Broth','kway-teow':'Kway teow',noodles:'Noodles'};
 export const processing=new Set(['chop','wok','pot','grill','rice','drinks','plating','sink']);
-export function displayName(value:string):string{return names[value] ?? value.charAt(0).toUpperCase()+value.slice(1);}
+export function displayName(value:string):string{return STATION_WORDS[value] ?? names[value] ?? value.charAt(0).toUpperCase()+value.slice(1);}
 const reasons:Readonly<Record<Rejection['code'],string>>={'not-ordered':'Not on the order board','wrong-container':'Needs a different dish','missing-ingredient':'Missing an ingredient','missing-step':'A step is missing','extra-step':'Cooked one step too many','extra-ingredient':'Something extra is in it',burnt:'It is burnt','unknown-combination':'That is not a dish','nothing-to-serve':'Nothing to serve','missing-return-counter':'No return counter here',dirty:'Plate is dirty'};
 export function rejectionText(reason:Rejection):string{return reason.code==='missing-ingredient'?'Missing '+(reason.ingredient==='rice'?'rice':displayName(reason.ingredient).toLowerCase()):reasons[reason.code];}
 /** D-257: station and crate names wrap at body size before using the label token.
@@ -109,4 +111,24 @@ export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,iconCo
 /** One line leaves both the label and points bands clear. */
 export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string){
   fittedText(ctx,value,CARD_INSET,55,34,GOLD_BOX.width-2*CARD_INSET,true,21,1);
+}
+
+/** Station icons retained only for the chosen word chips. */
+export const STATION_GLYPHS: Readonly<Record<string,string>> = {
+  chop:'▰', grill:'▥', wok:'◒', pot:'♨', rice:'▣', drinks:'◧', plating:'◎', serving:'⇧', spread:'◎', mix:'◎',
+};
+export function stationGlyph(process: string): string { return STATION_GLYPHS[process] ?? ''; }
+export const ROUTE_CARD = { width:437, height:270, gap:13, x:55, y:755 };
+/** Preparation-only: full station words, two rows, 34 px type. */
+export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number) {
+  const route=DISH_ROUTES.get(dish) ?? [];
+  ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
+  let x:number=space[8], y:number=space[34];
+  for(const stop of route){
+    const word=stationLabel(stop.operation);ctx.font=`34px ${fontStack.body}`;
+    const chipWidth=ctx.measureText(word).width+34+2*space[5];
+    if(x>space[8]&&x+chipWidth>width-space[8]){x=space[8];y+=55;}
+    ctx.beginPath();ctx.roundRect(x,y-34,chipWidth,55,space[5]);ctx.stroke();
+    ctx.fillText(stationGlyph(stop.operation),x+space[5],y);ctx.fillText(word,x+34,y);x+=chipWidth+space[8];
+  }
 }

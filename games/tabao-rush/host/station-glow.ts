@@ -1,0 +1,90 @@
+/* eslint-disable @typescript-eslint/prefer-for-of -- Fixed storage in publication and animation paths. */
+import { Sprite, Texture, type Container } from 'pixi.js';
+import { stationAcceptsHeld } from '../src/rules/route-acceptance';
+import { initialLevelState } from '../src/rules/initial';
+import { prepareStations } from '../src/rules/stations';
+import { ensureOrders } from '../src/rules/orders';
+import { inventory, type Item, type Station, type TabaoState } from '../src/rules/state';
+import { THEMES } from '../../../packages/ui/src/themes';
+import { space } from '../../../packages/ui/src/scale';
+import { TILE, DEPTH, projectX, projectY, type View } from './model';
+import { versusProjectY } from './versus-model';
+import { colourFor } from './view-model';
+export type GlowVariant = 'brackets';
+/** Reconstruct only published inputs to acceptance; seed/timing tuning cannot decide a transfer. */
+export function acceptanceState(view: View): TabaoState {
+  const base = ensureOrders(prepareStations(initialLevelState(view.level, 0, view.players)));
+  const stations: Record<number, Station> = {};
+  for (const published of view.stations) {
+    const station = base.stations?.[published.tile]; if (!station) continue;
+    stations[published.tile] = {...station,content:published.contents,supply:published.supply,progress:published.progress,total:published.total,fire:published.fire,turned:published.turned};
+  }
+  return {...base,phase:view.phase ?? 'play',...(view.tutorial?{tutorial:view.tutorial}:{}),cooks:view.cooks,players:view.players,tick:view.tick,stations,inventory:inventory(view.items),
+    kitchens:base.kitchens?.map(kitchen=>({...kitchen,...view.kitchens.find(published=>published.id===kitchen.id)})) ?? []};
+}
+/** Eight concentric lanes keep simultaneous colours distinct. All pixels exist before ready. */
+export function createStationGlows(stage: Container, capacity: number) {
+  const rasters = Array.from({ length: 8 }, (_, lane) => {
+    const canvas = document.createElement('canvas'); canvas.width = TILE + 2 * space[21]; canvas.height = Math.ceil(TILE * DEPTH) + 2 * space[21];
+    const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
+    const inset = space[5] + lane * THEMES.console.panel.edge.width;
+    ctx.strokeStyle = THEMES.console.panel.from; ctx.lineWidth = THEMES.console.panel.edge.width;
+    ctx.beginPath();
+    const right = canvas.width - inset, bottom = canvas.height - inset;
+    for (const [x, y, sx, sy] of [[inset,inset,1,1],[right,inset,-1,1],[right,bottom,-1,-1],[inset,bottom,1,-1]]) {
+      if (x === undefined || y === undefined || sx === undefined || sy === undefined) continue;
+      ctx.moveTo(x + sx * space[21], y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * space[21]);
+    }
+    ctx.stroke(); const texture = Texture.from(canvas); texture.source.update(); return texture;
+  });
+  const sprites = Array.from({ length: capacity }, () => Array.from({ length: 8 }, (_, lane) => {
+    const sprite = new Sprite(rasters[lane]); sprite.visible = false; sprite.zIndex = 19999;
+    stage.addChild(sprite); return sprite;
+  }));
+  const heldItems: (Item | undefined)[] = Array.from({length:8});
+  const contents: (Item | null | undefined)[] = Array.from({length:capacity});
+  const fires = new Uint8Array(capacity), done = new Uint8Array(capacity);
+  const orderIds = new Int32Array(12).fill(-1);
+  let level: View['level'] | undefined;
+  let cachedCount = -1, rebuilds = 0;
+  const accepted = new Uint8Array(capacity * 8);
+  return {
+    textures: rasters, sprites,
+    get rebuilds(){return rebuilds;},
+    update(view: View) {
+      let acceptanceChanged=level!==view.level || cachedCount!==view.cooks.length;
+      for(let ci=0;ci<8;ci++){
+        let held: Item | undefined;
+        const cook=view.cooks[ci];
+        for(let ii=0;ii<view.items.length;ii++){const item=view.items[ii];if(item?.place.kind==='held'&&item.place.cook===cook?.id){held=item;break;}}
+        if(heldItems[ci]!==held){acceptanceChanged=true;heldItems[ci]=held;}
+      }
+      for(let si=0;si<capacity;si++){
+        const station=view.stations[si],fire=station?.fire?1:0,finished=station?.status==='done'?1:0;
+        if(contents[si]!==station?.contents||fires[si]!==fire||done[si]!==finished)acceptanceChanged=true;
+        contents[si]=station?.contents;fires[si]=fire;done[si]=finished;
+      }
+      let oi=0;
+      for(let ki=0;ki<view.kitchens.length;ki++){const kitchen=view.kitchens[ki];if(!kitchen)continue;for(let i=0;i<kitchen.orders.length&&oi<orderIds.length;i++){const id=kitchen.orders[i]?.id ?? -1;if(orderIds[oi]!==id)acceptanceChanged=true;orderIds[oi++]=id;}}
+      while(oi<orderIds.length){if(orderIds[oi]!==-1)acceptanceChanged=true;orderIds[oi++]=-1;}
+      if(acceptanceChanged){
+        rebuilds++;
+        const state=acceptanceState(view);accepted.fill(0);
+        for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(cook&&heldItems[ci])accepted[si*8+ci]=stationAcceptsHeld(state,cook,station.tile)?1:0;}}
+        level=view.level;cachedCount=view.cooks.length;
+      }
+      for (let si = 0; si < sprites.length; si++) {
+        const row = sprites[si], station = view.stations[si]; if (!row) continue;
+        for (let ci = 0; ci < row.length; ci++) {
+          const sprite = row[ci], cook = view.cooks[ci]; if (!sprite) continue;
+          sprite.visible = false; if (!station || !cook) continue;
+          sprite.visible=accepted[si*8+ci]===1;
+          if (!sprite.visible) continue;
+          sprite.tint = colourFor(view, ci);
+          sprite.position.set(projectX(station.tile % view.level.width, view.level.width) - space[21], (view.versus ? versusProjectY : projectY)(Math.floor(station.tile / view.level.width), view.level.height) - space[21]);
+        }
+      }
+    },
+    destroy() { for (const texture of rasters) texture.destroy(true); },
+  };
+}

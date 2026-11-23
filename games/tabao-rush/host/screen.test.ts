@@ -110,8 +110,9 @@ it('drives the mounted update through changing cooks, items, station progress an
   const working:View['stations'][number]={...north,status:'working',fire:false,total:800,progress:0};
   const sweep={...view,orderEvents:[],stations:[working]};
   const isolated=createPanels(new Container(),{frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1],1);
-  isolated.update(sweep,false);const uploads=metrics.uploads;
+  isolated.update(sweep,false);const uploads=metrics.uploads,acceptanceRebuilds=isolated.glows.rebuilds;
   for(let progress=1;progress<=800;progress++){working.progress=progress;isolated.update(sweep,false);}
+  expect(isolated.glows.rebuilds).toBe(acceptanceRebuilds);
   expect(metrics.uploads-uploads).toBe(0); // Packed cells switch textures without raster uploads.
   working.status='done';isolated.update({...sweep,tick:900},false);
   isolated.render(907,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBeGreaterThan(1);
@@ -164,6 +165,9 @@ function scanHotPath(planted?:string){
     // Versus rasters upload only when their displayed values change.
     'versus.visible&&row.dirty','versus.visible&&i<versus.count&&piece.dirty','gold&&(goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1))',
     'card.patience!==patience||card.urgency!==urgency',
+    'hidden!==overflowCount',
+    // Guard covers held identities, station contents/fire/done, level, cook count and order IDs.
+    'acceptanceChanged',
     'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type',
     'r.rejection!==rejection','colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot',
     // DOM picker work runs only before play or once at its exit.
@@ -310,10 +314,12 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   const boxes=(provider as unknown as ContentBounds)();
   expect(boxes.some(b=>b.width===1920&&b.height===1080)).toBe(false);
   const {adaptiveCorner}=await import('../../../apps/web/src/room-code-layout');
-  // The kitchen box reaches the top of the baked walls, and the room chip never sits on the kitchen.
-  const kitchen=boxes.find(b=>b.width===view.level.width*120);expect(kitchen?.y).toBeLessThanOrEqual(134);
-  // Level 1 fills every corner (kitchen walls at the top, order card and HUD at the bottom): compact fallback, top right (D-332).
-  expect(adaptiveCorner(boxes)).toMatchObject({fallback:true,corner:'top-right',compact:true});
+  const {kitchenFit}=await import('./content-bounds');
+  const fitted=kitchenFit(view.level.width,view.level.height);
+  expect(boxes).toContainEqual(fitted.bounds);
+  expect(fitted.bounds.y+fitted.bounds.height).toBeLessThanOrEqual(755-21);
+  const {intersects}=await import('../../../apps/web/src/room-code-layout');
+  expect(intersects(adaptiveCorner(boxes).rect,fitted.bounds)).toBe(false);
   const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
   screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
   expect(labels.every(n=>!n.visible)).toBe(true);
@@ -490,7 +496,7 @@ it('TR-001 keeps real full-detail kitchen items the same size on half hosts',asy
   expect(sizes).toEqual([frame.rect[2],frame.rect[2]]);
 });
 
-it.each([false,true])('TR-001 caches full-detail panel rows with fitted sizes and gaps (versus=%s)',async versus=>{
+it.each([false,true])('TR-032 caches only the chosen route rows and fixed card pool (versus=%s)',async versus=>{
   const {readFileSync}=await import('node:fs');
   const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
   const draws:number[][][]=[];
@@ -499,27 +505,31 @@ it.each([false,true])('TR-001 caches full-detail panel rows with fitted sizes an
   const {Container,Texture}=await import('pixi.js'),{createPanels}=await import('./panels');
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
   const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
-  let index=0;
-  for(const [,recipe] of RECIPE_LABELS){
-    const calls=draws[index++];expect(calls).toHaveLength(recipe.icons.length);
-    const size=versus&&recipe.icons.length===4?28:34,gap=recipe.icons.length===4?5:13,width=versus?144:178;
-    const start=Math.round((width-(recipe.icons.length*size+(recipe.icons.length-1)*gap))/2);
-    recipe.icons.forEach((id,i)=>{
-      const packed=frames.get(id);if(!packed)throw new Error('Fixture');
-      const call=calls?.[i];expect(call?.slice(0,4)).toEqual(packed.frame.rect);
-      if(id.startsWith('portion-')){expect(call?.[4]).toBe(start+i*(size+gap));expect(Math.max(call?.[6]??0,call?.[7]??0)).toBeCloseTo(size);}
-    });
-    if(!versus){expect(start).toBeGreaterThanOrEqual(8);expect(start+recipe.icons.length*size+(recipe.icons.length-1)*gap).toBeLessThanOrEqual(178-8);expect(Number.isInteger(start)).toBe(true);}
+  expect(panels.routeRows.size).toBe(7);
+  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===437&&texture.source.pixelHeight===270);
+  expect(cardTextures).toHaveLength(12);
+  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(5663520);
+  for(const row of panels.routeRows.values()){
+    expect(row.canvas.width).toBe(437);expect(row.canvas.height).toBe(110);
   }
+  expect(draws.every(calls=>calls.length===0)).toBe(true);
   if(!versus){
     const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
     const view=tabaoRush.publicView(state) as View;
     const kitchen=view.kitchens[0];if(!kitchen)throw new Error('Fixture');
     panels.update({...view,kitchens:[{...kitchen,orders:[{id:1,dish:'chicken-rice',remaining:2400,total:3600,warning:false,arrivalStep:0}]}]},true);
     const layer=stage.children.find(s=>s.zIndex===100000);
-    const card=layer?.children.find(s=>s.children.length===6&&s.visible);
+    const card=layer?.children.find(s=>s.children.length===3&&s.visible);
     const row=card?.children[2] as Pixi.Sprite;
-    expect(row.visible).toBe(true);expect(row.texture).toBe(panels.textures[0]);
+    expect(row.visible).toBe(true);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
+    const active={...view,tick:179,kitchens:[{...kitchen,orders:[{id:1,dish:'chicken-rice',remaining:2400,total:3600,warning:false,arrivalStep:0}]}]};
+    panels.update(active,false);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
+    const allocated={rasters:metrics.rasters,textures:metrics.textures};
+    panels.update({...active,tick:180},false);
+    expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
+    panels.render(180,false);panels.render(186,true);
+    expect(row.alpha).toBe(1);
+    expect({rasters:metrics.rasters,textures:metrics.textures}).toEqual(allocated);
     const count=draws.slice(0,7).map(c=>c.length);panels.update(view,true);expect(draws.slice(0,7).map(c=>c.length)).toEqual(count);
   }
   panels.destroy();

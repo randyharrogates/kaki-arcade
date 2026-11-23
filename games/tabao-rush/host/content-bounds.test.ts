@@ -1,9 +1,11 @@
+import { LEVELS, ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
+import { compileLevel } from '../src/levels/loader';
 import { adaptiveCorner, intersects } from '../../../apps/web/src/room-code-layout';
 import { CARD_LAYOUT } from './panels';
 import { GOLD_BOX, orderX, VERSUS_CARD_WIDTH } from './versus-model';
 import { space } from '../../../packages/ui/src/scale';
 import { expect, it, vi } from 'vitest';
-import { contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
+import { kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
   const element = { closest: vi.fn<(selector: string) => object | null>(() => null), getBoundingClientRect: () => ({ x: 200, y: 100, width: 80, height: 40 }) };
   const root = { querySelectorAll: (selectors: string) => selectors.includes(selector) ? [element] : [] } as unknown as ParentNode;
@@ -105,4 +107,17 @@ it('TR-058 PLAT-002 PLAT-034 reserves the full future gold plaque with 21px clea
   expect(placement).toMatchObject({compact:true,fallback:false});
   for(const box of boxes) expect(intersects(placement.rect,box)).toBe(false);
   expect(placement.rect.x+placement.rect.width+space[21]<=GOLD_BOX.x || placement.rect.x>=GOLD_BOX.x+GOLD_BOX.width+space[21] || placement.rect.y+placement.rect.height+space[21]<=GOLD_BOX.y || placement.rect.y>=GOLD_BOX.y+GOLD_BOX.height+space[21]).toBe(true);
+});
+
+it('TR-032 every kitchen including the tallest fits above the card row at both TV sizes',()=>{
+  for(const definition of [...LEVELS,...ARENAS,FULL_KITCHEN]) for(const versus of [false,true]) {
+    const level=compileLevel(definition),fit=kitchenFit(level.width,level.height,versus);
+    for(const viewport of [1920,1280]) {
+      const factor=viewport/1920,b=fit.bounds;
+      expect(b.y*factor,level.id).toBeGreaterThanOrEqual((versus?288:165)*factor-1e-9);
+      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((755-21)*factor+1e-9);
+      expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
+      expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1865*factor+1e-9);
+    }
+  }
 });

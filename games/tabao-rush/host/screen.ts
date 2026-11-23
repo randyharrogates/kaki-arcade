@@ -1,4 +1,3 @@
-import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
 import { createKitchenSound } from './sound';
@@ -7,7 +6,7 @@ import { trolleyFrame, trolleyX, trolleyY } from './trolley-sprite';
 import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
-import { wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
+import { wokContentBounds, rasterContentBounds, kitchenFit } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
@@ -16,7 +15,7 @@ import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { CARD_LAYOUT, createPanels } from './panels';
+import { createPanels } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
@@ -75,6 +74,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
+  app.stage.addChild(panels.layer);
   const stationFrames=new Map(Array.from(assets.frames,([id,packed])=>[id.replace(/^station-/,''),packed]));
   const stationBodies=Array.from({length:stationCapacity},()=>{const sprite=new Sprite();stage.addChild(sprite);return sprite;});
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
@@ -93,6 +93,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (!bakeCache.has(level.id)) bakeCache.set(level.id, matchingBake(level, assets.levelBackgrounds, assets.stationAnchors));
     return bakeCache.get(level.id);
   };
+  const worldFits = new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,kitchenFit(level.width,level.height,!!(initial.view as View).versus)]));
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
   let stageFrom = 0, stageTo = 0, stageAt = 0;
@@ -226,7 +227,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     app.canvas.style.display="block";app.canvas.style.margin=`${String((options.height-1080*fit)/2)}px auto`;
     app.canvas.style.width=`${String(1920*fit)}px`; app.canvas.style.height=`${String(1080*fit)}px`;
     }
-    const destination = view.phase === 'tutorial' ? -TUTORIAL_OFFSET : 0;
+    const fit=worldFits.get(view.level.id);
+    if(!fit)throw new Error('Kitchen was not prepared before ready');
+    stage.scale.set(view.phase==='tutorial'?1:fit.scale);
+    stage.position.y=view.phase==='tutorial'?0:fit.y;
+    const destination = view.phase === 'tutorial' ? -TUTORIAL_OFFSET : fit.x;
     if (destination !== stageTo) { stageFrom = stage.position.x; stageTo = destination; stageAt = performance.now(); }
     if (motion.matches) stage.position.x = stageTo;
     if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
@@ -280,7 +285,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     }
     panels.update(view,motion.matches);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
-      if(publishedCards!==panels.vm.count){root.dataset.trCards=String(panels.vm.count);publishedCards=panels.vm.count;}
+      const displayedCards=panels.visibleOrders;
+      if(publishedCards!==displayedCards){root.dataset.trCards=String(displayedCards);publishedCards=displayedCards;}
       if(panels.vm.dirty){const hud=`[${String(panels.vm.seconds)},${String(panels.vm.score)},${String(panels.vm.tips)},${String(panels.vm.stars)}]`;if(root.dataset.trHud!==hud)root.dataset.trHud=hud;}
       if(publishedOverflow!==pool.overflow){root.dataset.trPoolOverflow=String(pool.overflow);publishedOverflow=pool.overflow;}
     }
@@ -352,9 +358,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   // PLAT-034: read-only content bounds for the production room chip. No frame work. The kitchen box starts at
   // the baked wall tops; on level 1 every corner is then taken and the chip uses its compact fallback (D-332).
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-    { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, [...panels.labels.map(label=>label.sprite), ...panels.reservedSprites]).concat(
+    view.phase==='tutorial' ? { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z)+stage.position.y, width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) } : kitchenFit(view.level.width,view.level.height,!!view.versus).bounds, [...panels.labels.map(label=>label.sprite), ...panels.reservedSprites]).concat(
     // Fixed reservations include every order that can arrive during the round.
-    view.phase === 'tutorial' ? [] : hudContentBounds(!!view.versus, CARD_LAYOUT, panels.layoutWidths.map(width=>Math.max(space[377],width)), view.level.twists?.some(twist=>twist.kind==='gold-order'))));
+    view.phase === 'tutorial' ? [] : panels.contentReservations()));
   boundsReady = true;
   currentBounds?.(measureContent);
   return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };

@@ -7,7 +7,9 @@ import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, CARD_LAYOUT, hudPanelBox, hudPanelWidth } from './panels';
 import { TILE, DEPTH, projectX, projectY } from './model';
-import { displayName, nameInset, nameText } from './text';
+import { labelOrigin, nameText } from './text';
+import { stationLabel } from '../src/rules/route';
+import { glyphWidths } from './text-widths.fixture';
 import { FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
 import { loadLevel } from '../src/levels/loader';
 import { COOK_RADIUS, MIN_SEPARATION } from '../src/rules/state';
@@ -28,9 +30,9 @@ it('keeps every D-215 cue and D-257 name inside the level, with head-height mark
       for(const box of [world.plaque,world.bar])inside(box,bounds);
 
     }
-    const left=nameInset(level,tile,-1),right=nameInset(level,tile,1),name=displayName(entry.ingredient ?? entry.stationType ?? '');
-    const drawn:string[]=[];const ctx={font:'',measureText(value:string){return {width:value.length*parseFloat(this.font)*0.47};},fillText(value:string,dx:number,dy:number){drawn.push(value);boxes.push({x:x+dx,y:y+dy-parseFloat(this.font),width:this.measureText(value).width,height:parseFloat(this.font)});}};
-    nameText(ctx as unknown as CanvasRenderingContext2D,name,left,entry.ingredient?34:100,TILE-left-right,entry.ingredient?2:1);
+    const origin=labelOrigin(level,tile,entry.ingredient?'ingredient':'station'),name=stationLabel(level,tile);
+    const drawn:string[]=[];const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>{const width=glyphWidths[String(parseFloat(this.font))]?.[c];if(width===undefined)throw new Error('Unmeasured label glyph');return sum+width;},0)};},fillText(value:string,dx:number,dy:number){drawn.push(value);boxes.push({x:x+dx,y:y+dy-parseFloat(this.font),width:this.measureText(value).width,height:parseFloat(this.font)});}};
+    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
     expect(drawn.join(' ')).toBe(name);
   }
   for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a&&b)expect(intersects(a,b)).toBe(false);}

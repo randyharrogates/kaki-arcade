@@ -51,16 +51,22 @@ it('keeps dish names and rejection notes out of the name shrink path (TR-001, TR
 });
 
 import { LEVELS } from '../src/levels/catalogue';
-import { displayName, nameInset } from './text';
+import { labelOrigin } from './text';
+import { stationLabel } from '../src/rules/route';
+import { compileLevel } from '../src/levels/loader';
 import { RECIPE_LABELS } from './view-model';
 it('fits every level station and crate with neighbour insets and one-line station bands (TR-001, TR-030)',()=>{
- for(const level of LEVELS)for(const station of level.stations){
-  const {ctx,drawn}=canvasText();
-  const tiles=Array.from({length:level.width*level.height},(_,tile)=>({kind:level.stations.some(s=>s.tile===tile)?'station':'floor'}));
-  const grid={width:level.width,tiles};const width=120-nameInset(grid,station.tile,-1)-nameInset(grid,station.tile,1);
-  const name=displayName(station.ingredient??station.kind);
-  nameText(ctx,name,0,34,width,station.kind==='crate'?2:1);
-  expect(drawn.map(d=>d.value).join(' '),name).toBe(name);expect(drawn.every(d=>d.width<=width)).toBe(true);
+ for(const source of LEVELS){
+  const level=compileLevel(source);
+  for(const station of source.stations){
+    const drawn:{value:string;width:number}[]=[];
+    const stub={font:'',measureText(value:string){return {width:measuredWidth(value,String(parseFloat(stub.font)))};},fillText(value:string){drawn.push({value,width:stub.measureText(value).width});}};
+    const ctx=stub as unknown as CanvasRenderingContext2D;
+    const origin=labelOrigin(level,station.tile,'station');
+    const name=stationLabel(level,station.tile);
+    nameText(ctx,name,origin.x,origin.y,origin.width,origin.maxLines);
+    expect(drawn.map(d=>d.value).join(' '),name).toBe(name);expect(drawn.every(d=>d.width<=origin.width)).toBe(true);
+  }
  }
 });
 it('fits every recipe name, step and rejection without omission (TR-001, TR-004)',()=>{

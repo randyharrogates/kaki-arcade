@@ -1,3 +1,5 @@
+import { TILE, DEPTH, projectX, projectY } from './model';
+import { versusProjectY, WALL_Z } from './versus-model';
 import { space, tv } from '../../../packages/ui/src/scale';
 import { clientRectToBoard } from '../../../packages/ui/src/board';
 import { GOLD_BOX, orderX, hudPlacement, VERSUS_CARD_WIDTH } from './versus-model';
@@ -56,4 +58,19 @@ export function hudContentBounds(versus: boolean, card: ContentBox, widths: Arra
     width: GOLD_BOX.width + 2 * space[21], height: GOLD_BOX.height + 2 * space[21],
   });
   return boxes;
+}
+
+/** TR-032: fixed HUD; fit the complete world (wall, plaques, brackets and south trim).
+ * 21px clearance above the 270px card row; top bands clear score chips
+ * and the versus clock (165px co-op, 288px versus).
+ * The 437:270 card ratio is retained; the kitchen uses the remaining height.
+ */
+export function kitchenFit(width: number, height: number, versus = false) {
+  const project = versus ? versusProjectY : projectY;
+  const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-space[55],
+    width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+2*space[55]};
+  const top=versus?space[233]+space[55]:space[89]+space[55]+space[21], bottom=755-space[21];
+  const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
+  const x=960-(source.x+source.width/2)*scale, y=bottom-(source.y+source.height)*scale;
+  return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
 }
