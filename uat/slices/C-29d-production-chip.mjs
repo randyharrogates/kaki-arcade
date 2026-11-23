@@ -1,4 +1,5 @@
 import '../../tools/uat/register.mjs';
+const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
 const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
 const { readyPhones } = await import('../../tools/uat/cook-picker');
 const { resizeViewport } = await import('../../tools/uat/viewport');
@@ -75,7 +76,7 @@ export default async function productionChip(h) {
           await tutorial.waitFor(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
           await capture('wok-kaki-tutorial');
           await resizeViewport(h.host, { width: 1920, height: 1080 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
-          const strip = h.frameStrip('tutorial-to-kitchen-corner-change', h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
+          const strip = h.frameStrip('tutorial-to-kitchen-chip-clearance', h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
             if (index === 1) await press(leader.getByRole('button', { name: 'Skip tutorial', exact: true }), async () => !await tutorial.isVisible());
             await budgetStep(h, 'clock.runFor blocked (100 ms)', () => h.host.clock.runFor(100), 15000);
           } });
@@ -85,7 +86,7 @@ export default async function productionChip(h) {
           const rect=await chip.boundingBox();assert.ok(rect);
           // D-461 places the compact code in the right HUD column.
           const scale=1280/1920;
-          assert.ok(rect.x>=1564*scale && rect.y>=936*scale && rect.x+rect.width<=1865*scale && rect.y+rect.height<=1025*scale,'Kitchen chip stays in the right HUD column');
+          assert.ok(rect.x>=ROOM_SLOT.x*scale && rect.y>=ROOM_SLOT.y*scale && rect.x+rect.width<=(ROOM_SLOT.x+ROOM_SLOT.width)*scale && rect.y+rect.height<=(ROOM_SLOT.y+ROOM_SLOT.height)*scale,'Kitchen chip stays in the right HUD column');
         } else {
           const first = game === 'peek-poker' ? '.pp-table[data-phase="memorise"]' : '.rz-question';
           await h.host.locator(first).waitFor();

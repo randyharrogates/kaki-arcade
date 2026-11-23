@@ -96,6 +96,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const worldFits = new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,kitchenFit(level.width,level.height,!!(initial.view as View).versus)]));
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
+  let stagePublished=false;
   let stageFrom = 0, stageTo = 0, stageAt = 0, stageFromY=0, stageToY=0, stageFromScale=1, stageToScale=1;
   const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
   const vm=new ViewModel(pool.entries.length);
@@ -230,7 +231,12 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const fit=worldFits.get(view.level.id);
     if(!fit)throw new Error('Kitchen was not prepared before ready');
     const destination = view.phase === 'tutorial' ? -TUTORIAL_OFFSET : fit.x;
-    if (destination !== stageTo) { stageFrom = stage.position.x; stageFromY=stage.position.y;stageFromScale=stage.scale.x||1;stageToY=view.phase==='tutorial'?0:fit.y;stageToScale=view.phase==='tutorial'?1:fit.scale;stageTo = destination; stageAt = performance.now(); }
+    const destinationY=view.phase==='tutorial'?0:fit.y,destinationScale=view.phase==='tutorial'?1:fit.scale;
+    if (!stagePublished || destination!==stageTo || destinationY!==stageToY || destinationScale!==stageToScale || view.level.id!==previous.level.id || view.phase!==previous.phase) {
+      stageFrom=stagePublished?stage.position.x:destination;stageFromY=stagePublished?stage.position.y:destinationY;stageFromScale=stagePublished?stage.scale.x:destinationScale;
+      stageTo=destination;stageToY=destinationY;stageToScale=destinationScale;stageAt=performance.now();
+      if(!stagePublished){stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale);}stagePublished=true;
+    }
     if (motion.matches) {stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale); }
     if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);

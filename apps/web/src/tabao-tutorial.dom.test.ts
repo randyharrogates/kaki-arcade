@@ -63,7 +63,7 @@ it('TR-055 TV rail and phone guidance fit every required viewport with reduced m
             expect(await page.locator('.ka-layout-face').count()).toBe(4);
             expect(await page.locator('.ka-layout-face').evaluateAll(nodes => nodes.every(n => { const r = n.getBoundingClientRect(); return r.width >= (innerWidth >= 844 ? 110 : 89) - 1 && r.height >= 89; }))).toBe(true);
           } else {
-            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: Skip on your phone');
+            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: Skip at the top of your phone');
             await page.evaluate(step => { (Reflect.get(window, 'draw') as (s: number, p: boolean, l: boolean, local: boolean) => void)(step, false, true, true); }, step);
             expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: press K or Back to skip');
             expect(await page.locator('.tr-tutorial-titles h1').count()).toBe(1);

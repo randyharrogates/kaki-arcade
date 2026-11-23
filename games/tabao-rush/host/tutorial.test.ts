@@ -14,7 +14,7 @@ it.each([0, 1, 2, 3, 4, 5, 6, 7, 8])('clears projected tiles and the Chop label 
   expect(box.x).toBe(projectX(tile % 8, 8) - TUTORIAL_OFFSET - outset);
   expect(box.y).toBe(projectY(Math.floor(tile / 8), 6) - outset);
   expect(box.width).toBe(TILE * ((step === 1 || step === 4) ? 3 : 1) + 2 * outset);
-  expect(box.height).toBeCloseTo(TILE * DEPTH + 2 * outset + ((step === 1 || step === 4) ? space[13] : 0));
+  expect(box.height).toBeCloseTo(TILE * DEPTH + 2 * outset + (TUTORIAL_LEVEL.tiles[tile]?.kind==='station'&&!TUTORIAL_LEVEL.tiles[tile].ingredient ? space[13] : 0));
   expect(css).toContain('border-radius:var(--ka-radius-corner)');
 });
 it('reserves the same border and padding for every row and uses 34 px for the hint (TR-055)', () => {
@@ -45,4 +45,26 @@ it('TR-055 overview uses the Grill plaque and D-459 names the header Skip',()=>{
   const source=readFileSync(new URL('./tutorial.ts',import.meta.url),'utf8');
   expect(source).toContain("['Pick up satay', 'Chop', 'Grill', 'Plate', 'Serve']");
   expect(source).toContain('Leader: Skip at the top of your phone');
+});
+
+import { nameText } from './text';
+import { glyphWidths } from './text-widths.fixture';
+import { stationLabel } from '../src/rules/route';
+import { intersects } from './station-cue';
+it('TR-055 every tutorial label clears every target ring stroke and keeps descenders in its band',()=>{
+ for(let step=0;step<TUTORIAL_TARGETS.length;step++){
+  const ring=tutorialOutline(step,TUTORIAL_LEVEL),stroke=space[8];
+  const edges=[{x:ring.x,y:ring.y,width:ring.width,height:stroke},{x:ring.x,y:ring.y+ring.height-stroke,width:ring.width,height:stroke},{x:ring.x,y:ring.y,width:stroke,height:ring.height},{x:ring.x+ring.width-stroke,y:ring.y,width:stroke,height:ring.height}];
+  for(let tile=0;tile<TUTORIAL_LEVEL.tiles.length;tile++){
+   const entry=TUTORIAL_LEVEL.tiles[tile];if(entry?.kind!=='station')continue;
+   const origin=labelOrigin(TUTORIAL_LEVEL,tile,entry.ingredient?'ingredient':'station'),name=stationLabel(TUTORIAL_LEVEL,tile);
+   const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[String(parseFloat(this.font))]?.[c] ?? 34),0)};},fillText(value:string,x:number,y:number,maxWidth?:number){
+    const size=parseFloat(this.font),ink={x:projectX(tile%TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.width)-TUTORIAL_OFFSET+x,y:projectY(Math.floor(tile/TUTORIAL_LEVEL.width),TUTORIAL_LEVEL.height)+y-size,width:Math.min(this.measureText(value).width,maxWidth ?? Infinity),height:size+space[13]};
+    for(const edge of edges)expect(intersects(ink,edge),`step ${String(step)} label ${name}`).toBe(false);
+    expect(y+space[13]).toBeLessThanOrEqual(entry.ingredient?TILE*DEPTH:100+space[13]);
+   }};
+   nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
+   if(entry.ingredient){expect(origin.x).toBeGreaterThanOrEqual(13);expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-13);}
+  }
+ }
 });

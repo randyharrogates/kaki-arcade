@@ -6,8 +6,9 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse, Server } from 'node:http';
 import { chromium } from 'playwright';
 import { expect, it } from 'vitest';
-import { orderX, VERSUS_CARD_WIDTH } from './versus-model';
-import { CARD_LAYOUT } from './panels';
+import { cardLayout, cardPosition } from './card-layout';
+import { HUD_GOLD } from './content-bounds';
+import { panelContentReservations } from './panels';
 import { space } from '../../../packages/ui/src/scale';
 import { ARENAS } from '../src/levels/arenas';
 
@@ -90,10 +91,12 @@ it.each(['full', 'half'] as const)('TR-058 PLAT-002 PLAT-034 room code reserves 
           expect(teams).toHaveLength(2);
           for(const team of teams) expect(code.x < team.x+team.width && code.x+code.width > team.x && code.y < team.y+team.height && code.y+code.height > team.y).toBe(false);
           const scale=width/1920;
-          for(const kitchen of [0,1]) for(let index=0;index<5;index++) {
-            const slot={x:orderX(true,kitchen,index)*scale,y:CARD_LAYOUT.y*scale,width:VERSUS_CARD_WIDTH*scale,height:CARD_LAYOUT.height*scale};
-            const gap=space[21]*scale;
-            expect(code.x+code.width+gap<=slot.x || code.x>=slot.x+slot.width+gap || code.y+code.height+gap<=slot.y || code.y>=slot.y+slot.height+gap).toBe(true);
+          const layout=cardLayout(true);
+          const reservations=panelContentReservations(true,true);
+          for(const kitchen of [0,1]) expect(reservations).toContainEqual({x:cardPosition(true,kitchen,0),y:layout.y,width:layout.width,height:layout.height});
+          for(const box of reservations){
+            const slot={x:box.x*scale,y:box.y*scale,width:box.width*scale,height:box.height*scale};
+            expect(code.x<slot.x+slot.width&&code.x+code.width>slot.x&&code.y<slot.y+slot.height&&code.y+code.height>slot.y).toBe(false);
           }
           if (ARENAS.find(level=>level.id===arena)?.twists.some(twist=>twist.kind==='gold-order')) {
             await page.evaluate(()=>{ (Reflect.get(window,'offerGold') as ()=>void)(); });
@@ -104,7 +107,7 @@ it.each(['full', 'half'] as const)('TR-058 PLAT-002 PLAT-034 room code reserves 
               return b && {x:b.x*scale,y:b.y*scale,width:b.width*scale,height:b.height*scale};
             });
             if(!gold) throw Error('Missing full-content gold plaque');
-            expect(gold.width).toBeCloseTo(234*scale);
+            expect(gold.width).toBeCloseTo(HUD_GOLD.width*scale);
             expect(gold.height).toBeCloseTo(89*scale);
             const gap=space[21]*scale;
             expect(code.x+code.width+gap<=gold.x || code.x>=gold.x+gold.width+gap || code.y+code.height+gap<=gold.y || code.y>=gold.y+gold.height+gap).toBe(true);

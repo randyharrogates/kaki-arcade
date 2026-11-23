@@ -1,12 +1,12 @@
-Round 12: HUD values/star icons 55px (main’s size), labels 34px.
-Cards 440×267; 293.333×178 at 1280; all routes fit ≤2 rows at 34px.
-Column widened to x1482–1865, y758–1025: three full 89px bands.
-Co-op: Time/Score top; star icons + score feedback middle; room bottom.
-Versus: Time + red/blue 119×89 score panels top; gold middle; room bottom.
-Gold (1482,847), 301×89; room unchanged (1564,936), 301×89, D-332 retained.
-Kitchen unchanged: co-op 94.994%, versus 97.124%, both viewport sizes.
-Strict simultaneous collisions pass for all levels/modes at 1920/1280.
-8 targeted non-DOM files / 121 tests passed; root/build tsc passed.
-Changed-file ESLint and design lint passed; round12 measurement evidence saved.
-No browser/UAT/perf or git mutation; integrator visual review remains.
-See T-26.md round 12 Close-out and Requests.
+T-26 r13 continuation: reviewed inherited patch and finished implementation/sweep.
+OPEN finding 2: versus kitchen 83.2492% < required 94%; two strict tests fail.
+Co-op kitchen 94.6613%; D-462 corner scores, central clock, team cards implemented.
+HUD values use 13 px insets and measured 55 px advances; never silently omitted.
+Stage same-x/different-y movement, all-level note collisions and tutorial rings tested.
+Gold/pop ease-out motion, per-chip icons, trailing arrows and context glow fixed.
+Sweep updated DOM tests and T-07/C-29d; DOM/browser runs remain integrator-owned.
+Targeted suite: 146/148 pass; only two scale assertions fail, thresholds unchanged.
+Root/build-config tsc, ESLint, design lint and web build/budgets pass; asset repack cancelled.
+Round 13 per-finding list and icon table appended to docs/slices/T-26.md.
+Evidence: uat/evidence/T-26-recipe-guidance/round13/.
+Not acceptance-ready: integrator must resolve 76.709 px versus height shortfall.

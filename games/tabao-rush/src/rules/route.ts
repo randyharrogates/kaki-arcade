@@ -1,3 +1,4 @@
+import { ingredientName } from './ingredient-names';
 import { RECIPES } from './recipes';
 import type { Level, Process } from './state';
 
@@ -14,7 +15,7 @@ export const DISH_ROUTES = new Map(RECIPES.map(recipe => {
   for (const part of recipe.ingredients) {
     for (const operation of part.steps) {
       if (operation === 'spread') continue;
-      const ingredient=part.ingredient==='laksa-broth'?'broth':part.ingredient==='kway-teow'?'kway teow':part.ingredient;
+      const ingredient=ingredientName(part.ingredient).toLowerCase();
       const detail = operation === 'drinks' ? ' · cup' : ' ' + ingredient;
       stops.push({word: stationLabel(operation) + detail, operation});
     }
@@ -31,7 +32,7 @@ export function stationLabel(level: Level | string, at = -1): string {
   if (typeof level === 'string') return STATION_WORDS[level] ?? 'Plate';
   const tile = level.tiles[at];
   if (tile?.kind !== 'station') return tile?.kind === 'counter' ? tile.label ?? '' : '';
-  if (tile.ingredient) return tile.ingredient === 'rice' ? 'Rice' : tile.ingredient === 'laksa-broth' ? 'Broth' : tile.ingredient === 'kway-teow' ? 'Kway teow' : tile.ingredient.charAt(0).toUpperCase() + tile.ingredient.slice(1);
+  if (tile.ingredient) return ingredientName(tile.ingredient);
   if (tile.stationType === 'dish-rack') return tile.container === 'bowl' ? 'Bowls' : tile.container === 'cup' ? 'Cups' : 'Plates';
   const name = stationLabel(tile.stationType ?? '');
   return name;

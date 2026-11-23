@@ -29,6 +29,7 @@ export type Tile =
 export interface Level {
   /** Optional clearance beside neighbouring tutorial labels (TR-055). */
   readonly labelInset?: number;
+  readonly insetCrateLabels?: boolean;
   readonly venue?: 'kopitiam' | 'hawker centre' | 'pasar malam' | 'zi char';
   readonly id: string;
   readonly name?: string;

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tabaoRush, createRound } from '../src/rules/game';
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
-import { WALL_Z, GOLD_BOX, POP_BOXES, VersusModel, hatchPosition, kitchenTop, versusProjectY } from './versus-model';
+import { WALL_Z, VersusModel, hatchPosition, kitchenTop, versusProjectY } from './versus-model';
 import { colourFor, tintFor, ViewModel } from './view-model';
 import { sameDrawing } from './view-key';
 import { saboPose, transportTick, type View } from './model';
@@ -66,11 +66,7 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
   expect(versusProjectY(0.5,height)-(frames[0]?.anchor[1] ?? Infinity)).toBeGreaterThan(144);
   expect(versusProjectY(0,height,WALL_Z)).toBeGreaterThan(144);
   expect(kitchenTop(height)).toBeGreaterThanOrEqual(55+89+(89*(PULSE_SCALE-1)/2)+13);
-  expect(GOLD_BOX.x+GOLD_BOX.width/2).toBe(960);
-  expect(POP_BOXES[0].x+POP_BOXES[1].x+POP_BOXES[0].width).toBe(1920);
   expect(VERSUS_PLAQUE_Y+55).toBeLessThanOrEqual(TILE*DEPTH);
-  expect(GOLD_BOX.y+GOLD_BOX.height).toBeLessThan(kitchenTop(height));
-  for(const box of POP_BOXES){expect(box.y+box.height).toBeLessThan(kitchenTop(height));expect(box.x).toBeGreaterThanOrEqual(453);expect(box.x+box.width).toBeLessThanOrEqual(1467);}
   for(const row of model.teams){
     expect(row.height).toBe(89);
     const out=model.trims[row.team];if(!out)throw new Error('Missing kitchen trim');
@@ -89,11 +85,11 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
 });
 it('places the actual top HUD inside the safe margin and hides co-op-only parts in versus',()=>{
   const box={x:0,y:0,width:0,height:0,visible:true};
-  tvHudPlacement(true,0,box);expect(box).toEqual({x:1482,y:758,width:119,height:89,visible:true});
+  tvHudPlacement(true,0,box);expect(box).toEqual({x:(1920-185)/2,y:55,width:185,height:89,visible:true});
   for(const i of [1,2])expect(tvHudPlacement(true,i,box).visible).toBe(false);
   for(const i of [0,1,2]){
     tvHudPlacement(false,i,box);
-    expect(box).toEqual({x:i===1?1680:1482,y:i===2?847:758,width:i===2?233:185,height:89,visible:true});
+    expect(box).toEqual({x:i===1?1680:1482,y:i===2?842:748,width:i===2?233:185,height:89,visible:true});
   }
   const v=view(),left=hatchPosition(v,v.kitchens[0]?.id ?? '',{x:0,y:0}),right=hatchPosition(v,v.kitchens[1]?.id ?? '',{x:0,y:0});
   expect(left.x).toBeLessThan(960);expect(right.x).toBeGreaterThan(960);expect(left.y).toBe(right.y);

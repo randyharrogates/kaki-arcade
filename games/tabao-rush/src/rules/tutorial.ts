@@ -25,7 +25,7 @@ export const TUTORIAL_STEPS = [
 /** Short counter, eight distinct starts, real crate, chopping board and placement rules. */
 // labelInset is display-only (host text placement), the φ step 13 px; rules never read it.
 export const TUTORIAL_LEVEL: Level = {
-  labelInset: 13, id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
+  labelInset: 13, insetCrateLabels: true, id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
   tiles: Array.from({ length: 48 }, (_, tile): Tile => {
     if (tile === 44) return { kind: 'station', stationId: 'tutorial-bin', stationType: 'bin' };
     if (tile === 9) return { kind: 'station', stationId: 'satay', ingredient: 'satay' };

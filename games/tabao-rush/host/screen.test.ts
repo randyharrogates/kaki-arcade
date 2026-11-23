@@ -1,3 +1,5 @@
+import { HUD_GOLD } from './content-bounds';
+import { cardPosition, scorePopPlacement } from './card-layout';
 import { cardLayout } from './card-layout';
 import { ROUTE_CARD } from './text';
 import type { Item } from '../src/rules/state';
@@ -142,7 +144,7 @@ it('drives the mounted update through changing cooks, items, station progress an
     expect(panel?.texture.dynamic).toBe(true);
     expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
     if(i===1){const previous=isolated.hud[0];expect(panel?.drawnBox.y).toBe(previous?.drawnBox.y);expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(13);}
-    if(i===2){const previous=isolated.hud[0];expect(panel?.drawnBox.x).toBe(previous?.drawnBox.x);expect(panel?.drawnBox.y).toBe((previous?.drawnBox.y ?? 0)+(previous?.drawnBox.height ?? 0));}
+    if(i===2){const previous=isolated.hud[0];expect(panel?.drawnBox.x).toBe(previous?.drawnBox.x);expect(panel?.drawnBox.y).toBe((previous?.drawnBox.y ?? 0)+(previous?.drawnBox.height ?? 0)+5);}
   }
   const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(1);
   isolated.destroy();
@@ -376,8 +378,12 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   const coop=createPanels(new Container(),assets,0);expect(coop.gold).toBeUndefined();expect(coop.teamPanels).toHaveLength(0);
   const panels=createPanels(new Container(),assets,v.stations.length,[],true);
   const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
-  panels.update(active,false);panels.render(120,false);
-  expect(panels.gold?.sprite.y).toBe(847);expect(panels.gold?.canvas.height).toBe(89);
+  panels.update(active,false);
+  const gold=panels.gold;if(!gold)throw new Error('Missing gold');
+  const start={x:gold.sprite.x,y:gold.sprite.y};let previousDistance=Infinity;
+  for(const step of [100,103,106,110,120]){panels.render(step,false);const sprite=gold.sprite;const distance=Math.hypot(sprite.x-HUD_GOLD.x,sprite.y-HUD_GOLD.y);expect(distance).toBeLessThanOrEqual(previousDistance);previousDistance=distance;expect(sprite.x).toBeGreaterThanOrEqual(55);expect(sprite.y).toBeGreaterThanOrEqual(55);expect(sprite.x+HUD_GOLD.width).toBeLessThanOrEqual(1865);expect(sprite.y+HUD_GOLD.height).toBeLessThanOrEqual(1025);}
+  expect(start.y).not.toBe(HUD_GOLD.y);expect(previousDistance).toBe(0);
+  expect(panels.gold?.sprite.y).toBe(HUD_GOLD.y);expect(panels.gold?.canvas.height).toBe(89);
   expect(drawn.map(d=>d.value)).toContain('Chicken');expect(drawn.map(d=>d.value)).toContain('Gold · 200');
   for(const value of ['Chicken rice','Gold · 200'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
@@ -385,16 +391,23 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   expect(panels.goldExit?.sprite.visible).toBe(true);expect(panels.goldExit?.sprite.alpha).toBeLessThan(1);expect(panels.goldExit?.sprite.scale.x).toBeLessThan(1);
   panels.render(125,true);expect(panels.goldExit?.sprite.visible).toBe(false);expect(panels.teamPanels[0]?.sprite.scale.x).toBe(1);
   panels.update({...active,tick:130,orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
-  const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(1256);expect(pop?.sprite.y).toBe(842);
-  expect((pop?.sprite.y ?? 0)+55).toBeLessThanOrEqual(1025);
+  const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(scorePopPlacement(true,0).x);expect(pop?.sprite.y).toBe(scorePopPlacement(true,0).y+13);
+  if(!pop)throw new Error('Missing pop');
+  const slot=scorePopPlacement(true,0),startY=pop.sprite.y;
+  panels.render(136,false);expect(pop.sprite.y).toBeLessThan(startY);expect(pop.sprite.y).toBeGreaterThan(slot.y);
+  expect(pop.sprite.y+pop.texture.frame.height).toBeLessThanOrEqual(slot.y+slot.height);
+  const {duration,exitDuration}=await import('../../../packages/ui/src/motion-tokens');
+  panels.render(130+(duration.slow+1000+exitDuration('base')/2)*60/1000,false);
+  expect(pop.sprite.alpha).toBeGreaterThan(0);expect(pop.sprite.alpha).toBeLessThan(1);
+  panels.render(136,true);expect(pop.sprite.y).toBe(slot.y);expect(pop.sprite.alpha).toBe(1);
   const served=(team:number,step:number)=>({type:'served' as const,step,kitchen:v.kitchens[team]?.id ?? '',order:step,dish:'chicken-rice',cook:team===0?'a':'b',seat:team+1,points:100,tip:20,delta:120});
   panels.update({...active,tick:131,orderEvents:[served(0,130),served(0,131),served(1,131)]},true);
   expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
   expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
   const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
-  expect(blue?.sprite.x).toBe(1256);
+  expect(blue?.sprite.x).toBe(scorePopPlacement(true,0).x);
   for(const value of ['+100','Tip +20'])expect(drawn).toContainEqual(expect.objectContaining({value,x:0,textAlign:'left'}));
-  expect(blue?.sprite.y).toBe(918);
+  expect(blue?.sprite.y).toBe(scorePopPlacement(true,1).y);
   const sameStep={...active,tick:132,orderEvents:[{...served(0,132),order:20},{...served(0,132),order:21}]};
   panels.update(sameStep,true);
   const uploads=metrics.uploads,draws=drawn.length;
@@ -514,9 +527,9 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===cardLayout(versus).width&&texture.source.pixelHeight===ROUTE_CARD.height);
   expect(cardTextures).toHaveLength(12);
   expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*cardLayout(versus).width*ROUTE_CARD.height*4);
-  for(const rows of panels.routeRows.values()){expect(rows).toHaveLength(1);for(const row of rows){
+  for(const row of panels.routeRows.values()){
     expect(row.canvas.width).toBe(cardLayout(versus).width);expect(row.canvas.height).toBe(ROUTE_CARD.height-55-34);
-  }}
+  }
   expect(draws.every(calls=>calls.length===0)).toBe(true);
   if(!versus){
     const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
@@ -526,12 +539,12 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
     const layer=stage.children.find(s=>s.zIndex===100000);
     const card=layer?.children.find(s=>s.children.length===3&&s.visible);
     const row=card?.children[2] as Pixi.Sprite;
-    expect(row.visible).toBe(true);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.[0]?.texture);
+    expect(row.visible).toBe(true);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
     const active={...view,tick:179,kitchens:[{...kitchen,orders:[{id:1,dish:'chicken-rice',remaining:2400,total:3600,warning:false,arrivalStep:0}]}]};
-    panels.update(active,false);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.[0]?.texture);
+    panels.update(active,false);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
     const allocated={rasters:metrics.rasters,textures:metrics.textures};
     panels.update({...active,tick:180},false);
-    expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.[0]?.texture);
+    expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
     panels.render(180,false);panels.render(186,true);
     expect(row.alpha).toBe(1);
     expect({rasters:metrics.rasters,textures:metrics.textures}).toEqual(allocated);
@@ -566,7 +579,7 @@ it.each([false,true])('PERF-001 patience-only card updates preserve titles witho
 });
 
 it.each([false,true])('TR-032 overflow follows its own row and only rerasterises on count changes (%s)',async versus=>{
-  const fillText=vi.fn();
+  const inks:unknown[]=[];const fillText=vi.fn((value:string)=>{if(value.startsWith('+'))inks.push(Reflect.get(ctx,'fillStyle'));});
   const ctx=new Proxy({fillText,measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container,Sprite}=await import('pixi.js');
@@ -576,10 +589,11 @@ it.each([false,true])('TR-032 overflow follows its own row and only rerasterises
   const kitchen=view.kitchens[0];if(!kitchen)throw new Error('Fixture');
   const orders=Array.from({length:6},(_,id)=>({id,dish:'laksa',remaining:2400,total:3600,warning:false,arrivalStep:0}));
   const publication={...view,versus,stations:[],kitchens:versus?[{...kitchen,id:'red',orders:orders.slice(0,3)},{...kitchen,id:'blue',orders:orders.slice(3)}]:[{...kitchen,orders}]};
-  fillText.mockClear();panels.update(publication,true);
-  expect(fillText.mock.calls.filter(c=>String(c[0]).startsWith('+')).map(c=>String(c[0]))).toEqual(versus?['+2','+2']:['+3']);
+  fillText.mockClear();inks.length=0;panels.update(publication,true);
+  const {teamTheme}=await import('./versus-model');if(versus)expect(inks).toEqual([teamTheme(0).colour,teamTheme(1).colour]);
+  expect(fillText.mock.calls.filter(c=>c[0].startsWith('+')).map(c=>c[0])).toEqual(versus?['+2','+2']:['+3']);
   const badges=panels.layer.children.filter(c=>c instanceof Sprite&&c.visible&&c.texture.source.pixelWidth===55);
-  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[[503,ROUTE_CARD.y],[1211,ROUTE_CARD.y]]:[[1414,ROUTE_CARD.y]]);
+  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[0,1].map(team=>[cardPosition(true,team,0)+cardLayout(true).width+8,ROUTE_CARD.y]):[[1414,ROUTE_CARD.y]]);
   for(const factor of [1,2/3])for(const badge of badges){
     const badgeWidth=55;
     expect((badge.x+badgeWidth)*factor).toBeLessThanOrEqual(1865*factor);
@@ -611,13 +625,21 @@ it('TR-033 previews only changed cook/station pairs and reuses prepared level st
     preview.mockClear();
     const stations=view.stations.map((station,index)=>index===0?{...station,fire:!station.fire}:station);
     glows.update({...view,items:changed,stations});expect(preview).toHaveBeenCalledTimes(8);expect(prepare).not.toHaveBeenCalled();
+    let context:View={...view,items:changed,stations};
+    for(const change of [{tutorial:{step:1,done:[]}},{pantry:{ingredient:0,plates:0,refillAt:1000}},{gold:{dish:'satay',nextAt:1000}},{sabo:[]}]){
+      preview.mockClear();context={...context,...change};glows.update(context);
+      const teaching=context.stations.filter(station=>station.type==='serving'||station.type==='dish-rack');
+      expect(preview).toHaveBeenCalledTimes(teaching.length*8);
+      for(const station of teaching)expect(preview.mock.calls.some(call=>call[2]===station.tile)).toBe(true);
+      expect(prepare).not.toHaveBeenCalled();
+    }
     glows.destroy();
   }finally{preview.mockRestore();prepare.mockRestore();}
 });
 
 it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star icons with 34px labels (%s)',async versus=>{
-  const drawn:{value:string;font:string}[]=[];
-  const ctx=new Proxy({font:'',fillText:(value:string)=>drawn.push({value,font:ctx.font}),measureText:(value:string)=>({width:value.length*Number(/([0-9]+)px/.exec(ctx.font)?.[1] ?? 34)*0.5}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const drawn:{value:string;font:string;x:number;y:number;width:number}[]=[];
+  const ctx=new Proxy({font:'',fillText:(value:string,x:number,y:number,maxWidth?:number)=>drawn.push({value,font:ctx.font,x,y,width:Math.min(ctx.measureText(value).width,maxWidth ?? Infinity)}),measureText:(value:string)=>({width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[/(\d+)px/.exec(ctx.font)?.[1] ?? '34']?.[c] ?? 34),0)}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
   const {FIRST_KITCHEN}=await import('../src/levels/catalogue');
@@ -633,7 +655,38 @@ it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star i
   expect(drawn.filter(d=>d.value==='9999'&&d.font.startsWith('55px'))).toHaveLength(versus?2:1);
   if(!versus)expect(drawn.filter(d=>d.value==='★'&&d.font.startsWith('55px'))).toHaveLength(3);
   for(const panel of panels.hud.filter(p=>p.sprite.visible))expect(panel.drawnBox.height).toBe(89);
-  if(versus)for(const panel of panels.teamPanels){expect(panel.canvas.width).toBe(119);expect(panel.canvas.height).toBe(89);}
+  if(versus)for(const panel of panels.teamPanels){expect(panel.canvas.width).toBe(377);expect(panel.canvas.height).toBe(89);}
+  for(const value of drawn.filter(entry=>entry.font.startsWith('55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?233:185)-13);}
   drawn.length=0;panels.update(active,true);expect(drawn).toEqual([]);
+  for(const seconds of [208,599]){
+    drawn.length=0;panels.update({...active,timer:{...active.timer,remaining:seconds*60}},true);
+    const value=drawn.find(entry=>entry.value===(seconds===208?'3:28':'9:59'));expect(value).toBeDefined();
+    expect(value?.x).toBe(13);expect(value?.y).toBe(76);expect((value?.x ?? 0)+(value?.width ?? 0)).toBeLessThanOrEqual((panels.hud[0]?.drawnWidth ?? 0)-13);
+  }
   panels.destroy();
+});
+
+it('TR-032 stage snaps first publication and animates two levels with the same x but different y',async()=>{
+ const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+ vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+ vi.stubGlobal('matchMedia',()=>({matches:false}));let frame:FrameRequestCallback=()=>{};
+ vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>{frame=callback;return 1;});vi.stubGlobal('cancelAnimationFrame',()=>{});
+ let now=1000;const time=vi.spyOn(performance,'now').mockImplementation(()=>now);
+ const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+ const base=tabaoRush.publicView(state) as View;
+ const first={...base.level,id:'stage-first',width:15,height:4,tiles:Array.from({length:60},()=>({kind:'floor' as const}))};
+ const second={...first,id:'stage-second',height:5,tiles:Array.from({length:75},()=>({kind:'floor' as const}))};
+ const rules=await import('../src/levels/round'),selection=vi.spyOn(rules,'roundLevel').mockReturnValue(second);
+ try{
+  const {kitchenFit}=await import('./content-bounds'),{createScreen}=await import('./screen');
+  const a=kitchenFit(15,4),b=kitchenFit(15,5);expect(a.x).toBe(b.x);expect(a.y).not.toBe(b.y);
+  const view={...base,level:first,roundLevelId:second.id,phase:'play' as const,stations:[],cooks:[],items:[],kitchens:[],orderEvents:[]};
+  const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
+  expect(stage.position.x).toBe(a.x);expect(stage.position.y).toBe(a.y);expect(stage.scale.x).toBe(a.scale);
+  now=1100;screen?.update({view:{...view,level:second,tick:1},width:1920,height:1080});
+  frame(now+100);expect(stage.position.x).toBe(b.x);expect(stage.position.y).toBeGreaterThan(Math.min(a.y,b.y));expect(stage.position.y).toBeLessThan(Math.max(a.y,b.y));
+  frame(now+1000);expect(stage.position.y).toBe(b.y);expect(stage.scale.x).toBe(b.scale);
+  screen?.destroy();
+ }finally{selection.mockRestore();time.mockRestore();}
 });

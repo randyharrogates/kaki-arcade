@@ -50,6 +50,7 @@ export function createStationGlows(stage: Container, capacity: number) {
   const contents: (Item | null | undefined)[] = Array.from({length:capacity});
   const fires = new Uint8Array(capacity), done = new Uint8Array(capacity);
   const orderIds = new Int32Array(12).fill(-1);
+  let tutorialStep:number|undefined,pantry:View['pantry'],gold:View['gold'],sabo:View['sabo'];
   let level: View['level'] | undefined;
   let cachedCount = -1, rebuilds = 0, prepared:TabaoState|undefined;
   const dirtyCooks=new Uint8Array(8),dirtyStations=new Uint8Array(capacity);
@@ -59,7 +60,9 @@ export function createStationGlows(stage: Container, capacity: number) {
     get rebuilds(){return rebuilds;},
     update(view: View) {
       const reset=level!==view.level || cachedCount!==view.cooks.length;
-      let acceptanceChanged=reset,ordersChanged=false;dirtyCooks.fill(reset?1:0);dirtyStations.fill(reset?1:0);
+      const contextChanged=tutorialStep!==view.tutorial?.step||pantry!==view.pantry||gold!==view.gold||sabo!==view.sabo;
+      tutorialStep=view.tutorial?.step;pantry=view.pantry;gold=view.gold;sabo=view.sabo;
+      let acceptanceChanged=reset||contextChanged,ordersChanged=false;dirtyCooks.fill(reset?1:0);dirtyStations.fill(reset?1:0);
       for(let ci=0;ci<8;ci++){
         let held: Item | undefined;
         const cook=view.cooks[ci];
@@ -69,6 +72,7 @@ export function createStationGlows(stage: Container, capacity: number) {
       for(let si=0;si<capacity;si++){
         const station=view.stations[si],fire=station?.fire?1:0,finished=station?.status==='done'?1:0;
         if(contents[si]!==station?.contents||fires[si]!==fire||done[si]!==finished){acceptanceChanged=true;dirtyStations[si]=1;}
+        if(contextChanged&&(station?.type==='serving'||station?.type==='dish-rack'))dirtyStations[si]=1;
         contents[si]=station?.contents;fires[si]=fire;done[si]=finished;
       }
       let oi=0;

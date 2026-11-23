@@ -16,7 +16,7 @@ export function tutorialOutline(step: number, level: View['level']) {
   const bottom = Math.max(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height) + TILE * DEPTH));
   // Border-box: the 8 px stroke sits outside the tile. Chop labels sit at
   // baseline 100, only 3.92 px above its bottom; reserve 13 px for descenders.
-  const labelClearance = (step === 1 || step === 4) ? space[13] : 0;
+  const labelClearance = tiles.some(tile=>{const entry=level.tiles[tile];return entry?.kind==='station'&&!entry.ingredient;}) ? space[13] : 0;
   const outset = space[8];
   return {
     x: left - TUTORIAL_OFFSET - outset,
