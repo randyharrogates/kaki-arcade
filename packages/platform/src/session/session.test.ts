@@ -163,8 +163,8 @@ describe('authoritative session', () => {
       expect(JSON.stringify(s.events)).not.toContain('private-game-secret');
       expect(() => { s.frame(); }).not.toThrow();
     });
-  it('PLAT-030 multi-second stalls cap catch-up at six and freeze exactly at natural end', () => {
-    const s = setup(); s.frame(5000); expect(s.session.step).toBe(6); s.frame(); expect(s.session.step).toBe(7);
+  it('PLAT-030 multi-second stalls retain debt, cap each frame at six and freeze exactly at natural end', () => {
+    const s = setup(); s.frame(5000); expect(s.session.step).toBe(6); s.frame(); expect(s.session.step).toBe(12);
     const short = setup(1, fixture, 2); short.frame(5000); expect(short.session.step).toBe(2);
   });
   it('PLAT-030 NET-001 same seed and borrowed per-step recording replay to identical hash', () => {

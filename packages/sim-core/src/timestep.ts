@@ -10,7 +10,8 @@ export const DEFAULT_STEP_MS = 1000 / 60;
 /**
  * Most steps one advance may run. 6 steps is 100 ms, the longest frame docs/PERFORMANCE.md
  * tolerates anywhere (PERF-002); anything longer is a stall, and the time beyond the cap is
- * dropped so the game slows briefly and never spirals trying to catch up.
+ * discarded by default. Production sessions retain the excess as debt, repaid over later
+ * frames within this same per-frame budget. Neither policy runs an unbounded frame.
  */
 export const DEFAULT_MAX_CATCH_UP_STEPS = 6;
 
@@ -23,6 +24,8 @@ export interface StepClockOptions {
   stepMs?: number;
   /** Cap on steps per advance. Default 6. */
   maxCatchUpSteps?: number;
+  /** Keep excess whole steps as debt for later frames instead of discarding time. */
+  retainBacklog?: boolean;
   /**
    * When above 0, an elapsed time within this many milliseconds of a whole number of steps is
    * treated as exactly that many. A 60 Hz display reports frames of 16.6 to 16.8 ms; without
@@ -37,8 +40,9 @@ export interface StepClockOptions {
 export interface StepClock {
   readonly stepMs: number;
   readonly maxCatchUpSteps: number;
+  readonly retainBacklog: boolean;
   readonly snapToleranceMs: number;
-  /** Real time received but not yet simulated. Always from 0 up to (not including) `stepMs`. */
+  /** Real time received but not yet simulated. May include whole steps when retainBacklog is enabled. */
   accumulatorMs: number;
   /** Steps the last advance asked for. */
   steps: number;
@@ -69,6 +73,7 @@ export function createStepClock(options: StepClockOptions = {}): StepClock {
   return {
     stepMs,
     maxCatchUpSteps,
+    retainBacklog: options.retainBacklog ?? false,
     snapToleranceMs,
     accumulatorMs: 0,
     steps: 0,
@@ -99,11 +104,13 @@ export function advanceClock(clock: StepClock, elapsedMs: number): number {
 
   let dropped = 0;
   if (steps > clock.maxCatchUpSteps) {
-    dropped = (steps - clock.maxCatchUpSteps) * stepMs;
+    const excess = (steps - clock.maxCatchUpSteps) * stepMs;
+    if (clock.retainBacklog) accumulator += excess;
+    else dropped = excess;
     steps = clock.maxCatchUpSteps;
   }
 
-  let alpha = accumulator / stepMs;
+  let alpha = (accumulator % stepMs) / stepMs;
   if (alpha >= 1) alpha = 0;
 
   clock.accumulatorMs = accumulator;

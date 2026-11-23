@@ -1,5 +1,6 @@
 // C-10 review: Rabakz run through createSession and the harness with identical inputs.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as simCore from '@kaki/sim-core';
 import { applyPhoneEvent } from '@kaki/platform';
 import { QUESTION_DATA, questionData, rabakz } from './index';
 import type { Question } from './index';
@@ -88,33 +89,38 @@ it('PLAT-008 RZ-014 late seat waits safely, starts next question at zero and pre
 
 
 it('RZ-004 emits drops held in reveal before the next real question starts', () => {
-  const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
-  t.session.advance(200); // starts the phone resend throttle
-  t.tap('seat-1', 'skip', 'skip');
-  t.session.advance(1000 / 60);
-  expect(t.session.state?.phase).toBe('reveal');
-  t.session.advance(1000 / 60 * 8); // hold a 33 ms remainder in reveal
-  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
-  t.session.advance(200); // threshold crossed before the phone throttle expires
-  expect(t.session.state?.phase).toBe('reveal');
-  const corrections = t.events.filter(e => e.type === 'clock-resync');
-  expect(corrections).toHaveLength(2);
-  expect(corrections[1]?.droppedMs).toBeCloseTo(1000 / 60 * 8);
-  const deliveredInReveal = t.events.length;
-  for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
-  expect(t.session.state).toMatchObject({ phase: 'question', round: 1 });
-  expect(t.events).toHaveLength(deliveredInReveal);
-  // A sub-threshold reveal remainder cannot suppress a later in-question stall.
-  t.tap('seat-1', 'skip', 'skip');
-  t.session.advance(1000 / 60);
-  t.session.advance(1000 / 60 * 8);
-  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
-  for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
-  expect(t.session.state).toMatchObject({ phase: 'question', round: 2 });
-  t.session.advance(8000);
-  const later = t.events.filter(e => e.type === 'clock-resync');
-  expect(later).toHaveLength(3);
-  expect(later[2]?.droppedMs).toBeCloseTo(7900 + 1000 / 60 * 2);
+  // Preserve all discard-correction assertions in the explicit custom-loop fallback.
+  const create = simCore.createSimLoop;
+  const discard = vi.spyOn(simCore, 'createSimLoop').mockImplementation(options => create({ ...options, retainBacklog: false }));
+  try {
+    const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
+    t.session.advance(200); // starts the phone resend throttle
+    t.tap('seat-1', 'skip', 'skip');
+    t.session.advance(1000 / 60);
+    expect(t.session.state?.phase).toBe('reveal');
+    t.session.advance(1000 / 60 * 8); // hold a 33 ms remainder in reveal
+    expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
+    t.session.advance(200); // threshold crossed before the phone throttle expires
+    expect(t.session.state?.phase).toBe('reveal');
+    const corrections = t.events.filter(e => e.type === 'clock-resync');
+    expect(corrections).toHaveLength(2);
+    expect(corrections[1]?.droppedMs).toBeCloseTo(1000 / 60 * 8);
+    const deliveredInReveal = t.events.length;
+    for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
+    expect(t.session.state).toMatchObject({ phase: 'question', round: 1 });
+    expect(t.events).toHaveLength(deliveredInReveal);
+    // A sub-threshold reveal remainder cannot suppress a later in-question stall.
+    t.tap('seat-1', 'skip', 'skip');
+    t.session.advance(1000 / 60);
+    t.session.advance(1000 / 60 * 8);
+    expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
+    for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
+    expect(t.session.state).toMatchObject({ phase: 'question', round: 2 });
+    t.session.advance(8000);
+    const later = t.events.filter(e => e.type === 'clock-resync');
+    expect(later).toHaveLength(3);
+    expect(later[2]?.droppedMs).toBeCloseTo(7900 + 1000 / 60 * 2);
+  } finally { discard.mockRestore(); }
 });
 
 it('RZ-012 D-371 free-for-all started with four stays free-for-all after running joins to eight', () => {

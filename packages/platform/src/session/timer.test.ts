@@ -1,4 +1,13 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import type * as SimCore from '@kaki/sim-core';
+
+// Keep testing the correction fallback when a custom loop explicitly drops time.
+// Production sessions retain debt; their clock fidelity is covered separately.
+vi.mock('@kaki/sim-core', async importOriginal => {
+  const actual = await importOriginal<typeof SimCore>();
+  return { ...actual, createSimLoop: (options: Parameters<typeof actual.createSimLoop>[0]) =>
+    actual.createSimLoop({ ...options, retainBacklog: false }) };
+});
 import { twin } from './testing.fixture';
 import { timerPauseLayout } from './index';
 import { fixture } from './session.fixture';

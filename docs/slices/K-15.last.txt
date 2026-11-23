@@ -1,12 +1,11 @@
-K-15 round 8 implemented in K-15c; no git/browser/UAT commands.
-D-466 clock: reject sampled rate<0.95; independent empty-read15s bound; last rate on errors.
-D-466 marker focus crosses columns via phone Up/Down; helper keyboard branch removed.
-K-04 app fault fixed: disabled latest props no longer discard original held release/revision.
-P-07 stale phase decoder fixed; reveal exact own-hand privacy checks; text-free only reveal.
-X-12 intentional capture misread as slot overflow; separate strict capture/visual bounds.
-X-12 navigation/fetch faults aggregate once; C-09 identity/status geometry strengthened.
-Portrait CSS guard bounded to matching brace; Wok decision citation updated.
-R7 targeted tests rerun; stale disabled-faces exact fingerprint migrated; rechecks pass.
-Evidence/logs/geometry audit retained under uat/evidence/K-15/round8/.
-Round-8 classifications and full assertion old→new table appended to docs/slices/K-15.md.
-Integrator owns browser visual/UAT acceptance and T-17/T-10/X-13 next-round results.
+K-15 round 9 implemented in K-15c; no git or browser commands.
+Clock app fault: fixed-step cap discarded elapsed time beyond six steps/frame.
+Production sessions now retain debt and repay deterministic fixed steps within the same six-step budget.
+Compiled clock: quiet 1.000→1.000; recurring 250ms stalls 0.850→1.000; 500ms stalls 0.600→1.000.
+Eight-player Wok test: 210 game seconds in 210 simulated real seconds; ≤1% drift, ≤6 steps/callback.
+Pause/debt, exact end, interpolation and replay tests pass; correction assertions preserved in explicit discard fixtures.
+T-10 scoped to live non-ghost layout, adds exactly-one-stick check; inert ghost regression tested.
+40 unique targeted/importer files, 498 tests pass after adapter/Rabakz discard-fixture rechecks; initial failures retained.
+Root/build tsc, changed ESLint, design lint and T-10 node --check passed.
+Evidence kept under uat/evidence/K-15/round9/; mechanism, file:line, old→new table and Requests in K-15.md.
+Integrator owns quiet-machine production browser T-17/PERF-001 and T-10 visual acceptance.

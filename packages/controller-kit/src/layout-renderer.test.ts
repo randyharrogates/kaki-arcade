@@ -804,3 +804,25 @@ it('CTRL-001 enabled sticks omit aria-disabled while unused sticks expose it', (
   expect(Stick({onChange:vi.fn()}).props['aria-disabled']).toBeUndefined();
   expect(Stick({onChange:vi.fn(),disabled:true}).props['aria-disabled']).toBe(true);
 });
+
+it('CTRL-001 CTRL-003 transition keeps one live stick and its outgoing copy cannot interact', () => {
+  const layout: Layout = { revision: 1, controls: [{ kind: 'stick', id: 'move' }] };
+  const tree = engine(layout);
+  expect(children(tree).filter(node => (node.props as Record<string, unknown>)['data-part'] === 'move')).toHaveLength(1);
+  const old = new PrivateNode(), root = new PrivateNode(), parent = new PrivateNode();
+  parent.append(root);
+  const metadata = new Map<string, string>();
+  Object.assign(old, { setAttribute: (key: string, value: string) => { metadata.set(key, value); } });
+  Object.assign(root, { parentElement: parent, cloneNode: () => old });
+  root.querySelector = () => null;
+  const ref = hooks.refs[0]; if (!ref) throw Error('Missing engine ref'); ref.current = root;
+  const next = engine({ ...layout, revision: 2, controls: [...layout.controls, { kind: 'text', id: 'lesson', text: 'Next lesson' }] });
+  hooks.effects[5]?.();
+  expect(parent.children).toContain(old);
+  expect(old.classes.has('ka-layout-ghost')).toBe(true);
+  expect(old.inert).toBe(true);
+  expect(metadata.get('aria-hidden')).toBe('true');
+  expect(children(next).filter(node => (node.props as Record<string, unknown>)['data-part'] === 'move')).toHaveLength(1);
+  const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
+  expect(css).toMatch(/\.ka-layout-ghost, \.ka-layout-ghost \* \{ pointer-events: none !important;/);
+});

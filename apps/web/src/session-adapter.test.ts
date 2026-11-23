@@ -1,3 +1,4 @@
+import * as simCore from '@kaki/sim-core';
 import type { View } from '../../../games/tabao-rush/host/model';
 import { BUTTON as WIRE_BUTTON } from '@kaki/protocol';
 import { describe, expect, it, vi } from 'vitest';
@@ -334,26 +335,33 @@ it('TR-054 Play again restarts the real cached registration with the played leve
 });
 
 it('RZ-004 delivers a clock correction even when the display key is stable', async () => {
+  // Exercise the explicit discard-mode fallback without weakening correction checks.
+  const create = simCore.createSimLoop;
+  const discard = vi.spyOn(simCore, 'createSimLoop').mockImplementation(options => create({ ...options, retainBacklog: false }));
   const f = fixture();
-  f.game.isOver = () => false;
-  let key = 'question-5';
-  f.load.mockResolvedValue({ game: f.game, viewKey: () => key } as Awaited<ReturnType<typeof f.load>>);
-  await f.adapter.start('test', f.room);
-  f.frame(8000);
-  expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
-  expect(f.display?.clockResync?.sequence).toBe(1);
-  const correction = f.events.at(-1);
-  if (correction?.type !== 'clock-resync') throw new Error('Missing TV correction');
-  expect(f.display?.clockResync).toEqual({ droppedMs: correction.droppedMs, sequence: correction.sequence });
-  expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display?.clockResync });
-  key = 'scoreboard'; f.frame(17);
-  expect(f.display?.clockResync).toBeUndefined();
-  key = 'question-6'; f.frame(17);
-  expect(f.display?.clockResync).toBeUndefined();
-  f.adapter.stop();
+  try {
+    f.game.isOver = () => false;
+    let key = 'question-5';
+    f.load.mockResolvedValue({ game: f.game, viewKey: () => key } as Awaited<ReturnType<typeof f.load>>);
+    await f.adapter.start('test', f.room);
+    f.frame(8000);
+    expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
+    expect(f.display?.clockResync?.sequence).toBe(1);
+    const correction = f.events.at(-1);
+    if (correction?.type !== 'clock-resync') throw new Error('Missing TV correction');
+    expect(f.display?.clockResync).toEqual({ droppedMs: correction.droppedMs, sequence: correction.sequence });
+    expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display?.clockResync });
+    key = 'scoreboard'; f.frame(17);
+    expect(f.display?.clockResync).toBeUndefined();
+    key = 'question-6'; f.frame(17);
+    expect(f.display?.clockResync).toBeUndefined();
+  } finally { f.adapter.stop(); discard.mockRestore(); }
 });
 
 it('RZ-004 same-frame view clear then correction set retains the new correction immutably', async () => {
+  // Exercise the explicit discard-mode fallback without weakening correction checks.
+  const create = simCore.createSimLoop;
+  const discard = vi.spyOn(simCore, 'createSimLoop').mockImplementation(options => create({ ...options, retainBacklog: false }));
   const f = fixture();
   f.game.isOver = () => false;
   let key = 'scoreboard';
@@ -368,7 +376,7 @@ it('RZ-004 same-frame view clear then correction set retains the new correction 
     expect(f.display?.clockResync).toMatchObject({ sequence: 2 });
     expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
     // The mounted leaf records sequence 2 without applying it (question-timer.dom.test.ts).
-  } finally { f.adapter.stop(); }
+  } finally { f.adapter.stop(); discard.mockRestore(); }
 });
 
 it('PERF-030 DEV observer sees consumed frames and completion; links own wire sends', async () => {

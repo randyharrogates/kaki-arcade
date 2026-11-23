@@ -359,3 +359,22 @@ describe('runSteps', () => {
     expect(runSteps(addStep, { ticks: 0, sum: 0, timeMs: 0 }, [1]).timeMs).toBe(DEFAULT_STEP_MS);
   });
 });
+
+it('PLAT-032 retains stall debt with bounded work, fractional interpolation and deterministic recovery', () => {
+  const clock = createStepClock({ retainBacklog: true });
+  let steps = advanceClock(clock, 5007);
+  expect(steps).toBe(6);
+  expect(clock.accumulatorMs).toBeCloseTo(4907);
+  expect(clock.alpha).toBeCloseTo(0.42);
+  for (let i = 0; i < 60; i++) {
+    const ran = advanceClock(clock, DEFAULT_STEP_MS);
+    expect(ran).toBeLessThanOrEqual(6);
+    steps += ran;
+  }
+  expect(steps * DEFAULT_STEP_MS).toBeCloseTo(6000);
+  expect(clock.accumulatorMs).toBeCloseTo(7);
+  expect(clock.totalDroppedMs).toBe(0);
+  advanceClock(clock, 1000);
+  resetClock(clock);
+  expect(advanceClock(clock, DEFAULT_STEP_MS)).toBe(1);
+});
