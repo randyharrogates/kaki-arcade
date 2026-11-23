@@ -20,7 +20,7 @@ export function itemDrawCap(assets:Assets){
 const NO_LAYERS:readonly Layer[]=[];
 /** Content changes rebuild composition; movement reuses the same pooled drawing records. */
 export function createItemModels(assets:Assets,cap=itemDrawCap(assets),pool?:{overflow:number}){
-  const entries=Array.from({length:ITEM_CAP},()=>({id:-1,kind:'',ingredient:undefined as Item['ingredient'],container:undefined as Item['container'],contents:undefined as Item['contents'],cup:undefined as Item['cup'],processes:undefined as Item['processes'],used:0,overflow:0,draws:Array.from({length:cap},()=>({packed:undefined as Packed|undefined,x:0,y:0,scale:1,order:0}))}));
+  const entries=Array.from({length:ITEM_CAP},()=>({id:-1,kind:'',ingredient:undefined as Item['ingredient'],container:undefined as Item['container'],contents:undefined as Item['contents'],cup:undefined as Item['cup'],processes:undefined as Item['processes'],used:0,overflow:0,left:0,top:0,right:0,bottom:0,draws:Array.from({length:cap},()=>({packed:undefined as Packed|undefined,x:0,y:0,scale:1,order:0}))}));
   const slots=new Map<number,number>();let next=0;
   return itemModel;
   function itemModel(item:Item){
@@ -28,7 +28,16 @@ export function createItemModels(assets:Assets,cap=itemDrawCap(assets),pool?:{ov
     if(slot===undefined){slot=next;next=(next+1)%ITEM_CAP;const old=entries[slot];if(old)slots.delete(old.id);slots.set(item.id,slot);}
     const model=entries[slot];if(!model)return invalidSlot();
     if(model.id===item.id&&model.kind===item.kind&&model.ingredient===item.ingredient&&model.container===item.container&&model.contents===item.contents&&model.cup===item.cup&&model.processes===item.processes)return model;
-    return rebuild(model,item);
+    rebuild(model,item);
+    model.left=Infinity;model.top=Infinity;model.right=-Infinity;model.bottom=-Infinity;
+    for(let i=0;i<model.used;i++){
+      const d=model.draws[i],f=d?.packed?.frame;if(!d||!f)continue;
+      const left=d.x+(f.trim[0]-f.anchor[0])*d.scale,top=d.y+(f.trim[1]-f.anchor[1])*d.scale;
+      model.left=Math.min(model.left,left);model.top=Math.min(model.top,top);
+      model.right=Math.max(model.right,left+f.rect[2]*d.scale);model.bottom=Math.max(model.bottom,top+f.rect[3]*d.scale);
+    }
+    if(!model.used)model.left=model.top=model.right=model.bottom=0;
+    return model;
   }
   function rebuild(model:typeof entries[number],item:Item){
     model.id=item.id;model.kind=item.kind;model.ingredient=item.ingredient;model.container=item.container;model.contents=item.contents;model.cup=item.cup;model.processes=item.processes;model.used=0;model.overflow=0;

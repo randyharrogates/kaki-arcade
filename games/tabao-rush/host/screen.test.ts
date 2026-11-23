@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { glyphWidths } from './text-widths.fixture';
 import { RECIPE_LABELS } from './view-model';
@@ -42,7 +43,8 @@ vi.mock('pixi.js',()=>{
   class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={pixelWidth:89,pixelHeight:89,update(){metrics.uploads++;},resize(){}};update(){}constructor(){metrics.textures++;}static from(canvas:{width:number;height:number}){const t=new Texture();t.source.pixelWidth=canvas.width;t.source.pixelHeight=Math.floor(canvas.height);return t;}destroy(){}}
   class Sprite extends Container{override getBounds(){return {x:this.x,y:this.y,width:(this.texture?.source.pixelWidth ?? 0)*(this.scale.x||1),height:(this.texture?.source.pixelHeight ?? 0)*(this.scale.y||1)};}texture:Texture|undefined;tint=0;constructor(texture?:Texture){super();this.texture=texture;}}
   class Application{stage=new Container();canvas={style:{},setAttribute(){}};renderer={prepare:{async upload(textures:unknown[]){preparedTextures.values=textures;}}};async init(){apps.stages.push(this.stage);}stop(){}render(){}destroy(){}}
-  return {Container,Texture,Sprite,Application};
+  class Rectangle { constructor(readonly x:number,readonly y:number,readonly width:number,readonly height:number){} }
+  return {Container,Texture,Sprite,Application,Rectangle};
 });
 vi.mock('./assets',async()=>{
   const {Texture}=await import('pixi.js');
@@ -254,9 +256,9 @@ it('fits a composed counter dish in full-resolution coordinates with half-detail
   const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture:unknown;position:{x:number;y:number};scale:{x:number};zIndex:number}[]};
   const plate=stage.children.find(n=>n.texture===baseTexture),food=stage.children.find(n=>n.texture===layerTexture);
   expect(plate).toBeDefined();expect(food).toBeDefined();
-  expect(plate?.scale.x).toBeCloseTo(0.68);expect(food?.scale.x).toBeCloseTo(0.68);
-  expect(plate?.position.x).toBeCloseTo(projectX(0.5,view.level.width)+21-17);
-  expect(plate?.position.y).toBeCloseTo(projectY(0.5,view.level.height)-34-10.2);
+  expect(plate?.scale.x).toBeCloseTo(1.1);expect(food?.scale.x).toBeCloseTo(1.1);
+  expect(plate?.position.x).toBeCloseTo(projectX(0.5,view.level.width)+21-27.5);
+  expect(plate?.position.y).toBeCloseTo(projectY(0.5,view.level.height)-34-16.5);
   expect((food?.zIndex ?? 0)-(plate?.zIndex ?? 0)).toBeCloseTo(0.0001);
   screen?.destroy();
 });
@@ -484,10 +486,11 @@ it('TR-001 keeps real full-detail kitchen items the same size on half hosts',asy
     const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080,detail:divisor===2?'half':'full'},()=>false);
     const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
     const sprite=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
-    expect(sprite).toBeDefined();sizes.push(sprite.getBounds().width);expect(sprite.scale.x).toBe(1);
+    expect(sprite).toBeDefined();sizes.push(sprite.getBounds().width);expect(sprite.scale.x).toBe(Math.min(89/frame.rect[2],89/frame.rect[3]));
     screen?.destroy();
   }
-  expect(sizes).toEqual([frame.rect[2],frame.rect[2]]);
+  const width=frame.rect[2]*Math.min(89/frame.rect[2],89/frame.rect[3]);
+  expect(sizes).toEqual([width,width]);expect(width).toBeGreaterThan(frame.rect[2]);
 });
 
 it.each([false,true])('TR-001 caches full-detail panel rows with fitted sizes and gaps (versus=%s)',async versus=>{
@@ -548,4 +551,19 @@ it.each([false,true])('PERF-001 patience-only card updates preserve titles witho
   expect(fillText).toHaveBeenCalled();
   expect(metrics.rasters).toBe(before.rasters);expect(metrics.textures).toBe(before.textures);
   panels.destroy();
+});
+
+// Use the selected source metadata before the integrator repacks assets/dist.
+it('TR-041/TR-042 D-453 composes chicken rice with the exact A serving anchors', async () => {
+  const source = JSON.parse(readFileSync(new URL('../../../assets/src/pipeline.json', import.meta.url), 'utf8')) as {sets:{id:string;frames:({id:string;anchor:[number,number];anchors?:Record<string,[number,number]>;composition?:{frame:string;slot:string;order:number}[]})[]}[]};
+  const frames = source.sets.find(set=>set.id==='tabao-rush-items')?.frames;
+  const plate = frames?.find(frame=>frame.id==='container-plate-clean');
+  const dish = frames?.find(frame=>frame.id==='dish-chicken-rice-plated');
+  expect(plate?.anchor).toEqual([44.5,44.5]);
+  expect(dish?.composition).toEqual([
+    {frame:'portion-rice-cooked',slot:'rice',order:10},
+    {frame:'portion-chicken-chopped',slot:'chicken',order:20},
+    {frame:'portion-cucumber-chopped',slot:'cucumber',order:30},
+  ]);
+  expect(dish?.composition?.map(layer=>plate?.anchors?.[layer.slot])).toEqual([[31.5,36.5],[56.5,51.5],[60.5,27.5]]);
 });

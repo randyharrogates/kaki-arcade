@@ -1,11 +1,11 @@
 {
   "item-rice-raw": {
-    "opaquePixels": 2001,
-    "luminanceVariance": 0.026076053872878414
+    "opaquePixels": 2322,
+    "luminanceVariance": 0.02969918977512461
   },
   "item-rice-cooked": {
     "opaquePixels": 2346,
-    "luminanceVariance": 0.026825781702914192
+    "luminanceVariance": 0.02868875593821474
   },
   "item-rice-burnt": {
     "opaquePixels": 2474,
@@ -16,8 +16,8 @@
     "luminanceVariance": 0.02720389766393341
   },
   "item-chicken-chopped": {
-    "opaquePixels": 1913,
-    "luminanceVariance": 0.02844074317417863
+    "opaquePixels": 1827,
+    "luminanceVariance": 0.03427194143460817
   },
   "item-cucumber-raw": {
     "opaquePixels": 1355,
@@ -44,24 +44,24 @@
     "luminanceVariance": 0.0008947579500903709
   },
   "item-satay-raw": {
-    "opaquePixels": 1303,
-    "luminanceVariance": 0.0433451028943972
+    "opaquePixels": 2139,
+    "luminanceVariance": 0.041066001518610576
   },
   "item-satay-chopped": {
-    "opaquePixels": 2082,
-    "luminanceVariance": 0.03748522767425518
+    "opaquePixels": 2198,
+    "luminanceVariance": 0.0364973795302401
   },
   "item-satay-cooked": {
-    "opaquePixels": 2082,
-    "luminanceVariance": 0.03262765130133174
+    "opaquePixels": 2198,
+    "luminanceVariance": 0.03186389614583523
   },
   "item-satay-burnt": {
-    "opaquePixels": 2082,
-    "luminanceVariance": 0.010207222482803646
+    "opaquePixels": 2198,
+    "luminanceVariance": 0.014277720566118965
   },
   "item-laksa-broth-raw": {
     "opaquePixels": 3222,
-    "luminanceVariance": 0.03952255668609978
+    "luminanceVariance": 0.01624507263684354
   },
   "item-laksa-broth-cooked": {
     "opaquePixels": 3222,
@@ -157,15 +157,15 @@
   },
   "dish-chicken-rice-plated": {
     "opaquePixels": 4040,
-    "luminanceVariance": 0.024708303062023384
+    "luminanceVariance": 0.025673012991588168
   },
   "dish-char-kway-teow-plated": {
     "opaquePixels": 4039,
     "luminanceVariance": 0.052963965997023396
   },
   "dish-satay-plated": {
-    "opaquePixels": 4044,
-    "luminanceVariance": 0.027938821934115777
+    "opaquePixels": 4040,
+    "luminanceVariance": 0.02769395633907264
   },
   "dish-laksa-plated": {
     "opaquePixels": 3328,
@@ -184,16 +184,16 @@
     "luminanceVariance": 0.05557756141573421
   },
   "icon-chicken-rice": {
-    "opaquePixels": 1074,
-    "luminanceVariance": 0.0375556058554274
+    "opaquePixels": 1130,
+    "luminanceVariance": 0.048827149790270835
   },
   "icon-char-kway-teow": {
     "opaquePixels": 946,
     "luminanceVariance": 0.021235746954236433
   },
   "icon-satay": {
-    "opaquePixels": 788,
-    "luminanceVariance": 0.03773279813014391
+    "opaquePixels": 797,
+    "luminanceVariance": 0.0398522664756255
   },
   "icon-laksa": {
     "opaquePixels": 1008,
@@ -213,11 +213,11 @@
   },
   "portion-rice-cooked": {
     "opaquePixels": 988,
-    "luminanceVariance": 0.0035382827877611257
+    "luminanceVariance": 0.007989325517545814
   },
   "portion-chicken-chopped": {
-    "opaquePixels": 699,
-    "luminanceVariance": 0.006812570636952888
+    "opaquePixels": 679,
+    "luminanceVariance": 0.010531209283743428
   },
   "portion-cucumber-chopped": {
     "opaquePixels": 386,
@@ -228,8 +228,8 @@
     "luminanceVariance": 0.00850510500158926
   },
   "portion-satay-cooked": {
-    "opaquePixels": 1118,
-    "luminanceVariance": 0.007886070179367313
+    "opaquePixels": 1002,
+    "luminanceVariance": 0.007181891325782798
   },
   "portion-laksa-broth-cooked": {
     "opaquePixels": 2444,
@@ -290,7 +290,7 @@
   "compositionIoU": {
     "chicken-rice": 1.0,
     "char-kway-teow": 1.0,
-    "satay": 0.9997525365008662,
+    "satay": 1.0,
     "laksa": 1.0,
     "rojak": 1.0,
     "kaya-toast": 1.0,
@@ -300,7 +300,7 @@
     "chicken-rice": {
       "meanAbsoluteRGBA": [
         0.0,
-        0.0002475860361475613,
+        0.0,
         0.0,
         0.0
       ],
@@ -309,8 +309,8 @@
       "dropPortionRejected": true,
       "shiftPortionRejected": true,
       "visiblePortionShares": [
-        0.19348566775743498,
-        0.1535090347009773,
+        0.2151374806897646,
+        0.15463349984707922,
         0.08214419216560107
       ]
     },
@@ -341,8 +341,8 @@
       "dropPortionRejected": true,
       "shiftPortionRejected": true,
       "visiblePortionShares": [
-        0.0750734802948745,
-        0.24409702510056236
+        0.07907104881576105,
+        0.20800528183543782
       ]
     },
     "laksa": {

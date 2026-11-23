@@ -35,8 +35,8 @@ DISHES = ('chicken-rice', 'char-kway-teow', 'satay', 'laksa', 'rojak', 'kaya-toa
 # One world-space placement per portion: dish(), manifest anchors and composition checks
 # all consume this table. Camera is fixed at 60 degrees and 120 pixels/world unit.
 PORTIONS = {
-    'rice': (('cooked',), (-.09, .05, .06), .66),
-    'chicken': (('chopped',), (.10, -.09, .07), .62),
+    'rice': (('cooked',), (-.11, .04, .06), .66),
+    'chicken': (('chopped',), (.10, -.11, .07), .62),
     # Wider cucumber portion exposes the outer slices around the mixed rojak cap.
     'cucumber': (('chopped',), (.13, .12, .07), .56),
     'kway-teow': (('cooked',), (0, 0, .08), .9),
@@ -80,7 +80,7 @@ TURNIP_STYLE = os.environ.get('KAKI_TURNIP_STYLE', 'cream')
 if TURNIP_STYLE not in TURNIP_PALETTE:
     raise ValueError('KAKI_TURNIP_STYLE must be tan, cream or lilac')
 TURNIP_EDGE, TURNIP_FACE, TURNIP_SKIN = TURNIP_PALETTE[TURNIP_STYLE]
-CHICKEN_SKIN, CHICKEN_FACE = '#AA682E', '#E9BC8F'
+CHICKEN_SKIN, CHICKEN_FACE = '#AA682E', '#EEE4CF'
 CHICKEN_BAND_WIDTH = .030
 BROTH_RADIUS, BROTH_RIM_RADIUS, BROTH_RIM_WIDTH = .221, .235, .010
 
@@ -94,10 +94,9 @@ def turnip_chunks():
 
 
 def chicken_slices():
-    # Broad, low shingles: the +X skin edge sits above the next slice.
-    # Build lower/right slices first; dimensions are full box extents.
-    return [(((i-2)*.075, .018*abs(i-2), .052+(4-i)*.009),
-             (.17, .27-abs(i-2)*.008, .04), (i-2)*.18)
+    # Parallel poached pieces with a narrow skin edge, not a red fan silhouette.
+    return [(((i-2)*.075, .025*(i%2), .052+(4-i)*.009),
+             (.17, .24, .065), 0)
             for i in reversed(range(5))]
 
 
@@ -387,7 +386,8 @@ def vessel(kind, dirty=False, offset=(0, 0, 0), filled=None):
     x, y, z = offset
     radius, height = {'plate': (.31, .055), 'bowl': (.28, .19), 'cup': (.16, .28), 'glass': (.145, .35)}[kind]
     # Lathed open profile: visible interior, substantial rounded rim, closed base.
-    profile = [(0, .01), (radius*.65, .01), (radius, height),
+    outer = radius
+    profile = [(0, .01), (radius*.65, .01), (outer, height),
                (radius-.025, height+.008), (radius*.65-.02, .04), (0, .04)]
     verts = [(x+r*math.cos(a*math.tau/48), y+r*math.sin(a*math.tau/48), z+h)
              for r, h in profile for a in range(48)]
@@ -436,7 +436,7 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
     # All food fits a .60-world-unit footprint; chunking changes silhouette.
     start = set(model.children)
     burnt = state == 'burnt'
-    colours = {'rice': '#DCC697' if serving else '#F2E3BA', 'chicken': '#E9BC8F', 'cucumber': '#3D873E',
+    colours = {'rice': '#EEE4CF' if serving else '#F4F1E8', 'chicken': '#EEE4CF', 'cucumber': '#3D873E',
                'kway-teow': '#DCC697' if state in ('raw', 'chopped') else '#6B4426',
                'satay': '#D99488' if state in ('raw', 'chopped') else '#DF9A58', 'laksa-broth': '#DF702D', 'noodles': '#E4AD65' if state == 'cooked' else '#F4D695',
                'pineapple': '#E9BB38', 'turnip': '#EEE4CF', 'bread': '#C98A45',
@@ -460,7 +460,7 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
     elif ident == 'laksa-broth':
         # A low stock pot with two handles, distinct from ceramic bowl and cup.
         cylinder((0, 0, .095), .235, .16, '#706151')
-        cylinder((0, 0, .18), .22, .025, '#29201C' if burnt else '#EED1AA' if state == 'raw' else c)
+        cylinder((0, 0, .18), .22, .025, '#29201C' if burnt else c)
         for side in (-1, 1):
             strand([(side*.21, 0, .12), (side*.31, 0, .13), (side*.31, .06, .14),
                     (side*.21, .06, .14)], '#706151', .022)
@@ -487,10 +487,10 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
                 leaf = box((x+.025, y-.025, z+.012), (.045, .013, .009), '#468044')
                 leaf.rotation_euler.z = x*8
     elif ident == 'satay' and state == 'raw':
-        # Two splayed bare sticks, with irregular pink marinated chunks and no char.
-        for i, x in enumerate((-.12, .12)):
-            lean = (-.045, .055)[i]
-            strand([(x-lean, -.29, .035), (x+lean, .27, .035)], '#C7A16A', .010)
+        # Three parallel skewers, with irregular pink marinated chunks and no char.
+        for i, x in enumerate((-.15, 0, .15)):
+            lean = 0
+            strand([(x-lean, -.29, .035), (x+lean, .27, .035)], '#B88A4B', .018)
             for j, y in enumerate((-.07, .055, .18)):
                 meat = ball((x+lean*y/.27, y, .070),
                             (.060, .049, .043), '#C87870' if (i+j)%2 else '#D99488')
@@ -499,7 +499,7 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
                         (x+lean*y/.27+.015, y+.014, .109)], '#E7B3A0', .007)
     elif ident == 'satay' and state != 'raw':
         for x in (-.15, 0, .15):
-            strand([(x, -.29, .045), (x, .25, .045)], '#B88A4B', .012)
+            strand([(x, -.29, .045), (x, .25, .045)], '#B88A4B', .018)
             for y in (-.08, .04, .16):
                 box((x, y, .09), (.11, .09, .10), c)
                 if state in ('cooked', 'burnt'):
@@ -510,15 +510,15 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
             box((x, 0, .141), (.18, .28, .018), '#859749' if state == 'spread' else '#EBC681' if state == 'raw' else '#9F602F' if not burnt else '#171615')
     elif ident == 'rice':
         if state == 'raw':
-            ball((0, 0, .14), (.21, .18, .14), '#BA9462')
-            box((0, .04, .26), (.32, .22, .045), '#8E704B')
-            ball((0, .04, .28), (.14, .09, .025), c)
+            ball((0, 0, .10), (.24, .21, .10), c)
+            ball((0, .04, .19), (.17, .14, .10), c)
         else:
-            ball((0, 0, .09), (.24, .22, .09), c)
+            # Warm shaded base separates white rice from pale ceramic; white crown remains.
+            ball((0, 0, .09), (.24, .22, .09), '#C7A16A' if serving and not burnt else c)
             ball((0, 0, .13), (.20, .19, .16), c)
         for i in range(8 if serving else 24):
             a = i*2.4; r = .025+.014*(i%9)
-            ball((r*math.cos(a), .04+r*.6*math.sin(a), .30-.035*(i%3)), (.027, .011, .012), c)
+            ball((r*math.cos(a), .04+r*.6*math.sin(a), .30-.035*(i%3)), (.027, .011, .012), c if burnt else '#DCC697')
     elif ident == 'chicken':
         if state == 'raw':
             ball((0, .025, .14), (.17, .20, .14), '#E6BCAB')
@@ -600,6 +600,10 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
     if ident == 'bread' and state == 'cooked':
         for x in (-.13, .13):
             strand([(x-.06, -.10, .155), (x+.06, .10, .155)], '#6B4426', .009)
+    # Serving skewers need clearance from the clean plate's ink, including their
+    # exposed stick ends. Keep loose/held skewers full size for legibility.
+    if serving and ident == 'satay':
+        scale *= .90
     for obj in set(model.children)-start:
         obj.location = Vector(offset) + obj.location*scale
         obj.scale *= scale
@@ -723,20 +727,22 @@ def geometry_check(root, cam, name):
 def pixels_check(path, size):
     image = bpy.data.images.load(str(path), check_existing=False)
     try:
+        failures = Failures()
         pixels = list(image.pixels)
         opaque = [i for i in range(size*size) if pixels[4*i+3] > .1]
         if tuple(image.size) != (size, size) or len(opaque) < size*size*.015:
-            raise RuntimeError(str(path)+': empty silhouette')
+            failures.messages.append(str(path)+': empty silhouette')
         edges = sorted({name for i in opaque for name, hit in (
             ('left', i%size < 2), ('right', i%size >= size-2),
             ('bottom', i//size < 2), ('top', i//size >= size-2)) if hit})
         if edges:
-            raise RuntimeError(str(path)+': alpha clips frame edge ('+', '.join(edges)+')')
+            failures.messages.append(str(path)+': alpha clips frame edge ('+', '.join(edges)+')')
         luminance = [sum(pixels[4*i:4*i+3])/3 for i in opaque]
-        mean = sum(luminance)/len(luminance)
-        variance = sum((v-mean)**2 for v in luminance)/len(luminance)
+        mean = sum(luminance)/len(luminance) if luminance else 0
+        variance = sum((v-mean)**2 for v in luminance)/len(luminance) if luminance else 0
         if variance < .00008 or len(opaque) > size*size*.90:
-            raise RuntimeError(str(path)+': near-uniform sprite')
+            failures.messages.append(str(path)+': near-uniform sprite')
+        failures.finish()
         return {'opaquePixels': len(opaque), 'luminanceVariance': variance}
     finally:
         bpy.data.images.remove(image)
@@ -827,27 +833,32 @@ def check_icon_size(name, mask, size=55):
         raise RuntimeError(name+': empty icon mask')
     xs, ys = [i % size for i in mask], [i // size for i in mask]
     width, height = max(xs)-min(xs)+1, max(ys)-min(ys)+1
+    failures = Failures()
     if not 41 <= max(width, height) <= 47:
-        raise RuntimeError(f'{name}: icon ink {width} x {height}px outside 41-47px')
+        failures.messages.append(f'{name}: icon ink {width} x {height}px outside 41-47px')
     if min(xs) < 2 or max(xs) >= size-2 or min(ys) < 2 or max(ys) >= size-2:
-        raise RuntimeError(name+': icon rim clips frame edge')
+        failures.messages.append(name+': icon rim clips frame edge')
+    failures.finish()
 
 
 def check_icon_mask(name, mask, previous_masks):
     if not mask:
         raise RuntimeError(name+': empty icon mask')
+    failures = Failures()
     for other, previous in previous_masks.items():
         similarity = len(mask & previous)/len(mask | previous)
         if similarity > .90:
-            raise RuntimeError(f'{name} / {other}: alpha-mask IoU {similarity:.3f} > .90')
+            failures.messages.append(f'{name} / {other}: alpha-mask IoU {similarity:.3f} > .90')
     previous_masks[name] = mask
+    failures.finish()
 
 
 def closest_pair(masks):
     pairs = [(len(a & b)/len(a | b), left, right)
              for i, (left, a) in enumerate(masks.items())
-             for right, b in list(masks.items())[i+1:]]
-    return max(pairs)
+             for right, b in list(masks.items())[i+1:] if a and b]
+    # Empty masks already fail size/silhouette checks; diagnostics must not abort reporting.
+    return max(pairs, default=(0, None, None))
 
 
 def add_rim(path, size):
@@ -863,7 +874,8 @@ def add_rim(path, size):
                 i = y*w + x
                 if alpha[i] > .5:
                     continue
-                near = max((alpha[(y+dy)*w + x+dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+                radius = 1
+                near = max((alpha[(y+dy)*w + x+dx] for dy in range(-radius, radius+1) for dx in range(-radius, radius+1)
                             if 0 <= x+dx < w and 0 <= y+dy < h), default=0)
                 if near > .5:
                     a = alpha[i]
@@ -919,21 +931,27 @@ def compose_masks(container, layers, size=89):
     return result
 
 
-def check_compositions(masks):
-    config = json.loads((ROOT/'assets/src/pipeline.json').read_text())
-    frames = {f['id']: f for g in config['sets'] if g['id'] == 'tabao-rush-items' for f in g['frames']}
+def check_compositions(masks, only=None):
+    frames = validation_frames()
+    failures = Failures()
     scores = {}
     for ident, (container, parts) in DISH_PARTS.items():
-        base = 'container-'+container+'-clean'
-        combined = compose_masks(masks[base], [
-            (masks[f'portion-{ingredient}-{state}'], frames[base]['anchors'][ingredient])
-            for ingredient, state, _ in sorted(parts, key=lambda part: part[2])])
-        dish_mask = masks[f'dish-{ident}-plated']
-        score = len(combined & dish_mask)/len(combined | dish_mask)
-        if score < .90:
-            raise RuntimeError(f'{ident}: container + portions alpha IoU {score:.3f} < .90')
-        scores[ident] = score
+        if only is None or ident in only:
+            failures.run(ident, check_composition_mask, masks, frames, ident, container, parts, scores)
+    failures.finish()
     return scores
+
+
+def check_composition_mask(masks, frames, ident, container, parts, scores):
+    base = 'container-'+container+'-clean'
+    combined = compose_masks(masks[base], [
+        (masks[f'portion-{ingredient}-{state}'], frames[base]['anchors'][ingredient])
+        for ingredient, state, _ in sorted(parts, key=lambda part: part[2])])
+    dish_mask = masks[f'dish-{ident}-plated']
+    score = len(combined & dish_mask)/len(combined | dish_mask)
+    if score < .90:
+        raise RuntimeError(f'{ident}: container + portions alpha IoU {score:.3f} < .90')
+    scores[ident] = score
 
 
 def png_rgba(path):
@@ -1069,8 +1087,8 @@ def check_containment(frames, footprints):
             served = frame['servedComposition']
             for drink, layers in served['variants'].items():
                 checks.append((frames[served['container']], frame['id']+'/'+drink, layers))
-    failures = []
-    for base, label, layers in checks:
+    failures = Failures()
+    def check(base, label, layers):
         safe = footprint_pixels(footprints[base['id']], interior=True)
         for ident, anchor, scale in composition_layers(layers, base):
             pixels = scaled_rgba(footprint_pixels(footprints[ident]), scale)
@@ -1083,9 +1101,10 @@ def check_containment(frames, footprints):
                 if not (0 <= x < 89 and 0 <= y < 89) or safe[y*89+x][3] < 128:
                     bad += 1
             if bad > 2:
-                failures.append(f"{base['id']}/{label}/{ident}: {bad} pixels outside opaque interior or on rim ink > 2")
-    if failures:
-        raise RuntimeError('\n'.join(failures))
+                failures.messages.append(f"{base['id']}/{label}/{ident}: {bad} pixels outside opaque interior or on rim ink > 2")
+    for base, label, layers in checks:
+        failures.run(base['id']+'/'+label, check, base, label, layers)
+    failures.finish()
     return len(checks)
 
 
@@ -1186,9 +1205,58 @@ def rim_rgba(pixels, size=89, container=None):
     return result
 
 
+class Failures:
+    """Independent checks continue; publication still requires every check to pass."""
+    def __init__(self):
+        self.messages = []
+
+    def run(self, label, function, *args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except Exception as error:
+            self.messages.append(f'{label}: {error}')
+            return None
+
+    def finish(self):
+        if self.messages:
+            raise RuntimeError('Item validation failures:\n'+'\n'.join(self.messages))
+
+
+def selected_specifications(only=None):
+    if not only:
+        return specifications()
+    names = set(only.split(','))
+    unknown = names-set(DISHES)-set(INGREDIENTS)
+    if unknown:
+        raise ValueError('Unknown items: '+', '.join(sorted(unknown)))
+    foods = names & set(INGREDIENTS)
+    for name in names & set(DISHES):
+        foods.update(food for food, _, _ in DISH_PARTS[name][1])
+    if 'kopi-teh' in names:
+        foods.add('teh')
+    if 'kaya-toast' in names:
+        foods.update(('kopi', 'teh'))
+    # Selected drinks must also retain their generic plate content overrides.
+    if foods & {'kopi', 'teh'}:
+        foods.update(('side-cup', 'side-kopi', 'side-teh'))
+    return [spec for spec in specifications()
+            if spec[0].startswith('container-')
+            or (spec[0].startswith(('dish-', 'icon-')) and spec[1] in names)
+            or (spec[0].startswith(('portion-', 'item-')) and spec[1] in foods)]
+
+
+def validation_frames():
+    config = json.loads((ROOT/'assets/src/pipeline.json').read_text())
+    frames = {f['id']: dict(f) for g in config['sets'] if g['id'] == 'tabao-rush-items' for f in g['frames']}
+    return frames
+
+
 def check_portion_visibility(actual, base, layers, ident):
     """Each layer must remain visible after all later layers, and affect completion."""
+    failures = Failures()
     opaque = sum(pixel[3] >= 128 for pixel in actual)
+    if not opaque:
+        raise RuntimeError(ident+': empty dish; visibility cannot be measured')
     shares = []
     for i, (pixels, anchor) in enumerate(layers):
         # Alpha contribution after occlusion, independent of matching food colours.
@@ -1197,50 +1265,72 @@ def check_portion_visibility(actual, base, layers, ident):
         share = sum(p[3]/255*(1-q[3]/255) for p, q in zip(isolated, later))/opaque
         shares.append(share)
         if share < .04:
-            raise RuntimeError(f'{ident}: portion {i} visible share {share:.4f} < .04')
+            failures.messages.append(f'{ident}: portion {i} visible share {share:.4f} < .04')
         alternatives = [layers[:i]+layers[i+1:]]
         for dx, dy in ((10,0),(-10,0),(0,10),(0,-10)):
             alternatives.append(layers[:i]+[(pixels, [anchor[0]+dx, anchor[1]+dy])]+layers[i+1:])
         for index, alternative in enumerate(alternatives):
             expected = rim_rgba(compose_rgba(base, alternative), container=base)
             if composition_difference(actual, expected)['passes']:
-                action = 'dropping' if index == 0 else 'shifting 10 px'
-                raise RuntimeError(f'{ident}: {action} portion {i} failed to break composition')
+                action = 'dropping' if index == 0 else f'shifting 10 px {((10,0),(-10,0),(0,10),(0,-10))[index-1]}'
+                failures.messages.append(f'{ident}: {action} portion {i} failed to break composition')
+    failures.finish()
     return {'dropPortionRejected': True, 'shiftPortionRejected': True, 'visiblePortionShares': shares}
 
 
-def check_colour_compositions(output):
-    config = json.loads((ROOT/'assets/src/pipeline.json').read_text())
-    frames = {f['id']: f for g in config['sets'] if g['id'] == 'tabao-rush-items' for f in g['frames']}
+def check_colour_compositions(output, only=None):
+    frames = validation_frames()
+    failures = Failures()
     scores = {}
     for ident, (container, _) in DISH_PARTS.items():
-        base = frames['container-'+container+'-clean']
-        layers = [(png_rgba(output/(layer['frame']+'.png')), base['anchors'][layer['slot']])
-                  for layer in frames['dish-'+ident+'-plated']['composition']]
-        actual = png_rgba(output/f'dish-{ident}-plated.png')
-        score = composition_difference(actual, rim_rgba(compose_rgba(png_rgba(output/(base['id']+'.png')), layers), container=png_rgba(output/(base['id']+'.png'))))
-        if not score['passes']:
-            raise RuntimeError(f'{ident}: colour composition failed: {score}')
-        score.update(check_portion_visibility(actual, png_rgba(output/(base['id']+'.png')), layers, ident))
-        scores[ident] = score
+        if only is not None and ident not in only:
+            continue
+        failures.run(ident, check_colour_composition, output, frames, ident, container, scores)
+    failures.finish()
     return scores
+
+
+def check_colour_composition(output, frames, ident, container, scores):
+    base = frames['container-'+container+'-clean']
+    layers = [(png_rgba(output/(layer['frame']+'.png')), base['anchors'][layer['slot']])
+              for layer in frames['dish-'+ident+'-plated']['composition']]
+    actual = png_rgba(output/f'dish-{ident}-plated.png')
+    score = composition_difference(actual, rim_rgba(compose_rgba(png_rgba(output/(base['id']+'.png')), layers), container=png_rgba(output/(base['id']+'.png'))))
+    failures = Failures()
+    if not score['passes']:
+        failures.messages.append(f'{ident}: colour composition failed: {score}')
+    visibility = failures.run(ident, check_portion_visibility, actual, png_rgba(output/(base['id']+'.png')), layers, ident)
+    if visibility:
+        score.update(visibility)
+    failures.finish()
+    scores[ident] = score
+
 
 
 def check_unique_item(name, encoded, pixels, previous):
     # Compare all 89 px food states, including loose versus served.
     ident = 'food'
+    failures = Failures()
     for other, old_encoded, old_pixels in previous.get(ident, []):
         if encoded == old_encoded or pixels == old_pixels:
-            raise RuntimeError(f'{name} / {other}: identical item states')
+            failures.messages.append(f'{name} / {other}: identical item states')
     previous.setdefault(ident, []).append((name, encoded, pixels))
+    failures.finish()
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, default=ROOT/'assets/src/tabao-rush/items')
+    parser.add_argument('--only', help='Comma-separated recipe or ingredient IDs; checks selected dependencies')
     parser.add_argument('--check-only', action='store_true')
     args = parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     coverage()
+    specs = selected_specifications(args.only)
+    failures = Failures()
+    if args.only:
+        production = ROOT/'assets/src/tabao-rush/items'
+        if args.out == production:
+            args.out = production.with_name('items-subset-a-'+'-'.join(sorted(set(args.only.split(',')))))
     if args.out.resolve().is_relative_to(ROOT/'assets/dist'):
         parser.error('Output must not be assets/dist')
     global bpy, K, Vector, materials
@@ -1255,89 +1345,119 @@ def main():
         projected_masks = {}
         composition_masks = {}
         previous_items = {}
-        for name, ident, state, size, icon in specifications():
-            bpy.ops.wm.read_factory_settings(use_empty=True)
-            materials = {}
-            # Satay is both a portion ingredient and a finished recipe.
-            if name.startswith('portion-'):
-                model_root(ident, state)
-                portion(ident, state)
-            else:
-                build(ident, 'burnt-dish' if name.startswith('dish-') and state == 'burnt' else state, icon)
-            cam = camera(size, icon)
-            geometry_check(model, cam, name)
-            if icon:
-                projected_masks[name] = projected_mask(model, cam, size)
-            if args.check_only:
-                if not icon and name.startswith(('container-', 'portion-', 'dish-')):
-                    composition_masks[name] = png_mask(projected_mask(model, cam, size), size)
-                if icon:
-                    mask = projected_masks[name]
-                    check_icon_size(name, mask, size)
-                    check_icon_mask(name, mask, icon_masks)
-                continue
-            K.lights()
-            scene = bpy.context.scene
-            scene.render.engine = 'CYCLES'; scene.cycles.samples = 32
-            scene.cycles.seed = 4; scene.cycles.use_denoising = True
-            scene.render.film_transparent = True
-            scene.render.image_settings.file_format = 'PNG'
-            scene.render.image_settings.color_mode = 'RGBA'
-            scene.view_settings.view_transform = 'AgX'
-            path = args.out/(name+'.png')
-            scene.render.filepath = str(path)
-            if name.startswith('dish-'):
-                render_dish_layers(path)
-            else:
-                bpy.ops.render.render(write_still=True)
-            if not name.startswith(('portion-', 'dish-')) or name == 'portion-side-cup-clean':
-                add_rim(path, size)
-            metrics[name] = pixels_check(path, size)
-            image = bpy.data.images.load(str(path), check_existing=False)
+        for name, ident, state, size, icon in specs:
             try:
-                rgba = tuple(image.pixels)
-                mask = alpha_mask(rgba[3::4])
-            finally:
-                bpy.data.images.remove(image)
-            if name.startswith(('item-', 'dish-', 'portion-')):
-                check_unique_item(name, path.read_bytes(), rgba, previous_items)
-            if not icon and name.startswith(('container-', 'portion-', 'dish-')):
-                composition_masks[name] = png_mask(mask, size)
-            if icon:
-                check_icon_size(name, mask, size)
-                check_icon_mask(name, mask, icon_masks)
+                bpy.ops.wm.read_factory_settings(use_empty=True)
+                materials = {}
+                # Satay is both a portion ingredient and a finished recipe.
+                if name.startswith('portion-'):
+                    model_root(ident, state)
+                    portion(ident, state)
+                else:
+                    build(ident, 'burnt-dish' if name.startswith('dish-') and state == 'burnt' else state, icon)
+                cam = camera(size, icon)
+                failures.run(name+'/geometry', geometry_check, model, cam, name)
+                if icon:
+                    projected_masks[name] = projected_mask(model, cam, size)
+                    if not projected_masks[name]:
+                        failures.messages.append(name+': empty projected icon mask')
+                if args.check_only:
+                    if not icon and name.startswith(('container-', 'portion-', 'dish-')):
+                        composition_masks[name] = png_mask(projected_mask(model, cam, size), size)
+                    if icon:
+                        mask = projected_masks[name]
+                        failures.run(name+'/size', check_icon_size, name, mask, size)
+                        failures.run(name+'/silhouette', check_icon_mask, name, mask, icon_masks)
+                    continue
+                K.lights()
+                scene = bpy.context.scene
+                scene.render.engine = 'CYCLES'; scene.cycles.samples = 32
+                scene.cycles.seed = 4; scene.cycles.use_denoising = True
+                scene.render.film_transparent = True
+                scene.render.image_settings.file_format = 'PNG'
+                scene.render.image_settings.color_mode = 'RGBA'
+                scene.view_settings.view_transform = 'AgX'
+                path = args.out/(name+'.png')
+                scene.render.filepath = str(path)
+                if name.startswith('dish-'):
+                    render_dish_layers(path)
+                else:
+                    bpy.ops.render.render(write_still=True)
+                if not name.startswith(('portion-', 'dish-')) or name == 'portion-side-cup-clean':
+                    failures.run(name+'/rim', add_rim, path, size)
+                metrics[name] = failures.run(name+'/pixels', pixels_check, path, size)
+                image = bpy.data.images.load(str(path), check_existing=False)
+                try:
+                    rgba = tuple(image.pixels)
+                    mask = alpha_mask(rgba[3::4])
+                finally:
+                    bpy.data.images.remove(image)
+                if name.startswith(('item-', 'dish-', 'portion-')):
+                    failures.run(name+'/unique', check_unique_item, name, path.read_bytes(), rgba, previous_items)
+                if not icon and name.startswith(('container-', 'portion-', 'dish-')):
+                    composition_masks[name] = png_mask(mask, size)
+                if icon:
+                    failures.run(name+'/size', check_icon_size, name, mask, size)
+                    failures.run(name+'/silhouette', check_icon_mask, name, mask, icon_masks)
+            except Exception as error:
+                failures.messages.append(f'{name}/render: {error}')
         if not args.check_only:
-            finish_side_cup(args.out)
+            if not args.only or 'kaya-toast' in args.only.split(','):
+                failures.run('side cup', finish_side_cup, args.out)
             for name in ('portion-drink-side-clean', 'dish-kaya-toast-plated'):
-                composition_masks[name] = {i for i, p in enumerate(png_rgba(args.out/(name+'.png'))) if p[3] >= 128}
-                metrics[name] = pixels_check(args.out/(name+'.png'), 89)
-            config = json.loads((ROOT/'assets/src/pipeline.json').read_text())
-            frames = {f['id']: f for g in config['sets'] if g['id'] == 'tabao-rush-items' for f in g['frames']}
-            fresh = {ident: footprint(png_rgba(args.out/(ident+'.png'))) for ident in frames
-                     if ident.startswith(('container-', 'portion-'))}
-            check_containment(frames, fresh)
+                if not (args.out/(name+'.png')).exists():
+                    continue
+                pixels = failures.run(name+'/mask', png_rgba, args.out/(name+'.png'))
+                if pixels is not None:
+                    composition_masks[name] = {i for i, pixel in enumerate(pixels) if pixel[3] >= 128}
+                metrics[name] = failures.run(name+'/pixels', pixels_check, args.out/(name+'.png'), 89)
+            frames = validation_frames()
+            if args.only:
+                chosen = {spec[0] for spec in specs}
+                frames = {ident: frame for ident, frame in frames.items() if ident in chosen}
+            if args.only:
+                for frame in frames.values():
+                    if 'contentCompositions' in frame:
+                        frame['contentCompositions'] = {slot: layers for slot, layers in frame['contentCompositions'].items()
+                            if all(layer['frame'] in frames for layer in layers)}
+            fresh = {}
+            for ident in frames:
+                if ident.startswith(('container-', 'portion-')):
+                    record = failures.run(ident+'/footprint', lambda ident=ident: footprint(png_rgba(args.out/(ident+'.png'))))
+                    if record is not None:
+                        fresh[ident] = record
+            failures.run('containment', check_containment, frames, fresh)
             metrics['containment'] = {'tolerancePixels': 2, 'passed': True}
-        composition_scores = check_compositions(composition_masks)
-        score, left, right = closest_pair(projected_masks)
+        selected_dishes = {spec[1] for spec in specs if spec[0].startswith('dish-')}
+        composition_scores = failures.run('composition masks', check_compositions, composition_masks, selected_dishes)
+        score, left, right = closest_pair(projected_masks) if len(projected_masks) > 1 else (0, None, None)
         print(f'Projected closest: {left} / {right}: IoU {score:.6f}')
         if not args.check_only:
-            rendered_score, rendered_left, rendered_right = closest_pair(icon_masks)
-            if rendered_score >= .75:
-                raise RuntimeError(f'{rendered_left} / {rendered_right}: rendered icon IoU must be < .75')
+            rendered_score, rendered_left, rendered_right = closest_pair(icon_masks) if len(icon_masks) > 1 else (0, None, None)
+            for i, (a_name, a_mask) in enumerate(icon_masks.items()):
+                for b_name, b_mask in list(icon_masks.items())[i+1:]:
+                    if len(a_mask & b_mask)/len(a_mask | b_mask) >= .75:
+                        failures.messages.append(f'{a_name} / {b_name}: rendered icon IoU must be < .75')
             print(f'Rendered closest: {rendered_left} / {rendered_right}: IoU {rendered_score:.6f}')
-            print(f'Projected closest pair rendered IoU: {len(icon_masks[left] & icon_masks[right])/len(icon_masks[left] | icon_masks[right]):.6f}')
+            if left in icon_masks and right in icon_masks:
+                print(f'Projected closest pair rendered IoU: {len(icon_masks[left] & icon_masks[right])/len(icon_masks[left] | icon_masks[right]):.6f}')
             for i, (left, a) in enumerate(projected_masks.items()):
                 for right, b in list(projected_masks.items())[i+1:]:
+                    if not a or not b:
+                        continue  # Empty masks fail their own size/silhouette checks.
                     projected = len(a & b)/len(a | b)
+                    if left not in icon_masks or right not in icon_masks:
+                        continue  # The missing render already has an item-labelled failure.
                     ra, rb = icon_masks[left], icon_masks[right]
                     rendered = len(ra & rb)/len(ra | rb)
                     if (projected > .90) != (rendered > .90):
-                        raise RuntimeError(f'{left} / {right}: projected/rendered verdict disagreement')
+                        failures.messages.append(f'{left} / {right}: projected/rendered verdict disagreement')
         if not args.check_only:
             metrics['compositionIoU'] = composition_scores
-            metrics['compositionColour'] = check_colour_compositions(args.out)
+            metrics['compositionColour'] = failures.run('colour compositions', check_colour_compositions, args.out, selected_dishes)
             (args.out/'render-validation.json').write_text(json.dumps(metrics, indent=2)+'\n')
-        print(f'ITEMS: {len(specifications())} models checked; '+('no rendering or writes' if args.check_only else 'all PNG silhouettes validated'))
+        failures.finish()
+        print(f'ITEMS: {len(specs)} models checked; '+('no rendering or writes' if args.check_only else 'all PNG silhouettes validated'))
 
 
 

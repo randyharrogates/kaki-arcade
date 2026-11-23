@@ -1,3 +1,4 @@
+import { counterDepth, counterOccluders, occludingAppliance, heldItemY, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
@@ -95,6 +96,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   };
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
+  const occluders: {levelId:string;sprite:Sprite}[] = [];
+  const itemBox = ITEM_PRESENTATION;
   let stageFrom = 0, stageTo = 0, stageAt = 0;
   const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
   const vm=new ViewModel(pool.entries.length);
@@ -167,8 +170,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index]; if (!cook) continue;
         const body=animation(poseActions[index] ?? 'idle',DIRECTIONS[cook.facing],index);
-        const hand=body?.frame.anchors.hands, rootAnchor=body?.frame.anchors.root;
-        x=worldX(cook.x)+(hand && rootAnchor ? hand[0]-rootAnchor[0] : 0); y=worldY(cook.y)+(hand && rootAnchor ? hand[1]-rootAnchor[1] : -55); controlled=true;
+        const head=body?.frame.anchors.head, rootAnchor=body?.frame.anchors.root;
+        const headFrame=headFrames[index]?.frames[cook.facing]?.frame;
+        const top=head&&rootAnchor&&headFrame?head[1]-rootAnchor[1]+headFrame.trim[1]-(headFrame.anchors.head ?? headFrame.anchor)[1]:-89;
+        const model=itemModels(item),fit=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
+        x=worldX(cook.x)-(model.left+model.right)*fit/2; y=heldItemY(worldY(cook.y),top,model.bottom*fit); controlled=true;
       } else if (item.place.kind==='flight') {
         const pose=flightPose(item,view.tick,poseBuffer);
         const groundX=worldX(pose.x),groundY=worldY(pose.y);
@@ -187,12 +193,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         x=groundX; y=groundY-height; controlled=true;
       } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=21;y-=34;} }
       const begin=pool.used;
-      drawItem(item,x,y,controlled,item.place.kind==='counter');
+      drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held');
+      if(item.place.kind==='counter')for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n)setDepth(n,counterDepth(Math.floor(item.place.tile/view.level.width),view.level.height)+(view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0)*10+0.5+(i-begin)/10000);}
       if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node)trackFlight(item,node,node.x-x,node.y-y,releaseHeight,false);}
       if(item.place.kind==='held'){
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index];
-        for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n && cook)setDepth(n,worldY(cook.y)*10+(animation(poseActions[index] ?? 'idle',DIRECTIONS[cook.facing],index)?.frame.metadata.handsInFront===false?-0.1:0.15)+(i-begin)/10000);}
+        for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n && cook)setDepth(n,worldY(cook.y)*10+0.4+(i-begin)/10000);}
       }
     }
   }
@@ -205,9 +212,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       for(let j=begin;j<pool.used;j++){const node=pool.entries[j],entry=saboNodes.take();if(!node||!entry)continue;entry.node=node;entry.flight=flight;entry.x=node.x-x;entry.y=node.y-y;setDepth(node,19999);}
     }
   }
-  function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean){
-    const model=itemModels(item);let fit=1,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-    if(counter){for(let i=0;i<model.used;i++){const d=model.draws[i],f=d?.packed?.frame;if(!d||!f)continue;const left=d.x+(f.trim[0]-f.anchor[0])*d.scale,top=d.y+(f.trim[1]-f.anchor[1])*d.scale;minX=Math.min(minX,left);minY=Math.min(minY,top);maxX=Math.max(maxX,left+f.rect[2]*d.scale);maxY=Math.max(maxY,top+f.rect[3]*d.scale);}fit=Math.min(1,55/(maxX-minX),34/(maxY-minY));x-=(minX+maxX)*fit/2;y-=(minY+maxY)*fit/2;}
+  function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean,held=false){
+    const model=itemModels(item);
+    const fit=counter||held?Math.min(itemBox.width/Math.max(1,model.right-model.left),(held?itemBox.heldHeight:itemBox.height)/Math.max(1,model.bottom-model.top)):1;
+    if(counter){x-=(model.left+model.right)*fit/2;y-=(model.top+model.bottom)*fit/2;}
     for(let i=0;i<model.used;i++){const draw=model.draws[i];if(draw){const node=place(draw.packed,x+draw.x*fit,y+draw.y*fit,undefined,draw.scale*fit,undefined,controlled,item.id*(ITEM_DRAW_CAP+1)+i+1);if(node)setDepth(node,y*10+i/10000);}}
   }
   let publishedCards=-1,publishedOverflow=-1;
@@ -240,6 +248,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const packed = baked ? assets.frames.get(baked.set) : undefined;
     background.scale.set(packed ? (packed.divisor??assets.divisor) : 1);
     background.position.set(packed?.frame.trim[0] ?? 0, (packed?.frame.trim[1] ?? 0)+(baked&&view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0));
+    for(let i=0;i<occluders.length;i++){const entry=occluders[i];if(entry)entry.sprite.visible=entry.levelId===view.level.id;}
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
       const direction=DIRECTIONS[cook.facing];
@@ -268,8 +277,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
     for(let i=0;i<stationBodies.length;i++){
       const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
-      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&!baked;
-      if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width)+0.5)*10-0.5;}
+      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type));
+      if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width)+1)*10;}
     }
     drawItems();drawSabo();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){
@@ -336,6 +345,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const packed = assets.frames.get(baked.set);
       if (!packed) throw new Error('Baked kitchen frame unavailable');
       kitchenTextures.set(level.id, packed.texture);
+      const fronts=counterOccluders(level,packed);
+      const shift=view.versus?versusProjectY(0,level.height)-coopProjectY(0,level.height):0;
+      for(const sprite of fronts){sprite.position.y+=shift;sprite.zIndex+=shift*10;stage.addChild(sprite);}
+      for(const sprite of fronts)occluders.push({levelId:level.id,sprite});
     } else {
       const texture = drawKitchen(level);
       kitchenTextures.set(level.id, texture); generatedKitchens.add(texture);
@@ -357,5 +370,5 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     view.phase === 'tutorial' ? [] : hudContentBounds(!!view.versus, CARD_LAYOUT, panels.layoutWidths.map(width=>Math.max(space[377],width)), view.level.twists?.some(twist=>twist.kind==='gold-order'))));
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const entry of occluders)entry.sprite.texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };
 }

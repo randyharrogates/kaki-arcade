@@ -1,0 +1,12 @@
+A-16 round 4 — D-453 option A (TR-034/035/041/042).
+A is the only runtime/render look; removed switch, B/C code and source directories.
+Removed temporary subset source output; preserved rounds 1–3 and decision sheets.
+Board generator retained for A-only regression; B/C rejected.
+Exact render, metadata refresh, tutorial bake and PACK commands: A-16.md round 4.
+Tutorial is pipeline job level-tutorial-terrazzo; no cook/occluder render required.
+Exact A serving metadata assertion added; existing renderer fitting checks unchanged.
+Targeted TS: 117 distinct tests passed across 8 files; no DOM/full-game suite.
+Blender Python: 67 passed; final board cleanup 14 passed.
+Both tsc builds, changed-file ESLint and design lint passed.
+Evidence: uat/evidence/A-16-item-legibility/round-4/.
+Integrator render/pack, TV/3 m and production perf remain; no commit (brief forbids git).
