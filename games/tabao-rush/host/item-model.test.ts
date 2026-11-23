@@ -86,3 +86,11 @@ it('TR-034/TR-041 caches composed bounds until item appearance changes',()=>{
   const changed=read({id:item.id,kind:'raw',ingredient:'satay',place:item.place});
   expect([changed.left,changed.top,changed.right,changed.bottom]).not.toEqual(bounds);
 });
+
+it('TR-041 keeps empty bounds finite when a malformed packed draw has no frame',()=>{
+  const a=assets();
+  a.frames.set('item-rice-raw',{texture:Texture.EMPTY,frame:undefined as unknown as Frame});
+  const model=createItemModels(a,1)({id:999,kind:'raw',ingredient:'rice',place:{kind:'floor',tile:0}});
+  expect(model.used).toBe(1);
+  expect([model.left,model.top,model.right,model.bottom]).toEqual([0,0,0,0]);
+});

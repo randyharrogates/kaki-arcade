@@ -1,12 +1,11 @@
-A-16 round 5 — plaque restoration and divider depth (TR-035).
-Inspected both real-TV captures and main's showcase comparison.
-Cause: new bake crops covered both existing plaque raster sets.
-Screen hook restores all original plaque rasters above crops, below cues.
-Cause: cook 5's exact row-edge tie let its body/head beat divider depth.
-All four cook parts now lose edge ties; all solid tiles/both cameras covered.
-36 targeted non-DOM tests passed across cook-drawing and screen.
+A-16 round 6 — TR-034/TR-035/TR-041/TR-042 review fixes implemented.
+North-edge crops; prepared row plaques; divider pieces assigned plaque depth.
+Flight/shadow ground sorting; held-anchor/scale release easing; 13 px counter offset.
+Finite missing-frame bounds; exact D-453 parallel-piece test; chicken contrast 1.6681.
+Raw rice grain pile and pale raw broth; validation report emitted after success.
+92 targeted non-DOM TS tests; 20 polish +14 board +32 pipeline Python tests passed.
 Both tsc builds, changed-file ESLint and design lint passed.
-Evidence: uat/evidence/A-16-item-legibility/round-5/.
-No render or pack required; D-453/art/packed assets unchanged.
-Integrator: real-TV co-op/versus and all-side approaches remain to inspect.
-No commit (inherited no-git brief); details/Close-out/Requests in A-16.md.
+Evidence: uat/evidence/A-16-item-legibility/round-6/.
+Exact items-only render → metadata refresh → pack commands: docs/slices/A-16.md round 6.
+Integrator must render/pack, inspect state art and repeat TV/throw captures.
+No Blender/browser/full verify; no commit (inherited no-git brief).

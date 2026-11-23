@@ -1,4 +1,4 @@
-import { counterDepth, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, heldItemY, ITEM_PRESENTATION } from './cook-drawing';
+import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, heldItemY, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
@@ -17,7 +17,7 @@ import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { CARD_LAYOUT, createPanels } from './panels';
+import { PLAQUE_Y, CARD_LAYOUT, createPanels } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
@@ -76,6 +76,14 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
+  const emptyPlaqueKeys:readonly number[]=[];
+  const plaqueKeys=new WeakMap<Sprite,number>();
+  const tilePlaqueKeys=new Map<string,number[]>();
+  for(const level of [TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level]){
+    const shift=(initial.view as View).versus?versusProjectY(0,level.height)-coopProjectY(0,level.height):0;
+    tilePlaqueKeys.set(level.id,level.tiles.map((_,tile)=>plaqueDepth(Math.floor(tile/level.width),level.height,shift)));
+  }
+  for(const label of panels.labels)plaqueKeys.set(label.sprite,(label.sprite.y-PLAQUE_Y+TILE*DEPTH)*10+0.25);
   const stationFrames=new Map(Array.from(assets.frames,([id,packed])=>[id.replace(/^station-/,''),packed]));
   const stationBodies=Array.from({length:stationCapacity},()=>{const sprite=new Sprite();stage.addChild(sprite);return sprite;});
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
@@ -153,19 +161,23 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
 
   function cookIndex(id:string){for(let i=0;i<view.cooks.length;i++)if(view.cooks[i]?.id===id)return i;return -1;}
   const poseBuffer = { x: 0, y: 0, height: 0, release: 0 };
-  const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean }>(
-    pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false }));
-  function trackFlight(item: Item, node: Node, x: number, y: number, handHeight: number, shadow: boolean) {
+  const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean; heldScale:number; centre:number }>(
+    pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false, heldScale:1, centre:0 }));
+  function trackFlight(item: Item, node: Node, x: number, y: number, handHeight: number, shadow: boolean, heldScale=1, centre=0) {
     const entry=flying.take();if(!entry)return;
-    entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;
+    entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;entry.heldScale=heldScale;entry.centre=centre;
   }
   const saboNodes=new FixedPool<{node:Node|undefined;flight:NonNullable<View['sabo']>[number]|undefined;x:number;y:number}>(2*ITEM_DRAW_CAP,()=>({node:undefined,flight:undefined,x:0,y:0}));
   function isSabo(id:number){for(let i=0;i<(view.sabo?.length ?? 0);i++)if(view.sabo?.[i]?.item.id===id)return true;return false;}
+  function groundDepth(x:number,y:number){
+    const tile=view.level.tiles[Math.floor(y)*view.level.width+Math.floor(x)];
+    return flightDepth(worldY(y),tile?.kind==='counter'||tile?.kind==='station'?worldY(Math.floor(y))*10:undefined);
+  }
   function drawItems() {
     flying.reset();saboNodes.reset();
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
       const item=view.items[itemIndex];if(!item||isSabo(item.id))continue;
-      let x:number,y:number,controlled=false,releaseHeight=0;
+      let x:number,y:number,controlled=false,releaseHeight=0,heldScale=1,centre=0,flightKey=0;
       if (item.place.kind==='held') {
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index]; if (!cook) continue;
@@ -178,24 +190,27 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       } else if (item.place.kind==='flight') {
         const pose=flightPose(item,view.tick,poseBuffer);
         const groundX=worldX(pose.x),groundY=worldY(pose.y);
-        let handHeight=0;
         const thrower=cookIndex(item.place.thrower);
         const cook=view.cooks[thrower];
-        const clip=assets.animations.get('tabao-rush-cook-body:throw');
-        const release=cook?assets.frames.get(clip?.directions?.[DIRECTIONS[cook.facing]]?.[clip.releaseFrame ?? 0] ?? ''):undefined;
-        const hand=release?.frame.anchors.throwHand,origin=release?.frame.anchors.root;
-        if(hand && origin)handHeight=origin[1]-hand[1];
+        const model=itemModels(item);
+        heldScale=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
+        centre=(model.left+model.right)/2;
+        const body=cook?animation(poseActions[thrower] ?? 'idle',DIRECTIONS[cook.facing],thrower):undefined;
+        const head=body?.frame.anchors.head,root=body?.frame.anchors.root,headFrame=cook?headFrames[thrower]?.frames[cook.facing]?.frame:undefined;
+        const top=head&&root&&headFrame?head[1]-root[1]+headFrame.trim[1]-(headFrame.anchors.head ?? headFrame.anchor)[1]:-89;
+        const handHeight=-heldItemY(0,top,model.bottom*heldScale);
+        flightKey=groundDepth(pose.x,pose.y);
         releaseHeight=handHeight;
-        const height=pose.height+handHeight*pose.release;
+        const height=pose.height+handHeight*pose.release*pose.release;
         const shadowFactor=1/(1+height/(TILE*0.5));
         const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,true,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
-        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,0);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true);}
-        x=groundX; y=groundY-height; controlled=true;
-      } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=21;y-=34;} }
+        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,flightKey);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true);}
+        x=groundX-centre*heldScale*pose.release*pose.release; y=groundY-height; controlled=true;
+      } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=space[13];y-=space[34];} }
       const begin=pool.used;
-      drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held');
+      drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held',item.place.kind==='flight'?flightScale(heldScale,poseBuffer.release):1);
       if(item.place.kind==='counter')for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n)setDepth(n,counterDepth(Math.floor(item.place.tile/view.level.width),view.level.height)+(view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0)*10+0.5+(i-begin)/10000);}
-      if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node)trackFlight(item,node,node.x-x,node.y-y,releaseHeight,false);}
+      if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node){const fit=flightScale(heldScale,poseBuffer.release);setDepth(node,flightKey+(i-begin)/10000);trackFlight(item,node,(node.x-x)/fit,(node.y-y)/fit,releaseHeight,false,heldScale,centre);}}
       if(item.place.kind==='held'){
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index];
@@ -212,9 +227,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       for(let j=begin;j<pool.used;j++){const node=pool.entries[j],entry=saboNodes.take();if(!node||!entry)continue;entry.node=node;entry.flight=flight;entry.x=node.x-x;entry.y=node.y-y;setDepth(node,19999);}
     }
   }
-  function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean,held=false){
+  function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean,held=false,flightFit=1){
     const model=itemModels(item);
-    const fit=counter||held?Math.min(itemBox.width/Math.max(1,model.right-model.left),(held?itemBox.heldHeight:itemBox.height)/Math.max(1,model.bottom-model.top)):1;
+    const fit=counter||held?Math.min(itemBox.width/Math.max(1,model.right-model.left),(held?itemBox.heldHeight:itemBox.height)/Math.max(1,model.bottom-model.top)):flightFit;
     if(counter){x-=(model.left+model.right)*fit/2;y-=(model.top+model.bottom)*fit/2;}
     for(let i=0;i<model.used;i++){const draw=model.draws[i];if(draw){const node=place(draw.packed,x+draw.x*fit,y+draw.y*fit,undefined,draw.scale*fit,undefined,controlled,item.id*(ITEM_DRAW_CAP+1)+i+1);if(node)setDepth(node,y*10+i/10000);}}
   }
@@ -278,7 +293,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     for(let i=0;i<stationBodies.length;i++){
       const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
       const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type));
-      if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width)+1)*10;}
+      if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width))*10;}
     }
     drawItems();drawSabo();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){
@@ -288,7 +303,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if(fire)setDepth(fire,19999.5);
     }
     panels.update(view,motion.matches);
-    restorePlaqueDepths(panels.labels,panels.stations);
+    restorePlaqueDepths(panels.labels,panels.stations,plaqueKeys,tilePlaqueKeys.get(view.level.id) ?? emptyPlaqueKeys);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
       if(publishedCards!==panels.vm.count){root.dataset.trCards=String(panels.vm.count);publishedCards=panels.vm.count;}
       if(panels.vm.dirty){const hud=`[${String(panels.vm.seconds)},${String(panels.vm.score)},${String(panels.vm.tips)},${String(panels.vm.stars)}]`;if(root.dataset.trHud!==hud)root.dataset.trHud=hud;}
@@ -323,12 +338,16 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     for(let i=0;i<flying.used;i++){
       const entry=flying.entries[i];if(!entry?.item || !entry.node)continue;
       const pose=flightPose(entry.item,transportTick(view.tick,now-publishedAt,motion.matches),poseBuffer);
-      const height=pose.height+entry.handHeight*pose.release;
-      const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
-      entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
+      const height=pose.height+entry.handHeight*pose.release*pose.release;
+      const factor=entry.shadow?1/(1+height/(TILE*0.5)):flightScale(entry.heldScale,pose.release);
+      entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor-(entry.shadow?0:entry.centre*entry.heldScale*pose.release*pose.release),worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
+      entry.node.sprite.zIndex=groundDepth(pose.x,pose.y);
+      if(!entry.shadow)entry.node.sprite.scale.set(entry.node.baseScale*factor/flightScale(entry.heldScale,flightPose(entry.item,view.tick,poseBuffer).release));
       if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set((assets.frames.get('shadow-0')?.divisor??assets.divisor)*factor);}
     }
     for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
+    let flightOrdered=true;for(let i=1;i<stage.children.length;i++){const a=stage.children[i-1],b=stage.children[i];if(a&&b&&a.zIndex>b.zIndex){flightOrdered=false;break;}}
+    if(!flightOrdered)stage.children.sort(depthOrder);
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);

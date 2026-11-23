@@ -257,7 +257,7 @@ it('fits a composed counter dish in full-resolution coordinates with half-detail
   const plate=stage.children.find(n=>n.texture===baseTexture),food=stage.children.find(n=>n.texture===layerTexture);
   expect(plate).toBeDefined();expect(food).toBeDefined();
   expect(plate?.scale.x).toBeCloseTo(1.1);expect(food?.scale.x).toBeCloseTo(1.1);
-  expect(plate?.position.x).toBeCloseTo(projectX(0.5,view.level.width)+21-27.5);
+  expect(plate?.position.x).toBeCloseTo(projectX(0.5,view.level.width)+13-27.5);
   expect(plate?.position.y).toBeCloseTo(projectY(0.5,view.level.height)-34-16.5);
   expect((food?.zIndex ?? 0)-(plate?.zIndex ?? 0)).toBeCloseTo(0.0001);
   screen?.destroy();
@@ -299,7 +299,7 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   if(stale){expect(view.roundLevelId).toBeUndefined();expect(view.level.id).toBe('zi-char-test-kitchen');expect(background?.texture).not.toBe(texture);expect(background?.scale.x).toBe(1);screen?.destroy();return;}
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
   expect(background?.position).toMatchObject({x:13,y:21});
-  const labels=stage.children.filter(n=>n.zIndex===19999&&n.texture?.source.pixelHeight===34);
+  const labels=stage.children.filter(n=>n.texture?.source.pixelHeight===34&&n.texture.source.pixelWidth===120&&n.zIndex>0&&n.zIndex<20000);
   expect(labels).toHaveLength(3);
   expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===34)).toBe(true);
   for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===34).some(c=>c.words.includes(word))).toBe(true);
@@ -568,7 +568,7 @@ it('TR-041/TR-042 D-453 composes chicken rice with the exact A serving anchors',
   expect(dish?.composition?.map(layer=>plate?.anchors?.[layer.slot])).toEqual([[31.5,36.5],[56.5,51.5],[60.5,27.5]]);
 });
 
-it.each([false,true])('TR-035 retains every plaque above every counter crop (versus=%s)',async versus=>{
+it.each([false,true])('TR-035 retains every row plaque above its own counter crop (versus=%s)',async versus=>{
   const words:string[]=[];
   const ctx=new Proxy({fillText:(s:string)=>words.push(s),measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
@@ -584,15 +584,23 @@ it.each([false,true])('TR-035 retains every plaque above every counter crop (ver
   const {createScreen}=await import('./screen');
   const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
   const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
-  const expected=view.level.tiles.filter((t,i)=>(t.kind==='counter'&&!!t.label)||i===view.level.extinguisherTile||(t.kind==='station'&&!!t.ingredient)).length+view.stations.length;
-  const plaques=stage.children.filter(s=>s.visible&&s.zIndex===19999);
+  const expected=view.level.tiles.filter((t,i)=>(t.kind==='counter'&&!!t.label)||i===view.level.extinguisherTile||(t.kind==='station'&&!!t.ingredient)).length+view.stations.length+(view.level.twists?.reduce((n,t)=>n+(t.tiles?.length ?? 0),0) ?? 0);
+  const camera=versus?(await import('./versus-model')).versusProjectY:projectY;
+  const keys=Array.from({length:view.level.height},(_,row)=>camera(row+1,view.level.height)*10+0.25);
+  const plaques=stage.children.filter(s=>s.visible&&keys.some(key=>Math.abs(key-s.zIndex)<.001));
   expect(plaques).toHaveLength(expected);
   expect(expected).toBeGreaterThan(20);
   const fronts=stage.children.filter(s=>s.visible&&s.zIndex>0&&s.zIndex<10000);
   expect(fronts.length).toBeGreaterThan(20);
-  for(const plaque of plaques)for(const front of fronts)expect(stage.children.indexOf(plaque)).toBeGreaterThan(stage.children.indexOf(front));
+  for(const plaque of plaques){
+    const {DEPTH,TILE}=await import('./model');
+    const front=fronts.find(f=>f.x===plaque.x&&Math.abs(f.zIndex-(plaque.zIndex-0.25-TILE*DEPTH*10))<.01);
+    expect(front).toBeDefined();
+    if(!front)throw new Error('Missing tile crop');
+    expect(stage.children.indexOf(plaque)).toBeGreaterThan(stage.children.indexOf(front));
+  }
   for(const name of ['Chop','Serve','Rack'])expect(words).toContain(name);
   screen?.update({view:{...view,tick:view.tick+1},width:1920,height:1080});
-  expect(stage.children.filter(s=>s.visible&&s.zIndex===19999)).toHaveLength(expected);
+  expect(stage.children.filter(s=>s.visible&&keys.some(key=>Math.abs(key-s.zIndex)<.001))).toHaveLength(expected);
   screen?.destroy();
 });

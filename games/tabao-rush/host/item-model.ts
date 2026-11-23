@@ -36,7 +36,7 @@ export function createItemModels(assets:Assets,cap=itemDrawCap(assets),pool?:{ov
       model.left=Math.min(model.left,left);model.top=Math.min(model.top,top);
       model.right=Math.max(model.right,left+f.rect[2]*d.scale);model.bottom=Math.max(model.bottom,top+f.rect[3]*d.scale);
     }
-    if(!model.used)model.left=model.top=model.right=model.bottom=0;
+    if(model.left===Infinity)model.left=model.top=model.right=model.bottom=0;
     return model;
   }
   function rebuild(model:typeof entries[number],item:Item){

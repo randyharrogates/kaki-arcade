@@ -6,22 +6,31 @@ import { projectX, projectY, TILE } from './model';
 import type { Level } from '../src/rules/state';
 
 /** TR-035: compare floor contact points, never sprite tops or head positions.
- * A counter occupies the entire tile; its south edge occludes cooks to its north. */
+ * A counter occupies the entire tile; its north edge occludes cooks to its north. */
 export function counterDepth(row: number, height: number): number {
-  return projectY(row + 1, height) * 10;
+  return projectY(row, height) * 10;
 }
 /** Counter wins an exact floor-edge tie, including all four cook parts.
  * Applies equally to perimeter, island and divider crops in either camera. */
 export function cookDepth(projectedFeetY: number, part: number): number {
   return projectedFeetY * 10 - 1 + part * 0.1;
 }
-/** Plaques must also clear the next row's elevated crop on side/divider runs.
- * Existing cue/seat layers remain above these unchanged plaque rasters. */
+/** Prepared row keys keep southward cooks and held items in front of plaques. */
+export function plaqueDepth(row: number, height: number, shift = 0): number {
+  return projectY(row + 1, height) * 10 + shift * 10 + 0.25;
+}
+export function flightDepth(groundY: number, cropKey?: number): number {
+  return Math.max(groundY * 10, cropKey === undefined ? -Infinity : cropKey + 0.5);
+}
+export function flightScale(heldScale: number, release: number): number {
+  return 1 + (heldScale - 1) * release * release;
+}
 export function restorePlaqueDepths(
-  labels: readonly {sprite: Sprite}[], stations: readonly {sprite: Sprite}[],
+  labels: readonly {sprite: Sprite}[], stations: readonly {sprite: Sprite; tile:number}[],
+  prepared: WeakMap<Sprite, number>, tiles: readonly number[],
 ): void {
-  for (let i=0;i<labels.length;i++) { const label=labels[i]; if(label)label.sprite.zIndex=19999; }
-  for (let i=0;i<stations.length;i++) { const station=stations[i]; if(station)station.sprite.zIndex=19999; }
+  for (let i=0;i<labels.length;i++) { const label=labels[i]; if(label)label.sprite.zIndex=prepared.get(label.sprite) ?? 0; }
+  for (let i=0;i<stations.length;i++) { const station=stations[i]; if(station)station.sprite.zIndex=tiles[station.tile] ?? 0; }
 }
 /** TR-034: the item bottom clears the head and the existing 55 px seat badge by a token gap, in every facing.
  * Anchors are untrimmed full-resolution pixels, including in half detail. */

@@ -80,7 +80,7 @@ TURNIP_STYLE = os.environ.get('KAKI_TURNIP_STYLE', 'cream')
 if TURNIP_STYLE not in TURNIP_PALETTE:
     raise ValueError('KAKI_TURNIP_STYLE must be tan, cream or lilac')
 TURNIP_EDGE, TURNIP_FACE, TURNIP_SKIN = TURNIP_PALETTE[TURNIP_STYLE]
-CHICKEN_SKIN, CHICKEN_FACE = '#AA682E', '#EEE4CF'
+CHICKEN_SKIN, CHICKEN_FACE = '#AA682E', '#CCB68F'
 CHICKEN_BAND_WIDTH = .030
 BROTH_RADIUS, BROTH_RIM_RADIUS, BROTH_RIM_WIDTH = .221, .235, .010
 
@@ -229,7 +229,7 @@ def portion(ident, state, placed=False):
     elif ident in ('kopi', 'teh', 'laksa-broth'):
         radius = .125 if ident != 'laksa-broth' else BROTH_RADIUS
         ball((0, 0, 0), (radius, radius, .018),
-             {'kopi': '#462D20', 'teh': '#AD7445', 'laksa-broth': '#DF702D'}[ident])
+             {'kopi': '#462D20', 'teh': '#AD7445', 'laksa-broth': '#D8B77E' if state == 'raw' else '#DF702D'}[ident])
         if ident == 'laksa-broth':
             # The portion carries its own ceramic rim, including on a wrong plate.
             # No baked ink: this rim must also survive generic cup scaling.
@@ -386,8 +386,7 @@ def vessel(kind, dirty=False, offset=(0, 0, 0), filled=None):
     x, y, z = offset
     radius, height = {'plate': (.31, .055), 'bowl': (.28, .19), 'cup': (.16, .28), 'glass': (.145, .35)}[kind]
     # Lathed open profile: visible interior, substantial rounded rim, closed base.
-    outer = radius
-    profile = [(0, .01), (radius*.65, .01), (outer, height),
+    profile = [(0, .01), (radius*.65, .01), (radius, height),
                (radius-.025, height+.008), (radius*.65-.02, .04), (0, .04)]
     verts = [(x+r*math.cos(a*math.tau/48), y+r*math.sin(a*math.tau/48), z+h)
              for r, h in profile for a in range(48)]
@@ -438,7 +437,7 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
     burnt = state == 'burnt'
     colours = {'rice': '#EEE4CF' if serving else '#F4F1E8', 'chicken': '#EEE4CF', 'cucumber': '#3D873E',
                'kway-teow': '#DCC697' if state in ('raw', 'chopped') else '#6B4426',
-               'satay': '#D99488' if state in ('raw', 'chopped') else '#DF9A58', 'laksa-broth': '#DF702D', 'noodles': '#E4AD65' if state == 'cooked' else '#F4D695',
+               'satay': '#D99488' if state in ('raw', 'chopped') else '#DF9A58', 'laksa-broth': '#D8B77E' if state == 'raw' else '#DF702D', 'noodles': '#E4AD65' if state == 'cooked' else '#F4D695',
                'pineapple': '#E9BB38', 'turnip': '#EEE4CF', 'bread': '#C98A45',
                'kopi': '#462D20', 'teh': '#AD7445'}
     c = '#29201C' if burnt else colours[ident]
@@ -510,8 +509,11 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
             box((x, 0, .141), (.18, .28, .018), '#859749' if state == 'spread' else '#EBC681' if state == 'raw' else '#9F602F' if not burnt else '#171615')
     elif ident == 'rice':
         if state == 'raw':
-            ball((0, 0, .10), (.24, .21, .10), c)
-            ball((0, .04, .19), (.17, .14, .10), c)
+            # Loose, cool ivory grains contrast with the warm cooked mound.
+            for i in range(48):
+                a = i*2.4; r = .035+.024*(i%9)
+                ball((r*math.cos(a), r*.8*math.sin(a), .04+.018*(i%4)),
+                     (.032, .012, .009), '#AFAF91' if i%3 else '#E2DDC5')
         else:
             # Warm shaded base separates white rice from pale ceramic; white crown remains.
             ball((0, 0, .09), (.24, .22, .09), '#C7A16A' if serving and not burnt else c)
@@ -874,8 +876,7 @@ def add_rim(path, size):
                 i = y*w + x
                 if alpha[i] > .5:
                     continue
-                radius = 1
-                near = max((alpha[(y+dy)*w + x+dx] for dy in range(-radius, radius+1) for dx in range(-radius, radius+1)
+                near = max((alpha[(y+dy)*w + x+dx] for dy in range(-1, 2) for dx in range(-1, 2)
                             if 0 <= x+dx < w and 0 <= y+dy < h), default=0)
                 if near > .5:
                     a = alpha[i]
@@ -1314,8 +1315,8 @@ def check_unique_item(name, encoded, pixels, previous):
     for other, old_encoded, old_pixels in previous.get(ident, []):
         if encoded == old_encoded or pixels == old_pixels:
             failures.messages.append(f'{name} / {other}: identical item states')
-    previous.setdefault(ident, []).append((name, encoded, pixels))
     failures.finish()
+    previous.setdefault(ident, []).append((name, encoded, pixels))
 
 
 def main():
@@ -1405,7 +1406,7 @@ def main():
             if not args.only or 'kaya-toast' in args.only.split(','):
                 failures.run('side cup', finish_side_cup, args.out)
             for name in ('portion-drink-side-clean', 'dish-kaya-toast-plated'):
-                if not (args.out/(name+'.png')).exists():
+                if args.only and not (args.out/(name+'.png')).exists():
                     continue
                 pixels = failures.run(name+'/mask', png_rgba, args.out/(name+'.png'))
                 if pixels is not None:
@@ -1455,8 +1456,9 @@ def main():
         if not args.check_only:
             metrics['compositionIoU'] = composition_scores
             metrics['compositionColour'] = failures.run('colour compositions', check_colour_compositions, args.out, selected_dishes)
-            (args.out/'render-validation.json').write_text(json.dumps(metrics, indent=2)+'\n')
         failures.finish()
+        if not args.check_only:
+            (args.out/'render-validation.json').write_text(json.dumps(metrics, indent=2)+'\n')
         print(f'ITEMS: {len(specs)} models checked; '+('no rendering or writes' if args.check_only else 'all PNG silhouettes validated'))
 
 

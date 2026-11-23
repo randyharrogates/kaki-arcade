@@ -7,7 +7,7 @@ describe('TR-035 floor-contact depth', () => {
     for(const height of [5,7,9])for(const row of [1,2,3]){
       expect(projectY(row-0.2,height)*10+0.3).toBeLessThan(counterDepth(row,height));
       expect(projectY(row+1.2,height)*10).toBeGreaterThan(counterDepth(row,height));
-      expect(counterDepth(row,height)).toBe(projectY(row+1,height)*10);
+      expect(counterDepth(row,height)).toBe(projectY(row,height)*10);
     }
   });
 });
@@ -48,9 +48,16 @@ it('TR-035 orders every approach to perimeter and divider tiles in both cameras,
       for (const [tile, entry] of level.tiles.entries()) {
         if (entry.kind !== 'counter' && entry.kind !== 'station') continue;
         const row = Math.floor(tile / level.width);
-        const front = camera(row + 1, level.height) * 10;
+        const {counterOccluders}=await import('./cook-drawing');
+        const {Texture,TextureSource}=await import('pixi.js');
+        const texture=new Texture({source:new TextureSource({width:1920,height:1080})});
+        const fronts=counterOccluders(level,{texture,frame:{rect:[0,0,1920,1080],trim:[0,0],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}}});
+        const solid=level.tiles.flatMap((t,i)=>t.kind==='counter'||t.kind==='station'?[i]:[]);
+        const crop=fronts[solid.indexOf(tile)];if(!crop)throw new Error('Missing crop');
+        const front=crop.zIndex+(camera(0,level.height)-projectY(0,level.height))*10;
+        for(const crop of fronts)crop.texture.destroy();texture.destroy(true);
         // North, west/east at mid-row, exact south edge (showcase cook 5), south.
-        for (const [y, hidden] of [[row-0.2,true],[row+0.5,true],[row+1,true],[row+1.2,false]] as const) {
+        for (const [y, hidden] of [[row-0.2,true],[row+0.5,false],[row+1,false],[row+1.2,false]] as const) {
           for (let part=0;part<4;part++) {
             expect(cookDepth(camera(y,level.height),part)<front).toBe(hidden);
           }
@@ -58,4 +65,19 @@ it('TR-035 orders every approach to perimeter and divider tiles in both cameras,
       }
     }
   }
+});
+
+it('TR-034/TR-035 sorts row plaques and ground flights independently of elevated art', async()=>{
+  const {plaqueDepth,cookDepth,flightDepth,flightScale}=await import('./cook-drawing');
+  for(const shift of [0,144]){
+    const plaque=plaqueDepth(2,7,shift),south=(projectY(3.2,7)+shift)*10;
+    expect(south+0.4).toBeGreaterThan(plaque);
+    expect(cookDepth(projectY(2.5,7)+shift,3)).toBeLessThan(plaque);
+    const crop=counterDepth(2,7)+shift*10;
+    expect(flightDepth(crop/10-1,crop)).toBe(crop+0.5);
+    expect(flightDepth(south/10,crop)).toBe(south);
+    expect(flightDepth(south/10)).toBe(south);
+  }
+  expect(flightScale(2,1)).toBe(2);expect(flightScale(2,0)).toBe(1);
+  expect(flightScale(2,.5)).toBe(1.25);
 });
