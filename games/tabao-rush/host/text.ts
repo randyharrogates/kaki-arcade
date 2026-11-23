@@ -118,7 +118,7 @@ export const STATION_GLYPHS: Readonly<Record<string,string>> = {
   chop:'▰', grill:'▥', wok:'◒', pot:'♨', rice:'▣', drinks:'◧', plating:'◎', serving:'⇧', spread:'◎', mix:'◎',
 };
 export function stationGlyph(process: string): string { return STATION_GLYPHS[process] ?? ''; }
-export const ROUTE_CARD = { width:437, height:270, gap:13, x:55, y:755 };
+export const ROUTE_CARD = { width:437, height:199, gap:13, x:55, y:881 };
 /** Preparation-only: full station words, two rows, 34 px type. */
 export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number) {
   const route=DISH_ROUTES.get(dish) ?? [];

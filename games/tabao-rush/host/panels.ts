@@ -1,8 +1,9 @@
+import { tvHudPlacement } from './content-bounds';
 import { stationLabel } from '../src/rules/route';
 import { createStationGlows } from './station-glow';
 import { stationLayers } from './station-art';
 import { DISH_POINTS } from '../src/rules/orders';
-import { GOLD_BOX, POP_BOXES, VersusModel, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CLOCK_WIDTH } from './versus-model';
+import { GOLD_BOX as LEGACY_GOLD_BOX, POP_BOXES, VersusModel, teamTheme, versusProjectY, hatchPosition, VERSUS_CLOCK_WIDTH } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { paintOrderRoute, ROUTE_CARD, fittedText, goldDishTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
@@ -17,6 +18,7 @@ import { projectX, projectY as coopProjectY, orderUrgency, TILE, DEPTH } from '.
 import type { View } from './model';
 import type { Assets } from './assets';
 import { RECIPE_LABELS, ViewModel, playerFor, colourFor, lunchRushStep } from './view-model';
+const GOLD_BOX={...LEGACY_GOLD_BOX,y:5};
 const theme=THEMES['tabao-rush'];
 export const MARKER_RADIUS=19.5,MARKER_LINE_WIDTH=3,MARKER_OUTER_RADIUS=MARKER_RADIUS+MARKER_LINE_WIDTH/2,MARKER_NUMERAL_SIZE=34;
 export const CARD_LAYOUT={x:55,y:881,width:178,height:144,gap:13};
@@ -27,7 +29,7 @@ export function hudPanelWidth(ctx:CanvasRenderingContext2D,value:string,label:st
   ctx.font=`34px ${fontStack.body}`;
   return Math.ceil(Math.max(width,ctx.measureText(label).width,ctx.measureText(secondary).width))+2*34;
 }
-const hudWidths=[377,377,377],hudHeights=[102,102,102];
+const hudWidths=[377,377,377],hudHeights=[55,55,55];
 const entranceCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.out,i/duration.base));
 const moveCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.inOut,i/duration.base));
 const exitCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.in,i/duration.base));
@@ -87,7 +89,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let i=0;i<teamPanels.length;i++){
       const r=teamPanels[i],row=versus.teams[i],edge=trim[i];if(!r||!row||!edge)continue;
       r.sprite.visible=versus.visible;edge.sprite.visible=versus.visible;
-      r.sprite.position.set(row.x+row.width/2,row.y+row.height/2);r.sprite.pivot.set(row.width/2,row.height/2);
+      r.sprite.position.set(row.x+row.width/2,5+row.height/2);r.sprite.pivot.set(row.width/2,row.height/2);
       const placement=versus.trims[i];if(placement){edge.sprite.position.set(placement.x,placement.y);edge.sprite.zIndex=placement.depth;}
       if(versus.visible&&row.dirty){
         r.ctx.clearRect(0,0,377,89);r.ctx.fillStyle=row.colour;r.ctx.beginPath();r.ctx.roundRect(0,0,377,89,13);r.ctx.fill();
@@ -154,11 +156,11 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const rushEvent={type:'lunch-rush' as const,step:0,kitchen:''};
   let rushShownStep=-1,currentViewSeen=false;
   let hudSeconds=-1,hudScore=-1,hudStars=-1,servedAt=-1000,triggerX=0,triggerY=0,tick=0;
-  function fitHud(index:number,value:string,label:string,secondary=''){
+  function fitHud(index:number){
     const r=hud[index];if(!r)return;
-    const width=currentView?.versus&&index===0?VERSUS_CLOCK_WIDTH:hudPanelWidth(r.ctx,value,label,secondary);
+    const width=currentView?.versus&&index===0?VERSUS_CLOCK_WIDTH:377;
     r.drawnWidth=width;layoutWidths[index]=width;setHudWidth(r.texture,width);
-    for(let i=0;i<hud.length;i++){const panel=hud[i];if(!panel)continue;const box=hudPlacement(!!currentView?.versus,i,layoutWidths,panel.drawnBox);box.y=currentView?.versus?165:55;panel.sprite.pivot.set(box.width/2,51);panel.sprite.position.set(box.x+box.width/2,box.y+51);panel.sprite.visible=box.visible;}
+    for(let i=0;i<hud.length;i++){const panel=hud[i];if(!panel)continue;const box=tvHudPlacement(!!currentView?.versus,i,panel.drawnBox);panel.sprite.pivot.set(box.width/2,27.5);panel.sprite.position.set(box.x+box.width/2,box.y+27.5);panel.sprite.visible=box.visible;}
   }
   function update(view:View,reduced:boolean){
     layer.visible = view.phase !== 'tutorial';
@@ -173,13 +175,13 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     updateVersus(view);
     if(level!==view.level){level=view.level;bounds=levelBox(level.width,level.height);bounds.y=projectY(0,level.height);let serving=0;for(let i=0;i<level.tiles.length;i++){const tile=level.tiles[i];if(tile?.kind==='station'&&tile.stationType==='serving'){serving=i;break;}}triggerX=projectX(serving%level.width+0.5,level.width);triggerY=projectY(Math.floor(serving/level.width)+0.5,level.height);}
     for(let eventIndex=0;eventIndex<view.orderEvents.length;eventIndex++){const event=view.orderEvents[eventIndex];if(event?.type==='served')servedAt=event.step;}
-    if(hudSeconds!==vm.seconds){const r=hud[0];if(r){fitHud(0,`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`,'Time');paper(r.ctx,r.texture.frame.width,102);text(r.ctx,'Time',34,34,34,110);text(r.ctx,`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`,34,89,55,r.texture.frame.width-68,true);r.texture.source.update();}hudSeconds=vm.seconds;}
-    if(hudScore!==vm.score){const r=hud[1];if(r){fitHud(1,String(vm.score),'Score');paper(r.ctx,r.texture.frame.width,102);text(r.ctx,'Score',34,34,34,110);text(r.ctx,String(vm.score),34,89,55,r.texture.frame.width-68,true);r.texture.source.update();}hudScore=vm.score;}
-    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2,'★★★','Stars');paper(r.ctx,r.texture.frame.width,102);text(r.ctx,'Stars',34,34,34,165);for(let i=0;i<3;i++){r.ctx.globalAlpha=i<vm.stars?1:0.3;text(r.ctx,'★',34+i*(r.texture.frame.width-68)/3,89,55,(r.texture.frame.width-68)/3,true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
+    if(hudSeconds!==vm.seconds){const r=hud[0];if(r){const value=`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`;fitHud(0);paper(r.ctx,r.texture.frame.width,55);text(r.ctx,`Time ${value}`,13,34,34,r.texture.frame.width-26);r.texture.source.update();}hudSeconds=vm.seconds;}
+    if(hudScore!==vm.score){const r=hud[1];if(r){fitHud(1);paper(r.ctx,r.texture.frame.width,55);text(r.ctx,`Score ${String(vm.score)}`,13,34,34,r.texture.frame.width-26);r.texture.source.update();}hudScore=vm.score;}
+    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,55);text(r.ctx,'Stars',13,34,34,110);for(let i=0;i<3;i++){r.ctx.globalAlpha=i<vm.stars?1:0.3;text(r.ctx,'★',144+i*55,34,34,55,true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
     for(let i=0;i<cards.length;i++){const card=cards[i];if(card)card.seen=false;}
     let totalOrders=0,teamOverflow=0;for(let ki=0;ki<view.kitchens.length;ki++){const count=view.kitchens[ki]?.orders.length ?? 0;totalOrders+=count;teamOverflow+=Math.max(0,count-2);}
     const hidden=view.versus?teamOverflow:Math.max(0,totalOrders-4);
-    overflow.sprite.visible=hidden>0;overflow.sprite.position.set(1920-55-89,cardY-55);
+    overflow.sprite.visible=hidden>0;overflow.sprite.position.set(view.versus?690:55,5);
     if(hidden!==overflowCount){paper(overflow.ctx,89,55);text(overflow.ctx,'+'+String(hidden),8,34,34,73);overflow.texture.source.update();overflowCount=hidden;}
     let index=0;
     for(let ki=0;ki<view.kitchens.length;ki++){const kitchen=view.kitchens[ki];if(!kitchen)continue;for(let oi=0;oi<kitchen.orders.length;oi++){const order=kitchen.orders[oi];if(!order)continue;
@@ -200,9 +202,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
           for(let si=0;si<card.steps.length;si++){
             const sprite=card.steps[si],cached=si===0?routeRows.get(order.dish):undefined;
             if(!sprite||si===1)continue;sprite.visible=!!cached;
-            if(cached){sprite.texture=cached.texture;sprite.scale.set(1);sprite.position.set(0,89);}
+            if(cached){sprite.texture=cached.texture;sprite.scale.set(1);sprite.position.set(0,55);}
           }
-          if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=cardHeight-21-5-34;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
+          if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=5;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
         }
         card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,cardHeight-21,cardWidth-16,13);
         card.ctx.fillStyle=urgency===2?SHAPE_BUTTONS.cross.colour:urgency===1?SHAPE_BUTTONS.square.colour:SHAPE_BUTTONS.triangle.colour;
@@ -335,8 +337,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
           if(counter){box.x=projectX(counter.tile%view.level.width+0.5,view.level.width)+21-34;box.y=projectY(Math.floor(counter.tile/view.level.width)+0.5,view.level.height)-34-34;box.width=68;box.height=68;continue;}
           if(cue?.cue.sprite.visible){const p=cue.worldCue.plaque,b=cue.worldCue.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;box.x=cx-b.width*PULSE_SCALE/2;box.y=cy-(b.y+b.height-p.y)*PULSE_SCALE/2;box.width=b.width*PULSE_SCALE;box.height=(b.y+b.height-p.y)*PULSE_SCALE;continue;}
           box.x=card?.sprite.visible?card.sprite.x:h?h.sprite.x-h.texture.frame.width*(h.sprite.scale.x||1)/2:cook?projectX(cook.x,view.level.width)-34:-10000;
-          box.y=card?.sprite.visible?card.sprite.y:h?h.sprite.y-51*(h.sprite.scale.y||1):cook?projectY(cook.y,view.level.height)-144:-10000;
-          box.width=card?.sprite.visible?cardWidth*card.sprite.scale.x:h?h.texture.frame.width*(h.sprite.scale.x||1):cook?68:0;box.height=card?.sprite.visible?cardHeight:h?102*(h.sprite.scale.y||1):cook?144:0;
+          box.y=card?.sprite.visible?card.sprite.y:h?h.sprite.y-27.5*(h.sprite.scale.y||1):cook?projectY(cook.y,view.level.height)-144:-10000;
+          box.width=card?.sprite.visible?cardWidth*card.sprite.scale.x:h?h.texture.frame.width*(h.sprite.scale.x||1):cook?68:0;box.height=card?.sprite.visible?cardHeight:h?55*(h.sprite.scale.y||1):cook?144:0;
         }
         rejectionBox(r.noteBox,bounds,r.tile,view.level.width,view.level.height,r.noteWidth,r.noteHeight,obstacles);
         r.note.sprite.position.set(r.noteBox.x,r.noteBox.y);r.notePending=false;
@@ -391,5 +393,5 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     positionNotes();
   }
-  return {layer,glows,routeRows,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return [...(versusPrepared?[{x:55,y:cardY,width:2*cardWidth+13,height:cardHeight},{x:1920-55-2*cardWidth-13,y:cardY,width:2*cardWidth+13,height:cardHeight}]:[{x:55,y:cardY,width:4*cardWidth+3*13,height:cardHeight}]),...hud.filter(panel=>panel.sprite.visible).map(panel=>({...panel.drawnBox})),...versus.teams.filter(()=>versusPrepared).map(team=>({x:team.x,y:team.y,width:team.width,height:team.height})),...(versusPrepared&&currentView?.level.twists?.some(twist=>twist.kind==='gold-order')?[{x:GOLD_BOX.x-21,y:GOLD_BOX.y-21,width:GOLD_BOX.width+42,height:GOLD_BOX.height+42}]:[]),{x:1920-55-89,y:cardY-55,width:89,height:55}];},reservedSprites:[...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[overflow.texture,...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...pieces.map(r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){overflow.texture.destroy(true);glows.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieces)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  return {layer,glows,routeRows,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return [...(versusPrepared?[{x:55,y:cardY,width:2*cardWidth+13,height:cardHeight},{x:1920-55-2*cardWidth-13,y:cardY,width:2*cardWidth+13,height:cardHeight}]:[{x:55,y:cardY,width:4*cardWidth+3*13,height:cardHeight}]),...hud.filter(panel=>panel.sprite.visible).map(panel=>({...panel.drawnBox})),...versus.teams.filter(()=>versusPrepared).map(team=>({x:team.x,y:5,width:team.width,height:team.height})),...(versusPrepared&&currentView?.level.twists?.some(twist=>twist.kind==='gold-order')?[{x:GOLD_BOX.x-21,y:GOLD_BOX.y-21,width:GOLD_BOX.width+42,height:GOLD_BOX.height+42}]:[]),{x:versusPrepared?690:55,y:5,width:89,height:55}];},reservedSprites:[...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[overflow.texture,...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...pieces.map(r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){overflow.texture.destroy(true);glows.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieces)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }

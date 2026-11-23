@@ -22,6 +22,11 @@ export function acceptanceState(view: View): TabaoState {
   return {...base,phase:view.phase ?? 'play',...(view.tutorial?{tutorial:view.tutorial}:{}),cooks:view.cooks,players:view.players,tick:view.tick,stations,inventory:inventory(view.items),
     kitchens:base.kitchens?.map(kitchen=>({...kitchen,...view.kitchens.find(published=>published.id===kitchen.id)})) ?? []};
 }
+/** TR-033 presentation filter; transfer acceptance still belongs to the simulation. */
+export function meaningfulGlow(view: View, tile: number): boolean {
+  const target=view.level.tiles[tile];
+  return target?.kind==='station' && target.stationType!=='bin';
+}
 /** Eight concentric lanes keep simultaneous colours distinct. All pixels exist before ready. */
 export function createStationGlows(stage: Container, capacity: number) {
   const rasters = Array.from({ length: 8 }, (_, lane) => {
@@ -70,7 +75,7 @@ export function createStationGlows(stage: Container, capacity: number) {
       if(acceptanceChanged){
         rebuilds++;
         const state=acceptanceState(view);accepted.fill(0);
-        for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(cook&&heldItems[ci])accepted[si*8+ci]=stationAcceptsHeld(state,cook,station.tile)?1:0;}}
+        for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(cook&&heldItems[ci])accepted[si*8+ci]=meaningfulGlow(view,station.tile)&&stationAcceptsHeld(state,cook,station.tile)?1:0;}}
         level=view.level;cachedCount=view.cooks.length;
       }
       for (let si = 0; si < sprites.length; si++) {

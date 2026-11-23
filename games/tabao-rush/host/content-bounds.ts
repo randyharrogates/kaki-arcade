@@ -60,17 +60,29 @@ export function hudContentBounds(versus: boolean, card: ContentBox, widths: Arra
   return boxes;
 }
 
-/** TR-032: fixed HUD; fit the complete world (wall, plaques, brackets and south trim).
- * 21px clearance above the 270px card row; top bands clear score chips
- * and the versus clock (165px co-op, 288px versus).
- * The 437:270 card ratio is retained; the kitchen uses the remaining height.
+/** TR-032/TR-034/TR-042: preserve main's 120px tiles; only fit if the complete
+ * wall, bracket clearance and south trim cannot fit the available rectangle.
+ * HUD ends at 94 (versus) / 60 (co-op); co-op also leaves the compact
+ * room code's 55..144 band plus 21px clearance. Cards begin at 881.
  */
 export function kitchenFit(width: number, height: number, versus = false) {
   const project = versus ? versusProjectY : projectY;
-  const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-space[55],
-    width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+2*space[55]};
-  const top=versus?space[233]+space[55]:space[89]+space[55]+space[21], bottom=755-space[21];
-  const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
+  const northClearance=versus?space[5]:space[21];
+  const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-northClearance,
+    width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+northClearance+space[13]};
+  const top=versus?space[5]+space[89]+space[8]:space[89]+space[55]+space[21], bottom=881-space[21];
+  const scale=Math.min(1,(1920-2*space[21])/source.width,(bottom-top)/source.height);
   const x=960-(source.x+source.width/2)*scale, y=bottom-(source.y+source.height)*scale;
   return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
+}
+
+/** Actual compact TV HUD positions; legacy helpers above describe the old HUD. */
+export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:number;width:number;height:number;visible:boolean}) {
+  out.x=versus?453:708+index*(space[377]+space[13]);out.y=space[5];
+  out.width=versus?224:space[377];out.height=space[55];out.visible=!versus||index===0;
+  return out;
+}
+export function tvTopReservations(versus: boolean) {
+  const boxes=Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true}));
+  return [...boxes,...(versus?[{x:55,y:5,width:377,height:89},{x:1488,y:5,width:377,height:89},{x:843,y:5,width:234,height:89}]:[]),{x:versus?690:55,y:5,width:89,height:55}];
 }

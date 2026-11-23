@@ -317,7 +317,7 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   const {kitchenFit}=await import('./content-bounds');
   const fitted=kitchenFit(view.level.width,view.level.height);
   expect(boxes).toContainEqual(fitted.bounds);
-  expect(fitted.bounds.y+fitted.bounds.height).toBeLessThanOrEqual(755-21);
+  expect(fitted.bounds.y+fitted.bounds.height).toBeLessThanOrEqual(881-21);
   const {intersects}=await import('../../../apps/web/src/room-code-layout');
   expect(intersects(adaptiveCorner(boxes).rect,fitted.bounds)).toBe(false);
   const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
@@ -372,7 +372,7 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   const panels=createPanels(new Container(),assets,v.stations.length,[],true);
   const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
   panels.update(active,false);panels.render(120,false);
-  expect(panels.gold?.sprite.y).toBe(55);expect(panels.gold?.canvas.height).toBe(89);
+  expect(panels.gold?.sprite.y).toBe(5);expect(panels.gold?.canvas.height).toBe(89);
   expect(drawn.map(d=>d.value)).toContain('Chicken');expect(drawn.map(d=>d.value)).toContain('200 points');
   for(const value of ['Gold order','Chicken rice','200 points'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
@@ -506,9 +506,9 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
   const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
   expect(panels.routeRows.size).toBe(7);
-  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===437&&texture.source.pixelHeight===270);
+  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===437&&texture.source.pixelHeight===199);
   expect(cardTextures).toHaveLength(12);
-  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(5663520);
+  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(4174224);
   for(const row of panels.routeRows.values()){
     expect(row.canvas.width).toBe(437);expect(row.canvas.height).toBe(110);
   }

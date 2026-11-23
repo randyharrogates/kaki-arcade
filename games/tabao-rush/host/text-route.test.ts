@@ -24,5 +24,6 @@ it('TR-032 routes fit the real card in at most two rows at the 34 px floor',()=>
 });
 it('TR-032 four full cards fit the stage with the separate overflow badge',()=>{
   expect(55+4*ROUTE_CARD.width+3*ROUTE_CARD.gap).toBeLessThanOrEqual(1920-55);
-  expect(ROUTE_CARD.width/ROUTE_CARD.height).toBeCloseTo(1.618,2);
+  expect(ROUTE_CARD.height).toBeLessThanOrEqual(199);
+  expect(55+110+13).toBeLessThanOrEqual(ROUTE_CARD.height-21);
 });

@@ -1,12 +1,12 @@
-T-26 round 3 — D-452 option A only (TR-032/TR-033/TR-036).
-Kept rounds 1–2; no commit/push or repository changes via git.
-Removed b/c, cards switch, next-step/crossfade, plaque glyphs, unused icon rows.
-Plaques/chips share stationLabel; Cook rice, Soup pot, Plate exactly.
-Cards 437×270, 34px words; four co-op / two per team, plus overflow.
-Kitchen ends y734; cards start y755: 21px clearance at 1080p, 14px at 720p.
-World bands: 569px co-op / 446px versus; card ratio remains 1.6185:1.
-Guidance surfaces 7,785,924 RGBA bytes; route+cards 7,009,480.
-Co-op saves 6,184,424 bytes against r2 default b.
-8 files / 114 non-DOM tests pass; both tsc builds, ESLint, design lint pass.
-Evidence: uat/evidence/T-26-recipe-guidance/round-3/.
-Integrator: new TV screenshots, live PERF-001/024 checks; tutorial rebake still A-16.
+T-26 round 4 — TR-032/TR-033/TR-034/TR-042.
+Kitchen scale versus main: 95.2681% co-op, 100% versus, at both TV sizes.
+Cards 437×199 at y881; four full cards plus +n; unchanged 34px logical words.
+720p cards 291.33×132.67 at y587.33; existing uniform stage scale applies.
+Time/Score/Stars compact top strip; versus scores/gold move to y5.
+55:34 golden proportion inside cards; outer ratio 2.196:1 prioritises kitchen.
+Bin/plain counters excluded from glow; simulation remains acceptance authority.
+Guidance saves 1,489,296 RGBA bytes; HUD saves another 212,628.
+8 files / 114 targeted non-DOM tests pass; both tsc, ESLint, design lint pass.
+All-level scale, card/HUD/room-code clearance and raster-on-change checks pass.
+Evidence: uat/evidence/T-26-recipe-guidance/round-4/; slice note appended.
+Integrator: final real-TV screenshots and live perf/texture checks; no commit/push.

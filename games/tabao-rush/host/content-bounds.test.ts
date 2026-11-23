@@ -3,9 +3,14 @@ import { compileLevel } from '../src/levels/loader';
 import { adaptiveCorner, intersects } from '../../../apps/web/src/room-code-layout';
 import { CARD_LAYOUT } from './panels';
 import { GOLD_BOX, orderX, VERSUS_CARD_WIDTH } from './versus-model';
+import { TILE, DEPTH, projectY } from './model';
+import { versusProjectY } from './versus-model';
+import { cueLayout } from './station-cue';
+import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
+import { ROUTE_CARD } from './text';
 import { space } from '../../../packages/ui/src/scale';
 import { expect, it, vi } from 'vitest';
-import { kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
+import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
   const element = { closest: vi.fn<(selector: string) => object | null>(() => null), getBoundingClientRect: () => ({ x: 200, y: 100, width: 80, height: 40 }) };
   const root = { querySelectorAll: (selectors: string) => selectors.includes(selector) ? [element] : [] } as unknown as ParentNode;
@@ -114,10 +119,28 @@ it('TR-032 every kitchen including the tallest fits above the card row at both T
     const level=compileLevel(definition),fit=kitchenFit(level.width,level.height,versus);
     for(const viewport of [1920,1280]) {
       const factor=viewport/1920,b=fit.bounds;
-      expect(b.y*factor,level.id).toBeGreaterThanOrEqual((versus?288:165)*factor-1e-9);
-      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((755-21)*factor+1e-9);
-      expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
-      expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1865*factor+1e-9);
+      const cue=cueLayout(),pivotY=(cue.plaque.y+cue.bar.y+cue.bar.height)/2;
+      const northCue=pivotY+(cue.plaque.y-pivotY)*PULSE_SCALE;
+      for(let tile=0;tile<level.tiles.length;tile++)if(level.tiles[tile]?.kind==='station') {
+        const y=(versus?versusProjectY:projectY)(Math.floor(tile/level.width),level.height);
+        expect((y+northCue)*fit.scale+fit.y,level.id).toBeGreaterThanOrEqual(b.y);
+        expect((y+TILE*DEPTH)*fit.scale+fit.y,level.id).toBeLessThanOrEqual(b.y+b.height);
+      }
+      for(const box of tvTopReservations(versus))for(let index=0;index<4;index++) {
+        const x=versus&&index>=2?1920-55-2*ROUTE_CARD.width-13+(index-2)*(ROUTE_CARD.width+13):55+index*(ROUTE_CARD.width+13);
+        expect(intersects(box,{x,y:ROUTE_CARD.y,width:ROUTE_CARD.width,height:ROUTE_CARD.height})).toBe(false);
+      }
+      // Main renders the authored 120px tiles at scale 1 in both modes.
+      expect(fit.scale,`${level.id} ${String(viewport)} ${String(versus)}`).toBeGreaterThanOrEqual(versus?1:0.95);
+      for(const box of tvTopReservations(versus))expect(intersects(b,box),level.id).toBe(false);
+      const obstacles=[b,...tvTopReservations(versus),{x:55,y:881,width:1810,height:199}];
+      const room=adaptiveCorner(obstacles);
+      expect('fallback' in room && room.fallback,level.id).toBe(false);
+      for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
+      expect(b.y*factor,level.id).toBeGreaterThanOrEqual((versus?102:165)*factor-1e-9);
+      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((881-21)*factor+1e-9);
+      expect(b.x*factor,level.id).toBeGreaterThanOrEqual(21*factor-1e-9);
+      expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1899*factor+1e-9);
     }
   }
 });
