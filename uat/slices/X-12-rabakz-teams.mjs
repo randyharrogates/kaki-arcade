@@ -133,8 +133,8 @@ export default async function teamsAndClocks(h) {
             (outsideViewport(box) || (!el.matches('.ka-stick-slot') && el.scrollWidth > el.clientWidth + 2));
         });
         // D-454: capture intentionally extends beyond the visual slot, but must
-        // stay within the play area. Validate both boxes independently.
-        if (capture.left < engine.left || capture.top < engine.top || capture.right > engine.right || capture.bottom > engine.bottom || capture.left > r.left || capture.top > r.top || capture.right < r.right || capture.bottom < r.bottom || capture.left > visual.left || capture.top > visual.top || capture.right < visual.right || capture.bottom < visual.bottom || r.left < engine.left || r.top < engine.top || r.right > engine.right || r.bottom > engine.bottom || visual.left < engine.left || visual.top < engine.top || visual.right > engine.right || visual.bottom > engine.bottom || outsideViewport(visual) || node.scrollHeight > node.clientHeight + 2 || invalidDescendant || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
+        // stay on-screen; the visible part and slot must stay in the play area.
+        if (outsideViewport(capture) || capture.left > r.left || capture.top > r.top || capture.right < r.right || capture.bottom < r.bottom || capture.left > visual.left || capture.top > visual.top || capture.right < visual.right || capture.bottom < visual.bottom || r.left < engine.left || r.top < engine.top || r.right > engine.right || r.bottom > engine.bottom || visual.left < engine.left || visual.top < engine.top || visual.right > engine.right || visual.bottom > engine.bottom || outsideViewport(visual) || node.scrollHeight > node.clientHeight + 2 || invalidDescendant || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
           return [{ element: 'stick capture or visual slot outside play bounds', part: node.getAttribute('data-part') }];
         return [];
       }

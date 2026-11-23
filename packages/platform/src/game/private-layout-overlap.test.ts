@@ -1,22 +1,46 @@
 import { expect, it } from 'vitest';
 import { EMPTY_SETUP } from './index';
-import { phoneLayout } from './layout';
+import { PHONE, phoneLayout } from './layout';
 import { makePlayers } from './conformance';
-import { placeController, privateBlocks, textHeight } from './private-placement';
+import { placeController, privateBlocks, textHeight, optionColumns } from './private-placement';
 import type { Layout, PrivateView, Rect } from './phone-placement-types';
 import { peekPoker } from '../../../../games/peek-poker/src/index';
 import { reveal, startPicking } from '../../../../games/peek-poker/src/rules/round';
 import { rabakz, QUESTION_DATA, questionData } from '../../../../games/rabakz/src/index';
 
 const overlaps = (a:Rect,b:Rect) => a.left < b.left+b.width-0.01 && b.left < a.left+a.width-0.01 && a.top < b.top+b.height-0.01 && b.top < a.top+a.height-0.01;
+// Face buttons render as circles (layout.css .ka-layout-face radius pill), so two faces collide only when their circles do.
+const isFace = (r:Rect) => (r as { control?: { kind?: string; button?: string } }).control?.kind === 'button' && ['face-bottom','face-right','face-left','face-top'].includes((r as { control?: { button?: string } }).control?.button ?? '');
+const collide = (a:Rect,b:Rect) => {
+  if (!isFace(a) || !isFace(b)) return overlaps(a,b);
+  const dx=(a.left+a.width/2)-(b.left+b.width/2), dy=(a.top+a.height/2)-(b.top+b.height/2);
+  return Math.hypot(dx,dy) < Math.min(a.width,a.height)/2+Math.min(b.width,b.height)/2-0.01;
+};
 function check(layout:Layout, view:PrivateView|null, width:number, height:number, leader:boolean) {
   const placed = placeController(phoneLayout(layout,{leader}),view,{width,height:height-68},leader,{}, {width,height});
   expect(placed.fits,JSON.stringify({layout,view,width,height,leader})).toBe(true);
+  const parts = placed.parts.filter(p => p.width > 0 && p.height > 0);
+  for (const [i,part] of parts.entries()) {
+    expect(part.left).toBeGreaterThanOrEqual(0); expect(part.top).toBeGreaterThanOrEqual(0);
+    expect(part.left+part.width).toBeLessThanOrEqual(width);
+    expect(part.top+part.height).toBeLessThanOrEqual(height-68);
+    for (const other of [...parts.slice(i+1),...(placed.status ? [placed.status] : [])]) {
+      // Collect every collision without skipping the remaining declared layouts.
+      expect.soft(collide(part,other),JSON.stringify({part,other,layout,width,height})).toBe(false);
+    }
+    const c = part.control;
+    if (c.kind === 'grid' || c.kind === 'options') {
+      const rows = c.kind === 'grid' ? c.rows : Math.ceil(c.options.length/Math.max(1,optionColumns(c.options,part.width,part.height,placed.gap)));
+      const gap = c.kind === 'grid' ? (placed.gap === 5 ? 5 : 8) : placed.gap;
+      expect(rows*PHONE.inPlay.height+Math.max(0,rows-1)*gap).toBeLessThanOrEqual(part.height+0.01);
+    }
+  }
   const blocks = privateBlocks(view,leader);
   if (!blocks.length) return;
   if (!placed.panel) throw Error('Missing panel');
   const panel = placed.panel, metrics = placed.metrics;
   let top = panel.top;
+  // Mirrors layout-renderer.ts:490: absolute blockBoxes override row/column metrics.
   const boxes = blocks.map((block,i) => {
     const explicit = placed.blockBoxes?.[i];
     const box = explicit ? {...explicit,left:panel.left+explicit.left,top:panel.top+explicit.top} : {left:panel.left,top,width:metrics.widths?.[i] ?? panel.width,height:metrics.heights[i] ?? 0};
@@ -35,7 +59,7 @@ function check(layout:Layout, view:PrivateView|null, width:number, height:number
   for (const [i,box] of boxes.entries()) {
     expect(box.left).toBeGreaterThanOrEqual(0); expect(box.top).toBeGreaterThanOrEqual(0);
     expect(box.left+box.width).toBeLessThanOrEqual(width); expect(box.top+box.height).toBeLessThanOrEqual(height-68);
-    for (const other of [...placed.parts,...boxes.slice(i+1)]) expect(overlaps(box,other),JSON.stringify({box,other,layout,width,height})).toBe(false);
+    for (const other of [...parts,...(placed.status ? [placed.status] : []),...boxes.slice(i+1)]) expect(overlaps(box,other),JSON.stringify({box,other,layout,width,height})).toBe(false);
   }
 }
 it.each([[667,375],[844,390],[932,430]])('CTRL-001 CTRL-002 PP-005 PP-007 RZ-005 every declared private pick/reveal at %i × %i', (width,height) => {
