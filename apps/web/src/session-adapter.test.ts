@@ -452,3 +452,22 @@ it('PERF-030 throwing diagnostics cannot interrupt steps or results', async () =
     expect(hostScreen(f.display, false)).toBe('results');
   } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
 });
+
+it('PERF-001 prepares current results before time-up and preserves authoritative final scoring', async () => {
+  const f = fixture();
+  f.game.publicView = state => ({ timer: { remaining: 4 - state } }) as unknown as number;
+  f.game.isOver = state => state >= 4;
+  f.game.results = state => ({ mode: 'coop', score: state, players: [] });
+  await f.adapter.start('tabao-rush', f.room);
+  expect(f.display?.preparedResults).toBeUndefined();
+  f.frame(17);
+  expect(f.display?.results).toBeUndefined();
+  expect(f.display?.preparedResults?.score).toBe(1);
+  f.frame(17); f.frame(17);
+  expect(f.display?.preparedResults?.score).toBe(3);
+  f.frame(17);
+  expect(f.display?.results?.score).toBe(4);
+  expect(f.display?.preparedResults?.score).toBe(3);
+  expect(f.load).toHaveBeenCalledOnce(); expect(f.assets).toHaveBeenCalledOnce();
+  f.adapter.stop();
+});

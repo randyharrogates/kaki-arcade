@@ -1,4 +1,4 @@
-import { retainOutgoing } from './fade-layers';
+import { roundEndTiming } from './round-end-timing';
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Tempo } from '@kaki/ui';
@@ -42,37 +42,40 @@ function MaskOverlap({ identity, children, row, index = 0, fade = false }: {
 }
 
 /** Each outgoing layer owns its exit, including when another heading arrives mid-fade. */
-export function Overlap(props: Omit<Parameters<typeof MaskOverlap>[0], 'children'> & { children: ComponentChildren | ((active: boolean) => ComponentChildren); surface?: boolean; tempo?: Tempo }) {
-  return props.fade ? <FadeOverlap tempo={props.tempo ?? 'slow'} identity={props.identity} surface={props.surface ?? false}>{props.children}</FadeOverlap> : <MaskOverlap identity={props.identity} row={props.row ?? false} index={props.index ?? 0} children={renderLayer(props.children, true)}/>;
+export function Overlap(props: Omit<Parameters<typeof MaskOverlap>[0], 'children'> & { children: ComponentChildren | ((active: boolean) => ComponentChildren); surface?: boolean; tempo?: Tempo; prepared?: { identity: string; content: LayerContent } | undefined }) {
+  return props.fade ? <FadeOverlap prepared={props.prepared} tempo={props.tempo ?? 'slow'} identity={props.identity} surface={props.surface ?? false}>{props.children}</FadeOverlap> : <MaskOverlap identity={props.identity} row={props.row ?? false} index={props.index ?? 0} children={renderLayer(props.children, true)}/>;
 }
 function renderLayer(content: LayerContent, active: boolean): ComponentChildren {
   return typeof content === 'function' ? (content as (active: boolean) => ComponentChildren)(active) : content;
 }
 type LayerContent = ComponentChildren | ((active: boolean) => ComponentChildren);
-function FadeOverlap({ identity, children, surface = false, tempo = 'slow' }: { identity: string; children: LayerContent; surface?: boolean; tempo?: Tempo }) {
-  const [layers, setLayers] = useState<{ id: number; content: LayerContent }[]>([]);
+function FadeOverlap({ identity, children, prepared, surface = false, tempo = 'slow' }: { identity: string; children: LayerContent; prepared?: { identity: string; content: LayerContent } | undefined; surface?: boolean; tempo?: Tempo }) {
+  const [layers, setLayers] = useState<{ id: number; content: LayerContent; identity: string }[]>([]);
   const current = useRef({ identity, children, id: 0 });
   if (current.current.identity !== identity) {
     const previous = current.current;
-    setLayers(old => retainOutgoing(old, { id: previous.id, content: previous.children }));
+    setLayers(old => [...old, { id: previous.id, content: previous.children, identity: previous.identity }]);
     current.current = { identity, children, id: previous.id + 1 };
   } else current.current.children = children;
   return <div class="overlap">
-    {[...layers.map(layer => <FadeLayer tempo={tempo} key={layer.id} surface={surface} outgoing done={() => { setLayers(old => old.filter(item => item.id !== layer.id)); }}>{layer.content}</FadeLayer>),
-      <FadeLayer tempo={tempo} key={current.current.id} surface={surface} initial={current.current.id === 0}>{children}</FadeLayer>] }
+    {[...layers.map(layer => <FadeLayer tempo={tempo} key={layer.identity === 'results' ? 'results' : layer.id} surface={surface} outgoing done={() => { setLayers(old => old.filter(item => item.id !== layer.id)); }}>{layer.content}</FadeLayer>),
+      <FadeLayer tempo={tempo} key={identity === 'results' ? 'results' : current.current.id} surface={surface} initial={current.current.id === 0}>{children}</FadeLayer>,
+      ...(prepared && prepared.identity !== identity ? [<FadeLayer key={prepared.identity} surface={surface} prepared initial>{prepared.content}</FadeLayer>] : [])] }
   </div>;
 }
-function FadeLayer({ children, outgoing = false, initial = false, surface = false, tempo = 'slow', done }: { children: LayerContent; surface?: boolean; outgoing?: boolean; initial?: boolean; done?: () => void; tempo?: Tempo }) {
+function FadeLayer({ children, prepared = false, outgoing = false, initial = false, surface = false, tempo = 'slow', done }: { children: LayerContent; prepared?: boolean; surface?: boolean; outgoing?: boolean; initial?: boolean; done?: () => void; tempo?: Tempo }) {
   const element = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (initial && !outgoing) return;
+    if (prepared || (initial && !outgoing)) return;
     if (!element.current?.animate) { done?.(); return; }
     const motion = surface ? crossfade()[outgoing ? 'outgoing' : 'incoming'] : (outgoing ? exit : enter)({ kind: 'fade', tempo });
     const slow = import.meta.env.DEV ? Math.max(1, Number(new URLSearchParams(location.search).get('slow')) || 1) : 1;
     motion.options.duration *= slow;
+    const end = roundEndTiming('overlap-swap');
     const animation = element.current.animate(motion.keyframes, motion.options);
+    end();
     animation.onfinish = () => { done?.(); };
     return () => { animation.cancel(); };
-  }, [outgoing]);
-  return <div ref={element} class={`${outgoing ? 'outgoing' : 'incoming'}${surface ? ' ka-surface' : ''}`} aria-hidden={outgoing || undefined} inert={outgoing || undefined}>{renderLayer(children, !outgoing)}</div>;
+  }, [outgoing, prepared]);
+  return <div ref={element} style={prepared ? { visibility: 'hidden', position: 'absolute', inset: 0, pointerEvents: 'none' } : undefined} class={`${outgoing ? 'outgoing' : 'incoming'}${surface ? ' ka-surface' : ''}`} aria-hidden={prepared || outgoing || undefined} inert={prepared || outgoing || undefined}>{renderLayer(children, !outgoing && !prepared)}</div>;
 }

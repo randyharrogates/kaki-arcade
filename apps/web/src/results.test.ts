@@ -6,9 +6,9 @@ import { ChoiceShape } from './choice-shape';
 import { Results, headlineInkFits } from './results';
 const effects = vi.hoisted(() => [] as (() => void)[]);
 const dependencies = vi.hoisted(() => [] as unknown[][]);
-const refs = vi.hoisted<{ current: unknown }>(() => ({ current: null }));
-vi.mock('preact/hooks', () => ({ useLayoutEffect(effect: () => void, deps: unknown[]) { effects.push(effect); dependencies.push(deps); }, useRef() { return refs; }, useState() { return [false, () => undefined]; } }));
-afterEach(() => { effects.length = 0; dependencies.length = 0; refs.current = null; vi.unstubAllGlobals(); });
+const refs = vi.hoisted<{ current: unknown; cache: Map<string, unknown> }>(() => ({ current: null, cache: new Map() }));
+vi.mock('preact/hooks', () => ({ useLayoutEffect(effect: () => void, deps: unknown[]) { effects.push(effect); dependencies.push(deps); }, useRef(initial: unknown) { return initial instanceof Map ? { current: refs.cache } : refs; }, useState() { return [false, () => undefined]; } }));
+afterEach(() => { effects.length = 0; dependencies.length = 0; refs.current = null; refs.cache.clear(); vi.unstubAllGlobals(); });
 function nodes(value: unknown): VNode<{ class?: string }>[] {
   if (Array.isArray(value)) return value.flatMap(nodes);
   if (value && typeof value === 'object' && 'props' in value) { const node = value as VNode<{ class?: string }>; return [node, ...nodes(node.props.children)]; }
@@ -109,10 +109,28 @@ it.each([144, 89, 55])('D-126 layout effect measures both column ends and settle
   expect(rangeRects).toHaveBeenCalledOnce();
   attempts.length = 0;
   Results({ ...props, keyboard: true });
-  expect(dependencies[1]).toEqual(['Match complete', false, undefined, 'Match complete']);
-  expect(dependencies[3]).toEqual(['Match complete', true, undefined, 'Match complete']);
+  expect(dependencies[1]).toEqual(['Match complete', false, undefined, 'Match complete', true, false]);
+  expect(dependencies[3]).toEqual(['Match complete', true, undefined, 'Match complete', true, false]);
   effects[3]?.();
   expect(attempts).toEqual(expected);
+  // Prepare every star outcome while hidden, including a final-tick star change.
+  const coop = { ...props, session: { gameId: 'tabao-rush', view: null, results: { mode: 'coop' as const, score: 10, extras: { stars: 0 }, players: [] } } };
+  const warmFrames: (() => void)[] = [];
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => { warmFrames.push(callback); return 1; });
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  Results({ ...coop, keyboard: true, prewarmed: true, active: false });
+  effects[5]?.();
+  expect(refs.cache.has('Three stars!')).toBe(false);
+  while (warmFrames.length) warmFrames.shift()?.();
+  expect(refs.cache.has('Three stars!')).toBe(true);
+  // Promotion must not read geometry, create a canvas or inspect font geometry.
+  attempts.length = 0;
+  vi.stubGlobal('getComputedStyle', () => { throw new Error('transition layout read'); });
+  vi.stubGlobal('document', { createElement: () => { throw new Error('transition canvas'); }, fonts: { status: 'loaded' } });
+  Results({ ...coop, session: { ...coop.session, results: { ...coop.session.results, extras: { stars: 3 } } }, keyboard: true, prewarmed: true });
+  effects[7]?.();
+  expect((refs.current as { textContent: string }).textContent).toBe('Three stars!');
+  expect(attempts).toHaveLength(1); // cached font write only
 });
 it('PLAT-024 outgoing results attach no keyboard listener', () => {
   const addEventListener = vi.fn(); vi.stubGlobal('window', { addEventListener });
@@ -256,7 +274,7 @@ it.each([
     },
   } });
   expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe(headline);
-  expect(dependencies[1]).toEqual([headline, false, 'coop', headline]);
+  expect(dependencies[1]).toEqual([headline, false, 'coop', headline, true, false]);
   const summary = nodes(tree).find(node => node.props.class === 'winner-score');
   const valid = typeof stars === 'number' && Number.isInteger(stars) && stars >= 0 && stars <= 3;
   const scoreNode = nodes(summary).find(node => node.type === 'strong');

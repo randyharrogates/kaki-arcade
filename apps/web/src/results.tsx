@@ -1,3 +1,4 @@
+import { roundEndTiming } from './round-end-timing';
 import { hostResultsKey } from './host-keyboard';
 import { TEAM_KEYS } from '@kaki/platform';
 import { TEAM_THEMES } from '@kaki/ui';
@@ -78,8 +79,11 @@ function paintedHeadlineFits(element: HTMLHeadingElement, scale: number, context
 function placeLabel(row: { place: number }, peers: readonly { place: number }[]): string {
   return `${peers.filter(peer => peer.place === row.place).length > 1 ? '=' : ''}${String(row.place)}`;
 }
-export function Results({ session, room, back, again, keyboard, active = true }: { active?: boolean; session: SessionDisplay; room: RoomState; back: () => void; again: () => void; keyboard: boolean }) {
+export function Results({ session, room, back, again, keyboard, active = true, prewarmed = false }: { prewarmed?: boolean; active?: boolean; session: SessionDisplay; room: RoomState; back: () => void; again: () => void; keyboard: boolean }) {
+  const endMount = roundEndTiming('results-dom-mount');
+  const endModel = roundEndTiming('results-view-model');
   useLayoutEffect(() => {
+    endMount();
     if (!active) return;
     const key = (event: KeyboardEvent): void => {
       hostResultsKey(event, again, back);
@@ -109,12 +113,14 @@ export function Results({ session, room, back, again, keyboard, active = true }:
   const fallbackHeadline = coop || teams.length ? headline : winners.length === 1 && winner
     ? `Player ${String(seat(winner.id)?.seat ?? winner.id.replace('seat-', ''))} wins!`
     : winners.length > 1 ? `${String(winners.length)} players share first` : headline;
+  const fitted = useRef(new Map<string, { fontSize: string; clipPath: string; text: string }>());
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const element = heading.current;
     if (!element) return;
     // One context per mount, shared by every size/fallback candidate.
-    const context = document.createElement('canvas').getContext('2d');
+    let context: CanvasRenderingContext2D | null = null;
+    let fitHeadline = headline;
     const fit = () => {
       const column = element.parentElement;
       const screen = column?.closest('.screen');
@@ -126,7 +132,7 @@ export function Results({ session, room, back, again, keyboard, active = true }:
       const bottom = bounds.bottom - parseFloat(padding.paddingBottom) * scale;
       // D-131: exhaust the named sizes, then restart with bounded count/seat text.
       // Each measurement and text change settles synchronously before paint.
-      for (const text of headline === fallbackHeadline ? [headline] : [headline, fallbackHeadline]) {
+      for (const text of fitHeadline === fallbackHeadline || coop || teams.length > 0 ? [fitHeadline] : [fitHeadline, fallbackHeadline]) {
         element.textContent = text;
         for (const size of [144, 89, 55] as const) {
           element.style.fontSize = `var(--ka-type-${String(size)})`;
@@ -143,18 +149,56 @@ export function Results({ session, room, back, again, keyboard, active = true }:
       if (element.textContent !== headline) element.setAttribute('aria-describedby', 'results-headline-description');
       else element.removeAttribute('aria-describedby');
     };
-    const fontsLoading = document.fonts.status === 'loading';
-    fit(); window.addEventListener('resize', fit);
+    const applyCached = (): boolean => {
+      const cached = fitted.current.get(headline);
+      if (!cached) return false;
+      element.textContent = cached.text;
+      element.style.fontSize = cached.fontSize;
+      element.style.clipPath = cached.clipPath;
+      if (cached.text !== headline) element.setAttribute('aria-describedby', 'results-headline-description');
+      else element.removeAttribute('aria-describedby');
+      return true;
+    };
+    let warmFrame = 0;
     let alive = true;
+    const measureCandidate = (candidate: string) => {
+      const end = roundEndTiming('headline-fit');
+      context ??= document.createElement('canvas').getContext('2d');
+      fitHeadline = candidate; fit();
+      fitted.current.set(candidate, { fontSize: element.style.fontSize, clipPath: element.style.clipPath, text: element.textContent });
+      if (prewarmed) applyCached();
+      end();
+    };
+    const measuredFit = () => {
+      if (warmFrame) cancelAnimationFrame(warmFrame);
+      measureCandidate(headline);
+      if (!prewarmed || active) return;
+      // Spread alternate outcomes across frames, rather than moving a fit spike
+      // three seconds earlier. The current outcome is always ready first.
+      const candidates = coop ? ['No stars this time', 'One star', 'Two stars', 'Three stars!']
+        : teams.length === 2 ? [...teams.map(team => `${teamName(team.team)} wins!`), `${[...teams].sort((a, b) => a.team - b.team).map(team => teamName(team.team)).join(' and ')} share first`] : [];
+      const pending = candidates.filter(candidate => candidate !== headline);
+      const warm = () => {
+        if (!alive) return;
+        const candidate = pending.shift();
+        if (candidate !== undefined) measureCandidate(candidate);
+        warmFrame = pending.length ? requestAnimationFrame(warm) : 0;
+      };
+      if (pending.length) warmFrame = requestAnimationFrame(warm);
+    };
+    const fontsLoading = document.fonts.status === 'loading';
+    if (!(prewarmed && active && applyCached())) measuredFit();
+    window.addEventListener('resize', measuredFit);
     // A resolved fonts.ready used to repeat all forced layouts in the same frame.
     // Only an actual font load can invalidate the fit computed above.
-    if (fontsLoading) void document.fonts.ready.then(() => { if (alive) fit(); });
-    return () => { alive = false; window.removeEventListener('resize', fit); };
-  }, [headline, keyboard, session.results?.mode, fallbackHeadline]);
+    if (fontsLoading) void document.fonts.ready.then(() => { if (alive) measuredFit(); });
+    return () => { alive = false; if (warmFrame) cancelAnimationFrame(warmFrame); window.removeEventListener('resize', measuredFit); };
+  }, [headline, keyboard, session.results?.mode, fallbackHeadline, active, prewarmed]);
   const summary = coop ? session.results : teams[0] ?? winner;
   const badgePlayers = coop ? players : winners;
   const score = summary?.score;
   const scoreLine = score === undefined ? '' : `${score.toLocaleString('en-GB')} ${score === 1 ? 'point' : 'points'}`;
+  endModel();
   return <main class="screen console-results" aria-label="Results">
     <span id="results-headline-description" aria-hidden="true" class="announcements">{headline}</span>
     <section class="results-winner"><span class="ka-chip">{gameMetas.find(game => game.id === session.gameId)?.name ?? 'Game'} · final scores</span><h1 ref={heading} style={{ fontSize: 'var(--ka-type-144)' }}>{headline}</h1>

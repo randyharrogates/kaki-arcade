@@ -1,36 +1,26 @@
-import type { ComponentChildren, VNode } from 'preact';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import type { VNode } from 'preact';
 import { Overlap } from './Overlap';
-const hooks = vi.hoisted(() => ({ slots: [] as unknown[], cursor: 0 }));
+const hooks = vi.hoisted((): { ref: { current: unknown }; layers: unknown[] } => ({ ref: { current: undefined }, layers: [] }));
 vi.mock('preact/hooks', () => ({
-  useState(initial: unknown) {
-    const index = hooks.cursor++;
-    hooks.slots[index] ??= initial;
-    return [hooks.slots[index], (update: (old: unknown) => unknown) => { hooks.slots[index] = update(hooks.slots[index]); }];
-  },
-  useRef(initial: unknown) {
-    const index = hooks.cursor++;
-    hooks.slots[index] ??= { current: initial };
-    return hooks.slots[index];
-  },
-  useLayoutEffect() { /* FadeOverlap stores snapshots during render; layer effects run in the browser. */ },
+  useLayoutEffect: vi.fn(),
+  useRef: (initial: unknown) => { hooks.ref.current ??= initial; return hooks.ref; },
+  useState: () => [hooks.layers, (update: (old: unknown[]) => unknown[]) => { hooks.layers = update(hooks.layers); }],
 }));
-beforeEach(() => { hooks.slots = []; hooks.cursor = 0; });
-function render(identity: string, children: string) {
-  hooks.cursor = 0;
-  const node = Overlap({ identity, children, fade: true });
-  return (node.type as (props: { identity: string; children: ComponentChildren }) => VNode)(node.props as { identity: string; children: ComponentChildren });
-}
-function text(node: unknown): string[] {
-  if (typeof node === 'string') return [node];
-  if (Array.isArray(node)) return node.flatMap(text);
-  if (node && typeof node === 'object' && 'props' in node) return text((node as VNode).props.children);
-  return [];
-}
-it('NN-5 renders old and new headings together, retaining an unfinished outgoing heading on interruption', () => {
-  render('picker', 'Pick a game');
-  render('start', 'Fern starts on their phone');
-  expect(text(render('start', 'Fern starts on their phone'))).toEqual(['Pick a game', 'Fern starts on their phone']);
-  render('starting', 'Starting…');
-  expect(text(render('starting', 'Starting…'))).toEqual(['Pick a game', 'Fern starts on their phone', 'Starting…']);
+afterEach(() => { hooks.ref.current = undefined; hooks.layers = []; });
+it('PERF-001 promotes the prepared keyed results layer while retaining outgoing game ink', () => {
+  const render = (identity: string) => {
+    const node = Overlap({ fade: true, surface: true, identity, prepared: identity === 'game' ? { identity: 'results', content: 'prepared result' } : undefined, children: identity });
+    const tree = (node.type as (props: unknown) => VNode)(node.props);
+    return (tree.props as { children: VNode[] }).children.flat();
+  };
+  const before = render('game');
+  const prepared = before.find(node => node.key === 'results');
+  expect(prepared?.props).toMatchObject({ prepared: true, children: 'prepared result' });
+  render('results');
+  const after = render('results');
+  const visible = after.find(node => node.key === 'results');
+  expect(visible?.type).toBe(prepared?.type);
+  expect(visible?.props).not.toHaveProperty('prepared', true);
+  expect(after.some(node => (node.props as { outgoing?: boolean }).outgoing)).toBe(true);
 });

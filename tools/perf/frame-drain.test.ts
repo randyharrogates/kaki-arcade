@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { startFrames, stopFrames, quiesceFrames } from './browser.js';
 it('drains many observer batches without changing any sample (PERF-030)', async () => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearInterval'] });
   let tick: FrameRequestCallback = () => undefined;
   let tasks: PerformanceEntry[] = [];
   vi.stubGlobal('document', { hidden: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });
@@ -17,6 +17,9 @@ it('drains many observer batches without changing any sample (PERF-030)', async 
   const expected: number[] = [];
   try {
     await startFrames(page);
+    const measureStart = performance.now();
+    performance.measure('kaki:round-end:test', { start: measureStart, duration: 7 });
+    performance.measure('unrelated', { start: performance.now(), duration: 2 });
     tick(0);
     let now = 0;
     for (let cycle = 0; cycle < 100; cycle++) {
@@ -31,10 +34,15 @@ it('drains many observer batches without changing any sample (PERF-030)', async 
     const pending = quiesceFrames(page, 'cycle-end'); await vi.advanceTimersByTimeAsync(1); await pending;
     const result = await stopFrames(page);
     expect(result.frames).toEqual(expected);
+    expect(result.userTiming).toHaveLength(1);
+    expect(result.userTiming[0]).toMatchObject({ name: 'kaki:round-end:test', startTime: measureStart });
+    expect(result.userTiming[0]?.duration).toBeCloseTo(7);
+    expect(performance.getEntriesByName('kaki:round-end:test')).toHaveLength(0);
+    expect(performance.getEntriesByName('kaki:round-end:enabled')).toHaveLength(0);
     expect(result.cycles?.[0]).toMatchObject({ boundary: 'cycle-end', framesMs: { count: 6000, median: 16, p95: 60, max: 60 }, longTasksMs: { count: 100 } });
     expect(result.longTasks).toEqual(Array.from({ length: 100 }, (_, i) => i));
     expect(result.slowFrames).toHaveLength(3000);
     expect(Reflect.has(globalThis, '__kakiPerfStop')).toBe(false);
     expect(Reflect.has(globalThis, '__kakiPerfDrain')).toBe(false);
-  } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
+  } finally { performance.clearMeasures('unrelated'); vi.useRealTimers(); vi.unstubAllGlobals(); }
 });
