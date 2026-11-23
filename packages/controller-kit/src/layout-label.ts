@@ -153,12 +153,12 @@ export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: S
         wrapped.style.width = `${String(Math.max(0,widthAt21))}px`;
         const leading = px(typography.lineHeight) * 21 / 34;
         for (const probe of [natural,wrapped]) Object.assign(probe.style, {
-          fontSize:'var(--ka-phone-type-21)',fontWeight:getComputedStyle(label).fontWeight,lineHeight:`${String(leading)}px`,
+          fontSize:'var(--ka-phone-type-21)',fontWeight:getComputedStyle(label).fontWeight,lineHeight:leading ? `${String(leading)}px` : typography.lineHeight,
         });
         const bounds = natural.getBoundingClientRect(), wrappedBounds = wrapped.getBoundingClientRect();
         const width = Math.max(Math.min(bounds.width,widthAt21),wrapped.scrollWidth > wrapped.clientWidth ? wrapped.scrollWidth : 0);
         const height = Math.max(bounds.height,wrappedBounds.height,wrapped.scrollHeight > wrapped.clientHeight ? wrapped.scrollHeight : 0);
-        fits = fits && width <= widthAt21 && height <= Math.min(available.height,3*leading);
+        fits = fits && width <= widthAt21 && height <= (leading ? Math.min(available.height,3*leading) : available.height) + 0.5;
       });
     }
   } finally { probes.forEach(({ natural,wrapped }) => { natural.remove(); wrapped.remove(); }); }

@@ -421,3 +421,40 @@ it('CTRL-002 rejects three wrapped lines at 21 in the smallest 667 option/grid c
     }
   } finally { vi.unstubAllGlobals(); }
 });
+
+it.each(['44.2px','normal'])('CTRL-002 measures three minimum-step lines with icon and weight changes (%s leading)', leading => {
+  const label = {style:{},textContent:'Three wrapped lines'};
+  const icon = {};
+  const button = {style:{},dataset:{labelStep:'34'},getBoundingClientRect:() => ({width:150}),querySelector:(selector:string) => selector === ':scope > span' ? label : selector === 'svg' ? icon : null};
+  const weights:string[] = [], widths:string[] = [];
+  vi.stubGlobal('getComputedStyle',(node:unknown) => node === icon ? {width:button.dataset.labelStep === '34' ? '34px' : '21px'} :
+    {fontSize:'34px',lineHeight:leading,fontWeight:button.dataset.labelStep === '34' ? '400' : '700',columnGap:'13px'});
+  vi.stubGlobal('document',{fonts:Object.assign(new EventTarget(),{status:'loaded'}),body:{append:vi.fn()},
+    createRange:() => ({selectNodeContents:vi.fn(),getClientRects:() => [{width:100}]}),
+    createElement:() => {
+      const probe = {style:{} as Record<string,string>,textContent:'',remove:vi.fn(),clientWidth:100,scrollWidth:100,clientHeight:82,scrollHeight:82,
+        getBoundingClientRect:() => {
+          const small = probe.style.fontSize === 'var(--ka-phone-type-21)';
+          if (small) { weights.push(probe.style.fontWeight ?? ''); widths.push(probe.style.width ?? ''); }
+          return {width:probe.style.whiteSpace === 'nowrap' ? 300 : 100,height:small ? 81.90001 : 132.6};
+        }};
+      return probe;
+    }});
+  vi.stubGlobal('window',new EventTarget());
+  vi.stubGlobal('ResizeObserver',class {observe() { /* No asynchronous notifications in this fixture. */ } disconnect() { /* No live observer to release. */ }});
+  vi.stubGlobal('MutationObserver',class {observe() { /* No asynchronous notifications in this fixture. */ } disconnect() { /* No live observer to release. */ }});
+  const group = {querySelectorAll:() => [button],closest:() => null} as unknown as HTMLElement;
+  try {
+    const box = {width:150,height:81.9};
+    const result = measureLabelGroup([button as unknown as HTMLButtonElement],box);
+    expect(result).toBe(true); // Exactly three 27.3 px lines, including sub-pixel rounding.
+    expect(button.dataset.labelStep).toBe('21');
+    expect(weights).toContain('700');
+    expect(widths).toContain('116px'); // 150 - 21 icon - 13 gap, remeasured at 21.
+    const spy = vi.fn();
+    const cleanup = observeLabelGroup(group,box,spy);
+    expect(spy).toHaveBeenCalledExactlyOnceWith(result);
+    cleanup();
+    expect(measureLabelGroup([button as unknown as HTMLButtonElement],{...box,height:81})).toBe(false);
+  } finally { vi.unstubAllGlobals(); }
+});

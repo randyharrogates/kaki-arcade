@@ -1,0 +1,105 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15
+
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > PLAT-009 flushes on disposal and never rewrites a subsequently cleared record 19ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > creates a room, authenticates joins, measures quality and expires held seats 1ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > restores seats, names, colours and leader on reload with the same credentials 2ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > buffers peers and controls received during authenticated reopen 0ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > keeps a snapshot after transient restore failure and retries it 0ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > shows unreachable on failed creation, then retry creates one room 0ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > shows definitive expiry rather than silently replacing the room 0ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > refuses a restore whose acknowledgement names different credentials 0ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > stops the replaced host without a final write, and ignores late peer events 0ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > stops a pending dial on disposal and does not publish its late result 0ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > never renders or logs secret credentials from creation, joins or restore 1ms
+ ✓ apps/web/src/host.test.ts > host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010) > continues without storage when browser storage is denied 0ms
+ ✓ apps/web/src/host.test.ts > requires three consecutive changed quality reports and publishes only label changes 0ms
+ ✓ apps/web/src/host.test.ts > backs off at 1, 2, 4 seconds, honours Retry-After, resets on success and retries online 1ms
+ ✓ apps/web/src/host.test.ts > keeps a not-allowed restore in replaced despite restore completion 0ms
+ ✓ apps/web/src/host.test.ts > caps exponential retries at 30 seconds, then spaces creations after the eighth by a minute 0ms
+ ✓ apps/web/src/host.test.ts > retries a transient restore automatically and preserves the original credentials 0ms
+ ✓ apps/web/src/host.test.ts > does not publish quality for an unseated or held connection 0ms
+ ✓ apps/web/src/host.test.ts > C-16 start rejection uses picker failure, results and picker retain the room players (PLAT-022) 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-022 only a current seated leader can return from results at the current picker revision 1ms
+ ✓ apps/web/src/host.test.ts > retiring a pending start clears starting and ignores its late completion 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-022 results input previous cannot return to picker 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-022 results input next cannot return to picker 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-022 results input select cannot return to picker 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-022 results input back cannot return to picker 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-022 play again starts the same game with the same room players 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-022 leaving starting when the last seat leaves cancels the pending session 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-024 stale results back action cannot interrupt a new start 0ms
+ ✓ apps/web/src/host.test.ts > D-099 preserves linked players and session, refuses new peers and offers a new room after quit 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-023 phone pause is authenticated, and only the connected leader resumes 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-009 checkpoints completed scores once and restores them after an interrupted round 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-009 clears completed scores when a seat is left 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-009 clears completed scores when a seat is expired 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-011 unauthorised removal bypasses session and team input 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-011 room-players and every shell outbound message keep all three phones’ identities private 2ms
+ ✓ apps/web/src/host.test.ts > PLAT-035 waiting status never ends the match or returns the room to the lobby 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-034 publishes the exact claim notice for five seconds and never for same-browser return 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-036 / PP-034 rotates only completed starts, menu results and Play again use the real host hand-off 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-036 a throwing music player cannot fail Start 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-030 authenticates menu keys, forwards actor authority and rejects gameplay/stale menu presses 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results for game 0 2ms
+ ✓ apps/web/src/host.test.ts > PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results for game 1 2ms
+ ✓ apps/web/src/host.test.ts > PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results for game 2 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 stale settings cannot admit console-menu keys during team assignment 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-020 clears stale Settings before returning on a starting screen 0ms
+ ✓ apps/web/src/host.test.ts > TR-054 a pre-round back request returns to the existing setup with the same seats 0ms
+ ✓ apps/web/src/host.test.ts > TR-063 selector Start and Back do not rotate; a prepared selected round rotates once 0ms
+ ✓ apps/web/src/host.test.ts > RZ-032 D-355 routes scoreboard Circle only for the authenticated leader 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-024 PLAT-025 TV keyboard arrows focus and move a held team marker 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 closing Teams before a refusal expires sends no timer view 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-024 reports seated phone presses before menu routing, including non-leaders 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 PLAT-006 passive team Start receipt: started 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 PLAT-006 passive team Start receipt: not-leader 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 PLAT-006 passive team Start receipt: invalid-teams 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 PLAT-006 passive team Start receipt: throwing 1ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 PLAT-006 passive team Start receipt: production 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 team Start observation stays behind the production-eliminated DEV guard 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 production host bundle omits the team Start observer 69ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 TR-052 TR-058 Wok Kaki empty settings allow four players to start versus 157ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 reports only setup rejections as settings load failures 0ms
+ ✓ apps/web/src/host.test.ts > PLAT-025 surfaces host follow-up exceptions without relabelling them as loader failures 0ms
+ ✓ games/tabao-rush/src/rules/header-fit.test.ts > CTRL-001 PLAT-025 TR-061 TR-064 Wok Kaki selection headings fit without ellipsis 42ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 option A wraps exactly as the 4 × 2 board, with dominant axes and a dead zone 1ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 moves once per stick deflection; holding does not race across cards 7ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'kopitiam-first-shift' using the selected level; Cross requests setup 2ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'kopitiam-coffee-break' using the selected level; Cross requests setup 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'hawker-wok-line' using the selected level; Cross requests setup 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'hawker-satay-supper' using the selected level; Cross requests setup 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'pasar-laksa-lane' using the selected level; Cross requests setup 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'pasar-rojak-night' using the selected level; Cross requests setup 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'zi-char-toast-shift' using the selected level; Cross requests setup 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 Circle starts 'zi-char-full-house' using the selected level; Cross requests setup 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 only the current leader controls selection, including a leadership change 1ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 DATA-002 saves completed best stars, never lowers them, and retains progress across tutorial reset 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 thumbnails are packed in the manifest for all eight levels at both details 4ms
+ ✓ games/tabao-rush/src/level-select.test.ts > DATA-002 catalogue changes preserve known stars and initialise new levels 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-054 leader placement fits all eight levels in both orientations without scaling 6ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-052 TR-058 TR-055 starts 'arena-1' from the TV with uneven teams and no tutorial 1ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-052 TR-058 TR-055 starts 'arena-2' from the TV with uneven teams and no tutorial 1ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-052 TR-058 TR-055 starts 'arena-3' from the TV with uneven teams and no tutorial 1ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-055 co-op keeps its catalogue and first-room tutorial 0ms
+ ✓ games/tabao-rush/src/level-select.test.ts > TR-052 all arenas have baked background atlases and files 2ms
+ ✓ games/rabakz/src/rules/phone-render.test.ts > RZ-003 / RZ-005 renders four answer buttons under data-part="answer" at 667, leader=true 11ms
+ ✓ games/rabakz/src/rules/phone-render.test.ts > RZ-003 / RZ-005 renders four answer buttons under data-part="answer" at 667, leader=false 4ms
+ ✓ games/rabakz/src/rules/phone-render.test.ts > RZ-003 / RZ-005 renders four answer buttons under data-part="answer" at 844, leader=true 4ms
+ ✓ games/rabakz/src/rules/phone-render.test.ts > RZ-003 / RZ-005 renders four answer buttons under data-part="answer" at 844, leader=false 4ms
+ ✓ games/rabakz/src/rules/phone-render.test.ts > RZ-032 PLAT-022 renders Continue as words without an SVG 1ms
+ ✓ apps/web/src/game-registry.test.ts > PP-030 PP-031 registers the public-only console table 1ms
+ ✓ apps/web/src/game-registry.test.ts > PP-012 registers the shell record codec with a non-null empty record 1ms
+ ✓ apps/web/src/game-registry.test.ts > TR-051 level query selects a round only in DEV=true 13ms
+ ✓ apps/web/src/game-registry.test.ts > TR-051 level query selects a round only in DEV=false 0ms
+ ✓ apps/web/src/game-registry.test.ts > TR-054 real registry hands the selected level to its round, guards re-entry and remembers Play again 1ms
+ ✓ apps/web/src/phone-heading.test.ts > TR-054 reserves the selection heading for the leader 1ms
+ ✓ apps/web/src/phone-heading.test.ts > TR-064 TR-061 D-355 identifies the selection remote, excluding tutorial gameplay 1ms
+ ✓ games/tabao-rush/src/conformance.test.ts > TR-002 TR-009 TR-023 TR-020 TR-021 TR-022 passes whole-match conformance at 1 and 8 players 24219ms
+ ✓ games/tabao-rush/src/conformance.test.ts > TR-054 selector passes shared conformance including leader controls and phone fit 55045ms
+
+ Test Files  7 passed (7)
+      Tests  96 passed (96)
+   Start at  00:12:49
+   Duration  79.66s (transform 622ms, setup 0ms, import 939ms, tests 79.66s, environment 0ms)
+

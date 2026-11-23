@@ -7,23 +7,16 @@ D-355/D-454; exactly Circle/Cross must have aria-disabled=false. Both DOM tests 
 assert total four, exactly two active, and the exact active/inactive shapes. Other
 checks are retained. No browser execution or browser pass is claimed.
 
-Level selection: real app declaration fault at leader 390x844, the second phone case
-in the reported browser test. With its exact area 364x768 and portraitRemote absent,
-the old baseline stretches the stick to 742 px and appends choose-title at y=760 with
-height 133, outside the canvas. placement-portrait-before.txt preserves that failure.
-The Node regression retains portraitRemote=false and asserts fits=false/title y=760,
-then requires fits=true for the fixed layout. selectionLayout now declares the existing
-portrait remote arrangement, which uses the standard minimum stick and face slots.
-No label, type step, margin, D-465 row or data-fits assertion was relaxed.
-
-Node placement covers 667x375, 844x390, 932x430 and 390x844 for both leader states,
-using the browser fixture's area width-26/height-76, phoneLayout and placeController.
-All completed cases fit. Raw leader layouts also fit after the declaration fix.
-The landscape checks do not reproduce a placement fault; neither round-20 leading
-nor the persistent D-465 motion row is the cause of the reported portrait failure.
-The DOM fixture also bypassed phoneLayout: it now uses the app's audience-before-
-completion boundary, so non-leaders receive the disabled standard slots as intended.
-The old non-leader raw layout could leave only Square/Triangle after audience filtering.
+Level selection (corrected in round 22): stale expectation under D-454(3),
+not an app placement fault. The 390x844 leader data-fits expectation predates
+D-454(3). Level select is gameplay: menuScreen(view) is false, phone-route sets
+selectionRemote=false and the production shell shows "Turn your phone sideways".
+The portraitRemote=true change in round 21 was contrary to D-454(3) and ineffective
+in production. Round 22 removes it, replaces the portrait data-fits case with a
+production GameController route/shell rotate-prompt check, and checks in Node that
+the game declaration does not opt into portraitRemote. The old failed placement
+is preserved as historical evidence only. Landscape assertions remain unchanged.
+Audience filtering through phoneLayout remains the correct boundary for both roles.
 
 Label minimum: production measureLabelGroup now remeasures the shared 21 step,
 including computed weight, reduced icon width, wrapping, three-line limit and the

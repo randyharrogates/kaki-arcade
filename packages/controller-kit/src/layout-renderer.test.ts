@@ -856,3 +856,23 @@ it('CTRL-002 reports a measured minimum-step label overflow through engine data-
   hooks.labelFits = {removed:false};
   expect(engine(layout).props['data-fits']).toBe('true');
 });
+
+it('CTRL-002 clears a stale group failure when the same id becomes read-only or changes kind', () => {
+  const layout:Layout = {revision:1,privatePick:true,controls:[{kind:'grid',id:'cells',rows:1,cols:1,cells:[{label:'Answer'}]}]};
+  hooks.labelFits = {cells:false};
+  const wrapper = children(engine(layout))[1];
+  const part = wrapper && children(wrapper)[0];
+  if (!part || typeof part.type !== 'function') throw Error('Missing Part');
+  for (const change of [{readOnly:true},{control:{kind:'text',id:'cells',text:'Watch'}}]) {
+    hooks.index = 10; hooks.effects = []; hooks.updates = [];
+    (part.type as (props:unknown) => VNode)({...part.props,...change});
+    const group = hooks.refs[10]; if (!group) throw Error('Missing group ref');
+    group.current = {}; // Prove readOnly/kind guards clear state even with a mounted group.
+    hooks.effects[0]?.();
+    expect(hooks.updates).toHaveLength(1);
+    const update = hooks.updates[0] as (old:Record<string,boolean>) => Record<string,boolean>;
+    hooks.labelFits = update({cells:false});
+    expect(hooks.labelFits).toEqual({cells:true});
+    expect(engine(layout).props['data-fits']).toBe('true');
+  }
+});

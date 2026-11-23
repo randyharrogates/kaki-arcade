@@ -7,15 +7,17 @@ import { expect, it } from 'vitest';
 
 it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus motion when reduced', async () => {
   const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
-  interface BuildOutput { output: { type: string; code: string }[] }
+  interface BuildOutput { output: { type: string; code: string; fileName?:string; source?:string }[] }
+  const { default: preact } = await import(pathToFileURL(requireWeb.resolve('@preact/preset-vite')).href) as { default: () => unknown };
   const { build } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as { build: (config: unknown) => Promise<BuildOutput | BuildOutput[] | { close: () => void }> };
   const path = (value: string) => fileURLToPath(new URL(value, import.meta.url));
   const entry = path('./level-select.fixture.ts');
-  const bundle = await build({ configFile: false,
+  const bundle = await build({ configFile: false, define: { 'import.meta.env.DEV': 'false' },
     resolve: { alias: [{ find: /^preact$/, replacement: createRequire(import.meta.url).resolve('preact') }] },
     build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] } },
-    plugins: [{ name: 'level-select-test', resolveId: (id: string) => id === entry ? id : undefined, load: (id: string) => id === entry ? `
+    plugins: [preact(), { name: 'level-select-test', resolveId: (id: string) => id === entry ? id : undefined, load: (id: string) => id === entry ? `
       import {h,render} from 'preact';
+      import {GameController} from '${path('../../../apps/web/src/phone-route.tsx')}';
       import {phoneLayout} from '${path('../../../packages/platform/src/game/layout.ts')}';
       import {LayoutEngine} from '${path('../../../packages/controller-kit/src/layout-renderer.ts')}';
       import {createLevelSelectScreen} from '${path('./level-select.ts')}';
@@ -24,6 +26,7 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       const state=game.init(808,[{id:'p1',seat:1,name:'Mei',colour:'seat-1'}],{}, {data:{},saved:null,teams:false});
       const screen=createLevelSelectScreen(document.body,new Map());
       screen.update(game.publicView(state),1920,1080);
+      window.renderPortrait=()=>{screen.destroy();render(h(GameController,{controller:{seat:1,name:'Mei',link:'connected',theme:'console'},view:{connected:true,seat:1,name:'Mei',leader:true,phase:'playing',gameLayout:game.controllerLayout(state,'p1'),gamePrivateView:null},send:()=>{}}),document.body);};
       window.renderPhone=(isLeader)=>{screen.destroy(); render(h(LayoutEngine,{layout:phoneLayout(game.controllerLayout(state,'p1'),{leader:isLeader}),privateView:null,isLeader,area:{width:innerWidth-26,height:innerHeight-76},viewport:{width:innerWidth,height:innerHeight},onOutput:()=>{}}),document.body);};
     ` : undefined }],
   });
@@ -48,7 +51,7 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       expect(await page.locator('.tr-level-focus').evaluate(node => getComputedStyle(node).transitionDuration)).toBe(reducedMotion === 'reduce' ? '0s' : '0.233s');
       await page.close();
     }
-    for (const [width, height, leader] of [[844, 390, true], [390, 844, true], [844, 390, false]] as const) {
+    for (const [width, height, leader] of [[844, 390, true], [844, 390, false]] as const) {
       const page = await browser.newPage({ viewport: { width, height } });
       for (const file of ['../../../packages/ui/tokens.css', '../../../packages/controller-kit/src/layout.css']) await page.addStyleTag({ content: await readFile(path(file), 'utf8') });
       await page.addStyleTag({ content: 'body { margin:0; }' });
@@ -60,5 +63,15 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       expect(await page.getByRole('button', { name: 'Choose', exact: true }).count()).toBe(leader ? 1 : 0);
       await page.close();
     }
+    const portrait = await browser.newPage({ viewport: { width:390, height:844 } });
+    for (const file of ['../../../packages/ui/tokens.css','../../../packages/controller-kit/src/shell.css','../../../packages/controller-kit/src/layout.css']) await portrait.addStyleTag({content:await readFile(path(file),'utf8')});
+    for (const asset of output.output) if (asset.type === 'asset' && asset.fileName?.endsWith('.css')) await portrait.addStyleTag({content:String(asset.source)});
+    await portrait.addScriptTag({type:'module',content:chunk.code});
+    await portrait.waitForFunction(() => Reflect.has(window,'renderPortrait'));
+    await portrait.evaluate(() => { (Reflect.get(window,'renderPortrait') as () => void)(); });
+    expect(await portrait.getByText('Turn your phone sideways', {exact:true}).isVisible()).toBe(true);
+    expect(await portrait.locator('.ka-controller-play').isVisible()).toBe(false);
+    expect(await portrait.locator('.phone-game-page').getAttribute('data-menu')).toBe('false');
+    await portrait.close();
   } finally { await browser.close(); }
 }, 60000);

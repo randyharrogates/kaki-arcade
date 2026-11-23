@@ -1,0 +1,32 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15
+
+ ❯ packages/controller-kit/src/layout-label.test.ts (29 tests | 2 failed) 15ms
+   × CTRL-002 measures three minimum-step lines with icon and weight changes (44.2px leading) 2ms
+   × CTRL-002 measures three minimum-step lines with icon and weight changes (normal leading) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/controller-kit/src/layout-label.test.ts > CTRL-002 measures three minimum-step lines with icon and weight changes (44.2px leading)
+ FAIL  packages/controller-kit/src/layout-label.test.ts > CTRL-002 measures three minimum-step lines with icon and weight changes (normal leading)
+TypeError: button.getBoundingClientRect is not a function
+ ❯ layoutScale packages/controller-kit/src/layout-label.ts:19:24
+     17| /** Convert viewport measurements back to layout pixels during press s…
+     18| export function layoutScale(button: HTMLElement): number {
+     19|   const width = button.getBoundingClientRect().width;
+       |                        ^
+     20|   const css = getComputedStyle(button);
+     21|   const layoutWidth = px(css.width) + (css.boxSizing === 'content-box'…
+ ❯ measureLabelLineWidth packages/controller-kit/src/layout-label.ts:26:78
+ ❯ packages/controller-kit/src/layout-label.ts:170:52
+ ❯ Module.measureLabelGroup packages/controller-kit/src/layout-label.ts:170:26
+ ❯ packages/controller-kit/src/layout-label.test.ts:449:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 85 passed (87)
+   Start at  00:10:53
+   Duration  548ms (transform 447ms, setup 0ms, import 552ms, tests 50ms, environment 0ms)
+

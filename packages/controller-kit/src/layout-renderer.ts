@@ -110,7 +110,7 @@ function Part({ control: c, layout, output, width, height, gap, readOnly = false
   const group = useRef<HTMLDivElement>(null);
   const measurement = labelMeasurementSignature(c,width,height,gap,readOnly);
   useLayoutEffect(() => {
-    if (!group.current || readOnly || (c.kind !== 'options' && c.kind !== 'grid')) return;
+    if (!group.current || readOnly || (c.kind !== 'options' && c.kind !== 'grid')) { onLabelFits?.(true); return; }
     const columns = c.kind === 'grid' ? c.cols : optionColumns(c.options,width,height,gap);
     const rows = c.kind === 'grid' ? c.rows : Math.ceil(c.options.length/Math.max(1,optionColumns(c.options,width,height,gap)));
     return observeLabelGroup(group.current,labelCellBox(c.kind,width,height,columns,rows,gap),onLabelFits);
