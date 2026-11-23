@@ -13,12 +13,12 @@
     "wall",
     "wall",
     "wall",
-    "floor",
     "counter",
     "counter",
     "counter",
     "counter",
     "counter",
+    "counter",
     "wall",
     "wall",
     "floor",
@@ -45,15 +45,22 @@
     "floor",
     "wall",
     "wall",
-    "wall",
-    "wall",
-    "wall",
-    "wall",
+    "counter",
+    "counter",
+    "counter",
+    "counter",
     "wall",
     "wall",
     "wall"
   ],
   "stations": [
+    {
+      "id": "satay",
+      "tile": 9,
+      "kind": "crate",
+      "facing": 2,
+      "ingredient": "satay"
+    },
     {
       "id": "cucumber",
       "tile": 10,
@@ -83,6 +90,30 @@
       "id": "tutorial-serving",
       "tile": 14,
       "kind": "serving",
+      "facing": 2
+    },
+    {
+      "id": "tutorial-plate",
+      "tile": 41,
+      "kind": "plating",
+      "facing": 2
+    },
+    {
+      "id": "tutorial-plates",
+      "tile": 42,
+      "kind": "dish-rack",
+      "facing": 2
+    },
+    {
+      "id": "tutorial-grill",
+      "tile": 43,
+      "kind": "grill",
+      "facing": 2
+    },
+    {
+      "id": "tutorial-bin",
+      "tile": 44,
+      "kind": "bin",
       "facing": 2
     }
   ],
