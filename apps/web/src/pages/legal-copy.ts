@@ -20,10 +20,10 @@ export const legalCopy = {
       { title: 'Singapore questions', text: 'The Singapore pack was written for Kaki Arcade. Each question has a source note so its facts can be checked.' },
       { title: 'Photographs', text: 'Photographs are resized thumbnails. CC BY-SA adaptations are shared under the same licence as the original photograph.' },
       ...index.credits.flatMap(credit => {
-        if (!credit.photograph || !credit.licenceUrl || !credit.url) return [];
+        if (!credit.photograph || !credit.url) return [];
         return [{
         title: `Photograph by ${credit.dataset}`, text: `${credit.dataset}. ${credit.licence}. ${credit.notice ?? ''}`,
-        links: [{ label: credit.licence, href: credit.licenceUrl }, { label: 'Source photograph', href: credit.url }],
+        links: [...(credit.licenceUrl ? [{ label: credit.licence, href: credit.licenceUrl }] : []), { label: 'Source photograph', href: credit.url }],
       }]; }),
       { title: 'Type and sound', text: 'Interface text uses fonts on your device. Card lettering uses DM Sans (SIL Open Font License). Kaki Arcade makes its own sound effects.' },
     ],

@@ -1,0 +1,188 @@
+{
+  "seed": 40202,
+  "questions": [
+    {
+      "id": "sg-place-0049",
+      "type": "multiple-choice",
+      "category": "singapore-places",
+      "difficulty": "hard",
+      "region": "singapore",
+      "prompt": "Which town was Singapore's first satellite town?",
+      "options": [
+        "Queenstown",
+        "Toa Payoh",
+        "Ang Mo Kio",
+        "Jurong"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "pic-0063",
+      "type": "picture",
+      "category": "science-and-nature",
+      "difficulty": "easy",
+      "region": "general",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Saturn",
+        "Jupiter",
+        "Neptune",
+        "Mars"
+      ],
+      "correct": 0,
+      "picture": {
+        "file": "/rabakz/pictures/70eb9f8b30af/view-0063.jpg",
+        "alt": "A pale banded planet is surrounded by broad rings.",
+        "credit": "NASA / JPL-Caltech / SSI / Cornell",
+        "licence": "Public domain",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Top_view_of_the_rings_of_Saturn_by_Cassini_-_October_10,_2013.jpg",
+        "bytes": 62258
+      }
+    },
+    {
+      "id": "otdb-8273a0455fb1",
+      "type": "multiple-choice",
+      "category": "technology",
+      "difficulty": "medium",
+      "region": "general",
+      "prompt": ".at is the top-level domain for what country?",
+      "options": [
+        "Austria",
+        "Argentina",
+        "Australia",
+        "Angola"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "pic-0016",
+      "type": "picture",
+      "category": "singapore-food",
+      "difficulty": "hard",
+      "region": "singapore",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Chilli crab",
+        "Black pepper crab",
+        "Steamed crab",
+        "Salted egg crab"
+      ],
+      "correct": 0,
+      "picture": {
+        "file": "/rabakz/pictures/98894f6550f2/view-0016.jpg",
+        "alt": "A whole shellfish is covered in thick red sauce.",
+        "credit": "Dekcuf",
+        "licence": "CC BY-SA 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chilli_crab-01.jpg",
+        "bytes": 60605
+      }
+    },
+    {
+      "id": "otdb-8e057efff9e8",
+      "type": "multiple-choice",
+      "category": "general-knowledge",
+      "difficulty": "medium",
+      "region": "general",
+      "prompt": "In the Morse code, which letter is indicated by 3 dots?",
+      "options": [
+        "S",
+        "O",
+        "A",
+        "C"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "pic-0003",
+      "type": "picture",
+      "category": "singapore-places",
+      "difficulty": "hard",
+      "region": "singapore",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Esplanade",
+        "ArtScience Museum",
+        "National Gallery",
+        "Victoria Theatre"
+      ],
+      "correct": 0,
+      "picture": {
+        "file": "/rabakz/pictures/3c49000a7fe5/view-0003.jpg",
+        "alt": "A close-up shows rows of pointed roof shades.",
+        "credit": "Inkwina",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Esplanade_theatre_dome.JPG",
+        "bytes": 146556
+      }
+    },
+    {
+      "id": "otdb-0f24f9b8c83d",
+      "type": "multiple-choice",
+      "category": "games-comics-and-anime",
+      "difficulty": "medium",
+      "region": "general",
+      "prompt": "Which puzzle game was designed by a Russian programmer, featuring Russian buildings and music?",
+      "options": [
+        "Tetris",
+        "Jenga",
+        "Boulder Dash",
+        "Puzzled"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "pic-0032",
+      "type": "picture",
+      "category": "geography",
+      "difficulty": "easy",
+      "region": "general",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Taj Mahal",
+        "Hawa Mahal",
+        "Red Fort",
+        "Mysore Palace"
+      ],
+      "correct": 0,
+      "picture": {
+        "file": "/rabakz/pictures/bf3be5cc0f57/view-0032.jpg",
+        "alt": "A white domed building stands beyond a reflecting pool.",
+        "credit": "Matthew T Rader",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_Exterior_with_a_minaret.jpg",
+        "bytes": 50516
+      }
+    },
+    {
+      "id": "otdb-dc3ea2e60091",
+      "type": "multiple-choice",
+      "category": "history",
+      "difficulty": "medium",
+      "region": "general",
+      "prompt": "In what year was the video game company Electronic Arts founded?",
+      "options": [
+        "1982",
+        "1999",
+        "1981",
+        "2005"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "otdb-2740db283f10",
+      "type": "multiple-choice",
+      "category": "games-comics-and-anime",
+      "difficulty": "easy",
+      "region": "general",
+      "prompt": "In Pokemon Red & Blue, what is the name of HM05?",
+      "options": [
+        "Flash",
+        "Strength",
+        "Cut",
+        "Fly"
+      ],
+      "correct": 0
+    }
+  ],
+  "bankPictureCount": 74
+}

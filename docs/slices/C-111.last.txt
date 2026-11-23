@@ -1,0 +1,7 @@
+C-111 round 1: implementation complete; required Node/static checks all exit 0.
+150 tests passed in 8 explicitly named files (VITEST_MAX_WORKERS=2).
+Both tsc builds, changed-file ESLint and design lint passed.
+Evidence: uat/evidence/C-111/round1/ (*.log and *.exit.txt).
+Read docs/slices/C-111.md for changed expectations, decision audit and close-out.
+Integrator: apps/web/src/pages/legal.dom.test.ts and R-13 picture-questions UAT, including pic-0063; inspect rendering.
+No browser runs, git commands, question text or shared-tracker changes.

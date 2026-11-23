@@ -170,6 +170,10 @@ export function serialise(value: unknown): string {
   return `${JSON.stringify(value)}\n`;
 }
 
+/** RZ-025: a licence the schema newly allows must get its own link, never a guessed one. */
+function unknownLicence(licence: string): never {
+  throw new Error(`No licence link for ${licence}`);
+}
 export function buildBank(input: BuildInput): BuildResult {
   const problems: Problem[] = [];
   const context = { pictures: input.pictures, blocklist: input.blocklist };
@@ -268,7 +272,7 @@ export function buildBank(input: BuildInput): BuildResult {
           credit: {
             dataset: picture.credit,
             photograph: picture.file,
-            licenceUrl: picture.licence.startsWith('CC BY-SA ') ? `https://creativecommons.org/licenses/by-sa/${picture.licence.slice(9)}/` : picture.licence.startsWith('CC BY ') ? `https://creativecommons.org/licenses/by/${picture.licence.slice(6)}/` : picture.licence.startsWith('CC0') ? 'https://creativecommons.org/publicdomain/zero/1.0/' : 'https://creativecommons.org/publicdomain/mark/1.0/',
+            ...(picture.licence === 'Public domain' ? {} : { licenceUrl: picture.licence.startsWith('CC BY-SA ') ? `https://creativecommons.org/licenses/by-sa/${picture.licence.slice(9)}/` : picture.licence.startsWith('CC BY ') ? `https://creativecommons.org/licenses/by/${picture.licence.slice(6)}/` : picture.licence.startsWith('CC0') ? 'https://creativecommons.org/publicdomain/zero/1.0/' : unknownLicence(picture.licence) }),
             licence: picture.licence,
             url: picture.sourceUrl,
             notice: 'Resized thumbnail.' +
