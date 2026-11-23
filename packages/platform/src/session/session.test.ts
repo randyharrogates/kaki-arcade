@@ -459,3 +459,15 @@ it.each([undefined, 10000] as const)('PLAT-030 recorded receive time %s replays 
   expect(hashState(replay)).toBe(hashState(s.session.state));
   s.session.dispose();
 });
+
+it('RZ-006 absent frame time stays undefined even with an epoch-sized room clock', () => {
+  const s = setup();
+  s.session.updateRoom({ ...s.room, clock: 1_800_000_000_000 });
+  s.frame();
+  expect(s.log).toHaveLength(1);
+  expect(s.log[0]?.hostTime).toBeUndefined();
+  s.session.advance(STEP_MS, 1234);
+  s.frame();
+  expect(s.log.map(t => t.hostTime)).toEqual([undefined, 1234, undefined]);
+  s.session.dispose();
+});

@@ -84,7 +84,7 @@ export function twin<S, Settings extends object, View>(o: TwinOptions<S, Setting
   const transport = new FakeTransport();
   const events: SessionEvent[] = [];
   const publicViews: unknown[] = [];
-  let frame: (ms: number) => void = () => undefined;
+  let frame: (ms: number, hostTime?: number) => void = () => undefined;
   const leaksFound: string[] = [];
   const holder: { state: () => S | undefined; step: () => number } = { state: () => undefined, step: () => 0 };
   const session = createSession({ game: o.game, settings: o.settings as Settings, seed: o.seed, room, context, buffer, transport,
@@ -136,7 +136,7 @@ export function twin<S, Settings extends object, View>(o: TwinOptions<S, Setting
       }
       hostTime += STEP_MS;
       match.step(1, hostTime);
-      frame(STEP_MS);
+      frame(STEP_MS, hostTime);
     },
     hashes(): [string, string] { return [hashState(match.state), hashState(session.state)]; },
   };

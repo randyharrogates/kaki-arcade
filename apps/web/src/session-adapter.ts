@@ -242,7 +242,7 @@ export function createSessionAdapter(o: AdapterOptions) {
       if (registration?.roundAfterSelection && !registration.selecting?.(display.view)) o.event({ type: 'waiting', message: null, countdown: null, roundStarted: true });
       if (!next.ended) {
         o.counts?.begin();
-        try { stopFrames = o.frames.subscribe(ms => { if (current === generation) { o.counts?.frame(ms); next.advance(ms); } }); }
+        try { stopFrames = o.frames.subscribe((ms, now) => { if (current === generation) { o.counts?.frame(ms); next.advance(ms, now); } }); }
         catch (error) { stop(); throw error; }
       }
     },

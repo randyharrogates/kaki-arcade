@@ -1,0 +1,14 @@
+apps/web/src/session-adapter.ts
+apps/web/src/session-adapter.test.ts
+packages/platform/src/session/index.ts
+packages/platform/src/session/testing.fixture.ts
+packages/platform/src/session/session.test.ts
+games/rabakz/src/rules/flow.ts
+games/rabakz/src/rules/retired-answer.test.ts
+games/rabakz/src/session.test.ts
+uat/slices/X-12-rabakz-teams.mjs
+docs/ARCHITECTURE.md
+docs/slices/K-15.md
+docs/slices/K-15.last.txt
+uat/evidence/K-15/round12/summary.txt
+uat/evidence/K-15/round14/*.txt

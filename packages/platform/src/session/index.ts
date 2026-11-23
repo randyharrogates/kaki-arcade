@@ -350,7 +350,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     const initialState = o.game.init(o.seed, seats.map(s => s.player), checked.settings, o.context);
     loop = (o.loop ?? createSimLoop)({ initialState, stepMs: STEP_MS, retainBacklog: true, maxBacklogMs: 1000,
       sampleInputs(_tick, hostTime) {
-        Object.assign(tick, { hostTime });
+        (tick as { hostTime?: number | undefined }).hostTime = hostTime;
         if (ended || paused || !enough()) throw INTERRUPTED;
         operation = 'sample';
         const sampled = o.buffer.sample();
@@ -454,7 +454,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
     if (paused || wasPaused) { guard(output); return; }
     try {
-      loop.advance(elapsedMs, hostTime ?? elapsed);
+      loop.advance(elapsedMs, hostTime);
       pendingDroppedMs += loop.clock.droppedMs;
       if (!isEnded() && !isPaused() && pendingDroppedMs >= 100) {
         // TV corrections are immediate; a reveal must receive them before a new question mounts.
