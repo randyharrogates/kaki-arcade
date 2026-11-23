@@ -2,6 +2,15 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — standard phone controller merged (K-15, K-16), final UAT pending
+
+- Every phone screen shows the same controller: a stick on the left and the four buttons on the right in fixed places, with unused buttons dimmed (CTRL-001, CTRL-002; K-15; D-465).
+- In Rabakz, a correct answer within 0.25 s of the first one scores in live play again, timed by the TV's own clock (RZ-006; K-15; D-468).
+- The game clock repays time owed after a slow frame, up to 1 s, so rounds keep real time (TR-005; K-15; D-467, D-469).
+- Ali Bomb's reveal on the phone sits clear of the stick and buttons, with the hand name fully visible (PP-005, PP-007; K-15).
+- Button and answer text fits its box at every phone size (CTRL-001; K-15).
+- On narrow upright phones, the team cook picker header fits and Results asks you to turn the phone sideways (PLAT-022, CTRL-005, TR-064; K-16; D-454, D-470).
+
 ## 2026-11-23 — Wok Kaki play-test fixes merged (A-16, T-26 to T-29), final UAT pending
 
 - Items are drawn to be recognisable, cooks carry them overhead with their hands on the item, and cooks are drawn behind counters instead of on top of them (TR-034, TR-035, TR-041, TR-042; A-16).

@@ -66,6 +66,12 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   C-06, C-10, F-02, F-02b, F-04; D-070, D-095).
 
 ### Phone controller
+- One standard controller on every screen (K-15, merged 2026-11-24, final UAT batch pending): the
+  left stick and the four faces in fixed places, unused faces dimmed and disabled, a motion row on
+  every landscape screen (D-465); the Ali Bomb reveal sits clear of the stick and faces; button,
+  option and grid labels use the body line height so their text fits its box. Portrait shows the
+  rotate prompt on game screens and Results; lobby, TV picker, team setup and pause stay usable
+  (D-454). A team cook picker header fits at 360 px, the nickname yielding first (K-16; D-470).
 - Phone pages keep the screen's height after a rotation, a rejoin or a new page, and the leader's Results controls all fit in short landscape, 55 px or taller (C-30).
 - Join page: code typed, pasted or from the link, a name, then the lobby with seat, colour, leader
   mark, Change name and Leave, and a screen for every failure; eight phones seat in under half a
@@ -233,7 +239,12 @@ emulated browser.
   display rate (P-09).
 - Diagnostics, development build: Wok Kaki tutorial-to-round p95 18.0 ms, max 18.8
   (T-10); Ali Bomb 8 phones p95 18.2 ms (P-12); Rabakz screen 8 phones, headless, p95 16.8 ms,
-  max 33.3 (R-20). Wok Kaki production frame time not yet measured.
+  max 33.3 (R-20).
+- Wok Kaki after K-15/K-16 (2026-11-24, merge-1124): production Chrome, 8 phones, console round:
+  median 16.0, p95 18.0, max 33.0 ms over 13,207 frames; TV screen scenario (development) p95 18.1.
+  PERF-001 not assessed: macOS reports no fixed display rate on this Mac (OQ-074).
+- Game clock (D-467, D-469): X-13's eight-phone versus rounds drop no time; step-and-publish cost
+  0.45–1.69 ms per frame on average (max 9 ms).
 - **PERF-010 input (50 ms p95):** 32.2 ms at 8 phones, every press shown on the next frame
   (P-13, development build, Chromium).
 - **PERF-020 controller start-up (2,000 ms):** 174.4 ms (R-19, production build, headless
