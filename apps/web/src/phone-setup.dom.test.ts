@@ -32,6 +32,8 @@ it('PLAT-006/025 shows setup controllers and leader status without phone choices
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw new Error('Missing watcher bundle');
+  // The page injects one module: splitting would leave unresolved chunk imports.
+  expect(output.output.filter(item => item.type === 'chunk')).toHaveLength(1);
   const chunk = output.output.find(item => item.type === 'chunk');
   const css = output.output.filter(item => item.type === 'asset');
   if (!chunk) throw new Error('Missing watcher code');
@@ -50,8 +52,10 @@ it('PLAT-006/025 shows setup controllers and leader status without phone choices
     for (const [width, height] of [[390, 844], [844, 390]] as const) {
       await page.setViewportSize({ width, height });
       await expect.poll(() => page.locator('.ka-layout-engine').count()).toBe(1);
-      // D-355 / round 11: this is leader-only settings, not the player's Teams remote.
-      expect(await page.locator('.ka-layout-engine [data-control]').count()).toBe(0);
+      // D-450/D-454: unused controls keep their standard slots and refuse input.
+      expect(await page.locator('.ka-layout-engine [data-control]').count()).toBe(4);
+      expect(await page.locator('.ka-layout-engine [data-control][aria-disabled="true"]').count()).toBe(4);
+      expect(await page.locator('.ka-stick-slot[aria-disabled="true"]').count()).toBe(1);
       expect(await page.locator('.phone-game-controls').evaluate(n => ({ inert: n.hasAttribute('inert'), opacity: getComputedStyle(n).opacity }))).toEqual({ inert: false, opacity: '1' });
       expect(await page.locator('.phone-menu-status').textContent()).toContain('Alexandertan chooses');
       expect(await page.locator('.phone-game-setup, .phone-team-buttons').count()).toBe(0);

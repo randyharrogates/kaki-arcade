@@ -1,0 +1,16 @@
+import ts from '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-16/node_modules/typescript/lib/typescript.js';
+import {readFile,writeFile,unlink} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+const root=process.cwd();
+for (const name of ['phone-controller-resize','phone-leader-header-fit','phone-page-height','phone-results-fit','phone-setup']) {
+ const source=await readFile(`apps/web/src/${name}.dom.test.ts`,'utf8');
+ let prefix=source.slice(0,source.indexOf('  const browser ='));
+ prefix=prefix.replace(/import \{[^\n]+\} from 'vitest';/,`const expect = value => ({toHaveLength(n) { if(value.length !== n) throw Error('Expected '+n+' chunks, got '+value.length); console.log('CHUNKS',value.length); }});`);
+ prefix=prefix.replace(/it\('[^\n]+, async \(\) => \{/, 'async function fixtureBuild() {');
+ prefix+=`\nconsole.log('BUILD ${name}',output.output.filter(c=>c.type==='chunk').map(c=>c.fileName));\n}\nawait fixtureBuild();`;
+ let js=ts.transpileModule(prefix,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ESNext}}).outputText;
+ js=js.replace(/import preact from '@preact\/preset-vite';/,"import preactModule from '@preact/preset-vite'; const preact = typeof preactModule === 'function' ? preactModule : preactModule.default;");
+ const file=`${root}/apps/web/src/.k16-bundle-check.mjs`;
+ await writeFile(file,js);
+ try {const r=spawnSync(process.execPath,[file],{encoding:'utf8'});console.log(name,r.stdout,r.stderr);if(r.status)process.exitCode=1;}finally{await unlink(file);}
+}

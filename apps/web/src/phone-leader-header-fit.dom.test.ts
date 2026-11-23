@@ -43,6 +43,8 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 RZ-012 TR-064 C-96 cook-long Cloud Noodl
   }], build: { write: false, minify: false, lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(built) ? built[0] : built;
   if (!output || !('output' in output)) throw new Error('Missing header bundle');
+  // The page injects one module: splitting would leave unresolved chunk imports.
+  expect(output.output.filter(item => item.type === 'chunk')).toHaveLength(1);
   const chunk = output.output.find(item => item.type === 'chunk');
   if (!chunk) throw new Error('Missing header code');
   const browser = await chromium.launch({ headless: true });
@@ -70,8 +72,20 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 RZ-012 TR-064 C-96 cook-long Cloud Noodl
         await expect.poll(() => header.locator('.ka-controller-heading').allTextContents()).toEqual(['Watch the TV']);
         expect(await header.locator('.ka-controller-badge').allTextContents()).toEqual(teams ? ['Red team'] : []);
       }
-      if (screen === 'cook-long' && width === 390) {
-        expect(await header.locator('.ka-controller-heading').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+      if (screen === 'cook-long' && (width === 390 || ((width === 375 || width === 360) && teams))) {
+        const heading = await header.locator('.ka-controller-heading').evaluate(node => {
+          const box = node.getBoundingClientRect(), parent = node.closest('.ka-controller-header');
+          if (!parent) throw Error('Missing header');
+          const frame = parent.getBoundingClientRect();
+          const rect = (r: DOMRect) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
+          const style = getComputedStyle(node);
+          return { scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight,
+            clientHeight: node.clientHeight, lineHeight: style.lineHeight, whiteSpace: style.whiteSpace,
+            rect: rect(box), frame: rect(frame),
+            fits: node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight &&
+              box.height <= parseFloat(style.lineHeight) && box.left >= frame.left && box.right <= frame.right && box.top >= frame.top && box.bottom <= frame.bottom };
+        });
+        expect(heading.fits, JSON.stringify({ screen, width, height, leader, teams, heading })).toBe(true);
         const nickname = header.locator('.ka-controller-player strong');
         expect(await nickname.getAttribute('title')).toBe('Cloud Noodle');
         expect(await nickname.evaluate(node => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === 'ellipsis' && getComputedStyle(node).overflowX === 'hidden')).toBe(true);

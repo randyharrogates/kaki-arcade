@@ -1,7 +1,7 @@
 import { PhoneMenuPanel, PhoneMenuHeading, PhoneMenuStats } from './phone-menu-panel';
 import { menuScreen, controllerLayout, selectionStatus, scoreboardRemote, gameplayWatchHeading } from './menu-controller';
 import { TEAM_LABELS } from '@kaki/platform';
-import { phoneHeaderHeading } from './phone-heading';
+import { isSelectionRemote, phoneHeaderHeading } from './phone-heading';
 import '../../../packages/controller-kit/src/layout.css';
 import '../../../games/rabakz/controller.css';
 import '../../../packages/controller-kit/src/buttons.css';
@@ -214,7 +214,7 @@ export function GameController({ controller, view, send, sessionCommand, removeP
     }
   }, [veil, view.leader, header]);
   const notice = !view.connected ? 'Host disconnected. Reconnecting… Your seat is kept for 2 minutes.' : view.phase === 'paused' ? (countdown ? `Back in ${String(view.waiting?.countdown)}` : view.waiting?.message) ?? (view.leader ? 'Paused.' : 'Paused. Only the leader can quit.') : '';
-  return <div class="phone-game-page" data-lobby-home={lobbyHome} data-menu={consoleMenu} data-results={view.phase === 'results'} data-paused={view.phase === 'paused'} data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
+  return <div class="phone-game-page" data-selection-heading={Boolean(headerHeading && isSelectionRemote(view.gameLayout))} data-lobby-home={lobbyHome} data-menu={consoleMenu} data-results={view.phase === 'results'} data-paused={view.phase === 'paused'} data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
     <PhoneLive announcement={notice}>{lobbyHome && <><span>{view.title}</span>{' '}<span>{view.detail}</span></>}</PhoneLive>
     <ControllerShell {...controller} selectionRemote={consoleMenu && (view.phase === 'lobby' || view.phase === 'paused')} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: <PhoneMenuHeading stats={[]} status={typeof view.waiting?.countdown === 'number' ? `Back in ${String(view.waiting.countdown)}` : view.waiting?.message ?? (view.phase === 'results' ? view.leader ? view.picker?.screen === 'starting' ? '○ Continue' : '○ Play again · ✕ Game picker' : `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : selectionStatus(view) ?? (view.phase === 'paused' ? 'Paused' : watching ? `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : 'Watch the TV'))}/> } : { heading: pictureHeading?.kind === 'text' ? pictureHeading.text : gameplayWatchHeading(view) })}>
 

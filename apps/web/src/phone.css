@@ -415,3 +415,30 @@
 @media (orientation: landscape) and (max-width: 667px) {
   .phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { font-size: var(--ka-phone-type-13); }
 }
+
+/* TR-064 / PLAT-022: cook selection keeps its complete instruction before
+   the nickname, independently of the landscape-only controller policy. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-header {
+    grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-21)), 1fr) minmax(0, max-content) auto auto;
+  }
+}
+
+/* TR-064: gameplay selection headings also surrender the connection word
+   before instruction space, as the public selection remote does. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page[data-selection-heading="true"] .ka-controller-word { display: none; }
+  .phone-game-page[data-selection-heading="true"] .ka-controller-link { gap: 0; }
+}
+
+/* K-16 / TR-064, CTRL-002: portrait cook instructions keep their whole
+   text beside a team chip. The nickname yields before either fixed identity
+   box; the generic selection minimum does not include the chip. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) {
+    grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-34)), 1fr) minmax(0, max-content) auto auto;
+    /* Keep the full action width; its spare 21px inset yields one token step. */
+    padding-right: calc(var(--ka-button-in-play-width-floor) + var(--ka-space-13));
+  }
+  .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-player:has(.ka-controller-badge) strong { min-width: var(--ka-space-5); }
+}

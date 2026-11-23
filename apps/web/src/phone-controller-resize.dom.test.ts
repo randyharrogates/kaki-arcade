@@ -4,12 +4,14 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { rabakzBank } from '@kaki/content-rabakz/vite';
 import { expect, it } from 'vitest';
+import { placeController } from '@kaki/platform/private-placement';
+import { layoutFixtures } from './layout-fixtures';
 
 it('TR-020 resizes the mounted controller from 844 × 390 to 932 × 430 with clear rings', async () => {
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
   const entry = path('./phone-controller-resize-fixture.ts');
   const bundle = await build({ configFile: false, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },
-    build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] }, rolldownOptions: { output: { inlineDynamicImports: true } } }, plugins: [rabakzBank(), {
+    build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } }, plugins: [rabakzBank(), {
       name: 'phone-controller-resize', resolveId(id) { if (id === entry) return id; return undefined; },
       load(id) { if (id !== entry) return; return `
         import {h,render} from 'preact';
@@ -25,6 +27,8 @@ it('TR-020 resizes the mounted controller from 844 × 390 to 932 × 430 with cle
     }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw Error('Missing bundle');
+  // The page injects one module: splitting would leave unresolved chunk imports.
+  expect(output.output.filter(item => item.type === 'chunk')).toHaveLength(1);
   const chunk = output.output.find(c => c.type === 'chunk');
   if (!chunk) throw Error('Missing script');
   const browser = await chromium.launch({ headless: true });
@@ -48,19 +52,35 @@ it('TR-020 resizes the mounted controller from 844 × 390 to 932 × 430 with cle
       const geometry = await page.locator('.phone-game-controls').evaluate(node => {
         const play = node.closest('.ka-controller-play')?.getBoundingClientRect();
         if (!play) throw Error('Missing play area');
-        return [...node.querySelectorAll('.ka-layout-face, .ka-stick')].map(control => {
+        return { area: { width: play.width, height: play.height }, boxes: [...node.querySelectorAll('.ka-layout-face, .ka-stick-slot')].map(control => {
           const box = control.getBoundingClientRect();
-          return { face: control.classList.contains('ka-layout-face'), width: box.width, height: box.height,
+          return { name: control.closest('[data-part]')?.getAttribute('data-part') ?? control.className, face: control.classList.contains('ka-layout-face'), width: box.width, height: box.height, left: box.left, top: box.top,
             clearances: [box.left-play.left,box.top-play.top,play.right-box.right,play.bottom-box.bottom] };
-        });
+        }) };
       });
-      expect(geometry.filter(box => box.face)).toHaveLength(4);
-      for (const box of geometry) {
-        for (const clearance of box.clearances) expect(clearance).toBeGreaterThanOrEqual(13);
+      const layout = layoutFixtures['stick-faces'];
+      if (!layout) throw Error('Missing standard controller fixture');
+      const placement = placeController(layout, null, geometry.area, true, {}, { width, height });
+      expect(placement.fits).toBe(true);
+      expect(geometry.boxes.filter(box => box.face)).toHaveLength(4);
+      for (const box of geometry.boxes) {
+        // Edge rects are fractional after flex layout; 0.5 px absorbs sub-pixel rounding only. Pair gaps below take no allowance.
+        for (const clearance of box.clearances) expect(clearance).toBeGreaterThanOrEqual(placement.margin - 0.5);
         if (box.face) {
           expect(box.width).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
           expect(box.height).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
         }
+      }
+      // Faces are circles; the visible stick occupies its rectangular slot.
+      for (const [index, a] of geometry.boxes.entries()) for (const b of geometry.boxes.slice(index + 1)) {
+        const face = a.face ? a : b, slot = a.face ? b : a;
+        const radius = Math.min(face.width, face.height) / 2;
+        const gap = a.face && b.face
+          ? Math.hypot(a.left + a.width / 2 - b.left - b.width / 2,
+            a.top + a.height / 2 - b.top - b.height / 2) - Math.min(a.width, a.height) / 2 - Math.min(b.width, b.height) / 2
+          : Math.hypot(Math.max(slot.left - face.left - face.width / 2, 0, face.left + face.width / 2 - slot.left - slot.width),
+            Math.max(slot.top - face.top - face.height / 2, 0, face.top + face.height / 2 - slot.top - slot.height)) - radius;
+        expect(gap, JSON.stringify({ pair: [a.name, b.name], viewport: { width, height }, a, b, gap, required: placement.gap })).toBeGreaterThanOrEqual(placement.gap);
       }
     }
   } finally { await browser.close(); }
