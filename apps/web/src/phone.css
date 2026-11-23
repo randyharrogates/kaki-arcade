@@ -415,3 +415,11 @@
 @media (orientation: landscape) and (max-width: 667px) {
   .phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { font-size: var(--ka-phone-type-13); }
 }
+
+/* TR-064 / PLAT-022: cook selection keeps its complete instruction before
+   the nickname, independently of the landscape-only controller policy. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-header {
+    grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-21)), 1fr) minmax(0, max-content) auto auto;
+  }
+}

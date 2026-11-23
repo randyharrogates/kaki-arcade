@@ -22,11 +22,12 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
         const view = {connected:true,seat:1,name:'Cloud Noodle',colour:'var(--ka-seat-1)',leader:true,
           phase:'lobby',theme:'console',title:'Waiting for players',detail:'',code:'H7KQ9MXR',
           action:null,players:[],picker:null};
-        window.draw = screen => presentView({...view,phase:screen === 'results' ? 'results' : screen === 'playing' ? 'playing' : 'lobby',
+        window.draw = screen => presentView({...view,connected:screen !== 'disconnected',phase:screen === 'results' ? 'results' : screen === 'playing' ? 'playing' : 'lobby',
           rejoinSeats:screen === 'rejoin' ? [{seat:1,colour:0,name:'Cloud Noodle'}] : undefined,
           layout:screen === 'playing' ? {} : undefined,gameLayout:screen === 'playing' ? {revision:1,controls:[]} : undefined,
           picker:screen === 'picker' ? {screen:'picker',games:[],reason:null} : null,
           resultStats:screen === 'results' ? [{label:'Score',value:21}] : []});
+        window.disconnect = () => { view.connected=false; };
         export const phoneView = () => view;
         export {phoneController} from '${path('./phone.ts')}?real-controller';
         export const offersTeamChoice = () => false;
@@ -35,6 +36,8 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
   }], build: { write: false, minify: false, lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(built) ? built[0] : built;
   if (!output || !('output' in output)) throw new Error('Missing phone height bundle');
+  // The page injects one module: splitting would leave unresolved chunk imports.
+  expect(output.output.filter(item => item.type === 'chunk')).toHaveLength(1);
   const chunk = output.output.find(item => item.type === 'chunk');
   if (!chunk) throw new Error('Missing phone height code');
   const browser = await chromium.launch({ headless: true });
@@ -54,9 +57,9 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
     });
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => Reflect.get(window, 'phoneReady') === true);
-    for (const screen of ['lobby', 'picker', 'results']) {
+    for (const screen of ['disconnected', 'lobby', 'picker', 'results']) {
       await page.evaluate(screen => { (Reflect.get(window, 'draw') as (screen: string) => void)(screen); }, screen);
-      await page.waitForSelector(screen === 'lobby' ? '.phone-lobby' : '.phone-menu-status');
+      await page.waitForSelector(screen === 'disconnected' ? '.phone-lobby' : '.phone-menu-status');
       for (const [width, height] of [[667, 375], [390, 844], [667, 375]] as const) {
         await page.setViewportSize({ width, height });
         await page.evaluate(() => window.visualViewport?.dispatchEvent(new Event('resize')));
@@ -65,7 +68,7 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
           // C-13b: the page height is CSS (100dvh) capped by the visual viewport, which script tracks.
           inlineHeight: node.classList.contains('phone-page') ? (node as HTMLElement).style.getPropertyValue('--phone-visual-height') : null,
           viewport: window.visualViewport?.height ?? innerHeight,
-        })), { message: `${screen} ${String(width)} × ${String(height)}` }).toEqual({ height, inlineHeight: screen === 'lobby' ? `${String(height)}px` : null, viewport: height });
+        })), { message: `${screen} ${String(width)} × ${String(height)}` }).toEqual({ height, inlineHeight: screen === 'disconnected' ? `${String(height)}px` : null, viewport: height });
       }
     }
     // From here on the stub emits no visualViewport resize events. Main's
@@ -74,19 +77,21 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
     await page.setViewportSize({ width: 667, height: 375 });
     await page.evaluate(() => window.visualViewport?.dispatchEvent(new Event('resize')));
     await page.evaluate(() => { (Reflect.get(window, 'draw') as (screen: string) => void)('lobby'); });
-    await page.waitForFunction(() => document.querySelector('.phone-page')?.getBoundingClientRect().height === 375);
+    await page.waitForFunction(() => document.querySelector('.phone-game-page')?.getBoundingClientRect().height === 375);
     await page.evaluate(() => { (Reflect.get(window, 'draw') as (screen: string) => void)('rejoin'); });
     await page.waitForSelector('.rejoin-choice');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => window.visualViewport?.height === 844);
-    // Assert the inline value: CSS alone can fill the viewport and mask the bug.
+    // The rejoin page retains its script cap even without visualViewport events.
+    await expect.poll(() => page.locator('.phone-page').evaluate(node => (node as HTMLElement).style.getPropertyValue('--phone-visual-height'))).toBe('844px');
+    // Seated lobby and Results now mount the fixed controller shell.
     for (const screen of ['lobby', 'results']) {
       await page.evaluate(screen => { (Reflect.get(window, 'draw') as (screen: string) => void)(screen); }, screen);
-      await page.waitForSelector(screen === 'results' ? '.phone-menu-status' : '.phone-lobby');
+      await page.waitForSelector('.phone-menu-status');
       await expect.poll(() => page.locator('.phone-page, .phone-game-page').evaluate(node => ({
         height: node.getBoundingClientRect().height,
         inlineHeight: node.classList.contains('phone-page') ? (node as HTMLElement).style.getPropertyValue('--phone-visual-height') : null,
-      })), { message: `rejoin → rotate → ${screen}` }).toEqual({ height: 844, inlineHeight: screen === 'lobby' ? '844px' : null });
+      })), { message: `rejoin → rotate → ${screen}` }).toEqual({ height: 844, inlineHeight: null });
     }
     // Real phoneController selector and GameController mount/unmount; only
     // transport/state are fixtures. Check the reported post-game squeeze path.
@@ -99,7 +104,9 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
     await page.waitForSelector('.phone-menu-status');
     await expect.poll(() => page.locator('.phone-page, .phone-game-page').evaluate(node => node.getBoundingClientRect().height),
       { message: 'GameController → rotate → Results' }).toBe(844);
-    // Mount a new element after resize events have already fired, with no subsequent event.
+    // A disconnected lobby still owns the visual-viewport inline cap. Mount a
+    // new element after resize events have already fired, with no subsequent event.
+    await page.evaluate(() => { (Reflect.get(window, 'disconnect') as () => void)(); });
     await page.evaluate(() => { (Reflect.get(window, 'unmountPhone') as () => void)(); });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => { (Reflect.get(window, 'mountPhone') as () => void)(); });

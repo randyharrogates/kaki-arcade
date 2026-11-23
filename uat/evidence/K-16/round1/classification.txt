@@ -1,0 +1,25 @@
+K-16 round 1: supplied main failure excerpts + source audit; no browser execution.
+Resize: stale expectation, D-465(1): 13/8/5 inset ladder explicitly stands;
+D-465 names 844x318 -> 5; main reported actual 5 vs expected >=13.
+packages/platform/src/game/private-placement.test.ts:238-255 already requires
+844x322 margin 8, face 110, gap 13, with full containment checks.
+No clearance/size assertion changed. Conflict with brief's no-relaxation rule
+requires integrator resolution; this browser failure remains outstanding.
+Header: app fault. phone-route.tsx:219 restricted selectionRemote to lobby/paused;
+phone.css instruction-priority rule formerly depended on selectionRemote=true.
+Cook header now has independent data-selection-heading based on real selection
+layout; original header DOM assertions all retained.
+Page height: stale selector/route expectation. phoneController now selects seated
+lobby via menuScreen; .phone-lobby and its inline cap belong to disconnected page.
+Seated routes measured as shell; disconnected/rejoin/remount inline checks retained.
+Results: stale expectation, D-454(3) explicitly mandates portrait Results prompt.
+menuScreen is menu-command dispatch classification; controllerLayout explicitly
+sets portraitRemote only for lobby/paused, as does selectionRemote in phone-route.
+Portrait Choose intentionally hidden. Require exactly four hidden faces, all in
+phone-game-controls; all visible buttons keep original size/hit/containment checks;
+prompt visibility, copy, containment, summary and page overflow asserted.
+Setup: stale expectation, D-450/451/454(4): four faces + unused stick remain;
+all four faces and stick must be aria-disabled for follower settings.
+Bundles: every fixture built write:false with exactly one ES chunk. All five now
+assert that property before injection. Resize uses supported codeSplitting:false
+instead of inlineDynamicImports:true. Not the cause of the five supplied failures.

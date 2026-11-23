@@ -1,0 +1,12 @@
+K-16 round 2: resize inset conflict resolved by integrator under D-465(1).
+Edge clearance now uses platform placeController margin for measured play area.
+Only edge checks allow 0.5 px sub-pixel rounding; no browser inset hard-coded.
+Added every stick/face and face/face rim gap check at full platform gap.
+Face floors, ring protection and 844×390 → 932×430 sequence retained.
+Node decision figures: margins 13/8/13 plus 5 at 844×318; gap exactly 13.
+4 Node cases passed with VITEST_MAX_WORKERS=2.
+Root/build tsc, changed TS ESLint and design lint passed.
+Evidence: uat/evidence/K-16/round2/; old→new table in docs/slices/K-16.md.
+Round-1 changes retained; no production placement changes.
+No git commands, DOM tests, UAT, dependencies or shared tracker edits.
+Integrator combined browser run and review remain required.

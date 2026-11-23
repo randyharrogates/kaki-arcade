@@ -43,6 +43,8 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 RZ-012 TR-064 C-96 cook-long Cloud Noodl
   }], build: { write: false, minify: false, lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(built) ? built[0] : built;
   if (!output || !('output' in output)) throw new Error('Missing header bundle');
+  // The page injects one module: splitting would leave unresolved chunk imports.
+  expect(output.output.filter(item => item.type === 'chunk')).toHaveLength(1);
   const chunk = output.output.find(item => item.type === 'chunk');
   if (!chunk) throw new Error('Missing header code');
   const browser = await chromium.launch({ headless: true });

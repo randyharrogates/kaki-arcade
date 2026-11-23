@@ -34,6 +34,8 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
   }], build: { write: false, minify: false, lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(built) ? built[0] : built;
   if (!output || !('output' in output)) throw new Error('Missing Results bundle');
+  // The page injects one module: splitting would leave unresolved chunk imports.
+  expect(output.output.filter(item => item.type === 'chunk')).toHaveLength(1);
   const chunk = output.output.find(item => item.type === 'chunk');
   if (!chunk) throw new Error('Missing Results code');
   const browser = await chromium.launch({ headless: true });
@@ -62,7 +64,18 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
           await expect.poll(() => page.locator('.phone-menu-status').textContent(), { message: context }).toBe(leader ? starting ? '○ Continue' : '○ Play again · ✕ Game picker' : 'The leader chooses');
           await expect.poll(() => page.locator('.phone-menu-stats').textContent(), { message: context }).toBe(game === 'peek-poker' ? 'Place =1st · Score 999999 · Best 999999' : 'Place =1st · Score 999999');
           await expect.poll(() => page.locator('.phone-menu-actions button').allTextContents(), { message: context }).toEqual(['Leave']); // D-355: Teams is a TV game-settings row (game-setup.dom.test.ts).
-          const badButtons = await page.locator('.phone-game-page button').evaluateAll(nodes => nodes.flatMap(node => {
+          // D-454(3): Results uses menu commands, but is not a portrait remote.
+          await expect.poll(() => page.locator('.ka-controller-portrait').isVisible()).toBe(width < height);
+          await expect.poll(() => page.locator('.phone-game-controls').isVisible()).toBe(width > height);
+          if (width < height) {
+            expect(await page.locator('.ka-controller-portrait').textContent()).toContain('Turn your phone sideways');
+            expect(await page.locator('.phone-game-controls').evaluate(node => getComputedStyle(node).display)).toBe('none');
+          }
+          // Exclude only the four intentionally hidden standard faces; every
+          // visible control still receives the original complete geometry checks.
+          expect(await page.locator('.phone-game-page button:not(:visible)').count(), context).toBe(width < height ? 4 : 0);
+          expect(await page.locator('.phone-game-page button:not(:visible)').evaluateAll(nodes => nodes.every(node => node.closest('.phone-game-controls') !== null)), context).toBe(true);
+          const badButtons = await page.locator('.phone-game-page button:visible').evaluateAll(nodes => nodes.flatMap(node => {
             // C-58/D-407: header actions draw inside the 50 px bar; their hit area includes ::after.
             const box = node.getBoundingClientRect(), after = getComputedStyle(node, '::after');
             const extra = after.content !== 'none' && after.position === 'absolute' ? { top: box.top + parseFloat(after.top || '0'), height: parseFloat(after.height) } : null;
@@ -76,7 +89,7 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
           // The real hit areas and labels were checked above with the extensions enabled.
           const measurementStyle = await page.addStyleTag({ content: '.ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action)::after { content: none !important; }' });
           // Check every ancestor that could clip a control, and all the visible copy.
-          try { await page.locator('.phone-game-page, .ka-controller-shell, .ka-controller-header, .ka-controller-heading, .phone-menu-actions, .phone-menu-actions button, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => nodes.flatMap(node => {
+          try { await page.locator('.phone-game-page, .ka-controller-shell, .ka-controller-header, .ka-controller-heading, .phone-menu-actions, .phone-menu-actions button, .phone-menu-status, .phone-menu-stats, .phone-results-summary, .ka-controller-portrait:visible').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
             return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
               (getComputedStyle(node).textOverflow === 'ellipsis' && getComputedStyle(node).overflowX === 'hidden' || node.scrollWidth <= node.clientWidth + 1) &&
