@@ -15,7 +15,8 @@ it('PERF-001 promotes the prepared keyed results layer while retaining outgoing 
     return (tree.props as { children: VNode<{ outgoing?: boolean; done?: () => void; style?: unknown }>[] }).children.flat();
   };
   const before = render('game');
-  const prepared = before.find(node => node.key === 'results');
+  expect(before.map(node => String(node.key))).toEqual(['0', 'results-1']);
+  const prepared = before.find(node => node.key === 'results-1');
   expect(prepared?.props).toMatchObject({ prepared: true, children: 'prepared result' });
   if (!prepared) throw new Error('Missing prepared layer');
   const hidden = (prepared.type as (props: unknown) => VNode)(prepared.props);
@@ -23,7 +24,9 @@ it('PERF-001 promotes the prepared keyed results layer while retaining outgoing 
   expect((hidden.props as { style?: unknown }).style).not.toHaveProperty('position');
   render('results');
   const after = render('results');
-  const visible = after.find(node => node.key === 'results');
+  expect(after.map(node => String(node.key))).toEqual(['0', 'results-1']);
+  expect(after[0]?.type).toBe(before[0]?.type);
+  const visible = after.find(node => node.key === 'results-1');
   expect(visible?.type).toBe(prepared.type);
   if (!visible) throw new Error('Missing promoted layer');
   const promoted = (visible.type as (props: unknown) => VNode)(visible.props);
@@ -47,7 +50,7 @@ it('NN-5 interrupted outgoing headings retain their independent exits', () => {
 it('PERF-001 raster warm-up yields until after fitting and stays beneath the opaque live surface', () => {
   const node = Overlap({ fade: true, surface: true, identity: 'game', children: 'live game', prepared: { identity: 'results', content: 'preview' } });
   const layers = ((node.type as (props: unknown) => VNode)(node.props).props as { children: VNode[] }).children.flat();
-  const prepared = layers[0];
+  const prepared = layers.at(-1);
   if (!prepared) throw new Error('Missing prepared layer');
   expect(prepared.props.children).toBe('preview');
   const style = { visibility: 'hidden' };
@@ -59,6 +62,6 @@ it('PERF-001 raster warm-up yields until after fitting and stays beneath the opa
   const cleanup = hooks.effects[0]?.();
   for (let i = 0; i < 7; i++) { frames.shift()?.(); expect(style.visibility).toBe('hidden'); }
   frames.shift()?.(); expect(style.visibility).toBe('visible');
-  expect(layers.at(-1)?.props.children).toBe('live game');
+  expect(layers[0]?.props.children).toBe('live game');
   if (cleanup) cleanup();
 });

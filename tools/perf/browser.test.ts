@@ -21,7 +21,7 @@ async function runScenario(run: (h: Harness, c: Capture, advance: (ms: number) =
   const host = { addInitScript: () => Promise.resolve(), evaluate: (fn: () => unknown) => {
     const code = String(fn);
     if (code.includes('document.addEventListener')) { starts++; return Promise.resolve(); }
-    if (code.includes('__kakiPerfStop')) return Promise.resolve({ userTiming: [], clockTickMs: 0.1, frames: Array.from({ length: starts > 1 ? roundFrames : 1000 }, () => starts > 1 ? 16 : 100), slowFrames: [], longTaskEntries: [], longTasks: [], hidden: false, longTasksSupported: true });
+    if (code.includes('__kakiPerfStop')) return Promise.resolve({ clockTickMs: 0.1, frames: Array.from({ length: starts > 1 ? roundFrames : 1000 }, () => starts > 1 ? 16 : 100), slowFrames: [], longTaskEntries: [], longTasks: [], hidden: false, longTasksSupported: true });
     if (code.includes('await peer.getStats()')) return Promise.resolve({ verified: direct, paths: direct ? ['direct'] : [] });
     return Promise.resolve();
   } };

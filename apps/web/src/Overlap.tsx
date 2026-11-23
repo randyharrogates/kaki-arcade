@@ -1,5 +1,4 @@
 import { retainOutgoing } from './fade-layers';
-import { roundEndTiming } from './round-end-timing';
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Tempo } from '@kaki/ui';
@@ -59,16 +58,16 @@ function FadeOverlap({ identity, children, prepared, surface = false, tempo = 's
     current.current = { identity, children, id: previous.id + 1 };
   } else current.current.children = children;
   return <div class="overlap">
-    {[...(prepared && prepared.identity !== identity ? [<FadeLayer key={prepared.identity} surface={surface} prepared initial>{prepared.content}</FadeLayer>] : []),
-      ...layers.map(layer => <FadeLayer tempo={tempo} key={layer.identity === 'results' ? 'results' : layer.id} surface={surface} outgoing done={() => { setLayers(old => old.filter(item => item.id !== layer.id)); }}>{layer.content}</FadeLayer>),
-      <FadeLayer tempo={tempo} key={identity === 'results' ? 'results' : current.current.id} surface={surface} initial={current.current.id === 0}>{children}</FadeLayer>] }
+    {[...layers.map(layer => <FadeLayer tempo={tempo} key={layer.identity === 'results' ? `results-${String(layer.id)}` : layer.id} surface={surface} outgoing done={() => { setLayers(old => old.filter(item => item.id !== layer.id)); }}>{layer.content}</FadeLayer>),
+      <FadeLayer tempo={tempo} key={identity === 'results' ? `results-${String(current.current.id)}` : current.current.id} surface={surface} initial={current.current.id === 0}>{children}</FadeLayer>,
+      ...(prepared && prepared.identity !== identity ? [<FadeLayer key={`${prepared.identity}-${String(current.current.id + 1)}`} surface={surface} prepared initial>{prepared.content}</FadeLayer>] : [])] }
   </div>;
 }
 function FadeLayer({ children, prepared = false, outgoing = false, initial = false, surface = false, tempo = 'slow', done }: { children: LayerContent; prepared?: boolean; surface?: boolean; outgoing?: boolean; initial?: boolean; done?: () => void; tempo?: Tempo }) {
   const element = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!prepared || !surface) return;
-    // The live opaque game surface follows this grid layer and covers it. Allow
+    // Grid order keeps this layer beneath the live opaque game surface. Allow
     // raster warm-up only after mount, initial fit and alternate fits have yielded.
     let frame = 0, remaining = 8;
     const warm = () => {
@@ -84,9 +83,9 @@ function FadeLayer({ children, prepared = false, outgoing = false, initial = fal
     const motion = surface ? crossfade()[outgoing ? 'outgoing' : 'incoming'] : (outgoing ? exit : enter)({ kind: 'fade', tempo });
     const slow = import.meta.env.DEV ? Math.max(1, Number(new URLSearchParams(location.search).get('slow')) || 1) : 1;
     motion.options.duration *= slow;
-    const end = roundEndTiming('overlap-swap');
+
     const animation = element.current.animate(motion.keyframes, motion.options);
-    end();
+
     animation.onfinish = () => { done?.(); };
     return () => { animation.cancel(); };
   }, [outgoing, prepared]);

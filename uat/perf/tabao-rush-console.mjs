@@ -56,6 +56,8 @@ const scenario={
     }
     // D-355: round completion exposes Play again on the TV; phones remain remotes.
     await h.host.getByRole('button',{name:'Play again',exact:true}).waitFor({timeout:30000});
+    // Include overlap completion and the bounded deferred renderer disposal.
+    await h.host.waitForTimeout(1500);
     await capture.roundEnd();
   },
 };

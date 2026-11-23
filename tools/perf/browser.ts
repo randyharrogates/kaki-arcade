@@ -39,7 +39,7 @@ export interface Capture {
   observe(page: Page): Promise<void>;
 }
 /** Browser-side observer; injected by the harness, absent from the product bundle. */
-interface FrameBatch { userTiming: { name: string; startTime: number; duration: number }[]; clockTickMs: number; frames: number[]; slowFrames: { startTime: number; duration: number }[]; longTasks: number[]; longTaskEntries: { startTime: number; duration: number }[]; longTasksSupported: boolean; hidden: boolean; cycles?: { boundary: string; framesMs: ReturnType<typeof summary>; longTasksMs: ReturnType<typeof summary> }[] }
+interface FrameBatch { clockTickMs: number; frames: number[]; slowFrames: { startTime: number; duration: number }[]; longTasks: number[]; longTaskEntries: { startTime: number; duration: number }[]; longTasksSupported: boolean; hidden: boolean; cycles?: { boundary: string; framesMs: ReturnType<typeof summary>; longTasksMs: ReturnType<typeof summary> }[] }
 const collectors = new WeakMap<Page, { batches: FrameBatch[]; timer: ReturnType<typeof setInterval>; pending: Promise<void>; cycleStart: number; cycles: NonNullable<FrameBatch['cycles']>; error?: unknown }>();
 export async function quiesceFrames(page: Page, boundary?: string) {
   const collector = collectors.get(page);
@@ -72,16 +72,8 @@ export async function startFrames(page: Page) {
     const supported = PerformanceObserver.supportedEntryTypes.includes('longtask');
     const observer = supported ? new PerformanceObserver(list => { for (const entry of list.getEntries()) recordTask(entry); }) : null;
     observer?.observe({ type: 'longtask' });
-    const windowStart = performance.now();
-    // Consume measures as they are produced, rather than depending on entries
-    // surviving in the shared timeline until the next one-second polling drain.
-    const recorded: PerformanceEntry[] = [];
-    const timingObserver = PerformanceObserver.supportedEntryTypes.includes('measure')
-      ? new PerformanceObserver(list => { recorded.push(...list.getEntries()); }) : null;
-    timingObserver?.observe({ type: 'measure' });
-    performance.mark('kaki:round-end:enabled');
-    const drain = () => { const entries = timingObserver ? [...recorded.splice(0), ...timingObserver.takeRecords()] : performance.getEntriesByType('measure'); const userTiming = entries.filter(entry => entry.name.startsWith('kaki:round-end:') && entry.startTime >= windowStart).map(entry => ({ name: entry.name, startTime: entry.startTime, duration: entry.duration })); for (const entry of userTiming) performance.clearMeasures(entry.name); for (const entry of observer?.takeRecords() ?? []) recordTask(entry); return { userTiming, clockTickMs, frames: frames.splice(0), slowFrames: slowFrames.splice(0), longTasks: longTasks.splice(0), longTaskEntries: longTaskEntries.splice(0), longTasksSupported: supported, hidden }; };
-    Object.assign(globalThis, { __kakiPerfDrain: drain, __kakiPerfStop() { stopped = true; cancelAnimationFrame(raf); const batch = drain(); observer?.disconnect(); timingObserver?.disconnect(); document.removeEventListener('visibilitychange', visibility); performance.clearMarks('kaki:round-end:enabled'); Reflect.deleteProperty(globalThis, '__kakiPerfStop'); Reflect.deleteProperty(globalThis, '__kakiPerfDrain'); return batch; } });
+    const drain = () => { for (const entry of observer?.takeRecords() ?? []) recordTask(entry); return { clockTickMs, frames: frames.splice(0), slowFrames: slowFrames.splice(0), longTasks: longTasks.splice(0), longTaskEntries: longTaskEntries.splice(0), longTasksSupported: supported, hidden }; };
+    Object.assign(globalThis, { __kakiPerfDrain: drain, __kakiPerfStop() { stopped = true; cancelAnimationFrame(raf); const batch = drain(); observer?.disconnect(); document.removeEventListener('visibilitychange', visibility); Reflect.deleteProperty(globalThis, '__kakiPerfStop'); Reflect.deleteProperty(globalThis, '__kakiPerfDrain'); return batch; } });
   });
   const collector = { cycleStart: 0, cycles: [] as NonNullable<FrameBatch['cycles']>, batches: [] as FrameBatch[], pending: Promise.resolve(), timer: undefined as unknown as ReturnType<typeof setInterval>, error: undefined as unknown };
   collector.timer = setInterval(() => {
@@ -231,7 +223,7 @@ export async function stopFrames(page: Page): Promise<FrameBatch> {
   const last = await page.evaluate(() => (globalThis as unknown as { __kakiPerfStop(): FrameBatch }).__kakiPerfStop());
   if (collector?.error) throw collector.error instanceof Error ? collector.error : new Error('Frame observer drain failed', { cause: collector.error });
   const batches = [...(collector?.batches ?? []), last];
-  return { ...last, userTiming: batches.flatMap(b => b.userTiming), cycles: collector?.cycles ?? [], frames: batches.flatMap(b => b.frames), slowFrames: batches.flatMap(b => b.slowFrames), longTasks: batches.flatMap(b => b.longTasks), longTaskEntries: batches.flatMap(b => b.longTaskEntries), hidden: batches.some(b => b.hidden) };
+  return { ...last, cycles: collector?.cycles ?? [], frames: batches.flatMap(b => b.frames), slowFrames: batches.flatMap(b => b.slowFrames), longTasks: batches.flatMap(b => b.longTasks), longTaskEntries: batches.flatMap(b => b.longTaskEntries), hidden: batches.some(b => b.hidden) };
 }
 
 function nonempty(reason: string | undefined) { return reason?.trim() ? reason : undefined; }

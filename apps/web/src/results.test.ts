@@ -132,10 +132,14 @@ it.each([144, 89, 55])('D-126 layout effect measures both column ends and settle
   expect((refs.current as { textContent: string }).textContent).toBe('Three stars!');
   expect(attempts).toHaveLength(1); // cached font write only
 });
-it('PLAT-024 outgoing results attach no keyboard listener', () => {
+it('PLAT-024 outgoing results attach no keyboard listener or headline fit', () => {
   const addEventListener = vi.fn(); vi.stubGlobal('window', { addEventListener });
   Results({ active: false, session: { gameId: 'rabakz', view: null }, room: createRoom(), back: vi.fn(), again: vi.fn(), keyboard: false });
-  effects[0]?.(); expect(addEventListener).not.toHaveBeenCalled();
+  const createElement = vi.fn(() => { throw new Error('Outgoing results must not fit'); });
+  vi.stubGlobal('document', { createElement });
+  refs.current = {};
+  effects[0]?.(); effects[1]?.();
+  expect(addEventListener).not.toHaveBeenCalled(); expect(createElement).not.toHaveBeenCalled();
 });
 it.each([false, true])('RZ-032 team totals precede players and headline names teams (tie %s)', tie => {
   const tree = Results({ session: { gameId: 'rabakz', view: null, results: { mode: 'teams', teams: [{ team: 0, score: 10, place: 1 }, { team: 1, score: tie ? 10 : 5, place: tie ? 1 : 2 }], players: [{ id: 'seat-1', score: 5, place: 1, joinedMidGame: false }] } }, room: createRoom(), back: vi.fn(), again: vi.fn(), keyboard: false });

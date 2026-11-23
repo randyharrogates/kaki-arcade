@@ -1,4 +1,3 @@
-import { roundEndTiming } from './round-end-timing';
 import { hostResultsKey } from './host-keyboard';
 import { TEAM_KEYS } from '@kaki/platform';
 import { TEAM_THEMES } from '@kaki/ui';
@@ -83,11 +82,9 @@ function placeLabel(row: { place: number }, peers: readonly { place: number }[])
 export function headlineFitKey(text: string, keyboard: boolean, badges: number, scoreLength: number): string {
   return JSON.stringify([typeof innerWidth === 'number' ? innerWidth : 0, typeof innerHeight === 'number' ? innerHeight : 0, keyboard, badges, scoreLength, text]);
 }
+const starHeadlines = ['No stars this time', 'One star', 'Two stars', 'Three stars!'];
 export function Results({ session, room, back, again, keyboard, active = true, prewarmed = false }: { prewarmed?: boolean; active?: boolean; session: SessionDisplay; room: RoomState; back: () => void; again: () => void; keyboard: boolean }) {
-  const endMount = roundEndTiming('results-dom-mount');
-  const endModel = roundEndTiming('results-view-model');
   useLayoutEffect(() => {
-    endMount();
     if (!active) return;
     const key = (event: KeyboardEvent): void => {
       hostResultsKey(event, again, back);
@@ -100,7 +97,7 @@ export function Results({ session, room, back, again, keyboard, active = true, p
   const extras = session.results?.extras;
   const rawStars = extras && typeof extras === 'object' && !Array.isArray(extras) ? extras.stars : undefined;
   const stars = typeof rawStars === 'number' && Number.isInteger(rawStars) && rawStars >= 0 && rawStars <= 3 ? rawStars : undefined;
-  const coopHeadline = stars === undefined ? 'Kitchen closed' : (['No stars this time', 'One star', 'Two stars', 'Three stars!'][stars] ?? 'Kitchen closed');
+  const coopHeadline = stars === undefined ? 'Kitchen closed' : (starHeadlines[stars] ?? 'Kitchen closed');
   const winner = players[0];
   const winners = players.filter(player => player.place === winner?.place);
   const seat = (id: string) => room.players.find(p => `seat-${String(p.seat)}` === id);
@@ -126,6 +123,7 @@ export function Results({ session, room, back, again, keyboard, active = true, p
   const fitted = useRef(new Map<string, { fontSize: string; clipPath: string; text: string }>());
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
+    if (!active && !prewarmed) return;
     const element = heading.current;
     if (!element) return;
     // One context per mount, shared by every size/fallback candidate.
@@ -172,12 +170,12 @@ export function Results({ session, room, back, again, keyboard, active = true, p
     let warmFrame = 0;
     let alive = true;
     const measureCandidate = (candidate: string) => {
-      const end = roundEndTiming('headline-fit');
+
       context ??= document.createElement('canvas').getContext('2d');
       fitHeadline = candidate; fit();
       fitted.current.set(cacheKey(candidate), { fontSize: element.style.fontSize, clipPath: element.style.clipPath, text: element.textContent });
       if (prewarmed) applyCached();
-      end();
+
     };
     const measuredFit = () => {
       if (warmFrame) cancelAnimationFrame(warmFrame);
@@ -185,7 +183,7 @@ export function Results({ session, room, back, again, keyboard, active = true, p
       if (!prewarmed || active) return;
       // Spread alternate outcomes across frames, rather than moving a fit spike
       // three seconds earlier. The current outcome is always ready first.
-      const candidates = coop ? ['No stars this time', 'One star', 'Two stars', 'Three stars!']
+      const candidates = coop ? starHeadlines
         : teams.length === 2 ? [...teams.map(team => `${teamName(team.team)} wins!`), `${[...teams].sort((a, b) => a.team - b.team).map(team => teamName(team.team)).join(' and ')} share first`] : [];
       const pending = candidates.filter(candidate => candidate !== headline);
       const warm = () => {
@@ -210,7 +208,6 @@ export function Results({ session, room, back, again, keyboard, active = true, p
     if (fontsLoading) void document.fonts.ready.then(() => { if (alive) invalidate(); });
     return () => { alive = false; if (warmFrame) cancelAnimationFrame(warmFrame); window.removeEventListener('resize', invalidate); };
   }, [headline, keyboard, session.results?.mode, fallbackHeadline, active, prewarmed, badgeCount, scoreLine.length]);
-  endModel();
   return <main class="screen console-results" aria-label="Results">
     <span id="results-headline-description" aria-hidden="true" class="announcements">{headline}</span>
     <section class="results-winner"><span class="ka-chip">{gameMetas.find(game => game.id === session.gameId)?.name ?? 'Game'} · final scores</span><h1 ref={heading} style={{ fontSize: 'var(--ka-type-144)' }}>{headline}</h1>

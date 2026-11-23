@@ -1,4 +1,3 @@
-import { roundEndTiming } from './round-end-timing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
@@ -217,10 +216,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const playKitchen = createKitchenSound();
   function update(options:Options) {
     const next=options.view as View;
-    const timeAudio = next.timer.remaining === 0 && view.timer.remaining > 0 && performance.getEntriesByName('kaki:round-end:enabled', 'mark').length > 0;
-    if (timeAudio) performance.mark('kaki:round-end:audio-start');
     playKitchen(next, options.sound, options.soundHistory);
-    if (timeAudio) { performance.measure('kaki:round-end:audio-cue', 'kaki:round-end:audio-start'); performance.clearMarks('kaki:round-end:audio-start'); }
     if(next.level!==view.level || next.tick<view.tick){poseActions.fill('idle');poseStart.fill(next.tick);distances.fill(0);vm.positions.fill(NaN);}
     const previousUsed=pool.used;
     heads=options.heads ?? next.heads; previous=view; view=next; publishedAt=performance.now(); pool.reset();
@@ -361,5 +357,5 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     view.phase === 'tutorial' ? [] : hudContentBounds(!!view.versus, CARD_LAYOUT, panels.layoutWidths.map(width=>Math.max(space[377],width)), view.level.twists?.some(twist=>twist.kind==='gold-order'))));
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); const endStage = roundEndTiming('pixi-stage-teardown'); app.destroy(true,{children:true}); endStage(); const endTextures = roundEndTiming('texture-destroys'); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); endTextures(); }, capacity: pool.entries.length };
+  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }
