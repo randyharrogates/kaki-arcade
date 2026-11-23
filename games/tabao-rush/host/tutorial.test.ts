@@ -3,7 +3,8 @@ import { expect, it } from 'vitest';
 import { tutorialOutline, TUTORIAL_OFFSET } from './tutorial';
 import { TUTORIAL_LEVEL, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
-import { isolatedTutorialCrate, labelOrigin } from './text';
+import { labelOrigin } from './text';
+import { isolatedTutorialCrate } from './crate-label';
 import { space } from '../../../packages/ui/src/scale';
 
 const css = readFileSync(new URL('./tutorial.css', import.meta.url), 'utf8');
