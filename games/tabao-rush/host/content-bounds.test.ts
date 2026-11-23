@@ -7,6 +7,7 @@ import { versusProjectY } from './versus-model';
 import { cueLayout } from './station-cue';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { ROUTE_CARD } from './text';
+import { cardLayout, cardPosition } from './card-layout';
 import { expect, it, vi } from 'vitest';
 import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
@@ -74,7 +75,7 @@ it.each([false,true])('TR-032 actual card, HUD, team, gold and badge reservation
   const boxes=panelContentReservations(versus,true);
   for(const b of boxes){expect(b.x).toBeGreaterThanOrEqual(55);expect(b.y).toBeGreaterThanOrEqual(55);expect(b.x+b.width).toBeLessThanOrEqual(1865);expect(b.y+b.height).toBeLessThanOrEqual(1025);}
   for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a&&b)expect(intersects(a,b)).toBe(false);}
-  expect(boxes).toContainEqual({x:ROUTE_CARD.x,y:ROUTE_CARD.y,width:(versus?2:4)*ROUTE_CARD.width+(versus?1:3)*ROUTE_CARD.gap,height:ROUTE_CARD.height});
+  const card=cardLayout(versus);expect(boxes).toContainEqual({x:card.x,y:card.y,width:card.count*card.width+(card.count-1)*card.gap,height:card.height});
 });
 
 it('TR-032 every kitchen including the tallest fits above the card row at both TV sizes',()=>{
@@ -89,18 +90,18 @@ it('TR-032 every kitchen including the tallest fits above the card row at both T
         expect((y+northCue)*fit.scale+fit.y,level.id).toBeGreaterThanOrEqual(b.y);
         expect((y+TILE*DEPTH)*fit.scale+fit.y,level.id).toBeLessThanOrEqual(b.y+b.height);
       }
-      for(const box of tvTopReservations(versus))for(let index=0;index<4;index++) {
-        const x=versus&&index>=2?966+(index-2)*(ROUTE_CARD.width+13):55+index*(ROUTE_CARD.width+13);
-        expect(intersects(box,{x,y:ROUTE_CARD.y,width:ROUTE_CARD.width,height:ROUTE_CARD.height})).toBe(false);
+      for(const box of tvTopReservations(versus))for(let index=0;index<(versus?2:3);index++) {
+        const x=cardPosition(versus,versus?index:0,versus?0:index);
+        expect(intersects(box,{x,y:ROUTE_CARD.y,width:cardLayout(versus).width,height:ROUTE_CARD.height})).toBe(false);
       }
-      // D-459 reserves the full three-row route band; fit the largest kitchen into the remaining safe space.
-      expect(fit.scale,`${level.id} ${String(viewport)} ${String(versus)}`).toBeCloseTo(versus?0.7694248234106963:0.7525496216690427,10);
+      // D-460 preserves the kitchen scale floor with two complete chip rows.
+      expect(fit.scale,`${level.id} ${String(viewport)} ${String(versus)}`).toBeGreaterThanOrEqual(versus?0.96:0.94);
       for(const box of tvTopReservations(versus))expect(intersects(b,box),level.id).toBe(false);
       const obstacles=[b,...tvTopReservations(versus),...panelContentReservations(versus,true)];
       const room=adaptiveCorner(obstacles);
-      expect('fallback' in room && room.fallback,level.id).toBe(false);
+      expect('fallback' in room && room.fallback,JSON.stringify({level:level.id,versus,obstacles})).toBe(false);
       for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
-      expect(b.y*factor,level.id).toBeGreaterThanOrEqual(149*factor-1e-9);
+      expect(b.y*factor,level.id).toBeGreaterThanOrEqual(60*factor-1e-9);
       expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((ROUTE_CARD.y-5)*factor+1e-9);
       expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
       expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1865*factor+1e-9);

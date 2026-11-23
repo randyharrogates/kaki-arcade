@@ -1,4 +1,4 @@
-import { cardOption, cardLayout } from './card-layout';
+import { cardLayout } from './card-layout';
 import { stationLabel, DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
 import { VERSUS_CARD_WIDTH, GOLD_BOX } from './versus-model';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -131,8 +131,8 @@ export function drawStationIcon(ctx:CanvasRenderingContext2D,operation:string,x:
 
   ctx.stroke();
 }
-// Three rows reserve up to two lines per chip; the shared card band is fixed before play.
-export const ROUTE_CARD = { width:411, height:322, gap:13, x:55, y:703 };
+// Two rows reserve up to two lines per chip; the card band is fixed before play.
+export const ROUTE_CARD = cardLayout();
 export function routeChips(dish:string) {
   const chips:{word:string;operation:string}[]=[];
   for(const stop of DISH_ROUTES.get(dish) ?? []){
@@ -142,8 +142,8 @@ export function routeChips(dish:string) {
   }
   return chips;
 }
-/** Preparation only: enumerate contiguous rows, keeping icons unless no three-row fit exists. */
-export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number,maxRows=3,maxHeight=233) {
+/** Preparation only: enumerate contiguous rows, keeping icons unless no two-row fit exists. */
+export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number,maxRows=2,maxHeight=178) {
   ctx.font=`34px ${fontStack.body}`;
   const chips=routeChips(dish),available=width-2*space[8];
   const measure=(value:string)=>ctx.measureText(value).width;
@@ -189,18 +189,12 @@ export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:n
     });
   };
   const layout=attempt(true) ?? attempt(false);
-  if(!layout)throw new Error('TR-032 route exceeds three rows: '+dish);
+  if(!layout)throw new Error('TR-032 route exceeds two rows: '+dish);
   return layout;
 }
 export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number) {
-  if(cardOption()==='c'){
-    const stops=routeChips(dish);ctx.font=`34px ${fontStack.body}`;
-    ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.ink;
-    stops.forEach((stop,index)=>{const x=8+index*76;drawStationIcon(ctx,stop.operation,x,0);if(index)ctx.fillText('→',x-34,34);});
-    ctx.fillText(routeIngredientLine(dish),8,89);return;
-  }
   const card=cardLayout();
-  const layout=routeChipLayout(ctx,dish,width,cardOption()==='b'?2:3,card.height-89);
+  const layout=routeChipLayout(ctx,dish,width,2,card.height-89);
   ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
   for(const stop of layout){
     if(stop.arrowX!==undefined)ctx.fillText('→',stop.arrowX,stop.y);
@@ -210,7 +204,3 @@ export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:n
   }
 }
 
-/** Grouped details follow exactly the same station order as the icon row. */
-export function routeIngredientLine(dish:string) {
-  return routeChips(dish).map(stop=>stop.word.slice(stationLabel(stop.operation).length).replace(/^[ :·]+/, '') || stationLabel(stop.operation).toLowerCase()).join(' · ');
-}

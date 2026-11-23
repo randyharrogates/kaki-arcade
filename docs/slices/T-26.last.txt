@@ -1,9 +1,11 @@
-Round 9: selectable real TV cards=a|b|c; default a.
-B: 3 co-op cards / 1 per team; all routes fit ≤2 rows at 34px.
-Kitchen/main B 94.994% co-op / 97.124% versus at both sizes.
-C: 4 cards; 92.115% / 94.181%, but six word lines fail width.
-A unchanged: 75.255% / 76.942%, below target.
-Decoded card+route bytes A 9,033,780; B 8,544,000 / 11,392,000; C 5,191,752.
-Fixture measurements: uat/evidence/T-26-recipe-guidance/round9/comparison.json.
-No browsers or git; integrator capture/perf required.
-See T-26.md round 9 for capture URLs and limitations.
+Round 10: B only; A/C and cards query removed.
+Co-op 3 cards; versus 1/team with team-coloured overflow counts.
+T-07 card count and HUD pixel scan updated; P HUDs are Peek Poker.
+Tutorial retains its own panel; targeted tutorial tests passed.
+B route/texture/position tests updated; round10 measurements saved.
+BLOCKED acceptance: wide versus kitchen leaves no room-code position.
+Gold reservation restored so its kitchen overlap is detected too.
+Collision assertions remain strict; targeted layout tests fail.
+Root tsc/build and lint results: see round10 check logs.
+No browser/UAT/perf runs; no commit.
+See T-26.md round 10 Requests before integration.

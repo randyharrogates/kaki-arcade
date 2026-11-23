@@ -1,3 +1,4 @@
+import { cardLayout } from './card-layout';
 import { ROUTE_CARD } from './text';
 import type { Item } from '../src/rules/state';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -140,7 +141,7 @@ it('drives the mounted update through changing cooks, items, station progress an
     const panel=isolated.hud[i];expect(panel?.canvas.width).toBe(377);
     expect(panel?.texture.dynamic).toBe(true);
     expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
-    if(i>0){const previous=isolated.hud[i-1];expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(13);}
+    if(i>0){const previous=isolated.hud[i-1];expect((panel?.drawnBox.y ?? 0)-(previous?.drawnBox.y ?? 0)-(previous?.drawnBox.height ?? 0)).toBe(13);}
   }
   const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(1);
   isolated.destroy();
@@ -390,7 +391,7 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
   expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
   const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
-  expect(blue?.sprite.x).toBe(966);
+  expect(blue?.sprite.x).toBe(763);
   expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:0,textAlign:'left'}));
   expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:377,textAlign:'right'}));
   const sameStep={...active,tick:132,orderEvents:[{...served(0,132),order:20},{...served(0,132),order:21}]};
@@ -509,11 +510,11 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
   const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
   expect(panels.routeRows.size).toBe(7);
-  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===411&&texture.source.pixelHeight===ROUTE_CARD.height);
+  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===cardLayout(versus).width&&texture.source.pixelHeight===ROUTE_CARD.height);
   expect(cardTextures).toHaveLength(12);
-  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*411*ROUTE_CARD.height*4);
+  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*cardLayout(versus).width*ROUTE_CARD.height*4);
   for(const rows of panels.routeRows.values()){expect(rows).toHaveLength(1);for(const row of rows){
-    expect(row.canvas.width).toBe(411);expect(row.canvas.height).toBe(ROUTE_CARD.height-55-34);
+    expect(row.canvas.width).toBe(cardLayout(versus).width);expect(row.canvas.height).toBe(ROUTE_CARD.height-55-34);
   }}
   expect(draws.every(calls=>calls.length===0)).toBe(true);
   if(!versus){
@@ -575,9 +576,9 @@ it.each([false,true])('TR-032 overflow follows its own row and only rerasterises
   const orders=Array.from({length:6},(_,id)=>({id,dish:'laksa',remaining:2400,total:3600,warning:false,arrivalStep:0}));
   const publication={...view,versus,stations:[],kitchens:versus?[{...kitchen,id:'red',orders:orders.slice(0,3)},{...kitchen,id:'blue',orders:orders.slice(3)}]:[{...kitchen,orders}]};
   fillText.mockClear();panels.update(publication,true);
-  expect(fillText.mock.calls.filter(c=>String(c[0]).startsWith('+')).map(c=>String(c[0]))).toEqual(versus?['+1','+1']:['+2']);
+  expect(fillText.mock.calls.filter(c=>String(c[0]).startsWith('+')).map(c=>String(c[0]))).toEqual(versus?['+2','+2']:['+3']);
   const badges=panels.layer.children.filter(c=>c instanceof Sprite&&c.visible&&c.texture.source.pixelWidth===(versus?55:89));
-  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[[898,ROUTE_CARD.y],[1809,ROUTE_CARD.y]]:[[1751,ROUTE_CARD.y]]);
+  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[[703,ROUTE_CARD.y],[1411,ROUTE_CARD.y]]:[[1534,ROUTE_CARD.y]]);
   for(const factor of [1,2/3])for(const badge of badges){
     const badgeWidth=versus?55:89;
     expect((badge.x+badgeWidth)*factor).toBeLessThanOrEqual(1865*factor);

@@ -16,7 +16,7 @@ export default async function tabaoScreen(h){
     await resizeViewport(h.host, {width,height});await h.host.goto(`${h.origin}${demo}?players=${String(players)}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     assert.equal(await h.host.locator('canvas').count(),1);
-    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'4');
+    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'3');
     const hud=await h.host.locator('[data-tr-hud]').getAttribute('data-tr-hud');assert.ok(hud);
     assert.deepEqual(JSON.parse(hud),[208,120,20,2]);
     await h.shot(`${String(players)}-cooks-${String(width)}-showcase`);
@@ -30,18 +30,18 @@ export default async function tabaoScreen(h){
       const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
       const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Pixel canvas unavailable');ctx.drawImage(bitmap,0,0);
       const data=ctx.getImageData(0,0,canvas.width,canvas.height).data,columns=[];
-      for(let x=700;x<1870;x++){
-        let count=0;for(let y=60;y<105;y++){const i=(y*canvas.width+x)*4;if(Math.abs((data[i]??0)-181)<25&&Math.abs((data[i+1]??0)-55)<25&&Math.abs((data[i+2]??0)-31)<25)count++;}
+      for(let x=1632;x<1865;x++){
+        let count=0;for(let y=763;y<808;y++){const i=(y*canvas.width+x)*4;if(Math.abs((data[i]??0)-181)<25&&Math.abs((data[i+1]??0)-55)<25&&Math.abs((data[i+2]??0)-31)<25)count++;}
         if(count>=8)columns.push(x);
       }
       bitmap.close();return columns;
     },pixels);
     const edges=/** @type {number[][]} */([]);
     for(const x of columns){const last=edges.at(-1);if(last&&x-(last.at(-1)??x)<=3)last.push(x);else edges.push([x]);}
-    assert.equal(edges.length,6,'six drawn vertical HUD borders');
+    assert.equal(edges.length,2,'two drawn vertical Time borders');
     const centres=edges.map(xs=>Math.round(((xs[0]??0)+(xs.at(-1)??0))/2));
-    assert.equal((centres[2]??0)-(centres[1]??0)-1,13);assert.equal((centres[4]??0)-(centres[3]??0)-1,13);
-    await h.shot('hud-score-width',h.host,{x:700,y:55,width:1165,height:55});
+    assert.equal((centres[1]??0)-(centres[0]??0),232);
+    await h.shot('hud-score-width',h.host,{x:1632,y:758,width:233,height:191});
     await h.shot('rack-column',h.host,{x:0,y:200,width:233,height:650});
   });
   await h.step('Burning station label' ,async()=>{await fixture(h.host,'burning');await h.shot('burning-label');});
@@ -141,7 +141,7 @@ export default async function tabaoScreen(h){
     await h.host.goto(`${h.origin}/host/tabao-renderer?players=8&fixture=${encodeURIComponent(demo.replace('index.html','renderer.fixture.ts'))}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trProductionReady==='1'&&document.documentElement.dataset.trReady==='1');
     assert.equal(await h.host.locator('canvas').count(),1);
-    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'4');
+    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'3');
     assert.equal(await h.host.locator('[data-tr-pool-overflow]').getAttribute('data-tr-pool-overflow'),'0');
   });
   await h.step('Versus card titles and step glyphs at both TV sizes',async()=>{

@@ -89,11 +89,11 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
 });
 it('places the actual top HUD inside the safe margin and hides co-op-only parts in versus',()=>{
   const box={x:0,y:0,width:0,height:0,visible:true};
-  tvHudPlacement(true,0,box);expect(box).toEqual({x:453,y:55,width:224,height:55,visible:true});
+  tvHudPlacement(true,0,box);expect(box).toEqual({x:1488,y:758,width:224,height:55,visible:true});
   for(const i of [1,2])expect(tvHudPlacement(true,i,box).visible).toBe(false);
   for(const i of [0,1,2]){
     tvHudPlacement(false,i,box);
-    expect(box).toEqual({x:708+i*390,y:55,width:377,height:55,visible:true});
+    expect(box).toEqual({x:1632,y:758+i*68,width:233,height:55,visible:true});
   }
   const v=view(),left=hatchPosition(v,v.kitchens[0]?.id ?? '',{x:0,y:0}),right=hatchPosition(v,v.kitchens[1]?.id ?? '',{x:0,y:0});
   expect(left.x).toBeLessThan(960);expect(right.x).toBeGreaterThan(960);expect(left.y).toBe(right.y);
