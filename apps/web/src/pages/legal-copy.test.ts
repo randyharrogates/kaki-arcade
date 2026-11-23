@@ -54,17 +54,51 @@ vi.mock('virtual:rabakz-bank-index', async () => {
   return { default: JSON.parse(source.slice('export default '.length)) as unknown };
 });
 
-it('RZ-021 lists every built photograph with author, linked licence, source and ShareAlike notice', async () => {
+it('RZ-021 lists every built photograph with author, licence, source and the appropriate notice', async () => {
   const { default: index } = await import('virtual:rabakz-bank-index');
   const photos = index.credits.filter(credit => credit.photograph);
   expect(photos).toHaveLength(74);
+  expect(photos.filter(photo => photo.licence === 'Public domain').length).toBeGreaterThan(0);
   for (const photo of photos) {
     const section = legalCopy.credits.sections.find(section => section.title === `Photograph by ${photo.dataset}` && 'links' in section && section.links.some(link => link.href === photo.url));
     expect(section?.text).toContain(photo.dataset);
     expect(section?.text).toContain(photo.licence);
+    expect(section?.text).toContain(photo.notice);
+    if (photo.licence === 'Public domain') {
+      expect(photo.licenceUrl).toBeUndefined();
+      expect(photo.notice).toBe('Resized thumbnail.');
+      expect(section?.text).not.toContain('same licence');
+    }
+    if (photo.licence.startsWith('CC BY-SA ')) {
+      expect(photo.notice).toContain('The resized photograph is offered under the same licence');
+    }
     expect(section && 'links' in section && section.links).toEqual([
-      { label: photo.licence, href: photo.licenceUrl }, { label: 'Source photograph', href: photo.url },
+      ...(photo.licenceUrl ? [{ label: photo.licence, href: photo.licenceUrl }] : []),
+      { label: 'Source photograph', href: photo.url },
     ]);
   }
   expect(legalCopy.credits.sections.find(section => section.title === 'Photographs')?.text).toContain('same licence');
+});
+
+
+it('RZ-021 gives every real picture question a source section, including public-domain pictures', async () => {
+  const { rabakzBank } = await import('@kaki/content-rabakz/vite');
+  const source = await rabakzBank().load('\0virtual:rabakz-bank');
+  if (!source) throw new Error('Missing bank');
+  const bank = JSON.parse(source.slice('export default '.length)) as {
+    files: { name: string; text: string }[];
+  };
+  const pictures = bank.files.filter(file => file.name !== 'index.json').flatMap(file => {
+    const chunk = JSON.parse(file.text) as { questions: { id: string; picture?: { credit: string; licence: string; sourceUrl: string } }[] };
+    return chunk.questions.flatMap(question => question.picture ? [{ id: question.id, ...question.picture }] : []);
+  });
+  expect(pictures).toHaveLength(74);
+  expect(pictures.some(picture => picture.id === 'pic-0063' && picture.licence === 'Public domain')).toBe(true);
+  for (const picture of pictures) {
+    const section = legalCopy.credits.sections.find(section => section.title === `Photograph by ${picture.credit}` &&
+      'links' in section && section.links.some(link => link.label === 'Source photograph' && link.href === picture.sourceUrl));
+    expect(section, picture.id).toBeDefined();
+    expect(section?.text).toContain(picture.credit);
+    expect(section?.text).toContain(picture.licence);
+  }
 });

@@ -1,0 +1,454 @@
+{
+  "slice": "R-13-picture-questions",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs R-13-picture-questions --phones 2 --timeout-min 20 --max-mb 32 --out c111b-1124",
+  "commit": "31b95cec17ff6bfced73f312869d842a52083f9d",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1348.2663750000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-13 real room and two fresh phone seats",
+      "ms": 1350.881875,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 148.62575000000015,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 158.4839579999998,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 150.06695799999943,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 120.54562500000065,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Read shipped Rabakz bank for picture seed search",
+      "ms": 98.99245799999971,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Find production seed with three early pictures",
+      "ms": 28506.532457999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Install picture match seed before Start",
+      "ms": 2.2262919999993755,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 152.37874999999622,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 147.9489590000012,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 147.97495899999922,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 147.903707999998,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 146.29762499999924,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 188.41625000000204,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start real Rabakz match with preloaded pictures",
+      "ms": 958.6051660000012,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "question",
+      "ms": 0.919000000001688,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "unanswered question expires",
+      "ms": 7259.744916999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "next question",
+      "ms": 1488.121500000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-13 question 1",
+      "ms": 8755.695749999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "question",
+      "ms": 0.8084579999995185,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "correct answer acknowledgement",
+      "ms": 117.37733399999706,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "next question",
+      "ms": 1489.4341249999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-13 question 2",
+      "ms": 1906.9976670000033,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "question",
+      "ms": 0.6697500000009313,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "unanswered question expires",
+      "ms": 7697.730374999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "next question",
+      "ms": 1571.0521660000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-13 question 3",
+      "ms": 9276.385374999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "question",
+      "ms": 0.8634170000004815,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "correct answer acknowledgement",
+      "ms": 114.16175000000658,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "next question",
+      "ms": 1459.6740830000053,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-13 question 4",
+      "ms": 1840.8553339999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "question",
+      "ms": 0.7487079999991693,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "unanswered question expires",
+      "ms": 7690.878208000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "next question",
+      "ms": 1565.356707999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-13 question 5",
+      "ms": 9265.349291999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "question",
+      "ms": 7664.116833000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "correct answer acknowledgement",
+      "ms": 102.77599999999802,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-13 question 6",
+      "ms": 8054.949500000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "RZ-021 visible credits for all three shown pictures",
+      "ms": 319.3685839999962,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-picture-1-pic-0063-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-picture-1-pic-0063-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-picture-1-pic-0063-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-picture-1-pic-0063-reveal-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-picture-2-pic-0016-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-picture-2-pic-0016-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-picture-2-pic-0016-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-picture-2-pic-0016-reveal-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-picture-3-pic-0003-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-picture-3-pic-0003-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-picture-3-pic-0003-reveal-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-picture-3-pic-0003-reveal-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-tab4-picture-1-credits.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-tab4-picture-2-credits.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-tab4-picture-3-credits.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-picture-1-pic-0063-tv.jpg",
+    "02-phone1-picture-1-pic-0063-phone.jpg",
+    "03-host-picture-1-pic-0063-reveal-tv.jpg",
+    "04-phone1-picture-1-pic-0063-reveal-phone.jpg",
+    "05-host-picture-2-pic-0016-tv.jpg",
+    "06-phone1-picture-2-pic-0016-phone.jpg",
+    "07-host-picture-2-pic-0016-reveal-tv.jpg",
+    "08-phone1-picture-2-pic-0016-reveal-phone.jpg",
+    "09-host-picture-3-pic-0003-tv.jpg",
+    "10-phone1-picture-3-pic-0003-phone.jpg",
+    "11-host-picture-3-pic-0003-reveal-tv.jpg",
+    "12-phone1-picture-3-pic-0003-reveal-phone.jpg",
+    "13-host-tab4-picture-1-credits.jpg",
+    "14-host-tab4-picture-2-credits.jpg",
+    "15-host-tab4-picture-3-credits.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-picture-1-pic-0063-tv.jpg",
+      "bytes": 234508
+    },
+    {
+      "file": "02-phone1-picture-1-pic-0063-phone.jpg",
+      "bytes": 171874
+    },
+    {
+      "file": "03-host-picture-1-pic-0063-reveal-tv.jpg",
+      "bytes": 246860
+    },
+    {
+      "file": "04-phone1-picture-1-pic-0063-reveal-phone.jpg",
+      "bytes": 160117
+    },
+    {
+      "file": "05-host-picture-2-pic-0016-tv.jpg",
+      "bytes": 294547
+    },
+    {
+      "file": "06-phone1-picture-2-pic-0016-phone.jpg",
+      "bytes": 209000
+    },
+    {
+      "file": "07-host-picture-2-pic-0016-reveal-tv.jpg",
+      "bytes": 304207
+    },
+    {
+      "file": "08-phone1-picture-2-pic-0016-reveal-phone.jpg",
+      "bytes": 161865
+    },
+    {
+      "file": "09-host-picture-3-pic-0003-tv.jpg",
+      "bytes": 294311
+    },
+    {
+      "file": "10-phone1-picture-3-pic-0003-phone.jpg",
+      "bytes": 212338
+    },
+    {
+      "file": "11-host-picture-3-pic-0003-reveal-tv.jpg",
+      "bytes": 306783
+    },
+    {
+      "file": "12-phone1-picture-3-pic-0003-reveal-phone.jpg",
+      "bytes": 162372
+    },
+    {
+      "file": "13-host-tab4-picture-1-credits.jpg",
+      "bytes": 370916
+    },
+    {
+      "file": "14-host-tab4-picture-2-credits.jpg",
+      "bytes": 383164
+    },
+    {
+      "file": "15-host-tab4-picture-3-credits.jpg",
+      "bytes": 400271
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 4581
+    },
+    {
+      "file": "picture-network.json",
+      "bytes": 1231
+    },
+    {
+      "file": "picture-preload.json",
+      "bytes": 1710
+    },
+    {
+      "file": "picture-selection.json",
+      "bytes": 5077
+    },
+    {
+      "file": "run.json",
+      "bytes": 10292
+    }
+  ],
+  "totalBytes": 3936061,
+  "maxBytes": 33554432
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "page": "tv",
+    "url": "http://127.0.0.1:5110/src/images/tabao-rush.webp",
+    "duringPlay": false,
+    "finished": true,
+    "finishedAt": 3091.741375
+  },
+  {
+    "page": "tv",
+    "url": "http://127.0.0.1:5110/src/images/peek-poker.webp",
+    "duringPlay": false,
+    "finished": true,
+    "finishedAt": 3088.085625
+  },
+  {
+    "page": "tv",
+    "url": "http://127.0.0.1:5110/src/images/rabakz.webp",
+    "duringPlay": false,
+    "finished": true,
+    "finishedAt": 3082.6885
+  },
+  {
+    "page": "tv",
+    "url": "http://127.0.0.1:5110/rabakz/pictures/70eb9f8b30af/view-0063.jpg",
+    "duringPlay": false,
+    "finished": true,
+    "finishedAt": 34685.15325
+  },
+  {
+    "page": "tv",
+    "url": "http://127.0.0.1:5110/rabakz/pictures/98894f6550f2/view-0016.jpg",
+    "duringPlay": false,
+    "finished": true,
+    "finishedAt": 34685.242291
+  },
+  {
+    "page": "tv",
+    "url": "http://127.0.0.1:5110/rabakz/pictures/3c49000a7fe5/view-0003.jpg",
+    "duringPlay": false,
+    "finished": true,
+    "finishedAt": 34687.655125
+  },
+  {
+    "page": "tv",
+    "url": "http://127.0.0.1:5110/rabakz/pictures/bf3be5cc0f57/view-0032.jpg",
+    "duringPlay": false,
+    "finished": true,
+    "finishedAt": 34689.7155
+  }
+]

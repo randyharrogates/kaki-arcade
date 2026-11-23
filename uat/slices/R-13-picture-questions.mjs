@@ -207,6 +207,8 @@ export default async function pictureQuestions(h) {
       await h.step('RZ-021 visible credits for all three shown pictures', async () => {
         await credits.goto(`${h.origin}/credits`);
         await credits.getByRole('heading', { name: 'Credits', exact: true }).waitFor();
+        // The photograph sections render after the heading (bank index); read links only once they are there.
+        await credits.getByRole('link', { name: 'Source photograph', exact: true }).first().waitFor();
         for (const [index, q] of shown.entries()) {
           assert.ok(q.picture);
           const source = credits.locator('a');
