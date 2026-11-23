@@ -64,7 +64,13 @@ export default async function cookPicker(h) {
       });
     } else {
     await leader.locator('.ka-layout-engine[data-fits="true"]').waitFor();
-    await check('T-09-cook-picker post-condition 27', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),2); });
+    // CTRL-001/D-465: the standard controller always draws all four face buttons; unused ones are dimmed (disabled).
+    await check('T-09-cook-picker post-condition 27', async () => {
+      const buttons = leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button');
+      assert.equal(await buttons.count(),4);
+      const enabled = await buttons.evaluateAll(list => list.filter(b => !(/** @type {HTMLButtonElement} */(b)).disabled && b.getAttribute('aria-disabled') !== 'true').map(b => b.textContent.trim()).sort());
+      assert.deepEqual(enabled,['Back','Choose']);
+    });
     }
     await check(`D-431–434 cook-picker header ${String(size.width)}`, async () => {
       const geometry = await leader.locator('.ka-controller-header').evaluate(cookHeaderGeometry);
