@@ -1,12 +1,12 @@
-A-16 round 10: implemented all 13 review fixes; no Blender or browser run.
-Badge now clears actual held composition top by space[8], after cue placement.
-Flight geometry latches by item ID; depth ties, shadow and scale updates fixed.
-Extinguish beats carry; throw/serve start overhead; only their fixture arrays re-baselined.
-Option B and its render hook are board-only; production hash isolation tested.
-Packed wrists removed; source walk gait landmarks retained for cook_strips.py.
-Hand visibility restores prior state; copy failures preserve original guard exception.
-Targeted TS: all 250 pass across initial/correction runs; final screen 31/31 pass.
-Python: 37 tests; one freshness test fails for 7 head jobs awaiting new renders.
-Root/build tsc, changed ESLint, design lint and pnpm build/budgets pass.
-Exact render/pack commands and Close-out/Requests: docs/slices/A-16.md round 10.
-Evidence: uat/evidence/A-16-item-legibility/round-10/; no commit (inherited brief).
+A-16 round 11: all MUST and SHOULD fixes implemented; no Blender/browser run.
+Extinguish uses one clip canister; its pose requires a held extinguisher.
+First flight publication keeps the badge above the composed item top.
+Mounted screen checks replace the tautological badge test: all 64 carry frames.
+Carry board bootstraps sys.path; runpy regression passes without the script path.
+Pack filters gait landmarks; runtime sockets and source gait metadata remain.
+Serve/extinguish/showcase/divider/throw fixtures corrected in both cameras.
+292 unique targeted TS tests pass; repacked subset 46/46; Python 58/58.
+Root/build tsc, changed ESLint, design lint, pnpm build and pack budgets pass.
+Pack only; no re-render needed. Exact command: docs/slices/A-16.md round 11.
+Known: raised badge can overlap the cook to the north; integrator TV review remains.
+Evidence: uat/evidence/A-16-item-legibility/round-11/; no commit per inherited brief.

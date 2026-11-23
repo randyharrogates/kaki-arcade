@@ -195,6 +195,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index]; if (!cook) continue;
         const body=animation(poseActions[index] ?? 'idle',DIRECTIONS[cook.facing],index);
+        // The extinguish clip already contains the canister prop.
+        if(poseActions[index]==='extinguish'&&item.kind==='extinguisher')continue;
         const hand=body?.frame.anchors.hands, origin=body?.frame.anchors.root;
         if(!hand || !origin)continue;
         const model=itemModels(item),fit=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
@@ -228,6 +230,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,true,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
         if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,flightKey-0.01);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true,1,0,-0.01);}
         x=groundX-centre*heldScale*pose.release*pose.release; y=groundY-height; controlled=true;
+        if(view.tick-item.place.startStep<15){
+          const thrower=cookIndex(item.place.thrower),model=itemModels(item);
+          if(thrower>=0)heldTops[thrower]=Math.min(heldTops[thrower] ?? Infinity,y+model.top*flightScale(heldScale,pose.release));
+        }
       } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=space[13];y-=space[34];} }
       const begin=pool.used;
       drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held',item.place.kind==='flight'?flightScale(heldScale,poseBuffer.release):1);

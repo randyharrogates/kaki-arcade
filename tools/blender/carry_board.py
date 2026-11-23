@@ -6,6 +6,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 # Blender runs the B entry without the host-only Pillow/asset compositor.
 if '--carry-option' not in sys.argv:
     import item_legibility_board as B

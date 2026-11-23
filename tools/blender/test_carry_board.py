@@ -28,6 +28,20 @@ class CarryTests(unittest.TestCase):
             namespace = runpy.run_path(board.__file__, run_name='blender_entry_test')
         self.assertIn('b', namespace['CARRY_OPTIONS'])
 
+    def test_blender_entry_without_script_directory_on_sys_path(self):
+        import runpy
+        import sys
+        from pathlib import Path
+        from unittest.mock import patch
+        folder = Path(board.__file__).resolve().parent
+        paths = [p for p in sys.path if Path(p or '.').resolve() != folder]
+        modules = {k: v for k, v in sys.modules.items()
+                   if k not in ('cook_gait', 'cook_poses')}
+        with patch.object(sys, 'path', paths), patch.dict(sys.modules, modules, clear=True), \
+                patch.object(sys, 'argv', ['carry_board.py', '--carry-option', 'b']):
+            namespace = runpy.run_path(board.__file__, run_name='blender_import_test')
+        self.assertIn('b', namespace['CARRY_OPTIONS'])
+
     def test_option_b_is_excluded_from_production_render_hashes(self):
         from pathlib import Path
         pipeline = board.B.pipeline

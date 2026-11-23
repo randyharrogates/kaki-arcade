@@ -1,6 +1,5 @@
-import type { Frame } from './assets';
 import { describe, expect, it } from 'vitest';
-import { counterDepth, heldBadgeY, ITEM_PRESENTATION } from './cook-drawing';
+import { counterDepth, ITEM_PRESENTATION } from './cook-drawing';
 import { projectY } from './model';
 
 describe('TR-035 floor-contact depth', () => {
@@ -11,26 +10,6 @@ describe('TR-035 floor-contact depth', () => {
       expect(counterDepth(row,height)).toBe(projectY(row,height)*10);
     }
   });
-});
-it('TR-034 packed hands keep every held item clear of the badge after cue-band moves', async () => {
-  const {readFileSync}=await import('node:fs');
-  const {markerPosition,intersects}=await import('./station-cue');
-  const {MARKER_OUTER_RADIUS}=await import('./panels');
-  const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as {atlases:{set:string;frames:Record<string,Frame>}[]};
-  const bodies=manifest.atlases.filter(a=>a.set==='tabao-rush-cook-body').flatMap(a=>Object.entries(a.frames)).filter(([id])=>/^carry-walk-[a-z]+-\d+$/.test(id));
-  const items=manifest.atlases.filter(a=>a.set==='tabao-rush-items').flatMap(a=>Object.values(a.frames));
-  expect(bodies.length).toBeGreaterThanOrEqual(64);expect(items.length).toBeGreaterThan(0);
-  for(const [,body] of bodies)for(const item of items){
-    const hand=body.anchors.hands,root=body.anchors.root;if(!hand||!root)throw new Error('Missing packed socket');
-    const fit=Math.min(ITEM_PRESENTATION.width/item.rect[2],ITEM_PRESENTATION.heldHeight/item.rect[3]);
-    const width=item.rect[2]*fit,height=item.rect[3]*fit;
-    const box={x:hand[0]-root[0]-width/2,y:hand[1]-root[1]-height/2,width,height};
-    for(const band of [-Infinity,-200,-100,0,Infinity]){
-      const y=heldBadgeY(markerPosition(-116.5,band),box.y,MARKER_OUTER_RADIUS);
-      expect(box.y-(y+MARKER_OUTER_RADIUS)).toBeGreaterThanOrEqual(8-1e-10);
-      expect(intersects(box,{x:-MARKER_OUTER_RADIUS,y:y-MARKER_OUTER_RADIUS,width:2*MARKER_OUTER_RADIUS,height:2*MARKER_OUTER_RADIUS})).toBe(false);
-    }
-  }
 });
 it('TR-041/TR-042 D-453 fixes option A presentation dimensions', () => {
   expect(ITEM_PRESENTATION).toEqual({width:89,height:55,heldHeight:89});

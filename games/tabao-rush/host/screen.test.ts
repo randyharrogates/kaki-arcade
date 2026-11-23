@@ -504,6 +504,8 @@ it('TR-001 keeps real full-detail kitchen items the same size on half hosts',asy
     screen?.update({view:flight,width:1920,height:1080});
     const released=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
     const releaseX=released.x,releaseY=released.y,releaseScale=released.scale.x;
+    const releaseBadge=required(stage.children.find(s=>s.visible&&s.zIndex===30000+projectY(cook.y,view.level.height)));
+    expect(releaseBadge.y+55/2+21).toBeLessThanOrEqual(released.y-8);
     screen?.update({view:{...flight,cooks:flight.cooks.map(c=>({...c,x:c.x+1,y:c.y+1,facing:4 as const}))},width:1920,height:1080});
     const latched=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
     expect([latched.x,latched.y,latched.scale.x]).toEqual([releaseX,releaseY,releaseScale]);
@@ -625,4 +627,64 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
   screen?.update({view:{...view,tick:view.tick+1},width:1920,height:1080});
   expect(stage.children.filter(s=>s.visible&&keys.some(key=>Math.abs(key-s.zIndex)<.001))).toHaveLength(expected);
   screen?.destroy();
+});
+
+it('TR-034 mounted badges clear real held compositions across every carry facing/sample',async()=>{
+  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
+  const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
+  const {createItemModels}=await import('./item-model'),{servedDishes}=await import('../dev/served-dishes.fixture');
+  const {MARKER_OUTER_RADIUS}=await import('./panels');
+  const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-cook-body','tabao-rush-cook-heads'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>{
+    const texture=new Texture();texture.source.pixelWidth=frame.rect[2];texture.source.pixelHeight=frame.rect[3];
+    return [id,{frame,texture,divisor:1}] as const;
+  })));
+  const animations=new Map(manifest.sets['tabao-rush-cook-body']?.animations.map(a=>{const animation={...a,loop:a.loop ?? false,fps:60};delete animation.strideTiles;return ['tabao-rush-cook-body:'+a.action,animation] as const;}));
+  const assets:Assets={frames,animations,portraits:new Map(),divisor:1,destroy(){}};assetConfig.override=assets;
+  const models=createItemModels(assets);
+  const state=required(loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state);
+  const base={...tabaoRush.publicView(state) as View,tick:0,orderEvents:[]};
+  const items=[{id:1,kind:'raw' as const,ingredient:'chicken' as const,place:{kind:'held' as const,cook:'a'}},...servedDishes().map(i=>({...i,place:{kind:'held' as const,cook:'a'}}))];
+  const screen=required(await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view:{...base,items:[required(items[0])]},width:1920,height:1080},()=>false));
+  const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
+  const bodies=manifest.atlases.filter(a=>a.set==='tabao-rush-cook-body').flatMap(a=>Object.entries(a.frames)).filter(([id])=>/^carry-walk-[a-z]+-\d+$/.test(id));
+  expect(bodies).toHaveLength(64);
+  const directions=['e','se','s','sw','w','nw','n','ne'];
+  for(const [id,body] of bodies)for(const item of items)for(const y of [1.5,3]){
+    const [,,direction,sample]=id.split('-');
+    const cook={...required(base.cooks[0]),x:3,y,vx:0,vy:0,facing:directions.indexOf(required<string>(direction)) as View['cooks'][number]['facing']};
+    const tick=Number(sample),view={...base,tick,cooks:[cook],items:[item]};
+    screen.update({view,width:1920,height:1080});
+    const model=models(item),fit=Math.min(89/(model.right-model.left),89/(model.bottom-model.top));
+    const hand=required(body.anchors.hands),root=required(body.anchors.root);
+    const top=projectY(y,base.level.height)+hand[1]-root[1]-(model.top+model.bottom)*fit/2+model.top*fit;
+    const textures=model.draws.slice(0,model.used).map(d=>d.packed?.texture);
+    const sprites=stage.children.filter(n=>n.visible&&textures.includes((n as Pixi.Sprite).texture));
+    expect(sprites.length).toBe(model.used);
+    expect(Math.min(...sprites.map(n=>n.y))).toBeCloseTo(top);
+    const badge=required(stage.children.find(n=>n.visible&&n.zIndex===30000+projectY(y,base.level.height)));
+    expect(badge.y+55/2+MARKER_OUTER_RADIUS).toBeLessThanOrEqual(top-8+1e-8);
+  }
+  screen.destroy();
+});
+
+it('TR-034 a fire worker draws the clip canister once and resumes the held prop when fire stops',async()=>{
+  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
+  const clip=new Texture(),item=new Texture();
+  const frame={rect:[0,0,89,89],trim:[0,0],sourceSize:[89,89],anchor:[0,0],anchors:{root:[0,0],hands:[0,-55]},metadata:{}} satisfies Packed['frame'];
+  assetConfig.override={frames:new Map([['clip',{texture:clip,frame}],['item-extinguisher',{texture:item,frame}]]),animations:new Map(['extinguish','carry-walk'].map(action=>['tabao-rush-cook-body:'+action,{action,fps:8,loop:true,directions:{e:['clip']}}])),portraits:new Map(),divisor:1,destroy(){}};
+  const base=tabaoRush.publicView(required(loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state)) as View;
+  const view={...base,cooks:base.cooks.map(c=>({...c,facing:0 as const})),items:[{id:1,kind:'extinguisher' as const,place:{kind:'held' as const,cook:'a'}}],stations:[{...required(base.stations[0]),fire:true,worker:1}]};
+  const screen=required(await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false));
+  const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
+  expect(stage.children.filter(n=>n.visible&&(n as Pixi.Sprite).texture===clip)).toHaveLength(1);
+  expect(stage.children.filter(n=>n.visible&&(n as Pixi.Sprite).texture===item)).toHaveLength(0);
+  screen.update({view:{...view,stations:[]},width:1920,height:1080});
+  expect(stage.children.filter(n=>n.visible&&(n as Pixi.Sprite).texture===item)).toHaveLength(1);
+  screen.destroy();
 });

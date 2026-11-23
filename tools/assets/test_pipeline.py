@@ -23,6 +23,24 @@ class PipelineTests(unittest.TestCase):
         self.out = self.root / 'dist'
         self.manifest = p.pack(self.config, self.source, self.out)
 
+    def test_pack_filters_source_landmarks_but_retains_runtime_and_set_sockets(self):
+        group = self.config['sets'][0]
+        group['anchors'] = ['recipe-slot']
+        frame = group['frames'][0]
+        for record in group['frames']:
+            record['anchors'] = {'recipe-slot': [4, 6]}
+        frame['anchors'] = {name: [4, 6] for name in
+                            ['recipe-slot', 'root', 'head', 'hands', 'throwHand',
+                             'nozzle', 'fire', 'centre', 'rice', 'origin', 'hand_l', 'hand_r', 'foot_l', 'foot_r']}
+        original = copy.deepcopy(frame['anchors'])
+        result = p.pack(self.config, self.source, self.out)
+        packed = next(a['frames'][frame['id']] for a in result['atlases']
+                      if frame['id'] in a['frames'])
+        self.assertEqual(set(packed['anchors']),
+                         {'recipe-slot', 'root', 'head', 'hands', 'throwHand',
+                          'nozzle', 'fire', 'centre', 'rice', 'origin'})
+        self.assertEqual(frame['anchors'], original)  # gait strips still need source landmarks
+
     def test_refresh_metadata_preserves_base_with_extension(self):
         path = self.source/'pipeline.json'
         base = dict(renders=[], sets=[dict(id='tabao-rush-items', frames=[])])
