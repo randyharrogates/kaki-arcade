@@ -1,3 +1,4 @@
+import { remoteControl, remoteStep } from '../../tools/uat/tv-select.js';
 import { prepareLobbyUtility } from '../../tools/uat/controller';
 import { until as waitFor } from '../../tools/uat/helpers';
 import { postconditions } from '../../tools/uat/postconditions';
@@ -74,10 +75,7 @@ export default async function tvSelection(h) {
   const visible = async locator => await locator.count() === 1 && await locator.isVisible();
   /** @param {Page} page @param {Key} key */
   function control(page, key) {
-    const engine = page.locator('.ka-layout-engine:not(.ka-layout-ghost)');
-    return key === 'Circle' || key === 'Cross'
-      ? engine.locator(`[data-part="console-menu-${key === 'Circle' ? 'choose' : 'back'}"] button`)
-      : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
+    return remoteControl(page, key);
   }
   /** Retry only after waiting for an authoritative effect. No retries for negative checks.
    * @param {Page} page @param {Key} key @param {() => Promise<boolean>} done @param {string} label @param {import('../../tools/uat/tv-select').RemoteEffect} effect */
@@ -346,7 +344,7 @@ export default async function tvSelection(h) {
     await until(() => visible(picker()), 'picker mounted');
     const before = await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
     // A follower has no remote at all. A real press on the same screen position must be inert.
-    await check('X-11-tv-selection post-condition 220', async () => { assert.equal(await follower().locator('[data-part="console-menu-pad"], [data-part="console-menu-choose"]').count(), 0); });
+    await check('X-11-tv-selection post-condition 220', async () => { assert.equal(await follower().locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-layout-part').count(), 5); assert.equal(await follower().locator('.ka-stick[aria-disabled="true"], button[aria-disabled="true"]').count(), 5); });
     const box = await control(leader(), 'Right').boundingBox(); assert.ok(box);
     await follower().mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await h.until(() => false, { label: 'negative observation window', timeoutMs: 500 }).catch(/** @param {unknown} error */ error => {
@@ -392,7 +390,7 @@ export default async function tvSelection(h) {
     await press(leader(), 'Cross', async () => !await overlay.count(), 'Cross closes overlay', { expect: 'group' });
     // Eight players force teams; trying to switch them off is refused with visible copy.
     await focusRow('Teams');
-    await control(leader(), 'Left').click();
+    await remoteStep(leader(), 'Left');
     await until(async () => (await row().innerText()).includes('Required'), 'required teams refuses Off with reason');
     await check('X-11-tv-selection post-condition 268', async () => { assert.match(await row().locator('dd').innerText(), /On.*Required/); });
     await h.shot('02-settings-refused-teams-off-required-reason-tv-1920');

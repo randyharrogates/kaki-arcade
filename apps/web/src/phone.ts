@@ -153,8 +153,8 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup && next.teamSetup.screen !== view.teamSetup?.screen) neutral();
     if (input.gameLayout && (heldStick !== undefined || heldTilt !== undefined || heldControls.size > 0)) {
       const controls = input.gameLayout.controls;
-      if ((heldTilt !== undefined && !controls.some(c => c.id === heldTilt && c.kind === 'tilt')) || (heldStick !== undefined && !controls.some(c => c.id === heldStick && c.kind === 'stick')) ||
-        [...heldControls].some(([id, mask]) => !controls.some(c => c.id === id && ((c.kind === 'button' && (1 << PAD_BUTTON_BIT[c.button]) === mask) || (c.kind === 'shake' && mask === (1 << BUTTON.SHAKE)))))) neutral();
+      if ((heldTilt !== undefined && !controls.some(c => c.id === heldTilt && c.kind === 'tilt')) || (heldStick !== undefined && !controls.some(c => c.id === heldStick && c.kind === 'stick' && !c.disabled)) ||
+        [...heldControls].some(([id, mask]) => !controls.some(c => c.id === id && ((c.kind === 'button' && !c.disabled && (1 << PAD_BUTTON_BIT[c.button]) === mask) || (c.kind === 'shake' && mask === (1 << BUTTON.SHAKE)))))) neutral();
     }
     if (!next.connected) naming = false;
     view = { ...next, players: next.connected ? view.players : undefined, teamSetup: next.connected ? (input.teamSetup === undefined ? view.teamSetup : input.teamSetup) : null, layout: next.seat !== null && (input.layout ?? view.layout), picker: next.connected ? (input.picker ?? view.picker) : null, renaming: naming, gameLayout: input.gameLayout ?? view.gameLayout, gameViewRevision: input.gameViewRevision ?? view.gameViewRevision };
@@ -322,7 +322,10 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         // Lobby and results menus belong to the room, not the finished game's view channel: a reloaded host or a
         // reconnected phone has a fresh channel with no game revision, and the host checks phase and leader itself.
         const viewRev = view.teamSetup?.revision ?? (view.phase === 'lobby' || view.phase === 'results' ? null : view.gameViewRevision ?? null);
-        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: view.leader, direct: !view.leader && output.control === 'console-menu-stick' } : {}) } });
+        // D-454: horizontal stick motion moves the leader's own marker too.
+        // Up/Down retain the leader's focus/Start navigation used on the TV;
+        // once picked up, the host routes every axis to the held marker.
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: view.leader && (view.teamSetup.screen !== 'teams' || output.control !== 'console-menu-stick' || key === 'ArrowUp' || key === 'ArrowDown'), direct: view.teamSetup.screen === 'teams' && output.control === 'console-menu-stick' } : {}) } });
         if (import.meta.env.DEV && !key && output.phase === 'choose') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'menu-took-over' }); } catch { /* Diagnostics cannot affect delivery. */ }
         return;
       }
@@ -346,6 +349,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       } else if (control?.kind === 'shake' && output.phase === 'press') {
         heldControls.set(output.control, 1 << BUTTON.SHAKE);
       } else if (control?.kind === 'stick') {
+        if (control.disabled) return;
         if (output.phase === 'change' && typeof output.value === 'object') { heldStick = output.control; stick = output.value; }
         else return;
       } else if (control?.kind === 'button') {
@@ -408,6 +412,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
 
 /** A disconnected held seat keeps its controller and shows reconnecting until the seat expires. */
 export function phoneController(view: PhoneView) {
+  if (view.renaming) return null;
   // Layouts arrive during host preparation, before the sender accepts game input.
   // Keep the starting screen until the authoritative room enters the session.
   return ((view.phase === 'playing' || view.phase === 'paused') && !view.teamSetup && view.layout || menuScreen(view)) && view.seat !== null ? { seat: view.seat as SeatNumber, name: view.name, theme: view.theme, link: view.connected ? 'connected' as const : view.state === 'host-disconnected' || view.state === 'unreachable' ? 'reconnecting' as const : 'lost' as const } : null;

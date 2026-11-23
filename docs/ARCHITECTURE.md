@@ -63,6 +63,27 @@ docs/
 
 ## 3. The game interface (PLAT-030 to PLAT-033)
 
+CTRL-001/002: `standardController(layout)` completes the fixed left stick and four
+face slots, replacing the D-pad. `phoneLayout(layout, { leader })` filters the
+control audience before completion and is shared by phone delivery and conformance.
+A game declares `privatePick: true` only for a private choice (Ali Bomb's card grid
+or an eligible Rabakz answer); that layout bypasses standard completion. Ineligible
+players receive the standard controller. Only public menu layouts declare
+`portraitRemote: true` (lobby, TV picker, teams and pause); gameplay, private picks
+and Results retain the rotate prompt. Screens without an active seat have no
+controller (join, removal, connection failure, rejoin chooser, rename and disconnected lobby).
+
+CTRL-006 / D-454: a stick or button may declare `disabled: true`. The kit draws it
+with disabled tokens and `aria-disabled`, drops its input, and gives no vibration,
+thumb movement or press scale. The phone input boundary also drops disabled stick
+and button outputs before they reach the game. Unused faces retain their shape and
+are named by face to assistive technology, without visible unused labels. Games
+may declare a layout `feedback: 'success' | 'error'`; the route acknowledges its
+revision/epoch once, independent of controller remounts. Cues must depend only on
+information already visible to that phone; the hidden answer cannot determine a cue
+before reveal.
+
+
 Every game is a module exporting the interface below. The exact types are in
 `packages/platform/src/game/types.ts`, which is the contract; this is a summary.
 

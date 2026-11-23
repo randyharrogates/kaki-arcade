@@ -353,7 +353,7 @@ export const picks: GameModule<PicksState, PicksSettings> = {
       player.pick === index + 1 ? { label, state: 'selected' } : { label },
     );
     return {
-      revision: rev,
+      revision: rev, privatePick: true,
       controls: [
         { kind: 'text', id: 'ask', text: 'Pick a number' },
         { kind: 'grid', id: 'numbers', rows: 3, cols: 3, cells },

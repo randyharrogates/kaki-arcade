@@ -61,8 +61,10 @@ it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered b
   expect(css).not.toContain('[data-menu="false"]');
 });
 
-it('PLAT-022 CTRL-005 CTRL-001 portrait Results retain the standard controller', () => {
+it('PLAT-022 CTRL-005 CTRL-001 portrait gameplay and Results retain the rotate prompt', () => {
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
-  expect(route).toContain('selectionRemote badge=');
+  expect(route).toContain("selectionRemote={consoleMenu && (view.phase === 'lobby' || view.phase === 'paused')}");
+  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
+  expect(css).toContain('.phone-game-page[data-results="true"] .ka-controller-play { display: none; }');
   expect(route).toContain('area && renderedLayout && <LayoutEngine');
 });

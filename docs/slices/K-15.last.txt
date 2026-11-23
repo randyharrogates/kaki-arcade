@@ -1,12 +1,11 @@
-K-15 round 2 complete for code/non-DOM checks: CTRL-001, CTRL-002, CTRL-006.
-One game-agnostic platform placement implementation serves phone and conformance; identity tested.
-Refined portrait status bounds, card/text packing and fixed-slot geometry; floors unchanged.
-Android before: kit 10 ms vs route fallback 144 ms; numbered before/after evidence saved.
-Every actionable phone press now uses shared feedback, including player-removal buttons.
-Final per-screen control map and per-file assertion migrations: docs/slices/K-15.md (round 2).
-Final non-DOM batch: 216 files / 2,880 tests pass, one pre-existing skip.
-Five isolated game reruns pass; level 5/8 p95 0.401/0.509 ms at unchanged PERF-040 limits.
-Mixed layout fixture: pure test passes; two browser cases deferred, assertions intact.
-Root/UAT tsc, build tsc, changed-file ESLint and design lint pass on final tree.
-Deviations recorded: initial git status; broad selector attempted two misnamed Chromium tests.
-Round 1 preserved; no commit/push; integrator browser/visual review and real-phone checks pending.
+K-15 round 3 implemented: CTRL-001/002/004/006 and PLAT-011; D-454 applied.
+Lobby Options restores leader Remove; notices survive the seated controller route.
+phoneLayout shares audience/completion/privatePick handling with conformance.
+Disabled sticks/faces are silent and stationary; phone input also rejects them.
+Wok Kaki keeps its visual slot and restores free left/centre touch capture.
+Gameplay/private picks/Results rotate; named public menus retain portrait remotes.
+Leader horizontal stick moves own marker; Up/Down retain focus/Start navigation.
+Declared feedback cues preserve secrets and do not replay on controller remount.
+81 targeted non-DOM files covered; close-out 22 files/372 tests, Rabakz 2/98 pass.
+Root/UAT tsc, build tsc, changed-file ESLint and design lint pass; evidence in round3/.
+No git, browser/UAT, install or network; Claude visual and real-device review pending.

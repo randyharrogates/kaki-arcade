@@ -20,7 +20,7 @@ it('TR-064 TR-061 D-355 identifies the selection remote, excluding tutorial game
   expect(isSelectionRemote(null)).toBe(false);
   // CTRL-001/002: menus now use the same stick and two active faces.
   expect(isSelectionRemote(menuLayoutFor({revision:0,controls}))).toBe(true);
-  expect(isSelectionRemote({revision:0,controls:[...controls,{kind:'button',id:'square',button:'face-left',label:'Unused',disabled:true},{kind:'button',id:'triangle',button:'face-top',label:'Unused',disabled:true}]})).toBe(true);
+  expect(isSelectionRemote({revision:0,controls:[...controls,{kind:'button',id:'square',button:'face-left',label:'Square',disabled:true},{kind:'button',id:'triangle',button:'face-top',label:'Triangle',disabled:true}]})).toBe(true);
   const selector = createLevelSelect();
   const level = selector.init(42,[{id:'p1',seat:1,name:'Cook',colour:'seat-1'}],{},EMPTY_SETUP);
   expect(level.phase).toBe('level-select');

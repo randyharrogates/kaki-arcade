@@ -249,8 +249,8 @@ export default async function fullMatch(h) {
               hostRevealReceivedAt:reveal.receivedAt,hostRevealClockAt:reveal.hostClockAt});
             if(m.t==='layout') {
               assert.deepEqual(m,{v:1,t:'layout',rev:m.rev,layout:{revision:m.layout.revision,controls:[
-                {kind:'stick',id:'unused-stick'},
-                ...['face-right','face-bottom','face-left','face-top'].map(button=>({kind:'button',id:`unused-${button}`,button,label:'Unused',disabled:true})),
+                {kind:'stick',id:'unused-stick',disabled:true},
+                ...['face-right','face-bottom','face-left','face-top'].map(button=>({kind:'button',id:`unused-${button}`,button,label:({'face-right':'Circle','face-bottom':'Cross','face-left':'Square','face-top':'Triangle'})[button],disabled:true})),
               ]}});
               continue;
             }

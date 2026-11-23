@@ -335,9 +335,12 @@ type StandardControllerPlacement = Omit<ReturnType<typeof legacyPlacement>, 'pan
 /** CTRL-001: standard slots depend on the viewport, never phase or panel contents. */
 export function placeController(layout: Layout, view: PrivateView | null | undefined, area: Size, leader: boolean,
   widths: Readonly<Record<string, number>>, viewport: Size, statusHeight = 0, zones: readonly Rect[] = []): StandardControllerPlacement {
+  if (layout.privatePick) return legacyPlacement(layout, view, area, leader, widths, viewport, statusHeight, zones);
   const visible = layout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
   const core = visible.filter(c => c.kind === 'stick' || c.kind === 'button' && c.button.startsWith('face'));
-  if (core.length !== 5 || !core.some(c => c.kind === 'stick') || visible.some(c => !core.includes(c) && !['text', 'shake', 'tilt'].includes(c.kind) && c.id !== 'header-action')) return legacyPlacement(layout, view, area, leader, widths, viewport, statusHeight, zones);
+  // Raw kit diagnostics may still exercise the legacy D-pad. phoneLayout
+  // removes it before any standard phone or conformance placement.
+  if (visible.some(c => c.kind === 'dpad') || core.length !== 5 || !core.some(c => c.kind === 'stick')) return legacyPlacement(layout, view, area, leader, widths, viewport, statusHeight, zones);
   let base = legacyPlacement({ ...layout, controls: core }, null, area, leader, {}, viewport, 0, zones);
   // Short, narrow landscape canvases can widen the diamond while retaining
   // every circular rim clearance and face diameter.
@@ -356,7 +359,9 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
       base = { ...base, panel: null, metrics: null, parts, margin, gap, required: area, fits: true };
     }
   }
-  if (area.height > area.width) {
+  // Lobby, TV picker, team setup and pause remotes remain usable in portrait.
+  // Games never opt into this menu-only arrangement (D-454).
+  if (area.height > area.width && layout.portraitRemote) {
     const margin = space[13], gap = space[13], size = faceFloor(viewport), step = (size + gap) / Math.SQRT2;
     const extent = size + 2 * step;
     const faceTop = margin + space[21] + PHONE.stick + gap;
@@ -385,10 +390,29 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
     wordTop = top + statusHeight;
     panel = { left: base.margin, top: top + statusHeight + wordsHeight, width: area.width - 2 * base.margin, height: Math.max(0, area.height - base.margin - top - statusHeight - wordsHeight) };
   }
+  // Non-private auxiliary controls share the free centre column. Completing a
+  // controller must not send these layouts back to the pre-standard packer.
+  const extras = visible.filter(c => !core.includes(c) && !['text', 'shake', 'tilt'].includes(c.kind) && c.id !== 'header-action');
+  let extraTop = panel.top;
+  const extraParts = extras.map(control => {
+    const rows = control.kind === 'grid' ? control.rows : control.kind === 'options'
+      ? Math.ceil(control.options.length / Math.max(1, optionColumns(control.options, panel.width, panel.height, gap))) : 1;
+    const height = control.kind === 'timer' ? PHONE.line.note : rows * PHONE.inPlay.height + (rows - 1) * gap;
+    const part = { control, left: panel.left, top: extraTop, width: panel.width, height };
+    extraTop += height + gap;
+    return part;
+  });
+  const extrasFit = extraParts.every(p => {
+    const minimumWidth = p.control.kind === 'grid' ? p.control.cols * PHONE.inPlay.width + (p.control.cols - 1) * gap
+      : p.control.kind === 'cards' ? p.control.cards.length * (p.control.tappable ? PHONE.cardTappable.width : PHONE.tappable) + Math.max(0, p.control.cards.length - 1) * gap : PHONE.inPlay.width;
+    return p.width >= minimumWidth && p.top + p.height <= area.height - base.margin && controlContentFits([p], gap, viewport);
+  });
+  panel = { ...panel, top: extraTop, height: Math.max(0, area.height - base.margin - extraTop) };
   const blocks = privateBlocks(view, leader);
   const fixedStick = area.width >= area.height ? { ...stick, width: stickWidth, height: PHONE.stick, top: area.height - base.margin - PHONE.stick } : { ...stick, width: stickWidth };
   const parts = [
-    ...base.parts.map(p => p === stick ? fixedStick : p),
+    ...base.parts.map(p => p === stick ? { ...fixedStick, ...(!blocks.length && !words.length && !extras.length && area.width >= area.height && stick.control.kind === 'stick' && !stick.control.disabled ? { capture: { left: base.margin, top: base.margin + statusHeight, width: right - base.margin, height: area.height - 2 * base.margin - statusHeight } } : {}) } : p),
+    ...extraParts,
     ...words.map((control, i) => ({ control, left: area.height > area.width ? base.margin : left, top: wordTop + wordHeights.slice(0, i).reduce((sum, h) => sum + h + gap, 0), width: wordWidth, height: wordHeights[i] ?? 0 })),
   ];
   const status = statusHeight ? { left: area.height > area.width ? base.margin : left, top: area.height > area.width ? wordTop - statusHeight : base.margin, width: panel.width, height: statusHeight } : null;
@@ -399,7 +423,7 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
     const card = blocks[cards];
     if (!card) return base;
     const rest = blocks.filter((_, i) => i !== cards);
-    const top = base.margin + statusHeight + wordsHeight;
+    const top = extraTop;
     const full = { left: base.margin, top, width: right - base.margin, height: area.height - base.margin - top };
     const cardHeight = Math.min(space[89], fixedStick.top - top - gap);
     const cardMetrics = panelMetrics([card], full.width, cardHeight, gap);
@@ -417,9 +441,9 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
     const steps = blocks.map((_, i) => i === cards ? cardMetrics.steps[0] ?? 13 : restMetrics.steps[restIndex++] ?? 13);
     return { ...base, gap, parts, status, panel: full,
       metrics: { fits: cardMetrics.fits && restMetrics.fits, step: 13, steps, heights: boxes.map(b => b.height) },
-      blockBoxes: boxes, fits: base.fits && cardMetrics.fits && restMetrics.fits && wordsFit && statusFits };
+      blockBoxes: boxes, fits: base.fits && extrasFit && cardMetrics.fits && restMetrics.fits && wordsFit && statusFits };
   }
   const metrics = blocks.length ? panelMetrics(blocks, panel.width, panel.height, gap) : null;
-  return { ...base, gap: blocks.length ? gap : base.gap, parts, panel: blocks.length ? panel : null, metrics, status,
-    fits: base.fits && (!metrics || metrics.fits) && wordsFit && statusFits } as StandardControllerPlacement;
+  return { ...base, gap: blocks.length || extras.length ? gap : base.gap, parts, panel: blocks.length ? panel : null, metrics, status,
+    fits: base.fits && extrasFit && (!metrics || metrics.fits) && wordsFit && statusFits } as StandardControllerPlacement;
 }

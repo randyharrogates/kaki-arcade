@@ -16,7 +16,7 @@ export default async function phonePolish(h) {
   /** @param {boolean} teams */
   async function continueChoice(teams) {
     const leader = phones[0]; assert.ok(leader);
-    await leader.locator('[data-part="console-menu-pad"]').waitFor();
+    await leader.locator('[data-part="console-menu-stick"]').waitFor();
     await leader.getByRole('button',{name:'Choose',exact:true}).waitFor();
     await leader.getByRole('button',{name:'Back',exact:true}).waitFor();
     // D-377: Watch the TV belongs to the scoreboard; the Results leader
@@ -335,7 +335,7 @@ export default async function phonePolish(h) {
             }, { label: `${mode} leader receives platform Results status`, page: phone, timeoutMs: 10000 });
             assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Play again · ✕ Game picker']);
           });
-          await phone.locator('[data-part="console-menu-pad"]').waitFor();
+          await phone.locator('[data-part="console-menu-stick"]').waitFor();
           await phone.getByRole('button',{name:'Choose',exact:true}).waitFor();
           await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
           await phone.getByRole('button',{name:'Leave',exact:true}).waitFor();

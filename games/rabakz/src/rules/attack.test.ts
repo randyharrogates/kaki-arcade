@@ -434,5 +434,5 @@ describe('fixed harness', () => {
 });
 
 it('RZ-032 over layout leaves the end screen to the console', () => {
-  expect(rabakz.controllerLayout({ ...init(), phase: 'over' }, id(init(), 0)).controls).toEqual([{ kind: 'stick', id: 'unused-stick' }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: 'Unused', disabled: true }))]);
+  expect(rabakz.controllerLayout({ ...init(), phase: 'over' }, id(init(), 0)).controls).toEqual([{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]);
 });

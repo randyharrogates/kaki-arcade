@@ -158,8 +158,8 @@ it.each([false, true])('PLAT-022 CTRL-001 D-348 platform Results retains console
     { kind: 'stick', id: 'console-menu-stick' },
     { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' },
     { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' },
-    { kind: 'button', id: 'unused-face-left', button: 'face-left', label: 'Unused', disabled: true },
-    { kind: 'button', id: 'unused-face-top', button: 'face-top', label: 'Unused', disabled: true },
+    { kind: 'button', id: 'unused-face-left', button: 'face-left', label: 'Square', disabled: true },
+    { kind: 'button', id: 'unused-face-top', button: 'face-top', label: 'Triangle', disabled: true },
   ]);
   for (const [control, value, key] of [
     ['console-menu-pad', 'up', 'ArrowUp'], ['console-menu-pad', 'down', 'ArrowDown'],
@@ -181,4 +181,10 @@ it.each([false, true])('PLAT-022 RZ-032 scoreboard route preserves both audience
     expect(leader ? (shell?.props.heading as VNode<Parameters<typeof PhoneMenuHeading>[0]>).props.status : shell?.props.heading).toBe('Watch the TV');
     expect(shell?.props.badge).toEqual(teams ? {text:'Red team',colour:'seat-1'} : undefined);
   }
+});
+
+it.each(['lobby', 'paused', 'playing', 'results'] as const)('CTRL-004 D-454 only public menu remotes opt into portrait (%s)', phase => {
+  const view = { ...phoneView('lobby', { seat: 1, leader: true, phase }) };
+  const tree = nodes(GameController({ view, controller: { seat: 1, name: 'Fern', link: 'connected', theme: 'console' }, send: vi.fn() }));
+  expect(tree.find(node => (node.type as unknown) === ControllerShell)?.props.selectionRemote).toBe(phase === 'lobby' || phase === 'paused');
 });

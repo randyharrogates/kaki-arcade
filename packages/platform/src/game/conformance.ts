@@ -1,3 +1,4 @@
+import { phoneLayout } from './layout';
 import { defaultTeamCount, teamsRequired } from '../teams';
 import { placeController, motionStatusHeight } from './private-placement';
 // The conformance kit (PLAT-030 to PLAT-033, PLAT-025): what every game must pass before it
@@ -68,8 +69,10 @@ import type {
 /** D-132: conformance and the phone engine call the same pure placement. */
 export function checkPrivatePhoneFit(layout: ControllerLayout, view: PrivateView | null, area = { width:667,height:307 }, viewport = { width:area.width,height:area.height+68 }): string[] {
   for (const leader of [false,true]) {
-    const statusHeight = motionStatusHeight(layout,leader);
-    if (!placeController(layout,view,area,leader,{},viewport,statusHeight).fits) {
+    const delivered = phoneLayout(layout, { leader });
+    if (!delivered.privatePick && (!delivered.controls.some(c => c.kind === 'stick') || ['face-right', 'face-bottom', 'face-left', 'face-top'].some(face => !delivered.controls.some(c => c.kind === 'button' && c.button === face)))) return ['CTRL-001: missing standard controller slots'];
+    const statusHeight = motionStatusHeight(delivered,leader);
+    if (!placeController(delivered,view,area,leader,{},viewport,statusHeight).fits) {
       if (!view && statusHeight > 0) return [`D-341: layout plus the ${String(statusHeight)} px motion status row cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors (${leader ? 'leader' : 'non-leader'})`];
       return [`D-132: layout plus private view cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors, 13 px wrapped text and 55 px private cards (${leader ? 'leader' : 'non-leader'})`];
     }
@@ -836,10 +839,13 @@ class Kit<State> {
         if (found.length === 0) {
           // Revisions affect validation (including byte caps), but not phone placement.
           // Cache only after full validation; still inspect fresh views on every step.
-          const fitKey = JSON.stringify([layout.controls, view?.blocks ?? null]);
+          const fitKey = JSON.stringify([layout.privatePick, layout.portraitRemote, layout.controls, view?.blocks ?? null]);
           let fit = this.phoneFitChecks.get(fitKey);
           if (fit === undefined) {
-            fit = view?.blocks.length || layout.controls.some(c => c.kind === 'tilt' || c.kind === 'shake') ? checkPrivatePhoneFit(layout, view) : checkPhoneFit(layout, view);
+            // Keep the existing full-size control-only private-panel contract.
+            // Every public layout instead validates the completed phone controller.
+            fit = layout.privatePick && !view?.blocks.length && !layout.controls.some(c => c.kind === 'tilt' || c.kind === 'shake')
+              ? checkPhoneFit(layout, view) : checkPrivatePhoneFit(layout, view);
             if (this.phoneFitChecks.size >= 512) this.phoneFitChecks.clear();
             this.phoneFitChecks.set(fitKey, fit);
           }

@@ -97,10 +97,10 @@ it('CTRL-003 stat figures step down as whole lines and reject a too-narrow floor
   expect(textWidth('12345',metrics.steps[0] ?? 21)).toBeLessThanOrEqual(100);
   expect(panelMetrics(blocks,60,300,13).fits).toBe(false);
 });
-it('CTRL-002 control-only grids and eight cards retain the main phone contract', { timeout: conformanceTimeout(1568) }, () => {
+it('CTRL-002 declared private grids and eight cards retain their phone contract', { timeout: conformanceTimeout(1568) }, () => {
   const layouts = [
-    { revision:1,controls:[{ kind:'grid' as const,id:'big-grid',rows:3,cols:8,cells:Array.from({ length:24 },(_,i) => ({ label:String(i) })) }] },
-    { revision:1,controls:[{ kind:'cards' as const,id:'cards8',cards:Array.from({ length:8 },(_,i) => ({ id:String(i),label:'Q' })) }] },
+    { revision:1,privatePick:true,controls:[{ kind:'grid' as const,id:'big-grid',rows:3,cols:8,cells:Array.from({ length:24 },(_,i) => ({ label:String(i) })) }] },
+    { revision:1,privatePick:true,controls:[{ kind:'cards' as const,id:'cards8',cards:Array.from({ length:8 },(_,i) => ({ id:String(i),label:'Q' })) }] },
   ];
   for (const layout of layouts) {
     const report = runConformance({ ...dots,controllerLayout:() => layout,privateView:() => null },[{ name:'control-only legacy fit',players:2 }],{ sources:[],stopOnFailure:['layout'] });

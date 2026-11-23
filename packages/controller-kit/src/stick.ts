@@ -5,12 +5,13 @@ import { phoneFeedback } from './feedback';
 import { routeStick } from './stick-model';
 import type { StickPointer, Vector, StickEvent } from './stick-model';
 
-export interface StickProps { onChange: (vector: Vector) => void }
+export interface StickProps { capture?: { left: number; top: number; width: number; height: number } | undefined; disabled?: boolean | undefined; onChange: (vector: Vector) => void }
 /** Imperative routing shared by the component and DOM-free routing tests. */
-export function stickHandlers(area: HTMLDivElement, disc: HTMLDivElement, thumb: HTMLDivElement, change: StickProps['onChange'], reduced: () => boolean) {
+export function stickHandlers(area: HTMLDivElement, disc: HTMLDivElement, thumb: HTMLDivElement, change: StickProps['onChange'], reduced: () => boolean, disabled: () => boolean = () => false) {
   let state: StickPointer | null = null;
   let lastAngle = 0;
   const handle = (type: StickEvent['type'], event: PointerEvent) => {
+    if (disabled() && type !== 'cancel') return;
     if (type === 'down' && event.pointerType === 'mouse' && event.button !== 0) return;
     const bounds = type === 'down' && !state ? area.getBoundingClientRect() : null;
     const rect = bounds ? { left: bounds.left + area.clientLeft, top: bounds.top + area.clientTop,
@@ -53,23 +54,25 @@ export function installStickCancellation(doc: Pick<Document, 'hidden' | 'addEven
   };
 }
 /** Import stick.css alongside this component. No state/render or rAF in the input path. */
-export function Stick({ onChange }: StickProps) {
+export function Stick({ onChange, disabled, capture }: StickProps) {
   const root = useRef<HTMLDivElement>(null); const base = useRef<HTMLDivElement>(null); const knob = useRef<HTMLDivElement>(null);
   const handlers = useRef<ReturnType<typeof stickHandlers> | null>(null);
   const callback = useRef(onChange); callback.current = onChange;
+  const isDisabled = useRef(disabled); isDisabled.current = disabled;
   useEffect(() => {
     if (!root.current || !base.current || !knob.current) return;
     const query = matchMedia('(prefers-reduced-motion: reduce)');
     let reduced = query.matches;
     const update = () => { reduced = query.matches; };
     query.addEventListener('change', update);
-    const routing = stickHandlers(root.current, base.current, knob.current, vector => { callback.current(vector); }, () => reduced);
+    const routing = stickHandlers(root.current, base.current, knob.current, vector => { callback.current(vector); }, () => reduced, () => isDisabled.current === true);
     handlers.current = routing;
     const stop = installStickCancellation(document, window, routing.cancel);
     return () => { stop(); query.removeEventListener('change', update); routing.cancel(); handlers.current = null; };
   }, []);
-  const handle = (type: StickEvent['type'], event: PointerEvent) => { handlers.current?.handle(type, event); };
-  return h('div', { ref: root, class: 'ka-stick', 'data-held': 'false', 'aria-label': 'Left stick',
+  useEffect(() => { if (disabled) handlers.current?.cancel(); }, [disabled]);
+  const handle = (type: StickEvent['type'], event: PointerEvent) => { if (!disabled) handlers.current?.handle(type, event); };
+  return h('div', { ref: root, class: 'ka-stick', style: capture ? { left: `${String(capture.left)}px`, top: `${String(capture.top)}px`, width: `${String(capture.width)}px`, height: `${String(capture.height)}px`, borderColor: 'transparent' } : undefined, 'data-held': 'false', 'aria-label': disabled ? 'Left stick, not used here' : 'Left stick', 'aria-disabled': disabled === true,
     onPointerDown: (e: PointerEvent) => { handle('down', e); }, onPointerMove: (e: PointerEvent) => { handle('move', e); },
     onPointerUp: (e: PointerEvent) => { handle('up', e); }, onPointerCancel: (e: PointerEvent) => { handlers.current?.onPointerCancel(e); },
     onLostPointerCapture: (e: PointerEvent) => { handlers.current?.onLostPointerCapture(e); } },

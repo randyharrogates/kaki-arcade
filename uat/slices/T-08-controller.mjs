@@ -225,7 +225,7 @@ export default async function controller(h) {
     {label:'TV Resume focused',timeoutMs:5000});
   const pausedStatus=phone.locator('.ka-controller-heading .phone-menu-status').getByText('Paused',{exact:true});
   await pausedStatus.waitFor();
-  await phone.locator('[data-part="console-menu-pad"]').waitFor();
+  await phone.locator('[data-part="console-menu-stick"]').waitFor();
   const choose=phone.getByRole('button',{name:'Choose',exact:true});
   await choose.waitFor();
   await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
@@ -265,7 +265,7 @@ export default async function controller(h) {
       excluded:Boolean(node.closest('[inert], [aria-hidden="true"], [hidden]'))};
   }));
   h.note(`Paused controller part paint and pointer audit: ${JSON.stringify(pausedParts)}`,pausedParts.length);
-  const remoteParts=['console-menu-back','console-menu-choose','console-menu-pad','console-menu-stick'];
+  const remoteParts=['console-menu-back','console-menu-choose','console-menu-stick','unused-face-left','unused-face-top'];
   await check('T-08-controller post-condition 185', () => {
     assert.deepEqual(pausedParts.filter(part=>part.painted || part.hitTestable).map(part=>part.id).sort(),remoteParts,
       'D-348/D-355 paused phone must show only the console remote parts; no game part may be painted or hit-testable');
@@ -285,7 +285,7 @@ export default async function controller(h) {
   await pausedStatus.waitFor({state:'hidden'});
   await phone.locator('[data-part="move"] .ka-stick').waitFor();
   for(const id of ['cross','circle','square','triangle']) await phone.locator(`[data-target="${id}"]`).waitFor();
-  for(const id of ['console-menu-stick','console-menu-pad','console-menu-choose','console-menu-back']) {
+  for(const id of ['console-menu-stick','console-menu-choose','console-menu-back','unused-face-left','unused-face-top']) {
     await phone.locator(`[data-part="${id}"]`).waitFor({state:'hidden'});
   }
   await h.shot('tv-resumed');

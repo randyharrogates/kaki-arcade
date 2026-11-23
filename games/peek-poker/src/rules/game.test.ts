@@ -484,7 +484,7 @@ it('PP-013 joining preserves earned scores and never deals a waiting player into
   expect(game.results(joined).players.filter(p => p.id !== 'p3')).toEqual(game.results(state).players);
   expect(joined.players[2]).toMatchObject({ score: 0, waiting: true, picks: [] });
   expect(game.privateView(joined, 'p3')).toBeNull();
-  expect(game.controllerLayout(joined, 'p3').controls).toEqual([{ kind: 'text', id: 'wait', text: 'You join at the next round' }, ...[{ kind: 'stick', id: 'unused-stick' }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: 'Unused', disabled: true }))]]);
+  expect(game.controllerLayout(joined, 'p3').controls).toEqual([{ kind: 'text', id: 'wait', text: 'You join at the next round' }, ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]]);
 });
 
 it.each([3, 5, 7] as const)('PP-033 Steady uses round one throughout %i rounds', rounds => {

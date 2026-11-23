@@ -1,10 +1,13 @@
-import { standardController } from '@kaki/platform/layout';
+import { standardController as completeController, phoneLayout } from '@kaki/platform/layout';
 import { MENU_CONTINUE } from './menu-continue';
 import { fieldSummary } from './game-setup';
 import { TEAM_LABELS } from '@kaki/platform';
 import type { LayoutOutput } from '@kaki/controller-kit';
 import type { Layout } from '@kaki/platform/phone-placement-types';
 import type { PhoneView } from './phone';
+
+/** Public TV menus alone retain portrait controls; gameplay uses the rotate prompt. */
+const standardController = (layout: Layout): Layout => completeController({ ...layout, portraitRemote: true });
 
 /** PLAT-030 / CTRL-001: console inputs never enter a game's input stream. */
 export const menuLayout: Layout = standardController({ revision: 0, controls: [
@@ -18,9 +21,11 @@ export function scoreboardRemote(view: PhoneView): boolean {
   return view.phase === 'playing' && !!control && !!view.gameLayout?.controls.some(c => c.id === control);
 }
 export function menuScreen(view: PhoneView): boolean {
+  // D-454: join, removal, connection failure, rejoin, rename and disconnected
+  // lobby screens have no active seat to control.
   if (!view.connected || view.seat === null) return false;
-  if (view.phase === 'paused' || view.phase === 'results') return true;
   if (view.renaming) return false;
+  if (view.phase === 'paused' || view.phase === 'results') return true;
   if (view.teamSetup?.screen === 'teams') return true;
   if (view.phase === 'playing' && view.leader && scoreboardRemote(view)) return true;
   if (view.settings) return true;
@@ -71,26 +76,25 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
   if (!menuScreen(view)) {
     const layout = view.gameLayout;
     if (!layout) return layout;
-    const visible = (c: Layout['controls'][number]) => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader;
-    const filtered = layout.controls.every(visible) ? layout : { ...layout, controls: layout.controls.filter(visible) };
-    // Only the private card grid and answer panel replace the standard controls.
-    return filtered.controls.some(c => c.kind === 'grid' || c.kind === 'timer' || c.kind === 'options' && c.id === 'answer') ? filtered : standardController(filtered);
+    return phoneLayout(layout, { leader: view.leader });
   }
-  if (view.phase === 'lobby' && view.picker?.screen === 'starting') return standardController({ revision: 0, controls: [] });
-  if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return standardController({ revision: 0, controls: [] });
-  if (!view.leader && view.teamSetup?.screen === 'teams') return standardController({ revision: 0, controls: [{ kind: 'stick', id: 'console-menu-stick' }] });
-  if (view.phase === 'lobby' && view.picker?.screen === 'lobby' && !view.settings && !view.teamSetup) return standardController({ revision: 0, controls: [{ kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }] });
-  return menuLayout;
+  const complete = (layout: Layout) => phoneLayout({ ...layout, portraitRemote: view.phase === 'lobby' || view.phase === 'paused' }, { leader: view.leader });
+  if (view.phase === 'lobby' && view.picker?.screen === 'starting') return complete({ revision: 0, controls: [] });
+  if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return complete({ revision: 0, controls: [] });
+  if (!view.leader && view.teamSetup?.screen === 'teams') return complete({ revision: 0, controls: [{ kind: 'stick', id: 'console-menu-stick' }] });
+  if (view.phase === 'lobby' && view.picker?.screen === 'lobby' && !view.settings && !view.teamSetup) return complete({ revision: 0, controls: [{ kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }] });
+  return complete(menuLayout);
 }
 
 /** D-355: a single status accompanies the controller, never a phone picker. */
 export function selectionStatus(view: PhoneView): string | null {
   if (view.phase !== 'lobby') return null;
   const setup = view.teamSetup;
+  if (!setup && view.picker?.screen === 'lobby' && (view.notice || view.state !== 'lobby')) return [view.state === 'lobby' ? view.notice : '', view.title, view.detail].filter(Boolean).join(' · ');
   if (setup?.screen === 'teams') {
     // PLAT-025: the TV keeps the full explanation; the phone names the refusal first.
     if (setup.notice) return phoneTeamNotice(setup.notice);
-    return `${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move`;
+    return `${view.leader ? 'You’re the leader · ' : ''}${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move`;
   }
   if (setup?.screen !== 'choice') return null;
   if (!view.leader) return `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses`;

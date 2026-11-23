@@ -130,7 +130,7 @@ export default async function consoleE2e(h) {
           });
         }, geometryModule);
         const failures = targets.filter(r => Number(r.width) < 55 || Number(r.height) < 55 || !r.inside);
-        assert.deepEqual(targets.map(target => target.name).sort(), ['Back', 'Choose', 'Unused', 'Unused'], `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
+        assert.deepEqual(targets.map(target => target.name).sort(), ['Back', 'Choose', 'Square, not used here', 'Triangle, not used here'], `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
         assert.ok(failures.length === 0, `D-355 remote targets retain the 55px touch floor and viewport clearance (${role}): ${JSON.stringify(failures)}`);
         for (const name of ['Resume', 'Quit to picker']) {
           const button = h.host.getByRole('dialog', { name: 'Paused', exact: true }).getByRole('button', { name, exact: true });

@@ -9,7 +9,7 @@ it.each([false,true])('PLAT-022 success uses the pulse token, reduced motion=%s'
   vi.stubGlobal('getComputedStyle',() => ({getPropertyValue:() => 'success'}));
   const cancel = vi.fn(), animate = vi.fn(() => ({cancel}));
   const cleanup = pulseStatusTitle({animate} as unknown as HTMLElement);
-  expect(vibrate).toHaveBeenCalledExactlyOnceWith([30,30,30]);
+  expect(vibrate).not.toHaveBeenCalled(); // Layout cues own acknowledgement; remounting text is silent.
   expect(animate).toHaveBeenCalledTimes(reduced ? 0 : 1);
   if (!reduced) {
     const motion = pulse();

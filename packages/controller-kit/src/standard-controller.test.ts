@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { standardController } from '@kaki/platform/layout';
+import { standardController, phoneLayout, layoutFor, checkLayout } from '@kaki/platform/layout';
 import { placeController as standardPlacement } from './private-panel';
 import { placeController as conformancePlacement } from '@kaki/platform/private-placement';
 import type { Layout } from './layout-types';
@@ -41,4 +41,41 @@ it('CTRL-001/002 keeps Ali Bomb reveal cards above the unchanged stick on small 
 
 it('CTRL-001/002 phone and conformance share the identical packing function', () => {
   expect(standardPlacement).toBe(conformancePlacement);
+});
+
+it.each([[568, 320], [640, 360]])('CTRL-001/002 reserves header and capture at %i × %i', (width, height) => {
+  const layout = phoneLayout({ revision: 0, controls: [{ kind: 'stick', id: 'move' }] }, { leader: true });
+  const area = { width, height: height - 68 };
+  const placed = standardPlacement(layout, null, area, true, {}, { width, height });
+  expect(placed.fits).toBe(true);
+  for (const part of placed.parts) {
+    expect(part.top).toBeGreaterThanOrEqual(0);
+    expect(part.top + part.height).toBeLessThanOrEqual(area.height);
+    expect(part.width).toBeGreaterThanOrEqual(55);
+    expect(part.height).toBeGreaterThanOrEqual(55);
+  }
+  const stick = placed.parts.find(p => p.control.kind === 'stick');
+  expect(stick?.width).toBe(178);
+  expect(stick?.capture?.width).toBeGreaterThan(178);
+  expect(stick?.capture?.top).toBeGreaterThanOrEqual(0);
+  const faces = placed.parts.filter(p => p.control.kind === 'button');
+  if (!stick?.capture) throw Error('Missing capture');
+  expect(stick.capture.left + stick.capture.width).toBeLessThan(Math.min(...faces.map(p => p.left)));
+});
+it('CTRL-001 D-454 declares privacy, filters audience, and disables unused slots', () => {
+  const layout: Layout = { revision: 1, controls: [{ kind: 'button', id: 'go', button: 'face-right', label: 'Go', audience: 'leader' }] };
+  const delivered = phoneLayout(layout, { leader: false });
+  expect(delivered.controls).toHaveLength(5);
+  expect(delivered.controls.every(c => 'disabled' in c && c.disabled)).toBe(true);
+  const privatePick: Layout = { ...layout, privatePick: true };
+  expect(phoneLayout(privatePick, { leader: false }).controls).toEqual([]);
+  expect(phoneLayout({ revision: 1, controls: [{ kind: 'grid', id: 'generic', rows: 1, cols: 1, cells: [] }] }, { leader: false }).controls).toHaveLength(6);
+});
+
+it('CTRL-002 D-454 validates and preserves declared cues and privacy through delivery', () => {
+  const layout = { revision: 1, privatePick: true, feedback: 'success' as const, controls: [{ kind: 'stick' as const, id: 'move', disabled: true, audience: 'leader' as const }] };
+  expect(checkLayout(layout)).toEqual([]);
+  expect(layoutFor(layout, false)).toEqual({ ...layout, controls: [] });
+  expect(checkLayout({ ...layout, privatePick: 'yes' }).join(' ')).toContain('privatePick');
+  expect(checkLayout({ ...layout, feedback: 'buzz' }).join(' ')).toContain('feedback');
 });

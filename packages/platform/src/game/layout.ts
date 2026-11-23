@@ -57,6 +57,7 @@ interface ControlBase {
 /** The left stick. Read it from `frame.axes[AXIS.STICK_X]` and `[AXIS.STICK_Y]`. */
 export interface StickControl extends ControlBase {
   readonly kind: 'stick';
+  readonly disabled?: boolean;
 }
 /** The D-pad. Read `BUTTON.DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT` and `DPAD_RIGHT` from the frame. */
 export interface DpadControl extends ControlBase {
@@ -70,7 +71,7 @@ export interface ButtonControl extends ControlBase {
   readonly label: string;
   /** Overrides the colour the theme gives this button. */
   readonly colour?: ColourToken;
-  /** Drawn but dimmed; the kit gives refusal feedback and sends no input. */
+  /** Drawn but dimmed; the kit silently drops input, with no haptic or press scale. */
   readonly disabled?: boolean;
 }
 /** One shake model: read wire bit 11 (BUTTON.SHAKE). `button` is the accessible alternative, which must also be in the layout (CTRL-007). */
@@ -171,6 +172,9 @@ export type LayoutControl =
   | CardsControl
   | TextControl;
 export interface ControllerLayout {
+  /** D-454: only private choices replace the standard controller. */
+  readonly privatePick?: boolean; readonly portraitRemote?: boolean;
+  readonly feedback?: 'success' | 'error';
   /**
    * A whole number per player that never decreases during a match. Advance it when tap
    * meaning changes; presentation and disabled-state updates may also advance it.
@@ -311,7 +315,7 @@ const TONES: readonly string[] = ['title', 'body', 'note'];
 const SWIPES: readonly string[] = ['up', 'down', 'left', 'right'];
 const AUDIENCES: readonly string[] = ['everyone', 'leader', 'not-leader'];
 const CONTROL_KEYS: Record<LayoutControl['kind'], readonly string[]> = {
-  stick: [],
+  stick: ['disabled'],
   dpad: [],
   button: ['button', 'label', 'colour', 'disabled'],
   shake: ['button'],
@@ -480,6 +484,8 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
       if (!isWhole(control.totalMs, 1) || !isWhole(control.remainingMs, 0) || control.remainingMs > control.totalMs) problems.add(where, 'timer requires whole milliseconds within totalMs');
       break;
     case 'stick':
+      problems.flag(`${where} disabled`, control.disabled);
+      break;
     case 'dpad':
     case 'tilt':
       break;
@@ -555,11 +561,14 @@ export function checkLayout(layout: unknown): string[] {
   if (notJson !== null) return [notJson];
   if (!isObject(layout)) return ['layout: must be an object'];
   const problems = new Problems();
-  problems.keys('layout', layout, ['revision', 'inputEpoch', 'controls']);
+  problems.keys('layout', layout, ['revision', 'inputEpoch', 'privatePick', 'portraitRemote', 'feedback', 'controls']);
   if (!isWhole(layout.revision, 0))
     problems.add('layout', 'revision must be a whole number of at least 0');
   if (layout.inputEpoch !== undefined && !isWhole(layout.inputEpoch, 0))
     problems.add('layout', 'inputEpoch must be a whole number of at least 0');
+  problems.flag('layout privatePick', layout.privatePick);
+  problems.flag('layout portraitRemote', layout.portraitRemote);
+  problems.oneOf('layout feedback', layout.feedback, ['success', 'error'], false);
   const controls = layout.controls;
   if (!Array.isArray(controls)) {
     problems.add('layout', 'controls must be a list');
@@ -727,8 +736,7 @@ function inAudience(
 export function layoutFor(layout: ControllerLayout, isLeader: boolean): ControllerLayout {
   if (layout.controls.every((control) => inAudience(control, isLeader))) return layout;
   return {
-    revision: layout.revision,
-    ...(layout.inputEpoch === undefined ? {} : { inputEpoch: layout.inputEpoch }),
+    ...layout,
     controls: layout.controls.filter((control) => inAudience(control, isLeader)),
   };
 }
@@ -1216,11 +1224,18 @@ export function tapSignature(layout: ControllerLayout, ignoreLabels = false): st
  */
 export function standardController<T extends Layout>(layout: T): T {
   const controls = layout.controls.filter(c => c.kind !== 'dpad');
-  if (!controls.some(c => c.kind === 'stick')) controls.push({ kind: 'stick', id: 'unused-stick' });
+  if (!controls.some(c => c.kind === 'stick')) controls.push({ kind: 'stick', id: 'unused-stick', disabled: true });
   for (const button of ['face-right', 'face-bottom', 'face-left', 'face-top'] as const) {
     if (!controls.some(c => c.kind === 'button' && c.button === button))
-      controls.push({ kind: 'button', id: `unused-${button}`, button, label: 'Unused', disabled: true });
+      controls.push({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true });
   }
   return controls.length === layout.controls.length && !layout.controls.some(c => c.kind === 'dpad') ? layout : { ...layout, controls };
 }
 
+
+/** CTRL-001 / D-454: the single audience and completion boundary for phones. */
+export function phoneLayout(layout: Layout, { leader }: { leader: boolean }): Layout {
+  const controls = layout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
+  const filtered = { ...layout, controls };
+  return layout.privatePick ? filtered : standardController(filtered);
+}

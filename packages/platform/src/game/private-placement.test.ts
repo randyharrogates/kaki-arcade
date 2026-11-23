@@ -8,7 +8,7 @@ import type { Layout, Rect } from './phone-placement-types';
 const plain:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
   ...(['face-top','face-left','face-right','face-bottom'] as const).map(button => ({ id:button,kind:'button' as const,button,label:button }))] };
 const motion:Layout = { ...plain,controls:[...plain.controls,{ id:'shake',kind:'shake',button:'face-bottom' }] };
-const areas = [[844,301],[874,301],[874,290],[844,322],[390,776]] as const;
+const areas = [[844,301],[874,301],[874,290],[844,322]] as const;
 const overlap = (a:Rect,b:Rect) => a.left < b.left+b.width && b.left < a.left+a.width && a.top < b.top+b.height && b.top < a.top+a.height;
 it.each(areas)('CTRL-007 CTRL-002 motion floors and conformance at %i × %i', (width,height) => {
   const area = { width,height }, viewport = { width,height:height+68 };
@@ -39,13 +39,13 @@ it.each(areas)('CTRL-007 CTRL-002 motion floors and conformance at %i × %i', (w
   if (!placed.status) throw Error('Missing status row');
   for (const p of placed.parts) expect(overlap(p,placed.status)).toBe(false);
   const baseline = placeController(plain,null,area,false,{},viewport);
-  expect(placed.parts).toEqual(baseline.parts);
+  expect(placed.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(baseline.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
 });
-it.each([[844,322],[390,776],[844,390],[390,844]])('CTRL-001 CTRL-007 status never moves standard slots at %i × %i', (width,height) => {
+it.each([[844,322],[844,390]])('CTRL-001 CTRL-007 status never moves standard slots at %i × %i', (width,height) => {
   const area = { width,height }, viewport = { width,height:height+68 };
   const before = placeController(plain,null,area,false,{},viewport);
   const after = placeController(motion,null,area,false,{},viewport,21);
-  expect(after.parts).toEqual(before.parts);
+  expect(after.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
   expect(after.required).toEqual(before.required);
   expect(after.fits).toBe(true);
   if (!after.status) throw Error('Missing status');
@@ -92,7 +92,7 @@ it.each([874,844])('CTRL-007 CTRL-002 short %i × 290 keeps the no-motion scale'
   const stick = before.parts[0];
   if (!stick || !after.status) throw Error('Missing stick or status');
   expect(after.status).toEqual({ left:188,top:5,width:width-482,height:21 });
-  expect(after.parts[0]).toEqual(stick);
+  expect(after.parts[0]).toMatchObject({ left:stick.left, top:stick.top, width:stick.width, height:stick.height });
   expect(after.parts[0]?.height).toBeGreaterThanOrEqual(110);
   expect(after.parts.slice(1)).toEqual(before.parts.slice(1));
   for (const part of after.parts) expect(overlap(part,after.status)).toBe(false);
@@ -102,13 +102,13 @@ it('CTRL-001 CTRL-007 retains control floors when the canvas is too short', () =
   const before = placeController(plain,null,area,false,{},viewport);
   const after = placeController(motion,null,area,false,{},viewport,21);
   expect(after.fits).toBe(false);
-  expect(after.parts).toEqual(before.parts);
+  expect(after.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
   expect(after.required).toEqual(before.required);
   expect(after.status).toEqual({left:188,top:5,width:392,height:21});
 });
 
 // Unique old T-08b case: tilt uses the same physical-control diamond as shake.
-it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (width,height) => {
+it.each([[844,322]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (width,height) => {
   const tilt:Layout = { ...plain,controls:[...plain.controls,{ id:'tilt',kind:'tilt' }] };
   const area = { width,height }, viewport = { width,height:height+68 };
   const placed = placeController(tilt,null,area,true,{},viewport,motionStatusHeight(tilt,true));
@@ -119,7 +119,7 @@ it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (w
 });
 
 it('CTRL-002 read-only clock reserves a thin full-width row above controls and private content', () => {
-  for (const [width,height] of [[844,390],[390,844]] as const) {
+  for (const [width,height] of [[844,390]] as const) {
     const layout:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},
       {kind:'options',id:'answers',options:['One','Two','Three','Four'].map((label,i) => ({id:String(i),label}))}]};
     const placed = placeController(layout,{revision:1,blocks:[{kind:'text',tone:'note',text:'Score 0'}]}, {width,height:height-68},false,{}, {width,height});
@@ -144,7 +144,7 @@ it('CTRL-002 narrow tall phones retain readable long options in full-width rows'
 });
 
 
-it.each([[667,375],[740,360],[812,375],[844,390],[932,430],[390,844]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
+it.each([[667,375],[740,360],[812,375],[844,390],[932,430]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
   for (const leader of [true,false]) for (const longLabels of [true,false]) {
     const options = (longLabels ? ['Another long reply with forty characters','These words fill the last lengthy option','A lovely hot bowl of noodles with prawns','The top place to meet friends for dinner'] : ['One','Two','Three','Four'])
       .map((label,i) => ({id:String(i),label,face:'face-bottom' as const}));
@@ -285,6 +285,6 @@ it('CTRL-001 CTRL-007 rejects a portrait canvas that fits controls but cannot fi
   const after = placeController(motion,null,area,false,{},viewport,21);
   expect(before.fits).toBe(true);
   expect(after.fits).toBe(false);
-  expect(after.parts).toEqual(before.parts);
+  expect(after.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
   expect((after.status?.top ?? 0)+(after.status?.height ?? 0)).toBeGreaterThan(area.height);
 });

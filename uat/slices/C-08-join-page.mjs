@@ -1,3 +1,4 @@
+import { prepareLobbyUtility } from '../../tools/uat/controller.js';
 // NFR-TEST; PLAT-002, PLAT-003, PLAT-004, PLAT-007, PLAT-009, PERF-021.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -52,6 +53,7 @@ export default async function join(h) {
     await h.network.stopSignal(); await first.waitForTimeout(25000);
     for (const phone of h.phones.slice(0, 8)) await phone.locator('header').getByRole('img', { name: 'Connected', exact: true }).waitFor();
     // Tolerate inline rename and the upcoming dedicated screen.
+    await prepareLobbyUtility(first);
     await first.getByRole('button', { name: /^(Change name|Rename)$/i }).click();
     const cancel = first.getByRole('button', { name: /^Cancel$/ });
     if (await cancel.count()) assert.equal(await cancel.isVisible(), true);
@@ -100,6 +102,7 @@ export default async function join(h) {
       });
       observer.observe(seats, { childList: true, subtree: true, characterData: true });
     }));
+    await prepareLobbyUtility(first);
     await first.getByRole('button', { name: /^(Change name|Rename)$/i }).click();
     await first.getByLabel('Your name').fill('Mango Three');
     await first.getByRole('button', { name: /^(Save name|Save|Confirm)$/i }).click();

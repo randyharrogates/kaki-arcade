@@ -187,7 +187,7 @@ export const tabaoRush: GameModule<TabaoState> = {
   controllerLayout(state, id) {
     if (state.phase === 'pick' && state.players.some(p => p.id === id && !p.spectating)) {
       const layout = pickLayout(state, id);
-      return standardController({ ...layout, controls: layout.controls.map(c => c.kind === 'button' ? { ...c, label: c.button === 'face-right' ? 'Choose' : 'Back' } : c) });
+      return standardController(layout);
     }
     if (state.phase === 'tutorial' && state.tutorial && state.cooks.some(c => c.id === id)) {
       const step = state.tutorial.step;

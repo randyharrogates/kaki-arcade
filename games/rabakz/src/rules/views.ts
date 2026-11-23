@@ -11,7 +11,15 @@ import { signedPoints } from './signed';
 const FACES: readonly FaceButton[] = ['face-bottom', 'face-right', 'face-left', 'face-top'];
 export function controllerLayout(state: State, id: string): ControllerLayout {
   const layout = phaseLayout(state, id);
-  return state.phase === 'question' ? layout : standardController(layout);
+  const player = state.players.find(p => p.info.id === id);
+  const pick = state.phase === 'reveal' ? player?.answers.at(-1) : player?.pick;
+  // Before reveal, acknowledge only the already-visible lock/lock-out state.
+  // Comparing the secret correct option here would leak it through feedback.
+  const feedback = pick === null || pick === undefined ? undefined
+    : state.phase === 'question' ? state.wrong.includes(pick) ? 'error' as const : 'success' as const
+      : state.phase === 'reveal' ? pick === question(state).correct ? 'success' as const : 'error' as const : undefined;
+  const presented = { ...layout, ...(feedback ? { feedback } : {}) };
+  return layout.privatePick ? presented : standardController(presented);
 }
 function phaseLayout(state: State, id: string): ControllerLayout {
   const player = state.players.find((item) => item.info.id === id);
@@ -23,7 +31,7 @@ function phaseLayout(state: State, id: string): ControllerLayout {
     options: [{ id: 'next', label: 'Continue' }],
   }, { kind: 'text', id: 'header-heading', audience: 'not-leader', text: 'Watch the TV' }] };
   if (state.phase !== 'question') return { revision, inputEpoch: state.answerCycle ?? 0, controls: [] };
-  return { revision, inputEpoch: state.answerCycle ?? 0, controls: [{ kind: 'timer', id: 'question-time', totalMs: Math.round(questionSteps(state) * 1000 / 60), remainingMs: Math.round(remainingSteps(state) * 1000 / 60) }, ...(player.eligible ? [{
+  return { revision, privatePick: player.eligible, inputEpoch: state.answerCycle ?? 0, controls: [{ kind: 'timer', id: 'question-time', totalMs: Math.round(questionSteps(state) * 1000 / 60), remainingMs: Math.round(remainingSteps(state) * 1000 / 60) }, ...(player.eligible ? [{
     kind: 'options' as const, id: 'answer',
     options: question(state).options.map((label, index) => ({
       id: String(index), label, face: FACES[index] ?? 'face-bottom',

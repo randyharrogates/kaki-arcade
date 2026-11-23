@@ -410,6 +410,18 @@ describe('TR-020 sampled phone controls', () => {
     f.sampled.mockClear();
     return f;
   }
+  it('CTRL-002 dimming a held control neutralises its previous input', () => {
+    const f = playing();
+    f.phone.controllerInput({ control: 'move', revision: 4, phase: 'change', value: { x: 1, y: 0 } });
+    f.phone.controllerInput({ control: 'circle', revision: 4, phase: 'press', value: true });
+    f.sampled.mockClear();
+    f.dial.onControl({ v: 1, t: 'layout', rev: 5, layout: { revision: 5, controls: [
+      { kind: 'stick', id: 'move', disabled: true },
+      { kind: 'button', id: 'circle', button: 'face-right', label: 'Act', disabled: true },
+    ] } });
+    expect(f.sampled).toHaveBeenCalledExactlyOnceWith(0, { stickX: 0, stickY: 0, tilt: null });
+    f.phone.stop();
+  });
   it('NET-005 CTRL-005 disconnect clears held stick and buttons at the sender boundary', () => {
     const f = playing();
     f.phone.controllerInput({ control: 'move', revision: 4, phase: 'change', value: { x: -1, y: 0 } });
@@ -694,4 +706,29 @@ it('PERF-030 exposes named phone receipts to the development soak observer', () 
     f.dial.onControl({ v: 1, t: 'action-receipt', rev: 1, control: 'answer', value: '0', reason: null });
     expect(probe).toHaveBeenLastCalledWith(expect.objectContaining({ accepted: true, reason: null }));
   } finally { f.phone.stop(); vi.unstubAllGlobals(); }
+});
+
+it('CTRL-001 D-454 leader stick moves its own team marker while faces retain navigation', () => {
+  const f = fixture(); f.phone.join(CODE, 'Leader'); f.seat();
+  f.dial.onControl({ v:1,t:'room',phase:'lobby',players:2,leader:true,team:null });
+  f.dial.onControl({ v:1,t:'view',rev:1,view:{kind:'team-setup',epoch:42,revision:1,screen:'teams',enabled:true,players:[],error:null} });
+  f.phone.controllerInput({ control:'console-menu-stick',revision:0,phase:'change',value:{x:1,y:0} });
+  expect(f.sent.at(-1)).toMatchObject({ data:{ key:'ArrowRight', navigation:false, direct:true } });
+  f.phone.controllerInput({ control:'console-menu-stick',revision:0,phase:'change',value:{x:0,y:-1} });
+  expect(f.sent.at(-1)).toMatchObject({ data:{ key:'ArrowUp', navigation:true } });
+  f.phone.controllerInput({ control:'console-menu-choose',revision:0,phase:'press',value:true });
+  expect(f.sent.at(-1)).toMatchObject({ data:{ key:'Enter', navigation:true, direct:false } });
+  f.phone.stop();
+});
+it('CTRL-002 D-454 drops disabled stick and face outputs before the game sender', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat();
+  f.dial.onControl({ v:1,t:'room',phase:'playing',players:2,leader:true,team:null });
+  f.dial.onControl({ v:1,t:'layout',rev:1,layout:{revision:1,controls:[
+    {kind:'stick',id:'move',disabled:true}, {kind:'button',id:'act',button:'face-right',label:'Act',disabled:true},
+  ]} });
+  f.sampled.mockClear(); const sent = f.sent.length;
+  f.phone.controllerInput({ control:'move',revision:1,phase:'change',value:{x:1,y:0} });
+  f.phone.controllerInput({ control:'act',revision:1,phase:'press',value:true });
+  expect(f.sampled).not.toHaveBeenCalled(); expect(f.sent).toHaveLength(sent);
+  f.phone.stop();
 });

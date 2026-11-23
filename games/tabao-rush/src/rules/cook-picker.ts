@@ -135,7 +135,7 @@ export function pickLayout(state: TabaoState, id: string): ControllerLayout {
   return { revision: state.pickRevision ?? 0, controls: [
     { kind: 'text', id: 'header-heading', text: status },
     { kind: 'stick', id: 'move' },
-    { kind: 'button', id: 'circle', button: 'face-right', label: 'Take' },
-    { kind: 'button', id: 'cross', button: 'face-bottom', label: 'Release' },
+    { kind: 'button', id: 'circle', button: 'face-right', label: 'Choose' },
+    { kind: 'button', id: 'cross', button: 'face-bottom', label: 'Back' },
   ] };
 }

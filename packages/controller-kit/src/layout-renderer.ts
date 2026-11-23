@@ -10,7 +10,6 @@ import type { Size } from '@kaki/ui';
 import { MotionParts, SwipePart } from './motion-parts';
 import { layoutFit, layoutPartStyle } from './layout-fit';
 import { Stick } from './stick';
-import { phoneFeedback } from './feedback';
 import { pulseStatusTitle } from './status-title';
 import { DPad } from './buttons';
 import { bindControlEvents, controlHit, vibratePress } from './button-input';
@@ -56,6 +55,14 @@ function Target(props: { box?:Size; selectionFade?: boolean; id: string; label: 
     previousSelection.current = selected;
   }
   useLayoutEffect(() => {
+    const node = root.current;
+    if (!disabled || !node) return;
+    node.getAnimations().forEach(a => { a.cancel(); });
+    node.style.transform = '';
+    node.dataset.held = 'false';
+  }, [disabled]);
+
+  useLayoutEffect(() => {
     const node = root.current, old = outgoingSelection.current;
     outgoingSelection.current = null;
     if (!node || !old || reducedMotion()) return;
@@ -87,18 +94,18 @@ function Target(props: { box?:Size; selectionFade?: boolean; id: string; label: 
       hit: event => controlHit([node], event, Boolean(latest.current.face && latest.current.held)),
       onPress: () => {
         const p = latest.current;
+        if (p.disabled || p.item?.state === 'disabled') return;
         feedback(true);
-        if (p.disabled || p.item?.state === 'disabled') { phoneFeedback('error'); return; }
         vibratePress();
         if (p.held) { p.output('press', true); release = () => { p.output('release', false); }; }
         else p.output('choose', p.value);
       },
-      onRelease: () => { feedback(false); release?.(); release = undefined; },
+      onRelease: () => { if (latest.current.disabled || latest.current.item?.state === 'disabled') return; feedback(false); release?.(); release = undefined; },
     });
   }, []);
-  return h('button', { ref: root, type: 'button', class: `ka-layout-target${props.item?.image ? ' ka-layout-picture-cell' : ''}${props.item?.faceDown ? ' ka-layout-card-back' : ''}${props.face && !props.item?.faceDown ? ` ka-kit-${faceShape[props.face]}` : ''}${props.held && props.face && !props.item?.faceDown ? ' ka-layout-face' : ''}`, 'data-target': props.id, 'data-control': props.id, 'data-held': 'false', 'data-state': props.item?.state ?? 'plain', 'data-focus': String(props.item?.focus === true), 'aria-disabled':disabled, 'aria-label': props.label, 'aria-pressed': props.item?.state === undefined ? undefined : props.item.state === 'selected', style: props.item?.colour && !props.item.image && !disabled && !props.item.faceDown ? { background: colourTokenVar(props.item.colour) } : undefined }, props.item?.faceDown ? null : shape(props.face), h('span', null, props.item?.faceDown ? null : props.content ?? props.label), props.item?.badge && h('span', { class: 'ka-layout-badge', style: { backgroundColor: colourTokenVar(props.item.badge.colour) }, 'aria-label': `${props.item.badge.label ?? `Seat ${props.item.badge.text}`}${props.item.badge.tick ? ', Ready' : ''}` }, props.item.badge.text, props.item.badge.tick && h('span', { class: 'ka-layout-ready', 'aria-hidden': 'true' }, '✓')));
+  return h('button', { ref: root, type: 'button', class: `ka-layout-target${props.item?.image ? ' ka-layout-picture-cell' : ''}${props.item?.faceDown ? ' ka-layout-card-back' : ''}${props.face && !props.item?.faceDown ? ` ka-kit-${faceShape[props.face]}` : ''}${props.held && props.face && !props.item?.faceDown ? ' ka-layout-face' : ''}`, 'data-target': props.id, 'data-control': props.id, 'data-held': 'false', 'data-state': props.item?.state ?? 'plain', 'data-focus': String(props.item?.focus === true), 'aria-disabled':disabled, 'aria-label': props.face && props.disabled && ['Circle', 'Cross', 'Square', 'Triangle'].includes(props.label) ? `${({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' })[props.face]}, not used here` : props.label, 'aria-pressed': props.item?.state === undefined ? undefined : props.item.state === 'selected', style: props.item?.colour && !props.item.image && !disabled && !props.item.faceDown ? { background: colourTokenVar(props.item.colour) } : undefined }, props.item?.faceDown ? null : shape(props.face), h('span', null, props.item?.faceDown ? null : props.content ?? props.label), props.item?.badge && h('span', { class: 'ka-layout-badge', style: { backgroundColor: colourTokenVar(props.item.badge.colour) }, 'aria-label': `${props.item.badge.label ?? `Seat ${props.item.badge.text}`}${props.item.badge.tick ? ', Ready' : ''}` }, props.item.badge.text, props.item.badge.tick && h('span', { class: 'ka-layout-ready', 'aria-hidden': 'true' }, '✓')));
 }
-function Part({ control: c, layout, output, width, height, gap, readOnly = false, images }: { images?: Readonly<Record<string,string>> | undefined; readOnly?:boolean; control: LayoutPart; layout: Layout; output: LayoutEngineProps['onOutput']; width:number; height:number; gap:number }) {
+function Part({ control: c, layout, output, width, height, gap, readOnly = false, images, capture }: { capture?: { left: number; top: number; width: number; height: number } | undefined; images?: Readonly<Record<string,string>> | undefined; readOnly?:boolean; control: LayoutPart; layout: Layout; output: LayoutEngineProps['onOutput']; width:number; height:number; gap:number }) {
   const group = useRef<HTMLDivElement>(null);
   const measurement = labelMeasurementSignature(c,width,height,gap,readOnly);
   useLayoutEffect(() => {
@@ -107,17 +114,17 @@ function Part({ control: c, layout, output, width, height, gap, readOnly = false
     const rows = c.kind === 'grid' ? c.rows : Math.ceil(c.options.length/Math.max(1,optionColumns(c.options,width,height,gap)));
     return observeLabelGroup(group.current,labelCellBox(c.kind,width,height,columns,rows,gap));
   }, [measurement]);
-  const send = (phase: LayoutOutput['phase'], value: LayoutValue) => { if (!c.id.startsWith('unused-')) output(layoutOutput(layout,c.id,phase,value)); };
+  const send = (phase: LayoutOutput['phase'], value: LayoutValue) => { if (!('disabled' in c && c.disabled)) output(layoutOutput(layout,c.id,phase,value)); };
   const latest = useRef(send); latest.current = send;
   const gesture = useRef<typeof send | null>(null);
   const directions = useRef(new Map<string,typeof send>());
   let content: ComponentChildren = null;
   if (c.kind === 'timer') content = h(TimerBar, { totalMs: c.totalMs, remainingMs: c.remainingMs, paused: c.paused ?? false, revision: layout.revision });
-  if (c.kind === 'stick') content = h(Stick, { onChange: vector => {
+  if (c.kind === 'stick') content = h('div', { class: 'ka-stick-slot', 'aria-disabled': c.disabled === true }, h(Stick, { capture, disabled: c.disabled, onChange: vector => {
     gesture.current ??= latest.current;
     gesture.current('change',vector);
     if (!vector.x && !vector.y) gesture.current = null;
-  } });
+  } }));
   if (c.kind === 'dpad') content = h(DPad, { size:(width-2*gap)/3, height:(height-2*gap)/3, onPress: direction => { directions.current.set(direction,send); send('press',direction.toLowerCase()); }, onRelease: direction => { directions.current.get(direction)?.('release',direction.toLowerCase()); directions.current.delete(direction); } });
   if (c.kind === 'button') content = h(Target, { id:c.id, label:c.label, disabled:c.disabled === true, held:true, value:true, output:send, item: c.colour ? { colour:c.colour } : {}, ...(c.button.startsWith('face') ? { face:c.button as keyof typeof faceShape } : {}) });
   if (c.kind === 'text') content = h('div', { class:`ka-layout-text ka-layout-${c.tone ?? 'body'}` }, h('span',null,c.text));
@@ -477,7 +484,7 @@ export function LayoutEngine(props: LayoutEngineProps) {
     mutation.observe(header,{childList:true,subtree:true,characterData:true,attributes:true});
     return () => { resize.disconnect(); mutation.disconnect(); };
   }, [props.area.width,props.area.height,props.layout,props.isLeader]);
-  return h('div', { ref:root, class:'ka-layout-engine', 'data-picture-grid': String(props.layout.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image))), 'data-fits':String(placement.fits && panelFits), 'data-margin':String(placement.margin), 'data-gap':String(placement.gap), style:{ width:`${String(props.area.width)}px`,height:`${String(props.area.height)}px`, ...(fitScale < 1 ? { transform:`translate(${String(fit.left)}px, ${String(fit.top)}px) scale(${String(fitScale)})`, transformOrigin:'top left' } : {}), '--layout-margin':`var(--ka-space-${String(placement.margin)})`, '--layout-gap':`var(--ka-space-${String(placement.gap)})`, '--layout-grid-gap':`var(--ka-space-${String(placement.gap === 5 ? 5 : 8)})` }, 'data-revision':props.layout.revision }, h('div', { class:'ka-layout-surface-clip', 'aria-hidden':'true' }, h('div', { class:'ka-layout-surface' })), statusHeight > 0 && h(MotionParts, { statusBox:placement.status ?? undefined, layout:props.layout, leader:props.isLeader ?? false, output:props.onOutput, onReady:() => { const first = root.current?.querySelector<HTMLElement>('.ka-layout-part :is(button:not(:disabled), [tabindex], .ka-stick, [data-kind=swipe] > div)'); if (first) { if (!first.matches('button, [tabindex]')) first.tabIndex = -1; first.focus(); } } }), placement.panel && metrics && placement.fits && h('section',{ class:'ka-private-panel','aria-label':'Private display',style:{ flexDirection:metrics.widths ? 'row' : 'column',left:`${String(placement.panel.left)}px`,top:`${String(placement.panel.top)}px`,width:`${String(placement.panel.width)}px`,height:`${String(placement.panel.height)}px` } },...privateBlocks(props.privateView,props.isLeader ?? false).map((block,index) => h('div',{ key:index,class:'ka-private-block',style:{ ...(metrics.widths ? { width:`${String(metrics.widths[index] ?? 0)}px` } : {}),height:`${String(metrics.heights[index] ?? 0)}px`,...(block.kind === 'grid' ? { width:`${String(((metrics.heights[index] ?? 0)-(block.rows-1)*(placement.gap === 5 ? 5 : 8))/block.rows*block.cols+(block.cols-1)*(placement.gap === 5 ? 5 : 8))}px`,alignSelf:'center' } : {}),...(block.kind === 'cards' ? { width:`${String(block.cards.length*(metrics.heights[index] ?? 0)*PHONE.card.width/PHONE.card.height+Math.max(0,block.cards.length-1)*placement.gap)}px`,alignSelf:'center' } : {}), ...(placement.blockBoxes?.[index] ? { position:'absolute', ...layoutPartStyle(placement.blockBoxes[index]) } : {}), '--private-card-type':`var(--ka-phone-type-${(metrics.heights[index] ?? 0) < PHONE.card.height ? '21' : '34'})`, '--private-title-padding':metrics.widths && panelHeight === space[34] ? '0px' : 'var(--ka-space-5)', '--private-stat-value':`var(--ka-phone-type-${String(metrics.steps[index] ?? 21)})`  } },h(PrivateBlock,{ block,layout:props.layout,gap:placement.gap,images:props.images })))), ...placement.parts.map(p => h('div', { key:`${p.control.id}:${p.control.kind}${p.control.kind === 'button' ? p.control.button : ''}`, 'data-part':p.control.id, 'data-highlighted':String(p.control.highlighted === true), class:'ka-layout-part', style:{ ...layoutPartStyle(p), '--control-size':`${String((p.width-2*placement.gap)/3)}px`, '--control-height':`${String((p.height-2*placement.gap)/3)}px` } },h(Part,{ control:p.control,layout:props.layout,output:props.onOutput,width:p.width,height:p.height,gap:placement.gap,images:props.images }))));
+  return h('div', { ref:root, class:'ka-layout-engine', 'data-picture-grid': String(props.layout.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image))), 'data-fits':String(placement.fits && panelFits), 'data-margin':String(placement.margin), 'data-gap':String(placement.gap), style:{ width:`${String(props.area.width)}px`,height:`${String(props.area.height)}px`, ...(fitScale < 1 ? { transform:`translate(${String(fit.left)}px, ${String(fit.top)}px) scale(${String(fitScale)})`, transformOrigin:'top left' } : {}), '--layout-margin':`var(--ka-space-${String(placement.margin)})`, '--layout-gap':`var(--ka-space-${String(placement.gap)})`, '--layout-grid-gap':`var(--ka-space-${String(placement.gap === 5 ? 5 : 8)})` }, 'data-revision':props.layout.revision }, h('div', { class:'ka-layout-surface-clip', 'aria-hidden':'true' }, h('div', { class:'ka-layout-surface' })), statusHeight > 0 && h(MotionParts, { statusBox:placement.status ?? undefined, layout:props.layout, leader:props.isLeader ?? false, output:props.onOutput, onReady:() => { const first = root.current?.querySelector<HTMLElement>('.ka-layout-part :is(button:not(:disabled), [tabindex], .ka-stick, [data-kind=swipe] > div)'); if (first) { if (!first.matches('button, [tabindex]')) first.tabIndex = -1; first.focus(); } } }), placement.panel && metrics && placement.fits && h('section',{ class:'ka-private-panel','aria-label':'Private display',style:{ flexDirection:metrics.widths ? 'row' : 'column',left:`${String(placement.panel.left)}px`,top:`${String(placement.panel.top)}px`,width:`${String(placement.panel.width)}px`,height:`${String(placement.panel.height)}px` } },...privateBlocks(props.privateView,props.isLeader ?? false).map((block,index) => h('div',{ key:index,class:'ka-private-block',style:{ ...(metrics.widths ? { width:`${String(metrics.widths[index] ?? 0)}px` } : {}),height:`${String(metrics.heights[index] ?? 0)}px`,...(block.kind === 'grid' ? { width:`${String(((metrics.heights[index] ?? 0)-(block.rows-1)*(placement.gap === 5 ? 5 : 8))/block.rows*block.cols+(block.cols-1)*(placement.gap === 5 ? 5 : 8))}px`,alignSelf:'center' } : {}),...(block.kind === 'cards' ? { width:`${String(block.cards.length*(metrics.heights[index] ?? 0)*PHONE.card.width/PHONE.card.height+Math.max(0,block.cards.length-1)*placement.gap)}px`,alignSelf:'center' } : {}), ...(placement.blockBoxes?.[index] ? { position:'absolute', ...layoutPartStyle(placement.blockBoxes[index]) } : {}), '--private-card-type':`var(--ka-phone-type-${(metrics.heights[index] ?? 0) < PHONE.card.height ? '21' : '34'})`, '--private-title-padding':metrics.widths && panelHeight === space[34] ? '0px' : 'var(--ka-space-5)', '--private-stat-value':`var(--ka-phone-type-${String(metrics.steps[index] ?? 21)})`  } },h(PrivateBlock,{ block,layout:props.layout,gap:placement.gap,images:props.images })))), ...placement.parts.map(p => h('div', { key:`${p.control.id}:${p.control.kind}${p.control.kind === 'button' ? p.control.button : ''}`, 'data-part':p.control.id, 'data-highlighted':String(p.control.highlighted === true), class:'ka-layout-part', style:{ ...layoutPartStyle(p), '--control-size':`${String((p.width-2*placement.gap)/3)}px`, '--control-height':`${String((p.height-2*placement.gap)/3)}px` } },h(Part,{ capture:p.capture ? { ...p.capture, left:p.capture.left-p.left, top:p.capture.top-p.top } : undefined,control:p.control,layout:props.layout,output:props.onOutput,width:p.width,height:p.height,gap:placement.gap,images:props.images }))));
 }
 
 /** One local linear animation; label and reduced-motion steps share second boundaries. */

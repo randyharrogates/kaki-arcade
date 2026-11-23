@@ -156,3 +156,6 @@
 .ka-timer-track { flex: 1; height: var(--ka-space-5); background: var(--ka-chip); }
 .ka-timer-fill { height: 100%; background: var(--ka-accent); transform-origin: left; }
 .ka-timer span { min-width: var(--ka-space-21); }
+
+/* D-454: a layout can dim a target while its previous press is still held. */
+.ka-layout-target[aria-disabled='true'] { transform: none !important; }
