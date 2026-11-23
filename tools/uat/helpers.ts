@@ -14,7 +14,19 @@ export function trackClock(page: Page) {
   clock.runFor = async ticks => { await runFor(ticks); state.installed = true; };
   const install = clock.install.bind(clock), pauseAt = clock.pauseAt.bind(clock), resume = clock.resume.bind(clock);
   clock.install = async options => { await install(options); state.installed = true; };
-  clock.pauseAt = async time => { await pauseAt(time); state.installed = true; state.paused = true; };
+  // Slices pass `page time + 50 ms`; under load the round trip can exceed that margin and Playwright
+  // refuses a target in the past. Pausing at the earliest future time keeps the slice's intent (pause
+  // just after the moment it observed); any other error is rethrown.
+  clock.pauseAt = async time => {
+    for (let attempt = 0; ; attempt++) {
+      try { await pauseAt(time); break; }
+      catch (error) {
+        if (attempt >= 3 || !String(error).includes('Cannot fast-forward to the past')) throw error;
+        time = await page.evaluate(() => Date.now()) + 50;
+      }
+    }
+    state.installed = true; state.paused = true;
+  };
   clock.resume = async () => { await resume(); state.installed = true; state.paused = false; };
 }
 
