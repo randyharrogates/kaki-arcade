@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+const root=process.cwd(),require=createRequire(root+'/apps/web/package.json');
+const {build}=await import(pathToFileURL(require.resolve('vite')));
+const source=readFileSync('games/tabao-rush/host/room-code-versus.dom.test.ts','utf8');
+const code=source.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+const entry=root+'/games/tabao-rush/host/room-code-versus.fixture.ts';
+const bundle=await build({configFile:false,resolve:{alias:[{find:/^preact$/,replacement:require.resolve('preact')}]},build:{write:false,target:'esnext',lib:{entry,formats:['es']}},plugins:[{name:'room-probe',resolveId:id=>id===entry?id:id.startsWith('/games/')||id.startsWith('/apps/')?root+id:undefined,load:id=>id===entry?code:undefined}]});
+const output=Array.isArray(bundle)?bundle[0]:bundle;
+console.log(output.output.filter(c=>c.type==='chunk').map(c=>({name:c.fileName,pixi:Object.keys(c.modules).filter(m=>m.includes('pixi')).length})));
+console.log('Original test uses createServer + transformIndexHtml + page.goto; it does not inject any build chunk.');

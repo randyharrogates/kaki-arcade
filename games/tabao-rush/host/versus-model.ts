@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Publication uses fixed storage. */
 import { teamHudPlacement } from './card-layout';
-import { plaqueDepth } from './cook-drawing';
+import { plaqueDepth } from './plaque-depth';
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';

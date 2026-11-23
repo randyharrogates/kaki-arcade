@@ -57,7 +57,9 @@ it.each(['full','half'] as const)('PERF-024 chosen round excludes the default ba
   const assets = await preload(detail, chosen);
   expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(false);
   expect(Object.keys(assets.levelBackgrounds ?? {})).toEqual(['tutorial']);
-  expect(assets.manifestDecodedBytes).toBe(123+(detail==='half'?747192:0));  assets.destroy();
+  const fullDetailExtras = selected.atlases.filter(atlas => ['tabao-rush-items', 'tabao-rush-step-icons'].includes(atlas.set))
+    .reduce((sum, atlas) => sum + atlas.full.gpuBytes - atlas.half.gpuBytes, 0);
+  expect(assets.manifestDecodedBytes).toBe(123 + (detail === 'half' ? fullDetailExtras : 0));  assets.destroy();
   const fallback = await preload(detail, 'zi-char-full-house');
   expect(fallback.manifestDecodedBytes).toBeUndefined();
   fallback.destroy();

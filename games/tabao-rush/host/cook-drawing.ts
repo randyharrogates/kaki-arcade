@@ -15,10 +15,7 @@ export function counterDepth(row: number, height: number): number {
 export function cookDepth(projectedFeetY: number, part: number): number {
   return projectedFeetY * 10 - 1 + part * 0.1;
 }
-/** Prepared row keys keep southward cooks and held items in front of plaques. */
-export function plaqueDepth(row: number, height: number, shift = 0): number {
-  return projectY(row + 1, height) * 10 + shift * 10 + 0.25;
-}
+export { plaqueDepth } from './plaque-depth';
 export function flightDepth(groundY: number, cropKey?: number): number {
   return Math.max(groundY * 10, cropKey === undefined ? -Infinity : cropKey + 0.5);
 }

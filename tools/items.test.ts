@@ -120,8 +120,8 @@ for state in ('raw', 'chopped', 'cooked', 'burnt'):
 print('ok')
 `], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
     expect(result.trim()).toBe('ok');
-    expect(source.match(/check_icon_size\(name, mask, size\)/g)).toHaveLength(2);
-    expect(source).toContain('check_icon_mask(name, mask, icon_masks)');
+    expect(source.match(/failures\.run\(name\+'\/size', check_icon_size, name, mask, size\)/g)).toHaveLength(2);
+    expect(source.match(/failures\.run\(name\+'\/silhouette', check_icon_mask, name, mask, icon_masks\)/g)).toHaveLength(2);
     expect(source).not.toContain('scene.node_tree');
   });
   it('packs exactly reachable food appearances, containers, dishes, seven order icons and portions', () => {
