@@ -64,6 +64,7 @@ it('TR-020 resizes the mounted controller from 844 × 390 to 932 × 430 with cle
       expect(placement.fits).toBe(true);
       expect(geometry.boxes.filter(box => box.face)).toHaveLength(4);
       for (const box of geometry.boxes) {
+        // Edge rects are fractional after flex layout; 0.5 px absorbs sub-pixel rounding only. Pair gaps below take no allowance.
         for (const clearance of box.clearances) expect(clearance).toBeGreaterThanOrEqual(placement.margin - 0.5);
         if (box.face) {
           expect(box.width).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);

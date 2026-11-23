@@ -72,7 +72,7 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 RZ-012 TR-064 C-96 cook-long Cloud Noodl
         await expect.poll(() => header.locator('.ka-controller-heading').allTextContents()).toEqual(['Watch the TV']);
         expect(await header.locator('.ka-controller-badge').allTextContents()).toEqual(teams ? ['Red team'] : []);
       }
-      if (screen === 'cook-long' && width === 390) {
+      if (screen === 'cook-long' && (width === 390 || ((width === 375 || width === 360) && teams))) {
         const heading = await header.locator('.ka-controller-heading').evaluate(node => {
           const box = node.getBoundingClientRect(), parent = node.closest('.ka-controller-header');
           if (!parent) throw Error('Missing header');

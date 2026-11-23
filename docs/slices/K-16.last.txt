@@ -1,12 +1,12 @@
-K-16 round 4: cook-long + teams portrait overlap fixed in app CSS.
-Cause: cook selection's 63px identity minimum overrode team-aware C-96.
-Fixed team selection minimum: 83px, including seat, chip, gaps and nickname.
-Nickname yields to 5px; full-name title and ellipsis retained.
-360px layout leaves 118px for the whole 13px-token cook instruction.
-Menu/Leave targets, heading text and every browser assertion unchanged.
-Added scoped CSS-rule and fractional track-budget Node regression.
-11 Node tests passed with VITEST_MAX_WORKERS=2.
-Root/build tsc, changed ESLint and design lint passed.
-Evidence: uat/evidence/K-16/round4/; round-4 old→new table appended.
-No git commands or DOM test runs.
-Integrator browser run and rendered-fit review remain required.
+K-16 round 5: team cook heading gains 8px from spare action inset.
+Scoped right padding: full 89px action + 21px → full action + 13px.
+Heading capacity at 360/375px: 118/133px → 126/141px.
+Real cook-long copy measures 120.42138671875px at 13px system body font.
+Node regression reads fixture copy and sums recorded native glyph advances.
+Old 118px budget explicitly fails; nickname retains its 5px minimum.
+Seat, chip, connection and full-size Menu/Leave retained; tokens only.
+11 Node tests pass with VITEST_MAX_WORKERS=2; both tsc builds pass.
+Changed ESLint and design lint pass; evidence: uat/evidence/K-16/round5/.
+Integrator DOM edits preserved; no git commands or DOM test runs.
+Round 5 old→new table and Close-out appended to docs/slices/K-16.md.
+Integrator combined browser verification and rendered review remain required.

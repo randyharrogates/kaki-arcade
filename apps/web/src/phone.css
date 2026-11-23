@@ -437,6 +437,8 @@
 @media (orientation: portrait) and (max-width: 667px) {
   .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) {
     grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-5) + var(--ka-space-34)), 1fr) minmax(0, max-content) auto auto;
+    /* Keep the full action width; its spare 21px inset yields one token step. */
+    padding-right: calc(var(--ka-button-in-play-width-floor) + var(--ka-space-13));
   }
   .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-player:has(.ka-controller-badge) strong { min-width: var(--ka-space-5); }
 }
