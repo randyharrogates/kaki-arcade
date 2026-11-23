@@ -489,5 +489,5 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     view.phase === 'tutorial' ? [] : panels.contentReservations()));
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const entry of occluders)entry.sprite.texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); const occluderTextures = occluders.map(entry => entry.sprite.texture); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const texture of occluderTextures)texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };
 }
