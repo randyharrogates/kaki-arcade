@@ -1,0 +1,1115 @@
+{
+  "slice": "C-29d-production-chip",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs C-29d-production-chip --production --frames --phones 3 --timeout-min 20 --max-mb 32 --out t30r3c-1124",
+  "commit": "31b95cec17ff6bfced73f312869d842a52083f9d",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "check production HTML",
+      "ms": 6.7491659999996045,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "install host clock",
+      "ms": 4.355040999999801,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 911.3745830000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 32.94645799999989,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 45.33008299999983,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 45.96424999999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Pick a game",
+      "ms": 15.821374999999534,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 528.9688749999996,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 244.13529199999994,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 242.51558300000033,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 192.06674999999996,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 220.81729199999972,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 152.24483299999974,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 2162.259415999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 1962.6254590000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.8051670000004378,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1612.368457999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 2005.8450840000005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.3234169999996084,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture wok-kaki-tutorial",
+      "ms": 9086.461584,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1692.8458750000027,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 238.35866700000042,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "press tutorial button",
+      "ms": 20.804833000001963,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (200 ms)",
+      "ms": 623.5015830000011,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "tutorial input acknowledgement",
+      "ms": 751.8103750000009,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 269.18595800000185,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 282.0565000000024,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 266.01483299999745,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 310.81487500000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 272.70224999999846,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 276.6305829999983,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 283.9280829999989,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 311.0786670000016,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 269.98962499999834,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "kitchen",
+      "ms": 0.8671250000006694,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 1791.460916,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.263582999999926,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1800.760957999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 1890.5295000000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.2863749999996799,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1801.811916999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 1829.771667000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 0.9677499999961583,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture wok-kaki-kitchen",
+      "ms": 8656.078792,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "tabao-rush: production chip flow",
+      "ms": 30867.847625000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 828.2967919999937,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 29.47437500000524,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 30.50237499999639,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 30.11858399999619,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Pick a game",
+      "ms": 35.33208300000115,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 222.60845800000243,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 300.9337499999965,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 227.74754199999734,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 191.0102920000063,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 238.41712499999994,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 354.0258329999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 363.4361250000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 2.292042000000947,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 350.97308399999747,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 365.70612500000425,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.73808299999655,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture ali-bomb-memorise",
+      "ms": 2795.734666999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": ".pp-table[data-phase=\"pick\"]",
+      "ms": 11789.918750000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 490.2468749999971,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 337.68579200000386,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.4160000000047148,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 367.5285839999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 369.09175000000687,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 3.5757079999966663,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture ali-bomb-pick",
+      "ms": 2936.368417000005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "peek-poker: production chip flow",
+      "ms": 20953.726000000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 811.1869579999984,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 28.619458000001032,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 31.607875000001513,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 30.92987500000163,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Pick a game",
+      "ms": 36.03941699999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 230.27141600000323,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 213.60204199999862,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 281.5635409999959,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 230.45650000000023,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 201.4634159999987,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 205.52966600000218,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 191.0057089999973,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 209.19362499999988,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 242.29729200000293,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 357.5214999999953,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 349.66424999999435,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 2.3008330000011483,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 364.50912499999686,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 354.515625,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 2.429374999999709,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture rabakz-question",
+      "ms": 2807.916290999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 446.65716599999723,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 355.341124999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 3.2422909999950207,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click TV Resume",
+      "ms": 23.253208999994968,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 457.9962910000031,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Resume acknowledged: pause dismissed",
+      "ms": 0.9165420000063023,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": ".rz-frame[data-reveal=\"true\"]",
+      "ms": 176.66095900000073,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 918.9786669999958,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 692.0634170000048,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.2762499999953434,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 347.55241699999897,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 373.5364590000099,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 3.8230839999887394,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture rabakz-reveal",
+      "ms": 3686.4833750000034,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1086.352291999996,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 3706.7804999999935,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 3686.2921659999993,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 3664.2621250000084,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 3782.7022089999955,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Rabakz results",
+      "ms": 17137.49541599999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 943.309500000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 588.3966250000085,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 3.4803329999995185,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 361.1335420000105,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 361.9623330000031,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 1.3737089999922318,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture rabakz-results",
+      "ms": 3615.842000000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 342.1118339999957,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 370.4202499999956,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 5.362333999990369,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 354.40691700000025,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "settle room chip measurement and fade",
+      "ms": 367.06750000000466,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "room chip settled",
+      "ms": 2.2301670000015292,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture rabakz-chip-reduced-motion",
+      "ms": 2802.0080420000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "rabakz: production chip flow",
+      "ms": 35790.56804099999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "cleanup clock.resume",
+      "ms": 0.6033329999918351,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-wok-kaki-tutorial-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-wok-kaki-tutorial-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-tutorial-to-kitchen-chip-clearance-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-tutorial-to-kitchen-chip-clearance-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-tutorial-to-kitchen-chip-clearance-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-tutorial-to-kitchen-chip-clearance-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-tutorial-to-kitchen-chip-clearance-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-tutorial-to-kitchen-chip-clearance-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-tutorial-to-kitchen-chip-clearance-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-tutorial-to-kitchen-chip-clearance-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-tutorial-to-kitchen-chip-clearance-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-tutorial-to-kitchen-chip-clearance-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-wok-kaki-kitchen-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-wok-kaki-kitchen-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-ali-bomb-memorise-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-ali-bomb-memorise-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-ali-bomb-pick-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-ali-bomb-pick-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-rabakz-question-1920.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "21-host-rabakz-question-1280.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "22-host-chosen-pause-chip.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-rabakz-reveal-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-rabakz-reveal-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-rabakz-results-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-rabakz-results-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-rabakz-chip-reduced-motion-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-rabakz-chip-reduced-motion-1280.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-wok-kaki-tutorial-1920.jpg",
+    "02-host-wok-kaki-tutorial-1280.jpg",
+    "03-host-tutorial-to-kitchen-chip-clearance-frame01.jpg",
+    "04-host-tutorial-to-kitchen-chip-clearance-frame02.jpg",
+    "05-host-tutorial-to-kitchen-chip-clearance-frame03.jpg",
+    "06-host-tutorial-to-kitchen-chip-clearance-frame04.jpg",
+    "07-host-tutorial-to-kitchen-chip-clearance-frame05.jpg",
+    "08-host-tutorial-to-kitchen-chip-clearance-frame06.jpg",
+    "09-host-tutorial-to-kitchen-chip-clearance-frame07.jpg",
+    "10-host-tutorial-to-kitchen-chip-clearance-frame08.jpg",
+    "11-host-tutorial-to-kitchen-chip-clearance-frame09.jpg",
+    "12-host-tutorial-to-kitchen-chip-clearance-frame10.jpg",
+    "13-strip-tutorial-to-kitchen-chip-clearance.jpg",
+    "14-host-wok-kaki-kitchen-1920.jpg",
+    "15-host-wok-kaki-kitchen-1280.jpg",
+    "16-host-ali-bomb-memorise-1920.jpg",
+    "17-host-ali-bomb-memorise-1280.jpg",
+    "18-host-ali-bomb-pick-1920.jpg",
+    "19-host-ali-bomb-pick-1280.jpg",
+    "20-host-rabakz-question-1920.jpg",
+    "21-host-rabakz-question-1280.jpg",
+    "22-host-chosen-pause-chip.jpg",
+    "23-host-rabakz-reveal-1920.jpg",
+    "24-host-rabakz-reveal-1280.jpg",
+    "25-host-rabakz-results-1920.jpg",
+    "26-host-rabakz-results-1280.jpg",
+    "27-host-rabakz-chip-reduced-motion-1920.jpg",
+    "28-host-rabakz-chip-reduced-motion-1280.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-wok-kaki-tutorial-1920.jpg",
+      "bytes": 229343
+    },
+    {
+      "file": "02-host-wok-kaki-tutorial-1280.jpg",
+      "bytes": 126617
+    },
+    {
+      "file": "03-host-tutorial-to-kitchen-chip-clearance-frame01.jpg",
+      "bytes": 241054
+    },
+    {
+      "file": "04-host-tutorial-to-kitchen-chip-clearance-frame02.jpg",
+      "bytes": 269440
+    },
+    {
+      "file": "05-host-tutorial-to-kitchen-chip-clearance-frame03.jpg",
+      "bytes": 275829
+    },
+    {
+      "file": "06-host-tutorial-to-kitchen-chip-clearance-frame04.jpg",
+      "bytes": 271676
+    },
+    {
+      "file": "07-host-tutorial-to-kitchen-chip-clearance-frame05.jpg",
+      "bytes": 272017
+    },
+    {
+      "file": "08-host-tutorial-to-kitchen-chip-clearance-frame06.jpg",
+      "bytes": 272017
+    },
+    {
+      "file": "09-host-tutorial-to-kitchen-chip-clearance-frame07.jpg",
+      "bytes": 271673
+    },
+    {
+      "file": "10-host-tutorial-to-kitchen-chip-clearance-frame08.jpg",
+      "bytes": 271673
+    },
+    {
+      "file": "11-host-tutorial-to-kitchen-chip-clearance-frame09.jpg",
+      "bytes": 271673
+    },
+    {
+      "file": "12-host-tutorial-to-kitchen-chip-clearance-frame10.jpg",
+      "bytes": 271724
+    },
+    {
+      "file": "13-strip-tutorial-to-kitchen-chip-clearance.jpg",
+      "bytes": 2727581
+    },
+    {
+      "file": "14-host-wok-kaki-kitchen-1920.jpg",
+      "bytes": 271818
+    },
+    {
+      "file": "15-host-wok-kaki-kitchen-1280.jpg",
+      "bytes": 147436
+    },
+    {
+      "file": "16-host-ali-bomb-memorise-1920.jpg",
+      "bytes": 345811
+    },
+    {
+      "file": "17-host-ali-bomb-memorise-1280.jpg",
+      "bytes": 189276
+    },
+    {
+      "file": "18-host-ali-bomb-pick-1920.jpg",
+      "bytes": 393696
+    },
+    {
+      "file": "19-host-ali-bomb-pick-1280.jpg",
+      "bytes": 206223
+    },
+    {
+      "file": "20-host-rabakz-question-1920.jpg",
+      "bytes": 261390
+    },
+    {
+      "file": "21-host-rabakz-question-1280.jpg",
+      "bytes": 159799
+    },
+    {
+      "file": "22-host-chosen-pause-chip.jpg",
+      "bytes": 156228
+    },
+    {
+      "file": "23-host-rabakz-reveal-1920.jpg",
+      "bytes": 261330
+    },
+    {
+      "file": "24-host-rabakz-reveal-1280.jpg",
+      "bytes": 161350
+    },
+    {
+      "file": "25-host-rabakz-results-1920.jpg",
+      "bytes": 229265
+    },
+    {
+      "file": "26-host-rabakz-results-1280.jpg",
+      "bytes": 145884
+    },
+    {
+      "file": "27-host-rabakz-chip-reduced-motion-1920.jpg",
+      "bytes": 229280
+    },
+    {
+      "file": "28-host-rabakz-chip-reduced-motion-1280.jpg",
+      "bytes": 145882
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 11493
+    },
+    {
+      "file": "run.json",
+      "bytes": 25880
+    }
+  ],
+  "totalBytes": 9114395,
+  "maxBytes": 33554432
+}

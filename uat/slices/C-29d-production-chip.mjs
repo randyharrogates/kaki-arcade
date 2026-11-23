@@ -1,4 +1,5 @@
 import '../../tools/uat/register.mjs';
+const { duration } = await import('../../packages/ui/src/motion-tokens');
 const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
 const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
 const { readyPhones } = await import('../../tools/uat/cook-picker');
@@ -31,14 +32,24 @@ export default async function productionChip(h) {
       assert.ok(await changed(), 'Input acknowledged');
     });
   }
+  // RoomCode measures after slow; fadeChip then enters/crossfades over base.
+  // Real-time waits alone cannot settle either on the paused host timeline.
+  async function settleChip() {
+    await budgetStep(h, 'settle room chip measurement and fade', () => h.host.clock.runFor(duration.slow + duration.base), 15000);
+    await until(async () => await h.host.locator('.room-code-chip:not([data-outgoing])').evaluateAll(chips =>
+      chips.length === 1 && chips.every(el => getComputedStyle(el).opacity === '1' && el.getAnimations().length === 0)
+      && !document.querySelector('.room-code-chip[data-outgoing]')), 'room chip settled');
+  }
   /** @param {string} name */
   async function capture(name) {
     return budgetStep(h, `capture ${name}`, async () => {
       for (const [width, height] of [[1920, 1080], [1280, 720]]) {
         assert.ok(width && height); await resizeViewport(h.host, { width, height });
         await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
+        await settleChip();
         const chip = h.host.locator('.room-code-chip:not([data-outgoing])');
         assert.ok(await chip.isVisible(), `${name}: chip visible`);
+        assert.equal(await chip.evaluate(el => getComputedStyle(el).opacity), '1', `${name}: chip fully opaque at capture`);
         if(name.startsWith('wok-kaki'))assert.equal(await chip.getAttribute('data-fit'),'fits',`${name}: chip must avoid reserved content`);
         assert.equal((await chip.locator('strong').innerText()).replace(/\s/g, ''), h.code);
         await h.shot(`${name}-${String(width)}`);
@@ -81,12 +92,16 @@ export default async function productionChip(h) {
             await budgetStep(h, 'clock.runFor blocked (100 ms)', () => h.host.clock.runFor(100), 15000);
           } });
           await strip; await until(async () => !await tutorial.isVisible(), 'kitchen');
+          await settleChip();
           await capture('wok-kaki-kitchen');
           const chip=h.host.locator('.room-code-chip:not([data-outgoing])');
           const rect=await chip.boundingBox();assert.ok(rect);
           // D-461 places the compact code in the right HUD column.
           const scale=1280/1920;
-          assert.ok(rect.x>=ROOM_SLOT.x*scale && rect.y>=ROOM_SLOT.y*scale && rect.x+rect.width<=(ROOM_SLOT.x+ROOM_SLOT.width)*scale && rect.y+rect.height<=(ROOM_SLOT.y+ROOM_SLOT.height)*scale,'Kitchen chip stays in the right HUD column');
+          // Both sides are rounded to 1/64 px before comparing: an allowance of at most 1/64 px, as R-04 uses (-1/64).
+          // The 1280 slot edge (1243.333…) is not representable; the measured excess was 4e-5 px of float noise.
+          const lu=(/** @type {number} */ v)=>Math.round(v*64)/64;
+          assert.ok(lu(rect.x)>=lu(ROOM_SLOT.x*scale) && lu(rect.y)>=lu(ROOM_SLOT.y*scale) && lu(rect.x+rect.width)<=lu((ROOM_SLOT.x+ROOM_SLOT.width)*scale) && lu(rect.y+rect.height)<=lu((ROOM_SLOT.y+ROOM_SLOT.height)*scale),`Kitchen chip stays in the right HUD column: chip ${JSON.stringify(rect)}, slot ${JSON.stringify({x:ROOM_SLOT.x*scale,y:ROOM_SLOT.y*scale,right:(ROOM_SLOT.x+ROOM_SLOT.width)*scale,bottom:(ROOM_SLOT.y+ROOM_SLOT.height)*scale})}`);
         } else {
           const first = game === 'peek-poker' ? '.pp-table[data-phase="memorise"]' : '.rz-question';
           await h.host.locator(first).waitFor();
@@ -96,6 +111,8 @@ export default async function productionChip(h) {
             await h.host.keyboard.press('Escape'); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(400);
             assert.ok(await h.host.locator('.host-pause').isVisible(), 'Chosen pause opens during question');
             assert.ok(await h.host.locator('.room-code-chip:not([data-outgoing])').isVisible(), 'Chip survives chosen pause');
+            await settleChip();
+            assert.equal(await h.host.locator('.room-code-chip:not([data-outgoing])').evaluate(el => getComputedStyle(el).opacity), '1', 'Paused chip fully opaque at capture');
             await h.shot('chosen-pause-chip');
             await budgetStep(h, 'click TV Resume', () => h.host.getByRole('button', { name: 'Resume', exact: true }).click()); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(400);
           }

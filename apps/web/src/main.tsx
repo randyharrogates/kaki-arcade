@@ -1,5 +1,6 @@
 document.documentElement.setAttribute('data-entry', 'run');
 import { supportDecision } from './support';
+import { loadShellRoute } from './shell-route-loader';
 import type { SupportEnvironment } from './support';
 import { BrowserNotSupported } from './BrowserNotSupported';
 import { installFavicon } from './favicon';
@@ -14,7 +15,7 @@ function ShellRoute({ host }: { host: boolean }) {
   const [route, setRoute] = useState<ComponentType | null>(null);
   useLayoutEffect(() => {
     let active = true;
-    const loading = host ? import('./host-route').then(module => module.HostLobby) : import('./landing-route').then(module => module.Landing);
+    const loading = loadShellRoute(host);
     void loading.then(component => { if (active) setRoute(() => component); });
     return () => { active = false; };
   }, [host]);

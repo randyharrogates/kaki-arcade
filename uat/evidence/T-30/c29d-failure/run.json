@@ -1,0 +1,426 @@
+{
+  "slice": "C-29d-production-chip",
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Kitchen chip stays in the right HUD column\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/C-29d-production-chip.mjs:89:18\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:231:16)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:231:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async productionChip (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/C-29d-production-chip.mjs:51:7)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:15:3",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs C-29d-production-chip --production --frames --phones 3 --timeout-min 20 --max-mb 32 --out batch3b-1124",
+  "commit": "31b95cec17ff6bfced73f312869d842a52083f9d",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "check production HTML",
+      "ms": 5.29037500000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "install host clock",
+      "ms": 3.606582999999773,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 885.8623750000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 37.02258299999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 45.002166999999645,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Join",
+      "ms": 44.903749999999945,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "click Pick a game",
+      "ms": 26.080041999999594,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 545.7475840000006,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 241.78145800000038,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 225.5797080000002,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 119.50950000000012,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 228.99583299999995,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 166.9144580000002,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1755.9522080000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1592.7930830000005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture wok-kaki-tutorial",
+      "ms": 4709.027250000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1694.378417,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 264.10620799999924,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "press tutorial button",
+      "ms": 13.240374999999403,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (200 ms)",
+      "ms": 603.2186669999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "tutorial input acknowledgement",
+      "ms": 723.027333,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 304.38604099999975,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 276.4306660000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 275.36495900000045,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 266.1068329999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 338.89491700000144,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 300.42904199999975,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 318.3360829999983,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 262.93912499999715,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (100 ms)",
+      "ms": 316.47179099999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "kitchen",
+      "ms": 1.1048329999975977,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1733.3057499999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "clock.runFor blocked (600 ms)",
+      "ms": 1753.958125000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "capture wok-kaki-kitchen",
+      "ms": 4833.105082999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "tabao-rush: production chip flow",
+      "ms": 20880.099082999997,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: Kitchen chip stays in the right HUD column\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/C-29d-production-chip.mjs:89:18\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:231:16)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:231:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async productionChip (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/C-29d-production-chip.mjs:51:7)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:15:3",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-wok-kaki-tutorial-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-wok-kaki-tutorial-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-tutorial-to-kitchen-chip-clearance-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-tutorial-to-kitchen-chip-clearance-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-tutorial-to-kitchen-chip-clearance-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-tutorial-to-kitchen-chip-clearance-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-tutorial-to-kitchen-chip-clearance-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-tutorial-to-kitchen-chip-clearance-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-tutorial-to-kitchen-chip-clearance-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-tutorial-to-kitchen-chip-clearance-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-tutorial-to-kitchen-chip-clearance-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-tutorial-to-kitchen-chip-clearance-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-wok-kaki-kitchen-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-wok-kaki-kitchen-1280.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-wok-kaki-tutorial-1920.jpg",
+    "02-host-wok-kaki-tutorial-1280.jpg",
+    "03-host-tutorial-to-kitchen-chip-clearance-frame01.jpg",
+    "04-host-tutorial-to-kitchen-chip-clearance-frame02.jpg",
+    "05-host-tutorial-to-kitchen-chip-clearance-frame03.jpg",
+    "06-host-tutorial-to-kitchen-chip-clearance-frame04.jpg",
+    "07-host-tutorial-to-kitchen-chip-clearance-frame05.jpg",
+    "08-host-tutorial-to-kitchen-chip-clearance-frame06.jpg",
+    "09-host-tutorial-to-kitchen-chip-clearance-frame07.jpg",
+    "10-host-tutorial-to-kitchen-chip-clearance-frame08.jpg",
+    "11-host-tutorial-to-kitchen-chip-clearance-frame09.jpg",
+    "12-host-tutorial-to-kitchen-chip-clearance-frame10.jpg",
+    "13-strip-tutorial-to-kitchen-chip-clearance.jpg",
+    "14-host-wok-kaki-kitchen-1920.jpg",
+    "15-host-wok-kaki-kitchen-1280.jpg",
+    "16-host-failure.png",
+    "18-phone2-failure.png",
+    "19-phone3-failure.png",
+    "17-phone1-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-wok-kaki-tutorial-1920.jpg",
+      "bytes": 218518
+    },
+    {
+      "file": "02-host-wok-kaki-tutorial-1280.jpg",
+      "bytes": 116106
+    },
+    {
+      "file": "03-host-tutorial-to-kitchen-chip-clearance-frame01.jpg",
+      "bytes": 218518
+    },
+    {
+      "file": "04-host-tutorial-to-kitchen-chip-clearance-frame02.jpg",
+      "bytes": 257234
+    },
+    {
+      "file": "05-host-tutorial-to-kitchen-chip-clearance-frame03.jpg",
+      "bytes": 259761
+    },
+    {
+      "file": "06-host-tutorial-to-kitchen-chip-clearance-frame04.jpg",
+      "bytes": 259761
+    },
+    {
+      "file": "07-host-tutorial-to-kitchen-chip-clearance-frame05.jpg",
+      "bytes": 260034
+    },
+    {
+      "file": "08-host-tutorial-to-kitchen-chip-clearance-frame06.jpg",
+      "bytes": 260051
+    },
+    {
+      "file": "09-host-tutorial-to-kitchen-chip-clearance-frame07.jpg",
+      "bytes": 259741
+    },
+    {
+      "file": "10-host-tutorial-to-kitchen-chip-clearance-frame08.jpg",
+      "bytes": 259741
+    },
+    {
+      "file": "11-host-tutorial-to-kitchen-chip-clearance-frame09.jpg",
+      "bytes": 259741
+    },
+    {
+      "file": "12-host-tutorial-to-kitchen-chip-clearance-frame10.jpg",
+      "bytes": 259800
+    },
+    {
+      "file": "13-strip-tutorial-to-kitchen-chip-clearance.jpg",
+      "bytes": 2598675
+    },
+    {
+      "file": "14-host-wok-kaki-kitchen-1920.jpg",
+      "bytes": 260152
+    },
+    {
+      "file": "15-host-wok-kaki-kitchen-1280.jpg",
+      "bytes": 141393
+    },
+    {
+      "file": "16-host-failure.png",
+      "bytes": 481379
+    },
+    {
+      "file": "17-phone1-failure.png",
+      "bytes": 188472
+    },
+    {
+      "file": "18-phone2-failure.png",
+      "bytes": 189556
+    },
+    {
+      "file": "19-phone3-failure.png",
+      "bytes": 189359
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 4889
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 12446
+    },
+    {
+      "file": "run.json",
+      "bytes": 12368
+    }
+  ],
+  "totalBytes": 6967732,
+  "maxBytes": 33554432
+}
