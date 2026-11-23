@@ -1,12 +1,9 @@
-T-27 r1 — TR-055, TR-041; D-464
-Cucumber: tile 24/facing 0 → tile 30/facing 2; south tile 38 is floor.
-Runtime target, source JSON, guided/recovery tests, fixture checks and T-10 route updated.
-Full ≥13 px ink-to-ring sweep unchanged and passing; no assertions weakened.
-Added crate south-floor, wall/counter rejection, facing and reachability coverage.
-Tutorial rerun: 13/13 pass; host ring sweep and fixture tests pass.
-Root/build tsc, changed ESLint, design lint, node --check and Python 7/7 pass.
-Asset-dependent checks fail: assets/dist/manifest.json absent; bake test unchanged.
-Export test: 14/15 pass; out-of-lane line 91 still expects 24/facing 0.
-Integrator: change that expectation to 30/facing 2; re-render/pack, inspect and run T-10.
-Details and old→new table: docs/slices/T-27.md.
-No git commands, rendering, packing, dependencies or shared tracker edits.
+T-27 r2 — TR-055, TR-041
+Shared crateFaults validates runtime/source floor, facing, reachability and targeting.
+Real runtime/source pair returns []; runtime and source tile-38 counter/wall copies fail.
+Every-crate runtime counter/wall rejection retained through the shared validator.
+Explicit tile 24 wall and tile 30 Cucumber/facing assertions retained.
+Tutorial test: 13/13 pass; root tsc -b: pass; file ESLint: pass.
+Round 2 and old→new expectations appended to docs/slices/T-27.md.
+Round 1 integrator render/UAT and export-test requests remain outstanding.
+No git commands run.

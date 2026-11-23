@@ -8,7 +8,7 @@ import type { StepInputs } from '@kaki/platform';
 import { makePlayers } from '@kaki/platform/kit';
 import { tabaoRush } from './game';
 import { TUTORIAL_LEVEL, TUTORIAL_STEPS } from './tutorial';
-import { inventory, type Item, type TabaoState } from './state';
+import { inventory, type Item, type TabaoState, type Tile } from './state';
 import { COOK_STEPS, WORK_STEPS } from './stations';
 import { checkRecipe } from './recipes';
 function begin(count: number, firstInRoom = true) {
@@ -122,27 +122,45 @@ it('TR-055 TR-041 tutorial crates have unobstructed south floor and reachable ma
   const source=JSON.parse(readFileSync(new URL('../../../../assets/src/tabao-rush/levels/tutorial.json',import.meta.url),'utf8')) as {
     collision:string[];stations:{id:string;tile:number;facing:number}[];
   };
-  const reached=new Set<number>(),queue=TUTORIAL_LEVEL.spawns.map(p=>Math.floor(p.y)*8+Math.floor(p.x));
-  for(const tile of queue){
-    if(reached.has(tile)||TUTORIAL_LEVEL.tiles[tile]?.kind!=='floor')continue;
-    reached.add(tile);
-    for(const next of [tile-8,tile+8,tile-1,tile+1]){
-      if(next>=0&&next<48&&Math.abs(next%8-tile%8)<=1&&!reached.has(next))queue.push(next);
+  function crateFaults(tiles: readonly Tile[], collision: readonly string[]): string[] {
+    const faults:string[]=[];
+    const level={...TUTORIAL_LEVEL,tiles};
+    const reached=new Set<number>(),queue=level.spawns.map(p=>Math.floor(p.y)*8+Math.floor(p.x));
+    for(const tile of queue){
+      if(reached.has(tile)||tiles[tile]?.kind!=='floor')continue;
+      reached.add(tile);
+      for(const next of [tile-8,tile+8,tile-1,tile+1]){
+        if(next>=0&&next<48&&Math.abs(next%8-tile%8)<=1&&!reached.has(next))queue.push(next);
+      }
     }
+    for(const [tile,entry] of tiles.entries()){
+      if(entry.kind!=='station'||!entry.ingredient)continue;
+      if(tiles[tile+8]?.kind!=='floor')faults.push(`${String(tile)}: runtime south tile must be floor`);
+      if(collision[tile+8]!=='floor')faults.push(`${String(tile)}: source south tile must be floor`);
+      if(!source.stations.some(station=>station.id===entry.stationId&&station.tile===tile&&station.facing===2)){
+        faults.push(`${String(tile)}: source facing must point south`);
+      }
+      if((entry.facing ?? 2)!==2)faults.push(`${String(tile)}: runtime facing must point south`);
+      if(!reached.has(tile+8))faults.push(`${String(tile)}: south approach must be reachable`);
+      if(targetTile(level,tile%8+0.5,Math.floor(tile/8)+1.5,6)!==tile){
+        faults.push(`${String(tile)}: approach must target the crate`);
+      }
+    }
+    return faults;
   }
-  const southIsFloor=(tiles:readonly {kind:string}[],tile:number)=>tiles[tile+8]?.kind==='floor';
+  expect(crateFaults(TUTORIAL_LEVEL.tiles,source.collision)).toEqual([]);
   for(const [tile,entry] of TUTORIAL_LEVEL.tiles.entries()){
     if(entry.kind!=='station'||!entry.ingredient)continue;
-    expect(southIsFloor(TUTORIAL_LEVEL.tiles,tile)).toBe(true);
-    expect(source.collision[tile+8]).toBe('floor');
-    expect(source.stations).toContainEqual(expect.objectContaining({id:entry.stationId,tile,facing:2}));
-    expect(entry.facing ?? 2).toBe(2);
-    expect(reached.has(tile+8)).toBe(true);
-    expect(targetTile(TUTORIAL_LEVEL,tile%8+0.5,Math.floor(tile/8)+1.5,6)).toBe(tile);
-    for(const kind of ['counter','wall']){
+    for(const kind of ['counter','wall'] as const){
       const blocked=TUTORIAL_LEVEL.tiles.map((value,index)=>index===tile+8?{kind}:value);
-      expect(southIsFloor(blocked,tile)).toBe(false);
+      expect(crateFaults(blocked,source.collision)).not.toEqual([]);
     }
+  }
+  for(const kind of ['counter','wall'] as const){
+    const tiles=TUTORIAL_LEVEL.tiles.map((value,index)=>index===38?{kind}:value);
+    expect(crateFaults(tiles,source.collision)).not.toEqual([]);
+    const collision=source.collision.map((value,index)=>index===38?kind:value);
+    expect(crateFaults(TUTORIAL_LEVEL.tiles,collision)).not.toEqual([]);
   }
   expect(TUTORIAL_LEVEL.tiles[24]?.kind).toBe('wall');
   expect(TUTORIAL_LEVEL.tiles[30]).toMatchObject({ingredient:'cucumber',facing:2});
