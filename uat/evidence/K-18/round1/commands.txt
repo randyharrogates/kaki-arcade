@@ -1,0 +1,11 @@
+VITEST_MAX_WORKERS=2 pnpm exec vitest run packages/controller-kit/src/face-caption.test.ts packages/controller-kit/src/controller-layout-checks.test.ts packages/controller-kit/src/layout-label.test.ts packages/controller-kit/src/layout-renderer.test.ts packages/controller-kit/src/motion-parts.test.ts packages/controller-kit/src/motion-step.test.ts packages/controller-kit/src/panel-ink.test.ts packages/controller-kit/src/selection-contrast.test.ts packages/platform/src/game/private-layout-overlap.test.ts apps/web/src/phone-menu.test.ts
+Exit: 0; 10 files, 164 tests passed.
+pnpm exec tsc -b
+Exit: 0
+pnpm exec tsc -b tsconfig.build.json
+Exit: 0
+pnpm exec eslint packages/controller-kit/src/face-caption.test.ts --max-warnings 0
+Exit: 0
+node tools/lint_design.mjs
+Exit: 0; 804 files scanned.
+Initial ESLint invocation also named layout.css; exit 1 because CSS has no matching ESLint configuration. Preserved in eslint-css-unsupported.log; corrected invocation covers changed TypeScript. CSS is covered by design lint.

@@ -1,0 +1,6 @@
+K-18 round 1 ready for integrator review (CTRL-001, CTRL-002).
+Changed layout.css caption clamp to phone step 13; retained size containment for cq-based SVG sizing. Added face-caption.test.ts.
+PASS: 10 Node files / 164 tests; both requested tsc builds; ESLint changed TypeScript; design lint.
+Label fit: Triangle 50.713 px; 98 px face stack 65 px; caption corner radius 41.221 < inner radius 44 px. Uniform D-328 scale preserves fit.
+Evidence: uat/evidence/K-18/round1/; details and browser requests: docs/slices/K-18.md.
+No git or browser runs; post-fix UAT and independent review pending.

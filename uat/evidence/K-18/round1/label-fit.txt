@@ -1,0 +1,22 @@
+CTRL-001 / CTRL-002: arithmetic only; no browser run.
+Font: assets/src/fonts/dm-sans/DMSans-Bold.ttf; Pillow 11.1.0 FreeType advance widths at 1300 px / 100 (unhinted 13 px approximation).
+Widths (px):
+Choose: 48.230
+Back: 31.317
+Circle: 37.557
+Square: 45.032
+Triangle: 50.713
+Cross: 36.569
+Pick up: 46.527
+Act: 22.360
+Throw: 39.377
+Dash: 31.759
+D=98, scale=1: content=78.0000; symbol=35.1000; stack=65.0000; inner-border radius=44.0000; caption corner radius=41.2213; symbol corner radius=36.9358; painted font=13.00000. Fits=True
+D=110, scale=1: content=90.0000; symbol=40.5000; stack=70.4000; inner-border radius=50.0000; caption corner radius=43.3819; symbol corner radius=40.6091; painted font=13.00000. Fits=True
+D=110, scale=0.98657: content=88.7913; symbol=39.9561; stack=69.4545; inner-border radius=49.3285; caption corner radius=42.7993; symbol corner radius=40.0638; painted font=12.82541. Fits=True
+D=98, scale=0.8: content=62.4000; symbol=28.0800; stack=52.0000; inner-border radius=35.2000; caption corner radius=32.9771; symbol corner radius=29.5486; painted font=10.40000. Fits=True
+Circle test uses the full rectangular caption line box and SVG box, centred as one flex column; 5 px border and 5 px padding per side; 13 px gap; body leading 13*1.3=16.9.
+Any uniform D-328 scale s>0 multiplies all these lengths by s, preserving fit. Computed CSS type remains 13 px; transformed ink is 13*s.
+Scale 0.98657 is the existing layout-renderer.test.ts 874x290 play-area fixture; 0.8 is an additional illustrative scale, not a measured viewport.
+Rabakz answer option labels may be arbitrary question text; they are private options, not held circular .ka-layout-face targets. Ali Bomb Lock in and Rabakz Continue/Skip are options, not face captions. No declared circular game label exceeds Triangle.
+Fallback fonts and real rendered glyph ink still require integrator browser/UAT review.

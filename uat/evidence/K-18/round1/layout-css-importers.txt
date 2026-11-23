@@ -1,0 +1,33 @@
+packages/controller-kit/src/motion-step.test.ts:9:  const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
+packages/controller-kit/src/layout-renderer.test.ts:439:  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/layout-renderer.test.ts:685:  const layoutCss = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/layout-renderer.test.ts:844:  const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
+packages/controller-kit/src/motion-parts.test.ts:60:  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/panel-ink.test.ts:4:const css = ['layout.css', 'buttons.css', 'stick.css', 'shell.css']
+packages/controller-kit/src/controller-layout-checks.test.ts:128:    const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/face-caption.test.ts:5:  const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
+packages/controller-kit/src/selection-contrast.test.ts:5:const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
+packages/controller-kit/src/layout-label.test.ts:56:  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/layout-label.test.ts:77:  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/layout-label.test.ts:137:  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/layout-label.test.ts:359:  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+packages/controller-kit/src/layout-renderer.ts:188: * visual snapshot exits; snapshots can never produce input. Import layout.css too. */
+packages/controller-kit/src/layout-fit.ts:9:/** Absolute part border box; face borders are included by layout.css border-box sizing. */
+apps/web/src/rabakz-phone-polish.dom.test.ts:24:    '../../../packages/controller-kit/src/layout.css','../../../games/rabakz/controller.css'].map(file => readFile(path(file),'utf8')))).join('\n');
+games/tabao-rush/host/cook-picker.dom.test.ts:105:      for (const file of ['../../../packages/ui/tokens.css','../../../packages/controller-kit/src/shell.css','../../../packages/controller-kit/src/layout.css','../../../apps/web/src/phone.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
+apps/web/src/tabao-tutorial.dom.test.ts:34:      for (const file of ['../../../packages/ui/tokens.css', '../../../packages/controller-kit/src/layout.css', '../../../packages/controller-kit/src/shell.css', '../../../packages/controller-kit/src/buttons.css', '../../../packages/controller-kit/src/stick.css', './phone.css', '../../../games/tabao-rush/host/tutorial.css']) await page.addStyleTag({ content: await readFile(path(file), 'utf8') });
+apps/web/src/four-teams.dom.test.ts:25:    for (const path of ['../../../packages/ui/tokens.css', './style.css', './tv-selection.css', './phone.css', './team-setup.css', '../../../packages/controller-kit/src/layout.css', '../../../games/rabakz/controller.css', '../../../packages/controller-kit/src/buttons.css', '../../../packages/controller-kit/src/stick.css', '../../../packages/controller-kit/src/shell.css']) await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
+apps/web/src/kit-label-performance.dom.test.ts:66:      '../../../packages/controller-kit/src/layout.css','../../../games/rabakz/controller.css'].map(file=>readFile(path(file),'utf8')));
+apps/web/src/phone-menu.test.ts:53:  const layoutCSS = readFileSync(new URL('../../../packages/controller-kit/src/layout.css', import.meta.url), 'utf8');
+apps/web/src/controller-demo.tsx:6:import '../../../packages/controller-kit/src/layout.css';
+apps/web/src/tabao-cook-picker.dom.test.ts:31:      for(const file of ['../../../packages/ui/tokens.css','../../../packages/controller-kit/src/layout.css','../../../packages/controller-kit/src/shell.css','../../../games/tabao-rush/host/cook-picker.css'])await page.addStyleTag({content:await readFile(path(file),'utf8')});
+apps/web/src/session-adapter.controller-lock-swap.dom.test.ts:25:    await page.addStyleTag({ content: await readFile(path('../../../packages/controller-kit/src/layout.css'), 'utf8') });
+apps/web/src/phone-route.tsx:5:import '../../../packages/controller-kit/src/layout.css';
+apps/web/src/rabakz-phone.dom.test.ts:64:    '../../../packages/controller-kit/src/layout.css',
+apps/web/src/layout-fixtures.test.ts:22:    const css = readFileSync(new URL('../../../packages/controller-kit/src/layout.css',import.meta.url),'utf8');
+apps/web/src/layout-fixtures.test.ts:36:    const css = readFileSync(new URL('../../../packages/controller-kit/src/layout.css',import.meta.url),'utf8');
+games/tabao-rush/host/level-select.dom.test.ts:31:      await page.addStyleTag({ content: await readFile(path('../../../packages/controller-kit/src/layout.css'), 'utf8') });
+games/tabao-rush/host/level-select.dom.test.ts:44:      for (const file of ['../../../packages/ui/tokens.css', '../../../packages/controller-kit/src/layout.css']) await page.addStyleTag({ content: await readFile(path(file), 'utf8') });
+games/tabao-rush/host/level-select.dom.test.ts:80:          import '/packages/controller-kit/src/layout.css';
+games/rabakz/dev/phone-long-options.ts:6:import '../../../packages/controller-kit/src/layout.css';
+packages/platform/src/game/private-layout-overlap.test.ts:12:// Face buttons render as circles (layout.css .ka-layout-face radius pill), so two faces collide only when their circles do.
