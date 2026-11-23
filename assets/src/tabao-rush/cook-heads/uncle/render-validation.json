@@ -252,24 +252,24 @@
     }
   ],
   "decodedPixelSHA256": {
-    "head-uncle-s.png": "97911cef1b091744fcd44bc29a81562be204ffa3abac7857975beab257fea947",
+    "head-uncle-s.png": "bcffa53cb57d366479c408ffb7f60bb4fdc59210b7fb4596afef25fe5e465a19",
     "head-uncle-s-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-uncle-se.png": "157df6c5c260c2e399e7b0850bcf926e279a84e852ff3d855a10a816856d34c6",
+    "head-uncle-se.png": "e5f065ff71dc901310659fc2a1707be68f6678f397087d8cc4fd75985d0f29d0",
     "head-uncle-se-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-uncle-e.png": "4f6302716947fe8d7cff1000c13db8b836a2a409abad25afa5af860c9d97a9fb",
+    "head-uncle-e.png": "7b293f0f45bf60c4b4ee2249285e32b172bc0fce64484cc84106fa3cf6411521",
     "head-uncle-e-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-uncle-ne.png": "f388f2a4fa1f629a829424a168488b9c4491e45a0e0ebf87ff0d05b1875e104b",
     "head-uncle-ne-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-uncle-n.png": "21bc3fa7233d47bbe9e1e5356f48017bfacaf54ee9c162dd99e0c78c2fc4a181",
+    "head-uncle-n.png": "392fd219c68aaf07aeb791f807f39c93ab594a31a0f9cf552ff60f96e012d32c",
     "head-uncle-n-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-uncle-nw.png": "dec6d23482e4e12a638452e0e0518b53acdae09ababd2adcdd3f56c100f156cc",
+    "head-uncle-nw.png": "5925e92bf5d7e1c0a8049d3a0d56b1c2975c51a1b750649f780299ce4ffbdb94",
     "head-uncle-nw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-uncle-w.png": "82e19e7403b1c8fb1e1ea6f5133c1cc8789bcd0dabae13a305e36cf44e8f6409",
+    "head-uncle-w.png": "6131368f2f5bec3f882b0fb293280d1b75dd147c2dd80f9d820ca17823380c01",
     "head-uncle-w-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-uncle-sw.png": "daeb36d8788bda20f3295eb516b12aa74cfd70723611713b2eadfe7b69803102",
+    "head-uncle-sw.png": "1e85240ecca96c67c3b321f655361a7342be834def7b4878a146e716900c5dc9",
     "head-uncle-sw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29"
   },
-  "setupSeconds": 0.5286535840132274,
-  "secondsPerFrame": 0.25256959112448385,
-  "totalSeconds": 4.569767042004969
+  "setupSeconds": 0.5341482920339331,
+  "secondsPerFrame": 0.25470257549750386,
+  "totalSeconds": 4.609389499993995
 }

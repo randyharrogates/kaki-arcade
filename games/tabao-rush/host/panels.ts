@@ -1,3 +1,4 @@
+import { heldBadgeY } from './cook-drawing';
 import { stationLayers } from './station-art';
 import { DISH_POINTS } from '../src/rules/orders';
 import { GOLD_BOX, POP_BOXES, VersusModel, orderX, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CARD_WIDTH, VERSUS_CLOCK_WIDTH } from './versus-model';
@@ -80,7 +81,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const versus=new VersusModel();
   const teamPanels=Array.from({length:versusPrepared?2:0},()=>{const r=raster(377,89);layer.addChild(r.sprite);return r;});
   const trim=Array.from({length:versusPrepared?2:0},(_,i)=>{const r=raster(7*TILE,13);r.ctx.fillStyle=teamTheme(i).colour;r.ctx.fillRect(0,0,7*TILE,13);r.texture.source.update();stage.addChild(r.sprite);r.sprite.zIndex=30001;return r;});
-  const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,55);stage.addChild(r.sprite);r.sprite.zIndex=-0.5;return r;});
+  const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,55);stage.addChild(r.sprite);return r;});
   const gold=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(gold){layer.addChild(gold.sprite);gold.sprite.visible=false;}
   const goldExit=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(goldExit){layer.addChild(goldExit.sprite);goldExit.sprite.visible=false;}
   let goldExitAt=-1000,goldExitX=0,goldExitY=0;
@@ -164,7 +165,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     r.drawnWidth=width;layoutWidths[index]=width;setHudWidth(r.texture,width);
     for(let i=0;i<hud.length;i++){const panel=hud[i];if(!panel)continue;const box=hudPlacement(!!currentView?.versus,i,layoutWidths,panel.drawnBox);panel.sprite.pivot.set(box.width/2,51);panel.sprite.position.set(box.x+box.width/2,box.y+51);panel.sprite.visible=box.visible;}
   }
-  function update(view:View,reduced:boolean){
+  function update(view:View,reduced:boolean,heldTops?:readonly number[]){
     layer.visible = view.phase !== 'tutorial';
     const levelChanged=level!==view.level;
     currentView=view;
@@ -301,7 +302,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         r.texture.source.update();r.colour=colour;r.seat=seat;r.bot=!!player?.bot;
       }
       const markerY=projectY(cook.y,view.level.height)-144+55/2;
-      const marker=markerPosition(markerY,band);
+      const marker=heldBadgeY(markerPosition(markerY,band),heldTops?.[i] ?? Infinity,MARKER_OUTER_RADIUS);
       r.sprite.position.set(projectX(cook.x,view.level.width)-(player?.bot ? (space[89]+2*space[13])/2 : 55/2),marker-55/2);
       const mx=projectX(cook.x,view.level.width);
       const box=markerObstacles[markerCount];

@@ -252,24 +252,24 @@
     }
   ],
   "decodedPixelSHA256": {
-    "head-specs-s.png": "44b3385b72d5b7f763ed99c25b7987cfdd74f3219a9ef33f68ec8dd3878bd0c5",
+    "head-specs-s.png": "46ccc5e10565ef6ade3424544eb7c03acca6276c42df809fc54b28a0f7ffa935",
     "head-specs-s-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-specs-se.png": "12e4ddeda823cfb36b211e366d51e3ea8e133ffe72254fe07aa5f9fe3964c94a",
+    "head-specs-se.png": "32886d78ad9f7122cc37945bc14d9d599bf983c7de8bad32ceaf6ad8482e33ef",
     "head-specs-se-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-specs-e.png": "235f653f410de1fdce67dd4bc23a219b88eeb919e3902eb2ad8d15983e1b3924",
+    "head-specs-e.png": "ed26c0e95a75f514e6900030836a1caeeaefe691f80c4a87ea9a1c7040f50ad8",
     "head-specs-e-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-specs-ne.png": "05c9660259282b9317699779cde970e9b030399695629ebd76b97e99bcf4187f",
     "head-specs-ne-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-specs-n.png": "30b8a415143a6d6bdc665d1c74814962226399ee2075feb646b9a90f44e7a367",
+    "head-specs-n.png": "8b843e0b57e958a4784c0220fb23f4c7b2dc7e39c8702f8c71fa2c522a57dfbf",
     "head-specs-n-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-specs-nw.png": "173017b1478b74ebe53e3a4488ad262cd831e30d48c3c7b85c0276f4fa7daae7",
+    "head-specs-nw.png": "4fd53b62fe344b343000d47fd54b5e4e1ba8a795b2c67850634ae315693c816f",
     "head-specs-nw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-specs-w.png": "578c5c2dc7946b98310f147f012baeef1b9ddb45398457e4ec7ff61c4c5ac3ca",
+    "head-specs-w.png": "a44dde0d800e08a6b618b9404a196f0aaa8a49edb5b194ab732cb303e76aa8db",
     "head-specs-w-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-specs-sw.png": "ac5a54230ca9f75e6d859b54f052690a3ec589b253b8e4060c1d1fdb0dc7501c",
+    "head-specs-sw.png": "91ed2c6982e8da07bcd6537ca180cace2773902fc009230bda17f8fde5385151",
     "head-specs-sw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29"
   },
-  "setupSeconds": 0.5428828340373002,
-  "secondsPerFrame": 0.23944207030945108,
-  "totalSeconds": 4.3739559589885175
+  "setupSeconds": 0.506459082942456,
+  "secondsPerFrame": 0.35189756512409076,
+  "totalSeconds": 6.136820124927908
 }

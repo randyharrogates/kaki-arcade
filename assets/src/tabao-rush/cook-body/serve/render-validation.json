@@ -45,15 +45,15 @@
         ],
         "hands": [
           128.0,
-          149.95440673828125
+          76.95416259765625
         ],
         "throwHand": [
-          136.55970764160156,
-          149.95440673828125
+          172.99298095703125,
+          76.95416259765625
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 1.0
+      "compositionIoU": 0.999759961593855
     },
     {
       "id": "serve-s-0-mask",
@@ -73,15 +73,15 @@
         ],
         "hands": [
           128.0,
-          149.95440673828125
+          76.95416259765625
         ],
         "throwHand": [
-          136.55970764160156,
-          149.95440673828125
+          172.99298095703125,
+          76.95416259765625
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 1.0
+      "compositionIoU": 0.999759961593855
     },
     {
       "id": "serve-s-1",
@@ -101,15 +101,15 @@
         ],
         "hands": [
           128.0,
-          144.56768798828125
+          58.15180969238281
         ],
         "throwHand": [
-          134.26602172851562,
-          144.56768798828125
+          172.57235717773438,
+          58.15180969238281
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9987579696944605
+      "compositionIoU": 0.9990895986647447
     },
     {
       "id": "serve-s-1-mask",
@@ -129,15 +129,15 @@
         ],
         "hands": [
           128.0,
-          144.56768798828125
+          58.15180969238281
         ],
         "throwHand": [
-          134.26602172851562,
-          144.56768798828125
+          172.57235717773438,
+          58.15180969238281
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9987579696944605
+      "compositionIoU": 0.9990895986647447
     },
     {
       "id": "serve-s-2",
@@ -157,15 +157,15 @@
         ],
         "hands": [
           128.0,
-          164.36939239501953
+          172.07391357421875
         ],
         "throwHand": [
-          159.3450927734375,
-          164.36939239501953
+          112.07574462890625,
+          172.07391357421875
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9988370161156338
+      "compositionIoU": 0.9987960096319229
     },
     {
       "id": "serve-s-2-mask",
@@ -185,15 +185,15 @@
         ],
         "hands": [
           128.0,
-          164.36939239501953
+          172.07391357421875
         ],
         "throwHand": [
-          159.3450927734375,
-          164.36939239501953
+          112.07574462890625,
+          172.07391357421875
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9988370161156338
+      "compositionIoU": 0.9987960096319229
     },
     {
       "id": "serve-s-3",
@@ -380,12 +380,12 @@
           168.50023651123047
         ],
         "hands": [
-          138.45611572265625,
-          146.2035903930664
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          144.5087432861328,
-          140.96186065673828
+          159.81483459472656,
+          49.401702880859375
         ]
       },
       "handsInFront": true,
@@ -408,12 +408,12 @@
           168.50023651123047
         ],
         "hands": [
-          138.45611572265625,
-          146.2035903930664
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          144.5087432861328,
-          140.96186065673828
+          159.81483459472656,
+          49.401702880859375
         ]
       },
       "handsInFront": true,
@@ -436,16 +436,16 @@
           168.50023651123047
         ],
         "hands": [
-          133.98248291015625,
-          142.42166137695312
+          111.61427307128906,
+          64.02969360351562
         ],
         "throwHand": [
-          138.41322326660156,
-          138.58452606201172
+          143.13168334960938,
+          36.73481750488281
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9944614367198479
+      "compositionIoU": 0.9958693788481022
     },
     {
       "id": "serve-se-1-mask",
@@ -464,16 +464,16 @@
           168.50023651123047
         ],
         "hands": [
-          133.98248291015625,
-          142.42166137695312
+          111.61427307128906,
+          64.02969360351562
         ],
         "throwHand": [
-          138.41322326660156,
-          138.58452606201172
+          143.13168334960938,
+          36.73481750488281
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9944614367198479
+      "compositionIoU": 0.9958693788481022
     },
     {
       "id": "serve-se-2",
@@ -492,16 +492,16 @@
           168.50023651123047
         ],
         "hands": [
-          146.88955688476562,
-          157.59334564208984
+          160.7845001220703,
+          160.31346893310547
         ],
         "throwHand": [
-          169.0538787841797,
-          138.3984832763672
+          149.52435302734375,
+          170.06504821777344
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9966549590232481
+      "compositionIoU": 0.9965434943626039
     },
     {
       "id": "serve-se-2-mask",
@@ -520,16 +520,16 @@
           168.50023651123047
         ],
         "hands": [
-          146.88955688476562,
-          157.59334564208984
+          160.7845001220703,
+          160.31346893310547
         ],
         "throwHand": [
-          169.0538787841797,
-          138.3984832763672
+          149.52435302734375,
+          170.06504821777344
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9966549590232481
+      "compositionIoU": 0.9965434943626039
     },
     {
       "id": "serve-se-3",
@@ -716,16 +716,16 @@
           168.50023651123047
         ],
         "hands": [
-          142.7871856689453,
-          137.14833068847656
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          142.7871856689453,
-          129.73540496826172
+          128.0,
+          37.989105224609375
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9999183740102848
+      "handsInFront": true,
+      "compositionIoU": 0.9999213032186983
     },
     {
       "id": "serve-e-0-mask",
@@ -744,16 +744,16 @@
           168.50023651123047
         ],
         "hands": [
-          142.7871856689453,
-          137.14833068847656
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          142.7871856689453,
-          129.73540496826172
+          128.0,
+          37.989105224609375
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9999183740102848
+      "handsInFront": true,
+      "compositionIoU": 0.9999213032186983
     },
     {
       "id": "serve-e-1",
@@ -772,16 +772,16 @@
           168.50023651123047
         ],
         "hands": [
-          136.4604949951172,
-          137.24068450927734
+          104.82707977294922,
+          78.22015380859375
         ],
         "throwHand": [
-          136.4604949951172,
-          131.81415557861328
+          104.82707977294922,
+          39.619354248046875
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9986956876171843
+      "handsInFront": true,
+      "compositionIoU": 0.9988255559035389
     },
     {
       "id": "serve-e-1-mask",
@@ -800,16 +800,16 @@
           168.50023651123047
         ],
         "hands": [
-          136.4604949951172,
-          137.24068450927734
+          104.82707977294922,
+          78.22015380859375
         ],
         "throwHand": [
-          136.4604949951172,
-          131.81415557861328
+          104.82707977294922,
+          39.619354248046875
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9986956876171843
+      "handsInFront": true,
+      "compositionIoU": 0.9988255559035389
     },
     {
       "id": "serve-e-2",
@@ -828,16 +828,16 @@
           168.50023651123047
         ],
         "hands": [
-          154.7138671875,
-          141.23451232910156
+          174.36428833007812,
+          131.92125701904297
         ],
         "throwHand": [
-          154.71385192871094,
-          114.0888671875
+          174.36428833007812,
+          145.71206665039062
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.993056116269681
+      "handsInFront": true,
+      "compositionIoU": 0.994114914046771
     },
     {
       "id": "serve-e-2-mask",
@@ -856,16 +856,16 @@
           168.50023651123047
         ],
         "hands": [
-          154.7138671875,
-          141.23451232910156
+          174.36428833007812,
+          131.92125701904297
         ],
         "throwHand": [
-          154.71385192871094,
-          114.0888671875
+          174.36428833007812,
+          145.71206665039062
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.993056116269681
+      "handsInFront": true,
+      "compositionIoU": 0.994114914046771
     },
     {
       "id": "serve-e-3",
@@ -1052,15 +1052,15 @@
           168.50023651123047
         ],
         "hands": [
-          138.45611572265625,
-          128.0930633544922
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          132.4034881591797,
-          122.85133361816406
+          96.1851577758789,
+          49.401702880859375
         ]
       },
-      "handsInFront": false,
+      "handsInFront": true,
       "compositionIoU": 1.0
     },
     {
@@ -1080,15 +1080,15 @@
           168.50023651123047
         ],
         "hands": [
-          138.45611572265625,
-          128.0930633544922
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          132.4034881591797,
-          122.85133361816406
+          96.1851577758789,
+          49.401702880859375
         ]
       },
-      "handsInFront": false,
+      "handsInFront": true,
       "compositionIoU": 1.0
     },
     {
@@ -1108,16 +1108,16 @@
           168.50023651123047
         ],
         "hands": [
-          133.98248291015625,
-          132.05970001220703
+          111.61427307128906,
+          92.41061401367188
         ],
         "throwHand": [
-          129.55174255371094,
-          128.22256469726562
+          80.09685516357422,
+          65.11572265625
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9940443103311364
+      "handsInFront": true,
+      "compositionIoU": 0.9943910872070688
     },
     {
       "id": "serve-ne-1-mask",
@@ -1136,16 +1136,16 @@
           168.50023651123047
         ],
         "hands": [
-          133.98248291015625,
-          132.05970001220703
+          111.61427307128906,
+          92.41061401367188
         ],
         "throwHand": [
-          129.55174255371094,
-          128.22256469726562
+          80.09685516357422,
+          65.11572265625
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9940443103311364
+      "handsInFront": true,
+      "compositionIoU": 0.9943910872070688
     },
     {
       "id": "serve-ne-2",
@@ -1164,16 +1164,16 @@
           168.50023651123047
         ],
         "hands": [
-          146.88955688476562,
-          124.87568664550781
+          160.7845001220703,
+          103.529052734375
         ],
         "throwHand": [
-          124.72523498535156,
-          105.68081665039062
+          172.04464721679688,
+          113.28062438964844
         ]
       },
       "handsInFront": false,
-      "compositionIoU": 0.9941467122767009
+      "compositionIoU": 0.9945577188410241
     },
     {
       "id": "serve-ne-2-mask",
@@ -1192,16 +1192,16 @@
           168.50023651123047
         ],
         "hands": [
-          146.88955688476562,
-          124.87568664550781
+          160.7845001220703,
+          103.529052734375
         ],
         "throwHand": [
-          124.72523498535156,
-          105.68081665039062
+          172.04464721679688,
+          113.28062438964844
         ]
       },
       "handsInFront": false,
-      "compositionIoU": 0.9941467122767009
+      "compositionIoU": 0.9945577188410241
     },
     {
       "id": "serve-ne-3",
@@ -1389,14 +1389,14 @@
         ],
         "hands": [
           128.0,
-          124.34225463867188
+          76.95416259765625
         ],
         "throwHand": [
-          119.4402847290039,
-          124.34225463867188
+          83.00701904296875,
+          76.95417785644531
         ]
       },
-      "handsInFront": false,
+      "handsInFront": true,
       "compositionIoU": 1.0
     },
     {
@@ -1417,14 +1417,14 @@
         ],
         "hands": [
           128.0,
-          124.34225463867188
+          76.95416259765625
         ],
         "throwHand": [
-          119.4402847290039,
-          124.34225463867188
+          83.00701904296875,
+          76.95417785644531
         ]
       },
-      "handsInFront": false,
+      "handsInFront": true,
       "compositionIoU": 1.0
     },
     {
@@ -1445,15 +1445,15 @@
         ],
         "hands": [
           128.0,
-          129.9136734008789
+          98.28848266601562
         ],
         "throwHand": [
-          121.7339859008789,
-          129.9136734008789
+          83.42764282226562,
+          98.28848266601562
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.998521630874572
+      "handsInFront": true,
+      "compositionIoU": 0.998699311400153
     },
     {
       "id": "serve-n-1-mask",
@@ -1473,15 +1473,15 @@
         ],
         "hands": [
           128.0,
-          129.9136734008789
+          98.28848266601562
         ],
         "throwHand": [
-          121.7339859008789,
-          129.9136734008789
+          83.42764282226562,
+          98.28848266601562
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.998521630874572
+      "handsInFront": true,
+      "compositionIoU": 0.998699311400153
     },
     {
       "id": "serve-n-2",
@@ -1500,12 +1500,12 @@
           168.50023651123047
         ],
         "hands": [
-          128.0,
-          118.09963989257812
+          127.99999237060547,
+          91.76861572265625
         ],
         "throwHand": [
-          96.65491485595703,
-          118.09963989257812
+          143.92425537109375,
+          91.76861572265625
         ]
       },
       "handsInFront": false,
@@ -1528,12 +1528,12 @@
           168.50023651123047
         ],
         "hands": [
-          128.0,
-          118.09963989257812
+          127.99999237060547,
+          91.76861572265625
         ],
         "throwHand": [
-          96.65491485595703,
-          118.09963989257812
+          143.92425537109375,
+          91.76861572265625
         ]
       },
       "handsInFront": false,
@@ -1724,15 +1724,15 @@
           168.50023651123047
         ],
         "hands": [
-          117.54388427734375,
-          128.0930633544922
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          111.49124908447266,
-          133.3347930908203
+          96.1851577758789,
+          104.50662231445312
         ]
       },
-      "handsInFront": false,
+      "handsInFront": true,
       "compositionIoU": 1.0
     },
     {
@@ -1752,15 +1752,15 @@
           168.50023651123047
         ],
         "hands": [
-          117.54388427734375,
-          128.0930633544922
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          111.49124908447266,
-          133.3347930908203
+          96.1851577758789,
+          104.50662231445312
         ]
       },
-      "handsInFront": false,
+      "handsInFront": true,
       "compositionIoU": 1.0
     },
     {
@@ -1780,16 +1780,16 @@
           168.50023651123047
         ],
         "hands": [
-          122.01751708984375,
-          132.05970001220703
+          144.38572692871094,
+          92.41059875488281
         ],
         "throwHand": [
-          117.58677673339844,
-          135.89683532714844
+          112.8683090209961,
+          119.70547485351562
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.99467662482123
+      "handsInFront": true,
+      "compositionIoU": 0.9950034591436697
     },
     {
       "id": "serve-nw-1-mask",
@@ -1808,16 +1808,16 @@
           168.50023651123047
         ],
         "hands": [
-          122.01751708984375,
-          132.05970001220703
+          144.38572692871094,
+          92.41059875488281
         ],
         "throwHand": [
-          117.58677673339844,
-          135.89683532714844
+          112.8683090209961,
+          119.70547485351562
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.99467662482123
+      "handsInFront": true,
+      "compositionIoU": 0.9950034591436697
     },
     {
       "id": "serve-nw-2",
@@ -1836,16 +1836,16 @@
           168.50023651123047
         ],
         "hands": [
-          109.1104507446289,
-          124.87567138671875
+          95.21549224853516,
+          103.529052734375
         ],
         "throwHand": [
-          86.94612884521484,
-          144.07054138183594
+          106.47564697265625,
+          93.7774658203125
         ]
       },
       "handsInFront": false,
-      "compositionIoU": 0.9949041679342866
+      "compositionIoU": 0.9953973611537281
     },
     {
       "id": "serve-nw-2-mask",
@@ -1864,16 +1864,16 @@
           168.50023651123047
         ],
         "hands": [
-          109.1104507446289,
-          124.87567138671875
+          95.21549224853516,
+          103.529052734375
         ],
         "throwHand": [
-          86.94612884521484,
-          144.07054138183594
+          106.47564697265625,
+          93.7774658203125
         ]
       },
       "handsInFront": false,
-      "compositionIoU": 0.9949041679342866
+      "compositionIoU": 0.9953973611537281
     },
     {
       "id": "serve-nw-3",
@@ -2060,16 +2060,16 @@
           168.50023651123047
         ],
         "hands": [
-          113.21281433105469,
-          137.14833068847656
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          113.21281433105469,
-          144.56124877929688
+          128.0,
+          115.91921997070312
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9996736824930658
+      "handsInFront": true,
+      "compositionIoU": 0.9996853861884537
     },
     {
       "id": "serve-w-0-mask",
@@ -2088,16 +2088,16 @@
           168.50023651123047
         ],
         "hands": [
-          113.21281433105469,
-          137.14833068847656
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          113.21281433105469,
-          144.56124877929688
+          128.0,
+          115.91921997070312
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9996736824930658
+      "handsInFront": true,
+      "compositionIoU": 0.9996853861884537
     },
     {
       "id": "serve-w-1",
@@ -2116,16 +2116,16 @@
           168.50023651123047
         ],
         "hands": [
-          119.53949737548828,
-          137.24068450927734
+          151.17291259765625,
+          78.22015380859375
         ],
         "throwHand": [
-          119.53949737548828,
-          142.66720581054688
+          151.1729278564453,
+          116.82093811035156
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9985332464146024
+      "handsInFront": true,
+      "compositionIoU": 0.9986694842294749
     },
     {
       "id": "serve-w-1-mask",
@@ -2144,16 +2144,16 @@
           168.50023651123047
         ],
         "hands": [
-          119.53949737548828,
-          137.24068450927734
+          151.17291259765625,
+          78.22015380859375
         ],
         "throwHand": [
-          119.53949737548828,
-          142.66720581054688
+          151.1729278564453,
+          116.82093811035156
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.9985332464146024
+      "handsInFront": true,
+      "compositionIoU": 0.9986694842294749
     },
     {
       "id": "serve-w-2",
@@ -2172,16 +2172,16 @@
           168.50023651123047
         ],
         "hands": [
-          101.28614044189453,
-          141.23451232910156
+          81.63570404052734,
+          131.92125701904297
         ],
         "throwHand": [
-          101.28614044189453,
-          168.38015747070312
+          81.63570404052734,
+          118.13044738769531
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.993297803617571
+      "handsInFront": true,
+      "compositionIoU": 0.9944242236505847
     },
     {
       "id": "serve-w-2-mask",
@@ -2200,16 +2200,16 @@
           168.50023651123047
         ],
         "hands": [
-          101.28614044189453,
-          141.23451232910156
+          81.63570404052734,
+          131.92125701904297
         ],
         "throwHand": [
-          101.28614044189453,
-          168.38015747070312
+          81.63570404052734,
+          118.13044738769531
         ]
       },
-      "handsInFront": false,
-      "compositionIoU": 0.993297803617571
+      "handsInFront": true,
+      "compositionIoU": 0.9944242236505847
     },
     {
       "id": "serve-w-3",
@@ -2396,12 +2396,12 @@
           168.50023651123047
         ],
         "hands": [
-          117.54388427734375,
-          146.2035903930664
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          123.59650421142578,
-          151.44532012939453
+          159.81483459472656,
+          104.50663757324219
         ]
       },
       "handsInFront": true,
@@ -2424,12 +2424,12 @@
           168.50023651123047
         ],
         "hands": [
-          117.54388427734375,
-          146.2035903930664
+          128.0,
+          76.95416259765625
         ],
         "throwHand": [
-          123.59650421142578,
-          151.44532012939453
+          159.81483459472656,
+          104.50663757324219
         ]
       },
       "handsInFront": true,
@@ -2452,16 +2452,16 @@
           168.50023651123047
         ],
         "hands": [
-          122.01751708984375,
-          142.42166137695312
+          144.38572692871094,
+          64.02969360351562
         ],
         "throwHand": [
-          126.44825744628906,
-          146.25879669189453
+          175.90313720703125,
+          91.3245849609375
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9937990905332782
+      "compositionIoU": 0.9954782879862789
     },
     {
       "id": "serve-sw-1-mask",
@@ -2480,16 +2480,16 @@
           168.50023651123047
         ],
         "hands": [
-          122.01751708984375,
-          142.42166137695312
+          144.38572692871094,
+          64.02969360351562
         ],
         "throwHand": [
-          126.44825744628906,
-          146.25879669189453
+          175.90313720703125,
+          91.3245849609375
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9937990905332782
+      "compositionIoU": 0.9954782879862789
     },
     {
       "id": "serve-sw-2",
@@ -2508,16 +2508,16 @@
           168.50023651123047
         ],
         "hands": [
-          109.11044311523438,
-          157.5933380126953
+          95.21548461914062,
+          160.31346893310547
         ],
         "throwHand": [
-          131.27476501464844,
-          176.7882080078125
+          83.95533752441406,
+          150.5618896484375
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9967394030599448
+      "compositionIoU": 0.996544063194273
     },
     {
       "id": "serve-sw-2-mask",
@@ -2536,16 +2536,16 @@
           168.50023651123047
         ],
         "hands": [
-          109.11044311523438,
-          157.5933380126953
+          95.21548461914062,
+          160.31346893310547
         ],
         "throwHand": [
-          131.27476501464844,
-          176.7882080078125
+          83.95533752441406,
+          150.5618896484375
         ]
       },
       "handsInFront": true,
-      "compositionIoU": 0.9967394030599448
+      "compositionIoU": 0.996544063194273
     },
     {
       "id": "serve-sw-3",
@@ -2717,104 +2717,104 @@
     }
   ],
   "decodedPixelSHA256": {
-    "serve-s-0.png": "5b8dcd5188f028cd828d92f9550e2d6dac732efd78f91ead20a334ab8ff13cde",
-    "serve-s-0-mask.png": "8a8a1b5a323d4e28e5a32db82e44e5470fb6a7dfbf9796b767ac9a97cfce4833",
-    "serve-s-1.png": "f8a5f7a4e1dda6105e216f3a72c0bd94939b1439152c9188498e60ca2eba7b1a",
-    "serve-s-1-mask.png": "f0bbbbe965cff956aa307431c9ba9e3b5dddd7194f6c673cec194ee8563f61f5",
-    "serve-s-2.png": "3581e68a68d4b8847a124379785e2fe947cc95cc29a8b7eceaf641e7ed049e89",
-    "serve-s-2-mask.png": "56d8c601c1206aef8b6b0830ed8b4c54210f8e2f07957bba3df99db705a97797",
-    "serve-s-3.png": "49eb211c962942effed03192d9e143f1f2d64d5f39ca52e0579759b63785ae6e",
+    "serve-s-0.png": "09679e873107540da53cb1c8f7b206594834bc674673b63585b3da72d50a1b12",
+    "serve-s-0-mask.png": "b2060bd60dcbdc2a6794f1032dff105b294e17f3f9fef5f11f2a1a66ead2d77a",
+    "serve-s-1.png": "d37d9c5cee2039ad25d54fc7ca2162ab2c357987deed2ed0a69aac1863530ee6",
+    "serve-s-1-mask.png": "416390dea1401bcac07cb85e8c60255b3735c921479e6bde9cbabcd1ce4a3e6a",
+    "serve-s-2.png": "6cdba6e934971837f1d4815877a4f1873d7d1c035db1f0eedde42857b658ef18",
+    "serve-s-2-mask.png": "36f1b69f08dc54c70f79e2e0238c829cfbac2de65dc3827d6937df500154d3de",
+    "serve-s-3.png": "694d85b7c29ec09acad6637fe035f8123ff80527ecdebd4a9fab54b1a26ed410",
     "serve-s-3-mask.png": "c19a3ee68fdee33af772dc6cefa47532b408556cd34fec8375b4959a5390e36e",
-    "serve-s-4.png": "3fc7b2a04225aa6592ea13aba96e758d69f1bfe759f1035879be71d50ac7e3f5",
+    "serve-s-4.png": "037e53e7053efa577e62cea3b5ca68a060201432f572323a7a574da78d94595a",
     "serve-s-4-mask.png": "7714a861712fd460ff233bf7bcfb72a9a39234cff075c9d06041c1a7a1f25921",
-    "serve-s-5.png": "0d1f05a24cafd98f7591a09b1ed10cf06862b016f113e708255e157139ffe2f9",
+    "serve-s-5.png": "aac1f3c1116b1b2a4119145f6282adfa7f7097522f38f9e6c6f673f7f78823c2",
     "serve-s-5-mask.png": "dbddef74b71318554678c3a1d1027095998afddc27014ec18bd19954071405fd",
-    "serve-se-0.png": "727d5a2abef1f8182662c5b20bf59df7119e6345315e0d6ebbb393d1f3e394ac",
-    "serve-se-0-mask.png": "927ca54b579a65dc4617cc68c50577b248668a188c7046034c94dc6826c63d2a",
-    "serve-se-1.png": "a69800079073cf0f80249257767955a9a4f2e5a928a8e38cde0b09624b014f87",
-    "serve-se-1-mask.png": "c89d60b2abd7c68a9cfda225b01c49d30a9afd015ef4e3cd50aa0db058ac1748",
-    "serve-se-2.png": "878eab506c7744cec8586338d1a24a6c435f60f8334f3089274db68f14122b87",
-    "serve-se-2-mask.png": "da4a5f48f1e09fca39c11dc9cb45f96dbe33e9ea839b1ce24d8af4a94ddb3c7d",
-    "serve-se-3.png": "d313957819cd04bae4231ff84b877113c3886558dd05629c359bcc944760cbff",
+    "serve-se-0.png": "06c39ce71956e8c0708e69f73fb19a6d7284d68262dda9a11a3d8ce37d558035",
+    "serve-se-0-mask.png": "9082f04ed7c83e47c2801c7c78c303823761a4589107a60300473ff28ef749fe",
+    "serve-se-1.png": "acfaa8d3ca80621a3a50030931f5c0a1a994235b96d7c90305a1f50157a37f94",
+    "serve-se-1-mask.png": "a933d281790c3e7c52d6bf41b4f9f002bfdf8b903556093bb3b34efcd239e3b8",
+    "serve-se-2.png": "5892215b4934858c5eb9a73e8e5ece33a51356938233a1692ab179fba6f68796",
+    "serve-se-2-mask.png": "2852b49ccdd68c6996f91cdbae58e0300b0237ee7fdeeed5cb5fce9d4dc05350",
+    "serve-se-3.png": "50745e9f2cff2dd1e1f2ce3ffd96978f06939b967acfc3fe929c8663b5366ce6",
     "serve-se-3-mask.png": "4410d478f547f375dee44541a066d9a752eca49df1e7dfd7cacd6da7df12740c",
-    "serve-se-4.png": "5d8423525d78311e6ec71b811fa831e9a5a761148f221cd53d5e7cb02db339e8",
+    "serve-se-4.png": "4f381018ed87435b681b4799f9c454f6f1369c1e9928b4d4d96c020f90c3c9f0",
     "serve-se-4-mask.png": "47deaa13d127460118938ed37a388ad20080be973ec28100c597dd966895ea57",
-    "serve-se-5.png": "b68ab1bd6da5999ee45ea94c92ecf9368a9570ce258560e37a64ec61bf0b1c3d",
+    "serve-se-5.png": "6e2a74c8bb6c31c2119bfbd90d52b0478fec68182cf727ce24f941b49ad34bcb",
     "serve-se-5-mask.png": "99f23dff2aaa84f65cd3bf65b9634aecc32e95d49fe10f39c690b050361e950a",
-    "serve-e-0.png": "aecb2ccd05d74fc4d59e0bc29ad30088d95217fa0515ea2b9b9f21fea5e31201",
-    "serve-e-0-mask.png": "c732c4d9676e6c28181e7d23e12fe29974ccfa37525fdd1603026799e079c4cf",
-    "serve-e-1.png": "60a803a5117594981adcf52f53cb857cb7fb3cec6dc52efccfbb29931f979e1c",
-    "serve-e-1-mask.png": "f2eefa13aceea60de7f1c8c7f2852789f598700a08879ecffc30acd5dd528049",
-    "serve-e-2.png": "131d0ac816118e99eb5543cb5373849fb1d7fd8228affe7aee27b2dcae688814",
-    "serve-e-2-mask.png": "62822f10f486e9aece4b1861c2f780f47e87aeae4bb2f1886e7b773e43e81f62",
-    "serve-e-3.png": "3f38c1528416972f252370277a52b5c6225623c94ff9245209afcd40350869f4",
+    "serve-e-0.png": "8b33eaf0f180f67143035ba1f1d8457c42590ceb7161317adc4f6472831857d8",
+    "serve-e-0-mask.png": "5fa9c1c4936caecd722bc8c6960e04e9f1213f45ea3d2076e9b8f8b52f009365",
+    "serve-e-1.png": "c341a9eb8663dde2488f936a645b81c1fb5dfe20f8014ce277aea5d8d9932cbb",
+    "serve-e-1-mask.png": "4e4b1b1f77de6648966c2226bc9ef257f90d02d896d83f8708540ce1b38d4945",
+    "serve-e-2.png": "076c7cc800315c7911cae4c5e36eee789bb51ea7421a8f7776814d3b82827a60",
+    "serve-e-2-mask.png": "046b26bd8c61047e71b15b143902ad4c9232f0ff17f1791af5d8e86b97d5066c",
+    "serve-e-3.png": "c09562217cef87c2c405b06a654f1200f811f189ed252a5ed105e6dbd50a04f6",
     "serve-e-3-mask.png": "78dfcd950701cfa3703d4cb0ab5a53b51eb5ba373a77bf5858031b8498c47958",
-    "serve-e-4.png": "1c2cdd167ed679b0248e0f6456af0b4cd1e645e542fca907aa46d20ec7af0d58",
+    "serve-e-4.png": "3bd6522ca588b1bdda0b539978f8ddd98a131747b55bdaa69d1b4ef4f683d548",
     "serve-e-4-mask.png": "3810b4c956bdc1ca552294532fbf3987157092b4fafeac5a4c74508c53e2b058",
-    "serve-e-5.png": "0fd01700f6c8675302d373a7752d4668e2403d8b016a9b3d0e70433018f80ffc",
+    "serve-e-5.png": "3f18f9eb3b1c97178e8d63c1079b2c4769effad8fe62e9701b736a7b368df1e8",
     "serve-e-5-mask.png": "f2cb7edc3a97ddb55b04a1056a80bc011d57cd5fe257b63d55460dabe2095708",
-    "serve-ne-0.png": "15b6d81f8e4bd241b3dab3dafd614706b1b09e267985d5e134923ce9fa8fbafd",
-    "serve-ne-0-mask.png": "8c3b6a45aabad0a2bcb1a6ba2ca69f0cde48b664563c1234de4d6824a0a8eb48",
-    "serve-ne-1.png": "8ca665dda6e79b22eabba92216487f2cd6d01f6aae63f29ede3b537b10667fdf",
-    "serve-ne-1-mask.png": "1a1b6d4e8f787a54ce0a7fcfbef063039389ecd191917526a3ca201620200458",
-    "serve-ne-2.png": "44f943a5b5f6a7290c91427e3b59676d2e729302a43bd244f55cc90ef16681a1",
-    "serve-ne-2-mask.png": "1a751f492d8990c0f6366ed01d7ec555a281ee7cdfdaa4e37459979afd50577b",
-    "serve-ne-3.png": "7e219193cdd87854fdf15864259e427963d73661216840f8c88fb853f0aca68b",
+    "serve-ne-0.png": "be87b8a715a0324167040011c2027524f6a35b7a7fff83ce30a2381af78109c3",
+    "serve-ne-0-mask.png": "e2dba606f2ac90dfe64c38d228cc40d10e0f51e767329c99a8e2cfa1b9695143",
+    "serve-ne-1.png": "5b26c871a2b5fd2d486f1791a783941ca8c8422c8de6469da49e872f4fd3104c",
+    "serve-ne-1-mask.png": "bfead659ae244c6fa33e59f36f44e608469ad2fb6264911c0c1c11848042afe2",
+    "serve-ne-2.png": "387950d72c3bc0f8d796f1d65f75efa0029ecf60c69ebf3396974c5e880a0221",
+    "serve-ne-2-mask.png": "b5cf6779ed8e1abdb895687b48627aff153513ae19e6e4357f958fae1a0e2684",
+    "serve-ne-3.png": "4060075c3a9f72020b43a5bdb03e83725c1b0c9e6882c5a7312916dcb84ae8be",
     "serve-ne-3-mask.png": "dd61ea28e442c613d134fe9d2bd1ee43fdab5343748686c34a8df1e6d627189f",
-    "serve-ne-4.png": "5504da556ce4dc55d4fc9b6f3d38dd704ff63a9fbcea3469499a1d42d532ef92",
+    "serve-ne-4.png": "1457b5073d0c1d8e841f96bd368885cf5f6c86f1e1c7d9e66671621a97309e31",
     "serve-ne-4-mask.png": "e79e97a682e7cf11fc3610e2d48d9cc4f72316b53025d6c49845675be223c984",
-    "serve-ne-5.png": "416c1ba0a0f88f2d1bcfe03b9c344b59e8986c267368a1a3344f5b757893707b",
+    "serve-ne-5.png": "ae81592cc58a3de8c2736b15610c6b10a5faed271045fb8a24406ca2e4271aba",
     "serve-ne-5-mask.png": "a35d3ffcdc2187976774ddff6d72e775f0f7d99359fa90298e743cdd83ed2d99",
-    "serve-n-0.png": "c28393e54e9f84e8ac45ad470e687161a8ac7ed0781f75a844793440c6d19bc2",
-    "serve-n-0-mask.png": "84dffdeed89fbb51f182a338551cd8972929c657f4562fd83f1680f7d11f842c",
-    "serve-n-1.png": "7543f56b908eba8a00bf4fca43e25987d4ae641c7fa553f4b1b76abc4b742a76",
-    "serve-n-1-mask.png": "c9b798d2ff93a3f188ee4622c9d2d92b083733a9472d97c072b9c63b87928745",
-    "serve-n-2.png": "0534ae9145b1f93d22db5ca74512f287df67aee8d731f248d6aa9e7d29efe528",
-    "serve-n-2-mask.png": "0ea19bfec7d8b4abdcbe7ac1b818d15085b4ab2c5d4c5b47195b62a512960c98",
-    "serve-n-3.png": "bdcdc424691b9404f5342ad6ee503b30296d74f4b4d242d2ac7782a4cc72aef2",
+    "serve-n-0.png": "c337f62b39630b46fff00b17e4222795d396fa51bd9b8c62897c2a369e433659",
+    "serve-n-0-mask.png": "8db9bec8d8bddeecc24df9c05a4bf9152b2c734ea6983e6b2f17da97ad50c99b",
+    "serve-n-1.png": "185f9f81cf3ae4bed14843f2ceab8bc5441a6dd046a1c406defd5c424dafac86",
+    "serve-n-1-mask.png": "faba4df136da13fd1aa8ada4df5b473bdd52e9211b2bca36f42a747603a05b18",
+    "serve-n-2.png": "06018f4be420eee1ca49f40692c1d6f0e4a08fb25663957d23d61e9d943f003a",
+    "serve-n-2-mask.png": "ff14a1e582718134e0ca9d53ad8cdbbf2180bce7cd6bb8b978363a2d52c553aa",
+    "serve-n-3.png": "678b2cd3853738c2d13137b0a35cd000ad50d9d25d49a6a70d2403cd79eee465",
     "serve-n-3-mask.png": "13a3327596c145ea492f0c23392fba5f0b3963bd0613e3a93c4735c51057113f",
-    "serve-n-4.png": "1af1c9102ba6d56989f5b54d617866efbc4a7fff5b32daace3923c1efa52cd3d",
+    "serve-n-4.png": "8c77202b5029396d118049c9040e8d869eebc9dbad3bf12e23a7f292661f58ef",
     "serve-n-4-mask.png": "a5dd4f30836a8f9a32d4576cd145557193d41380a9041c9226c7c277692a9af5",
-    "serve-n-5.png": "0a76263a1b3cc4250fac35534e0cd363f37a0ea3f49c1e1bf23812b7275bef68",
+    "serve-n-5.png": "0deaf9d3478b975d0451d6fda3ceb827e8756dd8d8bc72b1500fdef89947e33a",
     "serve-n-5-mask.png": "a1ef781c9cd2528ad398cd10f588d389fadea569dd9789508a079aec5c5c0bf5",
-    "serve-nw-0.png": "3e511c789358788aadc2d4510d79c7771f05126f3f3286d635d1137ce87f64f8",
-    "serve-nw-0-mask.png": "8dcd9b2fd0c9a4e35bfc822b1ae971c3613727b39da1339fea760642d0a5c639",
-    "serve-nw-1.png": "638168e7e68eba81b77194d361f77673ccd954cea4def065485fe2a92af02677",
-    "serve-nw-1-mask.png": "247c44ee2091cf65156923e8d221d743ca8e0992c5d7f6f0cc6f304fbd9d8d99",
-    "serve-nw-2.png": "24dee8ace795c5cfd38e8749d2c660a1b0778ebb766908b51eac5156123958cd",
-    "serve-nw-2-mask.png": "25c1b6de0a8467c51f7e9fbb73a662ca04394f11b15a6f7d391281b28942c518",
-    "serve-nw-3.png": "226222818e0142406de7705aa1578c342a4adc7ff7f63404c02e1e73461d2058",
+    "serve-nw-0.png": "a07b28c1bf4700dce46912eefb42729a561589915329cb173b601254ca8243b3",
+    "serve-nw-0-mask.png": "92ced5b551f15bb002424ed13b4ae2abcf82778bd75860fe53321b687259c76e",
+    "serve-nw-1.png": "40a1b32a602eef5758a131961922a6928f61824ff63fa2f1b55a00bb7fb93dc2",
+    "serve-nw-1-mask.png": "6b446b6d80e7198346e9291d0ba93eec5ee87016dd829ec48a828825479db15f",
+    "serve-nw-2.png": "4cade3e07224f4c69cf5ce407b102b323ccaf76db4d28da87cd82aacb8a7479e",
+    "serve-nw-2-mask.png": "53982a9ae0794fbb27a00ace006b425998a5c9ccb30dc78535480ef02c0ef26f",
+    "serve-nw-3.png": "6f3fb42fa136b08de4bed79cc678037c5d9550bc52d16c907889712d6196d8d2",
     "serve-nw-3-mask.png": "e1b5699bfc19fdf5d1adcda895b214e031c556fb5e9451be308937b45c83881b",
-    "serve-nw-4.png": "43ccffef2569a04c0986e9fe2623174a8e80d1f024173af7160d0f34546035a2",
+    "serve-nw-4.png": "b29632a917b9db920837b08f7f0931df9006fff07a0568156cc2c5f53b9e368a",
     "serve-nw-4-mask.png": "221c9ff3f671bdba70de106e72b8400aa1aba932dbd25f074321368911e92c66",
-    "serve-nw-5.png": "2981ef7ca172ea686872dd101e3bfc181e9cc34057bdea27dc098b1b01db267f",
+    "serve-nw-5.png": "bbad300f5b7f1204014b37649c6e0a6c0dccd34c6cba59e8951faafae28905d4",
     "serve-nw-5-mask.png": "3d4843c1cb78bfa7d138822a64c3d981e93033e9ad24b6d679c0f2d8aff7ca00",
-    "serve-w-0.png": "97e7393a47990cc3b2c947c8cd7829c5daf5378d00ddaadfa53b018e462d9f59",
-    "serve-w-0-mask.png": "d570bc911c0caf96122c2bacb8e0d6918d53f9b9efd1abdaf20442796a6be0df",
-    "serve-w-1.png": "b05a1188985b24d0c83cf86091dba0c8afd0b59f5d3ea2e44c7cb3cf678f405d",
-    "serve-w-1-mask.png": "aebb51ba5cbc7c915b75ab0b72a5db4471c8e1ae0bf5041194e40e456ef3dd52",
-    "serve-w-2.png": "05688480595c9e6496710b5c4353f68f6fa4808f8c3a9d6b6c3be67dd2ca7ff0",
-    "serve-w-2-mask.png": "f35996900e2d7991a72b00f5a66c58d2ee09c185bf5bab95b9f461b3189c94e2",
-    "serve-w-3.png": "8f38c1031bdff33e3d6b8883355a2125f1271e9836743def002701a79749ee8b",
+    "serve-w-0.png": "b1f31211e69cb6a8120f02f86eb572fe59a557321a3b6449a37bba4aab148c72",
+    "serve-w-0-mask.png": "dcf099f7c808d706ce966413994a331ec753befeaadcfd959774ee684d20ad24",
+    "serve-w-1.png": "0bc9f913f3d848ce4e25603a0dbc24bbb294e27ed7718d6f0700409dbaf216dd",
+    "serve-w-1-mask.png": "e8fb0d52641385d3f92800bf91d444a288a25fb18d5613544d40996e2d73142e",
+    "serve-w-2.png": "e22fa151099c6ec35078bbf107182b5b42bc625c9ee4d26c4e8187c084fc81a9",
+    "serve-w-2-mask.png": "924dc08b334dbcd4da15b0de5eb4396d97fc3bae42e856a5e1bbae8763a1a171",
+    "serve-w-3.png": "66e598a5b1fc3b9e6fdd981d1d2e4ba75b7621f06b2249a7bef2be7033969e43",
     "serve-w-3-mask.png": "e9fa9a1a286581b295830a691ef13c89542af52be26838a629afcdd9b6c85e4f",
-    "serve-w-4.png": "33310c3219914d19e4ddd8e112013a5ddd3e2164aa2ec8a6b3be63e436fec11e",
+    "serve-w-4.png": "8368848c04ee8f041b59c33685d715e574f435a1bba5d4f1f25facb98affa992",
     "serve-w-4-mask.png": "d868dedaef2ea2f2055752311c026dcb0a33a31f2b92081d3a77fd12bae7b801",
-    "serve-w-5.png": "4fb5ecb3c3cf25f63fe11173b1b9bb73bc2f82fe8729a2cc614f7af88e4efa8d",
+    "serve-w-5.png": "3f3c60a46eb5dddd24c93fc5da83104aa389e2e00c4d04936421d1ef3384305a",
     "serve-w-5-mask.png": "7a7c40f6129a600658fb5c780e4bb63177392e31a7b39470067a258f7e21beae",
-    "serve-sw-0.png": "6e2c49500c66a751bdcf8c32bf405ab7cba2cc86dbb7e1968b65fff0c7ff23d9",
-    "serve-sw-0-mask.png": "80c736455cf02c8efbdf0d0c41abb4e2c47c072120ffdf5eb0b1c8e1d6f74d36",
-    "serve-sw-1.png": "32d11ca7f4fc8f7888f65c2a21a7fb6281e015da6b0cbb159d21e7c2234673a6",
-    "serve-sw-1-mask.png": "58ac05c5173007594a2646bfbee987f5f070b32f21133b02bb8ee3538faeae06",
-    "serve-sw-2.png": "2a15d99bc97763153f252a67c07f4e1b484afd3a040ff246206e257b5d7302a3",
-    "serve-sw-2-mask.png": "2bb49680d9b1e664958a09467a630e9d8d8c7e02288e4bf67e13bd8f5ef7dff9",
-    "serve-sw-3.png": "2ea24e3e1acf3e46de052a524c470d46b3b1e7cfdcbba828b855ec4970689c84",
+    "serve-sw-0.png": "3453631d897b835994895bb933f4cdfc38a39fe4072d428f44162a152a9e6664",
+    "serve-sw-0-mask.png": "250aaab23deed8a166b752240adfa22d347b2d87bd6fc7568dde1669549a5970",
+    "serve-sw-1.png": "62cb0e3268b570937e4005ec35ce297354fa918ddcd0b3b822ed1c5a4bddebbf",
+    "serve-sw-1-mask.png": "a4d76158999802e96a0eb272c57cc28c34be16e0005165a4608b1ea45fcb46c0",
+    "serve-sw-2.png": "3e14d9220ca84a3e34f77c9526d21133dcc70dff36f17b3154920ce9cf07b168",
+    "serve-sw-2-mask.png": "0807c78299d1f984cfb21e2ccf1a4fd268680d7b2a89b5fdeb5bfab83a991408",
+    "serve-sw-3.png": "02455b0dde73cd18556eb90a89e982dead2c2c5472b3a31c54ce1be4596eb8fe",
     "serve-sw-3-mask.png": "9e2cb46afcdfc5066814f1b99af0d919fd58532f510531b026f81dc860cd1585",
-    "serve-sw-4.png": "cf6733dc37da19285a1e58da8d1b7c7265c8b46b31892c79eb181b131a5279ad",
+    "serve-sw-4.png": "56b5ee1efa2ccf07afd50d81a610ba04913d7462e2407933ae5eed4120183cd8",
     "serve-sw-4-mask.png": "7a33f797527b4dc3dc3d8638ac9daf9ce349a333e8f9566f215ed2d35fd3c89a",
-    "serve-sw-5.png": "37488ce56d79ff9fd82db550d66a19fb32a4e77fe8a7330a1ecbfa2b2871c7f2",
+    "serve-sw-5.png": "ba37c9aa51f4a864ea468b8ea2b69f4a51fbec87269220134ab85702e8ce94d3",
     "serve-sw-5-mask.png": "31168a7b2bb7eabaeecaae0f725a9b7b85d669c1e8dfff39e76b304deb453d49"
   },
-  "setupSeconds": 0.7039662500028498,
-  "secondsPerFrame": 0.8097765507809527,
-  "totalSeconds": 78.4425151249743
+  "setupSeconds": 0.6642804589355364,
+  "secondsPerFrame": 0.8440177556355289,
+  "totalSeconds": 81.68998499994632
 }

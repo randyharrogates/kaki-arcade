@@ -258,7 +258,7 @@
     "head-songkok-se-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-songkok-e.png": "db3e19961889ad5dec5d4c817cc0e46d73abb983bfca95f97f00733ae7d62f3b",
     "head-songkok-e-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-songkok-ne.png": "d12c776c03699ff2a282c7bc9425f0aacdab6501d4e7073b1969ceeaf3328432",
+    "head-songkok-ne.png": "2699af160faf6f42ca977ab76a1472a8b5073a607a257dd1d26efea928d37b3c",
     "head-songkok-ne-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-songkok-n.png": "a82486c5c53e26fbb1abf1170dfebe9b728591c490e6841f23b94d4e81016e0c",
     "head-songkok-n-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
@@ -269,7 +269,7 @@
     "head-songkok-sw.png": "48bed7a9f6a6cea0d257ddf847197a2df1ea82e7e3513f140ea37a171bcc526b",
     "head-songkok-sw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29"
   },
-  "setupSeconds": 0.5031912910053506,
-  "secondsPerFrame": 0.21410576824928285,
-  "totalSeconds": 3.928883582993876
+  "setupSeconds": 0.5233991669956595,
+  "secondsPerFrame": 0.23780245312082116,
+  "totalSeconds": 4.328238416928798
 }

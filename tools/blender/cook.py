@@ -1,6 +1,7 @@
 """A-02 / TR-060 / NN-4: staged cook action and registered cap-head renders."""
 import argparse
 from array import array
+from contextlib import contextmanager
 import hashlib
 import json
 import math
@@ -36,6 +37,8 @@ DIRECTIONS = C.DIRECTIONS
 COUNTS = {a: v['count'] for a, v in C.ACTIONS.items()}
 PROPS = {}
 HANDS = {}
+HAND_MESHES = []
+ROUND_ARM_SCALES = {}
 NOZZLE = None
 TIMINGS = {'bodyAndMasks': 0.0, 'headAndMasks': 0.0, 'reference': 0.0}
 MASK_EDGE_TOLERANCE = 16 / 255
@@ -52,15 +55,23 @@ def build():
     K.STYLE = 'matte'
     created = []
     finish = K._fin
+    ball = K.ball
+    spheres = []
+    def capture_ball(*args, **kwargs):
+        obj = ball(*args, **kwargs)
+        spheres.append(obj)
+        return obj
     def capture(*args, **kwargs):
         obj = finish(*args, **kwargs)
         created.append(obj)
         return obj
     K._fin = capture
+    K.ball = capture_ball
     try:
         root = K.cook('matte', 'cap', same_body=True, apron='#FFFFFF')
     finally:
         K._fin = finish
+        K.ball = ball
     bpy.context.view_layer.update()
     meshes = created
     # Identify the head by the first head sphere in the helper's ordered construction.
@@ -107,6 +118,8 @@ def build():
         obj.parent_type = 'BONE'
         obj.parent_bone = bone
         obj.matrix_world = world
+        if bone.startswith('arm_') and obj in spheres:
+            ROUND_ARM_SCALES[obj] = obj.scale.copy()
     bpy.data.objects.remove(root, do_unlink=True)
     rig.animation_data_create()
     actions = {}
@@ -150,6 +163,11 @@ def build():
         bpy.context.view_layer.update()
         attach(hand, rig, 'arm_'+side)
         HANDS[side] = hand
+        wrist = min((obj for obj in body if obj.parent_bone == 'arm_'+side),
+                    key=lambda obj: (obj.matrix_world.translation-hand.matrix_world.translation).length)
+        HAND_MESHES.append(wrist)
+        # All arm balls (sleeve, limb end caps and wrists) were registered
+        # above. Only the cone between them should stretch for carry reach.
     make_props(rig, body)
     K.lights()
     # Configure with the same camera geometry as K.render, without rendering here.
@@ -202,6 +220,11 @@ def pose(rig, actions, action, frame, direction):
     rig.animation_data.action_slot = actions[action].slots[0]
     rig.rotation_euler.z = math.radians(direction * 45)
     bpy.context.scene.frame_set(frame + 1)
+    # Extend the limb reach; keep shoulder, end-cap and wrist spheres round.
+    # TR-034: stretched shoulder balls protruded beyond the head cover and
+    # received black head shadows in carry A south/5 (B also stretches arms).
+    for wrist, rest_scale in ROUND_ARM_SCALES.items():
+        wrist.scale.z = rest_scale.z / rig.pose.bones[wrist.parent_bone].scale.y
     bpy.context.view_layer.update()
     bpy.context.evaluated_depsgraph_get().update()
 
@@ -391,7 +414,7 @@ def render_frame(path):
     bpy.context.scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     pre_shadow_alpha = pixels(path)[3::4]
-    if path.stem == 'reference' or (not path.stem.startswith('head-') and not path.stem.endswith('-mask')):
+    if path.stem == 'reference' or (not path.stem.startswith('head-') and not path.stem.endswith(('-mask', '-hands'))):
         bake_contact_shadow(path)
     category = ('reference' if path.stem == 'reference' else
                 'headAndMasks' if path.stem.startswith('head-') else 'bodyAndMasks')
@@ -489,6 +512,56 @@ def publish(stage, out):
         shutil.rmtree(backup)
 
 
+@contextmanager
+def retained_stage(out):
+    """TR-034: retain all partial frames/reference on failure, never publish them."""
+    with tempfile.TemporaryDirectory(prefix='.cook-', dir=out.parent) as temp:
+        try:
+            yield Path(temp)
+        except BaseException:
+            failed = out.with_name('.failed-'+out.name)
+            try:
+                if failed.exists():
+                    shutil.rmtree(failed)
+                shutil.copytree(temp, failed)
+                print(f'Failed cook render frames retained at {failed}', file=sys.stderr)
+            except Exception as retention_error:
+                print(f'Could not retain failed cook render: {retention_error}', file=sys.stderr)
+            raise
+
+
+@contextmanager
+def body_surfaces(head):
+    """TR-034: omit the separately composited head from every body ray type.
+
+    Camera-only hiding leaves an invisible cap casting opaque shadows onto
+    raised arms. The head sprite cannot cover those sleeve pixels. Restore
+    visibility even when rendering/validation throws, before the reference pass.
+    """
+    previous = [(obj, obj.hide_render) for obj in head]
+    try:
+        for obj, _ in previous:
+            obj.hide_render = True
+        yield
+    finally:
+        for obj, hidden in previous:
+            obj.hide_render = hidden
+
+
+@contextmanager
+def hand_surfaces(meshes, floor):
+    """Keep a hand-only pass scoped, including pre-hidden props and floor."""
+    previous = [(obj, obj.hide_render) for obj in meshes+[floor]]
+    try:
+        for obj in meshes:
+            obj.hide_render = obj not in HAND_MESHES
+        floor.hide_render = True
+        yield
+    finally:
+        for obj, hidden in previous:
+            obj.hide_render = hidden
+
+
 def main():
     parser = argparse.ArgumentParser()
     selection = parser.add_mutually_exclusive_group(required=True)
@@ -519,7 +592,7 @@ def main():
         print(json.dumps(checks, sort_keys=True))
         return
     out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.cook-', dir=out.parent) as temp:
+    with retained_stage(out) as temp:
         stage = Path(temp)/'publish'
         stage.mkdir()
         scratch = Path(temp)/'heads'
@@ -552,11 +625,10 @@ def main():
                     pose(rig, actions, selected, frame, direction)
                     visible_props(selected)
                     ident = f'{selected}-{name}-{frame}'
-                    for obj in head:
-                        obj.visible_camera = False
                     floor.hide_render = False
                     path = stage/(ident+'.png')
-                    pre_shadow_alpha = render_frame(path)
+                    with body_surfaces(head):
+                        pre_shadow_alpha = render_frame(path)
                     body_pixels, hashes[path.name] = validate(path)
                     mp = stage/(ident+'-mask.png')
                     for obj in head:
@@ -566,7 +638,6 @@ def main():
                     check_mask(mask_pixels, pre_shadow_alpha, ident)
                     for obj in head:
                         obj.hide_render = False
-                        obj.visible_camera = True
                     floor.hide_render = False
                     reference = Path(temp)/'reference.png'
                     render_frame(reference)
@@ -574,6 +645,12 @@ def main():
                     anchor = socket(rig)
                     iou = compare(body_pixels, head_data[direction], ref,
                                   [anchor[i]-head_anchors[direction][i] for i in range(2)])
+                    if selected == 'carry-walk':
+                        with hand_surfaces(body+head, floor):
+                            hp = stage/(ident+'-hands.png')
+                            render_frame(hp)
+                            _, hashes[hp.name] = validate(hp)
+                            records.append(frame_record(rig, ident+'-hands', folder))
                     for suffix in ('', '-mask'):
                         record = frame_record(rig, ident+suffix, folder)
                         record['compositionIoU'] = iou

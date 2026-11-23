@@ -52,7 +52,7 @@ class CookBodyTests(unittest.TestCase):
         context = types.SimpleNamespace(scene=scene,
             view_layer=types.SimpleNamespace(update=lambda: events.append('view-layer')),
             evaluated_depsgraph_get=lambda: graph)
-        namespace = {'bpy': types.SimpleNamespace(context=context), 'math': __import__('math'),
+        namespace = {'ROUND_ARM_SCALES': {}, 'bpy': types.SimpleNamespace(context=context), 'math': __import__('math'),
                      'project': lambda point: point}
         exec(compile(ast.Module(body=functions, type_ignores=[]), 'cook-pose', 'exec'), namespace)
         action = types.SimpleNamespace(slots=['walk-slot'])
@@ -146,11 +146,11 @@ class CookDecisionJobTests(unittest.TestCase):
             self.assertNotEqual(changed_digest, digest)
             self.assertEqual(p.stale_reason(outputs, stamp, changed_digest), 'content stamp differs')
         for job in config['renders']:
-            # Existing level and station jobs must stay fresh. The new trolley
-            # awaits integrator rendering, like the cook sources above.
-            if job['script'] not in ('cook.py', 'cook_walk.py', 'trolley.py'):
+            # Every non-cook render must have valid outputs and a current stamp.
+            if job['script'] not in ('cook.py', 'cook_walk.py'):
                 _, outputs, stamp, digest, _ = p.render_job(job, source)
-                self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+                with self.subTest(job=job['id']):
+                    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
 
 class CookEncodingTests(unittest.TestCase):
     def setUp(self):

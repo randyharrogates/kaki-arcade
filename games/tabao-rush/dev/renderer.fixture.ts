@@ -46,17 +46,22 @@ function fixture(name:string,at=0){
   running=false;
   const base=loadLevel(fixtureLevel,707,players).state;if(!base)throw new Error('Invalid fixture');state=same?{...base,level:previousLevel}:base;
   const items:Item[]=[];
-  state={...state,tick:120+at,cooks:state.cooks.map((c,i)=>({...c,x:2+i*1.3+((name==='walk'||name==='carry-walk')?at/60*3:0),y:name==='showcase'&&i===1?2:3,facing:((name==='walk'||name==='carry-walk')?0:i%8) as 0|1|2|3|4|5|6|7,vx:name==='walk'?3:0,vy:0}))};
-  if(name==='carry-walk'||name==='showcase')for(const c of state.cooks)items.push({id:items.length+100,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:c.id}});
-  if(name==='throw'||name==='showcase')items.push({id:200,kind:'chopped',ingredient:'cucumber',place:{kind:'flight',start:{x:2,y:3},end:{x:6.5,y:3.5},rest:{kind:'floor',tile:3*state.level.width+6},startStep:120,duration:23,thrower:players[0]?.id ?? ''}});
+  state={...state,tick:120+at,cooks:state.cooks.map((c,i)=>({...c,x:2+i*1.3+((name==='walk'||name==='carry-walk')?at/60*3:0),y:3,facing:((name==='walk'||name==='carry-walk')?0:i%8) as 0|1|2|3|4|5|6|7,vx:name==='walk'?3:0,vy:0}))};
+  if(versus)state={...state,cooks:state.cooks.map((c,i)=>{
+    if(i!==4)return c;
+    // Seat 5 used to start on the solid centre divider.
+    const tile=state.level.tiles.findIndex((t,tile)=>t.kind==='floor'&&tile%state.level.width<state.level.width/2&&state.cooks.every((other,j)=>j===i||Math.hypot(tile%state.level.width+0.5-other.x,Math.floor(tile/state.level.width)+0.5-other.y)>=0.8));
+    return tile<0?c:{...c,x:tile%state.level.width+0.5,y:Math.floor(tile/state.level.width)+0.5};
+  })};
+  if(name==='carry-walk'||name==='showcase')for(const c of state.cooks)if(name!=='showcase'||c.id!==players[0]?.id)items.push({id:items.length+100,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:c.id}});
+  if(name==='showcase')items.push({id:200,kind:'chopped',ingredient:'cucumber',place:{kind:'flight',start:{x:2,y:3},end:{x:6.5,y:3.5},rest:{kind:'floor',tile:3*state.level.width+6},startStep:120,duration:23,thrower:players[0]?.id ?? ''}});
   if(name==='carry-walk')state={...state,cooks:state.cooks.map(c=>({...c,vx:3}))};
   const stations={...state.stations};
-  const station=Object.values(stations).find(s=>s.type===(name==='serve'||name==='entrance'||name==='rejection'?'serving':name==='wash'?'sink':name==='chop'||name==='done'||name==='north'?'chop':'wok'));
+  const station=Object.values(stations).find(s=>name==='extinguish'?['wok','grill','pot','rice'].includes(s.type):s.type===(name==='serve'||name==='entrance'||name==='rejection'?'serving':name==='wash'?'sink':name==='chop'||name==='done'||name==='north'?'chop':'wok'));
   if(station && ['chop','stir','wash','serve','extinguish','done','rejection','north'].includes(name))state={...state,cooks:state.cooks.map((c,i)=>i===0?{...c,x:station.tile%state.level.width+0.5+(station.tile%state.level.width===0?1:station.tile%state.level.width===state.level.width-1?-1:0),y:Math.floor(station.tile/state.level.width)+0.5+(Math.floor(station.tile/state.level.width)===0?1:Math.floor(station.tile/state.level.width)===state.level.height-1?-1:0),facing:Math.floor(station.tile/state.level.width)===0?6:Math.floor(station.tile/state.level.width)===state.level.height-1?2:station.tile%state.level.width===0?4:0,targetTile:station.tile}:c)};
   if(name==='north'&&station){state={...state,cooks:state.cooks.map((c,i)=>i===0?{...c,y:2-Math.min(at,48)/60,vx:northFacing===0?1:northFacing===4?-1:0,vy:northFacing===6?-1:0,facing:northFacing}:c)};items.push({id:205,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:players[0]?.id ?? ''}});}
   if(name==='extinguish')items.push({id:201,kind:'extinguisher',place:{kind:'held',cook:players[0]?.id ?? ''}});
-  if(name==='serve')items.push({id:202,kind:'plate',container:'plate',contents:[{id:203,kind:'cooked',ingredient:'rice'},{id:204,kind:'chopped',ingredient:'chicken'}],place:{kind:'held',cook:players[0]?.id ?? ''}});
-  if(station && ['chop','stir','wash','extinguish','showcase','done','rejection','north'].includes(name)){stations[station.tile]={...station,worker:name==='north'?null:players[0]?.seat ?? 1,workedAt:state.tick-1,fire:name==='extinguish'||name==='showcase',progress:name==='done'?60:15,total:60,...(name==='rejection'?{rejection:{reason:{code:'dirty' as const},until:state.tick+60}}:{}),content:{id:300,kind:'raw',ingredient:'chicken',place:{kind:'counter',tile:station.tile}}};}
+  if(station && ['chop','stir','wash','extinguish','done','rejection','north'].includes(name)){stations[station.tile]={...station,worker:name==='north'?null:players[0]?.seat ?? 1,workedAt:state.tick-1,fire:name==='extinguish',progress:name==='done'?60:15,total:60,...(name==='rejection'?{rejection:{reason:{code:'dirty' as const},until:state.tick+60}}:{}),content:{id:300,kind:'raw',ingredient:'chicken',place:{kind:'counter',tile:station.tile}}};}
   if(name==='served-dishes'||name==='served-dishes-teh'||name==='held-dish'){
     // South-facing hands draw in front of the cook; east is also the base fixture facing.
     if(name==='held-dish')state={...state,cooks:state.cooks.map((c,i)=>i===0?{...c,facing:2}:c)};
@@ -86,6 +91,13 @@ function fixture(name:string,at=0){
   if(versus)state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(0,3).map((order,i)=>({...order,dish:versusDishes[i] ?? 'chicken-rice'}))})) ?? []};
   if(name==='exit')state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(1)})) ?? []};
   if(name==='serve')state={...state,orderEvents:[{type:'served',kitchen:'coop',order:0,dish:'chicken-rice',step:120,cook:players[0]?.id ?? '',seat:1,points:100,tip:12,delta:112}]};
+  if(name==='throw'){
+    // Publish the held socket once before release, including when capture starts at 0.
+    const cook=state.cooks[0];if(!cook)throw new Error('Missing thrower');
+    const item:Item={id:200,kind:'chopped',ingredient:'cucumber',place:{kind:'held',cook:cook.id}};
+    if(!same||at===0){state={...state,tick:120,inventory:inventory([item])};publish();}
+    state={...state,tick:121+at,inventory:inventory([{...item,place:{kind:'flight',start:{x:cook.x,y:cook.y},end:{x:6.5,y:3.5},rest:{kind:'floor',tile:3*state.level.width+6},startStep:121,duration:23,thrower:cook.id}}])};
+  }
   publish();
 }
 Object.assign(window,{__trClock(ms:number|undefined){const target=root.querySelector('canvas')?.parentElement as (HTMLElement&{__trClock?:(ms:number|undefined)=>void})|null;target?.__trClock?.(ms);},__trState:fixture,__trRun(){running=true;},__trAdvance:advance});
