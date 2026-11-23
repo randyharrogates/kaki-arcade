@@ -31,6 +31,13 @@ MAX_SIZE = 2048
 # PERF-024 ≤ 256 MB decoded in a round. Decimal MB: conservative versus MiB.
 DOWNLOAD = 8_000_000
 DECODED = 256_000_000
+# Named runtime sockets outside the set contract (manifest.d.ts / games/).
+RUNTIME_ANCHORS = {
+    'root', 'head', 'hands', 'throwHand', 'nozzle', 'fire', 'centre', 'origin',
+    # item-model.ts indexes container anchors by ingredient / composition slot.
+    'bread', 'chicken', 'cucumber', 'drink-side', 'kopi', 'kway-teow',
+    'laksa-broth', 'noodles', 'pineapple', 'rice', 'rojak-dressing', 'satay', 'teh', 'turnip',
+}
 COOK_SETS = {'tabao-rush-cook-body', 'tabao-rush-cook-heads'}
 # D-172: 8-bit RGB mean absolute error on fully opaque source pixels.
 COOK_RGB_MAE = 3.0
@@ -472,7 +479,8 @@ def pack(config, source, output):
                     canvas.paste(tile, (px, py))
                     records[spec['id']] = dict(rect=[px, py, tile.width, tile.height],
                         sourceSize=list(original), trim=[box[0], box[1]],
-                        anchor=spec.get('anchor', [0, 0]), anchors=spec.get('anchors', {}),
+                        anchor=spec.get('anchor', [0, 0]), anchors={key: value for key, value in spec.get('anchors', {}).items()
+                            if key in set(group.get('anchors', [])) | RUNTIME_ANCHORS},
                         metadata={key: spec[key] for key in group.get('metadata', []) if key in spec})
                 for alias, target in aliases.items():
                     if target in records:

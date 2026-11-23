@@ -11,13 +11,13 @@ class CookPoseTests(unittest.TestCase):
     def test_non_walk_transforms_match_frozen_baseline(self):
         import json
         import hashlib
+        self.assertEqual(hashlib.sha256(Path(__file__).with_name('cook.py').read_bytes()).hexdigest(),
+                         '654f2e0b9c1bf38f2f3a456f179199c69f0659f567749fc551548a1bd20ac045')
         baseline = json.loads((Path(__file__).parent/'fixtures/cook_non_walk_poses.json').read_text())
         for action, samples in baseline.items():
             for i, expected in enumerate(samples):
                 self.assertEqual(json.loads(json.dumps(c.sample(action, i/8))),
                                  expected, (action, i/8))
-        self.assertEqual(hashlib.sha256(Path(__file__).with_name('cook.py').read_bytes()).hexdigest(),
-                         '5a5797d7e85c98caacba7bff2d12c078d90dd73cc14d27f103f37dd11bcf7dd3')
 
     def test_projected_walk_hand_margin(self):
         for action in ('walk', 'carry-walk'):
@@ -34,7 +34,7 @@ class CookPoseTests(unittest.TestCase):
                     ('serve',6,12,False), ('throw',6,12,False), ('extinguish',4,8,True)]
         self.assertEqual([(a,s['count'],s['fps'],s['loop']) for a,s in c.ACTIONS.items()], expected)
         self.assertEqual(sum(s['count'] for s in c.ACTIONS.values()),56)
-        self.assertEqual(sum(len(c.frame_ids(a)) for a in c.ACTIONS),896)
+        self.assertEqual(sum(len(c.frame_ids(a)) for a in c.ACTIONS),960)
         self.assertEqual(c.DIRECTIONS,['s','se','e','ne','n','nw','w','sw'])
         self.assertEqual(c.PROPS, {'chop':['knife'],'stir':['spatula'],'extinguish':['extinguisher']})
         for a, s in c.ACTIONS.items():
@@ -316,7 +316,7 @@ class CookPoseTests(unittest.TestCase):
             self.assertEqual(j['outputs'],[folder+'/'+i+'.png' for i in c.frame_ids(a)]+[folder+'/frames.json',folder+'/render-validation.json'])
             self.assertEqual(j['timeoutSeconds'],math.ceil(2.5*(30+2*c.ACTIONS[a]['count']*8)/60)*60)
         self.assertEqual(jobs[-1]['timeoutSeconds'],120)
-        self.assertEqual(len(c.animations()),18)
+        self.assertEqual(len(c.animations()),19)
 
 
 class CookDecisionTests(unittest.TestCase):

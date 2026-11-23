@@ -2,13 +2,14 @@ import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-la
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
 import { stationLabel } from '../src/rules/route';
 import { createStationGlows } from './station-glow';
+import { heldBadgeY } from './cook-drawing';
 import { stationLayers } from './station-art';
 import { DISH_POINTS } from '../src/rules/orders';
 import { VersusModel, teamTheme, versusProjectY, hatchPosition } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { paintOrderRoute, fittedText, goldDishTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
-import { botMarkerBox, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
+import { botMarkerBox, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
@@ -79,7 +80,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const versus=new VersusModel();
   const teamPanels=Array.from({length:versusPrepared?2:0},()=>{const r=raster(teamHudPlacement(0).width,55);layer.addChild(r.sprite);return r;});
   const trim=Array.from({length:versusPrepared?2:0},(_,i)=>{const r=raster(7*TILE,13);r.ctx.fillStyle=teamTheme(i).colour;r.ctx.fillRect(0,0,7*TILE,13);r.texture.source.update();stage.addChild(r.sprite);r.sprite.zIndex=30001;return r;});
-  const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,55);stage.addChild(r.sprite);r.sprite.zIndex=-0.5;return r;});
+  const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,55);stage.addChild(r.sprite);return r;});
   const gold=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(gold){layer.addChild(gold.sprite);gold.sprite.visible=false;}
   const goldExit=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(goldExit){layer.addChild(goldExit.sprite);goldExit.sprite.visible=false;}
   let goldExitAt=-1000,goldArrivalAt=-1000;
@@ -145,6 +146,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const feedbackReservations=[...panelContentReservations(versusPrepared,true),roomSlot(versusPrepared),...Array.from({length:versusPrepared?2:1},(_,team)=>scorePopPlacement(versusPrepared,team))];
   const feedbackObstacles=feedbackReservations.map(box=>({...box}));
   obstacles.push(...feedbackObstacles);
+  let currentHeldTops:readonly number[]|undefined;
   let bounds=levelBox(1,1),band=-Infinity;
   let level:View['level']|undefined;
   const trolleyPlaques=new Map<number,ReturnType<typeof raster>>();
@@ -163,10 +165,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     r.texture.frame.height=r.drawnBox.height;r.texture.orig.height=r.drawnBox.height;r.texture.update();r.drawnWidth=width;layoutWidths[index]=width;setHudWidth(r.texture,width);
     for(let i=0;i<hud.length;i++){const panel=hud[i];if(!panel)continue;const box=tvHudPlacement(!!currentView?.versus,i,panel.drawnBox);panel.sprite.pivot.set(box.width/2,box.height/2);panel.sprite.position.set(box.x+box.width/2,box.y+box.height/2);panel.sprite.visible=box.visible;}
   }
-  function update(view:View,reduced:boolean){
+  function update(view:View,reduced:boolean,heldTops?:readonly number[]){
     layer.visible = view.phase !== 'tutorial';
     const levelChanged=level!==view.level;
-    currentView=view;
+    currentView=view;currentHeldTops=heldTops;
     glows.update(view);
     for(let i=0;i<labels.length;i++){const r=labels[i];if(r)r.sprite.visible=r.level===view.level.id;}
     if(level!==view.level||view.tick<tick){for(let cardIndex=0;cardIndex<cards.length;cardIndex++){const card=cards[cardIndex];if(!card)continue;card.sprite.visible=false;card.id=-1;}servedAt=-1000;rushShownStep=-1;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop){pop.sprite.visible=false;pop.step=-1000;}}}
@@ -282,7 +284,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       placeCue(r.worldCue,g,cueOrigin.x,cueOrigin.y,screenBounds);
       const pivotX=g.bar.x+g.bar.width/2,pivotY=(g.bar.y+g.bar.height-g.plaque.y)/2;
       r.cue.sprite.pivot.set(pivotX,pivotY);r.cue.sprite.position.set(r.worldCue.bar.x+g.bar.width/2,r.worldCue.plaque.y+pivotY);
-      r.note.sprite.visible=!!station.rejection;
+      r.note.sprite.visible=!!station.rejection;r.notePending=r.note.sprite.visible;
       r.tile=station.tile;
 
     }
@@ -308,12 +310,12 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         r.texture.source.update();r.colour=colour;r.seat=seat;r.bot=!!player?.bot;
       }
       const markerY=projectY(cook.y,view.level.height)-144+55/2;
-      const marker=markerPosition(markerY,band);
+      const marker=heldBadgeY(markerPosition(markerY,band),heldTops?.[i] ?? Infinity,MARKER_OUTER_RADIUS);
       r.sprite.position.set(projectX(cook.x,view.level.width)-(player?.bot ? (space[89]+2*space[13])/2 : 55/2),marker-55/2);
       const mx=projectX(cook.x,view.level.width);
       const box=markerObstacles[markerCount];
       if(box){
-        if(player?.bot){botMarkerBox(box,mx,marker,markerObstacles,markerCount);r.sprite.position.set(box.x-space[5]+MARKER_LINE_WIDTH/2,box.y-(55-2*MARKER_OUTER_RADIUS)/2);}
+        if(player?.bot){botMarkerBox(box,mx,marker,markerObstacles,markerCount);box.y=Math.min(box.y,heldBadgeY(box.y+MARKER_OUTER_RADIUS,heldTops?.[i] ?? Infinity,MARKER_OUTER_RADIUS)-MARKER_OUTER_RADIUS);r.sprite.position.set(box.x-space[5]+MARKER_LINE_WIDTH/2,box.y-(55-2*MARKER_OUTER_RADIUS)/2);}
         else {box.x=mx-MARKER_OUTER_RADIUS;box.y=marker-MARKER_OUTER_RADIUS;box.width=2*MARKER_OUTER_RADIUS;box.height=2*MARKER_OUTER_RADIUS;}
         markerCount++;
       }
@@ -343,17 +345,21 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
           const counter=oi>=cueOffset+stations.length?view.stations[oi-cueOffset-stations.length]:undefined;
           if(counter){box.x=projectX(counter.tile%view.level.width+0.5,view.level.width)+21-34;box.y=projectY(Math.floor(counter.tile/view.level.width)+0.5,view.level.height)-34-34;box.width=68;box.height=68;continue;}
           if(cue?.cue.sprite.visible){const p=cue.worldCue.plaque,b=cue.worldCue.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;box.x=cx-b.width*PULSE_SCALE/2;box.y=cy-(b.y+b.height-p.y)*PULSE_SCALE/2;box.width=b.width*PULSE_SCALE;box.height=(b.y+b.height-p.y)*PULSE_SCALE;continue;}
-          box.x=card?.sprite.visible?card.sprite.x:h?h.sprite.x-h.texture.frame.width*(h.sprite.scale.x||1)/2:cook?projectX(cook.x,view.level.width)-34:-10000;
-          box.y=card?.sprite.visible?card.sprite.y:h?h.sprite.y-h.drawnBox.height/2*(h.sprite.scale.y||1):cook?projectY(cook.y,view.level.height)-144:-10000;
-          box.width=card?.sprite.visible?cardWidth*card.sprite.scale.x:h?h.texture.frame.width*(h.sprite.scale.x||1):cook?68:0;box.height=card?.sprite.visible?cardHeight:h?h.drawnBox.height*(h.sprite.scale.y||1):cook?144:0;
+          box.x=card?.sprite.visible?card.sprite.x:h?h.sprite.x-h.texture.frame.width*(h.sprite.scale.x||1)/2:cook?projectX(cook.x,view.level.width)-space[89]/2:-10000;
+          box.y=card?.sprite.visible?card.sprite.y:h?h.sprite.y-h.drawnBox.height/2*(h.sprite.scale.y||1):cook?Math.min(projectY(cook.y,view.level.height)-144,(currentHeldTops?.[oi-cookOffset] ?? Infinity)-space[8]):-10000;
+          box.width=card?.sprite.visible?cardWidth*card.sprite.scale.x:h?h.texture.frame.width*(h.sprite.scale.x||1):cook?space[89]+2*space[21]:0;box.height=card?.sprite.visible?cardHeight:h?h.drawnBox.height*(h.sprite.scale.y||1):cook?projectY(cook.y,view.level.height)-box.y:0;
         }
         for(let oi=0;oi<cookOffset;oi++){const box=obstacles[oi];if(box){screenBoxToStage(box,fit);}}
-        for(let i=0;i<feedbackObstacles.length;i++){const box=feedbackObstacles[i],source=feedbackReservations[i];if(box&&source){Object.assign(box,source);screenBoxToStage(box,fit);}}
+        for(let i=0;i<feedbackObstacles.length;i++){const box=feedbackObstacles[i],source=feedbackReservations[i];if(box&&source){Object.assign(box,source);
+          const team=i-(feedbackReservations.length-(versusPrepared?2:1));
+          if(team>=0)for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.sprite.visible&&(!versusPrepared||pop.kitchen===versus.teams[team]?.kitchen)){box.x=pop.sprite.x;box.y=pop.sprite.y;box.width=pop.texture.frame.width;box.height=pop.texture.frame.height;}}
+          screenBoxToStage(box,fit);}}
         rejectionBox(r.noteBox,bounds,r.tile,view.level.width,view.level.height,r.noteWidth,r.noteHeight,obstacles);
         r.note.sprite.position.set(r.noteBox.x,r.noteBox.y);r.notePending=false;
       }
     }
   }
+  const popHeldBox={x:0,y:0,width:0,height:0},popBox={x:0,y:0,width:0,height:0};
   function render(nowTick:number,reduced:boolean){
     for(let i=0;i<teamPanels.length;i++){const r=teamPanels[i],row=versus.teams[i];if(!r||!row)continue;const age=(nowTick-row.servedAt)*1000/60/duration.base;r.sprite.scale.set(reduced||age<0||age>=1?1:1-(PULSE_SCALE-1)*Math.sin(age*Math.PI));}
     if(gold){
@@ -389,7 +395,17 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const progress=reduced?1:Math.max(0,Math.min(1,elapsed/duration.base));
       const ease=entranceCurve[Math.round(progress*duration.base)] ?? 1;
       const fade=reduced?0:Math.max(0,Math.min(1,(elapsed-duration.slow-1000)/exitDuration('base')));
-      pop.sprite.position.set(pop.x,pop.y+(reduced?0:space[13]*(1-ease)));pop.sprite.alpha=1-(entranceCurve[Math.round(fade*duration.base)] ?? 1);
+      popBox.x=pop.x;popBox.y=pop.y+(reduced?0:space[13]*(1-ease));popBox.width=pop.texture.frame.width;popBox.height=pop.texture.frame.height;
+      // Score feedback lives in screen space; reserve the complete overhead carry
+      // in the fitted kitchen before placing it above that scene.
+      if(currentView&&currentFit)for(let pass=0;pass<8;pass++)for(let ci=0;ci<currentView.cooks.length;ci++){
+        const cook=currentView.cooks[ci],top=currentHeldTops?.[ci];if(!cook||top===undefined||!Number.isFinite(top))continue;
+        const feet=projectY(cook.y,currentView.level.height);
+        popHeldBox.x=(projectX(cook.x,currentView.level.width)-space[89]/2)*currentFit.scale+currentFit.x;
+        popHeldBox.y=(top-space[8])*currentFit.scale+currentFit.y;popHeldBox.width=(space[89]+2*space[21])*currentFit.scale;popHeldBox.height=(feet-top+space[8])*currentFit.scale;
+        if(intersects(popBox,popHeldBox))popBox.y=popHeldBox.y+popHeldBox.height+space[8];
+      }
+      pop.sprite.position.set(popBox.x,popBox.y);pop.sprite.alpha=1-(entranceCurve[Math.round(fade*duration.base)] ?? 1);
       if(elapsed>=(reduced?1000:duration.slow+1000+exitDuration('base')))pop.sprite.visible=false;
     }
     const age=(nowTick-servedAt)*1000/60/duration.base;

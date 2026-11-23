@@ -1,11 +1,6 @@
-T-26 r14: D-463 versus height implemented (TR-032).
-Versus kitchen minimum 98.26275787187839% of main; strict 94% floors unchanged.
-Co-op unchanged: minimum 94.66127065084822%.
-Versus corner scores/centre clock 55 px tall; values 34 px, inset 13 px.
-Team cards 670×199 px; minimum complete worst-route height proven at 34 px.
-Gold/room centre gap; score pops top gaps with points and tip side by side.
-Strict simultaneous collision tests pass at 1920 and 1280 on every level.
-Changed/importer tests: 8 files / 108 pass across final targeted runs.
-Root/build-config tsc, changed ESLint, design lint and web build pass.
-Evidence: uat/evidence/T-26-recipe-guidance/round14/.
-No DOM/browser runs; integrator records D-463 measurement.
+T-26 round 15: resolved main/A-16 textual conflicts in panels, screen, screen.test and versus-model; both feature sets retained.
+Per-row glow depth, held badge clamp, held-item rejection obstacles and fitted score-pop avoidance preserved/fixed.
+Targeted non-DOM coverage: 15 files / 209 tests pass across final relevant runs; final screen 39/39.
+Root/build-config tsc, changed ESLint and design lint logs: uat/evidence/T-26-recipe-guidance/round15/.
+No conflict markers; no DOM tests, asset repack or commit.
+Git add blocked by sandbox: shared worktree index outside writable roots. Integrator must stage resolved host files and commit merge.

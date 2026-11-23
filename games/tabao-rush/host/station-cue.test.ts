@@ -105,7 +105,8 @@ it('sweeps every reachable cook against both pulse sizes with head socket cleara
   const hands=Math.min(...bodies.map(f=>(f.anchors.hands?.[1] ?? 0)-(f.anchors.root?.[1] ?? 0)));
   expect(markerPosition(-116.5,Infinity)).toBeLessThanOrEqual(head);
   expect(head).toBeGreaterThan(-62);expect(Number.isFinite(hands)).toBe(true);
-  const carry=packed.get('carry-walk-e-0');expect(carry?.anchors.hands?.[1]).toBeGreaterThan(carry?.anchors.head?.[1] ?? Infinity);
+  const carrySource=JSON.parse(readFileSync(new URL('../../../assets/src/tabao-rush/cook-body/carry-walk/frames.json',import.meta.url),'utf8')) as (Frame & {id:string})[];
+  const carry=carrySource.find(frame=>frame.id==='carry-walk-e-0');expect(carry?.anchors.hands?.[1]).toBeLessThan(carry?.anchors.head?.[1] ?? -Infinity);
   for(const definition of LEVELS){
     const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}]).state;if(!state)throw new Error('Level');
     const level=state.level,bounds=levelBox(level.width,level.height),safe={x:5,y:5,width:1910,height:1070};

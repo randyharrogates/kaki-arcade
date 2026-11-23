@@ -8,6 +8,7 @@ import { inventory, type Item, type Station, type TabaoState } from '../src/rule
 import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
 import { TILE, DEPTH, projectX, projectY, type View } from './model';
+import { plaqueDepth } from './cook-drawing';
 import { versusProjectY } from './versus-model';
 import { colourFor } from './view-model';
 export type GlowVariant = 'brackets';
@@ -43,7 +44,7 @@ export function createStationGlows(stage: Container, capacity: number) {
     ctx.stroke(); const texture = Texture.from(canvas); texture.source.update(); return texture;
   });
   const sprites = Array.from({ length: capacity }, () => Array.from({ length: 8 }, (_, lane) => {
-    const sprite = new Sprite(rasters[lane]); sprite.visible = false; sprite.zIndex = 19999;
+    const sprite = new Sprite(rasters[lane]); sprite.visible = false;
     stage.addChild(sprite); return sprite;
   }));
   const heldItems: (Item | undefined)[] = Array.from({length:8});
@@ -91,6 +92,7 @@ export function createStationGlows(stage: Container, capacity: number) {
         for (let ci = 0; ci < row.length; ci++) {
           const sprite = row[ci], cook = view.cooks[ci]; if (!sprite) continue;
           sprite.visible = false; if (!station || !cook) continue;
+          if(reset)sprite.zIndex=plaqueDepth(Math.floor(station.tile/view.level.width),view.level.height,view.versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0)-0.05;
           sprite.visible=accepted[si*8+ci]===1;
           if (!sprite.visible) continue;
           
