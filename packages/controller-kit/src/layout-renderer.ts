@@ -432,7 +432,9 @@ export function LayoutEngine(props: LayoutEngineProps) {
     if (changed && snapshot.current) {
       const old = snapshot.current;
       old.classList.add('ka-layout-ghost'); old.inert = true; old.setAttribute('aria-hidden','true');
-      old.querySelectorAll('[data-control], [data-target]').forEach(el => { el.removeAttribute('data-control'); el.removeAttribute('data-target'); });
+      // Outgoing paint is inert decoration, never another addressable control.
+      // UAT and app callers also address wrappers via data-part.
+      old.querySelectorAll('[data-part], [data-control], [data-target]').forEach(el => { el.removeAttribute('data-part'); el.removeAttribute('data-control'); el.removeAttribute('data-target'); });
       node.parentElement?.insertBefore(old,node);
       const motion = crossfade();
       if (motion.incoming.options.duration) {

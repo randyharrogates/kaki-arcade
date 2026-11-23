@@ -3,6 +3,7 @@ import type { VNode } from 'preact';
 import { readFileSync } from 'node:fs';
 import { motionStatusHeight } from '@kaki/platform/private-placement';
 import { LayoutEngine } from './layout-renderer';
+import { phoneLayout } from '@kaki/platform/layout';
 import type { Layout, LayoutOutput } from './layout-types';
 const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
 vi.mock('preact/hooks',() => ({
@@ -696,4 +697,53 @@ it('CTRL-001 CTRL-002 D-441 measures header pseudo targets against the unscaled 
   expect(observe).toHaveBeenCalledWith(play);
   stop?.();
   expect(disconnect).toHaveBeenCalledTimes(2);
+});
+
+
+it.each(['lobby leader', 'lobby follower', 'paused', 'results', 'Ali Bomb watch', 'Rabakz ineligible question', 'Wok Kaki play'])('CTRL-001/002 %s has one button per face part even during an outgoing layout fade', screen => {
+  vi.useFakeTimers();
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  const watch = layoutFixtures.watch, play = layoutFixtures['stick-faces'];
+  if (!watch || !play) throw Error('Missing game fixtures');
+  // Representative wire layouts: lobby home has only Choose for its leader;
+  // followers have unused slots; pause/results use the standard menu remote.
+  const menu: Layout = { revision: 0, controls: screen === 'lobby follower' ? [] : screen === 'lobby leader'
+    ? [{ kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }]
+    : [{ kind: 'stick', id: 'console-menu-stick' }, { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }, { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' }] };
+  const layout = phoneLayout(screen === 'Ali Bomb watch' ? watch
+    : screen === 'Rabakz ineligible question' ? { revision: 1, controls: [{ kind: 'timer', id: 'timer', totalMs: 10000, remainingMs: 5000 }] }
+    : screen === 'Wok Kaki play' ? play : menu, { leader: screen !== 'lobby follower' });
+  const tree = engine(layout);
+  const parts = children(tree).filter(node => (node.props as Record<string, unknown>)['data-part']);
+  const faces = parts.filter(node => layout.controls.some(c => c.id === (node.props as Record<string, unknown>)['data-part'] && c.kind === 'button'));
+  expect(faces).toHaveLength(4);
+  for (const [index, wrapper] of faces.entries()) {
+    hooks.index = 100 + index * 30;
+    const part = children(wrapper)[0]; if (!part) throw Error('Missing part');
+    const target = children(invoke(part))[0]; if (!target) throw Error('Missing target');
+    const button = invoke(target);
+    expect(button.type).toBe('button');
+    expect((button.props as Record<string, unknown>)['data-control']).toBe((wrapper.props as Record<string, unknown>)['data-part']);
+  }
+  // Keep a real renderer transition's outgoing snapshot alive. Model the exact
+  // selector attributes cloned from the mounted layout, including its wrappers.
+  const attributes = parts.map(part => new Map<string, string>([['data-part', String((part.props as Record<string, unknown>)['data-part'])]]));
+  const nodes = attributes.map(attrs => ({ removeAttribute: (key: string) => { attrs.delete(key); } }));
+  const old = new PrivateNode();
+  const metadata = new Map<string, string>();
+  Object.assign(old, { setAttribute: (key: string, value: string) => { metadata.set(key, value); } });
+  old.querySelectorAll = selector => nodes.filter((_, index) => selector.split(', ').some(attr => attributes[index]?.has(attr.slice(1, -1)))) as unknown as PrivateNode[];
+  const root = new PrivateNode(), parent = new PrivateNode(); parent.append(root);
+  Object.assign(root, { parentElement: parent, cloneNode: () => old });
+  root.querySelector = () => null;
+  const ref = hooks.refs[0]; if (!ref) throw Error('Missing engine ref'); ref.current = root;
+  engine({ ...layout, revision: layout.revision + 1, controls: [...layout.controls, { kind: 'text', id: 'next', text: 'Next' }] });
+  hooks.effects[5]?.();
+  expect(parent.children).toContain(old);
+  expect(old.inert).toBe(true);
+  expect(metadata.get('aria-hidden')).toBe('true');
+  for (const part of parts) {
+    const id = String((part.props as Record<string, unknown>)['data-part']);
+    expect(1 + attributes.filter(attrs => attrs.get('data-part') === id).length).toBe(1);
+  }
 });
