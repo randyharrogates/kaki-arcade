@@ -12,7 +12,8 @@ export function actionReason(state: State, action: PlayerAction, admission = fal
   const pick = typeof action.value === 'string' ? Number(action.value) : -1;
   if (!Number.isInteger(pick) || pick < 0 || pick >= question(state).options.length) return 'invalid-answer';
   if (state.players.find(player => player.info.id === action.player)?.closedPick) return 'closed';
-  const at = action.receivedAt ?? (state.tick + 1) * 1000 / 60;
+  // Timestamp-free synthetic taps are checked in step with that step’s hostTime.
+  const at = action.receivedAt ?? (admission ? state.firstCorrectAt ?? (state.tick + 1) * 1000 / 60 : (state.tick + 1) * 1000 / 60);
   const firstAt = state.firstCorrectAt ?? (state.firstCorrect === null ? null : state.firstCorrect * 1000 / 60);
   if (state.phase !== 'question' || firstAt !== null && (at - firstAt > 250 + 1e-7 || at < firstAt || (!admission && pick !== question(state).correct))) return 'closed';
   const player = state.players.find(player => player.info.id === action.player);
@@ -133,7 +134,7 @@ export function step(state: State, inputs: StepInputs): State {
       continue;
     }
     if (action.control === 'answer') {
-      const reason = actionReason({ ...current, wrong: state.wrong }, { ...action, receivedAt: action.receivedAt ?? current.tick * 1000 / 60 });
+      const reason = actionReason({ ...current, wrong: state.wrong }, { ...action, receivedAt: action.receivedAt ?? inputs.hostTime ?? current.tick * 1000 / 60 });
       if (reason !== null) {
         if (reason === 'closed' && actionReason({ ...current, wrong: state.wrong }, action, true) === null) {
           current = { ...current, players: current.players.map(player => player.info.id === action.player ? { ...player, closedPick: true } : player) };
@@ -144,7 +145,7 @@ export function step(state: State, inputs: StepInputs): State {
       if (Number.isInteger(pick) && pick >= 0 && pick < 4) {
         // All taps in this step saw the options enabled at its start.
         const before = current;
-        current = answer(current, action.player, pick, state.wrong, stepWorth, action.receivedAt ?? current.tick * 1000 / 60);
+        current = answer(current, action.player, pick, state.wrong, stepWorth, action.receivedAt ?? inputs.hostTime ?? current.tick * 1000 / 60);
         // A solo wrong answer ends the question before any later tap can skip it.
         if (current !== before && current.firstCorrect === null &&
             current.players.filter(player => player.eligible).length === 1 &&
@@ -154,7 +155,13 @@ export function step(state: State, inputs: StepInputs): State {
       }
     }
   }
-  if (current.firstCorrect !== null) return current.tick - current.firstCorrect > TIE_STEPS ? reveal(current) : current;
+  if (current.firstCorrect !== null) {
+    // Old recordings have no hostTime: retain their original tick-based closure.
+    const closed = inputs.hostTime !== undefined && current.firstCorrectAt !== undefined && current.firstCorrectAt !== null
+      ? inputs.hostTime - current.firstCorrectAt > 250 + 1e-7
+      : current.tick - current.firstCorrect > TIE_STEPS;
+    return closed ? reveal(current) : current;
+  }
   let active = 0;
   let answered = 0;
 

@@ -213,9 +213,9 @@ Rules:
 
 - `step` has no access to the DOM, network, timers or `Math.random`. All randomness comes from
   the seed. Same inputs give the same result on the same browser engine (D-062). Games count
-  steps (`STEPS_PER_SECOND`, `secondsToSteps`), never milliseconds.
+  steps (`STEPS_PER_SECOND`, `secondsToSteps`) for simulation timing. Real-time windows use only the host milliseconds supplied in inputs (D-468), never a clock read in `step`.
 - `StepInputs` gives sampled stick and button frames per player in seat order, the taps of this
-  step, the leader, and who is connected. The console's pause button never reaches a game.
+  step, the leader, and who is connected. Optional `hostTime` is a deterministic timestamp in the same host monotonic millisecond origin as tap `receivedAt`. The browser frame source supplies its timestamp; the generic sim loop spreads the frame interval evenly across the steps actually run, ending at that timestamp, including during debt repayment. Sessions without an explicit frame timestamp use accumulated host elapsed time. The timestamp is recorded with each tick and preserved through input filtering, so replay consumes exactly the original times. Rabakz closes its RZ-006 tie window once `hostTime - firstCorrectAt > 250 ms` (with floating-point tolerance); only inputs without host time, including old replays, retain the `TIE_STEPS` closure. Other game timers remain tick-based. The console's pause button never reaches a game.
   Button bits follow the wire order in `packages/protocol` and are named by position
   (`FACE_BOTTOM`, `FACE_RIGHT`, `FACE_LEFT`, `FACE_TOP`), never by letter (D-047, D-062).
 - A layout names controls by position and carries a per-player revision that changes only when

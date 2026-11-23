@@ -406,3 +406,16 @@ it('PLAT-032 snaps interpolation just below a whole retained step to zero', () =
   expect(clock.accumulatorMs % clock.stepMs).toBeGreaterThan(clock.stepMs - 1e-6);
   expect(clock.alpha).toBe(0);
 });
+
+it('PLAT-032 spreads host time evenly across debt steps without reading a clock', () => {
+  const times: (number | undefined)[] = [];
+  const loop = createSimLoop({ initialState: 0, retainBacklog: true, step: s => s + 1,
+    sampleInputs: (_tick, hostTime) => { times.push(hostTime); return null; } });
+  loop.advance(600, 1000);
+  expect(times).toEqual([500, 600, 700, 800, 900, 1000]);
+  times.length = 0;
+  loop.advance(18, 1018);
+  expect(times).toEqual([1003, 1006, 1009, 1012, 1015, 1018]);
+  loop.stepOnce();
+  expect(times.at(-1)).toBeUndefined();
+});

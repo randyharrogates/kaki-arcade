@@ -64,7 +64,7 @@ export interface Match<State, Settings extends object, View> {
   join(player: PlayerInfo): Match<State, Settings, View>; leave(id: string): Match<State, Settings, View>;
   disconnect(id: string): Match<State, Settings, View>; reconnect(id: string): Match<State, Settings, View>;
   pause(): Match<State, Settings, View>; resume(): Match<State, Settings, View>;
-  step(n?: number): number;
+  step(n?: number, hostTime?: number): number;
   until(predicate: (match: Match<State, Settings, View>) => boolean, maxSteps: number): Match<State, Settings, View>;
   recording(): MatchRecording;
 }
@@ -226,7 +226,7 @@ export function createMatch<State, Settings extends object, View>(game: GameModu
     },
     pause() { if (!paused) { state = game.pause?.(state) ?? state; paused = true; actions = []; record({ kind: 'pause' }); } return match; },
     resume() { if (paused) { state = game.resume?.(state) ?? state; paused = false; buffer.discardEdges(); actions = []; record({ kind: 'resume' }); } return match; },
-    step(n = 1) {
+    step(n = 1, hostTime) {
       positiveSteps(n);
       let taken = 0;
       for (let i = 0; i < n && canStep(); i += 1) {
@@ -255,7 +255,7 @@ export function createMatch<State, Settings extends object, View>(game: GameModu
         const frames = reorderFrames ? new Map(players.flatMap(p => {
           const frame = sampled.get(p.id); return frame ? [[p.id, frame] as const] : [];
         })) : sampled;
-        const tick = createTick({ frames, actions, leader: leader(), disconnected: absent, connected });
+        const tick = createTick({ ...(hostTime === undefined ? {} : { hostTime }), frames, actions, leader: leader(), disconnected: absent, connected });
         state = driveStep(game, state, tick, STEP_MS); steps += 1; taken += 1; actions = []; record({ kind: 'tick', tick });
       }
       return taken;

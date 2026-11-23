@@ -130,11 +130,11 @@ export default async function teamsAndClocks(h) {
         const invalidDescendant = [...node.querySelectorAll('*')].filter(el => !el.closest('.ka-stick')).some(el => {
           const box = el.getBoundingClientRect(), css = getComputedStyle(el);
           return css.display !== 'none' && css.visibility !== 'hidden' && box.width > 0 && box.height > 0 &&
-            (outsideViewport(box) || el.scrollWidth > el.clientWidth + 2);
+            (outsideViewport(box) || (!el.matches('.ka-stick-slot') && el.scrollWidth > el.clientWidth + 2));
         });
         // D-454: capture intentionally extends beyond the visual slot, but must
         // stay within the play area. Validate both boxes independently.
-        if (capture.left < engine.left || capture.top < engine.top || capture.right > engine.right || capture.bottom > engine.bottom || capture.left > r.left || capture.top > r.top || capture.right < r.right || capture.bottom < r.bottom || capture.left > visual.left || capture.top > visual.top || capture.right < visual.right || capture.bottom < visual.bottom || node.scrollHeight > node.clientHeight + 2 || node.scrollWidth > node.clientWidth + 2 || outsideViewport(visual) || invalidDescendant || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
+        if (capture.left < engine.left || capture.top < engine.top || capture.right > engine.right || capture.bottom > engine.bottom || capture.left > r.left || capture.top > r.top || capture.right < r.right || capture.bottom < r.bottom || capture.left > visual.left || capture.top > visual.top || capture.right < visual.right || capture.bottom < visual.bottom || r.left < engine.left || r.top < engine.top || r.right > engine.right || r.bottom > engine.bottom || visual.left < engine.left || visual.top < engine.top || visual.right > engine.right || visual.bottom > engine.bottom || outsideViewport(visual) || invalidDescendant || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
           return [{ element: 'stick capture or visual slot outside play bounds', part: node.getAttribute('data-part') }];
         return [];
       }

@@ -65,7 +65,7 @@ export interface SessionTransport {
   subscribe(receive: (event: SessionTransportEvent) => void): () => void;
 }
 /** Elapsed frame time is supplied externally. No timers or clock reads in platform. */
-export interface SessionFrames { subscribe(frame: (elapsedMs: number) => void): () => void }
+export interface SessionFrames { subscribe(frame: (elapsedMs: number, hostTime?: number) => void): () => void }
 export type SessionEvent =
   | { type: 'results'; results: Results }
   | { type: 'error'; seed: number; step: number; operation: string }
@@ -349,7 +349,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (!checked.ok) { operation = 'settings: ' + checked.errors.join('; '); throw new Error(operation); }
     const initialState = o.game.init(o.seed, seats.map(s => s.player), checked.settings, o.context);
     loop = (o.loop ?? createSimLoop)({ initialState, stepMs: STEP_MS, retainBacklog: true, maxBacklogMs: 1000,
-      sampleInputs() {
+      sampleInputs(_tick, hostTime) {
+        Object.assign(tick, { hostTime });
         if (ended || paused || !enough()) throw INTERRUPTED;
         operation = 'sample';
         const sampled = o.buffer.sample();
@@ -444,7 +445,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       else { disconnectPaused = false; countdownAt = null; publishWaiting(null, null); if (enough()) setPaused(false); }
     } else { countdownAt = null; publishWaiting(null, null); }
   }
-  function advance(elapsedMs: number): void {
+  function advance(elapsedMs: number, hostTime?: number): void {
     if (ended || !loop) return;
     elapsed = Math.max(elapsed + Math.max(0, elapsedMs), room.clock);
     const wasPaused = paused;
@@ -453,7 +454,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
     if (paused || wasPaused) { guard(output); return; }
     try {
-      loop.advance(elapsedMs);
+      loop.advance(elapsedMs, hostTime ?? elapsed);
       pendingDroppedMs += loop.clock.droppedMs;
       if (!isEnded() && !isPaused() && pendingDroppedMs >= 100) {
         // TV corrections are immediate; a reveal must receive them before a new question mounts.

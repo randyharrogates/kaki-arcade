@@ -97,7 +97,7 @@ it('animationFrames starts at zero, measures deltas and cancels even a queued ca
   const request = vi.fn((callback: FrameRequestCallback) => { tick = callback; return ++serial; });
   const cancel = vi.fn(); const frame = vi.fn();
   const stop = animationFrames(request, cancel).subscribe(frame);
-  tick(100); tick(117); expect(frame.mock.calls).toEqual([[0], [17]]);
+  tick(100); tick(117); expect(frame.mock.calls).toEqual([[0, 100], [17, 117]]);
   stop(); expect(cancel).toHaveBeenCalledWith(3); tick(150);
   expect(frame).toHaveBeenCalledTimes(2); expect(request).toHaveBeenCalledTimes(3);
 });

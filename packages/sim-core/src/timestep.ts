@@ -163,9 +163,10 @@ export interface SimLoopOptions<State, Inputs> extends StepClockOptions {
   /**
    * Called once before each step with the number of the step about to run (0 for the first).
    * Returns that step's inputs: on the host this is where the input buffer is sampled, so an
-   * input is applied on the first step after it arrives.
+   * input is applied on the first step after it arrives. Optional hostTime is spread evenly
+   * across the frame interval, ending at the timestamp supplied to advance.
    */
-  sampleInputs: (tick: number) => Inputs;
+  sampleInputs: (tick: number, hostTime?: number) => Inputs;
   /**
    * Called after each step with the new state, the number of the step just run and the inputs
    * it used. For recorders, and for capturing what the renderer interpolates between.
@@ -194,9 +195,9 @@ export interface SimLoop<State> {
    * `tick` include it. Note that `sampleInputs` had already run for the step that failed, so
    * with an input buffer that step's presses and releases have been consumed and are gone.
    */
-  advance(elapsedMs: number): number;
+  advance(elapsedMs: number, hostTime?: number): number;
   /** Runs exactly one step now, whatever the clock says. For tests and step-by-step tools. */
-  stepOnce(): void;
+  stepOnce(hostTime?: number): void;
 }
 
 /** Joins a clock, a step function and an input source into the thing a frame callback drives. */
@@ -210,11 +211,13 @@ export function createSimLoop<State, Inputs>(options: SimLoopOptions<State, Inpu
     state: options.initialState,
     previousState: options.initialState,
     tick: 0,
-    advance(elapsedMs) {
+    advance(elapsedMs, hostTime) {
       const steps = advanceClock(clock, elapsedMs);
       const tickBefore = loop.tick;
       try {
-        for (let i = 0; i < steps; i += 1) loop.stepOnce();
+        for (let i = 0; i < steps; i += 1) {
+          loop.stepOnce(hostTime === undefined ? undefined : hostTime - Math.max(0, elapsedMs) * (steps - i - 1) / steps);
+        }
       } finally {
         // Counted from the tick, so a step that completed before `onStep` threw is counted.
         const ran = loop.tick - tickBefore;
@@ -229,9 +232,9 @@ export function createSimLoop<State, Inputs>(options: SimLoopOptions<State, Inpu
       }
       return loop.tick - tickBefore;
     },
-    stepOnce() {
+    stepOnce(hostTime) {
       const tick = loop.tick;
-      const inputs = sampleInputs(tick);
+      const inputs = sampleInputs(tick, hostTime);
       const before = loop.state;
       const after = step(before, inputs, stepMs);
       loop.previousState = before;

@@ -1,0 +1,14 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c/games/rabakz/src/rules/flow.ts
+  159:76  error  Expected '!==' and instead saw '!='  eqeqeq
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c/games/rabakz/src/session.test.ts
+  173:30  error  Forbidden non-null assertion                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-non-null-assertion
+  175:20  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+  183:53  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function                                                                                                                                                                                                                          @typescript-eslint/no-confusing-void-expression
+
+✖ 4 problems (4 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

@@ -1,0 +1,37 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c
+
+ ❯ games/rabakz/src/session.test.ts (10 tests | 3 failed) 2258ms
+     × whole match, 1 players, teams false: same hash as the harness, no leak 361ms
+     × whole match, 4 players, teams false: same hash as the harness, no leak 530ms
+     × whole match, 8 players, teams true: same hash as the harness, no leak 883ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/src/session.test.ts > C-10 review: Rabakz through the session runner > whole match, 1 players, teams false: same hash as the harness, no leak
+ FAIL  games/rabakz/src/session.test.ts > C-10 review: Rabakz through the session runner > whole match, 4 players, teams false: same hash as the harness, no leak
+ FAIL  games/rabakz/src/session.test.ts > C-10 review: Rabakz through the session runner > whole match, 8 players, teams true: same hash as the harness, no leak
+AssertionError: expected 3009 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 3009
+
+ ❯ games/rabakz/src/session.test.ts:44:24
+     42|     expect(t.session.ended).toBe(true);
+     43|     expect(t.match.isOver).toBe(true);
+     44|     expect(mismatches).toBe(0);
+       |                        ^
+     45|     expect(t.hashes()[0]).toBe(t.hashes()[1]);
+     46|     const ev = t.events.find(e => e.type === 'results');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  3 failed | 57 passed (60)
+   Start at  21:13:34
+   Duration  2.55s (transform 217ms, setup 0ms, import 274ms, tests 2.68s, environment 0ms)
+

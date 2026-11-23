@@ -144,6 +144,9 @@ export interface PlayerAction {
 }
 /** What one step is given besides the state. Borrowed: read it, never keep any part of it. */
 export interface StepInputs {
+  /** Host milliseconds, spread evenly over this frame’s steps; recorded for exact replay.
+   * Absent in legacy replays and callers using simulation ticks only. Same origin as receivedAt. */
+  readonly hostTime?: number;
   /**
    * Held inputs per player, as sampled from the input buffer: buttons by `BUTTON` bit, stick
    * in `axes[0]` and `axes[1]`, tilt in `axes[2]` and `axes[3]`. A player with no frame is

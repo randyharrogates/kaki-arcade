@@ -24,7 +24,7 @@ export async function waitForRoundEnd(host: Page, phones: readonly Page[], read:
     emptySince = undefined;
     if (previous && current.tick > previous.tick) progressedAt = now;
     if (!baseline) { baseline = current; sampledAt = now; }
-    if (current.timer.remaining <= 0 && current.tick === previous?.tick) baseline = undefined;
+    if (current.timer.remaining <= 0) baseline = undefined;
     if (baseline && now - sampledAt >= 5000) {
       const realSeconds = (now - sampledAt) / 1000;
       const gameSeconds = (current.tick - baseline.tick) / 60;

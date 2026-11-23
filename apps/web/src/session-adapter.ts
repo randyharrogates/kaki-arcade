@@ -264,7 +264,7 @@ export function animationFrames(request: typeof requestAnimationFrame, cancel: t
   return { subscribe(frame) {
     let previous: number | undefined; let active = true;
     const isActive = (): boolean => active; let handle: number;
-    const tick = (now: number): void => { if (!active) return; const elapsed = previous === undefined ? 0 : now - previous; previous = now; frame(elapsed); if (isActive()) handle = request(tick); };
+    const tick = (now: number): void => { if (!active) return; const elapsed = previous === undefined ? 0 : now - previous; previous = now; frame(elapsed, now); if (isActive()) handle = request(tick); };
     handle = request(tick);
     return () => { active = false; cancel(handle); };
   } };

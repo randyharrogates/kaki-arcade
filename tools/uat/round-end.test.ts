@@ -91,3 +91,16 @@ it('TR-055 skips rate sampling after the completed clock stops while waiting for
     expect(diagnostic).not.toHaveBeenCalled();
   } finally { now.mockRestore(); }
 });
+
+it('TR-055 skips the final partial sample when tick advances to a zero timer', async () => {
+  const { host, isVisible } = fixture();
+  isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(5000);
+  const diagnostic = vi.fn();
+  const read = vi.fn().mockResolvedValueOnce({ tick: 0, timer: { remaining: 240 } })
+    .mockResolvedValue({ tick: 240, timer: { remaining: 0 } });
+  try {
+    await expect(waitForRoundEnd(host, [], read, 240000, diagnostic)).resolves.toBeUndefined();
+    expect(diagnostic).not.toHaveBeenCalled();
+  } finally { now.mockRestore(); }
+});

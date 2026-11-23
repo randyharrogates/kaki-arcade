@@ -1,5 +1,8 @@
 // C-10 review: Rabakz run through createSession and the harness with identical inputs.
 import { describe, expect, it } from 'vitest';
+import { cloneState, hashState } from '@kaki/sim-core';
+import type { Tick } from '@kaki/platform';
+import { driveStep } from '@kaki/platform';
 import { applyPhoneEvent } from '@kaki/platform';
 import { QUESTION_DATA, questionData, rabakz } from './index';
 import type { Question } from './index';
@@ -163,4 +166,41 @@ it('RZ-012 D-371 free-for-all started with four stays free-for-all after running
   expect(t.session.state?.players.every(p => p.info.team === undefined)).toBe(true);
   expect(t.session.state && rabakz.results(t.session.state).mode).toBe('players');
   expect(t.leaksFound).toEqual([]);
+});
+
+it('RZ-006 host-time window survives multiple six-step debt frames and replays exactly', () => {
+  const t = twin({ game: rabakz, seed: 7, players: 3, settings, context });
+  const state = t.session.state;
+  if (state === undefined) throw new Error('Missing initial state');
+  const initial = cloneState(state);
+  const recorded: Tick[] = [];
+  const original = rabakz.step.bind(rabakz);
+  const game = { ...rabakz, step(state: Parameters<typeof original>[0], input: Parameters<typeof original>[1], dt: number) {
+    recorded.push(cloneState(input) as Tick);
+    return original(state, input, dt);
+  } };
+  const run = twin({ game, seed: 7, players: 3, settings, context });
+  run.session.advance(1000);
+  const right = String(run.session.state?.questions[0]?.correct);
+  const tap = (seat: number, receivedAt: number) => { run.transport.receive({ type: 'tap', connectionId: `c${String(seat)}`, receivedAt,
+    action: { control: 'answer', value: right, revision: run.transport.lastLayout.get(`c${String(seat)}`)?.revision ?? -1 } }); };
+  tap(1, 1000);
+  for (let i = 0; i < 3; i++) {
+    const before = run.session.step;
+    run.session.advance(16.7);
+    expect(run.session.step - before).toBe(6);
+    expect(run.session.state?.phase).toBe('question');
+  }
+  tap(2, 1200);
+  run.session.advance(149.9);
+  expect(run.session.state?.winners.map(p => p.info.id)).toEqual(['seat-1', 'seat-2']);
+  expect(run.session.state?.phase).toBe('question');
+  tap(3, 1251);
+  run.session.advance(51);
+  expect(run.session.state?.phase).toBe('reveal');
+  expect(run.session.state?.players.map(p => p.score)).toEqual([100, 100, 0]);
+  let replayed = initial;
+  for (const input of recorded) replayed = driveStep(rabakz, replayed, input, 1000 / 60);
+  expect(hashState(replayed)).toBe(hashState(run.session.state));
+  expect(recorded.every(input => input.hostTime !== undefined)).toBe(true);
 });
