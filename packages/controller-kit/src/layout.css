@@ -143,10 +143,11 @@
 
 .ka-layout-engine[data-picture-grid='true'] .ka-layout-options[data-single-option='true'] > button[data-state='selected'] { background:var(--ka-panel-treatment); color:var(--ka-accent); border-color:var(--ka-accent); }
 .ka-layout-part[data-highlighted='true'] { z-index:1; outline:var(--ka-space-5) solid var(--ka-highlight); outline-offset:0; border-radius:var(--ka-radius-corner); }
-/* D-328: a face shrunk to fit a short screen keeps its icon and label inside the circle. */
+/* Keep icon sizing relative to the face. D-329 leaves short-screen caption
+ * scaling to D-328's uniform layout transform; the caption keeps phone step 13. */
 .ka-layout-face { container-type: size; }
 .ka-layout-face > svg { width: min(var(--ka-space-55), 45cqmin); height: min(var(--ka-space-55), 45cqmin); }
-.ka-layout-face > span { font-size: min(var(--ka-phone-type-13), 13cqmin); line-height: var(--ka-line-body); }
+.ka-layout-face > span { font-size: var(--ka-phone-type-13); line-height: var(--ka-line-body); }
 
 .ka-motion-parts { position:absolute; inset:0; z-index:2; align-content:center; gap:var(--ka-space-13); }
 .ka-motion-parts button { height:var(--ka-button-in-play-height-floor); min-width:var(--ka-button-in-play-width-floor); width:auto; }
