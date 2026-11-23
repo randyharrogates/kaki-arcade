@@ -1,3 +1,4 @@
+import { tvHudPlacement } from './content-bounds';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { TILE, DEPTH } from './model';
 import { VERSUS_PLAQUE_Y } from './panels';
@@ -5,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tabaoRush, createRound } from '../src/rules/game';
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
-import { WALL_Z, GOLD_BOX, POP_BOXES, VersusModel, orderX, hudPlacement, hatchPosition, kitchenTop, versusProjectY, VERSUS_CLOCK_WIDTH } from './versus-model';
+import { WALL_Z, GOLD_BOX, POP_BOXES, VersusModel, hatchPosition, kitchenTop, versusProjectY } from './versus-model';
 import { colourFor, tintFor, ViewModel } from './view-model';
 import { sameDrawing } from './view-key';
 import { saboPose, transportTick, type View } from './model';
@@ -20,9 +21,6 @@ describe('versus TV (TR-052, TR-061, PLAT-025)',()=>{
     expect(model.teams.map(t=>t.kitchen)).toEqual(v.level.kitchenIds);
     expect(model.teams.map(t=>t.orders)).toEqual([1,1]);
     expect(model.teams.map(t=>[t.x,t.y])).toEqual([[55,55],[1488,55]]);
-    expect(orderX(true,0,4)+144).toBeLessThan(871);
-    expect(orderX(true,1,0)).toBeGreaterThan(1049);
-    expect(orderX(true,1,4)+144).toBe(1865);
   });
   it('uses shared team names and colours for cooks, markers, trim and scores',()=>{
     const v=view(),model=new VersusModel();model.update(v);
@@ -59,7 +57,6 @@ describe('versus TV (TR-052, TR-061, PLAT-025)',()=>{
     const v=tabaoRush.publicView(tabaoRush.init(808,[{id:'a',name:'A',seat:1,colour:'seat-3'}],{}, {data:{},saved:null,teams:false})) as View;
     const model=new VersusModel();model.update(v);expect(model.visible).toBe(false);
     const coop=new ViewModel();coop.update(v);expect(coop.score).toBe(v.kitchens[0]?.score);
-    expect(orderX(false,0,5)).toBe(55+5*191);
   });
 });
 
@@ -90,15 +87,13 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
 
   }
 });
-it('places the actual HUD boxes with 21 px clock gaps, hides co-op parts, preserves co-op layout and separates queue hatches',()=>{
-  const widths=[224,178,233],box={x:0,y:0,width:0,height:0,visible:true};
-  hudPlacement(true,0,widths,box);expect(box).toEqual({x:848,y:923,width:VERSUS_CLOCK_WIDTH,height:102,visible:true});
-  expect(box.x-(orderX(true,0,4)+144)).toBe(21);
-  expect(orderX(true,1,0)-(box.x+box.width)).toBe(21);
-  for(const i of [1,2])expect(hudPlacement(true,i,widths,box).visible).toBe(false);
+it('places the actual top HUD inside the safe margin and hides co-op-only parts in versus',()=>{
+  const box={x:0,y:0,width:0,height:0,visible:true};
+  tvHudPlacement(true,0,box);expect(box).toEqual({x:453,y:55,width:224,height:55,visible:true});
+  for(const i of [1,2])expect(tvHudPlacement(true,i,box).visible).toBe(false);
   for(const i of [0,1,2]){
-    hudPlacement(false,i,widths,box);
-    expect(box).toEqual({x:1865-widths.slice(i).reduce((a,b)=>a+b,0)-(2-i)*13,y:923,width:widths[i],height:102,visible:true});
+    tvHudPlacement(false,i,box);
+    expect(box).toEqual({x:708+i*390,y:55,width:377,height:55,visible:true});
   }
   const v=view(),left=hatchPosition(v,v.kitchens[0]?.id ?? '',{x:0,y:0}),right=hatchPosition(v,v.kitchens[1]?.id ?? '',{x:0,y:0});
   expect(left.x).toBeLessThan(960);expect(right.x).toBeGreaterThan(960);expect(left.y).toBe(right.y);

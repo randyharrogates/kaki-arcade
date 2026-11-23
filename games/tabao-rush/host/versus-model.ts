@@ -23,11 +23,6 @@ export function trimPlacement(team:number,width:number,height:number,out:{x:numb
   out.width=7*TILE;out.height=13;out.colour=teamTheme(team).colour;out.depth=30001;
   out.x=projectX(team===0?0:8,width);out.y=versusProjectY(height,height);return out;
 }
-export function hudPlacement(versus:boolean,index:number,widths:ArrayLike<number>,out:{x:number;y:number;width:number;height:number;visible:boolean}){
-  const width=versus&&index===0?VERSUS_CLOCK_WIDTH:widths[index] ?? 0;
-  let right=1920-55;for(let i=2;i>index;i--)right-=(widths[i] ?? 0)+13;
-  out.x=versus?960-width/2:right-width;out.y=923;out.width=width;out.height=102;out.visible=!versus||index===0;return out;
-}
 export function hatchPosition(view:View,kitchen:string,out:{x:number;y:number}){
   for(let i=0;i<view.stations.length;i++){const station=view.stations[i];if(!station)continue;const tile=view.level.tiles[station.tile];if(station.type==='serving'&&tile?.kind==='station'&&tile.kitchen===kitchen){out.x=projectX(station.tile%view.level.width+0.5,view.level.width);out.y=(view.versus?versusProjectY:projectY)(Math.floor(station.tile/view.level.width)+0.5,view.level.height);return out;}}
   out.x=0;out.y=0;return out;

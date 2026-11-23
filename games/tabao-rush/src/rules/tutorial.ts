@@ -27,6 +27,7 @@ export const TUTORIAL_STEPS = [
 export const TUTORIAL_LEVEL: Level = {
   labelInset: 13, id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
   tiles: Array.from({ length: 48 }, (_, tile): Tile => {
+    if (tile === 44) return { kind: 'station', stationId: 'tutorial-bin', stationType: 'bin' };
     if (tile === 9) return { kind: 'station', stationId: 'satay', ingredient: 'satay' };
     if (tile === 41) return { kind: 'station', stationId: 'tutorial-plate', stationType: 'plating' };
     if (tile === 42) return { kind: 'station', stationId: 'tutorial-plates', stationType: 'dish-rack', container: 'plate' };

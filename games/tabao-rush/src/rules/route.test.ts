@@ -15,15 +15,15 @@ it('TR-032 derives every recipe operation and the final serving stop from the re
     expect(route.some(stop=>stop.operation==='plating')).toBe(true);
     expect(dishRoute(recipe.id)).toContain(' → ');
   }
-  expect(dishRoute('satay')).toBe('Chop → Grill → Chop cucumber → Plate → Serve');
-  expect(dishRoute('laksa')).toContain('Soup pot → Add noodles → Plate in bowl');
-  expect(dishRoute('rojak')).toContain('Chop ×3');
+  expect(dishRoute('satay')).toBe('Chop satay → Grill satay → Chop cucumber → Plate → Serve');
+  expect(dishRoute('laksa')).toContain('Soup broth → Soup noodles → Plate · bowl');
+  expect(dishRoute('rojak')).toContain('Chop turnip → Chop cucumber');
 });
-it('TR-036 names rack contents, dirty returns and distinct plating counters', () => {
+it('TR-036 names rack contents, dirty returns and shared unnumbered plating counters', () => {
   const level=compileLevel(FULL_KITCHEN);
   const labels=level.tiles.flatMap((tile,index)=>tile.kind==='station'?[stationLabel(level,index)]:[]);
   expect(labels).toContain('Plates');expect(labels).toContain('Bowls');expect(labels).toContain('Cups');
-  expect(labels).toContain('Dirty plates');expect(labels).toContain('Wash');
+  expect(labels).toContain('Dishes');expect(labels).toContain('Wash');
   const plating=level.tiles.flatMap((tile,index)=>tile.kind==='station'&&tile.stationType==='plating'?[stationLabel(level,index)]:[]);
   expect(plating.every(label=>label==='Plate')).toBe(true);
   for(const label of plating)expect(label).toMatch(/^Plate/);

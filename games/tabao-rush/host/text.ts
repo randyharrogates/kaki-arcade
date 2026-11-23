@@ -1,4 +1,4 @@
-import { DISH_ROUTES, STATION_WORDS, stationLabel } from '../src/rules/route';
+import { DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
 import { VERSUS_CARD_WIDTH, GOLD_BOX } from './versus-model';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
@@ -48,8 +48,9 @@ export function nameInset(level:{labelInset?:number;width:number;extinguisherTil
 
 /** Label origins shared by the floor canvas, station panels and geometry tests. */
 export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|'station') {
-  const left=kind==='counter'?space[21]:nameInset(level,tile,-1);
-  const right=kind==='counter'?space[13]:nameInset(level,tile,1);
+  const target=level.tiles[tile],tutorialCrate=level.id==='tutorial'&&target?.kind==='station'&&!!target.ingredient;
+  const left=kind==='counter'?space[21]:tutorialCrate?0:nameInset(level,tile,-1);
+  const right=kind==='counter'?space[13]:tutorialCrate?0:nameInset(level,tile,1);
   return {x:left,y:kind==='station'?100:space[34],width:TILE-left-right,maxLines:kind==='station'?1:2};
 }
 
@@ -113,32 +114,48 @@ export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string){
   fittedText(ctx,value,CARD_INSET,55,34,GOLD_BOX.width-2*CARD_INSET,true,21,1);
 }
 
-/** Station icons retained only for the chosen word chips. */
-export const STATION_GLYPHS: Readonly<Record<string,string>> = {
-  chop:'▰', grill:'▥', wok:'◒', pot:'♨', rice:'▣', drinks:'◧', plating:'◎', serving:'⇧', spread:'◎', mix:'◎',
-};
-export function stationGlyph(process: string): string { return STATION_GLYPHS[process] ?? ''; }
-export const ROUTE_CARD = { width:411, height:199, gap:13, x:55, y:881 };
-/** Adjacent station words share one chip, including the all-chopped recipe branch. */
+/** Drawn station pictograms: no font glyph or platform emoji dependency. */
+export function drawStationIcon(ctx:CanvasRenderingContext2D,operation:string,x:number,y:number) {
+  ctx.beginPath();
+  if(operation==='serving'){ctx.moveTo(x+5,y+26);ctx.lineTo(x+17,y+5);ctx.lineTo(x+29,y+26);}
+  else if(operation==='chop'){ctx.rect(x+5,y+21,26,8);ctx.moveTo(x+8,y+18);ctx.lineTo(x+26,y+5);}
+  else if(operation==='grill'){ctx.rect(x+5,y+8,26,21);for(let i=0;i<3;i++){ctx.moveTo(x+10+i*8,y+8);ctx.lineTo(x+10+i*8,y+29);}}
+  else {ctx.arc(x+17,y+17,13,0,Math.PI*2);ctx.moveTo(x+5,y+17);ctx.lineTo(x+29,y+17);}
+  ctx.stroke();
+}
+export const ROUTE_CARD = { width:411, height:199, gap:13, x:55, y:826 };
 export function routeChips(dish:string) {
   const chips:{word:string;operation:string;count:number}[]=[];
   for(const stop of DISH_ROUTES.get(dish) ?? []){
-    const word=stationLabel(stop.operation),count=stop.count ?? 1,last=chips[chips.length-1];
-    if(last?.word===word)last.count+=count;
+    const word=stop.word,count=stop.count ?? 1,last=chips[chips.length-1];
+    if(last?.word===word && last.operation===stop.operation)last.count+=count;
     else chips.push({word,operation:stop.operation,count});
   }
   return chips;
 }
-/** Preparation-only: full station words, two rows, 34 px type. */
-export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number) {
-  const route=routeChips(dish);
+/** Preparation-only pages retain 34 px words and two rows when the complete route cannot fit. */
+export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number) {
+  ctx.font=`34px ${fontStack.body}`;
+  let x:number=space[8],row=0,page=0;
+  return routeChips(dish).map((stop,index)=>{
+    const word=stop.word+(stop.count>1?' ×'+String(stop.count):'');
+    const chipWidth=ctx.measureText(word).width+34+space[8]+2*space[5];
+    const arrow=index>0?34+space[8]:0;
+    if(x+arrow+chipWidth>width-space[8]){x=space[8];row++;}
+    if(row===2){page++;row=0;}
+    const arrowX=index>0?x:undefined;x+=arrow;
+    const result={...stop,word,x,y:34+row*55,width:chipWidth,page,arrowX};x+=chipWidth+space[8];return result;
+  });
+}
+export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number,page=0) {
+  const layout=routeChipLayout(ctx,dish,width);
   ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
-  let x:number=space[8], y:number=space[34];
-  for(const stop of route){
-    const word=stop.word+(stop.count>1?' ×'+String(stop.count):'');ctx.font=`34px ${fontStack.body}`;
-    const chipWidth=ctx.measureText(word).width+34+2*space[5];
-    if(x>space[8]&&x+chipWidth>width-space[8]){x=space[8];y+=55;}
-    ctx.beginPath();ctx.roundRect(x,y-34,chipWidth,55,space[5]);ctx.stroke();
-    ctx.fillText(stationGlyph(stop.operation),x+space[5],y);ctx.fillText(word,x+34,y);x+=chipWidth+space[8];
+  for(const stop of layout){
+    if(stop.page!==page)continue;
+    if(stop.arrowX!==undefined)ctx.fillText('→',stop.arrowX,stop.y);
+    ctx.beginPath();ctx.roundRect(stop.x,stop.y-34,stop.width,55,space[5]);ctx.stroke();
+    drawStationIcon(ctx,stop.operation,stop.x+space[5],stop.y-34);
+    ctx.fillText(stop.word,stop.x+space[5]+34+space[8],stop.y);
   }
+  return (layout.at(-1)?.page ?? 0)+1;
 }

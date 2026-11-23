@@ -96,7 +96,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const worldFits = new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,kitchenFit(level.width,level.height,!!(initial.view as View).versus)]));
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
-  let stageFrom = 0, stageTo = 0, stageAt = 0;
+  let stageFrom = 0, stageTo = 0, stageAt = 0, stageFromY=0, stageToY=0, stageFromScale=1, stageToScale=1;
   const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
   const vm=new ViewModel(pool.entries.length);
   function setDepth(node:Node,depth:number){node.depth=depth;}
@@ -229,11 +229,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     }
     const fit=worldFits.get(view.level.id);
     if(!fit)throw new Error('Kitchen was not prepared before ready');
-    stage.scale.set(view.phase==='tutorial'?1:fit.scale);
-    stage.position.y=view.phase==='tutorial'?0:fit.y;
     const destination = view.phase === 'tutorial' ? -TUTORIAL_OFFSET : fit.x;
-    if (destination !== stageTo) { stageFrom = stage.position.x; stageTo = destination; stageAt = performance.now(); }
-    if (motion.matches) stage.position.x = stageTo;
+    if (destination !== stageTo) { stageFrom = stage.position.x; stageFromY=stage.position.y;stageFromScale=stage.scale.x||1;stageToY=view.phase==='tutorial'?0:fit.y;stageToScale=view.phase==='tutorial'?1:fit.scale;stageTo = destination; stageAt = performance.now(); }
+    if (motion.matches) {stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale); }
     if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
     if (boundsReady && (view.phase !== previous.phase || view.tutorial?.step !== previous.tutorial?.step || currentBounds !== options.contentBounds)) { currentBounds = options.contentBounds; currentBounds?.(measureContent); }
@@ -327,7 +325,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
-    stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);
+    const ease=kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1;
+    stage.position.set(lerp(stageFrom,stageTo,ease),lerp(stageFromY,stageToY,ease));stage.scale.set(lerp(stageFromScale,stageToScale,ease));
     app.render(); frame=requestAnimationFrame(render);
   }
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)root.dataset.trPoolCapacity=String(pool.entries.length);

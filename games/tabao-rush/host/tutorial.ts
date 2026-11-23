@@ -1,11 +1,8 @@
-// eslint-disable-next-line @typescript-eslint/triple-slash-reference -- Compile-only CSS declarations stay in the owned dev lane; there is no runtime module to import.
-/// <reference path="../dev/tutorial-style.d.ts" />
 import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space, PULSE_SCALE } from '../../../packages/ui/src/index';
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 import tutorialCss from './tutorial.css?inline';
-import tokensCss from '../../../packages/ui/tokens.css?inline';
 export const TUTORIAL_OFFSET = Math.round((1920 - 1187) / 2);
 /** One perimeter; the Act lesson encloses all three adjacent boards (TR-055). */
 export function tutorialOutline(step: number, level: View['level']) {
@@ -30,7 +27,7 @@ export function tutorialOutline(step: number, level: View['level']) {
 }
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */
 export function createTutorial(root: HTMLElement) {
-  const styles = document.createElement('style'); styles.textContent = tokensCss + tutorialCss; root.append(styles);
+  const styles = document.createElement('style'); styles.textContent = tutorialCss; root.append(styles);
   const layer = document.createElement('section'); layer.className = 'tr-tutorial';
   layer.dataset.theme = 'tabao-rush'; layer.setAttribute('aria-label', 'Tutorial'); layer.hidden = true;
 

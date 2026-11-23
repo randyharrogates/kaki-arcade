@@ -189,3 +189,14 @@ it('clamps oversized runtime rows without replacing parts (TR-001, TR-058)',()=>
   expect(Array.from({length:4},(_,i)=>cardStepIcon(icons,i))).toEqual(icons.slice(0,4));
   expect(cardStepIcon(icons,4)).toBeUndefined();
 });
+
+import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
+it('TR-055 every tutorial station and crate label draws completely, including Cucumber between neighbours',()=>{
+  for(let tile=0;tile<TUTORIAL_LEVEL.tiles.length;tile++){
+    const target=TUTORIAL_LEVEL.tiles[tile];if(target?.kind!=='station')continue;
+    const name=stationLabel(TUTORIAL_LEVEL,tile),origin=labelOrigin(TUTORIAL_LEVEL,tile,target.ingredient?'ingredient':'station');
+    const drawn:string[]=[];const ctx={font:'',measureText(value:string){return {width:measuredWidth(value,String(parseFloat(this.font)))};},fillText(value:string){drawn.push(value);}};
+    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
+    expect(drawn.join(' '),name).toBe(name);
+  }
+});

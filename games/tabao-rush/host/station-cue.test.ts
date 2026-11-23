@@ -5,7 +5,7 @@ import { botMarkerBox, cueLayout, drawCue, hasCue, intersects, levelBox, rejecti
 import { THEMES } from '../../../packages/ui/src/themes';
 import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
-import { MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, CARD_LAYOUT, hudPanelBox, hudPanelWidth } from './panels';
+import { MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, panelContentReservations, screenBoxToStage } from './panels';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import { labelOrigin, nameText } from './text';
 import { stationLabel } from '../src/rules/route';
@@ -62,12 +62,7 @@ it('snapshots five distinct shape command streams, without drawing text (TR-031)
 });
 it('keeps a rejection at every fixture station inside the level and away from cards, HUD and the worker (TR-004, TR-061)',()=>{
   const safe={x:5,y:5,width:1910,height:1070},bounds=levelBox(level.width,level.height),obstacles:Box[]=[];
-  for(let i=0;i<6;i++)obstacles.push({...CARD_LAYOUT,x:CARD_LAYOUT.x+i*(CARD_LAYOUT.width+CARD_LAYOUT.gap)});
-  const metrics={font:'',measureText(value:string){return {width:value.length*parseFloat(this.font)*0.47};}};
-  let right=1865;for(const [value,label] of [['★★★','Stars'],['120','Score'],['3:28','Time']]){
-    const width=hudPanelWidth(metrics as unknown as CanvasRenderingContext2D,value ?? '',label ?? '');
-    const box={x:0,y:0,width:0,height:0};hudPanelBox(box,right,width);obstacles.push(box);right=box.x-13;
-  }
+  obstacles.push(...panelContentReservations(false));
   for(let tile=0;tile<level.tiles.length;tile++){
     const entry=level.tiles[tile];if(entry?.kind!=='station')continue;
     obstacles.push({x:projectX(tile%level.width+0.5,level.width)+21-34,y:projectY(Math.floor(tile/level.width)+0.5,level.height)-68,width:68,height:68});
@@ -238,4 +233,10 @@ it('TR-061 keeps a cook beside a top-row station clear of its plaque and bar at 
       expect(intersects(badge,pulsed)).toBe(false);
     }
   }
+});
+
+it('TR-004 converts reserved screen boxes to the kitchen stage before rejection placement',()=>{
+  const fit={x:89,y:55,scale:0.9},box={x:449,y:235,width:377,height:55};
+  screenBoxToStage(box,fit);
+  expect(box).toEqual({x:400,y:200,width:377/0.9,height:55/0.9});
 });

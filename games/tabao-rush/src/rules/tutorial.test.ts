@@ -6,7 +6,7 @@ import type { StepInputs } from '@kaki/platform';
 import { makePlayers } from '@kaki/platform/kit';
 import { tabaoRush } from './game';
 import { TUTORIAL_LEVEL, TUTORIAL_STEPS } from './tutorial';
-import type { TabaoState } from './state';
+import { inventory, type Item, type TabaoState } from './state';
 import { COOK_STEPS, WORK_STEPS } from './stations';
 import { checkRecipe } from './recipes';
 function begin(count: number, firstInRoom = true) {
@@ -28,6 +28,8 @@ function chop(state: TabaoState,id:string,tile=11){
 it.each([1,4,8])('TR-055 any one of %i cooks completes a real satay, with cucumber, plate and serve',count=>{
   let state=begin(count);const id=state.cooks.at(-1)?.id ?? '';
   expect(state.phase).toBe('tutorial');expect(state.level).toBe(TUTORIAL_LEVEL);
+  expect(TUTORIAL_LEVEL.tiles[14]).toMatchObject({stationType:'serving'});
+  expect((tabaoRush.publicView(step(state)) as {stations:{fire:boolean}[]}).stations.every(s=>!s.fire)).toBe(true);
   state=step(state);expect(state.tutorial?.step).toBe(0); // Waiting never advances a lesson.
   state=press(aim(state,id,9),id);expect(state.tutorial?.step).toBe(1);
   state=chop(state,id);expect(state.tutorial?.step).toBe(2);
@@ -87,4 +89,20 @@ it.each([3,8])('TR-055 Serve never consumes the old loose-cucumber practice item
   const next=press(aim(state,id,14),id);
   expect(next.phase).toBe('tutorial');expect(next.tutorial?.step).toBe(lesson);
   expect(next.inventory.held[id]).toEqual(cucumber);expect(next.serviceEvents ?? []).toEqual([]);
+});
+
+it.each([4,8])('TR-055 %i cooks can recover a full incorrect plate using Bin',count=>{
+  let state=step(begin(count));const id=state.cooks.at(-1)?.id ?? '';
+  const contents=Array.from({length:4},(_,n)=>({id:100+n,kind:'cooked' as const,ingredient:'satay',processes:['chop' as const,'grill' as const]}));
+  const plate:Item={id:99,kind:'plate',container:'plate',contents,place:{kind:'held',cook:id}};
+  state={...state,tutorial:{step:7,done:[]},inventory:inventory([plate])};
+  expect(checkRecipe(plate)).toHaveProperty('reason');
+  state=press(aim(state,id,44),id);
+  expect(state.inventory.held[id]?.contents).toEqual([]);
+  expect(state.inventory.held[id]?.container).toBe('plate');
+  const empty=state.inventory.held[id],satay=contents[0];if(!empty||!satay)throw new Error('Recovered plate');
+  const recovered={...empty,contents:[satay,{id:200,kind:'chopped' as const,ingredient:'cucumber',processes:['chop' as const]}]};
+  state={...state,inventory:inventory([recovered])};
+  state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(8);
+  state=press(state,id);state=press(aim(state,id,14),id);expect(state.phase).toBe('play');
 });

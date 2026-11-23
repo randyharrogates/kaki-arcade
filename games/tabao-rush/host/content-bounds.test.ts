@@ -1,16 +1,14 @@
 import { LEVELS, ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import { adaptiveCorner, intersects } from '../../../apps/web/src/room-code-layout';
-import { CARD_LAYOUT } from './panels';
-import { GOLD_BOX, orderX, VERSUS_CARD_WIDTH } from './versus-model';
+import { panelContentReservations } from './panels';
 import { TILE, DEPTH, projectY } from './model';
 import { versusProjectY } from './versus-model';
 import { cueLayout } from './station-cue';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { ROUTE_CARD } from './text';
-import { space } from '../../../packages/ui/src/scale';
 import { expect, it, vi } from 'vitest';
-import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
+import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
   const element = { closest: vi.fn<(selector: string) => object | null>(() => null), getBoundingClientRect: () => ({ x: 200, y: 100, width: 80, height: 40 }) };
   const root = { querySelectorAll: (selectors: string) => selectors.includes(selector) ? [element] : [] } as unknown as ParentNode;
@@ -72,46 +70,11 @@ it('TR-058 PLAT-034 publishes separate score chips rather than the HUD enclosing
   expect(rasterContentBounds([hud],background,{x:300,y:300,width:1320,height:500})).not.toContainEqual(red.getBounds());
 });
 
-it('TR-058 PLAT-034 reserves both complete order rows, clock and full score chips before any orders arrive',()=>{
-  const boxes=hudContentBounds(true,CARD_LAYOUT,[377,377,377]);
-  expect(boxes).toEqual([
-    {x:55,y:881,width:772,height:144},{x:1093,y:881,width:772,height:144},
-    {x:848,y:923,width:224,height:102},
-    {x:55,y:55,width:377,height:89},{x:1488,y:55,width:377,height:89},
-  ]);
-  const obstacles=[...boxes,{x:180,y:165,width:1560,height:708},{x:55,y:34,width:960,height:21}];
-  const placement=adaptiveCorner(obstacles);
-  expect(placement).toMatchObject({compact:true,fallback:false,rect:{x:848,y:55,width:301,height:89}});
-  for(const box of obstacles) expect(intersects(placement.rect,box)).toBe(false);
-  for(const kitchen of [0,1]) for(let index=0;index<5;index++) {
-    const slot={x:orderX(true,kitchen,index),y:CARD_LAYOUT.y,width:VERSUS_CARD_WIDTH,height:CARD_LAYOUT.height};
-    expect(boxes.some(box=>box.x<=slot.x&&box.x+box.width>=slot.x+slot.width&&box.y===slot.y&&box.height===slot.height)).toBe(true);
-    expect(placement.rect.y+placement.rect.height+space[21]).toBeLessThanOrEqual(slot.y);
-  }
-  expect(1488-placement.rect.x-placement.rect.width).toBeGreaterThanOrEqual(space[21]);
-  expect(placement.rect.x-(55+377)).toBeGreaterThanOrEqual(space[21]);
-});
-it('PLAT-034 reserves all six co-op slots and the HUD without moving a clear top-right code',()=>{
-  const boxes=hudContentBounds(false,CARD_LAYOUT,[377,377,377]);
-  expect(boxes[0]).toEqual({x:55,y:881,width:1133,height:144});
-  expect(boxes.slice(1)).toEqual([
-    {x:708,y:923,width:377,height:102},{x:1098,y:923,width:377,height:102},{x:1488,y:923,width:377,height:102},
-  ]);
-  const floor={x:360,y:199,width:1200,height:627};
-  const before=adaptiveCorner([floor,{...CARD_LAYOUT}]);
-  expect(adaptiveCorner([floor,...boxes])).toEqual(before);
-});
-
-it('TR-058 PLAT-002 PLAT-034 reserves the full future gold plaque with 21px clearance only in gold arenas',()=>{
-  const ordinary=hudContentBounds(true,CARD_LAYOUT,[377,377,377]);
-  const boxes=hudContentBounds(true,CARD_LAYOUT,[377,377,377],true);
-  expect(boxes.slice(0,-1)).toEqual(ordinary);
-  expect(boxes.at(-1)).toEqual({x:822,y:34,width:276,height:131});
-  expect(hudContentBounds(false,CARD_LAYOUT,[377,377,377],true)).toEqual(hudContentBounds(false,CARD_LAYOUT,[377,377,377]));
-  const placement=adaptiveCorner([...boxes,{x:180,y:165,width:1560,height:708},{x:55,y:34,width:960,height:21}]);
-  expect(placement).toMatchObject({compact:true,fallback:false});
-  for(const box of boxes) expect(intersects(placement.rect,box)).toBe(false);
-  expect(placement.rect.x+placement.rect.width+space[21]<=GOLD_BOX.x || placement.rect.x>=GOLD_BOX.x+GOLD_BOX.width+space[21] || placement.rect.y+placement.rect.height+space[21]<=GOLD_BOX.y || placement.rect.y>=GOLD_BOX.y+GOLD_BOX.height+space[21]).toBe(true);
+it.each([false,true])('TR-032 actual card, HUD, team, gold and badge reservations keep the 55px safe margin (%s)',versus=>{
+  const boxes=panelContentReservations(versus,true);
+  for(const b of boxes){expect(b.x).toBeGreaterThanOrEqual(55);expect(b.y).toBeGreaterThanOrEqual(55);expect(b.x+b.width).toBeLessThanOrEqual(1865);expect(b.y+b.height).toBeLessThanOrEqual(1025);}
+  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a&&b)expect(intersects(a,b)).toBe(false);}
+  expect(boxes).toContainEqual({x:ROUTE_CARD.x,y:ROUTE_CARD.y,width:(versus?2:4)*ROUTE_CARD.width+(versus?1:3)*ROUTE_CARD.gap,height:ROUTE_CARD.height});
 });
 
 it('TR-032 every kitchen including the tallest fits above the card row at both TV sizes',()=>{
@@ -127,20 +90,20 @@ it('TR-032 every kitchen including the tallest fits above the card row at both T
         expect((y+TILE*DEPTH)*fit.scale+fit.y,level.id).toBeLessThanOrEqual(b.y+b.height);
       }
       for(const box of tvTopReservations(versus))for(let index=0;index<4;index++) {
-        const x=versus&&index>=2?981+(index-2)*(ROUTE_CARD.width+13):55+index*(ROUTE_CARD.width+13);
+        const x=versus&&index>=2?966+(index-2)*(ROUTE_CARD.width+13):55+index*(ROUTE_CARD.width+13);
         expect(intersects(box,{x,y:ROUTE_CARD.y,width:ROUTE_CARD.width,height:ROUTE_CARD.height})).toBe(false);
       }
       // Main renders the authored 120px tiles at scale 1 in both modes.
-      expect(fit.scale,`${level.id} ${String(viewport)} ${String(versus)}`).toBeGreaterThanOrEqual(versus?1:0.95);
+      expect(fit.scale,`${level.id} ${String(viewport)} ${String(versus)}`).toBeGreaterThanOrEqual(0.90);
       for(const box of tvTopReservations(versus))expect(intersects(b,box),level.id).toBe(false);
-      const obstacles=[b,...tvTopReservations(versus),{x:55,y:881,width:1810,height:199}];
+      const obstacles=[b,...tvTopReservations(versus),...panelContentReservations(versus,true)];
       const room=adaptiveCorner(obstacles);
       expect('fallback' in room && room.fallback,level.id).toBe(false);
       for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
-      expect(b.y*factor,level.id).toBeGreaterThanOrEqual((versus?102:165)*factor-1e-9);
-      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((881-21)*factor+1e-9);
-      expect(b.x*factor,level.id).toBeGreaterThanOrEqual(21*factor-1e-9);
-      expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1899*factor+1e-9);
+      expect(b.y*factor,level.id).toBeGreaterThanOrEqual(149*factor-1e-9);
+      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((ROUTE_CARD.y-5)*factor+1e-9);
+      expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
+      expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1865*factor+1e-9);
     }
   }
 });

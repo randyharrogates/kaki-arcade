@@ -1,3 +1,4 @@
+import { TUTORIAL_SERVE_STEP } from './tutorial-constants';
 import { arriveOrders, completeOrder, kitchenId } from './orders';
 import { secondsToSteps } from '@kaki/platform';
 import type { Cook, Item, Station, StationType, TabaoState } from './state';
@@ -120,7 +121,7 @@ export function stationCross(state: TabaoState, cook: Cook): TabaoState {
     // TR-055 practice uses the real recipe, without scoring or requiring an order/return counter.
     if (state.phase === 'tutorial') {
       const result = checkRecipe(held);
-      if (state.tutorial?.step !== 8 || !('dish' in result) || result.dish !== 'satay') return state;
+      if (state.tutorial?.step !== TUTORIAL_SERVE_STEP || !('dish' in result) || result.dish !== 'satay') return state;
       const seat = state.players.find(player => player.id === cook.id)?.seat ?? 0;
       return { ...state, inventory: { ...state.inventory, held: { ...state.inventory.held, [cook.id]: undefined } },
         serviceEvents: [...(state.serviceEvents ?? []), { type: 'served', dish: result.dish, cook: cook.id, seat, step: state.tick, counter: tile }] };
