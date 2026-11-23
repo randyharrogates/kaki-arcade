@@ -118,14 +118,24 @@ export const STATION_GLYPHS: Readonly<Record<string,string>> = {
   chop:'▰', grill:'▥', wok:'◒', pot:'♨', rice:'▣', drinks:'◧', plating:'◎', serving:'⇧', spread:'◎', mix:'◎',
 };
 export function stationGlyph(process: string): string { return STATION_GLYPHS[process] ?? ''; }
-export const ROUTE_CARD = { width:437, height:199, gap:13, x:55, y:881 };
+export const ROUTE_CARD = { width:411, height:199, gap:13, x:55, y:881 };
+/** Adjacent station words share one chip, including the all-chopped recipe branch. */
+export function routeChips(dish:string) {
+  const chips:{word:string;operation:string;count:number}[]=[];
+  for(const stop of DISH_ROUTES.get(dish) ?? []){
+    const word=stationLabel(stop.operation),count=stop.count ?? 1,last=chips[chips.length-1];
+    if(last?.word===word)last.count+=count;
+    else chips.push({word,operation:stop.operation,count});
+  }
+  return chips;
+}
 /** Preparation-only: full station words, two rows, 34 px type. */
 export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number) {
-  const route=DISH_ROUTES.get(dish) ?? [];
+  const route=routeChips(dish);
   ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
   let x:number=space[8], y:number=space[34];
   for(const stop of route){
-    const word=stationLabel(stop.operation);ctx.font=`34px ${fontStack.body}`;
+    const word=stop.word+(stop.count>1?' ×'+String(stop.count):'');ctx.font=`34px ${fontStack.body}`;
     const chipWidth=ctx.measureText(word).width+34+2*space[5];
     if(x>space[8]&&x+chipWidth>width-space[8]){x=space[8];y+=55;}
     ctx.beginPath();ctx.roundRect(x,y-34,chipWidth,55,space[5]);ctx.stroke();

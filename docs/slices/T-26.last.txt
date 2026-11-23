@@ -1,12 +1,12 @@
-T-26 round 4 — TR-032/TR-033/TR-034/TR-042.
-Kitchen scale versus main: 95.2681% co-op, 100% versus, at both TV sizes.
-Cards 437×199 at y881; four full cards plus +n; unchanged 34px logical words.
-720p cards 291.33×132.67 at y587.33; existing uniform stage scale applies.
-Time/Score/Stars compact top strip; versus scores/gold move to y5.
-55:34 golden proportion inside cards; outer ratio 2.196:1 prioritises kitchen.
-Bin/plain counters excluded from glow; simulation remains acceptance authority.
-Guidance saves 1,489,296 RGBA bytes; HUD saves another 212,628.
-8 files / 114 targeted non-DOM tests pass; both tsc, ESLint, design lint pass.
-All-level scale, card/HUD/room-code clearance and raster-on-change checks pass.
-Evidence: uat/evidence/T-26-recipe-guidance/round-4/; slice note appended.
-Integrator: final real-TV screenshots and live perf/texture checks; no commit/push.
+T-26 round 5 — TR-032/TR-036.
+Overflow badges now follow their card rows with a 13px gap.
+Versus has one independent hidden-order count per team.
+Four co-op / two per-team cards remain; cards now 411×199 stage px.
+Badge x: co-op 1751; red 869; blue 1829; y881, size89×55.
+720p uniformly scales by 2/3; kitchen/HUD placement unchanged.
+Adjacent plaque words group: Soup pot ×2, Chop ×2, rojak Chop ×3.
+Separated visits remain separate; 34px words and two route rows retained.
+C-108: prepare route rasters once; badge repaint only on count change.
+8 targeted non-DOM files / 117 tests pass; both tsc, ESLint, design lint pass.
+Evidence: uat/evidence/T-26-recipe-guidance/round-5/.
+Integrator: final TV captures/review and live perf; no commit/push/browser runs.

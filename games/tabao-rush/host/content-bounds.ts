@@ -84,5 +84,5 @@ export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:
 }
 export function tvTopReservations(versus: boolean) {
   const boxes=Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true}));
-  return [...boxes,...(versus?[{x:55,y:5,width:377,height:89},{x:1488,y:5,width:377,height:89},{x:843,y:5,width:234,height:89}]:[]),{x:versus?690:55,y:5,width:89,height:55}];
+  return [...boxes,...(versus?[{x:55,y:5,width:377,height:89},{x:1488,y:5,width:377,height:89},{x:843,y:5,width:234,height:89}]:[])];
 }

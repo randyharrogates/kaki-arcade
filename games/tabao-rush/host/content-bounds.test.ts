@@ -127,7 +127,7 @@ it('TR-032 every kitchen including the tallest fits above the card row at both T
         expect((y+TILE*DEPTH)*fit.scale+fit.y,level.id).toBeLessThanOrEqual(b.y+b.height);
       }
       for(const box of tvTopReservations(versus))for(let index=0;index<4;index++) {
-        const x=versus&&index>=2?1920-55-2*ROUTE_CARD.width-13+(index-2)*(ROUTE_CARD.width+13):55+index*(ROUTE_CARD.width+13);
+        const x=versus&&index>=2?981+(index-2)*(ROUTE_CARD.width+13):55+index*(ROUTE_CARD.width+13);
         expect(intersects(box,{x,y:ROUTE_CARD.y,width:ROUTE_CARD.width,height:ROUTE_CARD.height})).toBe(false);
       }
       // Main renders the authored 120px tiles at scale 1 in both modes.

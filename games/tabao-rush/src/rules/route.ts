@@ -7,7 +7,7 @@ export const STATION_WORDS: Readonly<Record<string, string>> = {
   drinks: 'Drinks', plating: 'Plate', serving: 'Serve', sink: 'Wash',
   bin: 'Bin food', 'return-counter': 'Dirty plates', 'dish-rack': 'Clean dishes',
 };
-export interface RouteStop { readonly word: string; readonly operation: Process }
+export interface RouteStop { readonly word: string; readonly operation: Process; readonly count?: number }
 const word = (operation: Process) => stationLabel(operation);
 /** Branches stay explicit: independent ingredients are never presented as one food's history. */
 export const DISH_ROUTES = new Map(RECIPES.map(recipe => {
@@ -19,7 +19,7 @@ export const DISH_ROUTES = new Map(RECIPES.map(recipe => {
   }
   const sides = recipe.ingredients.slice(1);
   const allChopped = recipe.ingredients.every(part => part.steps.length === 1 && part.steps[0] === 'chop');
-  if (allChopped && recipe.ingredients.length > 1) stops[0] = {word: 'Chop ×' + String(recipe.ingredients.length), operation: 'chop'};
+  if (allChopped && recipe.ingredients.length > 1) stops[0] = {word: 'Chop ×' + String(recipe.ingredients.length), operation: 'chop', count: recipe.ingredients.length};
   for (const side of sides) {
     if (allChopped) continue;
     if (recipe.potSequence) {

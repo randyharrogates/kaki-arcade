@@ -165,7 +165,6 @@ function scanHotPath(planted?:string){
     // Versus rasters upload only when their displayed values change.
     'versus.visible&&row.dirty','versus.visible&&i<versus.count&&piece.dirty','gold&&(goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1))',
     'card.patience!==patience||card.urgency!==urgency',
-    'hidden!==overflowCount',
     // Guard covers held identities, station contents/fire/done, level, cook count and order IDs.
     'acceptanceChanged',
     'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type',
@@ -173,6 +172,7 @@ function scanHotPath(planted?:string){
     // DOM picker work runs only before play or once at its exit.
     "view.phase==='pick'||previous.phase==='pick'",
     'level!==view.level','r.note.sprite.visible&&r.notePending',
+    'hidden!==overflow.count',
     "view.phase==='tutorial'||previous.phase==='tutorial'",
     'cached.name!==name','!backgroundTexture || previous.level!==view.level',
     'viewportWidth!==options.width||viewportHeight!==options.height',
@@ -506,11 +506,11 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
   const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
   expect(panels.routeRows.size).toBe(7);
-  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===437&&texture.source.pixelHeight===199);
+  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===411&&texture.source.pixelHeight===199);
   expect(cardTextures).toHaveLength(12);
-  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(4174224);
+  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(3925872);
   for(const row of panels.routeRows.values()){
-    expect(row.canvas.width).toBe(437);expect(row.canvas.height).toBe(110);
+    expect(row.canvas.width).toBe(411);expect(row.canvas.height).toBe(110);
   }
   expect(draws.every(calls=>calls.length===0)).toBe(true);
   if(!versus){
@@ -557,5 +557,32 @@ it.each([false,true])('PERF-001 patience-only card updates preserve titles witho
   fillText.mockClear();panels.update(publication(3500,'kopi'),false);
   expect(fillText).toHaveBeenCalled();
   expect(metrics.rasters).toBe(before.rasters);expect(metrics.textures).toBe(before.textures);
+  panels.destroy();
+});
+
+it.each([false,true])('TR-032 overflow follows its own row and only rerasterises on count changes (%s)',async versus=>{
+  const fillText=vi.fn();
+  const ctx=new Proxy({fillText,measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const {createPanels}=await import('./panels'),{Container,Sprite}=await import('pixi.js');
+  const panels=createPanels(new Container(),{frames:new Map(),animations:new Map()} as unknown as Assets,0,[],versus);
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view=tabaoRush.publicView(state) as View;
+  const kitchen=view.kitchens[0];if(!kitchen)throw new Error('Fixture');
+  const orders=Array.from({length:6},(_,id)=>({id,dish:'laksa',remaining:2400,total:3600,warning:false,arrivalStep:0}));
+  const publication={...view,versus,stations:[],kitchens:versus?[{...kitchen,id:'red',orders:orders.slice(0,3)},{...kitchen,id:'blue',orders:orders.slice(3)}]:[{...kitchen,orders}]};
+  fillText.mockClear();panels.update(publication,true);
+  expect(fillText.mock.calls.filter(c=>String(c[0]).startsWith('+')).map(c=>String(c[0]))).toEqual(versus?['+1','+1']:['+2']);
+  const badges=panels.layer.children.filter(c=>c instanceof Sprite&&c.visible&&c.texture.source.pixelWidth===89);
+  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[[869,881],[1829,881]]:[[1751,881]]);
+  for(const factor of [1,2/3])for(const badge of badges){
+    expect((badge.x+89)*factor).toBeLessThanOrEqual(1920*factor);
+    expect(badge.y*factor).toBe(881*factor);
+    for(const box of panels.contentReservations()){
+      if(box.x===badge.x&&box.y===badge.y&&box.width===89)continue;
+      expect(badge.x+89<=box.x||box.x+box.width<=badge.x||badge.y+55<=box.y||box.y+box.height<=badge.y).toBe(true);
+    }
+  }
+  fillText.mockClear();panels.update(publication,true);expect(fillText).not.toHaveBeenCalled();
   panels.destroy();
 });
