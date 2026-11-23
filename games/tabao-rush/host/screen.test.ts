@@ -482,10 +482,17 @@ it('TR-001 keeps real full-detail kitchen items the same size on half hosts',asy
   const sizes=[];
   for(const divisor of [1,2]){
     const texture=new Texture();texture.source.pixelWidth=frame.rect[2];texture.source.pixelHeight=frame.rect[3];
-    assetConfig.override={frames:new Map([['item-chicken-raw',{frame,texture,divisor:1}]]),animations:new Map(),portraits:new Map(),divisor,destroy(){}};
+    const bodyTexture=new Texture(),handsTexture=new Texture();
+    const bodyFrame={...frame,anchors:{root:[128,220] as [number,number],hands:[149,89] as [number,number]}};
+    assetConfig.override={frames:new Map([['item-chicken-raw',{frame,texture,divisor:1}],['carry',{frame:bodyFrame,texture:bodyTexture,divisor:1}],['hands',{frame:bodyFrame,texture:handsTexture,divisor:1}]]),animations:new Map(['carry-walk','carry-walk-hands'].map(action=>['tabao-rush-cook-body:'+action,{action,fps:1,loop:true,directions:Object.fromEntries(['s','se','e','ne','n','nw','w','sw'].map(d=>[d,[action==='carry-walk'?'carry':'hands']]))}])),portraits:new Map(),divisor,destroy(){}};
     const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080,detail:divisor===2?'half':'full'},()=>false);
     const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
     const sprite=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
+    const hands=stage.children.find(s=>(s as Pixi.Sprite).texture===handsTexture) as Pixi.Sprite;
+    expect(hands).toBeDefined();expect(hands.zIndex).toBeGreaterThan(sprite.zIndex);
+    const cook=view.cooks[0];if(!cook)throw new Error('Missing cook');
+    expect(sprite.x+frame.rect[2]*sprite.scale.x/2).toBeCloseTo(projectX(cook.x,view.level.width)+21);
+    expect(sprite.y+frame.rect[3]*sprite.scale.x/2).toBeCloseTo(projectY(cook.y,view.level.height)-131);
     expect(sprite).toBeDefined();sizes.push(sprite.getBounds().width);expect(sprite.scale.x).toBe(Math.min(89/frame.rect[2],89/frame.rect[3]));
     screen?.destroy();
   }

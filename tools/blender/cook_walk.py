@@ -18,6 +18,11 @@ def frame_record(rig, ident, folder, heads=False):
 if __name__ == '__main__':
     if '--action' not in sys.argv or sys.argv[sys.argv.index('--action')+1] not in ('walk', 'carry-walk'):
         raise ValueError('walk renderer requires walk or carry-walk')
+    if '--carry-option' in sys.argv:
+        at = sys.argv.index('--carry-option')
+        option = sys.argv[at+1]
+        del sys.argv[at:at+2]
+        cook_gait.poses.CARRY = cook_gait.poses.CARRY_OPTIONS[option]
     cook.C = cook_gait.poses
     original_record = cook.frame_record
     cook.frame_record = frame_record

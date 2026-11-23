@@ -27,8 +27,16 @@ ZERO = (0., 0., 0.)
 ONE = (1., 1., 1.)
 REST = {bone: (ZERO, ZERO, ONE) for bone in BONES}
 # Arms rotate forward around their local X axis (bones point along world Z).
-CARRY = dict(REST, arm_l=(ZERO, (-.45, 0., 1.40), ONE),
-             arm_r=(ZERO, (-.45, 0., -1.40), ONE))
+# D-455 / TR-034: fixed two-handed grip. A overhead; B reaches forward.
+CARRY_OPTIONS = {
+    'a': dict(REST, arm_l=(ZERO, (0., 0., 3.35), (1., 3., 1.)),
+              arm_r=(ZERO, (0., 0., -3.35), (1., 3., 1.))),
+    'b': dict(REST, arm_l=(ZERO, (-1.55, 0., -.10), (1., 2.8, 1.)),
+              arm_r=(ZERO, (-1.55, 0., .10), (1., 2.8, 1.))),
+}
+CARRY = CARRY_OPTIONS['a']
+LEGACY_CARRY = dict(REST, arm_l=(ZERO, (-.45, 0., 1.40), ONE),
+                    arm_r=(ZERO, (-.45, 0., -1.40), ONE))
 
 
 def changed(base=REST, **rotations):
@@ -79,13 +87,13 @@ KEYS = {
         arm_r=(-.10, 0., -.08)), spine=((.010, 0., .055), ZERO, ONE))), (4, REST)],
     # Keep anticipation shallow: distribute the socket's forward lean across
     # both reach samples without changing the arm extension or release timing.
-    'serve': [(0, CARRY), (1, changed(CARRY, arm_r=(-.25, 0., -1.40),
+    'serve': [(0, LEGACY_CARRY), (1, changed(LEGACY_CARRY, arm_r=(-.25, 0., -1.40),
         arm_l=(-.25, 0., 1.40), spine=(-.025, 0., 0.))),
         (3, work_pose(left=(-1.65, 0., .20), right=(-1.65, 0., -.20), lean=.25)),
         (5, REST)],
     # Wind back/up over the throwing shoulder; release out to the side of the
     # cap, rather than underneath its brim. No channel exceeds its keyed bounds.
-    'throw': [(0, CARRY), (1, work_pose(right=(.10, 0., -2.60),
+    'throw': [(0, LEGACY_CARRY), (1, work_pose(right=(.10, 0., -2.60),
         twist=-.40, lean=-.10)),
         (3, work_pose(right=(-2.20, 0., -1.30), twist=.35, lean=.18)), (5, REST)],
     'chop': [(0, chop_pose()), (1, chop_pose(True)),
@@ -140,7 +148,8 @@ def hand_positions(action, frame):
         shoulder = (sign*.30*.9*TOY_SCALE, 0., SHOULDER)
         length = .24*1.12*TOY_SCALE/math.sqrt(1+.38**2)
         delta = (sign*.38*length, 0., -length)
-        loc,rot,_ = pose['arm_'+side]
+        loc,rot,scale = pose['arm_'+side]
+        delta = (delta[0]*scale[0],delta[1]*scale[2],delta[2]*scale[1])
         delta = bone_rotate(delta, rot)
         point = tuple(a+b+c for a,b,c in zip(shoulder,loc,delta))
         if side == 'r':
@@ -242,7 +251,7 @@ for _action in ('walk', 'carry-walk'):
 
 def frame_ids(action):
     return [f'{action}-{direction}-{frame}{suffix}' for direction in DIRECTIONS
-            for frame in range(ACTIONS[action]['count']) for suffix in ('', '-mask')]
+            for frame in range(ACTIONS[action]['count']) for suffix in (('-hands', '', '-mask') if action == 'carry-walk' else ('', '-mask'))]
 
 
 def head_ids():
@@ -272,10 +281,15 @@ def jobs():
 
 
 def animations():
-    return [dict(action=action+suffix, **{k: v for k, v in spec.items() if k != 'count'},
+    result = [dict(action=action+suffix, **{k: v for k, v in spec.items() if k != 'count'},
                  directions={d: [f'{action}-{d}-{n}{suffix}' for n in range(spec['count'])]
                              for d in DIRECTIONS})
             for action, spec in ACTIONS.items() for suffix in ('', '-mask')]
+
+    carry = next(a for a in result if a['action'] == 'carry-walk')
+    result.append(dict(carry, action='carry-walk-hands', directions={
+        d: [v+'-hands' for v in ids] for d,ids in carry['directions'].items()}))
+    return result
 
 
 def head_animations():

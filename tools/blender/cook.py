@@ -36,6 +36,8 @@ DIRECTIONS = C.DIRECTIONS
 COUNTS = {a: v['count'] for a, v in C.ACTIONS.items()}
 PROPS = {}
 HANDS = {}
+HAND_MESHES = []
+HAND_SCALES = {}
 NOZZLE = None
 TIMINGS = {'bodyAndMasks': 0.0, 'headAndMasks': 0.0, 'reference': 0.0}
 MASK_EDGE_TOLERANCE = 16 / 255
@@ -150,6 +152,10 @@ def build():
         bpy.context.view_layer.update()
         attach(hand, rig, 'arm_'+side)
         HANDS[side] = hand
+        wrist = min((obj for obj in body if obj.parent_bone == 'arm_'+side),
+                    key=lambda obj: (obj.matrix_world.translation-hand.matrix_world.translation).length)
+        HAND_MESHES.append(wrist)
+        HAND_SCALES[wrist] = wrist.scale.copy()
     make_props(rig, body)
     K.lights()
     # Configure with the same camera geometry as K.render, without rendering here.
@@ -202,6 +208,9 @@ def pose(rig, actions, action, frame, direction):
     rig.animation_data.action_slot = actions[action].slots[0]
     rig.rotation_euler.z = math.radians(direction * 45)
     bpy.context.scene.frame_set(frame + 1)
+    # Extend the toy arm reach for a two-handed grip; keep wrist spheres round.
+    for wrist, rest_scale in HAND_SCALES.items():
+        wrist.scale.z = rest_scale.z / rig.pose.bones[wrist.parent_bone].scale.y
     bpy.context.view_layer.update()
     bpy.context.evaluated_depsgraph_get().update()
 
@@ -237,6 +246,10 @@ def make_props(rig, body):
             attach(obj, rig, 'arm_r')
             obj['cook_prop'] = name
             body.append(obj)
+            if bone.startswith('arm_') and len(obj.data.vertices) > 100:
+                # Wrist spheres have uniform hand radius, unlike shoulder and limb.
+                if abs(obj.dimensions.x - 2*P['hand_r']) < .001:
+                    HAND_MESHES.append(obj)
     bpy.context.view_layer.update()
     NOZZLE = bpy.data.objects.new('nozzle', None)
     bpy.context.scene.collection.objects.link(NOZZLE)
@@ -264,7 +277,8 @@ def frame_record(rig, ident, folder, heads=False):
     if not heads:
         hands = (empty_world(HANDS['r']) if ident.startswith('throw-') else
                  (empty_world(HANDS['l'])+empty_world(HANDS['r']))/2)
-        anchors.update(root=project(Vector((0, 0, 0))),
+        anchors.update(hand_l=project(empty_world(HANDS['l'])),
+                       hand_r=project(empty_world(HANDS['r'])), root=project(Vector((0, 0, 0))),
                        hands=project(hands),
                        throwHand=project(empty_world(HANDS['r'])))
         camera = bpy.context.scene.camera.matrix_world.inverted()
@@ -391,7 +405,7 @@ def render_frame(path):
     bpy.context.scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     pre_shadow_alpha = pixels(path)[3::4]
-    if path.stem == 'reference' or (not path.stem.startswith('head-') and not path.stem.endswith('-mask')):
+    if path.stem == 'reference' or (not path.stem.startswith('head-') and not path.stem.endswith(('-mask', '-hands'))):
         bake_contact_shadow(path)
     category = ('reference' if path.stem == 'reference' else
                 'headAndMasks' if path.stem.startswith('head-') else 'bodyAndMasks')
@@ -574,6 +588,16 @@ def main():
                     anchor = socket(rig)
                     iou = compare(body_pixels, head_data[direction], ref,
                                   [anchor[i]-head_anchors[direction][i] for i in range(2)])
+                    if selected == 'carry-walk':
+                        for obj in body+head:
+                            obj.hide_render = obj not in HAND_MESHES
+                        floor.hide_render = True
+                        hp = stage/(ident+'-hands.png')
+                        render_frame(hp)
+                        _, hashes[hp.name] = validate(hp)
+                        records.append(frame_record(rig, ident+'-hands', folder))
+                        for obj in body+head:
+                            obj.hide_render = False
                     for suffix in ('', '-mask'):
                         record = frame_record(rig, ident+suffix, folder)
                         record['compositionIoU'] = iou

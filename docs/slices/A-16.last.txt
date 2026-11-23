@@ -1,11 +1,12 @@
-A-16 round 6 — TR-034/TR-035/TR-041/TR-042 review fixes implemented.
-North-edge crops; prepared row plaques; divider pieces assigned plaque depth.
-Flight/shadow ground sorting; held-anchor/scale release easing; 13 px counter offset.
-Finite missing-frame bounds; exact D-453 parallel-piece test; chicken contrast 1.6681.
-Raw rice grain pile and pale raw broth; validation report emitted after success.
-92 targeted non-DOM TS tests; 20 polish +14 board +32 pipeline Python tests passed.
-Both tsc builds, changed-file ESLint and design lint passed.
-Evidence: uat/evidence/A-16-item-legibility/round-6/.
-Exact items-only render → metadata refresh → pack commands: docs/slices/A-16.md round 6.
-Integrator must render/pack, inspect state art and repeat TV/throw captures.
-No Blender/browser/full verify; no commit (inherited no-git brief).
+A-16 round 7 — D-455 / TR-034 carry pose scripts/runtime implemented; render review pending.
+A overhead and B chest grip; existing walk legs, fixed grip, stopped-distance idle.
+Held/release positions use Blender hand socket; 64 preloaded wrist layers cover items.
+Carry takes priority over work/recovery; round-6 plaque/crop/flight depth retained.
+Carry board: all 8 looks × 8 facings × 8 samples, 1920/1280, resumable A/B.
+Cost JSON: conservative +16.78 MB; --pack measures atlas deltas and gates PERF-023/024.
+159/160 targeted TS tests passed; station-cue sweep timed out twice at unchanged 20 s.
+19 pose + 2 carry-board + 9 cook-body Python tests passed; py_compile passed.
+Both tsc builds, changed TS ESLint and design lint passed.
+Exact integrator render/board/candidate-pack/production-pack commands: A-16.md round 7.
+Evidence: uat/evidence/A-16-item-legibility/round-7/; no Blender/browser/git/whole verify.
+Requests: rendered grip/TV review, board choice, station-cue metadata assertion owner update.

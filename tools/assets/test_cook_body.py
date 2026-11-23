@@ -17,7 +17,7 @@ class CookBodyTests(unittest.TestCase):
         data = p.read_json(p.ROOT/'assets/src/pipeline.json')
         self.assertEqual([j for j in data['renders'] if j['script'] in ('cook.py', 'cook_walk.py')],gait.jobs())
         body = next(g for g in data['sets'] if g['id']=='tabao-rush-cook-body')
-        self.assertEqual(body,dict(id='tabao-rush-cook-body',encoding='lossless',anchors=['root','head','hands'],metadata=['handsInFront'],frameFiles=['tabao-rush/cook-body/'+a+'/frames.json' for a in c.ACTIONS],animations=c.animations()))
+        self.assertEqual(body,dict(id='tabao-rush-cook-body',encoding='lossless',anchors=['root','head','hands','hand_l','hand_r'],metadata=['handsInFront'],frameFiles=['tabao-rush/cook-body/'+a+'/frames.json' for a in c.ACTIONS],animations=c.animations()))
         head = next(g for g in data['sets'] if g['id']=='tabao-rush-cook-heads')
         self.assertEqual(head,dict(id='tabao-rush-cook-heads',encoding='lossless',anchors=['head'],frameFiles=['tabao-rush/cook-heads/cap/frames.json'],animations=c.head_animations()))
         self.assertEqual(data['rounds']['tabao-rush'],['tabao-rush-items','tabao-rush-cook-body','tabao-rush-cook-heads','tabao-rush-effects','tabao-rush-stations','tabao-rush-step-icons'])
@@ -52,7 +52,7 @@ class CookBodyTests(unittest.TestCase):
         context = types.SimpleNamespace(scene=scene,
             view_layer=types.SimpleNamespace(update=lambda: events.append('view-layer')),
             evaluated_depsgraph_get=lambda: graph)
-        namespace = {'bpy': types.SimpleNamespace(context=context), 'math': __import__('math'),
+        namespace = {'HAND_SCALES': {}, 'bpy': types.SimpleNamespace(context=context), 'math': __import__('math'),
                      'project': lambda point: point}
         exec(compile(ast.Module(body=functions, type_ignores=[]), 'cook-pose', 'exec'), namespace)
         action = types.SimpleNamespace(slots=['walk-slot'])
@@ -144,13 +144,18 @@ class CookDecisionJobTests(unittest.TestCase):
             # Simulate a source edit without changing production inputs or stamps.
             changed_digest = p.render_job(job, source, read_bytes=changed_bytes)[3]
             self.assertNotEqual(changed_digest, digest)
-            self.assertEqual(p.stale_reason(outputs, stamp, changed_digest), 'content stamp differs')
+            with patch.object(Path, 'is_file', return_value=True):
+                self.assertEqual(p.stale_reason(outputs, stamp, changed_digest), 'content stamp differs')
         for job in config['renders']:
             # Existing level and station jobs must stay fresh. The new trolley
             # awaits integrator rendering, like the cook sources above.
             if job['script'] not in ('cook.py', 'cook_walk.py', 'trolley.py'):
                 _, outputs, stamp, digest, _ = p.render_job(job, source)
-                self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+                if job['id'] == 'items' or job['script'] == 'cook_heads.py':
+                    # Round 6 items and round 7 cook-dependent heads await integrator bakes.
+                    self.assertEqual(p.stale_reason(outputs, stamp, digest), 'content stamp differs')
+                else:
+                    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
 
 class CookEncodingTests(unittest.TestCase):
     def setUp(self):

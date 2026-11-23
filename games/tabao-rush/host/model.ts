@@ -68,12 +68,14 @@ export function itemFrame(item: Item): string {
 export function action(view: View, index: number): string {
   const cook = view.cooks[index];
   if (!cook) return 'idle';
-  let held=false;
-  for(let i=0;i<view.items.length;i++){const item=view.items[i];if(!item)continue;if(item.place.kind==='flight' && item.place.thrower===cook.id && view.tick-item.place.startStep<15)return 'throw';if(item.place.kind==='held' && item.place.cook===cook.id)held=true;}
+  let held=false,throwing=false;
+  for(let i=0;i<view.items.length;i++){const item=view.items[i];if(!item)continue;if(item.place.kind==='flight' && item.place.thrower===cook.id && view.tick-item.place.startStep<15)throwing=true;if(item.place.kind==='held' && item.place.cook===cook.id)held=true;}
+  if(held)return 'carry-walk';
+  if(throwing)return 'throw';
   for(let i=0;i<view.orderEvents.length;i++){const event=view.orderEvents[i];if(event?.type==='served'&&event.cook===cook.id)return 'serve';}
   let seat=-1;for(let i=0;i<view.players.length;i++){const player=view.players[i];if(player?.id===cook.id){seat=player.seat;break;}}
   for(let i=0;i<view.stations.length;i++){const station=view.stations[i];if(station?.worker===seat)return station.fire?'extinguish':station.type==='sink'?'wash':station.type==='chop'?'chop':'stir';}
-  return Math.hypot(cook.vx,cook.vy)>0?held?'carry-walk':'walk':held?'carry-walk':'idle';
+  return Math.hypot(cook.vx,cook.vy)>0?'walk':'idle';
 }
 /** Fixed backing store used by the mounted scene; publication may replace its entries. */
 export class FixedPool<T> {

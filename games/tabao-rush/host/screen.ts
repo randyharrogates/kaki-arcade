@@ -1,4 +1,4 @@
-import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, heldItemY, ITEM_PRESENTATION } from './cook-drawing';
+import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
@@ -182,11 +182,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index]; if (!cook) continue;
         const body=animation(poseActions[index] ?? 'idle',DIRECTIONS[cook.facing],index);
-        const head=body?.frame.anchors.head, rootAnchor=body?.frame.anchors.root;
-        const headFrame=headFrames[index]?.frames[cook.facing]?.frame;
-        const top=head&&rootAnchor&&headFrame?head[1]-rootAnchor[1]+headFrame.trim[1]-(headFrame.anchors.head ?? headFrame.anchor)[1]:-89;
+        const hand=body?.frame.anchors.hands, origin=body?.frame.anchors.root;
+        if(!hand || !origin)continue;
         const model=itemModels(item),fit=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
-        x=worldX(cook.x)-(model.left+model.right)*fit/2; y=heldItemY(worldY(cook.y),top,model.bottom*fit); controlled=true;
+        x=worldX(cook.x)+hand[0]-origin[0]-(model.left+model.right)*fit/2;
+        y=worldY(cook.y)+hand[1]-origin[1]-(model.top+model.bottom)*fit/2; controlled=true;
       } else if (item.place.kind==='flight') {
         const pose=flightPose(item,view.tick,poseBuffer);
         const groundX=worldX(pose.x),groundY=worldY(pose.y);
@@ -195,10 +195,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const model=itemModels(item);
         heldScale=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
         centre=(model.left+model.right)/2;
-        const body=cook?animation(poseActions[thrower] ?? 'idle',DIRECTIONS[cook.facing],thrower):undefined;
-        const head=body?.frame.anchors.head,root=body?.frame.anchors.root,headFrame=cook?headFrames[thrower]?.frames[cook.facing]?.frame:undefined;
-        const top=head&&root&&headFrame?head[1]-root[1]+headFrame.trim[1]-(headFrame.anchors.head ?? headFrame.anchor)[1]:-89;
-        const handHeight=-heldItemY(0,top,model.bottom*heldScale);
+        const body=cook?animation('carry-walk',DIRECTIONS[cook.facing],thrower):undefined;
+        const hand=body?.frame.anchors.hands,root=body?.frame.anchors.root;
+        const handHeight=hand&&root?root[1]-hand[1]+(model.top+model.bottom)*heldScale/2:0;
+        centre-=hand&&root?(hand[0]-root[0])/heldScale:0;
         flightKey=groundDepth(pose.x,pose.y);
         releaseHeight=handHeight;
         const height=pose.height+handHeight*pose.release*pose.release;
@@ -271,7 +271,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if(old && next.tick>previous.tick)distances[i]=(distances[i] ?? 0)+Math.hypot(cook.x-old.x,cook.y-old.y);
       let act=action(view,i);
       const last=poseActions[i] ?? 'idle';
-      if((last==='serve'||last==='throw') && view.tick-(poseStart[i] ?? 0)<30)act=last;
+      if(act!=='carry-walk' && (last==='serve'||last==='throw') && view.tick-(poseStart[i] ?? 0)<30)act=last;
       if(last!==act){poseActions[i]=act;poseStart[i]=view.tick;}
       const body=animation(act,direction,i);
       const colour=colourFor(view,i);
@@ -296,6 +296,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width))*10;}
     }
     drawItems();drawSabo();
+    for(let i=0;i<view.cooks.length;i++){
+      const cook=view.cooks[i];if(!cook || poseActions[i]!=='carry-walk')continue;
+      const node=place(animation('carry-walk-hands',DIRECTIONS[cook.facing],i),worldX(cook.x),worldY(cook.y),'root',1,undefined,true);
+      if(node)setDepth(node,worldY(cook.y)*10+0.5);
+    }
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){
       const s=view.stations[stationIndex];if(!s?.fire)continue;
       const frame=stationFrames.get(s.type)?.frame,root=frame?.anchors.root,anchor=frame?.anchors.fire;
