@@ -1,0 +1,12 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-29
+
+transforming...
+✓ 89 modules transformed.
+rendering chunks...
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  23:37:01
+   Duration  912ms (transform 202ms, setup 0ms, import 425ms, tests 408ms, environment 0ms)
+

@@ -1,0 +1,28 @@
+     × packs, reconstructs, downsamples, checks budgets and validates manifests 64215ms
+   × PERF-024 chosen round excludes the default bake at half detail 38ms
+   × TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus motion when reduced 5002ms
+     × rasterises geometry with holes, disconnected pieces and a rim, and rejects silhouette collisions 133ms
+     × covers nine actions and matching masks in eight directions 5ms
+AssertionError: Target cannot be null or undefined.
+ FAIL  tools/items.test.ts > TR-040 TR-041 reachable simulation-to-art coverage > rasterises geometry with holes, disconnected pieces and a rim, and rejects silhouette collisions
+AssertionError: Target cannot be null or undefined.
+ FAIL  tools/assets/cook-body.test.ts > TR-060 / NN-4 cook animation manifest > covers nine actions and matching masks in eight directions
+AssertionError: expected [ { action: 'idle', …(3) }, …(18) ] to have a length of 18 but got 19
+ FAIL  tools/assets/pipeline.test.ts > PERF-023/024 asset pipeline > packs, reconstructs, downsamples, checks budgets and validates manifests
+AssertionError: Python child exited: status=1, signal=null, timeout=156000 ms, error=undefined
+FAIL: test_committed_working_sheets_retain_visible_unclipped_steam (test_stations.StationCommittedPixelTests.test_committed_working_sheets_retain_visible_unclipped_steam) (kind='grill', theme='light')
+AssertionError: 76 not greater than or equal to 145 : Regenerate working sheets after rendering: visible steam pixels
+FAIL: test_committed_working_sheets_retain_visible_unclipped_steam (test_stations.StationCommittedPixelTests.test_committed_working_sheets_retain_visible_unclipped_steam) (kind='grill', theme='dark')
+ FAIL  games/tabao-rush/host/assets.test.ts > PERF-024 chosen round excludes the default bake at half detail
+AssertionError: expected 741219 to be 747315 // Object.is equality
+ FAIL  games/tabao-rush/host/level-select.dom.test.ts > TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus motion when reduced
+Error: Test timed out in 5000ms.
+ FAIL  games/tabao-rush/host/room-code-versus.dom.test.ts > TR-058 PLAT-002 PLAT-034 room code reserves versus chips, orders and future gold at every TV size and seating (full detail)
+ FAIL  games/tabao-rush/host/room-code-versus.dom.test.ts > TR-058 PLAT-002 PLAT-034 room code reserves versus chips, orders and future gold at every TV size and seating (half detail)
+Error: Test timed out in 240000ms.
+ FAIL  apps/web/src/tabao-tutorial-ring.dom.test.ts > TR-055 / D-311 tutorial perimeters clear every other station label at both TV sizes
+TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
+ FAIL  games/tabao-rush/src/rules/bots.test.ts > TR-053 bots > TR-006 increases dishes with team size without a collapse at eight cooks
+Error: Test timed out in 60000ms.
+ FAIL  games/tabao-rush/src/rules/versus.test.ts > PLAT-025 TR-052 'arena-1' versus module passes team-results conformance
+Error: Test timed out in 526000ms.

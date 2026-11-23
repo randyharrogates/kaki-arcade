@@ -1,8 +1,9 @@
+import { tutorialRingFixture } from './tutorial-ring-fixture';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { expect, it } from 'vitest';
 
-// Match the two DOM fixtures: each injects only its first ES chunk into the page.
+// Match the DOM fixtures: each injects only its first ES chunk into the page.
 const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
 interface Chunk { type: string; fileName: string; modules?: Record<string, unknown> }
 interface BuildOutput { output: Chunk[] }
@@ -51,4 +52,16 @@ it('TR-055 web phone and TV fixture remains one injectable chunk', async () => {
   if (!output || !('output' in output)) throw Error('bundle');
   const chunks = output.output.filter(chunk => chunk.type === 'chunk');
   expect(chunks).toHaveLength(1);
+}, 60000);
+
+it('TR-055 web tutorial ring fixture remains one injectable chunk', async () => {
+  const path = (p: string) => fileURLToPath(new URL(p, new URL('../../../apps/web/src/tabao-tutorial-ring.dom.test.ts', import.meta.url)));
+  const entry = path('./tutorial-ring.fixture.ts');
+  const bundle = await build({ configFile: false, build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] } }, plugins: [{
+    name: 'tutorial-ring-fixture', resolveId: (id: string) => id === entry ? id : undefined,
+    load: (id: string) => id === entry ? tutorialRingFixture(path) : undefined,
+  }] });
+  const output = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!output || !('output' in output)) throw Error('bundle');
+  expect(output.output.filter(chunk => chunk.type === 'chunk')).toHaveLength(1);
 }, 60000);
