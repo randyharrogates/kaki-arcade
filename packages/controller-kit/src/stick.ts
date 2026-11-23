@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { createElement as h } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { phoneFeedback } from './feedback';
 import { routeStick } from './stick-model';
 import type { StickPointer, Vector, StickEvent } from './stick-model';
 
@@ -23,6 +24,7 @@ export function stickHandlers(area: HTMLDivElement, disc: HTMLDivElement, thumb:
     }
     state = result.state;
     if (type === 'down' && state) {
+      phoneFeedback();
       disc.style.left = `${String(state.anchor.x - rect.left)}px`;
       disc.style.top = `${String(state.anchor.y - rect.top)}px`;
       disc.style.width = disc.style.height = `${String(result.output.radius * 2)}px`;

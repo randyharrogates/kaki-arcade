@@ -280,7 +280,7 @@ export default async function startGame(h) {
     });
     const leader = phones[0]; assert.ok(leader);
     await h.step(`Leader starts ${game}; TV and both shells follow`, async () => {
-      await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+      await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
       await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
       if (game !== 'tabao-rush') {
         for (const target of (game === 'rabakz' ? ['peek-poker', 'rabakz'] : ['peek-poker'])) {

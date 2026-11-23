@@ -31,7 +31,7 @@ export default async function consoleE2e(h) {
   const total = () => h.host.locator('[data-console-total]').innerText();
   const step = () => h.host.locator('[data-console-step]').innerText();
   async function start() {
-    await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await h.host.locator('[data-game="console-e2e"][data-focused="true"]').waitFor();
     await tvAction(h, leader, 'Select');
     await tvAction(h, leader, 'Start');
@@ -130,7 +130,7 @@ export default async function consoleE2e(h) {
           });
         }, geometryModule);
         const failures = targets.filter(r => Number(r.width) < 55 || Number(r.height) < 55 || !r.inside);
-        assert.deepEqual(targets.map(target => target.name).sort(), ['Back', 'Choose', 'Down', 'Left', 'Right', 'Up'], `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
+        assert.deepEqual(targets.map(target => target.name).sort(), ['Back', 'Choose', 'Unused', 'Unused'], `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
         assert.ok(failures.length === 0, `D-355 remote targets retain the 55px touch floor and viewport clearance (${role}): ${JSON.stringify(failures)}`);
         for (const name of ['Resume', 'Quit to picker']) {
           const button = h.host.getByRole('dialog', { name: 'Paused', exact: true }).getByRole('button', { name, exact: true });
@@ -246,7 +246,7 @@ export default async function consoleE2e(h) {
     assert.equal(await h.host.getByText('J: join from this keyboard', { exact: true }).isVisible(), false);
     for (const [i, phone] of phones.entries()) {
       await phone.getByText('Join the new room on the TV.', { exact: true }).waitFor();
-      assert.equal(await phone.getByRole('button', { name: 'Pick a game', exact: true }).count(), 0);
+      assert.equal(await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').count(), 0);
       await h.shot(`closed-room-phone-${String(i + 1)}`, phone);
     }
     await shots('13-gone-new-room-offer');

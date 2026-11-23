@@ -57,8 +57,8 @@ export function MotionParts({ layout, leader, output, onReady, statusBox }: { st
     return `Shake off. Use the ${target} button.`;
   }).join(' · ');
   return prompt ? h('div', { class: 'ka-motion-parts ka-layout-card' },
-      h('button', { class: 'ka-layout-target ka-pressable', type: 'button', onClick: () => { dismissed.current = true; inputs.current.forEach(input => { input.enable(); }); } }, 'Tap to enable motion'),
-      h('button', { class: 'ka-layout-target ka-pressable', type: 'button', onClick: () => { dismissed.current = true; inputs.current.forEach(input => { input.decline(); }); } }, 'Not now')) : h('span', { ref:indicator, class: 'ka-layout-note ka-motion-status', role: 'status', style:statusBox ? { left:`${String(statusBox.left)}px`,top:`${String(statusBox.top)}px`,width:`${String(statusBox.width)}px`,height:`${String(statusBox.height)}px`,right:'auto' } : undefined }, note);
+      h('button', { class: 'ka-layout-target ka-pressable', type: 'button', onPointerDown: () => { vibratePress(); }, onClick: () => { dismissed.current = true; inputs.current.forEach(input => { input.enable(); }); } }, 'Tap to enable motion'),
+      h('button', { class: 'ka-layout-target ka-pressable', type: 'button', onPointerDown: () => { vibratePress(); }, onClick: () => { dismissed.current = true; inputs.current.forEach(input => { input.decline(); }); } }, 'Not now')) : h('span', { ref:indicator, class: 'ka-layout-note ka-motion-status', role: 'status', style:statusBox ? { left:`${String(statusBox.left)}px`,top:`${String(statusBox.top)}px`,width:`${String(statusBox.width)}px`,height:`${String(statusBox.height)}px`,right:'auto' } : undefined }, note);
 }
 export function SwipePart({ label, choose }: { label: string; choose: (direction: string) => void }) {
   const root = useRef<HTMLDivElement>(null), latest = useRef(choose); latest.current = choose;

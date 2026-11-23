@@ -4,10 +4,12 @@ import { pulseStatusTitle } from './status-title';
 
 afterEach(() => { vi.unstubAllGlobals(); });
 it.each([false,true])('PLAT-022 success uses the pulse token, reduced motion=%s', reduced => {
+  const vibrate = vi.fn(); vi.stubGlobal('navigator', { vibrate });
   vi.stubGlobal('matchMedia',() => ({matches:reduced}));
   vi.stubGlobal('getComputedStyle',() => ({getPropertyValue:() => 'success'}));
   const cancel = vi.fn(), animate = vi.fn(() => ({cancel}));
   const cleanup = pulseStatusTitle({animate} as unknown as HTMLElement);
+  expect(vibrate).toHaveBeenCalledExactlyOnceWith([30,30,30]);
   expect(animate).toHaveBeenCalledTimes(reduced ? 0 : 1);
   if (!reduced) {
     const motion = pulse();

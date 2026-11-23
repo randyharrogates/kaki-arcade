@@ -90,7 +90,8 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   expect(route).toContain('<PhoneMenuHeading stats={[]}');
   expect(route).toContain('<div class="phone-results-summary"><PhoneMenuStats');
-  expect(css).toContain('.phone-game-page[data-results="true"] .phone-game-controls { top: var(--ka-space-21); height: calc(100% - var(--ka-space-21)); }');
+  expect(css).not.toContain('.phone-game-page[data-results="true"] .phone-game-controls {');
+  expect(css).toContain('.phone-game-controls { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }');
   expect(css).toContain('.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
   const portraitResults = css.slice(css.lastIndexOf('@media (orientation: portrait) {'));
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }');

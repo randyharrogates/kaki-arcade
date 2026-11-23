@@ -1,3 +1,4 @@
+import { standardController } from '@kaki/platform/layout';
 import { MENU_CONTINUE } from './menu-continue';
 import { fieldSummary } from './game-setup';
 import { TEAM_LABELS } from '@kaki/platform';
@@ -6,11 +7,11 @@ import type { Layout } from '@kaki/platform/phone-placement-types';
 import type { PhoneView } from './phone';
 
 /** PLAT-030 / CTRL-001: console inputs never enter a game's input stream. */
-export const menuLayout: Layout = { revision: 0, controls: [
-  { kind: 'dpad', id: 'console-menu-pad' },
+export const menuLayout: Layout = standardController({ revision: 0, controls: [
+  { kind: 'stick', id: 'console-menu-stick' },
   { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' },
   { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' },
-] };
+] });
 /** RZ-032 / D-355: use the registered game action, retaining gameplay pause. */
 export function scoreboardRemote(view: PhoneView): boolean {
   const control = MENU_CONTINUE[view.picker?.game?.id ?? ''];
@@ -23,11 +24,9 @@ export function menuScreen(view: PhoneView): boolean {
   if (view.teamSetup?.screen === 'teams') return true;
   if (view.phase === 'playing' && view.leader && scoreboardRemote(view)) return true;
   if (view.settings) return true;
-  return view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
+  return view.phase === 'lobby';
 }
-export function menuLayoutFor(layout: Layout | null | undefined): Layout {
-  return layout?.controls.some(c => c.kind === 'stick') ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls] } : menuLayout;
-}
+export const menuLayoutFor: (layout: Layout | null | undefined) => Layout = () => menuLayout;
 export function menuKey(output: LayoutOutput, previous: string | null = null): string | null {
   if (output.control === 'console-menu-stick' && output.phase === 'change' && typeof output.value === 'object') {
     const { x, y } = output.value;
@@ -73,10 +72,15 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
     const layout = view.gameLayout;
     if (!layout) return layout;
     const visible = (c: Layout['controls'][number]) => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader;
-    return layout.controls.every(visible) ? layout : { ...layout, controls: layout.controls.filter(visible) };
+    const filtered = layout.controls.every(visible) ? layout : { ...layout, controls: layout.controls.filter(visible) };
+    // Only the private card grid and answer panel replace the standard controls.
+    return filtered.controls.some(c => c.kind === 'grid' || c.kind === 'timer' || c.kind === 'options' && c.id === 'answer') ? filtered : standardController(filtered);
   }
-  if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return { revision: 0, controls: [] };
-  return view.teamSetup?.screen === 'teams' ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls.filter(c => view.leader || c.kind !== 'dpad')] } : menuLayoutFor(view.gameLayout);
+  if (view.phase === 'lobby' && view.picker?.screen === 'starting') return standardController({ revision: 0, controls: [] });
+  if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return standardController({ revision: 0, controls: [] });
+  if (!view.leader && view.teamSetup?.screen === 'teams') return standardController({ revision: 0, controls: [{ kind: 'stick', id: 'console-menu-stick' }] });
+  if (view.phase === 'lobby' && view.picker?.screen === 'lobby' && !view.settings && !view.teamSetup) return standardController({ revision: 0, controls: [{ kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }] });
+  return menuLayout;
 }
 
 /** D-355: a single status accompanies the controller, never a phone picker. */

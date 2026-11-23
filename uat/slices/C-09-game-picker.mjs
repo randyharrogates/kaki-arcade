@@ -2,7 +2,7 @@ import { postconditions } from '../../tools/uat/postconditions';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { settleAnimations, withClockRunning } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
-import { tvAction, remoteControl } from '../../tools/uat/tv-select';
+import { tvAction, remoteStep } from '../../tools/uat/tv-select';
 // PLAT-006, PLAT-009, PLAT-020, PLAT-021; NFR-A11Y, NFR-DES, NFR-TEST.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -142,9 +142,9 @@ export default async function picker(h) {
       requestAnimationFrame(sample);
     }));
     await h.host.waitForFunction(() => document.documentElement.getAttribute('data-uat-sampling') === 'true');
-    await remoteControl(leader, 'Right').click();
+    await remoteStep(leader, 'Right');
     await new Promise(resolve => setTimeout(resolve, 60));
-    await remoteControl(leader, 'Right').click();
+    await remoteStep(leader, 'Right');
     const result = await continuity;
     h.note('Largest timeline sample gap (ms)', result.largestGap);
     h.note('Samples during tile motion', result.motionSamples);

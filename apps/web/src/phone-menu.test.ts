@@ -155,10 +155,11 @@ it.each([false, true])('PLAT-022 CTRL-001 D-348 platform Results retains console
   } as Parameters<typeof GameController>[0]['view'];
   const layout = controllerLayout(view);
   expect(layout?.controls).toEqual([
-    ...(stick ? [{ kind: 'stick', id: 'console-menu-stick' }] : []),
-    { kind: 'dpad', id: 'console-menu-pad' },
+    { kind: 'stick', id: 'console-menu-stick' },
     { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' },
     { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' },
+    { kind: 'button', id: 'unused-face-left', button: 'face-left', label: 'Unused', disabled: true },
+    { kind: 'button', id: 'unused-face-top', button: 'face-top', label: 'Unused', disabled: true },
   ]);
   for (const [control, value, key] of [
     ['console-menu-pad', 'up', 'ArrowUp'], ['console-menu-pad', 'down', 'ArrowDown'],

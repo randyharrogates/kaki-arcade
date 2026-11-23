@@ -27,7 +27,7 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-001 CTRL-005 K-03 fac
   expect(css).toContain('(var(--control-size) + var(--ka-space-13)) / var(--diagonal-axis) - var(--ka-space-13)');
 });
 
-it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 K-04 D-306 ring placement at %s × %s', (width,height,playHeight) => {
+it.each([[667,375,307,183],[844,390,322,344],[932,430,362,406]])('CTRL-002 K-04 D-306 ring placement at %s × %s', (width,height,playHeight,privateWidth) => {
   const layout = layoutFixtures['stick-faces'];
   if (!layout) throw new Error('Missing stick fixture');
   const placed = placeController(layout,null,{ width,height:playHeight },false,{}, { width,height });
@@ -46,8 +46,8 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 K-04 D-306 ring p
   const stickDistances = faces.map(face => Math.hypot(
     Math.max(stick.left-face.left-face.width,face.left-stick.left-stick.width,0),
     Math.max(stick.top-face.top-face.height,face.top-stick.top-stick.height,0)));
-  // D-306's reported ring gap is distinct from the stick column clearance.
-  expect(Math.min(...stickDistances)).toBeCloseTo(13);
+  // CTRL-001 reserves the centre for private content on every standard screen.
+  expect(Math.min(...stickDistances)).toBeCloseTo(privateWidth);
   for (const distance of stickDistances) expect(distance).toBeGreaterThanOrEqual(placed.margin-0.01);
   for (const [index,a] of faces.entries()) for (const b of faces.slice(index+1)) {
     const distance = Math.hypot(a.left-b.left,a.top-b.top)-a.width;

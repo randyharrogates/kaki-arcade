@@ -81,7 +81,7 @@ export default async function tutorial(h) {
   assert.ok(leaderPhone && otherPhone);
   const leader = leaderPhone, other = otherPhone;
   async function start() {
-    await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await tvAction(h, leader, 'Select');
     await tvAction(h, leader, 'Start');

@@ -3,7 +3,8 @@ import { BUTTON, checkPhoneFit, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/p
 import { makePlayers } from '@kaki/platform/kit';
 import { deepFreeze } from '@kaki/sim-core';
 import { createLevelSelect, levelBackRequested, moveHighlight, selectionLevels, roundAfterSelection } from './level-select';
-import { placeController, controlContentFits } from '../../../packages/platform/src/game/private-placement';
+import { placeController } from '../../../packages/controller-kit/src/private-panel';
+import { controlContentFits } from '../../../packages/platform/src/game/private-placement';
 import { ARENAS, LEVELS } from './levels/catalogue';
 import { emptyProgress, readProgress, saveProgress } from './level-progress';
 import { startRound } from './rules/tutorial';
@@ -50,7 +51,7 @@ it('TR-054 only the current leader controls selection, including a leadership ch
   expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, leader, other).phase).toBe('level-select');
   expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, other, other).phase).toBe('pick');
   const layout = game.controllerLayout(changed, leader);
-  expect(layout.controls.filter(c => c.kind === 'button' || c.kind === 'stick').every(c => c.audience === 'leader')).toBe(true);
+  expect(layout.controls.filter(c => c.kind === 'button' && !c.disabled || c.kind === 'stick' && !c.id.startsWith('unused-')).every(c => c.audience === 'leader')).toBe(true);
   expect(layout.controls.find(c => c.id === 'choose-wait')).toMatchObject({ audience: 'not-leader', text: `${players[1]?.name ?? ''} is choosing the level` });
   expect(game.privateView(changed, other)).toBeNull();
   expect(checkPhoneFit(layout, null)).toEqual([]);

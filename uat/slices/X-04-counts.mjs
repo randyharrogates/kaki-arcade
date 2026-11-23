@@ -20,7 +20,7 @@ export default async function counts(h) {
     await h.createRoom();
     const { page: phone } = await h.joinPhone('Counts Guest');
     await h.step('Play the shortest Rabakz match with real phone answers', async () => {
-      await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
+      await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
       for (const game of ['tabao-rush', 'peek-poker']) {
         await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
         await tvAction(h, phone, 'Next');

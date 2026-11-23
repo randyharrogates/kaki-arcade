@@ -41,7 +41,7 @@ export default async function soloBest(h) {
   await h.openJoin(phone, 'Guest');
   await phone.getByRole('button', { name: 'Join', exact: true }).click();
   await h.waitSeated(phone, 'Guest');
-  await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
+  await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   for (const id of ['peek-poker', 'rabakz']) {
     await tvAction(h, phone, 'Next');
     await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
@@ -182,7 +182,7 @@ export default async function soloBest(h) {
   await h.openJoin(phone, 'Guest');
   await phone.getByRole('button', { name: 'Join', exact: true }).click();
   await h.waitSeated(phone, 'Guest');
-  await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
+  await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   for (const id of ['peek-poker', 'rabakz']) {
     await tvAction(h, phone, 'Next');
     await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();

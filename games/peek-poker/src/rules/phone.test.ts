@@ -14,7 +14,7 @@ function tap(s: State, id: string, control: string, value: string | number) {
 }
 it('PP-005 phone phases use plain copy and seconds only during memorising', () => {
   const s = init();
-  expect(game.controllerLayout(s, 'p1').controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch the TV', tone: 'title' }]);
+  expect(game.controllerLayout(s, 'p1').controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch the TV', tone: 'title' }, ...[{ kind: 'stick', id: 'unused-stick' }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: 'Unused', disabled: true }))]]);
   expect(game.privateView(s, 'p1')?.blocks).toEqual([{ kind: 'stat', label: 'Seconds', value: 20 }]);
   for (const [phase, text] of [['swap', 'Watch the TV'], ['scoreboard', 'Scores on the TV'], ['over', 'Match over']] as const) {
     const state = { ...reveal(s), phase };

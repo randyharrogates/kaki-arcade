@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { layoutFor } from '@kaki/platform/layout';
-import { placeController, textHeight, optionLabelStep, optionColumns } from '@kaki/platform/private-placement';
+import { placeController } from '../../../../packages/controller-kit/src/private-panel';
+import { textHeight, optionLabelStep, optionColumns } from '@kaki/platform/private-placement';
 import { twin } from '../../../../packages/platform/src/session/testing.fixture';
 import { QUESTION_DATA, questionData, rabakz } from '../index';
 import type { Question, State } from '../index';

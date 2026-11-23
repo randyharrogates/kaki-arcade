@@ -248,7 +248,10 @@ export default async function fullMatch(h) {
             boundaryRows.push({seat:row.seat,round:row.round,gapMs,phoneReceivedAt:row.receivedAt,
               hostRevealReceivedAt:reveal.receivedAt,hostRevealClockAt:reveal.hostClockAt});
             if(m.t==='layout') {
-              assert.deepEqual(m,{v:1,t:'layout',rev:m.rev,layout:{revision:m.layout.revision,controls:[]}});
+              assert.deepEqual(m,{v:1,t:'layout',rev:m.rev,layout:{revision:m.layout.revision,controls:[
+                {kind:'stick',id:'unused-stick'},
+                ...['face-right','face-bottom','face-left','face-top'].map(button=>({kind:'button',id:`unused-${button}`,button,label:'Unused',disabled:true})),
+              ]}});
               continue;
             }
             if(m.t==='view') {

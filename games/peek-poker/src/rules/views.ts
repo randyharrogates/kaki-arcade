@@ -1,3 +1,4 @@
+import { standardController } from '@kaki/platform/layout';
 import { must } from './invariant';
 import type { ControllerLayout, JsonValue, PrivateView, Results, Secret } from '@kaki/platform';
 import { STEPS_PER_SECOND } from '@kaki/platform';
@@ -7,6 +8,10 @@ import { rankedHands } from './round';
 import type { State } from './state';
 
 export function controllerLayout(state: State, id: string): ControllerLayout {
+  const layout = phaseLayout(state, id);
+  return layout.controls.some(c => c.kind === 'grid') ? layout : standardController(layout);
+}
+function phaseLayout(state: State, id: string): ControllerLayout {
   const p = state.players.find((p) => p.info.id === id);
   const revision = p?.revision ?? 0;
   if (p === undefined || p.waiting) {

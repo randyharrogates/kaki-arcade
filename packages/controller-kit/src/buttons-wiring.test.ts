@@ -14,7 +14,8 @@ it('routes a ShoulderButton press to its changed id after rerender', () => {
     querySelectorAll() { return [this.button]; }
     setPointerCapture() { /* Browser stub. */ }
   }
-  const root = new Root(), onPress = vi.fn(), onRelease = vi.fn();
+  const vibrate = vi.fn(); vi.stubGlobal('navigator', { vibrate });
+  const root = new Root(), onPress = vi.fn(() => { expect(vibrate).toHaveBeenLastCalledWith(30); }), onRelease = vi.fn();
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal('document', Object.assign(new EventTarget(), { hidden: false }));
   const render = (id: 'L' | 'R') => {

@@ -33,7 +33,7 @@ export default async function privatePanel(h) {
       await h.waitSeated(phone, name);
     }
     const leader = phones[0]; assert.ok(leader);
-    await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     for (const target of ['peek-poker', 'rabakz']) {
       await tvAction(h, leader, 'Next');

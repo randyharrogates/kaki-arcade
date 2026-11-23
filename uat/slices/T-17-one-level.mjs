@@ -100,7 +100,7 @@ export async function chooseLevel(h,leader,selection=0) {
 /** @param {Harness} h @param {Page[]} phones @param {number} index */
 export async function start(h,phones,index=0) {
   const leader=phones[0];assert.ok(leader);
-  await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
+  await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await tvAction(h, leader, 'Select');await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader,index);

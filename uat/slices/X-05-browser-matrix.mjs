@@ -39,7 +39,7 @@ export default async function browserMatrix(h) {
   });
   await h.step('Two-player lobby', async () => { await shots('lobby'); });
   await h.step('Open picker', async () => {
-    await first.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await first.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await shots('picker');
   });

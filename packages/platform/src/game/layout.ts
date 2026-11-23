@@ -1,3 +1,4 @@
+import type { Layout } from './phone-placement-types';
 // The controller layout schema and the private view schema (PLAT-031, CTRL-002, CTRL-003).
 //
 // A game never draws on a phone. It says which parts it wants, as plain data; the controller
@@ -69,7 +70,7 @@ export interface ButtonControl extends ControlBase {
   readonly label: string;
   /** Overrides the colour the theme gives this button. */
   readonly colour?: ColourToken;
-  /** Drawn but dimmed; the press still arrives in the frame and the game ignores it. */
+  /** Drawn but dimmed; the kit gives refusal feedback and sends no input. */
   readonly disabled?: boolean;
 }
 /** One shake model: read wire bit 11 (BUTTON.SHAKE). `button` is the accessible alternative, which must also be in the layout (CTRL-007). */
@@ -237,6 +238,8 @@ export const PHONE = {
   columnGap: 21,
   rowGap: 13,
   gridGap: 8,
+  /** CTRL-001: compact schema gap mirrors space[5]; the interface stays UI-independent. */
+  compactGap: 5,
   /** FLOOR (D-051): a face button is at least 110 px. */
   face: 110,
   /** FLOOR (D-053): any other control tapped during play is at least 89 px wide, 68 px tall. */
@@ -867,6 +870,7 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
     return { ...body, width: Math.max(PHONE.play.width, body.width), height, fits: body.fits && height <= PHONE.play.height,
       problems: [...body.problems, ...(height > PHONE.play.height ? ['timer row exceeds phone height'] : [])] };
   }
+  const standard = layout.controls.some(c => c.kind === 'stick') && layout.controls.filter(c => c.kind === 'button' && c.button.startsWith('face')).length === 4;
   const moving: Box[] = [];
   const panel: ((width: number) => Box)[] = [];
   const words: ((width: number) => number)[] = [];
@@ -876,8 +880,8 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
     words.push((width) => textHeight(text, tone, width));
   };
   const addCards = (what: string, cards: readonly CardItem[], tappable: boolean): void => {
-    const box = cardsBox(what, cards.length, tappable ? PHONE.cardTappable : PHONE.card);
-    panel.push(() => box);
+    const box = cardsBox(what, cards.length, tappable ? PHONE.cardTappable : standard ? { width: PHONE.tappable, height: Math.ceil(PHONE.tappable * PHONE.card.height / PHONE.card.width) } : PHONE.card);
+    panel.push(() => standard && !tappable ? { ...box, width: box.width - Math.max(0, cards.length - 1) * (PHONE.rowGap - PHONE.compactGap) } : box);
   };
   for (const control of layout.controls) {
     if (control.id === 'header-heading' && control.kind === 'text' || control.id === 'header-action' && control.kind === 'options' && control.options.length === 1) continue;
@@ -981,7 +985,7 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
       sides.length +
       (hasPanel ? (separatePanels ? Math.max(1, panel.length) : 1) : 0) +
       (wordsColumn ? 1 : 0);
-    const gaps = Math.max(0, columns - 1) * PHONE.columnGap;
+    const gaps = Math.max(0, columns - 1) * (standard ? PHONE.compactGap : PHONE.columnGap);
     const wordsWidth = wordsColumn ? PHONE.infoColumn : 0;
     const room = PHONE.play.width - sideWidth - wordsWidth - gaps;
     const problems: string[] = [];
@@ -1205,3 +1209,18 @@ export function tapSignature(layout: ControllerLayout, ignoreLabels = false): st
   }
   return JSON.stringify(parts);
 }
+
+/** CTRL-001/002: reserve the same stick and face slots, including unused controls.
+ * Private pick layouts deliberately do not call this helper. Audience filtering must
+ * happen before completing a phone layout so a hidden face becomes an unused slot.
+ */
+export function standardController<T extends Layout>(layout: T): T {
+  const controls = layout.controls.filter(c => c.kind !== 'dpad');
+  if (!controls.some(c => c.kind === 'stick')) controls.push({ kind: 'stick', id: 'unused-stick' });
+  for (const button of ['face-right', 'face-bottom', 'face-left', 'face-top'] as const) {
+    if (!controls.some(c => c.kind === 'button' && c.button === button))
+      controls.push({ kind: 'button', id: `unused-${button}`, button, label: 'Unused', disabled: true });
+  }
+  return controls.length === layout.controls.length && !layout.controls.some(c => c.kind === 'dpad') ? layout : { ...layout, controls };
+}
+

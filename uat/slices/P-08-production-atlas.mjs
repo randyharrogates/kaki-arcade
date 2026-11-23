@@ -26,7 +26,7 @@ export default async function productionAtlas(h) {
   await h.openJoin(phone, 'Player 1');
   await phone.getByRole('button', { name: 'Join', exact: true }).click();
   await h.waitSeated(phone, 'Player 1');
-  await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
+  await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await tvAction(h, phone, 'Next');
   await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();

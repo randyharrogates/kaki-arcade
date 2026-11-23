@@ -243,9 +243,9 @@ it.each(['grant', 'seat', 'begin', 'joined'])('NET-004 clears stale advice on %s
 
 it.each([true, false])('PLAT-031 / D-210 results retain own Place and Score beside the menu (leader=%s)', leader => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
-  expect(phoneController(f.view)).toBeNull();
+  expect(phoneController(f.view)).toEqual({seat:3,name:'Fern',theme:'console',link:'connected'});
   f.dial.onControl({ v: 1, t: 'layout', rev: 0, layout: { revision: 0, controls: [] } });
-  expect(phoneController(f.view)).toBeNull();
+  expect(phoneController(f.view)).toEqual({seat:3,name:'Fern',theme:'console',link:'connected'});
   f.dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 1, leader: true, team: null });
   expect(phoneController(f.view)).toEqual({ seat: 3, name: 'Fern', theme: 'console', link: 'connected' });
   f.dial.onState('closed'); expect(phoneController(f.view)?.link).toBe('reconnecting');
@@ -284,7 +284,7 @@ it('PLAT-025 preserves the game layout after teams and sends an answer with wire
   expect(phoneController(f.view)).not.toBeNull();
   f.dial.onControl({ v: 1, t: 'view', rev: 13, view: null });
   expect(f.view.gameLayout).toEqual(layout);
-  expect(phoneController(f.view)).toBeNull();
+  expect(phoneController(f.view)).toEqual({seat:3,name:'Fern',theme:'console',link:'connected'});
   f.dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 1, leader: true, team: null });
   expect(phoneController(f.view)).not.toBeNull();
   f.phone.controllerInput({ control: 'answer', revision: 4, phase: 'choose', value: '1' });

@@ -1,3 +1,4 @@
+import { prepareLobbyUtility } from '../../tools/uat/controller';
 /** NFR-PERF, PERF-001: seat transition diagnostics; no gameplay budget claim. */
 /** @type {import('../../tools/perf/browser.ts').Scenario} */
 const scenario = {
@@ -14,7 +15,7 @@ const scenario = {
     for (const [index, phone] of h.phones.entries()) {
       const name = `Renamed ${String(index + 1)}`;
       await h.step(`Rename phone ${String(index + 1)}`, async () => {
-        await phone.getByRole('button', { name: /^Change name$/ }).click();
+        await prepareLobbyUtility(phone); await phone.getByRole('button', { name: /^Change name$/ }).click();
         await phone.getByLabel('Your name').fill(name);
         await phone.getByRole('button', { name: /^Save name$/ }).click();
         await h.hostSeat(name).waitFor();

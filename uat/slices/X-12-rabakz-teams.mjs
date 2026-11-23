@@ -130,7 +130,7 @@ export default async function teamsAndClocks(h) {
     for (let i = 0; i < count; i++) await join(i);
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     const leader = need(phones[0]);
-    await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await until(() => h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(), 'picker');
     for (const game of ['peek-poker', 'rabakz']) await choose(leader, 'Right', () => h.host.locator(`[data-game="${game}"][data-focused="true"]`).isVisible(), { expect: 'move', delta: 1 });
     await choose(leader, 'Circle', () => h.host.locator('.setup-mirror-row[data-field="timePerQuestion"]').isVisible(), { expect: 'group' });
@@ -314,12 +314,8 @@ export default async function teamsAndClocks(h) {
         await check(`${label} ${String(role)} resize settled`, async () => {
           await until(async () => {
             await phone.clock.runFor(50);
-            return phone.evaluate(rotateOnly => {
+            return phone.evaluate(() => {
               const controls = document.querySelector('.phone-game-controls');
-              const portrait = matchMedia('(orientation: portrait)').matches;
-              const prompt = document.querySelector('.ka-controller-portrait');
-              if (portrait && rotateOnly) return !!prompt && prompt.getBoundingClientRect().height > 0 &&
-                (!controls || getComputedStyle(controls).display === 'none' || getComputedStyle(controls).visibility === 'hidden' || controls.getClientRects().length === 0 || controls.getBoundingClientRect().height === 0);
               const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')];
               const area = controls?.getBoundingClientRect();
               return !!area && engines.length === 1 && engines.every(el => {
@@ -327,7 +323,7 @@ export default async function teamsAndClocks(h) {
                 return Math.abs(parseFloat(css.width) - area.width) < 0.1 && Math.abs(parseFloat(css.height) - area.height) < 0.1;
               });
             // Only Results and the scoreboard follower rotate; the leader keeps a remote.
-            }, final || index !== 0);
+            });
           }, 'screen-specific measured controls or portrait rotate-only screen settled');
         });
         const header = phone.locator('.ka-controller-header');

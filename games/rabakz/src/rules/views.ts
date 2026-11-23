@@ -1,3 +1,4 @@
+import { standardController } from '@kaki/platform/layout';
 import { teamIdentity } from '../teams';
 import type { TeamId } from '@kaki/platform';
 import type { ControllerLayout, FaceButton, PrivateView, Results } from '@kaki/platform';
@@ -9,6 +10,10 @@ import { signedPoints } from './signed';
 
 const FACES: readonly FaceButton[] = ['face-bottom', 'face-right', 'face-left', 'face-top'];
 export function controllerLayout(state: State, id: string): ControllerLayout {
+  const layout = phaseLayout(state, id);
+  return state.phase === 'question' ? layout : standardController(layout);
+}
+function phaseLayout(state: State, id: string): ControllerLayout {
   const player = state.players.find((item) => item.info.id === id);
   const revision = state.round * 5 + (state.phase === 'final' ? 0 :
     state.phase === 'question' ? 1 : state.phase === 'reveal' ? 2 : state.phase === 'scoreboard' ? 3 : 4);

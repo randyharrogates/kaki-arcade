@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { withClockPaused, withClockRunning } from './helpers.js';
-import { prepareController } from './controller.js';
+import { prepareController, prepareLobbyUtility } from './controller.js';
 import type { Page, Locator } from 'playwright';
 import type { Harness } from './harness';
 
@@ -24,7 +24,20 @@ export function remoteControl(phone: Page, key: RemoteKey): Locator {
   const engine = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
   return key === 'Circle' || key === 'Cross'
     ? engine.locator(`[data-part="console-menu-${key === 'Circle' ? 'choose' : 'back'}"] button`)
-    : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
+    : engine.locator('[data-part="console-menu-stick"] .ka-stick');
+}
+/** CTRL-001: one physical stick deflection and release is one menu step. */
+export async function remoteStep(phone: Page, key: RemoteKey): Promise<void> {
+  const node = remoteControl(phone, key);
+  if (key === 'Circle' || key === 'Cross') { await node.click(); return; }
+  const box = await node.boundingBox();
+  assert.ok(box, 'Menu stick has bounds');
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const distance = Math.min(box.width, box.height) / 3;
+  await phone.mouse.move(x, y); await phone.mouse.down();
+  try { await phone.mouse.move(x + (key === 'Right' ? distance : key === 'Left' ? -distance : 0),
+    y + (key === 'Down' ? distance : key === 'Up' ? -distance : 0), { steps: 3 }); }
+  finally { await phone.mouse.up(); }
 }
 export interface HighlightState { group: string; index: number; count: number; wrap: boolean; expected?: number | undefined }
 export type RemoteEffect =
@@ -129,7 +142,7 @@ export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done:
       if (await observedDone()) { await validate(); return; }
       await prepareController(phone);
       presses++;
-      await remoteControl(phone, key).click();
+      await remoteStep(phone, key);
       try { await h.until(observedDone, { label, timeoutMs: 1800 }); await validate(); return; }
       catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
     }
@@ -387,8 +400,7 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     // The TV is authoritative: the outgoing lobby button can remain visible
     // briefly after open. Never click it again when the picker already exists.
     if (await picker()) return;
-    await phone.getByRole('button', { name: action, exact: true }).click();
-    await h.until(picker, { label: 'Open TV picker', timeoutMs: 15000 }); return;
+    await remotePress(h, phone, 'Circle', picker, 'Open TV picker', { expect: 'group' }); return;
   }
   if (action === 'Resume' || action === 'Quit to picker') {
     await focusPauseControl(h, phone, action);
@@ -441,6 +453,7 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     });
     return;
   }
+  if (['Settings', 'Change name', 'Leave'].includes(action)) await prepareLobbyUtility(phone);
   await phone.getByRole('button', { name: action, exact: true }).click();
 }
 

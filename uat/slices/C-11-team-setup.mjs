@@ -1,3 +1,4 @@
+import { prepareLobbyUtility } from '../../tools/uat/controller';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { phoneTeamNotice } from '../../apps/web/src/menu-controller';
 import { resizeViewport } from '../../tools/uat/viewport';
@@ -148,7 +149,7 @@ export default async function teamSetup(h) {
   await h.step('Leave and join during setup', async () => {
     const last = phones.pop(); if (!last) throw new Error('Missing last phone');
     const before = await h.host.locator('.team-player').count();
-    await last.getByRole('button', { name: 'Leave', exact: true }).click(); await last.close();
+    await prepareLobbyUtility(last); await last.getByRole('button', { name: 'Leave', exact: true }).click(); await last.close();
     // Wait for authoritative leave before admitting the replacement.
     await h.host.waitForFunction(count => document.querySelectorAll('.team-player').length < count, before);
     await h.shot('leave-during-setup');

@@ -30,8 +30,9 @@ it('CTRL-002 accepts a wire state-only revision bump through the engine', () => 
   expect(() => engine({ revision:2,controls:[{ kind:'grid',id:'cells',rows:1,cols:1,cells:[{ state:'selected' }] }] })).not.toThrow();
   expect(children(engine(before))).toHaveLength(2);
 });
-it('CTRL-006 disabled held faces give feedback and release at the press revision after surviving a layout change', () => {
+it('CTRL-006 disabled held faces give visual feedback without sending input after a layout change', () => {
   const onOutput = vi.fn();
+  const vibrate = vi.fn(); vi.stubGlobal('navigator', { vibrate });
   const layout:Layout = { revision:1,controls:[{ kind:'button',id:'face',button:'face-top',label:'Act',disabled:true }] };
   const renderTarget = (input:Layout) => {
     const wrapper = children(engine(input,onOutput))[1]; if (!wrapper) throw new Error('No part');
@@ -59,10 +60,9 @@ it('CTRL-006 disabled held faces give feedback and release at the press revision
   const pointer = (type:string) => { const event = new Event(type,{ cancelable:true }); Object.assign(event,{ button:0,pointerId:1,clientX:55,clientY:55 }); button.dispatchEvent(event); };
   try {
     pointer('pointerdown'); expect(button.dataset.held).toBe('true'); expect(button.style.transform).toBe('scale(0.97)');
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith(144);
     renderTarget({ ...layout,revision:2 }); pointer('pointerup');
-    expect(onOutput.mock.calls.map(call => call[0] as LayoutOutput)).toEqual([
-      { control:'face',phase:'press',value:true,revision:1 },{ control:'face',phase:'release',value:false,revision:1 },
-    ]);
+    expect(onOutput).not.toHaveBeenCalled();
   } finally { if (typeof dispose === 'function') dispose(); }
 });
 

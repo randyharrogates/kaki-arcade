@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS, STEPS_PER_SECOND } from '@kaki/platform';
 import { checkLayout, checkPrivateView } from '@kaki/platform/kit';
 import { placeController } from '@kaki/platform/private-placement';
+import { placeController as shippedPlacement } from '../../../packages/controller-kit/src/private-panel';
 import { tabaoRush as realGame } from './rules/game';
 import { tabaoRush } from './rules/playing.fixture';
 import { DASH_DISTANCE, WALK_SPEED } from './rules/state';
@@ -31,11 +32,11 @@ describe('TR-020 phone controls', () => {
       expect(checkLayout(layout)).toEqual([]);
       if (view) expect(checkPrivateView(view)).toEqual([]);
       for (const [width,height] of [[844,390],[667,375],[932,430]] as const) {
-        const placed = placeController(layout,view,{width,height:height-68},true,{}, {width,height});
+        const placed = shippedPlacement(layout,view,{width,height:height-68},true,{}, {width,height});
         expect(placed.fits, `${String(width)} ${String(state.phase)}`).toBe(true);
         if (state.phase === 'play') expect(placed.gap).toBe(({ 667: 13, 844: 21, 932: 21 })[width]); // D-306 / D-384.
         const buttons = placed.parts.filter(p => p.control.kind === 'button');
-        expect(buttons).toHaveLength(state.phase === 'play' ? 4 : 2);
+        expect(buttons).toHaveLength(4);
         for (const part of buttons) {
           if (state.phase === 'play') expect(part.width).toBeCloseTo(({ 667: 108, 844: 110, 932: 121 })[width]);
           expect(part.width).toBeGreaterThanOrEqual((width >= 844 ? 110 : 89)-0.01);
@@ -52,9 +53,9 @@ describe('TR-020 phone controls', () => {
   it.each([[390,844],[667,375],[844,390]])('TR-064 TR-061 D-355 picker controller fits %i × %i at faceFloor', (width,height) => {
     const state = realGame.init(42,[player],{},EMPTY_SETUP);
     const layout = realGame.controllerLayout(state,player.id);
-    const placed = placeController(layout,null,{width,height:height-68},true,{}, {width,height});
+    const placed = shippedPlacement(layout,null,{width,height:height-68},true,{}, {width,height});
     expect(placed.fits).toBe(true);
-    expect(placed.parts.map(p=>p.control.kind)).toEqual(['stick','button','button']);
+    expect(placed.parts.map(p=>p.control.kind)).toEqual(['stick','button','button','button','button']);
     for (const part of placed.parts) if (part.control.kind==='button') {
       expect(part.width).toBeGreaterThanOrEqual(Math.max(89,110*Math.min(1,Math.max(width,height)/844)));
       expect(part.height).toBe(part.width);
@@ -74,19 +75,20 @@ describe('TR-020 phone controls', () => {
       expect(placed.parts).toHaveLength(5);
       if (!placed.status) throw Error('Missing status row');
       const floor = width >= 844 ? 110 : 89;
-      const fullRow = height > 301;
-      const margin = height === 776 ? 13 : height === 290 ? 5 : 8;
-      const stickWidth = height === 776 ? 91 : width - (height === 290 ? 299 : 308);
-      expect(placed.status).toEqual(fullRow
-        ? { left: margin, top: 0, width: width - 2 * margin, height: 21 }
-        : { left: margin, top: margin, width: stickWidth, height: 21 });
+      // CTRL-001/002: motion status uses free space without moving any slot.
+      expect(placed.parts).toEqual(before.parts);
+      const portrait = height === 776;
+      const margin = portrait || height === 322 ? 13 : height === 290 ? 5 : 8;
+      const size = 110, gap = height === 322 ? 21 : 13;
+      const step = portrait ? (size+gap)/Math.SQRT2 : Math.ceil((size+gap)/Math.SQRT2*64)/64;
+      const left = portrait ? (width-size-2*step)/2 : height === 322 ? 535 : width-(height === 290 ? 289 : 292);
+      const top = portrait ? 225 : margin;
+      expect(placed.status).toEqual(portrait
+        ? {left:margin,top:top+size+2*step+5,width:width-2*margin,height:21}
+        : {left:margin+183,top:margin,width:left-margin-188,height:21});
       expect(placed.parts.find(p => p.control.kind === 'stick')).toMatchObject({
-        left: margin, top: margin + 21, width: stickWidth, height: height - 2 * margin - 21,
+        left:margin,top:portrait ? 34 : height-margin-178,width:178,height:178,
       });
-      const size = height === 776 ? 100 : 110;
-      const step = Math.ceil((size + 13) / Math.SQRT2 * 64) / 64;
-      const left = height === 776 ? 117 : width - (height === 290 ? 289 : 292);
-      const top = height === 776 ? 268 : height === 322 ? 29 : margin;
       const offsets = { 'face-top': [step, 0], 'face-left': [0, step],
         'face-right': [2 * step, step], 'face-bottom': [step, 2 * step] };
       for (const box of placed.parts) {

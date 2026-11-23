@@ -37,7 +37,7 @@ describe('K-03 controls', () => {
   it('guards missing, refusing and throwing vibration implementations', () => {
     expect(() => { vibratePress({}); }).not.toThrow();
     expect(() => { vibratePress({ vibrate: () => { throw new Error('denied'); } }); }).not.toThrow();
-    let duration = 0; vibratePress({ vibrate: ms => { duration = ms; return false; } }); expect(duration).toBe(10);
+    let duration: number | number[] = 0; vibratePress({ vibrate: ms => { duration = ms; return false; } }); expect(duration).toBe(30);
   });
 });
 

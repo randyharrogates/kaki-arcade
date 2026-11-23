@@ -1,0 +1,12 @@
+K-15 round 2 complete for code/non-DOM checks: CTRL-001, CTRL-002, CTRL-006.
+One game-agnostic platform placement implementation serves phone and conformance; identity tested.
+Refined portrait status bounds, card/text packing and fixed-slot geometry; floors unchanged.
+Android before: kit 10 ms vs route fallback 144 ms; numbered before/after evidence saved.
+Every actionable phone press now uses shared feedback, including player-removal buttons.
+Final per-screen control map and per-file assertion migrations: docs/slices/K-15.md (round 2).
+Final non-DOM batch: 216 files / 2,880 tests pass, one pre-existing skip.
+Five isolated game reruns pass; level 5/8 p95 0.401/0.509 ms at unchanged PERF-040 limits.
+Mixed layout fixture: pure test passes; two browser cases deferred, assertions intact.
+Root/UAT tsc, build tsc, changed-file ESLint and design lint pass on final tree.
+Deviations recorded: initial git status; broad selector attempted two misnamed Chromium tests.
+Round 1 preserved; no commit/push; integrator browser/visual review and real-phone checks pending.

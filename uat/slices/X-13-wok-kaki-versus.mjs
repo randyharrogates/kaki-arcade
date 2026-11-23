@@ -67,7 +67,7 @@ async function room(h,phones,count,level,detail) {
 /** @param {Harness} h @param {Page[]} phones @param {boolean} versus @param {boolean} uneven */
 async function setup(h,phones,versus,uneven=false) {
   const leader=phones[0];assert.ok(leader);
-  await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
+  await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await press(h,leader,'console-menu-choose',()=>h.host.locator('.game-setup-mirror').isVisible());
   // D-402/D-404: optional Teams remains in game setup; cook Team size is co-op only.

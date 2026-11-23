@@ -25,7 +25,7 @@ export default async function phoneLayouts(h) {
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await h.waitSeated(phone, `Player ${String(i + 1)}`);
   }
-  await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+  await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   for (const target of ['peek-poker', 'rabakz']) {
     await tvAction(h, leader, 'Next');
     await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();

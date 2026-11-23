@@ -1,3 +1,4 @@
+import { phoneFeedback } from '@kaki/controller-kit';
 import { duration, easing, exitDuration, POPOVER_START_SCALE, reducedMotion } from '@kaki/ui';
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Overlap } from './Overlap';
@@ -63,7 +64,7 @@ export function PhonePlayers({ players, ownSeat, remove, waiting = false }: { pl
     if (event.key === 'Escape' && selected) { event.stopPropagation(); close(); }
   }}>
     <ol class="phone-players" aria-label="Players" inert={Boolean(selected)} aria-hidden={Boolean(selected)}>{orderedPlayers.map((player, index) => <li key={player.seat}>
-      {!remove || player.seat === ownSeat ? <span class="phone-player-own ka-panel" tabIndex={-1} data-seat={player.seat}>{player.name}{waiting && <span class="phone-presence ka-chip" data-away={player.connected === false}>{player.connected === false ? 'Away' : 'Here'}</span>}</span> : <button class="ka-panel ka-pressable" data-seat={player.seat} aria-label={`Remove ${player.name}`} onClick={event => {
+      {!remove || player.seat === ownSeat ? <span class="phone-player-own ka-panel" tabIndex={-1} data-seat={player.seat}>{player.name}{waiting && <span class="phone-presence ka-chip" data-away={player.connected === false}>{player.connected === false ? 'Away' : 'Here'}</span>}</span> : <button onPointerDown={() => { phoneFeedback(); }} class="ka-panel ka-pressable" data-seat={player.seat} aria-label={`Remove ${player.name}`} onClick={event => {
         const bounds = column.current?.getBoundingClientRect();
         if (!bounds) return;
         const row = event.currentTarget.getBoundingClientRect();
@@ -74,8 +75,8 @@ export function PhonePlayers({ players, ownSeat, remove, waiting = false }: { pl
     </li>)}</ol>
     {selected && <div ref={panel} class="phone-player-confirm ka-panel" role="group" aria-label={`Remove ${selected.name}?`} style={{ transformOrigin: `center ${String(selected.top)}px` }}>
       <p>Remove {selected.name}?</p>
-      <button class="ka-panel ka-pressable" onClick={() => { remove?.(selected.seat); }}>Remove</button>
-      <button class="ka-panel ka-pressable" onClick={close}>Cancel</button>
+      <button onPointerDown={() => { phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { remove?.(selected.seat); }}>Remove</button>
+      <button onPointerDown={() => { phoneFeedback(); }} class="ka-panel ka-pressable" onClick={close}>Cancel</button>
     </div>}
   </div>;
 }

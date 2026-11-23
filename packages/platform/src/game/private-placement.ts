@@ -317,7 +317,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
 
 /** D-441: zones never change the baseline required canvas or its D-328 scale.
  * Solve in that canvas, converting physical zones through the baseline transform. */
-export function placeController(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size,statusHeight = 0,zones:readonly Rect[] = []):ControllerPlacement {
+function legacyPlacement(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size,statusHeight = 0,zones:readonly Rect[] = []):ControllerPlacement {
   const baseline = placeControllerBase(layout,view,area,leader,widths,viewport,statusHeight);
   if (!zones.length) return baseline;
   const scale = Math.min(1,area.width/baseline.required.width,area.height/baseline.required.height);
@@ -327,4 +327,99 @@ export function placeController(layout:Layout,view:PrivateView | null | undefine
   const parts = avoidHeaderZones(baseline.parts,obstacles,canvas,viewport,{left:-offset.left/scale,top:-offset.top/scale},baseline.gap,[...(baseline.panel ? [baseline.panel] : []),...(baseline.status ? [baseline.status] : [])]);
   // No zone-clear packing: keep the baseline (fits unchanged) so the private panel never disappears.
   return { ...baseline,parts:parts ?? baseline.parts };
+}
+
+type StandardControllerPlacement = Omit<ReturnType<typeof legacyPlacement>, 'panel' | 'metrics'> &
+  ({ readonly panel: null; readonly metrics: null } | { readonly panel: Rect; readonly metrics: ReturnType<typeof panelMetrics> }) &
+  { readonly blockBoxes?: readonly Rect[] };
+/** CTRL-001: standard slots depend on the viewport, never phase or panel contents. */
+export function placeController(layout: Layout, view: PrivateView | null | undefined, area: Size, leader: boolean,
+  widths: Readonly<Record<string, number>>, viewport: Size, statusHeight = 0, zones: readonly Rect[] = []): StandardControllerPlacement {
+  const visible = layout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
+  const core = visible.filter(c => c.kind === 'stick' || c.kind === 'button' && c.button.startsWith('face'));
+  if (core.length !== 5 || !core.some(c => c.kind === 'stick') || visible.some(c => !core.includes(c) && !['text', 'shake', 'tilt'].includes(c.kind) && c.id !== 'header-action')) return legacyPlacement(layout, view, area, leader, widths, viewport, statusHeight, zones);
+  let base = legacyPlacement({ ...layout, controls: core }, null, area, leader, {}, viewport, 0, zones);
+  // Short, narrow landscape canvases can widen the diamond while retaining
+  // every circular rim clearance and face diameter.
+  if (!base.fits && area.width < PHONE.width && area.width > area.height) {
+    const margin = space[5], gap = space[13];
+    const size = Math.max(faceFloor(viewport), ...base.parts.filter(p => p.control.kind === 'button').map(p => p.width));
+    const y = (area.height - space[34] - margin - size) / 2;
+    const x = Math.sqrt(Math.max(0, (size + gap) ** 2 - y ** 2));
+    const extent = size + 2 * x, faceLeft = area.width - margin - extent;
+    if (2 * y >= size + gap && faceLeft >= margin + PHONE.stick + gap) {
+      const parts = core.map(control => {
+        if (control.kind === 'stick') return { control, left: margin, top: area.height - margin - PHONE.stick, width: PHONE.stick, height: PHONE.stick };
+        const offset = control.kind === 'button' ? ({ 'face-top': [x, 0], 'face-left': [0, y], 'face-right': [2 * x, y], 'face-bottom': [x, 2 * y] }[control.button as 'face-top' | 'face-left' | 'face-right' | 'face-bottom']) : undefined;
+        return { control, left: faceLeft + (offset?.[0] ?? 0), top: space[34] + (offset?.[1] ?? 0), width: size, height: size };
+      });
+      base = { ...base, panel: null, metrics: null, parts, margin, gap, required: area, fits: true };
+    }
+  }
+  if (area.height > area.width) {
+    const margin = space[13], gap = space[13], size = faceFloor(viewport), step = (size + gap) / Math.SQRT2;
+    const extent = size + 2 * step;
+    const faceTop = margin + space[21] + PHONE.stick + gap;
+    const parts = core.map(control => {
+      if (control.kind === 'stick') return { control, left: margin, top: margin + space[21], width: PHONE.stick, height: PHONE.stick };
+      const offset = control.kind === 'button' ? ({ 'face-top': [step, 0], 'face-left': [0, step], 'face-right': [2 * step, step], 'face-bottom': [step, 2 * step] }[control.button as 'face-top' | 'face-left' | 'face-right' | 'face-bottom']) : undefined;
+      return { control, left: (area.width - extent) / 2 + (offset?.[0] ?? 0), top: faceTop + (offset?.[1] ?? 0), width: size, height: size };
+    });
+    const required = { width: Math.max(2 * margin + PHONE.stick, extent + 2 * margin), height: faceTop + extent + margin };
+    base = { ...base, panel: null, metrics: null, parts, margin, gap, required, fits: required.width <= area.width && required.height <= area.height };
+  }
+  const stick = base.parts.find(p => p.control.kind === 'stick');
+  if (!stick) return base;
+  const gap = space[5];
+  const stickWidth = Math.min(PHONE.stick, stick.width);
+  const left = stick.left + stickWidth + gap;
+  const right = Math.min(...base.parts.filter(p => p.control.kind === 'button').map(p => p.left)) - gap;
+  const words = visible.filter((c): c is Extract<Layout['controls'][number], { kind: 'text' }> => c.kind === 'text' && c.id !== 'header-heading');
+  const wordWidth = area.height > area.width ? area.width - 2 * base.margin : Math.max(0, right - left);
+  const wordHeights = words.map(c => textHeight(c.text, { title:34,body:21,note:13 }[c.tone ?? 'body'], wordWidth, true, 1));
+  const wordsHeight = wordHeights.reduce((sum, h) => sum + h + gap, 0);
+  let wordTop = base.margin + statusHeight;
+  let panel = { left, top: base.margin + statusHeight + wordsHeight, width: Math.max(0, right - left), height: Math.max(0, area.height - 2 * base.margin - statusHeight - wordsHeight) };
+  if (area.height > area.width) {
+    const top = Math.max(...base.parts.map(p => p.top + p.height)) + gap;
+    wordTop = top + statusHeight;
+    panel = { left: base.margin, top: top + statusHeight + wordsHeight, width: area.width - 2 * base.margin, height: Math.max(0, area.height - base.margin - top - statusHeight - wordsHeight) };
+  }
+  const blocks = privateBlocks(view, leader);
+  const fixedStick = area.width >= area.height ? { ...stick, width: stickWidth, height: PHONE.stick, top: area.height - base.margin - PHONE.stick } : { ...stick, width: stickWidth };
+  const parts = [
+    ...base.parts.map(p => p === stick ? fixedStick : p),
+    ...words.map((control, i) => ({ control, left: area.height > area.width ? base.margin : left, top: wordTop + wordHeights.slice(0, i).reduce((sum, h) => sum + h + gap, 0), width: wordWidth, height: wordHeights[i] ?? 0 })),
+  ];
+  const status = statusHeight ? { left: area.height > area.width ? base.margin : left, top: area.height > area.width ? wordTop - statusHeight : base.margin, width: panel.width, height: statusHeight } : null;
+  const statusFits = !status || status.left >= 0 && status.top >= 0 && status.width > 0 && status.left + status.width <= area.width && status.top + status.height <= area.height;
+  const wordsFit = !words.length || wordWidth >= PHONE.tappable && wordTop + wordsHeight <= area.height - base.margin;
+  const cards = blocks.findIndex(b => b.kind === 'cards');
+  if (cards >= 0 && area.width >= area.height) {
+    const card = blocks[cards];
+    if (!card) return base;
+    const rest = blocks.filter((_, i) => i !== cards);
+    const top = base.margin + statusHeight + wordsHeight;
+    const full = { left: base.margin, top, width: right - base.margin, height: area.height - base.margin - top };
+    const cardHeight = Math.min(space[89], fixedStick.top - top - gap);
+    const cardMetrics = panelMetrics([card], full.width, cardHeight, gap);
+    const restLeft = fixedStick.left + fixedStick.width + gap;
+    const restTop = top + cardHeight + gap;
+    const restMetrics = panelMetrics(rest, right - restLeft, area.height - base.margin - restTop, gap);
+    let index = 0, y = restTop - top;
+    const boxes = blocks.map((_, i) => {
+      if (i === cards) return { left: 0, top: 0, width: full.width, height: cardHeight };
+      const height = restMetrics.heights[index++] ?? 0;
+      const box = { left: restLeft - full.left, top: y, width: right - restLeft, height };
+      y += height + gap; return box;
+    });
+    let restIndex = 0;
+    const steps = blocks.map((_, i) => i === cards ? cardMetrics.steps[0] ?? 13 : restMetrics.steps[restIndex++] ?? 13);
+    return { ...base, gap, parts, status, panel: full,
+      metrics: { fits: cardMetrics.fits && restMetrics.fits, step: 13, steps, heights: boxes.map(b => b.height) },
+      blockBoxes: boxes, fits: base.fits && cardMetrics.fits && restMetrics.fits && wordsFit && statusFits };
+  }
+  const metrics = blocks.length ? panelMetrics(blocks, panel.width, panel.height, gap) : null;
+  return { ...base, gap: blocks.length ? gap : base.gap, parts, panel: blocks.length ? panel : null, metrics, status,
+    fits: base.fits && (!metrics || metrics.fits) && wordsFit && statusFits } as StandardControllerPlacement;
 }

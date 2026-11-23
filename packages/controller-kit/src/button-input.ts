@@ -19,14 +19,11 @@ export function buttonRouter(callbacks: ButtonCallbacks, discrete = false) {
   };
   return { route, retain(active: (pointer: number) => boolean) { for (const pointer of pointers.keys()) if (!active(pointer)) route(pointer, null); }, clear() { for (const pointer of [...pointers.keys()]) route(pointer, null); } };
 }
-export interface Vibrator { vibrate?: (duration: number) => unknown }
-/** A brief tactile tick; vibration is optional and may be denied by browser policy. */
-export function vibratePress(host: Vibrator = typeof navigator === 'undefined' ? {} : navigator): void {
-  try { host.vibrate?.(HAPTIC_TICK_MS); } catch { /* Optional hardware capability. */ }
-}
-
-/** UI has no haptic token; a short hardware tick, for integrator token review. */
-export const HAPTIC_TICK_MS = 10;
+import { phoneFeedback, feedbackPatterns } from './feedback';
+import type { FeedbackHost } from './feedback';
+export const HAPTIC_TICK_MS = feedbackPatterns.press;
+export type Vibrator = FeedbackHost;
+export function vibratePress(host?: FeedbackHost): void { phoneFeedback('press', host); }
 /** Recover layout geometry around its unchanged centre, even during release animation. */
 export function unscaledBox(box: { left: number; top: number; width: number; height: number }, width: number, height: number) {
   return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };

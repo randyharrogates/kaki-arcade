@@ -7,3 +7,9 @@ export async function prepareController(phone: Page): Promise<void> {
     await prompt.waitFor({ state: 'hidden' });
   }
 }
+
+/** CTRL-001: retained lobby utilities live in the header menu. */
+export async function prepareLobbyUtility(phone: Page): Promise<void> {
+  const menu = phone.locator('.phone-game-page[data-lobby-home="true"] .phone-menu-actions button[aria-expanded="false"]');
+  if (await menu.count() && await menu.isVisible()) await menu.click();
+}

@@ -117,7 +117,9 @@ it('TR-020 yields clearance after gaps and preserves floors on short iPhone boar
     expect(placed.fits).toBe(false);
   }
 });
-it('TR-020 the kit places with the platform placement conformance uses', async () => {
+it('TR-020 private pick layouts retain the platform packing', async () => {
   const { placeController: platformPlacement } = await import('@kaki/platform/private-placement');
-  expect(placeController).toBe(platformPlacement);
+  const layout = { revision: 1, controls: [{ kind: 'grid' as const, id: 'private', rows: 1, cols: 1, cells: [{}] }] };
+  const area = { width: 844, height: 319 };
+  expect(placeController(layout, null, area, false, {}, area)).toEqual(platformPlacement(layout, null, area, false, {}, area));
 });

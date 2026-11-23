@@ -4,11 +4,18 @@ import { runInNewContext } from 'node:vm';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 /* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous method contracts. */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
-import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress, settingNotch, canContinue } from './tv-select';
+import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress, remoteStep, settingNotch, canContinue } from './tv-select';
+/** CTRL-001: directional remotes deflect a stick; one release is one press. */
+function stickPhone(step: () => void): Page {
+  const stick = {count:async () => 1,isVisible:async () => true,boundingBox:async () => ({x:0,y:0,width:178,height:178})};
+  return {locator: (selector: string) => selector === '.ka-motion-parts' ? {count:async () => 0} : {locator: (selector: string) => {
+    expect(selector).toBe('[data-part="console-menu-stick"] .ka-stick'); return stick;
+  }},mouse:{move:async () => undefined,down:async () => undefined,up:async () => { step(); }}} as unknown as Page;
+}
 const clockHost = () => ({ clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
 describe('D-355 TV navigation decisions', () => {
@@ -203,8 +210,7 @@ it.each([0, 1, 2])('PLAT-020 records %s presses and rejects a two-step highlight
   const notes: unknown[] = [], faults: string[] = [];
   const before = { group: 'games', index: 0, count: 4, wrap: true };
   const host = { ...clockHost(), evaluate: async () => presses ? { ...before, index: moves } : before } as unknown as Page;
-  const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
-  const phone = { locator: () => ({ count: async () => 0, locator: () => ({ getByRole: () => button }) }) } as unknown as Page;
+  const phone = stickPhone(() => { presses++; });
   const h = { step: (_label: string, action: () => Promise<void>) => action(), host, confirmStable: (predicate: () => Promise<boolean>) => predicate(), note: (label: string, n: number) => notes.push([label, n]),
     check: async (_label: string, assertion: () => Promise<void>) => { try { await assertion(); } catch (error) { faults.push(String(error)); } },
     until: async (done: () => Promise<boolean>) => { if (!await done()) throw new Error('phase wait timed out'); },
@@ -256,8 +262,7 @@ describe('PLAT-020/025 declared remote effects', () => {
     let presses = 0;
     const faults: string[] = [];
     const host = { ...clockHost(), evaluate: async () => ({ ...before, index: 1 + presses }) };
-    const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
-    const phone = { locator: () => ({ count: async () => 0, locator: () => ({ getByRole: () => button }) }) } as unknown as Page;
+    const phone = stickPhone(() => { presses++; });
     const h = { host, step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined,
       confirmStable: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); },
       check: async (_label: string, action: () => Promise<void>) => { try { await action(); } catch (error) { faults.push(String(error)); } },
@@ -306,8 +311,7 @@ it.each([1, 2])('RZ-007 remote refusal reads before/after notch %s', async after
     reads++;
     return presses ? afterNotch : 1;
   } };
-  const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
-  const phone = { locator: () => ({ count: async () => 0, locator: () => ({ getByRole: () => button }) }) } as unknown as Page;
+  const phone = stickPhone(() => { presses++; });
   const h = { host, step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined,
     confirmStable: async () => true,
     check: async (_label: string, action: () => Promise<void>) => { try { await action(); } catch (error) { faults.push(String(error)); } },
@@ -362,4 +366,13 @@ it('PERF-030 soak phase probe ignores prepared Results and keeps live play', () 
     const document = { querySelectorAll: () => [prepared, game], querySelector: (selector: string) => selector === '[data-tr-texture-bytes]' ? { __trView: { phase: 'play' } } : null };
     expect(runInNewContext(`(() => {${probe}})()`, { document, game: 'tabao-rush' })).toMatchObject({ main: 'Game screen', phase: 'play' });
   }
+});
+
+it.each([['Up',0,-1],['Down',0,1],['Left',-1,0],['Right',1,0]] as const)('CTRL-001 remote %s deflects and releases the stick once', async (key,x,y) => {
+  const phone = stickPhone(() => undefined);
+  const move = vi.fn(), down = vi.fn(), up = vi.fn();
+  Object.assign(phone.mouse,{move,down,up});
+  await remoteStep(phone,key);
+  expect(move.mock.calls).toEqual([[89,89],[89+x*178/3,89+y*178/3,{steps:3}]]);
+  expect(down).toHaveBeenCalledOnce(); expect(up).toHaveBeenCalledOnce();
 });

@@ -1,3 +1,4 @@
+import { prepareLobbyUtility } from '../../tools/uat/controller';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, setCategories, focusSetting, remotePress } from '../../tools/uat/tv-select.js';
 // REL-002, PLAT-020, PERF-022; run with --phones 1.
@@ -40,12 +41,12 @@ export default async function imagery(h) {
   await phone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(phone, 'Player 1');
   const heldPhone = await h.newPhone(); await h.openJoin(heldPhone, 'Player 2');
   await heldPhone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(heldPhone, 'Player 2');
-  await heldPhone.getByRole('button', { name: 'Change name', exact: true }).click();
+  await prepareLobbyUtility(heldPhone); await heldPhone.getByRole('button', { name: 'Change name', exact: true }).click();
   await heldPhone.locator('#rename').fill('WWWWWWWWWWWW');
   await heldPhone.getByRole('button', { name: 'Save name', exact: true }).click();
   await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.emulateMedia({ reducedMotion: 'no-preference' });
-  await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
+  await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   /** @param {string} name @param {string} button */
   const motion = async (name, button) => {
