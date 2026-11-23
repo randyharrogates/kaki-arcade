@@ -7,6 +7,7 @@ import { cardLayout } from './card-layout';
 import { HUD_GOLD } from './content-bounds';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
+import { THEMES } from '../../../packages/ui/src/themes';
 import { RECIPE_LABELS } from './view-model';
 it('TR-032 TR-058 complete titles and routes fit the real 670px versus card',async()=>{
   const source=readFileSync(new URL('./text.ts',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
@@ -15,7 +16,7 @@ it('TR-032 TR-058 complete titles and routes fit the real 670px versus card',asy
   try{
     const page=await browser.newPage();
     await page.addScriptTag({type:'module',content:`
-      const fontStack=${JSON.stringify(fontStack)},tvType=${JSON.stringify(tvType)},space={5:5,8:8,13:13,21:21,34:34,55:55},HUD_GOLD=${JSON.stringify(HUD_GOLD)};
+      const fontStack=${JSON.stringify(fontStack)},tvType=${JSON.stringify(tvType)},space={5:5,8:8,13:13,21:21,34:34,55:55},HUD_GOLD=${JSON.stringify(HUD_GOLD)},THEMES=${JSON.stringify(THEMES)};
       const cardLayout=()=>(${JSON.stringify(cardLayout(true))});
       const DISH_ROUTES=new Map(${JSON.stringify([...DISH_ROUTES])}),STATION_WORDS=${JSON.stringify(STATION_WORDS)};
       const stationLabel=key=>STATION_WORDS[key]??'Plate',ingredientName=value=>value;
@@ -33,7 +34,7 @@ it('TR-032 TR-058 complete titles and routes fit the real 670px versus card',asy
           ctx.fillText=(value,x,y)=>{
             if(!value||x<8||x+ctx.measureText(value).width>card.width-8||y+8>card.height-89)throw Error('Route outside band');
           };
-          paintOrderRoute(ctx,dish,card.width);
+          paintOrderRoute(ctx,dish,card.width,card.height);
           results.push({name:recipe.name,title:title.join(' '),route:route.map(s=>s.lines.join(' ')),expected:routeChips(dish).map(s=>s.word)});
         }return results;
       };`});
