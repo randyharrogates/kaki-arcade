@@ -246,10 +246,6 @@ def make_props(rig, body):
             attach(obj, rig, 'arm_r')
             obj['cook_prop'] = name
             body.append(obj)
-            if bone.startswith('arm_') and len(obj.data.vertices) > 100:
-                # Wrist spheres have uniform hand radius, unlike shoulder and limb.
-                if abs(obj.dimensions.x - 2*P['hand_r']) < .001:
-                    HAND_MESHES.append(obj)
     bpy.context.view_layer.update()
     NOZZLE = bpy.data.objects.new('nozzle', None)
     bpy.context.scene.collection.objects.link(NOZZLE)
