@@ -1,0 +1,11 @@
+{
+  "source": "round7/audit-changes.json K05/eight/text/667x375/false (both leader placements identical)",
+  "scale": 0.9777070063694268,
+  "margin": 8,
+  "expectedPartLeftMinusEngineLeft": 7.821656050955414,
+  "oldMarginShortfall": 0.17834394904458595,
+  "cellWidth": 243.44904458598725,
+  "cellHeight": 69.17277070063695,
+  "lineCountBeforeCorrection": 1.9554140127388535,
+  "normalInsetAfterScale": 7.821656050955414
+}

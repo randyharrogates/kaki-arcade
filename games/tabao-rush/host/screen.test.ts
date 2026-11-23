@@ -886,3 +886,33 @@ it('TR-034 a fire worker draws the clip canister once and resumes the held prop 
   expect(stage.children.filter(n=>n.visible&&(n as Pixi.Sprite).texture===item)).toHaveLength(1);
   screen.destroy();
 });
+
+it('TR-030 publishes the rendered stage scale with world-space done plaque bounds',async()=>{
+  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
+  const {kitchenFit}=await import('./content-bounds');
+  const state=loadLevel(FULL_KITCHEN,707,Array.from({length:8},(_,i)=>({id:String(i),name:String(i),seat:i+1,colour:'seat-1' as const}))).state;
+  if(!state)throw new Error('Fixture');
+  const base=tabaoRush.publicView(state) as View;
+  const view={...base,stations:base.stations.map(s=>s.type==='chop'?{...s,status:'done'}:s)} as View;
+  const frame={rect:[0,0,48,40],trim:[0,0],sourceSize:[48,40],anchor:[0,0],anchors:{},metadata:{stateLayers:{empty:[],working:[],done:['station-cue-done']}}} satisfies Packed['frame'];
+  const packed={texture:new Texture(),frame};
+  assetConfig.override={frames:new Map([['station-chop',packed],['station-cue-done',packed]]),animations:new Map(),portraits:new Map(),divisor:1,destroy(){}};
+  const root={append(){},dataset:{},style:{}} as unknown as HTMLElement&{__trDonePlaque():{width:number;height:number;restWidth:number;restHeight:number;stageScaleX:number;stageScaleY:number}|null};
+  const screen=await createScreen(root,{view,width:1920,height:1080},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
+  const sprite=stage.children.flatMap(c=>c.children).find(c=>(c as Pixi.Sprite).texture===packed.texture&&c.visible);
+  if(!sprite)throw new Error('Missing done plaque');
+  const fit=kitchenFit(view.level.width,view.level.height);
+  expect(fit.scale).toBeCloseTo(45.43740991240725/48,6);
+  // The Node Pixi stub omits ancestor transforms: provide world bounds explicitly.
+  vi.spyOn(sprite,'getBounds').mockReturnValue({x:100,y:100,width:48*fit.scale,height:40*fit.scale} as ReturnType<typeof sprite.getBounds>);
+  let plaque=root.__trDonePlaque();
+  expect(plaque).toEqual({x:100,y:100,width:48*fit.scale,height:40*fit.scale,restWidth:48,restHeight:40,stageScaleX:fit.scale,stageScaleY:fit.scale});
+  // Read the live renderer value, including an in-flight transition, on both axes.
+  stage.scale.set(0.8,0.9);plaque=root.__trDonePlaque();
+  expect(plaque?.stageScaleX).toBe(0.8);expect(plaque?.stageScaleY).toBe(0.9);
+  screen?.destroy();
+});

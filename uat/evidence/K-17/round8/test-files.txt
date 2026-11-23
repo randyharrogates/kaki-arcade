@@ -1,0 +1,16 @@
+packages/platform/src/game/option-metrics.test.ts
+packages/platform/src/game/private-placement.test.ts
+packages/platform/src/game/lone-option.test.ts
+packages/platform/src/game/conformance-private.test.ts
+packages/platform/src/game/phone-placement.test.ts
+packages/platform/src/game/placement-regression.test.ts
+packages/platform/src/game/private-layout-overlap.test.ts
+packages/platform/src/game/picture-grid.test.ts
+packages/controller-kit/src/layout-label.test.ts
+packages/controller-kit/src/layout-renderer.test.ts
+packages/controller-kit/src/private-panel.test.ts
+games/rabakz/src/rules/views.test.ts
+games/tabao-rush/src/level-select.test.ts
+packages/controller-kit/src/controller-layout-checks.test.ts
+packages/controller-kit/src/header-fit.test.ts
+tools/uat/rerun.test.ts

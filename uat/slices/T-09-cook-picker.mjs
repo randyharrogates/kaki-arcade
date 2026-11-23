@@ -57,8 +57,21 @@ export default async function cookPicker(h) {
   await chooseLevel(h,leader);
   for(const size of [{width:390,height:844},{width:667,height:375},{width:844,height:390}]) {
     await resizeViewport(leader, size);
+    if (size.height > size.width) {
+      await leader.getByText('Turn your phone sideways', {exact:true}).waitFor();
+      await check('D-377/D-454 portrait cook picker hides controller buttons', async () => {
+        assert.equal(await leader.locator('.phone-game-controls button:visible').count(), 0);
+      });
+    } else {
     await leader.locator('.ka-layout-engine[data-fits="true"]').waitFor();
-    await check('T-09-cook-picker post-condition 27', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),2); });
+    // CTRL-001/D-465: the standard controller always draws all four face buttons; unused ones are dimmed (disabled).
+    await check('T-09-cook-picker post-condition 27', async () => {
+      const buttons = leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button');
+      assert.equal(await buttons.count(),4);
+      const enabled = await buttons.evaluateAll(list => list.filter(b => !(/** @type {HTMLButtonElement} */(b)).disabled && b.getAttribute('aria-disabled') !== 'true').map(b => b.textContent.trim()).sort());
+      assert.deepEqual(enabled,['Back','Choose']);
+    });
+    }
     await check(`D-431–434 cook-picker header ${String(size.width)}`, async () => {
       const geometry = await leader.locator('.ka-controller-header').evaluate(cookHeaderGeometry);
       await check(`cook header status ${String(size.width)}`, () => { assert.equal(geometry.status, 'Cap · ○ to take'); });

@@ -288,3 +288,61 @@ it('CTRL-001 CTRL-007 rejects a portrait canvas that fits controls but cannot fi
   expect(after.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
   expect((after.status?.top ?? 0)+(after.status?.height ?? 0)).toBeGreaterThan(area.height);
 });
+
+it.each([
+  'Ångström Éclair 漢字テスト 😀 Ñandú Ölgemälde Zoë Ÿ',
+  'Ångström Éclair 漢字テスト 😀 Ñandú Zoë Ÿ',
+  'Ångström Éclair 漢字 😀 Ñandú Zoë Ÿ',
+])('CTRL-002 never accepts overflowing eight-option tall labels: %s', async label => {
+  const { privateFixtures } = await import('../../../../apps/web/src/private-fixtures');
+  const layout:Layout = {revision:1,controls:[{kind:'options',id:'eight',options:Array.from({length:8},(_,i) => ({id:String(i),label}))}]};
+  const placed = placeController(layout,privateFixtures.text ?? null,{width:667,height:307},false,{}, {width:667,height:375});
+  expect(controlContentFits(placed.parts,placed.gap) || !placed.fits).toBe(true);
+  if (placed.fits) {
+    const part = placed.parts[0];
+    if (part?.control.kind !== 'options') throw Error('Missing options');
+    const columns = optionColumns(part.control.options,part.width,part.height,placed.gap);
+    const rows = Math.ceil(8/columns);
+    expect(optionLabelStep(label,(part.width-(columns-1)*placed.gap)/columns,(part.height-(rows-1)*placed.gap)/rows)).not.toBeNull();
+  }
+});
+
+// The host and phone consume this same placement and required canvas.
+it.each([false,true])('CTRL-002 CTRL-003 D-328 keeps private text at design size, leader %s', async leader => {
+  const { privateFixtures } = await import('../../../../apps/web/src/private-fixtures');
+  const layoutFit = (area: {width:number;height:number}, needed: {width:number;height:number}) => ({scale:Math.min(1,area.width/needed.width,area.height/needed.height)});
+  const layout:Layout = {privatePick:true,revision:1,controls:[{kind:'options',id:'eight',options:Array.from({length:8},(_,i) => ({id:String(i),label:'Word '.repeat(8).trim()}))}]};
+  const area = {width:667,height:307}, viewport = {width:667,height:375};
+  const placed = placeController(layout,privateFixtures.text,area,leader,{},viewport);
+  expect(placed.fits).toBe(true);
+  expect(placed.panel?.width).toBeGreaterThan(0);
+  expect(placed.metrics?.fits).toBe(true);
+  expect(controlContentFits(placed.parts,placed.gap,viewport)).toBe(true);
+  const fit = layoutFit(area,placed.required);
+  expect(fit.scale).toBeLessThan(1);
+  expect(fit.scale).toBe(area.height/PHONE.play.height);
+  expect(checkPrivatePhoneFit(layout,privateFixtures.text ?? null,area,viewport)).toEqual([]);
+  const design = { ...area,height:PHONE.play.height };
+  const unscaled = placeController(layout,privateFixtures.text,design,leader,{},viewport);
+  expect(layoutFit(design,unscaled.required).scale).toBe(1);
+  expect(placed.parts).toEqual(unscaled.parts);
+  expect(placed.panel).toEqual(unscaled.panel);
+});
+
+it('CTRL-002 CTRL-003 D-328 scaling cannot repair an unbreakable design-width failure', async () => {
+  const { privateFixtures } = await import('../../../../apps/web/src/private-fixtures');
+  const layout:Layout = {privatePick:true,revision:1,controls:[{kind:'options',id:'wide',options:[{id:'one',label:'Supercalifragilistic'.repeat(8),face:'face-left'}]}]};
+  const area = {width:667,height:307}, viewport = {width:667,height:375};
+  const design = placeController(layout,privateFixtures.text,{...area,height:PHONE.play.height},false,{},viewport);
+  const placed = placeController(layout,privateFixtures.text,area,false,{},viewport);
+  expect(design.fits).toBe(false);
+  expect(placed.fits).toBe(false);
+  expect(placed.panel?.width).toBe(0);
+  expect(checkPrivatePhoneFit(layout,privateFixtures.text ?? null,area,viewport).length).toBeGreaterThan(0);
+});
+
+ it('CTRL-002 rejects a two-line grid label inside the former 12 px inset', () => {
+  const control:Layout['controls'][number] = {kind:'grid',id:'grid',cols:1,rows:1,cells:[{id:'one',label:'WW-WW'}]};
+  for (const height of [67,69,70.6]) expect(controlContentFits([{control,left:0,top:0,width:76,height}],5)).toBe(false);
+  expect(controlContentFits([{control,left:0,top:0,width:76,height:71}],5)).toBe(true);
+});

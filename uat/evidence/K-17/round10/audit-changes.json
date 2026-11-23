@@ -1,0 +1,1524 @@
+[
+  {
+    "input": "K05/long-answer/grid/667x375/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 485,
+        "height": 307
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 482,
+        "top": 8,
+        "width": 177,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 469,
+          "height": 291,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 488,
+        "height": 307
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 488,
+        "top": 8,
+        "width": 171,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 472,
+          "height": 291,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/long-answer/grid/667x375/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 485,
+        "height": 307
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 482,
+        "top": 8,
+        "width": 177,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 469,
+          "height": 291,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 488,
+        "height": 307
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 488,
+        "top": 8,
+        "width": 171,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 472,
+          "height": 291,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/dpad-only/grid-words/667x375/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 319,
+        "height": 281.5
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 319,
+        "top": 13,
+        "width": 335,
+        "height": 281
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 13,
+          "top": 38.5,
+          "width": 293,
+          "height": 230,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 299,
+        "height": 271.5
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 299,
+        "top": 8,
+        "width": 360,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 8,
+          "top": 43.5,
+          "width": 283,
+          "height": 220,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/dpad-only/grid-words/667x375/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 319,
+        "height": 281.5
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 319,
+        "top": 13,
+        "width": 335,
+        "height": 281
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 13,
+          "top": 38.5,
+          "width": 293,
+          "height": 230,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 299,
+        "height": 271.5
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 299,
+        "top": 8,
+        "width": 360,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 8,
+          "top": 43.5,
+          "width": 283,
+          "height": 220,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/long-answer/grid/667x443/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 485,
+        "height": 375
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 482,
+        "top": 8,
+        "width": 177,
+        "height": 359
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 469,
+          "height": 359,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 488,
+        "height": 375
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 488,
+        "top": 8,
+        "width": 171,
+        "height": 359
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 472,
+          "height": 359,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/long-answer/grid/667x443/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 485,
+        "height": 375
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 482,
+        "top": 8,
+        "width": 177,
+        "height": 359
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 469,
+          "height": 359,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 488,
+        "height": 375
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 488,
+        "top": 8,
+        "width": 171,
+        "height": 359
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 472,
+          "height": 359,
+          "columns": 2,
+          "steps": [
+            21,
+            34,
+            34,
+            34
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/dpad-only/grid-words/667x443/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 319,
+        "height": 315.5
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 319,
+        "top": 13,
+        "width": 335,
+        "height": 349
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 13,
+          "top": 72.5,
+          "width": 293,
+          "height": 230,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 299,
+        "height": 305.5
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 299,
+        "top": 8,
+        "width": 360,
+        "height": 359
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 8,
+          "top": 77.5,
+          "width": 283,
+          "height": 220,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/dpad-only/grid-words/667x443/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 319,
+        "height": 315.5
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 319,
+        "top": 13,
+        "width": 335,
+        "height": 349
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 13,
+          "top": 72.5,
+          "width": 293,
+          "height": 230,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 299,
+        "height": 305.5
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 299,
+        "top": 8,
+        "width": 360,
+        "height": 359
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 8,
+          "top": 77.5,
+          "width": 283,
+          "height": 220,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/empty/grid-words/932x430/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 26,
+        "height": 26
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 13,
+        "top": 13,
+        "width": 906,
+        "height": 336
+      },
+      "parts": []
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 16,
+        "height": 16
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 8,
+        "top": 8,
+        "width": 916,
+        "height": 346
+      },
+      "parts": []
+    }
+  },
+  {
+    "input": "K05/empty/grid-words/932x430/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 26,
+        "height": 26
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 13,
+        "top": 13,
+        "width": 906,
+        "height": 336
+      },
+      "parts": []
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 16,
+        "height": 16
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 8,
+        "top": 8,
+        "width": 916,
+        "height": 346
+      },
+      "parts": []
+    }
+  },
+  {
+    "input": "K05/readonly-hidden-cards/grid-words/932x430/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 217,
+        "height": 254.86029411764707
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 217,
+        "top": 13,
+        "width": 702,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "hidden",
+          "left": 13,
+          "top": 120.13970588235294,
+          "width": 191,
+          "height": 121.72058823529412,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 259,
+        "height": 269.3492647058823
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 259,
+        "top": 8,
+        "width": 665,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "hidden",
+          "left": 8,
+          "top": 100.65073529411765,
+          "width": 243,
+          "height": 160.6985294117647,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/readonly-hidden-cards/grid-words/932x430/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 217,
+        "height": 254.86029411764707
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 217,
+        "top": 13,
+        "width": 702,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "hidden",
+          "left": 13,
+          "top": 120.13970588235294,
+          "width": 191,
+          "height": 121.72058823529412,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 259,
+        "height": 269.3492647058823
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 259,
+        "top": 8,
+        "width": 665,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "hidden",
+          "left": 8,
+          "top": 100.65073529411765,
+          "width": 243,
+          "height": 160.6985294117647,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/options/grid-words/932x430/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 327,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 327,
+        "top": 13,
+        "width": 592,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 13,
+          "top": 13,
+          "width": 301,
+          "height": 336,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 312,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 312,
+        "top": 8,
+        "width": 612,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 296,
+          "height": 346,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/options/grid-words/932x430/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 327,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 327,
+        "top": 13,
+        "width": 592,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 13,
+          "top": 13,
+          "width": 301,
+          "height": 336,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 312,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 312,
+        "top": 8,
+        "width": 612,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 296,
+          "height": 346,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/disabled-options/grid-words/932x430/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 327,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 327,
+        "top": 13,
+        "width": 592,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 13,
+          "top": 13,
+          "width": 301,
+          "height": 336,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 312,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 312,
+        "top": 8,
+        "width": 612,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 296,
+          "height": 346,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/disabled-options/grid-words/932x430/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 327,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 327,
+        "top": 13,
+        "width": 592,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 13,
+          "top": 13,
+          "width": 301,
+          "height": 336,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 312,
+        "height": 362
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 312,
+        "top": 8,
+        "width": 612,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "answers",
+          "left": 8,
+          "top": 8,
+          "width": 296,
+          "height": 346,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/watch/grid-words/932x430/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 246,
+        "height": 81
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 246,
+        "top": 13,
+        "width": 673,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 236,
+        "height": 71
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 236,
+        "top": 8,
+        "width": 688,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/watch/grid-words/932x430/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 246,
+        "height": 81
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 246,
+        "top": 13,
+        "width": 673,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 236,
+        "height": 71
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 236,
+        "top": 8,
+        "width": 688,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/dpad-only/grid-words/932x430/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 319,
+        "height": 309
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 319,
+        "top": 13,
+        "width": 600,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 13,
+          "top": 66,
+          "width": 293,
+          "height": 230,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 299,
+        "height": 299
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 299,
+        "top": 8,
+        "width": 625,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 8,
+          "top": 71,
+          "width": 283,
+          "height": 220,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/dpad-only/grid-words/932x430/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 319,
+        "height": 309
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 319,
+        "top": 13,
+        "width": 600,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 13,
+          "top": 66,
+          "width": 293,
+          "height": 230,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 299,
+        "height": 299
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 299,
+        "top": 8,
+        "width": 625,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "directions",
+          "left": 8,
+          "top": 71,
+          "width": 283,
+          "height": 220,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/text-only/grid-words/932x430/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 246,
+        "height": 81
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 246,
+        "top": 13,
+        "width": 673,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 236,
+        "height": 71
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 236,
+        "top": 8,
+        "width": 688,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/text-only/grid-words/932x430/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 246,
+        "height": 81
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 246,
+        "top": 13,
+        "width": 673,
+        "height": 336
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 236,
+        "height": 71
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 236,
+        "top": 8,
+        "width": 688,
+        "height": 346
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 153.5,
+          "width": 220,
+          "height": 55,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/watch/grid/390x844/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 129,
+        "height": 126
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 129,
+        "top": 8,
+        "width": 253,
+        "height": 760
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 139,
+        "height": 136
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 139,
+        "top": 13,
+        "width": 238,
+        "height": 750
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/watch/grid/390x844/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 129,
+        "height": 126
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 129,
+        "top": 8,
+        "width": 253,
+        "height": 760
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 139,
+        "height": 136
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 139,
+        "top": 13,
+        "width": 238,
+        "height": 750
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/text-only/grid/390x844/false",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 129,
+        "height": 126
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 129,
+        "top": 8,
+        "width": 253,
+        "height": 760
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 139,
+        "height": 136
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 139,
+        "top": 13,
+        "width": 238,
+        "height": 750
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/text-only/grid/390x844/true",
+    "old": {
+      "scale": 1,
+      "required": {
+        "width": 129,
+        "height": 126
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 8,
+      "panel": {
+        "left": 129,
+        "top": 8,
+        "width": 253,
+        "height": 760
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 8,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    },
+    "new": {
+      "scale": 1,
+      "required": {
+        "width": 139,
+        "height": 136
+      },
+      "fits": true,
+      "margin": 13,
+      "gap": 13,
+      "panel": {
+        "left": 139,
+        "top": 13,
+        "width": 238,
+        "height": 750
+      },
+      "parts": [
+        {
+          "id": "watch",
+          "left": 13,
+          "top": 333,
+          "width": 113,
+          "height": 110,
+          "columns": 1,
+          "steps": []
+        }
+      ]
+    }
+  }
+]

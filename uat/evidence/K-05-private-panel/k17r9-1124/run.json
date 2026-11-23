@@ -1,0 +1,902 @@
+{
+  "slice": "K-05-private-panel",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs K-05-private-panel --phones 1 --timeout-min 20 --max-mb 32 --out k17r9-1124",
+  "commit": "31b95cec17ff6bfced73f312869d842a52083f9d",
+  "viewports": [
+    "667×375",
+    "667×443",
+    "844×390",
+    "932×430"
+  ],
+  "steps": [
+    {
+      "name": "empty-text-667x375",
+      "ms": 800.266584,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-667x375",
+      "ms": 256.4422499999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-3-667x375",
+      "ms": 256.1970409999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-5-667x375",
+      "ms": 257.58708300000035,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-667x375",
+      "ms": 188.13858299999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-second-667x375",
+      "ms": 205.20258400000012,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-rabakz-667x375",
+      "ms": 187.34370899999976,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-long-text-667x375",
+      "ms": 189.60024999999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-text-cards-667x375",
+      "ms": 186.87795799999958,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-667x375",
+      "ms": 189.2584999999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-words-667x375",
+      "ms": 272.71550000000025,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-empty-667x375",
+      "ms": 202.6089579999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-picker-667x375",
+      "ms": 221.76387499999964,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-667x375",
+      "ms": 188.83008400000017,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-second-667x375",
+      "ms": 187.4278750000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "long-answer-picker-667x375",
+      "ms": 187.2075420000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "eight-long-options-text-667x375",
+      "ms": 576.4012079999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-text-667x443",
+      "ms": 101.16458299999977,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-667x443",
+      "ms": 99.76766599999974,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-3-667x443",
+      "ms": 133.6122919999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-5-667x443",
+      "ms": 189.59349999999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-667x443",
+      "ms": 101.51737500000036,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-second-667x443",
+      "ms": 98.4053329999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-rabakz-667x443",
+      "ms": 99.53099999999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-long-text-667x443",
+      "ms": 207.55733400000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-text-cards-667x443",
+      "ms": 135.72650000000067,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-667x443",
+      "ms": 133.70595800000046,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-words-667x443",
+      "ms": 188.16245900000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-empty-667x443",
+      "ms": 133.31229199999962,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-picker-667x443",
+      "ms": 255.59629200000018,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-667x443",
+      "ms": 255.4596249999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-second-667x443",
+      "ms": 257.291792,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "long-answer-picker-667x443",
+      "ms": 117.16374999999971,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "eight-long-options-text-667x443",
+      "ms": 664.17425,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-text-844x390",
+      "ms": 117.99187499999971,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-844x390",
+      "ms": 167.29829099999915,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-3-844x390",
+      "ms": 166.46316699999988,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-5-844x390",
+      "ms": 187.95916600000055,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-844x390",
+      "ms": 102.27200000000084,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-second-844x390",
+      "ms": 169.99366700000064,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-rabakz-844x390",
+      "ms": 121.58041700000103,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-long-text-844x390",
+      "ms": 260.4175000000014,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-text-cards-844x390",
+      "ms": 103.03737499999988,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-844x390",
+      "ms": 100.93095899999935,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-words-844x390",
+      "ms": 210.35266700000102,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-empty-844x390",
+      "ms": 116.36824999999953,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-picker-844x390",
+      "ms": 260.7561659999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-844x390",
+      "ms": 266.5181670000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-second-844x390",
+      "ms": 284.53299999999945,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "long-answer-picker-844x390",
+      "ms": 190.8755829999991,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "eight-long-options-text-844x390",
+      "ms": 598.4044580000009,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-text-932x430",
+      "ms": 118.79724999999962,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-932x430",
+      "ms": 116.58966700000019,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-3-932x430",
+      "ms": 116.23087499999929,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-cards-5-932x430",
+      "ms": 212.76466600000094,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-932x430",
+      "ms": 170.69741599999907,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-stats-second-932x430",
+      "ms": 101.05474999999933,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-rabakz-932x430",
+      "ms": 169.06075000000055,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-long-text-932x430",
+      "ms": 213.8588749999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-text-cards-932x430",
+      "ms": 169.14095799999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-932x430",
+      "ms": 103.77733400000034,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-grid-words-932x430",
+      "ms": 194.9399169999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "empty-empty-932x430",
+      "ms": 169.18370800000048,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-picker-932x430",
+      "ms": 194.61954200000037,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-932x430",
+      "ms": 211.85491600000023,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-stats-second-932x430",
+      "ms": 262.5590420000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "long-answer-picker-932x430",
+      "ms": 169.4588330000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "eight-long-options-text-932x430",
+      "ms": 596.8164580000011,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "eight-long-options-selected-667x375",
+      "ms": 596.4457089999996,
+      "status": "completed",
+      "notes": {
+        "Selected candidate: Word Word Word Word Word Word Word Word": 1,
+        "engine data-fits (1=true, 0=false)": 1,
+        "selected first-line top gap": 9.078122283497597,
+        "selected last-line bottom gap": 10.375004237055578
+      }
+    },
+    {
+      "name": "eight-tall-glyphs-selected-667x375",
+      "ms": 1547.041165999999,
+      "status": "completed",
+      "notes": {
+        "Selected candidate: Ångström Éclair 漢字 😀 Ñandú Zoë Ÿ": 1,
+        "engine data-fits (1=true, 0=false)": 1,
+        "selected first-line top gap": 9.078122283497597,
+        "selected last-line bottom gap": 10.375004237055578
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-private-empty-text-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-private-empty-cards-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-private-empty-cards-3-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-private-empty-cards-5-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone1-private-empty-stats-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-private-empty-stats-second-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone1-private-empty-rabakz-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-private-empty-long-text-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone1-private-empty-text-cards-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-private-empty-grid-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-private-empty-grid-words-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-private-empty-empty-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-phone1-private-picker-picker-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-phone1-private-picker-stats-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-private-picker-stats-second-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone1-private-long-answer-picker-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-phone1-private-eight-long-options-text-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone1-private-empty-cards-5-667x443.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone1-private-empty-long-text-667x443.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-phone1-private-empty-grid-words-667x443.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-private-picker-picker-667x443.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-phone1-private-picker-stats-667x443.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-private-picker-stats-second-667x443.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-phone1-private-eight-long-options-text-667x443.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone1-private-empty-cards-5-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone1-private-empty-long-text-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-phone1-private-empty-grid-words-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone1-private-picker-picker-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-phone1-private-picker-stats-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-phone1-private-picker-stats-second-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-phone1-private-eight-long-options-text-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-phone1-private-empty-cards-5-932x430.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone1-private-empty-long-text-932x430.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-phone1-private-empty-grid-words-932x430.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-phone1-private-picker-picker-932x430.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-phone1-private-picker-stats-932x430.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-phone1-private-picker-stats-second-932x430.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-phone1-private-eight-long-options-text-932x430.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-phone1-eight-long-options-selected-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-phone1-eight-tall-glyphs-selected-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-phone1-private-card-turn-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-phone1-private-card-turn-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-phone1-private-card-turn-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-phone1-private-card-turn-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-phone1-private-panel-crossfade-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-phone1-private-panel-crossfade-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-phone1-private-panel-crossfade-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-phone1-private-panel-crossfade-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-phone1-private-arrangement-crossfade-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-phone1-private-arrangement-crossfade-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-phone1-private-arrangement-crossfade-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-phone1-private-arrangement-crossfade-frame04.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-private-empty-text-667x375.jpg",
+    "02-phone1-private-empty-cards-667x375.jpg",
+    "03-phone1-private-empty-cards-3-667x375.jpg",
+    "04-phone1-private-empty-cards-5-667x375.jpg",
+    "05-phone1-private-empty-stats-667x375.jpg",
+    "06-phone1-private-empty-stats-second-667x375.jpg",
+    "07-phone1-private-empty-rabakz-667x375.jpg",
+    "08-phone1-private-empty-long-text-667x375.jpg",
+    "09-phone1-private-empty-text-cards-667x375.jpg",
+    "10-phone1-private-empty-grid-667x375.jpg",
+    "11-phone1-private-empty-grid-words-667x375.jpg",
+    "12-phone1-private-empty-empty-667x375.jpg",
+    "13-phone1-private-picker-picker-667x375.jpg",
+    "14-phone1-private-picker-stats-667x375.jpg",
+    "15-phone1-private-picker-stats-second-667x375.jpg",
+    "16-phone1-private-long-answer-picker-667x375.jpg",
+    "17-phone1-private-eight-long-options-text-667x375.jpg",
+    "18-phone1-private-empty-cards-5-667x443.jpg",
+    "19-phone1-private-empty-long-text-667x443.jpg",
+    "20-phone1-private-empty-grid-words-667x443.jpg",
+    "21-phone1-private-picker-picker-667x443.jpg",
+    "22-phone1-private-picker-stats-667x443.jpg",
+    "23-phone1-private-picker-stats-second-667x443.jpg",
+    "24-phone1-private-eight-long-options-text-667x443.jpg",
+    "25-phone1-private-empty-cards-5-844x390.jpg",
+    "26-phone1-private-empty-long-text-844x390.jpg",
+    "27-phone1-private-empty-grid-words-844x390.jpg",
+    "28-phone1-private-picker-picker-844x390.jpg",
+    "29-phone1-private-picker-stats-844x390.jpg",
+    "30-phone1-private-picker-stats-second-844x390.jpg",
+    "31-phone1-private-eight-long-options-text-844x390.jpg",
+    "32-phone1-private-empty-cards-5-932x430.jpg",
+    "33-phone1-private-empty-long-text-932x430.jpg",
+    "34-phone1-private-empty-grid-words-932x430.jpg",
+    "35-phone1-private-picker-picker-932x430.jpg",
+    "36-phone1-private-picker-stats-932x430.jpg",
+    "37-phone1-private-picker-stats-second-932x430.jpg",
+    "38-phone1-private-eight-long-options-text-932x430.jpg",
+    "39-phone1-eight-long-options-selected-667x375.jpg",
+    "40-phone1-eight-tall-glyphs-selected-667x375.jpg",
+    "45-strip-private-card-turn.jpg",
+    "50-strip-private-panel-crossfade.jpg",
+    "55-strip-private-arrangement-crossfade.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-private-empty-text-667x375.jpg",
+      "bytes": 111388
+    },
+    {
+      "file": "02-phone1-private-empty-cards-667x375.jpg",
+      "bytes": 107877
+    },
+    {
+      "file": "03-phone1-private-empty-cards-3-667x375.jpg",
+      "bytes": 74206
+    },
+    {
+      "file": "04-phone1-private-empty-cards-5-667x375.jpg",
+      "bytes": 82670
+    },
+    {
+      "file": "05-phone1-private-empty-stats-667x375.jpg",
+      "bytes": 80312
+    },
+    {
+      "file": "06-phone1-private-empty-stats-second-667x375.jpg",
+      "bytes": 91253
+    },
+    {
+      "file": "07-phone1-private-empty-rabakz-667x375.jpg",
+      "bytes": 97872
+    },
+    {
+      "file": "08-phone1-private-empty-long-text-667x375.jpg",
+      "bytes": 220994
+    },
+    {
+      "file": "09-phone1-private-empty-text-cards-667x375.jpg",
+      "bytes": 74814
+    },
+    {
+      "file": "10-phone1-private-empty-grid-667x375.jpg",
+      "bytes": 133755
+    },
+    {
+      "file": "11-phone1-private-empty-grid-words-667x375.jpg",
+      "bytes": 110044
+    },
+    {
+      "file": "12-phone1-private-empty-empty-667x375.jpg",
+      "bytes": 61594
+    },
+    {
+      "file": "13-phone1-private-picker-picker-667x375.jpg",
+      "bytes": 149553
+    },
+    {
+      "file": "14-phone1-private-picker-stats-667x375.jpg",
+      "bytes": 159636
+    },
+    {
+      "file": "15-phone1-private-picker-stats-second-667x375.jpg",
+      "bytes": 164196
+    },
+    {
+      "file": "16-phone1-private-long-answer-picker-667x375.jpg",
+      "bytes": 143191
+    },
+    {
+      "file": "17-phone1-private-eight-long-options-text-667x375.jpg",
+      "bytes": 323775
+    },
+    {
+      "file": "18-phone1-private-empty-cards-5-667x443.jpg",
+      "bytes": 90421
+    },
+    {
+      "file": "19-phone1-private-empty-long-text-667x443.jpg",
+      "bytes": 230043
+    },
+    {
+      "file": "20-phone1-private-empty-grid-words-667x443.jpg",
+      "bytes": 118799
+    },
+    {
+      "file": "21-phone1-private-picker-picker-667x443.jpg",
+      "bytes": 159108
+    },
+    {
+      "file": "22-phone1-private-picker-stats-667x443.jpg",
+      "bytes": 165908
+    },
+    {
+      "file": "23-phone1-private-picker-stats-second-667x443.jpg",
+      "bytes": 172548
+    },
+    {
+      "file": "24-phone1-private-eight-long-options-text-667x443.jpg",
+      "bytes": 342496
+    },
+    {
+      "file": "25-phone1-private-empty-cards-5-844x390.jpg",
+      "bytes": 95983
+    },
+    {
+      "file": "26-phone1-private-empty-long-text-844x390.jpg",
+      "bytes": 235971
+    },
+    {
+      "file": "27-phone1-private-empty-grid-words-844x390.jpg",
+      "bytes": 122883
+    },
+    {
+      "file": "28-phone1-private-picker-picker-844x390.jpg",
+      "bytes": 165947
+    },
+    {
+      "file": "29-phone1-private-picker-stats-844x390.jpg",
+      "bytes": 178385
+    },
+    {
+      "file": "30-phone1-private-picker-stats-second-844x390.jpg",
+      "bytes": 183960
+    },
+    {
+      "file": "31-phone1-private-eight-long-options-text-844x390.jpg",
+      "bytes": 358352
+    },
+    {
+      "file": "32-phone1-private-empty-cards-5-932x430.jpg",
+      "bytes": 108925
+    },
+    {
+      "file": "33-phone1-private-empty-long-text-932x430.jpg",
+      "bytes": 252664
+    },
+    {
+      "file": "34-phone1-private-empty-grid-words-932x430.jpg",
+      "bytes": 138600
+    },
+    {
+      "file": "35-phone1-private-picker-picker-932x430.jpg",
+      "bytes": 178167
+    },
+    {
+      "file": "36-phone1-private-picker-stats-932x430.jpg",
+      "bytes": 191883
+    },
+    {
+      "file": "37-phone1-private-picker-stats-second-932x430.jpg",
+      "bytes": 202838
+    },
+    {
+      "file": "38-phone1-private-eight-long-options-text-932x430.jpg",
+      "bytes": 369935
+    },
+    {
+      "file": "39-phone1-eight-long-options-selected-667x375.jpg",
+      "bytes": 330754
+    },
+    {
+      "file": "40-phone1-eight-tall-glyphs-selected-667x375.jpg",
+      "bytes": 302870
+    },
+    {
+      "file": "45-strip-private-card-turn.jpg",
+      "bytes": 512380
+    },
+    {
+      "file": "50-strip-private-panel-crossfade.jpg",
+      "bytes": 524535
+    },
+    {
+      "file": "55-strip-private-arrangement-crossfade.jpg",
+      "bytes": 550910
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 9490
+    },
+    {
+      "file": "run.json",
+      "bytes": 22402
+    }
+  ],
+  "totalBytes": 8504324,
+  "maxBytes": 33554432
+}

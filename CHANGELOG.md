@@ -2,6 +2,13 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — third UAT batch fixes merged (C-111, K-18, T-30, X-19), reruns pending
+
+- The room code is drawn on every TV game in the production build again: the TV's game screens were loading without their stylesheet (PLAT-034; T-30; D-472).
+- Credits lists the public-domain photographs used in Rabakz picture questions, with their source (RZ-025; C-111).
+- Phone face-button labels are drawn at the 13 px phone type step again, not shrunk to 10 px (CTRL-001, CTRL-002; K-18).
+- Three UAT scripts match the standard controller: the "Name taken" notice, the sideways prompt on upright phones, and the Wok Kaki done plaque sampled at rest (PLAT-025, CTRL-004; X-19).
+
 ## 2026-11-24 — standard phone controller merged (K-15, K-16), final UAT pending
 
 - Every phone screen shows the same controller: a stick on the left and the four buttons on the right in fixed places, with unused buttons dimmed (CTRL-001, CTRL-002; K-15; D-465).

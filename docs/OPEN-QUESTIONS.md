@@ -124,6 +124,16 @@ Closed 2026-11-18: D-231 — a phone leads whenever one is seated.
 
 **OQ-055 · Tabao Rush: plates baked into the level backgrounds (TR-050, TR-030; A-06, T-17).** A-05's static bodies for the dish rack, plating station and return counter include plates, so A-06 bakes them into each background. The rules count plates: a rack can be empty and dirty plates come back to the return counter, but the baked plates always show, so the TV could show plates the team does not have. Claude proposes that A-05 adds plate-free variants of those three bodies for baking, that levels.py bakes those, and that T-17 draws the plates the rules hold as sprites. The other choice is that T-17 covers the baked plates when the count is low, which costs extra sprites and looks wrong. Related: a baked wall or south counter cannot hide a live sprite behind it (in zi char the south-west wall covers part of the fourth west rack), so T-17 should check that cooks standing behind a south counter look right. Waiting on Randy; T-17 is blocked on the answer before it closes. **Answered 2026-11-20 (D-315): bake plate-free variants of the three stations and draw the plates the rules hold as sprites.**
 
+**OQ-076 · The chosen lettering never ships (2026-11-24).** DESIGN §4.2 sets DM Serif Display for
+headings, DM Sans for text and JetBrains Mono for codes, and packages/ui/src/type.ts planned to
+self-host them as woff2 (Latin subset, about 120 KB; D-188 "re-measured when fonts ship"). No
+`@font-face` exists, so every screen draws in device fallback fonts. Found by the K-17 review.
+DM Sans (variable TTF) and JetBrains Mono are already on this Mac under the SIL Open Font
+License; DM Serif Display is not, and must be downloaded (Google Fonts' OFL repository,
+DMSerifDisplay-Regular.ttf, about 75 KB), along with fontTools to subset to woff2. Downloads
+need Randy's yes. Claude's recommendation: yes — ship all three in one issue, then one sweep of
+the screens they reflow. Needed by: v1.
+
 ## Assumptions Claude is working to (say if wrong)
 
 Confirmed 2026-11-18: D-244.

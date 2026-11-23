@@ -1,0 +1,39 @@
+
+import { readFileSync,readdirSync,writeFileSync } from 'node:fs';
+import { layoutFixtures } from '/apps/web/src/layout-fixtures';
+import { privateFixtures } from '/apps/web/src/private-fixtures';
+import { cook,tutorial,picker,answers,score,boundary } from '/packages/platform/src/game/fixtures/controller-layouts.fixture';
+import { placeController,optionLabelStep,optionColumns } from '/packages/platform/src/game/private-placement';
+import type { Layout,PrivateView } from '/packages/platform/src/game/phone-placement-types';
+
+for (const [width,height] of [[667,375],[667,443],[844,390],[932,430],[390,844]]) {
+  const inputs:{name:string;layout:Layout;view:PrivateView|null}[] = [];
+  for (const [name,layout] of Object.entries(layoutFixtures)) {
+    inputs.push({name:'K04/'+name,layout,view:null});
+    for (const [v,view] of Object.entries(privateFixtures)) inputs.push({name:'K05/'+name+'/'+v,layout,view});
+  }
+  for (const [name,layout] of Object.entries({cook,tutorial,picker,answers,boundary})) inputs.push({name:'shipped/'+name,layout,view:name === 'answers' ? score : null});
+  inputs.push({name:'K05/eight/text',layout:{revision:1,controls:[{kind:'options',id:'eight',options:Array.from({length:8},(_,i)=>({id:String(i),label:'Word '.repeat(8).trim()}))}]},view:privateFixtures.text ?? null});
+  for (const file of readdirSync('content/rabakz/src/questions').filter(f=>f.endsWith('.json'))) {
+    const data = JSON.parse(readFileSync('content/rabakz/src/questions/'+file,'utf8')) as {questions:{id:string;options?:string[]}[]};
+    for (const q of data.questions) if (q.options) inputs.push({name:'bank/'+q.id,layout:{...answers,controls:answers.controls.map(c=>c.kind === 'options' && c.id === 'answer' ? {...c,options:q.options!.map((label,i)=>({id:String(i),label,face:'face-bottom'}))} : c)},view:score});
+  }
+  const results:Record<string,unknown> = {};
+  for (const input of inputs) for (const leader of [false,true]) {
+    const viewport={width:width!,height:height!},area={width:width!,height:height!-68};
+    const p=placeController(input.layout,input.view,area,leader,{},viewport);
+    results[input.name+'/'+width+'x'+height+'/'+leader]={
+      fits:p.fits,margin:p.margin,gap:p.gap,panel:p.panel,
+      parts:p.parts.map(part=>{
+        const c=part.control;
+        const columns=c.kind === 'options' ? optionColumns(c.options,part.width,part.height,p.gap) : c.kind === 'grid' ? c.cols : 1;
+        const rows=c.kind === 'options' ? Math.ceil(c.options.length/columns) : c.kind === 'grid' ? c.rows : 1;
+        const gap=c.kind === 'grid' ? p.gap === 5 ? 5 : 8 : p.gap;
+        const steps=c.kind === 'options' ? c.options.map(o=>optionLabelStep(o.label,(part.width-(columns-1)*gap)/columns,(part.height-(rows-1)*gap)/rows,Boolean(o.face),c.options.length===1)) : [];
+        return {id:c.id,left:part.left,top:part.top,width:part.width,height:part.height,columns,steps};
+      })
+    };
+  }
+  writeFileSync('uat/evidence/K-17/round6/audit-'+process.env.K17_AUDIT+'-'+width+'x'+height+'.json',JSON.stringify(results));
+
+}

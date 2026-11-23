@@ -1,3 +1,4 @@
+import { duration } from '../../packages/ui/src/motion-tokens';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
@@ -63,14 +64,15 @@ export default async function tabaoScreen(h){
     if(name==='exit'||name==='serve')await fixture(h.host,'showcase');
     if(name==='done')await fixture(h.host,'chop');
     await fixture(h.host,name);
-    const plaqueSizes=/** @type {{width:number;height:number;restWidth:number;restHeight:number}[]} */([]);
+    const plaqueSizes=/** @type {{width:number;height:number;restWidth:number;restHeight:number;stageScaleX:number;stageScaleY:number}[]} */([]);
     await h.frameStrip(`${reduced?'reduced-':''}${name}`,h.host,{frames:name==='serve'?6:5,everyMs:0,clip:{x:0,y:0,width:1920,height:1080},checkFrame:async index=>{
       await h.host.evaluate(ms=>{(/** @type {{__trClock(ms:number):void}} */(/** @type {unknown} */(window))).__trClock(ms);},(name==='serve'?[0,60,117,175,233,1470]:[0,58,116,175,233])[index] ?? 233);
-      await h.host.waitForTimeout(34);
+      // A timeout does not guarantee Pixi has rendered the newly pinned clock.
+      await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(null); }))));
       if(name==='done'){
         const plaque=await h.host.evaluate(()=>{
           const root=document.querySelector('canvas')?.parentElement;
-          return (/** @type {HTMLElement&{__trDonePlaque():{x:number;y:number;width:number;height:number;restWidth:number;restHeight:number}|null}} */(root)).__trDonePlaque();
+          return (/** @type {HTMLElement&{__trDonePlaque():{x:number;y:number;width:number;height:number;restWidth:number;restHeight:number;stageScaleX:number;stageScaleY:number}|null}} */(root)).__trDonePlaque();
         });
         assert.ok(plaque,'done station has a visible packed ✓ plaque');
         assert.ok(plaque.x>=0&&plaque.y>=0&&plaque.x+plaque.width<=1920&&plaque.y+plaque.height<=1080,'plaque stays inside stage');
@@ -78,11 +80,23 @@ export default async function tabaoScreen(h){
       }
     }});
     if(name==='done'){
-      const rest=plaqueSizes[0];assert.ok(rest);
+      // getBounds includes the stage transform as well as the 233 ms cue pulse.
+      // Sample rest after BOTH motions finish, and after the pinned render ran.
+      await h.host.evaluate(ms=>{(/** @type {{__trClock(ms:number):void}} */(/** @type {unknown} */(window))).__trClock(ms);},duration.slow+duration.base);
+      await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(null); }))));
+      const rest=await h.host.evaluate(()=>{
+        const root=document.querySelector('canvas')?.parentElement;
+        return (/** @type {HTMLElement&{__trDonePlaque():{width:number;height:number;restWidth:number;restHeight:number;stageScaleX:number;stageScaleY:number}|null}} */(root)).__trDonePlaque();
+      });assert.ok(rest);
+      h.note(`${reduced?'reduced':'normal'} done rest width`,rest.width);
+      h.note(`${reduced?'reduced':'normal'} done packed width`,rest.restWidth);
+      h.note(`${reduced?'reduced':'normal'} done stage scale x`,rest.stageScaleX);
+      h.note(`${reduced?'reduced':'normal'} done stage scale y`,rest.stageScaleY);
       assert.ok(rest.restWidth>0&&rest.restHeight>0,'packed plaque has nonzero geometry');
       for(const axis of /** @type {const} */ (['width','height'])){
-        const expected=axis==='width'?rest.restWidth:rest.restHeight;
-        assert.ok(Math.abs(rest[axis]-expected)<0.01,`rest plaque ${axis} matches packed art`);
+        // Compare world bounds with packed art transformed by the rendered stage.
+        const expected=axis==='width'?rest.restWidth*rest.stageScaleX:rest.restHeight*rest.stageScaleY;
+        assert.ok(Math.abs(rest[axis]-expected)<0.01,`rest plaque ${axis} ${String(rest[axis])} matches stage-scaled packed art ${String(expected)} (delta ${String(Math.abs(rest[axis]-expected))}, tolerance < 0.01)`);
         const ratios=plaqueSizes.map(p=>p[axis]/expected),peak=Math.max(...ratios);
         assert.ok(Math.abs((ratios.at(-1)??0)-1)<0.001,'pulse returns to rest');
         if(reduced)assert.ok(ratios.every(r=>Math.abs(r-1)<0.001),'reduced motion has no done pulse');

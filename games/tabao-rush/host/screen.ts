@@ -421,7 +421,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const sprite=station?.art.find(s=>s.visible&&s.texture===packed?.texture);
     if(!sprite||!packed)return null;
     const box=sprite.getBounds();
-    return {x:box.x,y:box.y,width:box.width,height:box.height,restWidth:packed.frame.rect[2],restHeight:packed.frame.rect[3]};
+    return {x:box.x,y:box.y,width:box.width,height:box.height,restWidth:packed.frame.rect[2],restHeight:packed.frame.rect[3],stageScaleX:stage.scale.x,stageScaleY:stage.scale.y};
   }});
   function render(now:number) {
     if(pinned!==undefined)now=publishedAt+pinned;
