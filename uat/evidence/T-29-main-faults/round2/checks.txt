@@ -1,0 +1,9 @@
+TR-055 / T-29 round 2 source checks (no UAT/browser execution)
+VITEST_MAX_WORKERS=2 pnpm exec vitest run tools/uat/walk.test.ts tools/uat/helpers.test.ts
+PASS: 2 files, 37 tests; 6.09 s.
+node --check uat/slices/T-10-tutorial.mjs: PASS
+pnpm exec tsc -b: PASS
+pnpm exec tsc -b tsconfig.build.json: PASS
+pnpm exec eslint tools/uat/walk.ts tools/uat/walk.test.ts uat/slices/T-10-tutorial.mjs --max-warnings 0: PASS
+pnpm lint:design: PASS (793 files scanned)
+No git commands or browser/UAT runs. Integrator review and T-10 rerun outstanding.

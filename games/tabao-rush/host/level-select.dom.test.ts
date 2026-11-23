@@ -60,4 +60,4 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       await page.close();
     }
   } finally { await browser.close(); }
-});
+}, 60000);

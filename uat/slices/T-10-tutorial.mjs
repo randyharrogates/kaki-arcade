@@ -5,7 +5,7 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
-import { walkPoints } from '../../tools/uat/walk';
+import { floorRoute, floorWaitingTiles, tutorialCounterPoints, tutorialLeadRoutes, walkPoints } from '../../tools/uat/walk';
 /** @typedef {import('playwright').Page} Page */
 /** Read only the renderer's public snapshot; every action goes through a paired phone. @param {Page} host */
 async function view(host) {
@@ -27,13 +27,7 @@ async function hold(phone, control, ms) {
 async function counter(h, phone, id, x, south=false, cucumber=false) {
   const host = h.host;
   const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
-  // Go around the west side of the floor crate when entering or leaving its south approach.
-  const leavingCrate = cook.x > 6 && cook.y > 3;
-  if (leavingCrate) await walk(host, phone, id, 5.5, cook.y);
-  await walk(host, phone, id, cucumber||leavingCrate?5.5:cook.x, 2.7);
-  await walk(host, phone, id, cucumber?5.5:x, 2.7);
-  if (cucumber) await walk(host, phone, id, 5.5, 4.5);
-  await walk(host, phone, id, x, cucumber?4.5:south?4.5:2.4);
+  for (const point of tutorialCounterPoints(cook, x, south, cucumber)) await walk(host, phone, id, point.x, point.y);
   // The last small correction can leave the cook facing diagonally, with no target tile.
   // Push straight towards the counter until the cook has a target to act on.
   const stick = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick');
@@ -99,12 +93,25 @@ export default async function tutorial(h) {
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
     await readyPhones(phones,h.host);
     await tutorialUp.waitFor();
-    // Keep the other cooks clear of the north/south preparation lanes.
-    for(let index=1;index<phones.length;index++){
-      const phone=phones[index];assert.ok(phone);const id=`seat-${String(index+1)}`;
-      const cook=(await view(h.host)).cooks.find(c=>c.id===id);assert.ok(cook);
-      await walk(h.host,phone,id,cook.x,2.7);await walk(h.host,phone,id,4.5+index,2.7);await walk(h.host,phone,id,4.5+index,3.5);
+    const state = await view(h.host), level = state.level;
+    const lead = state.cooks.find(c => c.id === 'seat-1'); assert.ok(lead);
+    const routes = tutorialLeadRoutes(level, lead, [9,11,43,30,11,42,41,43,41,11,41,14]);
+    const waiting = floorWaitingTiles(level, routes.slice(0,-1), phones.length-1, routes.slice(-1));
+    // Move seat 2 into the alcove first; occupied tiles include cooks still at spawn.
+    for (let index=1;index<phones.length;index++) {
+      const goal=waiting[index-1];assert.ok(goal!==undefined);
+      await park(index, goal);
     }
+  }
+  /** @param {number} index @param {number} goal */
+  async function park(index, goal) {
+    const phone=phones[index];assert.ok(phone);const id=`seat-${String(index+1)}`;
+    const state=await view(h.host),level=state.level;
+    const cook=state.cooks.find(c=>c.id===id);assert.ok(cook);
+    const blocked=new Set(state.cooks.filter(c=>c.id!==id).map(c=>Math.floor(c.y)*level.width+Math.floor(c.x)));
+    const route=floorRoute(level,cook,goal,blocked);
+    await walkPoints(phone,async()=>{const current=(await view(h.host)).cooks.find(c=>c.id===id);assert.ok(current);return current;},
+      route.map(tile=>({x:tile%level.width+0.5,y:Math.floor(tile/level.width)+0.5})),0.12);
   }
   /** @param {number} step */
   async function stills(step) {
@@ -181,7 +188,15 @@ export default async function tutorial(h) {
   await h.step('Combine cooked satay and chopped cucumber, then serve',async()=>{
     await transfer(43,true,'take satay');await transfer(41,false,'add satay');await lessonAdvanced(7);await stills(8);
     await transfer(11,true,'take cucumber');await transfer(41,false,'add cucumber');await lessonAdvanced(8);await stills(9);
-    await crossUntil(h,leader,'seat-1',true,'take complete dish');await face(14);
+    await crossUntil(h,leader,'seat-1',true,'take complete dish');// Tile 22 is needed only for serving. Its spare moves to the now finished cucumber approach.
+    const state=await view(h.host),lead=state.cooks.find(c=>c.id==='seat-1');assert.ok(lead);
+    const remaining=tutorialLeadRoutes(state.level,lead,[14]);
+    const crate=state.level.tiles.findIndex(tile=>tile.kind==='station'&&tile.ingredient==='cucumber');
+    assert.ok(crate>=0);
+    const goal=crate+state.level.width;
+    assert.equal(state.level.tiles[goal]?.kind,'floor');
+    assert.ok(remaining.every(route=>!route.includes(goal)), 'Relocated spare avoids every remaining lead route');
+    await park(2,goal);await face(14);
     await crossUntil(h,leader,'seat-1',false,'serve satay',async()=>(await view(h.host)).phase==='play');
     await lessonAdvanced(9);await h.shot('tv-first-real-round');
   },120000);

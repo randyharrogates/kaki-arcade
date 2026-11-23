@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createTick } from '../../packages/platform/src/index';
+import { TUTORIAL_LEVEL } from '../../games/tabao-rush/src/rules/tutorial';
 import { FIRST_KITCHEN } from '../../games/tabao-rush/src/levels/catalogue';
 import { compileLevel } from '../../games/tabao-rush/src/levels/loader';
 import { clearOfWalls } from '../../games/tabao-rush/src/rules/level';
@@ -9,7 +10,7 @@ import type { Page } from 'playwright';
 import { trackClock } from './helpers';
 import { describe, expect, it } from 'vitest';
 import { stickModel } from '../../packages/controller-kit/src/stick-model';
-import { faceStation, floorRoute, stationWorkDone, walkArrived, walkDeflection, walkPoints } from './walk';
+import { faceStation, floorRoute, floorWaitingTiles, tutorialLeadRoutes, stationWorkDone, walkArrived, walkDeflection, walkPoints } from './walk';
 
 const area = { left: 0, top: 0, width: 178, height: 178 };
 const origin = { x: 0, y: 0 };
@@ -43,6 +44,39 @@ describe('U-01 TR-001 UAT walking', () => {
     expect(route.at(-1)).toBe(24);
     expect(route.map(tile => level.tiles[tile]?.kind)).toEqual(route.map(() => 'floor'));
     expect({ x: 24 % level.width + 0.5, y: Math.floor(24 / level.width) + 0.5 }).toEqual({ x: 2.5, y: 2.5 });
+  });
+
+  it('TR-055 parks outside every active lead route and routes around all occupied cooks', () => {
+    const level = TUTORIAL_LEVEL, start = level.spawns[0]; expect(start).toBeDefined();
+    const routes = tutorialLeadRoutes(level, start ?? origin, [9,11,43,30,11,42,41,43,41,11,41,14]);
+    const all = new Set(routes.flat());
+    expect(level.tiles.flatMap((tile, i) => tile.kind === 'floor' && !all.has(i) ? [i] : [])).toEqual([10]);
+    const waiting = floorWaitingTiles(level, routes.slice(0,-1), 2, routes.slice(-1));
+    expect(waiting).toEqual([10,22]);
+    const positions = level.spawns.slice(0,3).map(point => ({ ...point }));
+    for (const [index, goal] of waiting.entries()) {
+      const cook = positions[index+1]; expect(cook).toBeDefined();
+      const occupied = new Set(positions.filter((_, i) => i !== index+1).map(p => Math.floor(p.y)*level.width+Math.floor(p.x)));
+      const route = floorRoute(level, cook ?? origin, goal, occupied);
+      expect(route.at(-1)).toBe(goal);
+      for (const tile of route) {
+        expect(occupied.has(tile)).toBe(false);
+        expect(level.tiles[tile]?.kind).toBe('floor');
+        expect(clearOfWalls(level, tile%8+0.5, Math.floor(tile/8)+0.5)).toBe(true);
+      }
+      expect(routes.slice(0,-1).every(route => !route.includes(goal))).toBe(true);
+      positions[index+1] = { x: goal%8+0.5, y: Math.floor(goal/8)+0.5, facing: 6 };
+    }
+    const serving = tutorialLeadRoutes(level, { x: 1.5, y: 4.5 }, [14]);
+    expect(serving.flat()).toContain(22);
+    const relocated = 30+level.width;
+    expect(serving.every(route => !route.includes(relocated))).toBe(true);
+    expect(serving.every(route => !route.includes(10))).toBe(true);
+    const relocation = floorRoute(level, { x: 6.5, y: 2.5 }, relocated, new Set([10,33]));
+    expect(relocation.at(-1)).toBe(38);
+    expect(relocation.every(tile => ![10,33].includes(tile))).toBe(true);
+    expect(() => floorRoute(level, { x: 2.5, y: 3.5 }, 27, new Set([27]))).toThrow('occupied');
+    expect(() => floorWaitingTiles(level, routes, 2)).toThrow('Not enough floor');
   });
 
   it('allows intermediate drift while keeping the final standing point precise enough', () => {

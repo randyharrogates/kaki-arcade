@@ -1,0 +1,12 @@
+T-29 round 4b: TR-055 tutorial-ring fixture correction.
+Fixture uses production stationLabel, labelOrigin and nameText.
+Tile 42 is Plates; step 3 targets Grill at tile 43.
+Canvas hook measures fitted horizontal ink bounds for maxWidth draws.
+Failure messages include 1-based step, target tile and production label.
+Exact ten tiles, both sizes, rest/reduced motion and pulse peak retained.
+Node geometry checks all production labels and per-label detection controls.
+Existing text-fit tests still reject squeezing; no layout/assertion weakened.
+30 targeted Node tests pass; root/build tsc, ESLint and design lint pass.
+No git, DOM tests, UAT, Blender or design-gate edits.
+Integrator: run corrected DOM test; report geometry if collision remains.
+Old→new table and Close-out/Requests: docs/slices/T-29.md, round 4.

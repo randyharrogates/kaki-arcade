@@ -10,8 +10,16 @@ const directions: Direction[] = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'];
 
 describe('TR-060 / NN-4 cook animation manifest', () => {
   it('covers nine actions and matching masks in eight directions', () => {
-    expect(animations).toHaveLength(18);
-    for (const body of animations.filter(a => !a.action.endsWith('-mask'))) {
+    const actions = ['idle', 'walk', 'carry-walk', 'chop', 'stir', 'wash', 'serve', 'throw', 'extinguish'];
+    expect(animations.map(a => a.action).sort()).toEqual([
+      ...actions.flatMap(action => [action, `${action}-mask`]), 'carry-walk-hands',
+    ].sort());
+    const hands = animations.find(a => a.action === 'carry-walk-hands');
+    const carry = animations.find(a => a.action === 'carry-walk');
+    expect(hands).toEqual({ ...carry, action: 'carry-walk-hands', directions: Object.fromEntries(
+      directions.map(d => [d, (carry?.directions?.[d] ?? []).map(id => `${id}-hands`)]),
+    ) });
+    for (const body of animations.filter(a => actions.includes(a.action))) {
       expect(Object.keys(body.directions ?? {}).sort()).toEqual([...directions].sort());
       const mask = animations.find(a => a.action === `${body.action}-mask`);
       expect(mask).toEqual({ ...body, action: `${body.action}-mask`, directions: Object.fromEntries(

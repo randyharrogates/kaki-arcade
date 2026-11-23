@@ -1,0 +1,15 @@
+All Vitest invocations set VITEST_MAX_WORKERS=2. No *.dom.test.ts executed.
+Individual files: tools/items.test.ts (before fail; after pass 6/6),
+ tools/assets/cook-body.test.ts (before fail; after pass 1/1),
+ games/tabao-rush/host/assets.test.ts (after pass 20/20),
+ games/tabao-rush/host/tutorial-bundle.test.ts (pass 3/3).
+Changed-module importers: cook-drawing, versus-model, content-bounds, text,
+ text-route, screen, tutorial: 7 files, 103/103 pass.
+pnpm exec tsc -b: exit 0 (final).
+pnpm exec tsc -b tsconfig.build.json: exit 0 (final).
+ESLint ten changed TS files, --max-warnings 0: exit 0 (final).
+pnpm lint:design: exit 0; 793 files scanned.
+No Blender, asset pack, git command or full workspace suite invoked.
+Bots whole file: 61 passes + 1 expected fail, 195.97 s; TR-006 timed case 16.391 s / 60 s limit.
+Versus whole file: 40 passes, 500.57 s; arena-1 114.195 s / 526 s limit.
+Pipeline: 6 passes, 1 missing-sheet failure; Python child 135 tests, 1 missing-file error.
