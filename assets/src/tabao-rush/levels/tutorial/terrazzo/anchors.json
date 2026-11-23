@@ -21,17 +21,6 @@
       ]
     },
     {
-      "id": "cucumber",
-      "tile": 10,
-      "kind": "crate",
-      "facing": 2,
-      "ingredient": "cucumber",
-      "screen": [
-        780.0,
-        358.36
-      ]
-    },
-    {
       "id": "chop-11",
       "tile": 11,
       "kind": "chop",
@@ -69,6 +58,17 @@
       "screen": [
         1260.0,
         358.36
+      ]
+    },
+    {
+      "id": "cucumber",
+      "tile": 24,
+      "kind": "crate",
+      "facing": 0,
+      "ingredient": "cucumber",
+      "screen": [
+        540.0,
+        566.2
       ]
     },
     {
