@@ -1,0 +1,7 @@
+T-31 round 4 implemented (PLAT-034, D-472).
+Backups: /tmp/claude-502-t31-r4-pre/
+Notes: docs/slices/T-31.md (round 4)
+Evidence: uat/evidence/T-31/round4/
+Fixed provisional switch visibility with real rail/sweep/card regression; safe fade ownership and Rabakz-style re-registration; tutorial hide republish and picker-to-tutorial destination; import guard real pre-T-30 and bare fixtures; dropped identity-only size parameters; C-29d switch strips at 1920 and 1280; removed dead expression/comment.
+Final tsc builds, repo ESLint (no guard false positives), changed-file lint and design lint pass. Component regressions pass and fail against round 3 as expected. Targeted run 139/140 passed; station-cue sweep timed out twice at unchanged 20 s. Final screen rerun 33/39 passed including new provider regressions; six unchanged scanner cases timed out at 5 s after passing earlier. High machine contention recorded. No assertion/threshold relaxed. Integrator must recheck timeout cases quietly.
+No browser or DOM runs; integrator acceptance remains pending. No git mutations, commit, push or merge.

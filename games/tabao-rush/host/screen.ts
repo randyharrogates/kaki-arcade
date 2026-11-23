@@ -8,7 +8,7 @@ import { trolleyFrame, trolleyX, trolleyY } from './trolley-sprite';
 import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
-import { wokContentBounds, rasterContentBounds, kitchenFit } from './content-bounds';
+import { wokContentBounds, rasterContentBounds, kitchenFit, kitchenDrawnBounds, tutorialKitchenBounds } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
@@ -42,8 +42,6 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
 }
 export interface Options extends ContentBoundsProps { sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
-/** Wall height in world units, as baked by tools/blender/levels.py; walls rise above the floor box. */
-import { WALL_Z } from './versus-model';
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
@@ -65,7 +63,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.append(app.canvas); app.canvas.setAttribute('aria-label', 'Wok Kaki kitchen');
   root.style.position = 'relative';
   const picker = createCookPicker(root, assets.portraits);
-  const tutorial = createTutorial(root);
+  const tutorial = createTutorial(root, () => { if (boundsReady) currentBounds?.(measureContent); });
   const backdrop = new Sprite(); app.stage.addChild(backdrop);
   const stage = new Container(); stage.sortableChildren=false; app.stage.addChild(stage);
   const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
@@ -473,6 +471,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       kitchenTextures.set(level.id, texture); generatedKitchens.add(texture);
     }
   }
+  function drawnKitchenBounds() {
+    const source = kitchenDrawnBounds(view.level.width, view.level.height, !!view.versus);
+    return { x: source.x * stage.scale.x + stage.position.x, y: source.y * stage.scale.y + stage.position.y,
+      width: source.width * stage.scale.x, height: source.height * stage.scale.y };
+  }
   update(initial);
   const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
   const decodedBytes = uploadedTextureBytes(uploaded);
@@ -481,12 +484,20 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   await app.renderer.prepare.upload(uploaded);
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
-  // PLAT-034: read-only content bounds for the production room chip. No frame work. The kitchen box starts at
-  // the baked wall tops; on level 1 every corner is then taken and the chip uses its compact fallback (D-332).
-  const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-    view.phase==='tutorial' ? { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z)+stage.position.y, width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) } : kitchenFit(view.level.width,view.level.height,!!view.versus).bounds, [...panels.labels.map(label=>label.sprite), ...panels.reservedSprites]).concat(
-    // Fixed reservations include every order that can arrive during the round.
-    view.phase === 'tutorial' ? [] : panels.contentReservations()));
+  // PLAT-034 / D-472: publish the complete wall/trim, in board coordinates.
+  const measureContent = () => {
+    const drawn = drawnKitchenBounds();
+    const destination = view.phase === 'tutorial' ? tutorialKitchenBounds(kitchenDrawnBounds(view.level.width, view.level.height, !!view.versus), TUTORIAL_OFFSET) : kitchenFit(view.level.width, view.level.height, !!view.versus).bounds;
+    // Reserve both ends of the affine move, so a new chip also clears its path.
+    const swept = { x: Math.min(drawn.x, destination.x), y: Math.min(drawn.y, destination.y),
+      width: Math.max(drawn.x + drawn.width, destination.x + destination.width) - Math.min(drawn.x, destination.x),
+      height: Math.max(drawn.y + drawn.height, destination.y + destination.height) - Math.min(drawn.y, destination.y) };
+    root.dataset.trKitchenBounds = JSON.stringify(swept);
+    const reservations = view.phase === 'tutorial' ? [] : panels.contentReservations();
+    root.dataset.trCardBounds = JSON.stringify(reservations);
+    return wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
+      swept, [...panels.labels.map(label => label.sprite), ...panels.reservedSprites]).concat(reservations));
+  };
   boundsReady = true;
   currentBounds?.(measureContent);
   return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); const occluderTextures = occluders.map(entry => entry.sprite.texture); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const texture of occluderTextures)texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };

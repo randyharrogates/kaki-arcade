@@ -37,6 +37,10 @@ export default defineConfig(
     rules: {
       // TypeScript reports undefined names itself, for .ts and for the type-checked .mjs tools.
       'no-undef': 'off',
+      'no-restricted-syntax': ['error', {
+        selector: 'ConditionalExpression:has(> .consequent:has(ImportExpression)):has(> .alternate:has(ImportExpression))',
+        message: 'D-472/T-30: use separate route loader functions so production preloads include each route stylesheet.',
+      }],
       eqeqeq: ['error', 'always'],
       'no-console': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',

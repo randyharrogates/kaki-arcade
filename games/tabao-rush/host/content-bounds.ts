@@ -22,8 +22,8 @@ export function wokContentBounds(root: ParentNode, width: number, height: number
   return root.querySelector('.tr-cook-picker:not([hidden]), .tr-level-select:not([hidden])') ? dom : [...dom, ...raster()];
 }
 
-/** Raster bounds remain in board coordinates, including the full floor and diagnostic line. */
-export function rasterContentBounds<T extends { visible: boolean; alpha: number; getBounds(): ContentBox; children?: readonly T[] }>(children: readonly T[], background: T, floor: ContentBox, plaques: readonly T[] = []): ContentBox[] {
+/** Raster bounds remain in board coordinates, including the full drawn kitchen and diagnostic line. */
+export function rasterContentBounds<T extends { visible: boolean; alpha: number; getBounds(): ContentBox; children?: readonly T[] }>(children: readonly T[], background: T, kitchen: ContentBox, plaques: readonly T[] = []): ContentBox[] {
   const boxes: ContentBox[] = [];
   const visit = (child: T) => {
     if (child === background || plaques.includes(child) || !child.visible || child.alpha <= 0) return;
@@ -34,7 +34,7 @@ export function rasterContentBounds<T extends { visible: boolean; alpha: number;
     if (b.width > 0 && b.height > 0) boxes.push({ x: b.x, y: b.y, width: b.width, height: b.height });
   };
   children.forEach(visit);
-  boxes.push(floor);
+  boxes.push(kitchen);
   boxes.push({ x: tv.safeMargin, y: space[34], width: tv.width / 2, height: space[21] });
   return boxes;
 }
@@ -42,11 +42,15 @@ export function rasterContentBounds<T extends { visible: boolean; alpha: number;
 /** TR-032/TR-034/TR-042: fit the complete wall, brackets and south trim into
  * the remaining safe area, starting at the 55px margin with 5px clearance;
  * cards start at ROUTE_CARD.y, with 5px clearance above them. */
-export function kitchenFit(width: number, height: number, versus = false) {
+export function kitchenDrawnBounds(width: number, height: number, versus = false) {
   const project = versus ? versusProjectY : projectY;
   const northClearance=versus?space[5]:space[13];
   const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-northClearance,
     width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+northClearance+space[13]};
+  return source;
+}
+export function kitchenFit(width: number, height: number, versus = false) {
+  const source = kitchenDrawnBounds(width, height, versus);
   const top=space[55]+space[5]+(versus?space[55]:0), bottom=cardLayout(versus).y-space[5];
   const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
   // HUD uses the card row; it never changes the kitchen fit.
@@ -61,4 +65,9 @@ export const HUD_VALUE_SIZE=tvType.title, HUD_LABEL_SIZE=tvType.body;
 export const HUD_GOLD={x:cardLayout(true).x+cardLayout(true).width+space[8]+space[55]+space[21],y:cardLayout(true).y,width:301,height:space[89]};
 export function tvTopReservations(versus: boolean) {
   return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[HUD_GOLD,teamHudPlacement(0),teamHudPlacement(1)]:[])];
+}
+
+/** PLAT-034: tutorial destination is independent of the picker's current stage fit. */
+export function tutorialKitchenBounds(source: ContentBox, offset: number): ContentBox {
+  return { ...source, x: source.x - offset };
 }

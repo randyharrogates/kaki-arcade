@@ -1,0 +1,113 @@
+import { expect, it, vi, afterEach } from 'vitest';
+import type { VNode } from 'preact';
+import { fadeChip } from './room-code-fade';
+import { RoomCode } from './room-code';
+import type { adaptiveCorner } from './room-code-layout';
+import { kitchenDrawnBounds, kitchenFit } from '../../../games/tabao-rush/host/content-bounds';
+import { panelContentReservations } from '../../../games/tabao-rush/host/panels';
+import { roomSlot } from '../../../games/tabao-rush/host/card-layout';
+
+// Execute the component's measurement and reveal layout effects in Node, without a DOM.
+const hooks = vi.hoisted(() => ({ states: [] as unknown[], refs: [] as { current: unknown }[],
+  stateIndex: 0, refIndex: 0, effects: [] as (() => unknown)[], measure: vi.fn() }));
+vi.mock('./room-code-measure', () => ({ measureContent: hooks.measure, subscribeContentBounds: vi.fn() }));
+vi.mock('preact/hooks', () => ({
+  useState: (initial: unknown) => {
+    const index = hooks.stateIndex++;
+    if (!(index in hooks.states)) hooks.states[index] = typeof initial === 'function' ? (initial as () => unknown)() : initial;
+    return [hooks.states[index], (next: unknown) => { hooks.states[index] = typeof next === 'function' ? (next as (old: unknown) => unknown)(hooks.states[index]) : next; }];
+  },
+  useRef: (initial: unknown) => hooks.refs[hooks.refIndex++] ?? (hooks.refs[hooks.refIndex - 1] = { current: initial }),
+  useMemo: (make: () => unknown) => make(),
+  useEffect: vi.fn(), useLayoutEffect: (effect: () => unknown) => { hooks.effects.push(effect); },
+}));
+afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
+function harness(boxes: Parameters<typeof adaptiveCorner>[0]) {
+  hooks.states = []; hooks.refs = []; hooks.measure.mockReturnValue(boxes);
+  let settle: () => void = () => undefined;
+  vi.stubGlobal('window', { setTimeout: vi.fn((callback: () => void) => { settle = callback; return 1; }) });
+  const displays = { get: () => ({ gameId: 'tabao-rush', Screen: () => null, view: { phase: 'tutorial' } }) } as unknown as Parameters<typeof RoomCode>[0]['displays'];
+  const render = () => {
+    hooks.stateIndex = 0; hooks.refIndex = 0; hooks.effects = [];
+    return RoomCode({ displays, codeGroups: ['ABCD', 'EFGH'], joinLink: '', playing: true });
+  };
+  render();
+  const chip = { style: { visibility: '' }, querySelector: () => null, removeAttribute: vi.fn() };
+  const live = hooks.refs[0];
+  if (!live) throw Error('Missing live chip ref');
+  live.current = chip;
+  const measure = () => { const effect = hooks.effects[1]; if (!effect) throw Error('Missing measurement effect'); effect(); };
+  const reveal = () => { const effect = hooks.effects[2]; if (!effect) throw Error('Missing visibility effect'); effect(); };
+  return { render, measure, reveal, chip, settle: () => { settle(); } };
+}
+it('PLAT-034 measured tutorial bottom-left reveals without rechecking stale bounds', () => {
+  const source = kitchenDrawnBounds(8, 6);
+  const h = harness([{ ...source, x: source.x - Math.round((1920 - 1187) / 2) }, { x: 1208, y: 55, width: 657, height: 970 }]);
+  h.measure(); h.render();
+  hooks.measure.mockReturnValue([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.reveal();
+  expect(hooks.states[3]).toMatchObject({ corner: 'bottom-left' });
+  expect(h.chip.style.visibility).toBe('');
+  expect(hooks.measure).toHaveBeenCalledTimes(1);
+});
+it('PLAT-034 blocked content renders a visible compact top-right fallback', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.measure();
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.settle();
+  const tree = h.render(); h.reveal();
+  const aside = (tree?.props as { children: VNode }).children;
+  expect(aside.props).toMatchObject({ 'data-fit': 'fallback', 'data-compact': 'true', 'data-corner': 'top-right' });
+  expect(h.chip.style.visibility).toBe('');
+  const placed = hooks.states[3];
+  h.measure();
+  expect(hooks.states[3]).toBe(placed);
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.settle(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('');
+});
+it('PLAT-034 unsafe stale chip hides only until the immediate kitchen placement commits', () => {
+  const h = harness([]); h.measure(); h.render(); h.reveal();
+  hooks.measure.mockReturnValue([kitchenFit(11, 6).bounds, ...panelContentReservations(false, true)]);
+  h.measure();
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.render(); h.reveal();
+  expect(hooks.states[3]).toMatchObject({ rect: roomSlot() });
+  expect(h.chip.style.visibility).toBe('');
+  const placed = hooks.states[3];
+  h.measure();
+  expect(hooks.states[3]).toBe(placed);
+  expect(h.chip.style.visibility).toBe('');
+});
+
+it('PLAT-034 real switch sweep, cards and exiting tutorial rail hide provisional fallback until settled', () => {
+  const h = harness([]); h.measure(); h.render(); h.reveal();
+  const sweep = { x: -88, y: 60, width: 1692.6432531322764, height: 779 };
+  hooks.measure.mockReturnValue([sweep, ...panelContentReservations(false, true), { x: 1208, y: 55, width: 657, height: 970 }]);
+  h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.settle(); h.render(); h.reveal();
+  expect(hooks.states[3]).toMatchObject({ fallback: true, corner: 'top-right' });
+  expect(h.chip.style.visibility).toBe('');
+});
+it('PLAT-034 Rabakz-style provider re-registration preserves a safe crossfade through two immediate measures', () => {
+  const h = harness([]); h.measure(); h.render(); h.reveal();
+  const cancel = vi.fn();
+  const animation = () => ({ cancel, finished: new Promise<void>(() => undefined) });
+  const remove = vi.fn();
+  const old = { style: { left: '55px', top: '55px', width: '301px', height: '89px' }, dataset: {}, setAttribute: vi.fn(), remove, animate: animation } as unknown as HTMLElement;
+  const incoming = vi.fn(animation);
+  const current = { parentElement: { append: vi.fn() }, animate: incoming } as unknown as HTMLElement;
+  const cleanup = fadeChip(old, current);
+  const stop = vi.fn(cleanup);
+  const snapshot = hooks.refs[1]; if (!snapshot) throw Error('Missing snapshot'); snapshot.current = old;
+  const owner = hooks.refs[2]; if (!owner) throw Error('Missing fade owner'); owner.current = stop;
+  const placed = hooks.states[3];
+  h.measure(); h.render(); h.measure();
+  expect(hooks.states[3]).toBe(placed);
+  expect(stop).not.toHaveBeenCalled();
+  expect(remove).not.toHaveBeenCalled();
+  expect(cancel).not.toHaveBeenCalled();
+  expect(incoming).toHaveBeenCalledOnce();
+  cleanup();
+});

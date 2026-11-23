@@ -330,7 +330,18 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   const room=adaptiveCorner(boxes);expect('fallback' in room && room.fallback).toBe(false);
   for(const box of boxes)expect(intersects(room.rect,box)).toBe(false);
   const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
+  screen?.update({view:{...view,phase:'pick'},width:1920,height:1080});
   screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
+  // PLAT-034: the picker still holds the old fit; reserve the tutorial destination too.
+  const { kitchenDrawnBounds } = await import('./content-bounds');
+  const source = kitchenDrawnBounds(TUTORIAL_LEVEL.width, TUTORIAL_LEVEL.height);
+  const start = { x: source.x * fitted.scale + fitted.x, y: source.y * fitted.scale + fitted.y,
+    width: source.width * fitted.scale, height: source.height * fitted.scale };
+  const target = { ...source, x: source.x - 367 };
+  const x = Math.min(start.x, target.x), y = Math.min(start.y, target.y);
+  expect((provider as unknown as ContentBounds)()).toContainEqual({ x, y,
+    width: Math.max(start.x + start.width, target.x + target.width) - x,
+    height: Math.max(start.y + start.height, target.y + target.height) - y });
   expect(labels.every(n=>!n.visible)).toBe(true);
   screen?.destroy();
 });
