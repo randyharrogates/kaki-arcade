@@ -37,7 +37,7 @@ COUNTS = {a: v['count'] for a, v in C.ACTIONS.items()}
 PROPS = {}
 HANDS = {}
 HAND_MESHES = []
-HAND_SCALES = {}
+ROUND_ARM_SCALES = {}
 NOZZLE = None
 TIMINGS = {'bodyAndMasks': 0.0, 'headAndMasks': 0.0, 'reference': 0.0}
 MASK_EDGE_TOLERANCE = 16 / 255
@@ -54,15 +54,23 @@ def build():
     K.STYLE = 'matte'
     created = []
     finish = K._fin
+    ball = K.ball
+    spheres = []
+    def capture_ball(*args, **kwargs):
+        obj = ball(*args, **kwargs)
+        spheres.append(obj)
+        return obj
     def capture(*args, **kwargs):
         obj = finish(*args, **kwargs)
         created.append(obj)
         return obj
     K._fin = capture
+    K.ball = capture_ball
     try:
         root = K.cook('matte', 'cap', same_body=True, apron='#FFFFFF')
     finally:
         K._fin = finish
+        K.ball = ball
     bpy.context.view_layer.update()
     meshes = created
     # Identify the head by the first head sphere in the helper's ordered construction.
@@ -109,6 +117,8 @@ def build():
         obj.parent_type = 'BONE'
         obj.parent_bone = bone
         obj.matrix_world = world
+        if bone.startswith('arm_') and obj in spheres:
+            ROUND_ARM_SCALES[obj] = obj.scale.copy()
     bpy.data.objects.remove(root, do_unlink=True)
     rig.animation_data_create()
     actions = {}
@@ -155,7 +165,8 @@ def build():
         wrist = min((obj for obj in body if obj.parent_bone == 'arm_'+side),
                     key=lambda obj: (obj.matrix_world.translation-hand.matrix_world.translation).length)
         HAND_MESHES.append(wrist)
-        HAND_SCALES[wrist] = wrist.scale.copy()
+        # All arm balls (sleeve, limb end caps and wrists) were registered
+        # above. Only the cone between them should stretch for carry reach.
     make_props(rig, body)
     K.lights()
     # Configure with the same camera geometry as K.render, without rendering here.
@@ -208,8 +219,10 @@ def pose(rig, actions, action, frame, direction):
     rig.animation_data.action_slot = actions[action].slots[0]
     rig.rotation_euler.z = math.radians(direction * 45)
     bpy.context.scene.frame_set(frame + 1)
-    # Extend the toy arm reach for a two-handed grip; keep wrist spheres round.
-    for wrist, rest_scale in HAND_SCALES.items():
+    # Extend the limb reach; keep shoulder, end-cap and wrist spheres round.
+    # TR-034: stretched shoulder balls protruded beyond the head cover and
+    # received black head shadows in carry A south/5 (B also stretches arms).
+    for wrist, rest_scale in ROUND_ARM_SCALES.items():
         wrist.scale.z = rest_scale.z / rig.pose.bones[wrist.parent_bone].scale.y
     bpy.context.view_layer.update()
     bpy.context.evaluated_depsgraph_get().update()

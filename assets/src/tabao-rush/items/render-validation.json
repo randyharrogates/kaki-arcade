@@ -1,7 +1,7 @@
 {
   "item-rice-raw": {
-    "opaquePixels": 2322,
-    "luminanceVariance": 0.029699320764203237
+    "opaquePixels": 1594,
+    "luminanceVariance": 0.058752764827751575
   },
   "item-rice-cooked": {
     "opaquePixels": 2346,
@@ -17,7 +17,7 @@
   },
   "item-chicken-chopped": {
     "opaquePixels": 1827,
-    "luminanceVariance": 0.03427194143460817
+    "luminanceVariance": 0.024591476693356897
   },
   "item-cucumber-raw": {
     "opaquePixels": 1355,
@@ -61,7 +61,7 @@
   },
   "item-laksa-broth-raw": {
     "opaquePixels": 3222,
-    "luminanceVariance": 0.01624507263684354
+    "luminanceVariance": 0.030603689048391506
   },
   "item-laksa-broth-cooked": {
     "opaquePixels": 3222,
@@ -133,7 +133,7 @@
   },
   "container-plate-dirty": {
     "opaquePixels": 4076,
-    "luminanceVariance": 0.028326360737125876
+    "luminanceVariance": 0.028326420679658567
   },
   "container-bowl-clean": {
     "opaquePixels": 3328,
@@ -157,7 +157,7 @@
   },
   "dish-chicken-rice-plated": {
     "opaquePixels": 4040,
-    "luminanceVariance": 0.025673012991588168
+    "luminanceVariance": 0.025321134579872864
   },
   "dish-char-kway-teow-plated": {
     "opaquePixels": 4039,
@@ -185,7 +185,7 @@
   },
   "icon-chicken-rice": {
     "opaquePixels": 1130,
-    "luminanceVariance": 0.048827149790270835
+    "luminanceVariance": 0.04490930706334001
   },
   "icon-char-kway-teow": {
     "opaquePixels": 946,
@@ -217,7 +217,7 @@
   },
   "portion-chicken-chopped": {
     "opaquePixels": 679,
-    "luminanceVariance": 0.010531209283743428
+    "luminanceVariance": 0.00628644319456063
   },
   "portion-cucumber-chopped": {
     "opaquePixels": 386,

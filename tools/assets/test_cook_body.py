@@ -52,7 +52,7 @@ class CookBodyTests(unittest.TestCase):
         context = types.SimpleNamespace(scene=scene,
             view_layer=types.SimpleNamespace(update=lambda: events.append('view-layer')),
             evaluated_depsgraph_get=lambda: graph)
-        namespace = {'HAND_SCALES': {}, 'bpy': types.SimpleNamespace(context=context), 'math': __import__('math'),
+        namespace = {'ROUND_ARM_SCALES': {}, 'bpy': types.SimpleNamespace(context=context), 'math': __import__('math'),
                      'project': lambda point: point}
         exec(compile(ast.Module(body=functions, type_ignores=[]), 'cook-pose', 'exec'), namespace)
         action = types.SimpleNamespace(slots=['walk-slot'])

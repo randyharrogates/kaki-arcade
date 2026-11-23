@@ -14,6 +14,55 @@ class CarryTests(unittest.TestCase):
         self.assertEqual(b['args'][-2:],['--carry-option','b'])
         self.assertEqual(a['script'],'cook_walk.py')
 
+    def test_arm_balls_keep_round_bounds_in_every_carry_pose(self):
+        # Execute the real Blender pose updater with minimal stand-ins. Without
+        # compensation the shoulder's .0945 radius becomes .2835 in A and
+        # .2646 in B, outside the head cover. Check all arm-ball roles, not just
+        # the wrist: kalib.limb also creates a second ball at the shoulder.
+        import ast
+        import types
+        from pathlib import Path
+        tree = ast.parse(Path(__file__).with_name('cook.py').read_text())
+        pose = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'pose')
+        class Ball:
+            def __init__(self, side):
+                self.parent_bone = 'arm_'+side
+                self.scale = types.SimpleNamespace(z=1.)
+        balls = {Ball(side): types.SimpleNamespace(z=radius)
+                 for side in ('l','r') for radius in (.0945,.07,.0644,.09)}
+        graph = types.SimpleNamespace(update=lambda: None)
+        context = types.SimpleNamespace(
+            scene=types.SimpleNamespace(frame_set=lambda f: None),
+            view_layer=graph, evaluated_depsgraph_get=lambda: graph)
+        ns = dict(ROUND_ARM_SCALES=balls, math=math,
+                  bpy=types.SimpleNamespace(context=context))
+        exec(compile(ast.Module(body=[pose],type_ignores=[]),'pose','exec'),ns)
+        action = types.SimpleNamespace(slots=[None])
+        for option, grip in C.CARRY_OPTIONS.items():
+            bones = {name: types.SimpleNamespace(scale=types.SimpleNamespace(y=channels[2][1]))
+                     for name, channels in grip.items()}
+            rig = types.SimpleNamespace(pose=types.SimpleNamespace(bones=bones),
+                animation_data=types.SimpleNamespace(),rotation_euler=types.SimpleNamespace())
+            for facing in range(8):
+                for frame in range(8):
+                    ns['pose'](rig,{'carry-walk':action},'carry-walk',frame,facing)
+                    for ball, rest in balls.items():
+                        # Parent Y stretches object-local Z (vertical rest
+                        # bones). Product is the actual ellipsoid semiaxis.
+                        radius = ball.scale.z*bones[ball.parent_bone].scale.y
+                        self.assertAlmostEqual(radius,rest.z)
+                        # A sphere has the same projected support in every
+                        # facing and after any spine/arm rigid rotation.
+                        self.assertLessEqual(radius,.0945)
+                        self.assertGreater(rest.z*bones[ball.parent_bone].scale.y,
+                                           radius, (option,facing,frame))
+        # Pin capture/registration too: an unregistered shoulder would make
+        # the mock updater pass while leaving the actual model stretched.
+        source = Path(__file__).with_name('cook.py').read_text()
+        self.assertIn('K.ball = capture_ball', source)
+        self.assertIn("if bone.startswith('arm_') and obj in spheres:", source)
+        self.assertIn('ROUND_ARM_SCALES[obj] = obj.scale.copy()', source)
+
     def test_each_option_fixed_grip_and_unchanged_legs(self):
         original=C.CARRY
         try:

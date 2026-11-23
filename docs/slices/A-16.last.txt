@@ -1,12 +1,12 @@
-A-16 round 7 — D-455 / TR-034 carry pose scripts/runtime implemented; render review pending.
-A overhead and B chest grip; existing walk legs, fixed grip, stopped-distance idle.
-Held/release positions use Blender hand socket; 64 preloaded wrist layers cover items.
-Carry takes priority over work/recovery; round-6 plaque/crop/flight depth retained.
-Carry board: all 8 looks × 8 facings × 8 samples, 1920/1280, resumable A/B.
-Cost JSON: conservative +16.78 MB; --pack measures atlas deltas and gates PERF-023/024.
-159/160 targeted TS tests passed; station-cue sweep timed out twice at unchanged 20 s.
-19 pose + 2 carry-board + 9 cook-body Python tests passed; py_compile passed.
-Both tsc builds, changed TS ESLint and design lint passed.
-Exact integrator render/board/candidate-pack/production-pack commands: A-16.md round 7.
-Evidence: uat/evidence/A-16-item-legibility/round-7/; no Blender/browser/git/whole verify.
-Requests: rendered grip/TV review, board choice, station-cue metadata assertion owner update.
+A-16 round 8 — TR-034 / D-455 carry arm sphere geometry fix.
+Input folder has README only; log/PNGs were cleaned up, so pixels not inspectable.
+Likely cavity cause: carry stretched sleeve + limb end-cap balls 3× A / 2.8× B.
+Keep all arm balls round; only connecting cones extend; grip sockets unchanged.
+Integrator make_props fix preserved; compare .99 and all pose coverage unchanged.
+Regression executes real pose updater for both options × 8 facings × 8 samples.
+19 pose + 3 carry-board tests pass; py_compile passes.
+Cook-body 8/9 pass: existing stamp assertion fails on missing aborted carry stamp.
+Pyflakes unavailable; careful read of all four requested scripts found no more names.
+Exact carry render and A/B board commands: A-16.md round 8; Blender pass pending.
+Evidence: uat/evidence/A-16-item-legibility/round-8/; no TS/assets/stamp edits.
+No Blender/browser/whole verify/git mutation; integrator render/visual review needed.
