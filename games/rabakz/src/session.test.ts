@@ -1,6 +1,5 @@
 // C-10 review: Rabakz run through createSession and the harness with identical inputs.
-import { describe, expect, it, vi } from 'vitest';
-import * as simCore from '@kaki/sim-core';
+import { describe, expect, it } from 'vitest';
 import { applyPhoneEvent } from '@kaki/platform';
 import { QUESTION_DATA, questionData, rabakz } from './index';
 import type { Question } from './index';
@@ -88,39 +87,66 @@ it('PLAT-008 RZ-014 late seat waits safely, starts next question at zero and pre
 });
 
 
-it('RZ-004 emits drops held in reveal before the next real question starts', () => {
-  // Preserve all discard-correction assertions in the explicit custom-loop fallback.
-  const create = simCore.createSimLoop;
-  const discard = vi.spyOn(simCore, 'createSimLoop').mockImplementation(options => create({ ...options, retainBacklog: false }));
-  try {
-    const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
-    t.session.advance(200); // starts the phone resend throttle
-    t.tap('seat-1', 'skip', 'skip');
-    t.session.advance(1000 / 60);
-    expect(t.session.state?.phase).toBe('reveal');
-    t.session.advance(1000 / 60 * 8); // hold a 33 ms remainder in reveal
-    expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
-    t.session.advance(200); // threshold crossed before the phone throttle expires
-    expect(t.session.state?.phase).toBe('reveal');
-    const corrections = t.events.filter(e => e.type === 'clock-resync');
-    expect(corrections).toHaveLength(2);
-    expect(corrections[1]?.droppedMs).toBeCloseTo(1000 / 60 * 8);
-    const deliveredInReveal = t.events.length;
-    for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
-    expect(t.session.state).toMatchObject({ phase: 'question', round: 1 });
-    expect(t.events).toHaveLength(deliveredInReveal);
-    // A sub-threshold reveal remainder cannot suppress a later in-question stall.
-    t.tap('seat-1', 'skip', 'skip');
-    t.session.advance(1000 / 60);
-    t.session.advance(1000 / 60 * 8);
-    expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
-    for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
-    expect(t.session.state).toMatchObject({ phase: 'question', round: 2 });
-    t.session.advance(8000);
-    const later = t.events.filter(e => e.type === 'clock-resync');
-    expect(later).toHaveLength(3);
-    expect(later[2]?.droppedMs).toBeCloseTo(7900 + 1000 / 60 * 2);
-  } finally { discard.mockRestore(); }
+it('RZ-004 production overflow in reveal is delivered before the next question', () => {
+  const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
+  t.session.advance(1200); // overflow starts the phone resend throttle
+  for (let i = 0; i < 12; i++) t.session.advance(1000 / 60); // repay before reveal
+  t.tap('seat-1', 'skip', 'skip');
+  t.session.advance(1000 / 60);
+  expect(t.session.state?.phase).toBe('reveal');
+  t.session.advance(1000 + 1000 / 60 * 8); // retain 1 s, hold a 33 ms drop remainder
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
+  t.session.advance(200); // cross the threshold while still in reveal
+  expect(t.session.state?.phase).toBe('reveal');
+  const corrections = t.events.filter(e => e.type === 'clock-resync');
+  expect(corrections).toHaveLength(2);
+  expect(corrections[1]?.droppedMs).toBeCloseTo(1000 / 60 * 8);
+  const delivered = t.events.length;
+  for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
+  expect(t.session.state).toMatchObject({ phase: 'question', round: 1 });
+  expect(t.events).toHaveLength(delivered);
+  // A sub-threshold reveal remainder cannot suppress a later question's correction.
+  t.tap('seat-1', 'skip', 'skip');
+  t.session.advance(1000 / 60);
+  t.session.advance(1000 + 1000 / 60 * 8);
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
+  for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
+  expect(t.session.state).toMatchObject({ phase: 'question', round: 2 });
+  t.session.advance(8000);
+  const later = t.events.filter(e => e.type === 'clock-resync');
+  expect(later).toHaveLength(3);
+  expect(later[2]?.droppedMs).toBeCloseTo(6900 + 1000 / 60 * 2);
+});
+
+it('RZ-004 a repayable stall closes at 20 seconds and preserves the full reveal', () => {
+  const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
+  // 600 ms is retained entirely, then repaid within six steps per frame.
+  t.session.advance(600);
+  for (let i = 0; i < 1163; i++) t.session.advance(1000 / 60);
+  expect(t.session.state).toMatchObject({ phase: 'question', elapsed: 1199 });
+  t.session.advance(1000 / 60);
+  expect(t.session.state).toMatchObject({ phase: 'reveal', elapsed: 0, round: 0 });
+  for (let i = 0; i < 60; i++) t.session.advance(1000 / 60);
+  expect(t.session.state).toMatchObject({ phase: 'reveal', round: 0 });
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(0);
+});
+
+it('RZ-006 repayment judges the same-time window by real receive times', () => {
+  const t = twin({ game: rabakz, seed: 7, players: 3, settings, context });
+  t.session.advance(600);
+  const right = String(t.session.state?.questions[0]?.correct);
+  const tap = (seat: number, receivedAt: number) => { t.transport.receive({ type: 'tap', connectionId: `c${String(seat)}`,
+    action: { control: 'answer', value: right, revision: t.transport.lastLayout.get(`c${String(seat)}`)?.revision ?? -1 }, receivedAt }); };
+  tap(1, 600);
+  t.session.advance(1000 / 60);
+  tap(2, 849);
+  tap(3, 851);
+  const before = t.session.step;
+  // Both taps arrived between frames; wall time reaches the later receipt while debt remains.
+  t.session.advance(851 - (600 + 1000 / 60));
+  expect(t.session.step - before).toBe(6);
+  expect(t.session.state?.winners.map(player => player.info.id)).toEqual(['seat-1', 'seat-2']);
+  expect(t.session.state?.firstCorrectAt).toBe(600);
 });
 
 it('RZ-012 D-371 free-for-all started with four stays free-for-all after running joins to eight', () => {

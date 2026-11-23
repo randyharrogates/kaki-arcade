@@ -1,0 +1,21 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c/games/rabakz/src/session.test.ts
+  128:53  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c/packages/controller-kit/src/layout-renderer.test.ts
+  445:120  error  Unnecessary optional chain on a non-nullish value                             @typescript-eslint/no-unnecessary-condition
+  445:142  error  Passing a string to String() does not change the type or value of the string  @typescript-eslint/no-unnecessary-type-conversion
+  445:166  error  Unnecessary optional chain on a non-nullish value                             @typescript-eslint/no-unnecessary-condition
+  789:120  error  Unnecessary optional chain on a non-nullish value                             @typescript-eslint/no-unnecessary-condition
+  789:142  error  Passing a string to String() does not change the type or value of the string  @typescript-eslint/no-unnecessary-type-conversion
+  789:166  error  Unnecessary optional chain on a non-nullish value                             @typescript-eslint/no-unnecessary-condition
+  827:120  error  Unnecessary optional chain on a non-nullish value                             @typescript-eslint/no-unnecessary-condition
+  827:142  error  Passing a string to String() does not change the type or value of the string  @typescript-eslint/no-unnecessary-type-conversion
+  827:166  error  Unnecessary optional chain on a non-nullish value                             @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c/packages/platform/src/session/clock-fidelity.test.ts
+  23:3  error  Unexpected console statement  no-console
+
+✖ 11 problems (11 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

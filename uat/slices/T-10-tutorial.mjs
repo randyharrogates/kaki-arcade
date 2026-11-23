@@ -37,6 +37,7 @@ async function counter(h, phone, id, x, south=false, cucumber=false) {
   // The last small correction can leave the cook facing diagonally, with no target tile.
   // Push straight towards the counter until the cook has a target to act on.
   const stick = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick');
+  await h.until(async () => await stick.count() === 1, { label: 'Exactly one live stick', timeoutMs: 5000 });
   assert.equal(await stick.count(), 1, 'Exactly one live stick');
   const box = await stick.boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

@@ -11,7 +11,8 @@ export const DEFAULT_STEP_MS = 1000 / 60;
  * Most steps one advance may run. 6 steps is 100 ms, the longest frame docs/PERFORMANCE.md
  * tolerates anywhere (PERF-002); anything longer is a stall, and the time beyond the cap is
  * discarded by default. Production sessions retain the excess as debt, repaid over later
- * frames within this same per-frame budget. Neither policy runs an unbounded frame.
+ * frames within this same per-frame budget, up to maxBacklogMs; overflow is discarded.
+ * Neither policy runs an unbounded frame.
  */
 export const DEFAULT_MAX_CATCH_UP_STEPS = 6;
 
@@ -26,6 +27,8 @@ export interface StepClockOptions {
   maxCatchUpSteps?: number;
   /** Keep excess whole steps as debt for later frames instead of discarding time. */
   retainBacklog?: boolean;
+  /** Maximum retained debt in milliseconds. Default 1000. */
+  maxBacklogMs?: number;
   /**
    * When above 0, an elapsed time within this many milliseconds of a whole number of steps is
    * treated as exactly that many. A 60 Hz display reports frames of 16.6 to 16.8 ms; without
@@ -41,6 +44,7 @@ export interface StepClock {
   readonly stepMs: number;
   readonly maxCatchUpSteps: number;
   readonly retainBacklog: boolean;
+  readonly maxBacklogMs: number;
   readonly snapToleranceMs: number;
   /** Real time received but not yet simulated. May include whole steps when retainBacklog is enabled. */
   accumulatorMs: number;
@@ -60,6 +64,8 @@ export interface StepClock {
 export function createStepClock(options: StepClockOptions = {}): StepClock {
   const stepMs = options.stepMs ?? DEFAULT_STEP_MS;
   const maxCatchUpSteps = options.maxCatchUpSteps ?? DEFAULT_MAX_CATCH_UP_STEPS;
+  const maxBacklogMs = options.maxBacklogMs ?? 1000;
+  if (!Number.isFinite(maxBacklogMs) || maxBacklogMs < 0) throw new RangeError('maxBacklogMs must be finite and non-negative');
   const snapToleranceMs = options.snapToleranceMs ?? 0;
   if (!(stepMs > 0) || !Number.isFinite(stepMs)) {
     throw new RangeError(`stepMs must be a positive number, got ${String(stepMs)}`);
@@ -74,6 +80,7 @@ export function createStepClock(options: StepClockOptions = {}): StepClock {
     stepMs,
     maxCatchUpSteps,
     retainBacklog: options.retainBacklog ?? false,
+    maxBacklogMs,
     snapToleranceMs,
     accumulatorMs: 0,
     steps: 0,
@@ -110,7 +117,13 @@ export function advanceClock(clock: StepClock, elapsedMs: number): number {
     steps = clock.maxCatchUpSteps;
   }
 
-  let alpha = (accumulator % stepMs) / stepMs;
+  if (clock.retainBacklog && accumulator > clock.maxBacklogMs) {
+    dropped += accumulator - clock.maxBacklogMs;
+    accumulator = clock.maxBacklogMs;
+  }
+
+  const remainder = accumulator % stepMs;
+  let alpha = stepMs - remainder < EPSILON_MS ? 0 : remainder / stepMs;
   if (alpha >= 1) alpha = 0;
 
   clock.accumulatorMs = accumulator;

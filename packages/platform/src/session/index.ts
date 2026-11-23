@@ -348,7 +348,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     const checked = validateSettings(schema, mergeSettings(schema, o.settings));
     if (!checked.ok) { operation = 'settings: ' + checked.errors.join('; '); throw new Error(operation); }
     const initialState = o.game.init(o.seed, seats.map(s => s.player), checked.settings, o.context);
-    loop = (o.loop ?? createSimLoop)({ initialState, stepMs: STEP_MS, retainBacklog: true,
+    loop = (o.loop ?? createSimLoop)({ initialState, stepMs: STEP_MS, retainBacklog: true, maxBacklogMs: 1000,
       sampleInputs() {
         if (ended || paused || !enough()) throw INTERRUPTED;
         operation = 'sample';

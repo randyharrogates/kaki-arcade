@@ -1,0 +1,71 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c
+
+ ❯ games/rabakz/src/session.test.ts (9 tests | 1 failed) 6091ms
+   × RZ-006 repayment judges the same-time window by real receive times 60ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/src/session.test.ts > RZ-006 repayment judges the same-time window by real receive times
+AssertionError: expected [ { …(11) }, { …(11) } ] to deeply equal [ 'seat-1', 'seat-2' ]
+
+- Expected
++ Received
+
+  [
+-   "seat-1",
+-   "seat-2",
++   {
++     "answers": [],
++     "eligible": true,
++     "gained": 0,
++     "incarnation": 0,
++     "info": {
++       "colour": "seat-1",
++       "id": "seat-1",
++       "name": "Guest 1",
++       "seat": 1,
++     },
++     "joinedMidGame": false,
++     "pick": null,
++     "privateRevision": 0,
++     "score": 0,
++     "skipped": false,
++     "streak": 0,
++   },
++   {
++     "answers": [],
++     "eligible": true,
++     "gained": 0,
++     "incarnation": 1,
++     "info": {
++       "colour": "seat-2",
++       "id": "seat-2",
++       "name": "Guest 2",
++       "seat": 2,
++     },
++     "joinedMidGame": false,
++     "pick": null,
++     "privateRevision": 0,
++     "score": 0,
++     "skipped": false,
++     "streak": 0,
++   },
+  ]
+
+ ❯ games/rabakz/src/session.test.ts:135:36
+    133|   tap(3, 851);
+    134|   t.session.advance(1000 / 60);
+    135|   expect(t.session.state?.winners).toEqual(['seat-1', 'seat-2']);
+       |                                    ^
+    136|   expect(t.session.state?.firstCorrectAt).toBe(600);
+    137| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 196 passed (197)
+   Start at  20:48:49
+   Duration  7.40s (transform 2.08s, setup 0ms, import 2.37s, tests 11.08s, environment 1ms)
+

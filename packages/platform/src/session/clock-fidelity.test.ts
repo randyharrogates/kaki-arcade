@@ -20,6 +20,7 @@ it.each([
   const rate = t.session.step * STEP_MS / realMs;
   expect(Math.abs(rate - 1)).toBeLessThanOrEqual(0.01);
   expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(0);
+  // eslint-disable-next-line no-console
   console.info(JSON.stringify({ name, realSeconds: realMs / 1000, gameSeconds: t.session.step * STEP_MS / 1000, rate }));
 });
 
@@ -28,7 +29,7 @@ it('PLAT-032 debt is caught up exactly and pause discards debt without replaying
   t.session.advance(5000);
   expect(t.session.step).toBe(6);
   for (let i = 0; i < 60; i++) t.session.advance(STEP_MS);
-  expect(t.session.step).toBe(360);
+  expect(t.session.step).toBe(126);
   t.session.advance(5000);
   t.session.pause('seat-1');
   const before = t.session.step;

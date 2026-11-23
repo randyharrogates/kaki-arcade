@@ -1,0 +1,16 @@
+Round 11 final validation
+VITEST_MAX_WORKERS=2 for every Vitest run; no *.dom.test.ts selected.
+Changed files: initial 196/197 pass; corrected winner-object/ID comparison.
+Importer run: 20 files, 175 tests pass.
+Rabakz + layout revised run: 2 files, 64 tests pass.
+Additional importer run: 17 files pass, 1 fails; 205/206 tests pass. Includes final timestep fractional-alpha checks.
+Layout importer: 1 file, 5 tests pass.
+Final Rabakz receipt-order run: 1 file, 9 tests pass.
+Outstanding failure: apps/web/src/phone-message.test.ts:21 requires unchanged phone-route.tsx not to contain {view.notice}; it currently contains this in PhoneLive. Neither file changed. Assertion preserved.
+Final pnpm exec tsc -b: exit 0.
+Final pnpm exec tsc -b tsconfig.build.json: exit 0.
+Changed TypeScript ESLint: exit 0; final Rabakz ESLint: exit 0.
+Changed T-10 slice ESLint: exit 0.
+pnpm lint:design: exit 0, 794 files scanned.
+node --check uat/slices/T-10-tutorial.mjs: exit 0.
+No git commands, browser runs, whole-workspace tests or pnpm verify runs.

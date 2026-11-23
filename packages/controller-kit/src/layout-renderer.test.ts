@@ -16,7 +16,7 @@ vi.mock('preact/hooks',() => ({
 }));
 afterEach(() => { hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; hooks.deps = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
 function engine(layout:Layout,onOutput:(output:LayoutOutput) => void = vi.fn()) {
-  hooks.index = 0; hooks.effects = [];
+  hooks.index = 0; hooks.effects = []; hooks.deps = [];
   return LayoutEngine({ layout,viewport:{ width:844,height:390 }, area:{ width:844,height:322 },onOutput });
 }
 function children<P>(node:VNode<P>): VNode[] {
@@ -257,7 +257,7 @@ it('PP-004 full-layout exits own the private snapshot when both views change', (
   vi.stubGlobal('window',{ matchMedia:() => ({ matches:false }) });
   const root = new PrivateNode(), panel = new PrivateNode(); root.append(panel);
   const render = (next:boolean) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     return LayoutEngine({ layout:{ revision:1,controls:next ? [{ kind:'text',id:'watch',text:'Scores on the TV' }] : [] },privateView:{ revision:1,blocks:next ? [{ kind:'stat',label:'Score',value:0 }] : [{ kind:'cards',cards:[{ id:'one',label:'A',mark:'spade' }] }] },area:{ width:844,height:322 },viewport:{ width:844,height:390 },onOutput:vi.fn() });
   };
   render(false);
@@ -277,7 +277,7 @@ for (const [from,to] of [['cards','text'],['cards','stats'],['revealed','text'],
   vi.stubGlobal('ResizeObserver',class { observe() { /* manual geometry */ } disconnect() { /* no observer */ } });
   const root = new PrivateNode(), panel = new PrivateNode(); root.append(panel);
   const render = (name:string) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     const view = privateFixtures[name]; if (!view) throw new Error(`Missing private fixture ${name}`);
     return LayoutEngine({ layout:{ revision:1,controls:[] },privateView:view,area:{ width:844,height:390 },viewport:{ width:844,height:390 },onOutput:vi.fn() });
   };
@@ -304,7 +304,7 @@ it('CTRL-003 D-132 word-grid renderer mount agrees with pure placement at review
     const layout = layoutFixtures[name]; if (!layout) throw new Error(name);
     const area = { width,height:height-68 }, viewport = { width,height };
     const placed = placeController(layout,privateFixtures['grid-words'],area,false,{},viewport);
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     const words = privateFixtures['grid-words']; if (!words) throw new Error('Missing grid-words fixture');
     const node = LayoutEngine({ layout,privateView:words,area,viewport,onOutput:vi.fn() });
     expect((node.props as unknown as Record<string,unknown>)['data-fits']).toBe(String(placed.fits));
@@ -340,7 +340,7 @@ it('CTRL-003 restores live styles before a second private change 90 ms into a fa
   vi.stubGlobal('ResizeObserver',class { observe() { /* manual geometry */ } disconnect() { /* no observer */ } });
   const root = new PrivateNode(), panel = new PrivateNode(); root.append(panel); panel.append(new PrivateNode());
   const render = (name:string) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     LayoutEngine({ layout:{ revision:1,controls:[] },privateView:privateFixtures[name] ?? null,area:{ width:932,height:362 },viewport:{ width:932,height:430 },onOutput:vi.fn() });
   };
   const surface = new PrivateNode();
@@ -442,7 +442,12 @@ it('PP-005 CTRL-001 clips a shell-sized felt painter and retains its opaque pain
   const dispose = hooks.effects[4]?.(); hooks.effects[5]?.();
   expect(surface.style).toMatchObject({ ...paint,backgroundSize:'667px 375px',backgroundPosition:'0px 0px',left:'0px',top:`${String(rect.top-root.getBoundingClientRect().top)}px`,width:'667px',height:'375px' });
   engine({ revision:2,controls:[{ kind:'text',id:'watch',text:'Watch the TV' }] });
-  hooks.effects[5]?.();
+  const transitionEffect = hooks.effects.find((_, index) => {
+    const deps = hooks.deps[index];
+    return deps?.length === 1 && typeof deps[0] === 'string' && deps[0].includes(':');
+  });
+  expect(transitionEffect).toBeDefined();
+  transitionEffect?.();
   expect(surface.animations).toHaveLength(1);
   // Opacity animates, but the covering background itself keeps the shell's opaque colour.
   expect(surface.style.backgroundColor).toBe(paint.backgroundColor);
@@ -458,7 +463,7 @@ it('PP-005 CTRL-001 clips a shell-sized felt painter and retains its opaque pain
   expect(disconnect).toHaveBeenCalledOnce();
 });
 it.each([undefined, 'Bot 2'])('CTRL-003 picture targets retain accessible names, label fallback and token badge metadata (%s)', badgeLabel => {
-  hooks.index = 0; hooks.effects = [];
+  hooks.index = 0; hooks.effects = []; hooks.deps = [];
   const node = LayoutEngine({ layout:{revision:0,controls:[{kind:'grid',id:'pictures',rows:1,cols:1,cells:[{image:'portrait',label:'Portrait',colour:'seat-2',badge:{colour:'seat-1',text:'1',tick:true,...(badgeLabel ? {label:badgeLabel} : {})}}]}]}, images:{portrait:'/picture.webp','portrait-mask':'/mask.webp'},area:{width:844,height:314},viewport:{width:844,height:390},onOutput:vi.fn() });
   const wrapper=children(node)[1]; if(!wrapper)throw Error('Missing part');
   hooks.index=10;
@@ -656,7 +661,7 @@ it('CTRL-002 K-14 scaled every layout clears copied texture and restores it only
   const every = layoutFixtures.every;
   if (!every) throw Error('Missing every fixture');
   const render = (scaled:boolean) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     const tree = LayoutEngine({ layout:scaled ? every : { revision:1,controls:[] },
       area:{ width:667,height:307 },viewport:{ width:667,height:375 },onOutput:vi.fn() });
     const ref = hooks.refs[0]; if (!ref) throw Error('Missing root'); ref.current = root;
@@ -784,7 +789,12 @@ it.each(['lobby leader', 'lobby follower', 'paused', 'results', 'Ali Bomb watch'
   root.querySelector = () => null;
   const ref = hooks.refs[0]; if (!ref) throw Error('Missing engine ref'); ref.current = root;
   engine({ ...layout, revision: layout.revision + 1, controls: [...layout.controls, { kind: 'text', id: 'next', text: 'Next' }] });
-  hooks.effects[5]?.();
+  const transitionEffect = hooks.effects.find((_, index) => {
+    const deps = hooks.deps[index];
+    return deps?.length === 1 && typeof deps[0] === 'string' && deps[0].includes(':');
+  });
+  expect(transitionEffect).toBeDefined();
+  transitionEffect?.();
   expect(parent.children).toContain(old);
   expect(old.inert).toBe(true);
   expect(metadata.get('aria-hidden')).toBe('true');
@@ -820,7 +830,12 @@ it('CTRL-001 CTRL-003 transition keeps one live stick and its outgoing copy cann
   root.querySelector = () => null;
   const ref = hooks.refs[0]; if (!ref) throw Error('Missing engine ref'); ref.current = root;
   const next = engine({ ...layout, revision: 2, controls: [...layout.controls, { kind: 'text', id: 'lesson', text: 'Next lesson' }] });
-  hooks.effects[5]?.();
+  const transitionEffect = hooks.effects.find((_, index) => {
+    const deps = hooks.deps[index];
+    return deps?.length === 1 && typeof deps[0] === 'string' && deps[0].includes(':');
+  });
+  expect(transitionEffect).toBeDefined();
+  transitionEffect?.();
   expect(parent.children).toContain(old);
   expect(old.classes.has('ka-layout-ghost')).toBe(true);
   expect(old.inert).toBe(true);
