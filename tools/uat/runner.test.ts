@@ -34,6 +34,7 @@ vi.mock('./core.js', async importOriginal => {
 });
 vi.mock('./harness.js', () => ({ Harness: class {
   activeStep = undefined;
+  screenshots: string[] = [];
   set engines(value: { host: { engine: string; version: string }; phone: { engine: string; version: string } }) { state.engines = value; }
   init() { return Promise.resolve(); }
   abort() { /* Fake harness. */ }
@@ -175,4 +176,14 @@ it('NFR-TEST refuses completion when the evidence guard rejects an empty run', a
     expect(process.exitCode).toBe(1);
     expect(stderr.mock.calls.flat().join('')).toContain('no evidence captured');
   } finally { stderr.mockRestore(); process.exitCode = 0; }
+});
+
+it('NFR-PERF routes only perf extension scripts to perf evidence validation', async () => {
+  vi.mocked(assertEvidence).mockClear();
+  for (const script of ['/tmp/custom.mjs', process.cwd() + '/uat/performance/fake.mjs', process.cwd() + '/uat/perf/lobby-8.mjs']) {
+    await run(['F-08'], { script, execute: () => Promise.resolve() });
+  }
+  expect(vi.mocked(assertEvidence).mock.calls.map(call => call[2])).toEqual([
+    undefined, undefined, { kind: 'perf', screenshots: [] },
+  ]);
 });

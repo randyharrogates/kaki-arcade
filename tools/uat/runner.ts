@@ -118,7 +118,8 @@ export async function run(args = process.argv.slice(2), extension?: { production
       const slice = extension?.execute ?? builtInSlices[options.slice] ?? (await import(pathToFileURL(script).href) as { default: (harness: Harness) => Promise<void> }).default;
       await slice(harness); controller.signal.throwIfAborted(); harness.assertNoUnexpectedErrors();
       await harness.assertSize('completed-awaiting-visual-review');
-      await assertEvidence(evidence);
+      await assertEvidence(evidence, 0, extension && resolve(extension.script).startsWith(resolve(root, 'uat/perf') + '/')
+        ? { kind: 'perf', screenshots: harness.screenshots } : undefined);
       completed = true;
       if (options.keep) {
         process.stdout.write('Evidence captured. Keeping browsers and servers until Ctrl-C (configured overall timeout still applies).\n');
