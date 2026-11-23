@@ -28,7 +28,7 @@ it('TR-032 measures complete routes on every level, mode and TV size at the 34px
     const factor=viewport/1920;
     measurements.push({level:level.id,versus,viewport,dish,rows:rows.size,height,icons:layout[0]?.icons,kitchenScale:kitchenFit(level.width,level.height,versus).scale,cardWidth:ROUTE_CARD.width*factor,route:layout});
   }
-  const folder=new URL('../../../uat/evidence/T-26-recipe-guidance/round11/',import.meta.url);mkdirSync(folder,{recursive:true});writeFileSync(new URL('route-measurements.json',folder),JSON.stringify(measurements,null,2)+'\n');
+  const folder=new URL('../../../uat/evidence/T-26-recipe-guidance/round12/',import.meta.url);mkdirSync(folder,{recursive:true});writeFileSync(new URL('route-measurements.json',folder),JSON.stringify(measurements,null,2)+'\n');
 });
 it('TR-032 groups consecutive same-station ingredients and retains every operation',()=>{
   expect(routeChips('laksa').map(s=>s.word)).toEqual(['Soup broth, noodles','Plate · bowl','Serve']);

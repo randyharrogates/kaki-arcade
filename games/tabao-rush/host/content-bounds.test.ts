@@ -102,6 +102,11 @@ it('TR-032 every kitchen including the tallest fits above the card row at both T
       expect('fallback' in room && room.fallback,JSON.stringify({level:level.id,versus,obstacles})).toBe(false);
       for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
       expect(room.rect).toEqual({x:1564,y:936,width:301,height:89});
+      // Worst case: gold, both teams, room chip and score feedback coexist.
+      const simultaneous=[b,...panelContentReservations(versus,true),room.rect,...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))];
+      const scaled=simultaneous.map(box=>({x:box.x*factor,y:box.y*factor,width:box.width*factor,height:box.height*factor}));
+      for(let i=0;i<scaled.length;i++)for(let j=i+1;j<scaled.length;j++){const a=scaled[i],b=scaled[j];if(a&&b)expect(intersects(a,b),`${level.id} ${String(viewport)} simultaneous ${String(i)}/${String(j)}`).toBe(false);}
+
       for(const team of versus?[0,1]:[0]) {
         const pop=scorePopPlacement(versus,team);
         for(const box of [...obstacles,room.rect])expect(intersects(pop,box),level.id+' pop').toBe(false);

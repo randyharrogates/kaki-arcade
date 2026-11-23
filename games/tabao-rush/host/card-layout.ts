@@ -1,7 +1,7 @@
 /** TR-032/TR-034/TR-042: D-460 wide cards, fixed before renderer preparation. */
 const layouts = [
- {width:458,height:267,count:3,x:55,y:758,gap:13},
- {width:458,height:267,count:1,x:55,y:758,gap:13},
+ {width:440,height:267,count:3,x:55,y:758,gap:13},
+ {width:440,height:267,count:1,x:55,y:758,gap:13},
 ] as const;
 export function cardLayout(versus=false) { return layouts[versus?1:0]; }
 export function cardPosition(versus:boolean,team:number,index:number) {
@@ -11,5 +11,5 @@ export function cardPosition(versus:boolean,team:number,index:number) {
 
 /** Dedicated feedback slots: no card, kitchen or HUD is covered. */
 export function scorePopPlacement(versus:boolean,team:number) {
- return versus?{x:1297,y:842+team*76,width:233,height:68}:{x:1564,y:897,width:301,height:34};
+ return versus?{x:1256,y:842+team*76,width:210,height:68}:{x:1728,y:847,width:137,height:89};
 }

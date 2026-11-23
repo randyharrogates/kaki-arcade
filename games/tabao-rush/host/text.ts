@@ -167,7 +167,7 @@ export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:n
       if(rows.length===maxRows)return;
       for(let end=start+1;end<=chips.length;end++)for(const wrapped of [false,true]){
         const parts=options.slice(start,end).map(o=>wrapped?o.wrapped:o.single);
-        const rowWidth=parts.reduce((sum,p)=>sum+p.width,0)+(parts.length-1)*(34+2*space[8]);
+        const rowWidth=parts.reduce((sum,p)=>sum+p.width,0)+(parts.length-1)*(34+2*space[5]);
         if(rowWidth>available)continue;
         const rowHeight=parts.some(p=>p.lines.length===2)?89:55;
         visit(end,[...rows,{start,end,wrapped,height:rowHeight}],height+rowHeight);
@@ -181,9 +181,9 @@ export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:n
       const result=options.slice(row.start,row.end).map((o,index)=>{
         const part=row.wrapped?o.wrapped:o.single;
         const arrowX=index>0?x:undefined;
-        if(index>0)x+=34+space[8];
+        if(index>0)x+=34+space[5];
         const placed={...o.stop,...part,x,y:34+y,row:rowIndex,height:row.height,icons,arrowX};
-        x+=part.width+space[8];return placed;
+        x+=part.width+space[5];return placed;
       });
       y+=row.height;return result;
     });

@@ -1,3 +1,4 @@
+import { tvType } from '../../../packages/ui/src/type';
 import { cardLayout } from './card-layout';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import { versusProjectY, WALL_Z } from './versus-model';
@@ -53,11 +54,17 @@ export function kitchenFit(width: number, height: number, versus = false) {
   return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
 }
 
-/** Compact TV HUD positions inside the 55px safe margin. */
+/** D-461: three 89px bands use the complete card-row height. */
+export const HUD_COLUMN={x:1482,y:758,width:383,height:267};
+export const HUD_VALUE_SIZE=tvType.title, HUD_LABEL_SIZE=tvType.body;
 export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:number;width:number;height:number;visible:boolean}) {
-out.x=1564;out.y=cardLayout().y+index*42;out.width=301;out.height=34;out.visible=!versus||index===0;return out;
+  const width=(HUD_COLUMN.width-13)/2;
+  out.x=HUD_COLUMN.x+(index===1?width+13:0);out.y=758+(index===2?89:0);
+  out.width=versus?119:index===2?233:width;out.height=89;out.visible=!versus||index===0;return out;
 }
-export const HUD_GOLD={x:1564,y:842,width:301,height:89};
+const teamHudBoxes=[{x:1614,y:758,width:119,height:89},{x:1746,y:758,width:119,height:89}] as const;
+export function teamHudPlacement(index:number) {return teamHudBoxes[index===1?1:0];}
+export const HUD_GOLD={x:1482,y:847,width:301,height:89};
 export function tvTopReservations(versus: boolean) {
-  return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[HUD_GOLD,{x:1564,y:800,width:144,height:34},{x:1721,y:800,width:144,height:34}]:[])];
+  return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[HUD_GOLD,teamHudPlacement(0),teamHudPlacement(1)]:[])];
 }

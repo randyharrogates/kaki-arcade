@@ -1,12 +1,12 @@
-Round 11: reviewed and retained interrupted work; D-461 HUD column complete.
-Cards: 458×267 both modes; 305.333×178 at 1280; ≤2 route rows, 34px stage type.
-Co-op: 3 cards; versus: 1/team with coloured overflow counts.
-HUD column x1564–1865; Time y758; co-op Score/Stars y800/842.
-Versus team scores share y800; gold 301×89 at (1564,842).
-Room chip 301×89 at (1564,936); existing hide/show retained; C-29d updated.
-Kitchen scale: co-op 94.994%; versus 97.124%, both viewport sizes.
-Strict collision/route checks pass; round11 measurement evidence saved.
-Targeted non-DOM tests: 8 files / 119 tests passed.
-Root/build tsc, changed-file ESLint and design lint all passed.
-No browser/UAT/perf runs or commit; integrator visual review remains.
-See T-26.md round 11 Close-out and Requests.
+Round 12: HUD values/star icons 55px (main’s size), labels 34px.
+Cards 440×267; 293.333×178 at 1280; all routes fit ≤2 rows at 34px.
+Column widened to x1482–1865, y758–1025: three full 89px bands.
+Co-op: Time/Score top; star icons + score feedback middle; room bottom.
+Versus: Time + red/blue 119×89 score panels top; gold middle; room bottom.
+Gold (1482,847), 301×89; room unchanged (1564,936), 301×89, D-332 retained.
+Kitchen unchanged: co-op 94.994%, versus 97.124%, both viewport sizes.
+Strict simultaneous collisions pass for all levels/modes at 1920/1280.
+8 targeted non-DOM files / 121 tests passed; root/build tsc passed.
+Changed-file ESLint and design lint passed; round12 measurement evidence saved.
+No browser/UAT/perf or git mutation; integrator visual review remains.
+See T-26.md round 12 Close-out and Requests.
