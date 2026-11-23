@@ -62,13 +62,6 @@
       "ingredient": "satay"
     },
     {
-      "id": "cucumber",
-      "tile": 24,
-      "kind": "crate",
-      "facing": 4,
-      "ingredient": "cucumber"
-    },
-    {
       "id": "chop-11",
       "tile": 11,
       "kind": "chop",
@@ -91,6 +84,13 @@
       "tile": 14,
       "kind": "serving",
       "facing": 2
+    },
+    {
+      "id": "cucumber",
+      "tile": 24,
+      "kind": "crate",
+      "facing": 0,
+      "ingredient": "cucumber"
     },
     {
       "id": "tutorial-plate",

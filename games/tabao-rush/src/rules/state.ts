@@ -24,7 +24,7 @@ export type Tile =
   | { readonly kind: 'floor' }
   | { readonly kind: 'wall' }
   | { readonly kind: 'counter'; readonly label?: string }
-  | { readonly kind: 'station'; readonly stationId: string; readonly ingredient?: string; readonly kitchen?: string; readonly container?: Container; readonly stationType?: StationType; readonly stock?: number; readonly facing?: Facing };
+  | { readonly kind: 'station'; readonly stationId: string; readonly ingredient?: string; /** Display-only full-width tutorial plaque; guarded by ring clearance. */ readonly isolatedCrateLabel?: boolean; readonly kitchen?: string; readonly container?: Container; readonly stationType?: StationType; readonly stock?: number; readonly facing?: Facing };
 
 export interface Level {
   /** Optional clearance beside neighbouring tutorial labels (TR-055). */

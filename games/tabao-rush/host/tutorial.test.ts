@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { tutorialOutline, TUTORIAL_OFFSET } from './tutorial';
 import { TUTORIAL_LEVEL, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
-import { labelOrigin } from './text';
+import { isolatedTutorialCrate, labelOrigin } from './text';
 import { space } from '../../../packages/ui/src/scale';
 
 const css = readFileSync(new URL('./tutorial.css', import.meta.url), 'utf8');
@@ -71,7 +71,26 @@ it('TR-055 every tutorial label clears every target ring stroke and keeps descen
     expect(name).toBe('Cucumber');
     const ordinaryLevel={...TUTORIAL_LEVEL};delete ordinaryLevel.labelInset;delete ordinaryLevel.insetCrateLabels;
     expect(origin).toEqual(labelOrigin(ordinaryLevel,tile,'ingredient'));
+   }else if(entry.ingredient){
+    expect(origin.x).toBeGreaterThanOrEqual(space[13]);
+    expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-space[13]);
    }
   }
  }
 });
+
+it('TR-055 crate isolation checks all four sides and follows position rather than ingredient',()=>{
+  expect(isolatedTutorialCrate(TUTORIAL_LEVEL,24)).toBe(true);
+  expect(isolatedTutorialCrate(TUTORIAL_LEVEL,9)).toBe(false);
+  for(const tile of [8,10,1,17,18]){
+   const level={...TUTORIAL_LEVEL,tiles:TUTORIAL_LEVEL.tiles.map((entry,index)=>index===tile?{kind:'station' as const,stationId:'test-crate',ingredient:'cucumber',isolatedCrateLabel:true}:entry)};
+   expect(isolatedTutorialCrate(level,tile),`crate at ${String(tile)}`).toBe(false);
+   const origin=labelOrigin(level,tile,'ingredient');
+   expect(origin.x).toBeGreaterThanOrEqual(space[13]);
+   expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-space[13]);
+  }
+  const renamed={...TUTORIAL_LEVEL,tiles:TUTORIAL_LEVEL.tiles.map((entry,index)=>index===24?{kind:'station' as const,stationId:'test-crate',ingredient:'satay',isolatedCrateLabel:true}:entry)};
+  expect(isolatedTutorialCrate(renamed,24)).toBe(true);
+  expect(labelOrigin(renamed,24,'ingredient')).toEqual(labelOrigin(TUTORIAL_LEVEL,24,'ingredient'));
+  expect(tutorialOutline(3,renamed)).toEqual(tutorialOutline(3,TUTORIAL_LEVEL));
+ });

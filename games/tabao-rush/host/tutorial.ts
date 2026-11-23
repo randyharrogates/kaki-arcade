@@ -2,6 +2,7 @@ import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, s
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
+import { isolatedTutorialCrate } from './text';
 import tutorialCss from './tutorial.css?inline';
 export const TUTORIAL_OFFSET = Math.round((1920 - 1187) / 2);
 /** One perimeter; the Act lesson encloses all three adjacent boards (TR-055). */
@@ -17,9 +18,8 @@ export function tutorialOutline(step: number, level: View['level']) {
   // Border-box: the 8 px stroke sits outside the tile. Chop labels sit at
   // baseline 100, only 3.92 px above its bottom; reserve 13 px for descenders.
   const labelClearance = tiles.some(tile=>{const entry=level.tiles[tile];return entry?.kind==='station'&&!entry.ingredient;}) ? space[13] : 0;
-  // The isolated Cucumber uses its ordinary full-width label; put its own ring outside the ink gap.
-  const entry = level.tiles[target];
-  const outset = entry?.kind === 'station' && entry.ingredient === 'cucumber' ? space[21] : space[8];
+  // Isolated crates use ordinary labels; their own ring reserves the ink gap.
+  const outset = isolatedTutorialCrate(level,target) ? space[21] : space[8];
   return {
     x: left - TUTORIAL_OFFSET - outset,
     y: top - outset,

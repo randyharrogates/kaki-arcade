@@ -5,7 +5,8 @@ import { ingredientName } from '../src/rules/ingredient-names';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
-import { TILE } from './model';
+import { TILE, DEPTH } from './model';
+import { TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import type { Level } from '../src/rules/state';
 import type { Rejection } from '../src/rules/recipes';
 export const processing=new Set(['chop','wok','pot','grill','rice','drinks','plating','sink']);
@@ -47,11 +48,31 @@ export function nameInset(level:{labelInset?:number;width:number;extinguisherTil
   return Math.floor(neighbour/level.width)===Math.floor(tile/level.width)&&(level.tiles[neighbour]?.kind==='station'||neighbour===level.extinguisherTile)?space[5]:space[0];
 }
 
+/** TR-055: only other target rings constrain a crate's ordinary label band.
+ * Include the full Chop group, descender extension and required ink gap.
+ * Ingredient rings reserve their maximum outset, including isolated crates. */
+export function isolatedTutorialCrate(level:Level,tile:number):boolean {
+  const entry=level.tiles[tile];
+  if(entry?.kind!=='station'||!entry.ingredient||!entry.isolatedCrateLabel)return false;
+  const x=(tile%level.width)*TILE,y=Math.floor(tile/level.width)*TILE*DEPTH;
+  return !TUTORIAL_TARGETS.some((target,step)=>{
+    if(target===tile)return false;
+    const chop=step===1||step===4;
+    return level.tiles.some((other,index)=>{
+      if(chop ? other.kind!=='station'||other.stationType!=='chop' : index!==target)return false;
+      const outset=other.kind==='station'&&other.ingredient?space[21]:space[8];
+      const margin=outset+space[13],bottom=other.kind==='station'&&!other.ingredient?space[13]:0;
+      const left=(index%level.width)*TILE,top=Math.floor(index/level.width)*TILE*DEPTH;
+      return left-margin<=x+TILE&&left+TILE+margin>=x&&top-margin<=y+TILE*DEPTH&&top+TILE*DEPTH+bottom+margin>=y;
+    });
+  });
+}
+
 /** Label origins shared by the floor canvas, station panels and geometry tests. */
 export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|'station') {
   const target=level.tiles[tile],tutorialCrate=level.insetCrateLabels&&target?.kind==='station'&&!!target.ingredient;
   // Isolated crates use the same label placement as every other level.
-  const ringAdjacent=level.insetCrateLabels&&(!tutorialCrate||target.ingredient!=='cucumber'||nameInset(level,tile,-1)>0||nameInset(level,tile,1)>0);
+  const ringAdjacent=level.insetCrateLabels&&(!tutorialCrate||!isolatedTutorialCrate(level,tile));
   const left=kind==='counter'?space[21]:ringAdjacent?space[13]:nameInset(level,tile,-1);
   const right=kind==='counter'?space[13]:ringAdjacent?space[13]:nameInset(level,tile,1);
   // Adjacent tutorial rings extend 8 px beyond their tile: reserve that stroke too.

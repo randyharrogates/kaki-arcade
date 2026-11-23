@@ -1,11 +1,12 @@
-Round 19b — TR-032 / TR-055 / D-464
-Cucumber moved 10 → 24 in runtime/source; tile 10 is floor, tile 24 is a west-facing-access crate.
-Restored Cucumber plaque/instruction; isolated crate uses ordinary label origin with no tutorial inset.
-Its own step-3 ring uses space[21] outset so every ink-to-ring gap remains ≥13 px.
-Updated targets, real-flow aim fixture and T-10 west-aisle route; overview/recovery have no stale tile literal.
-All-step/all-edge gap, unsqueezed fit and descender assertions retained; tile-inset check replaced with ordinary-origin parity plus strict ring-gap sweep.
-Final targeted coverage: 6 files / 40 tests pass. Check logs: uat/evidence/T-26-recipe-guidance/round19b/.
-Root/build-config tsc, changed-file ESLint, design lint and UAT syntax validation recorded there.
-Generated dist rebuilt by TypeScript; no hand edits, DOM tests or rendering.
-Integrator: re-render tutorial kitchen on main; tutorial-bake.test.ts unchanged and pending fresh bake.
-No git mutations under prior T-26 brief rules.
+T-26 round 20 — TR-032, TR-055
+Cucumber runtime facing 0; regenerated tutorial.json, collision unchanged.
+Added exact tile-24/facing-0 export assertion.
+Restored Satay/non-isolated ingredient left/right ≥13 px inset checks.
+Replaced ingredient-name branching with per-station display flag and position guard.
+Isolation tests cover all four sides, diagonal and renamed isolated ingredient.
+All nine-step ring-gap, unsqueezed fit and descender checks retained.
+Updated round 19b table; appended round 20 old→new table and close-out.
+Non-DOM targeted/importer coverage: 10 files / 132 tests pass in final versions.
+Root/build tsc, changed ESLint, design lint and export --check pass.
+Evidence: uat/evidence/T-26-recipe-guidance/round20/ (initial failures retained).
+No commit, DOM/browser run or render; integrator rebake/visual review pending.
