@@ -691,7 +691,10 @@ it('TR-033 previews only changed cook/station pairs and reuses prepared level st
     const stations=view.stations.map((station,index)=>index===0?{...station,fire:!station.fire}:station);
     glows.update({...view,items:changed,stations});expect(preview).toHaveBeenCalledTimes(8);expect(prepare).not.toHaveBeenCalled();
     let context:View={...view,items:changed,stations};
-    for(const change of [{tutorial:{step:1,done:[]}},{pantry:{ingredient:0,plates:0,refillAt:1000}},{gold:{dish:'satay',nextAt:1000}}]){
+    const flight={item:required(items[0]),sink:0,start:{x:0,y:0},end:{x:1,y:1},startStep:0,due:100};
+    const flights=[flight,{...flight,sink:1}];
+    const hopped={...required(flights[1]),end:{x:2,y:1},due:120};
+    for(const change of [{tutorial:{step:1,done:[]}},{pantry:{ingredient:0,plates:0,refillAt:1000}},{gold:{dish:'satay',nextAt:1000}},{sabo:[flight]},{sabo:[{...flight,due:120}]},{sabo:flights},{sabo:[flight,hopped]}]){
       preview.mockClear();context={...context,...change};glows.update(context);
       const teaching=context.stations.filter(station=>station.type==='serving'||station.type==='dish-rack');
       expect(preview).toHaveBeenCalledTimes(teaching.length*8);

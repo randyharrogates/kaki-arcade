@@ -15,7 +15,7 @@ export const TUTORIAL_STEPS = [
   { title: 'Pick up', row: 'Pick up satay', instruction: 'Pick up satay at Satay with ✕.', control: 'cross', group: 0 },
   { title: 'Chop', row: 'Chop', instruction: 'Put it at Chop with ✕. Hold ○ until chopped.', control: 'circle', group: 1 },
   { title: 'Grill', row: 'Grill', instruction: 'Take it with ✕. Put it at Grill with ✕. At halfway, press ○ to turn it once.', control: 'circle', group: 2 },
-  { title: 'Cucumber', row: 'Plate', instruction: 'Leave the satay at Grill. Pick up cucumber at Cucumber with ✕.', control: 'cross', group: 3 },
+  { title: 'Cucumber', row: 'Plate', instruction: 'Leave the satay at Grill. Pick up cucumber at Cuke with ✕.', control: 'cross', group: 3 },
   { title: 'Chop side', row: 'Plate', instruction: 'Put cucumber at Chop with ✕. Hold ○ until chopped. Leave it there.', control: 'circle', group: 3 },
   { title: 'Get a plate', row: 'Plate', instruction: 'Take a plate from Plates with ✕. Put it at Plate with ✕.', control: 'cross', group: 3 },
   { title: 'Add satay', row: 'Plate', instruction: 'Take cooked satay from Grill with ✕. Add it at Plate with ✕.', control: 'cross', group: 3 },

@@ -10,6 +10,7 @@ it('TR-032/TR-034 keeps per-mode kitchen floors and safe reservations across lev
 
  for(const versus of [false,true])for(const viewport of [1920,1280])for(const definition of [...LEVELS,...ARENAS,FULL_KITCHEN]){
  const level=compileLevel(definition),card=cardLayout(versus),fit=kitchenFit(level.width,level.height,versus);
+ expect(card.width).toBe(versus?670:440);
  expect(card.width*viewport/1920).toBeGreaterThanOrEqual(versus?446:293);
  for(const box of panelContentReservations(versus)) {expect(box.x).toBeGreaterThanOrEqual(55);expect(box.x+box.width).toBeLessThanOrEqual(1865);expect(box.y+box.height).toBeLessThanOrEqual(1025);}
  expect(fit.scale).toBeGreaterThanOrEqual(versus?0.96:0.94);

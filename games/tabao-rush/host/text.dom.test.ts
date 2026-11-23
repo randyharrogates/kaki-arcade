@@ -18,7 +18,7 @@ it('TR-032 TR-058 complete titles and routes fit the real co-op and versus cards
     const page=await browser.newPage();
     await page.addScriptTag({type:'module',content:`
       const fontStack=${JSON.stringify(fontStack)},tvType=${JSON.stringify(tvType)},space={5:5,8:8,13:13,21:21,34:34,55:55},HUD_GOLD=${JSON.stringify(HUD_GOLD)},THEMES=${JSON.stringify(THEMES)};
-      const layouts=${JSON.stringify([cardLayout(false),cardLayout(true)])},cardLayout=()=>layouts[0];
+      const layouts=${JSON.stringify([cardLayout(false),cardLayout(true)])},cardLayout=(v=false)=>layouts[v?1:0];
       const DISH_ROUTES=new Map(${JSON.stringify([...DISH_ROUTES])}),STATION_WORDS=${JSON.stringify(STATION_WORDS)};
       const stationLabel=key=>STATION_WORDS[key]??'Plate',ingredientName=value=>value;
       ${production}

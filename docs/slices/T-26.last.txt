@@ -1,11 +1,11 @@
-T-26 round 17 — all 12 review findings addressed.
-Glows use semantic context; real advanceVersus/publicView 100-tick rebuild regression passes.
-Per-mode floors restored: versus >=0.96, co-op >=0.94; room-code gap restored.
-Real-canvas checks cover digits, piece labels, both card modes and independent Node routes.
-Fit checks reject squeezed text; tutorial Cucumber band widened using 8px ring inset.
-Shared cook obstacle covers worst-case overhead carry; HUD/pop reservations retained.
-Char kway teow now visible in renderer fixture; HUD geometry shared; clock/pop x rounded.
-Score pops fade in with ease-out and exit with ease-in; reduced state retained.
-Non-DOM: nine files / 116 tests pass; final screen/layout rerun 40 tests passes.
-Root and build-config tsc pass; changed-file ESLint and design lint pass.
-DOM, renders and tutorial bake left to integrator; evidence round17/; no git mutations.
+T-26 round 18: all six findings addressed (TR-032/033/036/055, PERF-001).
+Tutorial labels require >=13 px from every ring edge at every step; no stations moved.
+Restored 13 px base inset plus 8 px ring reserve; baselines 55/89; tutorial Cucumber plaque/instruction use Cuke.
+Glow cache compares every flight without per-update allocation; launch/replacement/second-flight hop preview counts covered.
+T-07 checks visible Char kway teow icons and a second visible Kopi / teh state with portion-kopi-cooked.
+Restored exact 440/670 widths; fixed versus-aware DOM layout stub.
+119 targeted tests across 12 files pass across initial and affected reruns.
+Root/build tsc, changed ESLint, design lint and UAT node syntax check pass.
+Round 18 note includes per-finding details and every assertion old→new expectation.
+Evidence: uat/evidence/T-26-recipe-guidance/round18/.
+No DOM/browser/renders/tutorial-bake or git mutations; integrator rebakes and visually reviews on main.

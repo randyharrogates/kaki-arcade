@@ -50,7 +50,6 @@ it('TR-055 overview uses the Grill plaque and D-459 names the header Skip',()=>{
 import { nameText } from './text';
 import { glyphWidths } from './text-widths.fixture';
 import { stationLabel } from '../src/rules/route';
-import { intersects } from './station-cue';
 it('TR-055 every tutorial label clears every target ring stroke and keeps descenders in its band',()=>{
  for(let step=0;step<TUTORIAL_TARGETS.length;step++){
   const ring=tutorialOutline(step,TUTORIAL_LEVEL),stroke=space[8];
@@ -61,11 +60,14 @@ it('TR-055 every tutorial label clears every target ring stroke and keeps descen
    const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[String(parseFloat(this.font))]?.[c] ?? 34),0)};},fillText(value:string,x:number,y:number,maxWidth?:number){
     expect(maxWidth,name+" "+this.font+" "+String(this.measureText(value).width)).toBeUndefined();expect(this.measureText(value).width).toBeLessThanOrEqual(origin.width);
     const size=parseFloat(this.font),ink={x:projectX(tile%TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.width)-TUTORIAL_OFFSET+x,y:projectY(Math.floor(tile/TUTORIAL_LEVEL.width),TUTORIAL_LEVEL.height)+y-size,width:this.measureText(value).width,height:size+space[13]};
-    for(const edge of edges)expect(intersects(ink,edge),`step ${String(step)} label ${name}`).toBe(false);
+    for(const edge of edges){
+     const gap=Math.max(edge.x-(ink.x+ink.width),ink.x-(edge.x+edge.width),edge.y-(ink.y+ink.height),ink.y-(edge.y+edge.height));
+     expect(gap,`step ${String(step)} label ${name}`).toBeGreaterThanOrEqual(space[13]);
+    }
     expect(y+space[13]).toBeLessThanOrEqual(entry.ingredient?TILE*DEPTH:100+space[13]);
    }};
    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
-   if(entry.ingredient){expect(origin.x).toBeGreaterThanOrEqual(stroke);expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-stroke);}
+   if(entry.ingredient){expect(origin.x).toBeGreaterThanOrEqual(space[13]);expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-space[13]);}
   }
  }
 });

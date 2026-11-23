@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 const colourModule=/** @type {unknown} */ (await import(new URL('../../packages/ui/src/colour.ts',import.meta.url).href));
 const {PLAYER_COLOURS}=/** @type {typeof import('../../packages/ui/src/colour')} */ (colourModule);
+const recipeModule=/** @type {unknown} */ (await import(new URL('../../games/tabao-rush/host/view-model.ts',import.meta.url).href));
+const {RECIPE_LABELS}=/** @type {typeof import('../../games/tabao-rush/host/view-model')} */ (recipeModule);
 const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
 /** @param {import('playwright').Page} page @param {string} name @param {number} at */
 async function fixture(page,name,at=0){
@@ -151,7 +153,9 @@ export default async function tabaoScreen(h){
     assert.equal(dishes,JSON.stringify(['char-kway-teow','kopi-teh','kaya-toast']),'pinned drinks, T-21 widest-title case and toast dishes');
     h.coverage+=` Versus fixture queues Kopi / teh, Char kway teow and Kaya toast set; only Char kway teow is visible, with +2 per team: ${dishes}.`;
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
-      await resizeViewport(h.host, {width,height});await fixture(h.host,'showcase');
+      await resizeViewport(h.host, {width,height});
+      for(const state of ['showcase','exit']){
+      await fixture(h.host,state);
       const titleChecks=await h.host.evaluate(async base=>{
         const textModule=/** @type {unknown} */(await import(`${base}text.ts`));
         const text=/** @type {typeof import('../../games/tabao-rush/host/text')} */(textModule);
@@ -178,11 +182,14 @@ export default async function tabaoScreen(h){
       },`${h.origin}/@fs${new URL('../../games/tabao-rush/host/',import.meta.url).pathname}`);
       assert.equal(titleChecks.length,2,'both versus kitchens are visible');
       for(const kitchen of titleChecks){
-        assert.deepEqual(kitchen.map(card=>card.dish),['char-kway-teow'],'only the oldest card is visible; +2 counts the hidden cards');
-        assert.deepEqual(kitchen.map(card=>card.name),['Char kway teow']);
+        const dish=state==='showcase'?'char-kway-teow':'kopi-teh';
+        assert.deepEqual(kitchen.map(card=>card.dish),[dish],'only the oldest card is visible; overflow counts the hidden cards');
+        assert.deepEqual(kitchen.map(card=>card.name),[RECIPE_LABELS.get(dish)?.name]);
+        for(const card of kitchen)assert.deepEqual(card.icons,state==='showcase'?RECIPE_LABELS.get('char-kway-teow')?.icons:['portion-kopi-cooked'],'D-391 visible recipe portions include the drink cup');
         for(const card of kitchen){assert.equal(card.title,card.name,'complete title is retained');assert.ok(card.fits&&card.rowFits,`${card.name} title and complete route fit`);}
       }
-      await h.shot(`versus-cards-${String(width)}`);
+      await h.shot(`versus-cards-${state}-${String(width)}`);
+      }
     }
   });
   await h.step('Letterbox portrait window',async()=>{

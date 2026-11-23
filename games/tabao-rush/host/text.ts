@@ -50,9 +50,11 @@ export function nameInset(level:{labelInset?:number;width:number;extinguisherTil
 /** Label origins shared by the floor canvas, station panels and geometry tests. */
 export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|'station') {
   const target=level.tiles[tile],tutorialCrate=level.insetCrateLabels&&target?.kind==='station'&&!!target.ingredient;
-  const left=kind==='counter'?space[21]:tutorialCrate?space[8]:nameInset(level,tile,-1);
-  const right=kind==='counter'?space[13]:tutorialCrate?space[8]:nameInset(level,tile,1);
-  return {x:left,y:kind==='station'?100:space[34],width:TILE-left-right,maxLines:kind==='station'?1:2};
+  const left=kind==='counter'?space[21]:level.insetCrateLabels?space[13]:nameInset(level,tile,-1);
+  const right=kind==='counter'?space[13]:level.insetCrateLabels?space[13]:nameInset(level,tile,1);
+  // Adjacent tutorial rings extend 8 px beyond their tile: reserve that stroke too.
+  const ringInset=level.insetCrateLabels?space[8]:0;
+  return {x:left+ringInset,y:level.insetCrateLabels?(tutorialCrate?space[55]:space[89]):kind==='station'?100:space[34],width:TILE-left-right-2*ringInset,maxLines:kind==='station'?1:2};
 }
 
 export const CARD_INSET=space[8];
