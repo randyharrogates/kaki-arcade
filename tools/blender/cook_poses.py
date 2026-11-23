@@ -28,15 +28,8 @@ ONE = (1., 1., 1.)
 REST = {bone: (ZERO, ZERO, ONE) for bone in BONES}
 # Arms rotate forward around their local X axis (bones point along world Z).
 # D-455 / TR-034: fixed two-handed grip. A overhead; B reaches forward.
-CARRY_OPTIONS = {
-    'a': dict(REST, arm_l=(ZERO, (0., 0., 3.35), (1., 3., 1.)),
-              arm_r=(ZERO, (0., 0., -3.35), (1., 3., 1.))),
-    'b': dict(REST, arm_l=(ZERO, (-1.55, 0., -.10), (1., 2.8, 1.)),
-              arm_r=(ZERO, (-1.55, 0., .10), (1., 2.8, 1.))),
-}
-CARRY = CARRY_OPTIONS['a']
-LEGACY_CARRY = dict(REST, arm_l=(ZERO, (-.45, 0., 1.40), ONE),
-                    arm_r=(ZERO, (-.45, 0., -1.40), ONE))
+CARRY = dict(REST, arm_l=(ZERO, (0., 0., 3.35), (1., 3., 1.)),
+             arm_r=(ZERO, (0., 0., -3.35), (1., 3., 1.)))
 
 
 def changed(base=REST, **rotations):
@@ -87,13 +80,13 @@ KEYS = {
         arm_r=(-.10, 0., -.08)), spine=((.010, 0., .055), ZERO, ONE))), (4, REST)],
     # Keep anticipation shallow: distribute the socket's forward lean across
     # both reach samples without changing the arm extension or release timing.
-    'serve': [(0, LEGACY_CARRY), (1, changed(LEGACY_CARRY, arm_r=(-.25, 0., -1.40),
-        arm_l=(-.25, 0., 1.40), spine=(-.025, 0., 0.))),
+    'serve': [(0, CARRY), (1, changed(CARRY, arm_r=(.20, 0., -3.35),
+        arm_l=(.20, 0., 3.35), spine=(-.025, 0., 0.))),
         (3, work_pose(left=(-1.65, 0., .20), right=(-1.65, 0., -.20), lean=.25)),
         (5, REST)],
     # Wind back/up over the throwing shoulder; release out to the side of the
     # cap, rather than underneath its brim. No channel exceeds its keyed bounds.
-    'throw': [(0, LEGACY_CARRY), (1, work_pose(right=(.10, 0., -2.60),
+    'throw': [(0, CARRY), (1, work_pose(right=(.30, 0., -2.60),
         twist=-.40, lean=-.10)),
         (3, work_pose(right=(-2.20, 0., -1.30), twist=.35, lean=.18)), (5, REST)],
     'chop': [(0, chop_pose()), (1, chop_pose(True)),

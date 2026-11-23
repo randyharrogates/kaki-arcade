@@ -9,12 +9,13 @@ from types import SimpleNamespace
 import unittest
 
 from cook_gait import poses as C
+import carry_board as board
 
 
 def production_helpers():
     tree = ast.parse(Path(__file__).with_name('cook.py').read_text())
     nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef)
-             and n.name in ('body_surfaces', 'retained_stage')]
+             and n.name in ('body_surfaces', 'retained_stage', 'hand_surfaces')]
     namespace = dict(contextmanager=contextmanager, Path=Path, shutil=shutil,
                      sys=sys, tempfile=tempfile)
     exec(compile(ast.Module(body=nodes, type_ignores=[]), 'cook.py', 'exec'), namespace)
@@ -24,7 +25,7 @@ def production_helpers():
 class CookPassTests(unittest.TestCase):
     def test_arms_have_no_invisible_head_occluder_and_reference_restores(self):
         helpers = production_helpers()
-        for option, grip in C.CARRY_OPTIONS.items():
+        for option, grip in board.CARRY_OPTIONS.items():
             for facing in C.DIRECTIONS:
                 for frame in range(8):
                     heads = [SimpleNamespace(hide_render=False, visible_camera=True),
@@ -47,6 +48,34 @@ class CookPassTests(unittest.TestCase):
         source = Path(__file__).with_name('cook.py').read_text()
         self.assertIn('with body_surfaces(head):\n                        pre_shadow_alpha = render_frame(path)', source)
         self.assertNotIn('obj.visible_camera = False', source)
+
+    def test_hand_pass_restores_pre_hidden_meshes_and_floor_even_on_failure(self):
+        helpers = production_helpers()
+        meshes = [SimpleNamespace(name="hand", hide_render=True), SimpleNamespace(name="body", hide_render=False)]
+        floor = SimpleNamespace(hide_render=False)
+        helpers['HAND_MESHES'] = [meshes[0]]
+        for failure in (False, True):
+            try:
+                with helpers['hand_surfaces'](meshes, floor):
+                    self.assertEqual([m.hide_render for m in meshes], [False, True])
+                    self.assertTrue(floor.hide_render)
+                    if failure:
+                        raise RuntimeError('render failed')
+            except RuntimeError:
+                pass
+            self.assertEqual([m.hide_render for m in meshes], [True, False])
+            self.assertFalse(floor.hide_render)
+
+    def test_retention_failure_preserves_original_guard_exception(self):
+        from unittest.mock import patch
+        helper = production_helpers()['retained_stage']
+        with tempfile.TemporaryDirectory() as root:
+            original = RuntimeError('original guard')
+            with patch.object(shutil, 'copytree', side_effect=OSError('disk full')):
+                with self.assertRaises(RuntimeError) as caught:
+                    with helper(Path(root)/'carry-walk'):
+                        raise original
+            self.assertIs(caught.exception, original)
 
     def test_failed_frames_survive_cleanup_without_publishing(self):
         helper = production_helpers()['retained_stage']

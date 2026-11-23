@@ -160,12 +160,20 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   }
 
   function cookIndex(id:string){for(let i=0;i<view.cooks.length;i++)if(view.cooks[i]?.id===id)return i;return -1;}
+  const heldTops=Array<number>(8).fill(Infinity);
+  // Publication-only cache: preserve release geometry across thrower movement/turns.
+  const releaseAnchors=Array.from({length:pool.entries.length},()=>({id:-1,handHeight:0,heldScale:1,centre:0}));
+  function releaseAnchor(id:number){
+    let free=-1;
+    for(let i=0;i<releaseAnchors.length;i++){const entry=releaseAnchors[i];if(entry?.id===id)return entry;if(entry?.id===-1)free=i;}
+    const entry=releaseAnchors[free];if(entry){entry.id=id;entry.handHeight=0;entry.heldScale=1;entry.centre=0;}return entry;
+  }
   const poseBuffer = { x: 0, y: 0, height: 0, release: 0 };
-  const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean; heldScale:number; centre:number }>(
-    pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false, heldScale:1, centre:0 }));
-  function trackFlight(item: Item, node: Node, x: number, y: number, handHeight: number, shadow: boolean, heldScale=1, centre=0) {
+  const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean; heldScale:number; centre:number; depthOffset:number; publishScale:number }>(
+    pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false, heldScale:1, centre:0, depthOffset:0, publishScale:1 }));
+  function trackFlight(item: Item, node: Node, x: number, y: number, handHeight: number, shadow: boolean, heldScale=1, centre=0, depthOffset=0, publishScale=1) {
     const entry=flying.take();if(!entry)return;
-    entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;entry.heldScale=heldScale;entry.centre=centre;
+    entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;entry.heldScale=heldScale;entry.centre=centre;entry.depthOffset=depthOffset;entry.publishScale=publishScale;
   }
   const saboNodes=new FixedPool<{node:Node|undefined;flight:NonNullable<View['sabo']>[number]|undefined;x:number;y:number}>(2*ITEM_DRAW_CAP,()=>({node:undefined,flight:undefined,x:0,y:0}));
   function isSabo(id:number){for(let i=0;i<(view.sabo?.length ?? 0);i++)if(view.sabo?.[i]?.item.id===id)return true;return false;}
@@ -174,7 +182,12 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     return flightDepth(worldY(y),tile?.kind==='counter'||tile?.kind==='station'?worldY(Math.floor(y))*10:undefined);
   }
   function drawItems() {
-    flying.reset();saboNodes.reset();
+    flying.reset();saboNodes.reset();heldTops.fill(Infinity);
+    for(let slot=0;slot<releaseAnchors.length;slot++){
+      const entry=releaseAnchors[slot];if(!entry||entry.id===-1)continue;const id=entry.id;
+      let active=false;for(let i=0;i<view.items.length;i++){const item=view.items[i];if(item?.id===id&&(item.place.kind==='held'||item.place.kind==='flight')){active=true;break;}}
+      if(!active)entry.id=-1;
+    }
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
       const item=view.items[itemIndex];if(!item||isSabo(item.id))continue;
       let x:number,y:number,controlled=false,releaseHeight=0,heldScale=1,centre=0,flightKey=0;
@@ -187,30 +200,39 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const model=itemModels(item),fit=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
         x=worldX(cook.x)+hand[0]-origin[0]-(model.left+model.right)*fit/2;
         y=worldY(cook.y)+hand[1]-origin[1]-(model.top+model.bottom)*fit/2; controlled=true;
+        heldTops[index]=y+model.top*fit;
+        const anchor=releaseAnchor(item.id);if(!anchor)continue;
+        anchor.handHeight=origin[1]-hand[1]+(model.top+model.bottom)*fit/2;
+        anchor.heldScale=fit;anchor.centre=(model.left+model.right)/2-(hand[0]-origin[0])/fit;
       } else if (item.place.kind==='flight') {
         const pose=flightPose(item,view.tick,poseBuffer);
         const groundX=worldX(pose.x),groundY=worldY(pose.y);
-        const thrower=cookIndex(item.place.thrower);
-        const cook=view.cooks[thrower];
-        const model=itemModels(item);
-        heldScale=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
-        centre=(model.left+model.right)/2;
-        const body=cook?animation('carry-walk',DIRECTIONS[cook.facing],thrower):undefined;
-        const hand=body?.frame.anchors.hands,root=body?.frame.anchors.root;
-        const handHeight=hand&&root?root[1]-hand[1]+(model.top+model.bottom)*heldScale/2:0;
-        centre-=hand&&root?(hand[0]-root[0])/heldScale:0;
+        let anchor;for(let slot=0;slot<releaseAnchors.length;slot++){const entry=releaseAnchors[slot];if(entry?.id===item.id){anchor=entry;break;}}
+        if(!anchor){
+          const thrower=cookIndex(item.place.thrower),cook=view.cooks[thrower],model=itemModels(item);
+          const fit=Math.min(itemBox.width/Math.max(1,model.right-model.left),itemBox.heldHeight/Math.max(1,model.bottom-model.top));
+          // A first observed flight has no held publication; sample frame zero once.
+          const first=cook?cookClips.get('carry-walk')?.directions?.[DIRECTIONS[cook.facing]]?.[0]:undefined;
+          const body=first?assets.frames.get(first):undefined;
+          const hand=body?.frame.anchors.hands,root=body?.frame.anchors.root;
+          anchor=releaseAnchor(item.id);if(!anchor)continue;
+          anchor.heldScale=fit;anchor.handHeight=hand&&root?root[1]-hand[1]+(model.top+model.bottom)*fit/2:0;
+          anchor.centre=(model.left+model.right)/2-(hand&&root?(hand[0]-root[0])/fit:0);
+        }
+        heldScale=anchor.heldScale;centre=anchor.centre;
+        const handHeight=anchor.handHeight;
         flightKey=groundDepth(pose.x,pose.y);
         releaseHeight=handHeight;
         const height=pose.height+handHeight*pose.release*pose.release;
         const shadowFactor=1/(1+height/(TILE*0.5));
         const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,true,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
-        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,flightKey);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true);}
+        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,flightKey-0.01);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true,1,0,-0.01);}
         x=groundX-centre*heldScale*pose.release*pose.release; y=groundY-height; controlled=true;
       } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=space[13];y-=space[34];} }
       const begin=pool.used;
       drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held',item.place.kind==='flight'?flightScale(heldScale,poseBuffer.release):1);
       if(item.place.kind==='counter')for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n)setDepth(n,counterDepth(Math.floor(item.place.tile/view.level.width),view.level.height)+(view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0)*10+0.5+(i-begin)/10000);}
-      if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node){const fit=flightScale(heldScale,poseBuffer.release);setDepth(node,flightKey+(i-begin)/10000);trackFlight(item,node,(node.x-x)/fit,(node.y-y)/fit,releaseHeight,false,heldScale,centre);}}
+      if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node){const fit=flightScale(heldScale,poseBuffer.release);setDepth(node,flightKey+(i-begin)/10000);trackFlight(item,node,(node.x-x)/fit,(node.y-y)/fit,releaseHeight,false,heldScale,centre,(i-begin)/10000,fit);}}
       if(item.place.kind==='held'){
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index];
@@ -307,7 +329,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width+0.5)+(anchor?.[0] ?? 96)-(root?.[0] ?? 96),worldY(Math.floor(s.tile/view.level.width)+0.5)+(anchor?.[1] ?? 120)-(root?.[1] ?? 128),'origin',1,undefined,false,-10000-s.tile);
       if(fire)setDepth(fire,19999.5);
     }
-    panels.update(view,motion.matches);
+    panels.update(view,motion.matches,heldTops);
     restorePlaqueDepths(panels.labels,panels.stations,plaqueKeys,tilePlaqueKeys.get(view.level.id) ?? emptyPlaqueKeys);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
       if(publishedCards!==panels.vm.count){root.dataset.trCards=String(panels.vm.count);publishedCards=panels.vm.count;}
@@ -346,13 +368,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const height=pose.height+entry.handHeight*pose.release*pose.release;
       const factor=entry.shadow?1/(1+height/(TILE*0.5)):flightScale(entry.heldScale,pose.release);
       entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor-(entry.shadow?0:entry.centre*entry.heldScale*pose.release*pose.release),worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
-      entry.node.sprite.zIndex=groundDepth(pose.x,pose.y);
-      if(!entry.shadow)entry.node.sprite.scale.set(entry.node.baseScale*factor/flightScale(entry.heldScale,flightPose(entry.item,view.tick,poseBuffer).release));
+      entry.node.sprite.zIndex=groundDepth(pose.x,pose.y)+entry.depthOffset;
+      if(!entry.shadow)entry.node.sprite.scale.set(entry.node.baseScale*factor/entry.publishScale);
       if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set((assets.frames.get('shadow-0')?.divisor??assets.divisor)*factor);}
     }
     for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
-    let flightOrdered=true;for(let i=1;i<stage.children.length;i++){const a=stage.children[i-1],b=stage.children[i];if(a&&b&&a.zIndex>b.zIndex){flightOrdered=false;break;}}
-    if(!flightOrdered)stage.children.sort(depthOrder);
+    if(flying.used>0){let flightOrdered=true;for(let i=1;i<stage.children.length;i++){const a=stage.children[i-1],b=stage.children[i];if(a&&b&&a.zIndex>b.zIndex){flightOrdered=false;break;}}
+    if(!flightOrdered)stage.children.sort(depthOrder);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);

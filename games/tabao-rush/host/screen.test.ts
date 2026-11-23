@@ -493,7 +493,22 @@ it('TR-001 keeps real full-detail kitchen items the same size on half hosts',asy
     const cook=view.cooks[0];if(!cook)throw new Error('Missing cook');
     expect(sprite.x+frame.rect[2]*sprite.scale.x/2).toBeCloseTo(projectX(cook.x,view.level.width)+21);
     expect(sprite.y+frame.rect[3]*sprite.scale.x/2).toBeCloseTo(projectY(cook.y,view.level.height)-131);
+    const badge=stage.children.find(s=>s.zIndex===30000+projectY(cook.y,view.level.height));
+    expect(badge).toBeDefined();
+    expect((badge?.y ?? Infinity)+55/2+21).toBeLessThanOrEqual(sprite.y-8);
     expect(sprite).toBeDefined();sizes.push(sprite.getBounds().width);expect(sprite.scale.x).toBe(Math.min(89/frame.rect[2],89/frame.rect[3]));
+    // Release geometry survives later publications with a moved/turned thrower.
+    const flight={...view,tick:view.tick+1,items:[{id:1,kind:'raw' as const,ingredient:'chicken' as const,
+      place:{kind:'flight' as const,start:{x:cook.x,y:cook.y},end:{x:cook.x+2,y:cook.y},
+        rest:{kind:'floor' as const,tile:0},startStep:view.tick+1,duration:30,thrower:'a'}}]};
+    screen?.update({view:flight,width:1920,height:1080});
+    const released=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
+    const releaseX=released.x,releaseY=released.y,releaseScale=released.scale.x;
+    screen?.update({view:{...flight,cooks:flight.cooks.map(c=>({...c,x:c.x+1,y:c.y+1,facing:4 as const}))},width:1920,height:1080});
+    const latched=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
+    expect([latched.x,latched.y,latched.scale.x]).toEqual([releaseX,releaseY,releaseScale]);
+    expect(latched.x+frame.rect[2]*latched.scale.x/2).toBeCloseTo(projectX(cook.x,view.level.width)+21);
+    expect(latched.y+frame.rect[3]*latched.scale.x/2).toBeCloseTo(projectY(cook.y,view.level.height)-131);
     screen?.destroy();
   }
   const width=frame.rect[2]*Math.min(89/frame.rect[2],89/frame.rect[3]);

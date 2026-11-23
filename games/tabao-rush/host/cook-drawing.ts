@@ -32,10 +32,9 @@ export function restorePlaqueDepths(
   for (let i=0;i<labels.length;i++) { const label=labels[i]; if(label)label.sprite.zIndex=prepared.get(label.sprite) ?? 0; }
   for (let i=0;i<stations.length;i++) { const station=stations[i]; if(station)station.sprite.zIndex=tiles[station.tile] ?? 0; }
 }
-/** TR-034: the item bottom clears the head and the existing 55 px seat badge by a token gap, in every facing.
- * Anchors are untrimmed full-resolution pixels, including in half detail. */
-export function heldItemY(rootY: number, headTop: number, itemBottom: number): number {
-  return rootY + Math.min(headTop, -space[144]) - space[8] - itemBottom;
+/** TR-034: apply after cue-band placement so the badge always clears the item. */
+export function heldBadgeY(candidate: number, itemTop: number, radius: number): number {
+  return Math.min(candidate, itemTop - space[8] - radius);
 }
 /** D-453: option A is the sole production presentation. */
 export const ITEM_PRESENTATION = { width: space[89], height: space[55], heldHeight: space[89] } as const;

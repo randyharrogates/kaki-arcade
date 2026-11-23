@@ -11,6 +11,8 @@ class CookPoseTests(unittest.TestCase):
     def test_non_walk_transforms_match_frozen_baseline(self):
         import json
         import hashlib
+        self.assertEqual(hashlib.sha256(Path(__file__).with_name('cook.py').read_bytes()).hexdigest(),
+                         '654f2e0b9c1bf38f2f3a456f179199c69f0659f567749fc551548a1bd20ac045')
         baseline = json.loads((Path(__file__).parent/'fixtures/cook_non_walk_poses.json').read_text())
         for action, samples in baseline.items():
             for i, expected in enumerate(samples):
@@ -78,7 +80,7 @@ class CookPoseTests(unittest.TestCase):
             if spec['loop']:
                 self.assertEqual(c.sample(action,spec['count']),c.sample(action,0))
             if action in ('serve','throw'):
-                self.assertEqual(c.sample(action,0),c.LEGACY_CARRY)
+                self.assertEqual(c.sample(action,0),c.CARRY)
                 self.assertEqual(c.sample(action,spec['count']-1),c.REST)
             for i in range(spec['count']*8+1):
                 frame = i/8

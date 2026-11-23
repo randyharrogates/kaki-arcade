@@ -50,6 +50,9 @@ it('keeps a still cook holding food in the carry pose (TR-061, TR-062)',async()=
   const view=tabaoRush.publicView(tabaoRush.init(7,[{id:'a',name:'A',seat:1,colour:'seat-1'}],{},EMPTY_SETUP)) as View;
   const held:Item={id:500,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:'a'}};
   expect(action({...view,items:[held],cooks:view.cooks.map(c=>({...c,vx:0,vy:0}))},0)).toBe('carry-walk');
+  const station=view.stations[0];if(!station)throw new Error('Missing station');
+  const extinguisher:Item={id:501,kind:'extinguisher',place:{kind:'held',cook:'a'}};
+  expect(action({...view,items:[extinguisher],stations:[{...station,fire:true,worker:1}]},0)).toBe('extinguish');
 });
 
 it('reserves the HUD gap for the full review kitchen and uses exact urgency boundaries (TR-001)',async()=>{

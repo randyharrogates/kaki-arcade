@@ -287,8 +287,7 @@ def frame_record(rig, ident, folder, heads=False):
     if not heads:
         hands = (empty_world(HANDS['r']) if ident.startswith('throw-') else
                  (empty_world(HANDS['l'])+empty_world(HANDS['r']))/2)
-        anchors.update(hand_l=project(empty_world(HANDS['l'])),
-                       hand_r=project(empty_world(HANDS['r'])), root=project(Vector((0, 0, 0))),
+        anchors.update(root=project(Vector((0, 0, 0))),
                        hands=project(hands),
                        throwHand=project(empty_world(HANDS['r'])))
         camera = bpy.context.scene.camera.matrix_world.inverted()
@@ -521,10 +520,13 @@ def retained_stage(out):
             yield Path(temp)
         except BaseException:
             failed = out.with_name('.failed-'+out.name)
-            if failed.exists():
-                shutil.rmtree(failed)
-            shutil.copytree(temp, failed)
-            print(f'Failed cook render frames retained at {failed}', file=sys.stderr)
+            try:
+                if failed.exists():
+                    shutil.rmtree(failed)
+                shutil.copytree(temp, failed)
+                print(f'Failed cook render frames retained at {failed}', file=sys.stderr)
+            except Exception as retention_error:
+                print(f'Could not retain failed cook render: {retention_error}', file=sys.stderr)
             raise
 
 
@@ -540,6 +542,20 @@ def body_surfaces(head):
     try:
         for obj, _ in previous:
             obj.hide_render = True
+        yield
+    finally:
+        for obj, hidden in previous:
+            obj.hide_render = hidden
+
+
+@contextmanager
+def hand_surfaces(meshes, floor):
+    """Keep a hand-only pass scoped, including pre-hidden props and floor."""
+    previous = [(obj, obj.hide_render) for obj in meshes+[floor]]
+    try:
+        for obj in meshes:
+            obj.hide_render = obj not in HAND_MESHES
+        floor.hide_render = True
         yield
     finally:
         for obj, hidden in previous:
@@ -630,15 +646,11 @@ def main():
                     iou = compare(body_pixels, head_data[direction], ref,
                                   [anchor[i]-head_anchors[direction][i] for i in range(2)])
                     if selected == 'carry-walk':
-                        for obj in body+head:
-                            obj.hide_render = obj not in HAND_MESHES
-                        floor.hide_render = True
-                        hp = stage/(ident+'-hands.png')
-                        render_frame(hp)
-                        _, hashes[hp.name] = validate(hp)
-                        records.append(frame_record(rig, ident+'-hands', folder))
-                        for obj in body+head:
-                            obj.hide_render = False
+                        with hand_surfaces(body+head, floor):
+                            hp = stage/(ident+'-hands.png')
+                            render_frame(hp)
+                            _, hashes[hp.name] = validate(hp)
+                            records.append(frame_record(rig, ident+'-hands', folder))
                     for suffix in ('', '-mask'):
                         record = frame_record(rig, ident+suffix, folder)
                         record['compositionIoU'] = iou

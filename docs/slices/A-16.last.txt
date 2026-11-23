@@ -1,11 +1,12 @@
-A-16 round 9 — TR-034 / D-455
-Looked at annotated s5/reference/head/s4; black arms confirmed in body pass.
-Body/reference share capped cone geometry, positive scales and skin material.
-Fixed camera-hidden head remaining in body shadow/SSS paths: scoped all-ray hide.
-Reference visibility restored, including on exceptions; geometry/guards unchanged.
-Failed cook renders retain publish/, heads/, reference.png in .failed-<job>/.
-Failure folders git-ignored; failed frames never published/stamped.
-24 Python tests passed; py_compile passed. No Blender or visual-pass claim.
-Round 9 appended to docs/slices/A-16.md with exact render/board/pack commands.
-Integrator: rerender carry A/B, inspect all frames; refresh other cook jobs to pack.
-No git mutation; inherited no-git brief observed after initial read-only status.
+A-16 round 10: implemented all 13 review fixes; no Blender or browser run.
+Badge now clears actual held composition top by space[8], after cue placement.
+Flight geometry latches by item ID; depth ties, shadow and scale updates fixed.
+Extinguish beats carry; throw/serve start overhead; only their fixture arrays re-baselined.
+Option B and its render hook are board-only; production hash isolation tested.
+Packed wrists removed; source walk gait landmarks retained for cook_strips.py.
+Hand visibility restores prior state; copy failures preserve original guard exception.
+Targeted TS: all 250 pass across initial/correction runs; final screen 31/31 pass.
+Python: 37 tests; one freshness test fails for 7 head jobs awaiting new renders.
+Root/build tsc, changed ESLint, design lint and pnpm build/budgets pass.
+Exact render/pack commands and Close-out/Requests: docs/slices/A-16.md round 10.
+Evidence: uat/evidence/A-16-item-legibility/round-10/; no commit (inherited brief).

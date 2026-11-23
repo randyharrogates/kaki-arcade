@@ -5,7 +5,17 @@ import argparse
 import copy
 import json
 from pathlib import Path
-import item_legibility_board as B
+import sys
+# Blender runs the B entry without the host-only Pillow/asset compositor.
+if '--carry-option' not in sys.argv:
+    import item_legibility_board as B
+from cook_gait import poses as C
+
+CARRY_OPTIONS = {
+    'a': C.CARRY,
+    'b': dict(C.REST, arm_l=(C.ZERO, (-1.55, 0., -.10), (1., 2.8, 1.)),
+              arm_r=(C.ZERO, (-1.55, 0., .10), (1., 2.8, 1.))),
+}
 
 
 def job(option):
@@ -16,6 +26,8 @@ def job(option):
         result['args'] = [v.replace('cook-body/carry-walk', 'cook-body/carry-walk-b') for v in result['args']]
         result['outputs'] = [v.replace('cook-body/carry-walk/', 'cook-body/carry-walk-b/') for v in result['outputs']]
     if option == 'b':
+        result['script'] = 'carry_board.py'
+        result['extraInputs'] += ['tools/blender/cook_walk.py']
         result['args'] += ['--carry-option', option]
     return result
 
@@ -88,4 +100,17 @@ def main():
     if args.pack: pack(args.option)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import sys
+    if '--carry-option' in sys.argv:
+        import cook_walk as walk
+        at = sys.argv.index('--carry-option')
+        option = sys.argv[at+1]
+        del sys.argv[at:at+2]
+        walk.cook_gait.poses.CARRY = CARRY_OPTIONS[option]
+        walk.cook.C = walk.cook_gait.poses
+        walk.original_record = walk.cook.frame_record
+        walk.cook.frame_record = walk.frame_record
+        walk.cook.main()
+    else:
+        main()

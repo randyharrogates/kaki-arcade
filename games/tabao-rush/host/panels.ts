@@ -1,3 +1,4 @@
+import { heldBadgeY } from './cook-drawing';
 import { stationLayers } from './station-art';
 import { DISH_POINTS } from '../src/rules/orders';
 import { GOLD_BOX, POP_BOXES, VersusModel, orderX, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CARD_WIDTH, VERSUS_CLOCK_WIDTH } from './versus-model';
@@ -164,7 +165,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     r.drawnWidth=width;layoutWidths[index]=width;setHudWidth(r.texture,width);
     for(let i=0;i<hud.length;i++){const panel=hud[i];if(!panel)continue;const box=hudPlacement(!!currentView?.versus,i,layoutWidths,panel.drawnBox);panel.sprite.pivot.set(box.width/2,51);panel.sprite.position.set(box.x+box.width/2,box.y+51);panel.sprite.visible=box.visible;}
   }
-  function update(view:View,reduced:boolean){
+  function update(view:View,reduced:boolean,heldTops?:readonly number[]){
     layer.visible = view.phase !== 'tutorial';
     const levelChanged=level!==view.level;
     currentView=view;
@@ -301,7 +302,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         r.texture.source.update();r.colour=colour;r.seat=seat;r.bot=!!player?.bot;
       }
       const markerY=projectY(cook.y,view.level.height)-144+55/2;
-      const marker=markerPosition(markerY,band);
+      const marker=heldBadgeY(markerPosition(markerY,band),heldTops?.[i] ?? Infinity,MARKER_OUTER_RADIUS);
       r.sprite.position.set(projectX(cook.x,view.level.width)-(player?.bot ? (space[89]+2*space[13])/2 : 55/2),marker-55/2);
       const mx=projectX(cook.x,view.level.width);
       const box=markerObstacles[markerCount];
