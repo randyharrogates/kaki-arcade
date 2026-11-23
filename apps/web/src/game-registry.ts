@@ -59,6 +59,8 @@ interface SessionRegistration {
   record?: () => Promise<{ version: number; validate(value: unknown): value is JsonValue; empty(): JsonValue; savedView(view: unknown, state: unknown): unknown }>;
   finalHintTheme?: typeof THEMES.console;
   finalScreen?: boolean;
+  prepareResults?: (view: unknown) => boolean;
+  resultsKey?: (view: unknown) => unknown;
   screen?: () => Promise<HostScreen>;
   viewKey?: () => Promise<(view: unknown) => unknown>;
   data: Record<string, (context: InitContext, settings: object | null, seed: number) => Promise<JsonValue>>;
@@ -67,6 +69,15 @@ interface SessionRegistration {
 export const sessionRegistrations: Record<string, SessionRegistration> = {
   ...(consoleE2eEnabled ? { 'console-e2e': { screen: async () => (await import('./console-e2e.fixture')).ConsoleE2eScreen as HostScreen, data: {} } } : {}),
   'tabao-rush': {
+    prepareResults: view => {
+      const value = view as { phase?: string; timer?: { remaining?: number } } | null;
+      const remaining = value?.timer?.remaining;
+      return value?.phase === 'play' && typeof remaining === 'number' && remaining >= 0 && remaining <= 3 * 60;
+    },
+    resultsKey: view => {
+      const value = view as { kitchens?: { score: number; stars: number }[]; standings?: unknown; players?: unknown };
+      return [value.kitchens?.map(k => [k.score, k.stars]), value.standings, value.players];
+    },
     selecting: view => Boolean(view && typeof view === 'object' && 'levelSelect' in view),
     backToSetup: view => tabaoModule?.levelBackRequested(view) ?? false,
     roundAfterSelection: view => {

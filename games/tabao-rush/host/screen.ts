@@ -357,5 +357,5 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     view.phase === 'tutorial' ? [] : hudContentBounds(!!view.versus, CARD_LAYOUT, panels.layoutWidths.map(width=>Math.max(space[377],width)), view.level.twists?.some(twist=>twist.kind==='gold-order'))));
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }

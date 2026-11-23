@@ -1,3 +1,4 @@
+import { deferScreenDestroy } from './defer-screen-destroy';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { contentBoundsRegistration } from './room-code-measure';
@@ -38,7 +39,7 @@ function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { 
       if (mounted.current === prepared) mounted.current = undefined;
     };
   }, [Screen, root]);
-  useLayoutEffect(() => () => { visible.current?.screen.destroy(); visible.current?.node.remove(); visible.current = undefined; }, []);
+  useLayoutEffect(() => () => { const old = visible.current; visible.current = undefined; if (old) { old.node.style.visibility = 'hidden'; old.screen.pause?.(); deferScreenDestroy(() => { old.screen.destroy(); old.node.remove(); }); } }, []);
   useLayoutEffect(() => { mounted.current?.screen.update(options); }, [options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
   const attach = useCallback((element: HTMLDivElement | null): void => {
     if (element && root.parentNode !== element) element.appendChild(root);

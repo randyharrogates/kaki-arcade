@@ -36,6 +36,7 @@ header { display: flex; align-items: baseline; gap: var(--ka-space-34); }
 .nickname { width: 100%; height: calc(var(--ka-type-34) * var(--ka-line-display) * 3); flex: none; overflow-wrap: anywhere; font-size: var(--ka-type-34); line-height: var(--ka-line-display); }
 .connection, .leader { font-size: var(--ka-type-34); white-space: normal; }
 .leader { color: var(--ka-panel-secondary); }
+.overlap > [data-prepared] { order: -1; }
 .overlap { display: grid; position: relative; min-width: 0; overflow: hidden; }
 .incoming, .outgoing { grid-area: 1 / 1; position: relative; display: grid; align-items: center; }
 .outgoing { pointer-events: none; }

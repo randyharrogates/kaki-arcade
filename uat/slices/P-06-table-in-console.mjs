@@ -32,7 +32,7 @@ async function runTable(h, reduced) {
   // Decode screenshots outside the app; inspect painted pixels, not DOM visibility.
   const assertPainted = async () => {
     const source = (await h.host.screenshot()).toString('base64');
-    const colour = await h.host.locator('.ka-surface').last().evaluate(el => getComputedStyle(el).backgroundColor);
+    const colour = await h.host.locator('.ka-surface:not([data-prepared])').last().evaluate(el => getComputedStyle(el).backgroundColor);
     const surfaceFraction = await pixelsPage.evaluate(async ({ source, colour }) => {
       const image = new Image(); image.src = 'data:image/png;base64,' + source; await image.decode();
       const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;

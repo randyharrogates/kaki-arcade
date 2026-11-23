@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import type { Page } from 'playwright';
 import { startFrames, stopFrames, quiesceFrames } from './browser.js';
 it('drains many observer batches without changing any sample (PERF-030)', async () => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'setInterval', 'clearInterval'] });
   let tick: FrameRequestCallback = () => undefined;
   let tasks: PerformanceEntry[] = [];
   vi.stubGlobal('document', { hidden: false, addEventListener: vi.fn(), removeEventListener: vi.fn() });

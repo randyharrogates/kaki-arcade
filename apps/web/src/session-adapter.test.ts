@@ -452,3 +452,67 @@ it('PERF-030 throwing diagnostics cannot interrupt steps or results', async () =
     expect(hostScreen(f.display, false)).toBe('results');
   } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
 });
+
+it('PERF-001 prepares current results before time-up and preserves authoritative final scoring', async () => {
+  const f = fixture();
+  f.game.publicView = state => ({ phase: 'play', timer: { remaining: 4 - state }, kitchens: [{ score: state, stars: 0 }] }) as unknown as number;
+  f.game.isOver = state => state >= 4;
+  f.game.results = state => ({ mode: 'coop', score: state, players: [] });
+  await f.adapter.start('tabao-rush', f.room);
+  expect(f.display?.preparedResults).toBeUndefined();
+  f.frame(17);
+  expect(f.display?.results).toBeUndefined();
+  expect(f.display?.preparedResults?.score).toBe(1);
+  f.frame(17); f.frame(17);
+  expect(f.display?.preparedResults?.score).toBe(3);
+  f.frame(17);
+  expect(f.display?.results?.score).toBe(4);
+  expect(f.display?.preparedResults).toBeUndefined();
+  expect(f.load).toHaveBeenCalledOnce(); expect(f.assets).toHaveBeenCalledOnce();
+  f.adapter.stop();
+});
+
+it('PERF-001 prepares only play and clears previews when leaving the window', async () => {
+  const f = fixture();
+  f.game.isOver = () => false;
+  f.game.publicView = state => ({ phase: state === 1 ? 'tutorial' : 'play', timer: { remaining: state === 3 ? 500 : 10 }, kitchens: [{ score: 1, stars: 1 }] }) as unknown as number;
+  await f.adapter.start('tabao-rush', f.room);
+  f.frame(17); expect(f.display?.preparedResults).toBeUndefined();
+  f.frame(17); expect(f.display?.preparedResults).toBeDefined();
+  f.frame(17); expect(f.display?.preparedResults).toBeUndefined();
+  f.adapter.stop();
+});
+it.each(['peek-poker', 'rabakz'])('PERF-001 %s never prepares results', async id => {
+  const f = fixture(); f.game.publicView = () => ({ phase: 'play', timer: { remaining: 10 } }) as unknown as number;
+  await f.adapter.start(id, f.room); f.frame(17);
+  expect(f.display?.preparedResults).toBeUndefined(); f.adapter.stop();
+});
+it('PERF-001 retains the preview reference and avoids scoring unchanged publications', async () => {
+  const f = fixture(); f.game.isOver = () => false;
+  f.game.publicView = state => ({ phase: 'play', tick: state, timer: { remaining: 100 - state }, kitchens: [{ score: state < 3 ? 1 : 2, stars: 1 }] }) as unknown as number;
+  const score = vi.fn((state: number) => ({ mode: 'coop' as const, score: state < 3 ? 1 : 2, players: [] }));
+  f.game.results = score;
+  await f.adapter.start('tabao-rush', f.room); f.frame(17);
+  const preview = f.display?.preparedResults;
+  f.frame(17); expect(f.display?.preparedResults).toBe(preview); expect(score).toHaveBeenCalledTimes(1);
+  f.frame(17); expect(f.display?.preparedResults).not.toBe(preview); expect(score).toHaveBeenCalledTimes(2);
+  f.adapter.stop();
+});
+
+
+it('PERF-001 zero-time publication retains preview before a separately rendered results event', async () => {
+  const publications: SessionDisplay[] = [];
+  const f = fixture(display => { if (display) publications.push(display); });
+  f.game.publicView = state => ({ phase: 'play', timer: { remaining: Math.max(0, 2 - state) }, kitchens: [{ score: state, stars: 0 }] }) as unknown as number;
+  f.game.isOver = state => state >= 3;
+  await f.adapter.start('tabao-rush', f.room);
+  f.frame(17); f.frame(17);
+  const zero = publications.at(-1);
+  expect(zero?.results).toBeUndefined();
+  expect(zero?.preparedResults).toBeDefined();
+  f.frame(17);
+  expect(f.display?.results).toBeDefined();
+  expect(f.display?.preparedResults).toBeUndefined();
+  expect(zero?.preparedResults).toBeDefined();
+  f.adapter.stop();
+});

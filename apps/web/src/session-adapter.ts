@@ -14,10 +14,10 @@ export type AppSessionEvent = SessionEvent & { returnToSetup?: boolean; roundSta
 export type LoadedGame = GameModule<unknown, object>;
 export interface ScreenProps extends ContentBoundsProps { clockResync?: { droppedMs: number; sequence: number } | undefined; localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
 export interface MountedHostScreen extends GamePresentation<HTMLElement, unknown> {
-  mount(root: HTMLElement, options: ScreenProps): { ready: Promise<void>; update(options: ScreenProps): void; destroy(): void };
+  mount(root: HTMLElement, options: ScreenProps): { ready: Promise<void>; update(options: ScreenProps): void; pause?(): void; destroy(): void };
 }
 export type HostScreen = (ComponentType<ScreenProps> & GamePresentation<HTMLElement, unknown>) | MountedHostScreen;
-export interface SessionDisplay { clockResync?: { droppedMs: number; sequence: number }; detail?: 'full' | 'half'; gameId: string; view: unknown; Screen?: HostScreen; ready?: (error?: unknown) => void; soundHistory?: { previous: unknown }; paused?: boolean; waiting?: { message: string | null; countdown: number | null }; finalScreen?: boolean; results?: Extract<SessionEvent, { type: 'results' }>['results'] }
+export interface SessionDisplay { clockResync?: { droppedMs: number; sequence: number }; detail?: 'full' | 'half'; gameId: string; view: unknown; Screen?: HostScreen; ready?: (error?: unknown) => void; soundHistory?: { previous: unknown }; paused?: boolean; waiting?: { message: string | null; countdown: number | null }; finalScreen?: boolean; preparedResults?: Extract<SessionEvent, { type: 'results' }>['results']; results?: Extract<SessionEvent, { type: 'results' }>['results'] }
 export function hostScreen(display: SessionDisplay | null, lobby: boolean): string { return display ? display.results ? display.finalScreen ? 'game' : 'results' : 'game' : lobby ? 'lobby' : 'picker'; }
 export interface SessionStartOptions { round?: LoadedGame; firstInRoom?: boolean; assignTeam?: (seat: number, team: TeamId) => void }
 export interface AdapterOptions {
@@ -96,6 +96,7 @@ export function createSessionAdapter(o: AdapterOptions) {
       const isFailed = (): boolean => setup.failed;
       let display: SessionDisplay = { gameId, view: null, soundHistory: { previous: null }, ...(loaded.Screen ? { Screen: loaded.Screen } : {}) };
       let previousView: unknown;
+      let previewKey: unknown;
       saveActive = async state => {
         const view = await saveSession(loaded.game, state, display.view, prepared.context.saved !== null);
         if (current !== generation) return;
@@ -108,7 +109,7 @@ export function createSessionAdapter(o: AdapterOptions) {
       const gameRevisions = new Map<string, number>();
       const wireRevisions = new Map<string, Map<number, number>>();
       const received: { player: string; control: string; value?: string | number; wireRevision: number; gameRevision: number }[] = [];
-      const observedGame: LoadedGame = timing || soak ? Object.assign(Object.create(loaded.game) as LoadedGame, { controllerLayout(state: unknown, player: string) {
+      const diagnosticGame: LoadedGame = timing || soak ? Object.assign(Object.create(loaded.game) as LoadedGame, { controllerLayout(state: unknown, player: string) {
         const layout = loaded.game.controllerLayout(state, player);
         gameRevisions.set(player, layout.revision); return layout;
       }, step(state: unknown, inputs: Parameters<LoadedGame['step']>[1], dt: number) {
@@ -130,9 +131,9 @@ export function createSessionAdapter(o: AdapterOptions) {
       // Only the initial seat registration skips reset; later reconnects still reset.
       registeringRound = Boolean(round);
       if (round) buffer.discardEdges();
-      let next: ReturnType<typeof createSession>;
+      let next: ReturnType<typeof createSession> | undefined;
       // A throwing setup must not leave later reconnect resets suppressed.
-      try { next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
+      try { next = createSession({ game: diagnosticGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
         ...(import.meta.env.DEV ? { tapReceipt(connectionId: string, action: { control: string; value?: string | number }, reason: string) {
           try { globalThis.__kakiSoakTapReceipt?.({ connectionId, seat: latestRoom?.players.find(p => p.connectionId === connectionId)?.seat ?? 0, ...action, reason, at: performance.timeOrigin + performance.now() }); } catch { /* Diagnostics cannot affect delivery. */ }
         } } : {}),
@@ -174,9 +175,18 @@ export function createSessionAdapter(o: AdapterOptions) {
           const key = loaded.viewKey ? loaded.viewKey(view) : view;
           if (sameView(key, previousView)) return;
           previousView = key;
-          const next: SessionDisplay = { ...display, view };
-          delete next.clockResync;
-          display = next; if (runner) o.display(display);
+          const publication: SessionDisplay = { ...display, view };
+          const registration = sessionRegistrations[gameId];
+          if (registration?.prepareResults?.(view) && next?.state !== undefined) {
+            const key = registration.resultsKey?.(view) ?? view;
+            if (!display.preparedResults || !sameView(key, previewKey)) {
+              const result = loaded.game.results(next.state);
+              publication.preparedResults = display.preparedResults && sameView(result, display.preparedResults) ? display.preparedResults : result;
+              previewKey = key;
+            }
+          } else { delete publication.preparedResults; previewKey = undefined; }
+          delete publication.clockResync;
+          display = publication; if (runner) o.display(display);
         },
         event(event) {
           if (event.type === 'clock-resync') { display = { ...display, clockResync: { droppedMs: event.droppedMs, sequence: event.sequence } }; if (runner) o.display(display); }
@@ -189,9 +199,10 @@ export function createSessionAdapter(o: AdapterOptions) {
             stopFrames?.(); stopFrames = undefined; o.counts?.end();
             // Results can arrive inside advance(). Save only after that frame returns.
             queueMicrotask(() => {
-              if (current === generation && next.state !== undefined) void saveActive?.(next.state);
+              if (current === generation && next?.state !== undefined) void saveActive?.(next.state);
             });
             display = { ...display, results: event.results, finalScreen: loaded.finalScreen ?? false };
+            delete display.preparedResults;
             revealResults = () => { display = { ...display, finalScreen: false }; o.display(display); };
             o.display(display);
           }
@@ -272,3 +283,4 @@ declare global {
 }
 
 export type SoakEvent = { kind: 'error'; message: string } | { kind: 'step'; inputs: Parameters<LoadedGame['step']>[1] } | { kind: 'layout' | 'view'; seat: number; revision: number | null } | { kind: 'complete'; gameId: string } | { kind: 'connection'; connected: boolean };
+
