@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — K-17, T-31 and X-20 merged; reruns on main
+
+- Answer labels on the phone fit inside their drawn border and padding on every phone size, accented capitals and emoji included; eight long answers beside a private message keep the panel at 667×375 by scaling the whole layout (CTRL-001, CTRL-002, CTRL-003; K-17; D-471).
+- The room code on the Wok Kaki tutorial keeps clear of the kitchen, and never covers the new screen while the tutorial hands over to the kitchen (PLAT-034; T-31; D-472).
+- UAT: T-07 compares the done plaque at the kitchen's drawn scale (TR-030, TR-031; X-20); T-09 expects the standard controller's four face buttons (CTRL-001).
+
 ## 2026-11-24 — third UAT batch fixes merged (C-111, K-18, T-30, X-19), reruns pending
 
 - The room code is drawn on every TV game in the production build again: the TV's game screens were loading without their stylesheet (PLAT-034; T-30; D-472).
