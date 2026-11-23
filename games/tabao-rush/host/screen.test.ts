@@ -524,3 +524,28 @@ it.each([false,true])('TR-001 caches full-detail panel rows with fitted sizes an
   }
   panels.destroy();
 });
+
+it.each([false,true])('PERF-001 patience-only card updates preserve titles without text measurement (versus=%s)',async versus=>{
+  const fillText=vi.fn(),measureText=vi.fn(()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}));
+  const ctx=new Proxy({fillText,measureText,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const {createPanels}=await import('./panels');const {Container}=await import('pixi.js');
+  const panels=createPanels(new Container(),{frames:new Map(),animations:new Map()} as unknown as Assets,0,[],versus);
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view=tabaoRush.publicView(state) as View;
+  const publication=(remaining:number,dish='chicken-rice')=>({...view,versus,stations:[],kitchens:[{id:'coop',score:0,tips:0,stars:0,completed:0,expired:0,orders:[{id:1,dish,remaining,total:3600,warning:false,arrivalStep:0}]}]});
+  panels.update(publication(3500),false);
+  const before={...metrics};fillText.mockClear();measureText.mockClear();
+  panels.update(publication(3400),false);
+  expect(fillText).not.toHaveBeenCalled();expect(measureText).not.toHaveBeenCalled();
+  expect(metrics.uploads).toBe(before.uploads+1);
+  const uploaded=metrics.uploads;
+  panels.update(publication(3400),false);panels.render(1,false);
+  expect(metrics.uploads).toBe(uploaded);expect(measureText).not.toHaveBeenCalled();
+  panels.update(publication(1),false);
+  expect(fillText).toHaveBeenCalled();expect(measureText).toHaveBeenCalled();
+  fillText.mockClear();panels.update(publication(3500,'kopi'),false);
+  expect(fillText).toHaveBeenCalled();
+  expect(metrics.rasters).toBe(before.rasters);expect(metrics.textures).toBe(before.textures);
+  panels.destroy();
+});
