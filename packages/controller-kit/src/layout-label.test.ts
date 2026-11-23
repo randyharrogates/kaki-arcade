@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { lineHeight } from '@kaki/ui';
 import { expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { LayoutEngine } from './layout-renderer';
@@ -352,4 +353,43 @@ it('PLAT-022 status titles share the smallest measured step and recover on resiz
   expect(titles.map(node => node.style.fontSize)).toEqual(['var(--ka-phone-type-34)','var(--ka-phone-type-34)']);
   expect(measureTitleGroup(titles,() => false)).toBe(false);
   expect(titles.map(node => node.style.fontSize)).toEqual(['var(--ka-phone-type-13)','var(--ka-phone-type-13)']);
+});
+
+it('CTRL-002 keeps Lock in at its type step with token leading and measures the full line box', () => {
+  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+  for (const selector of ['.ka-layout-target > span', '.ka-layout-options > button > span', '.ka-layout-grid > button > span', '.ka-layout-face > span']) {
+    const body = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(([,rule]) => rule?.trim().endsWith(selector))?.[2];
+    expect(body).toContain('line-height: var(--ka-line-body)');
+  }
+  const leading = `${String(34 * lineHeight.body)}px`;
+  let availableHeight = 55;
+  const label = { style:{},textContent:'Lock in' };
+  const button = {style:{},dataset:{labelStep:'34'},querySelector:(selector:string) => selector === ':scope > span' ? label : null,
+    getBoundingClientRect:() => ({width:130})};
+  const mounted: {style:Record<string,string>}[] = [];
+  vi.stubGlobal('getComputedStyle',() => ({fontSize:'34px',lineHeight:leading,width:'130px',paddingTop:'5px',paddingBottom:'5px'}));
+  vi.stubGlobal('document',{body:{append:(probe:{style:Record<string,string>}) => mounted.push(probe)},
+    createRange:() => ({selectNodeContents:vi.fn(),getClientRects:() => [{width:104}]}),
+    createElement:() => {
+      const probe = {style:{} as Record<string,string>,textContent:'',remove:vi.fn(),clientWidth:104,scrollWidth:104,
+        get clientHeight() { return Math.round(parseFloat(probe.style.lineHeight ?? '0')); },
+        // Reproduce the reported 37 px ink extent; leading must contain it.
+        get scrollHeight() { return Math.max(37,probe.clientHeight); },
+        getBoundingClientRect:() => ({width:104,height:parseFloat(probe.style.lineHeight ?? '0')})};
+      return probe;
+    }});
+  try {
+    const measure = () => { measureLabelGroup([button as unknown as HTMLButtonElement],{width:130,height:availableHeight}); };
+    measure();
+    expect(mounted.map(probe => probe.style.lineHeight)).toEqual([leading,leading]);
+    expect(button.dataset.labelStep).toBe('34');
+    expect(button.style).toMatchObject({fontSize:'var(--ka-phone-type-34)'});
+    // Width still fits, but a box shorter than the token line must step down.
+    availableHeight = 54;
+    measure();
+    expect(button.dataset.labelStep).toBe('21');
+    availableHeight = 55;
+    measure();
+    expect(button.dataset.labelStep).toBe('34');
+  } finally { vi.unstubAllGlobals(); }
 });
