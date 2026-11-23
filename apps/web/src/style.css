@@ -19,8 +19,7 @@ header { display: flex; align-items: baseline; gap: var(--ka-space-34); }
 .ka-chip { padding: var(--ka-space-8) var(--ka-space-21); }
 .player-count { margin-left: auto; }
 .join-panel { flex: 1; min-height: 0; display: grid; }
-.join-panel > .overlap > [data-prepared] { order: -1; }
-.overlap { display: grid; align-items: center; }
+.join-panel > .overlap { display: grid; align-items: center; }
 .join-content { display: flex; align-items: center; justify-content: center; gap: var(--ka-space-34); padding: var(--ka-space-13) var(--ka-space-21); }
 .qr { width: 440px; height: 440px; flex: none; background: var(--ka-panel-from); fill: var(--ka-seat-numeral); }
 .join-copy { display: flex; flex-direction: column; gap: var(--ka-space-21); min-width: 0; }
