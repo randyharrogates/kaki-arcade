@@ -65,7 +65,7 @@ export default async function phonePick(h) {
           const layout = /** @type {import('../../packages/platform/src/game/layout.ts').ControllerLayout} */ (/** @type {unknown} */ (message.layout));
           const title = layout.controls.find(c => c.kind === 'text');
           phases.set(seat, layout.controls.some(c => c.kind === 'grid') ? 'pick' :
-            title?.kind === 'text' ? title.text : layout.controls.length === 0 ? 'reveal' : 'other');
+            title?.kind === 'text' ? title.text : layout.controls.every(c => c.kind === 'stick' || c.kind === 'button') ? 'reveal' : 'other');
         }
         received.push({ seat, phase: phases.get(seat) ?? 'lobby', message });
       });

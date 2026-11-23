@@ -10,7 +10,7 @@ export async function readyPhones(phones: readonly Page[], host: Page): Promise<
   assert.ok(h, 'Cook readiness requires the TV selection harness for counts and soft failures');
   for(const [index, phone] of phones.entries()) {
     await h.step(`Ready seat ${String(index + 1)} with own Circle`, async () => {
-    const circle=phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
+    const circle=phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
     let presses = 0;
     try {
     // TR-064: selection can finish before this waiter mounts (including solo).

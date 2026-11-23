@@ -90,7 +90,7 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
 export function selectionStatus(view: PhoneView): string | null {
   if (view.phase !== 'lobby') return null;
   const setup = view.teamSetup;
-  if (!setup && view.picker?.screen === 'lobby' && (view.notice || view.state !== 'lobby')) return [view.state === 'lobby' ? view.notice : '', view.title, view.detail].filter(Boolean).join(' · ');
+  if (!setup && view.picker?.screen === 'lobby') return [view.state === 'lobby' ? view.notice : '', view.title, view.detail].filter(Boolean).join(' · ');
   if (setup?.screen === 'teams') {
     // PLAT-025: the TV keeps the full explanation; the phone names the refusal first.
     if (setup.notice) return phoneTeamNotice(setup.notice);

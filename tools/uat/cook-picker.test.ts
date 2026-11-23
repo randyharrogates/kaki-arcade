@@ -26,7 +26,7 @@ function phone(initial: 'picker' | 'ready' | 'tutorial' | 'play', stuck = false)
     waitFor: async () => { calls.push('motion hidden'); },
   };
   const page = {
-    locator: (selector: string) => selector.startsWith('.ka-motion-parts') ? motion : circle,
+    locator: (selector: string) => { expect(selector).not.toContain('[data-selection-remote'); return selector.startsWith('.ka-motion-parts') ? motion : circle; },
     getByRole: () => circle,
     evaluate: async () => state !== 'picker',
     waitForFunction: async () => { if (stuck) throw new Error('not acknowledged'); },

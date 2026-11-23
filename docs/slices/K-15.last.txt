@@ -1,10 +1,12 @@
-K-15 round 4: fixed duplicate Choose (CTRL-001/002/003).
-Root cause: outgoing full-layout fade retained data-part wrappers.
-Snapshots now strip data-part as well as data-control/data-target before insertion.
-Ghost paint remains inert + aria-hidden; no UAT selectors changed.
-Seven non-DOM renderer cases cover all requested phone states.
-Targeted renderer/importing consumers: 4 files / 86 tests pass (renderer 51).
-Root/build TypeScript, changed-file ESLint and design lint pass.
-Selector sweep and evidence notes: uat/evidence/K-15/round4/.
-Supplied failure still/logs inspected; browser reruns remain with integrator.
-No commit: inherited brief explicitly prohibits git operations.
+K-15 round 5: classified/fixed controller batch; table in K-15.md.
+Cook blocker: script required obsolete selection-remote wrapper; no Circle sent.
+App: restore lobby shared status, individual results labels, portrait results summary.
+Scripts: D-454 portrait prompts, D-451 stick steps, Ali Bomb reveal recognition.
+C-11 administrative marker focus uses TV keyboard; own-marker stick preserved.
+K-04 visual slot margins remain strict; capture checked separately.
+X-11 watcher snapshot captured before independent phone checks.
+Sweep includes X-08 soak cook selector and authoritative readiness acknowledgement.
+Targeted non-DOM checks pass: 96 Vitest tests and 11 Node tests.
+Root/build tsc, changed ESLint, design lint, full build/budgets pass.
+Evidence: uat/evidence/K-15/round5/; browser reruns remain with integrator.
+No commit: inherited brief prohibits git operations.

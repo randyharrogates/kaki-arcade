@@ -560,7 +560,10 @@ export async function focusMarker(h: Harness, phone: Page, seat: number): Promis
   const signature = () => focusedMarkerSeat(h);
   const move = async (key: RemoteKey) => {
     const before = await signature();
-    await remotePress(h, phone, key, async () => await signature() !== before, `Focus team marker ${String(seat)}`, { expect: 'move', delta: (['Up', 'Left'].includes(key) ? -1 : 1) });
+    // D-454: phone horizontal stick moves its own marker. Administrative
+    // focus of another seat remains the TV keyboard path (CTRL-009).
+    await h.host.keyboard.press(({ Up: 'ArrowUp', Down: 'ArrowDown', Left: 'ArrowLeft', Right: 'ArrowRight', Circle: 'Enter', Cross: 'Escape' })[key]);
+    await h.until(async () => await signature() !== before, { label: `Keyboard focuses team marker ${String(seat)}`, timeoutMs: 15000 });
   };
   if (!await focus.count()) await move('Up');
   if (await focus.getAttribute('data-team') !== team) await move(team === '0' ? 'Left' : 'Right');

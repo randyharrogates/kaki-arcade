@@ -376,3 +376,17 @@ it.each([['Up',0,-1],['Down',0,1],['Left',-1,0],['Right',1,0]] as const)('CTRL-0
   expect(move.mock.calls).toEqual([[89,89],[89+x*178/3,89+y*178/3,{steps:3}]]);
   expect(down).toHaveBeenCalledOnce(); expect(up).toHaveBeenCalledOnce();
 });
+
+it('PLAT-025 CTRL-009 focuses another seat with the TV keyboard, preserving own-marker phone stick (D-454)', async () => {
+  const { focusMarker } = await import('./tv-select');
+  let seat = '2';
+  const keys: string[] = [];
+  const marker = { getAttribute: async (name: string) => name === 'data-team' ? '0' : String(seat === '1') };
+  const focus = { count: async () => 1, getAttribute: async (name: string) => name === 'data-team' ? '1' : seat };
+  const h = { host: {
+    locator: (selector: string) => selector.includes('data-seat') ? marker : { ...focus, evaluateAll: async () => seat },
+    keyboard: { press: async (key: string) => { keys.push(key); seat = '1'; } },
+  }, until: async (predicate: () => Promise<boolean>) => { expect(await predicate()).toBe(true); } } as unknown as Harness;
+  await focusMarker(h, { locator: () => { throw Error('Phone stick must not navigate other seats'); } } as unknown as Page, 1);
+  expect(keys).toEqual(['ArrowLeft']);
+});

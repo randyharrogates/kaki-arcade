@@ -36,9 +36,10 @@ export default async function layoutEngine(h) {
         const box = play.getBoundingClientRect();
         const note = play.parentElement?.querySelector('.ka-controller-wake')?.getBoundingClientRect();
         const targets = [...engine.querySelectorAll('button, .ka-stick')].map(node => {
-          const rect = geometryHelpers.hitBox(node);
+          const rect = node.classList.contains('ka-stick') ? (node.closest('.ka-stick-slot') ?? node).getBoundingClientRect() : geometryHelpers.hitBox(node);
           return { id:node.getAttribute('data-control') ?? 'stick',
             face:node.classList.contains('ka-layout-face'),
+            capture:node.classList.contains('ka-stick') ? geometryHelpers.hitBox(node) : null,
             shape:['triangle','circle','cross','square'].find(shape => node.classList.contains(`ka-kit-${shape}`)),
             grid:node.closest('.ka-layout-grid') !== null,
             left:rect.left-box.left,top:rect.top-box.top,
@@ -106,6 +107,12 @@ export default async function layoutEngine(h) {
         assert.deepEqual(geometry.targets.map(t => t.id),['answers:a','answers:b','answers:c','answers:d']);
         const [a,b,c,d] = geometry.targets; assert.ok(a && b && c && d);
         assert.ok(a.left < b.left && c.left < d.left && a.top === b.top && c.top === d.top && a.top < c.top,'TV row order');
+      }
+      const stickTarget = geometry.targets.find(t => t.id === 'stick');
+      if (name === 'stick-faces' && stickTarget?.capture) {
+        assert.ok(stickTarget.capture.right - stickTarget.capture.left >= stickTarget.width, 'D-454 capture covers visual stick');
+        assert.ok(stickTarget.capture.bottom - stickTarget.capture.top >= stickTarget.height, 'D-454 capture covers visual stick height');
+        assert.ok(stickTarget.capture.right - stickTarget.capture.left > stickTarget.width, 'D-454 capture extends into free centre');
       }
       assert.equal(fits,'true',`${name}: fits`);
       for (const [index,a] of geometry.targets.entries()) {
@@ -203,9 +210,9 @@ export default async function layoutEngine(h) {
     await finger.up();
     assert.deepEqual((await outputs()).slice(-2).map(o => [o.phase,o.revision]),[['press',1],['release',1]]);
     await down(page.locator('[data-target="pick"]'));
-    assert.equal(await page.locator('[data-target="pick"]').getAttribute('data-held'),'true');
+    assert.equal(await page.locator('[data-target="pick"]').getAttribute('data-held'),'false', 'D-454 dimmed face gives no press feedback');
     await finger.up();
-    assert.deepEqual((await outputs()).slice(-2).map(o => [o.phase,o.revision]),[['press',2],['release',2]]);
+    assert.deepEqual((await outputs()).map(o => [o.phase,o.revision]),[['press',1],['release',1]], 'D-454 dimmed press emits no new input');
     await h.shot('disabled-face-feedback',page);
   });
   await h.step('state-only grid update advances the wire revision',async () => {

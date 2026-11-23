@@ -33,7 +33,7 @@ export function PhoneMenuPanel({ label, available = true, initialOpen = false, c
 
 /** PLAT-006 / D-210: status and personal results occupy separate compact elements. */
 export function PhoneMenuStats({ stats }: { stats: readonly { label: string; value: string | number }[] }) {
-  return <span class="phone-menu-stats">{stats.map(stat => `${stat.label} ${String(stat.value)}`).join(' · ')}</span>;
+  return <span class="phone-menu-stats">{stats.map((stat, index) => <span key={stat.label}>{index > 0 && ' · '}<span>{stat.label}</span>{' '}<span>{stat.value}</span></span>)}</span>;
 }
 
 export function PhoneMenuHeading({ status, stats }: { status: string; stats: readonly { label: string; value: string | number }[] }) {

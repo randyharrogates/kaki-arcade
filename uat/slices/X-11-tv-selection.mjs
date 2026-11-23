@@ -197,7 +197,10 @@ export default async function tvSelection(h) {
 
   /** @param {Page} page @param {string} name */
   async function shotPhone(page, name) {
-    await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
+    if (await page.locator('.ka-controller-shell:not([data-selection-remote="true"])').count() && (page.viewportSize()?.height ?? 0) > (page.viewportSize()?.width ?? 0)) {
+      assert.ok(await visible(page.locator('.ka-controller-portrait')), 'D-454 portrait rotate prompt');
+      assert.equal(await page.locator('.phone-game-controls button:visible').count(), 0);
+    } else await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
     await h.shot(name, page);
   }
   /** @param {Page} page @param {string} state @param {readonly {width:number,height:number}[]} matrix */
@@ -571,11 +574,11 @@ export default async function tvSelection(h) {
       for (const size of [landscape, portrait]) {
         await resizePhone(phone, size);
         await waitFor(phone, async () => await phone.evaluate(height => Math.abs((document.querySelector('.phone-game-page, .phone-page')?.getBoundingClientRect().height ?? 0) - height) < 2, size.height), { page: phone, label: `${name}: rotation layout`, timeoutMs: 15000 });
-        if (index === 1 && size === portrait) {
+        if (size === portrait) {
           // D-355: this follower layout is not a selection remote. The hidden
           // engine has no measurable private panel; assert the rotate-only UI.
-          assert.equal(await visible(phone.locator('.ka-controller-portrait')), false);
-          assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 4);
+          assert.equal(await visible(phone.locator('.ka-controller-portrait')), true);
+          assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0);
           await h.shot(`${name}-${String(size.width)}x${String(size.height)}`, phone);
         } else {
           await waitFor(phone, async () => await phone.locator('.ka-layout-engine[data-fits="false"]').count() === 0, { page: phone, label: `${name}: controller fit`, timeoutMs: 15000 });
@@ -613,8 +616,8 @@ export default async function tvSelection(h) {
           assert.match((await phone.locator('.phone-menu-stats').innerText()).trim(), /^Place =?\d+(?:st|nd|rd|th) · Score \d+$/u);
         });
         if (size.width < size.height) {
-          await until(() => visible(phone.locator('.phone-game-controls')), 'portrait Results controller');
-          await check('X-11-tv-selection post-condition 459', async () => { assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 4, 'portrait Results keeps four faces'); });
+          await until(() => visible(phone.locator('.ka-controller-portrait')), 'D-454 portrait Results rotate prompt');
+          await check('X-11-tv-selection post-condition 459', async () => { assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0, 'D-454 portrait Results hides controls'); });
         }
         { // C-68: stats fit below the single bar in both orientations.
           await check('X-11-tv-selection post-condition 462', async () => { assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(async (nodes, geometryPath) => {
@@ -671,15 +674,7 @@ export default async function tvSelection(h) {
       await h.shot(`08-cook-picker-${String(count)}-phones-room-code-top-right-fits-tv-${String(size.width)}`);
     }
     await resizeViewport(h.host, tv);
-    for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
-      await resizePhone(leader(), size);
-      // The cook picker is a selection remote, including in portrait (D-355).
-      await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('○ to take'), 'cook status line');
-      await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
-    }
-    await resizePhone(leader(), landscape);
-    await until(async () => await leader().locator('.ka-layout-engine[data-fits="false"]').count() === 0, 'cook stick fits after rotation');
-    await h.settleAnimations();
+    // Rule 12: capture the independent renderer fixture before phone checks.
     if (count === 8) {
       const captured = await h.host.evaluate(() => {
         for (const root of document.querySelectorAll('[data-tr-texture-bytes]')) {
@@ -693,6 +688,15 @@ export default async function tvSelection(h) {
       watcherSnapshot = /** @type {import('../../games/tabao-rush/host/model.ts').View} */ (captured);
       watcherPortraits = await h.host.locator('.tr-cook-card img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src') ?? ''));
     }
+    for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
+      await resizePhone(leader(), size);
+      // D-454: portrait gameplay, including cook selection, shows the rotate prompt.
+      await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('○ to take'), 'cook status line');
+      await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
+    }
+    await resizePhone(leader(), landscape);
+    await until(async () => await leader().locator('.ka-layout-engine[data-fits="false"]').count() === 0, 'cook stick fits after rotation');
+    await h.settleAnimations();
     // Move each cursor away and back while unready; prove each phone's stick via public picks.
     for (let i = 0; i < count; i++) {
       const phone = phones[i]; assert.ok(phone);
@@ -731,10 +735,10 @@ export default async function tvSelection(h) {
     await until(async () => (await cookView(h.host)).phase !== 'pick', 'all cooks ready starts round');
     await h.shot(`08-cook-picker-${String(count)}-phones-circle-all-ready-started-tv-1920`);
     await resizePhone(leader(), portrait);
-    await until(() => visible(leader().locator('.ka-controller-play')), 'cook gameplay portrait controller');
-    assert.ok(await leader().locator('.ka-controller-play').isVisible(), 'cook gameplay controls visible in portrait');
-    assert.equal(await leader().locator('.ka-controller-portrait').isVisible(), false, 'standard controller replaces rotate prompt');
-    assert.equal(await leader().locator('.phone-game-controls button:visible').count(), 4, 'portrait gameplay has four face controls');
+    await until(() => visible(leader().locator('.ka-controller-portrait')), 'D-454 cook gameplay rotate prompt');
+    assert.equal(await leader().locator('.ka-controller-play').isVisible(), false, 'D-454 gameplay controls hidden in portrait');
+    assert.equal(await leader().locator('.ka-controller-portrait').isVisible(), true, 'D-454 gameplay retains rotate prompt');
+    assert.equal(await leader().locator('.phone-game-controls button:visible').count(), 0, 'D-454 portrait gameplay hides face controls');
     // The hidden gameplay LayoutEngine cannot fit a zero-sized play region.
     // Assert this rotate-only state directly; shotPhone remains strict for remotes.
     await h.shot(`08-cook-gameplay-${String(count)}-phones-portrait-rotation-prompt`, leader());

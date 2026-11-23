@@ -26,7 +26,11 @@ it('PLAT-006 / D-210 renders a one-line status and personal Place and Score sepa
   expect(rendered.find(node => node.props.class === 'phone-menu-status')?.props.children).toBe('Randy chooses');
   expect(heading.props.stats).toEqual([]);
   const stats = tree.find(node => (node.type as unknown) === PhoneMenuStats) as VNode<Parameters<typeof PhoneMenuStats>[0]>;
-  expect((PhoneMenuStats(stats.props).props as { children: unknown }).children).toBe('Place =2 · Score 1,234');
+  const renderedStats = PhoneMenuStats(stats.props);
+  const text = (value: unknown): string => Array.isArray(value) ? value.map(text).join('') : value && typeof value === 'object' && 'props' in value ? text((value as VNode<{children: unknown}>).props.children) : typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+  expect(text(renderedStats)).toBe('Place =2 · Score 1,234');
+  expect(nodes(renderedStats).filter(node => node.props.children === 'Place')).toHaveLength(1);
+  expect(nodes(renderedStats).filter(node => node.props.children === 'Score')).toHaveLength(1);
 });
 
 it('PLAT-023 an unavailable menu panel draws nothing on its first frame, even with a wait message', () => {

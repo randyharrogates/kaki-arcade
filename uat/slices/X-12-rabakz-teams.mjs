@@ -4,7 +4,7 @@ import { join as joinPath } from 'node:path';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { loadAnswerMap, readRabakz } from '../../tools/uat/rabakz-oracle';
 import { resizeViewport } from '../../tools/uat/viewport';
-import { remotePress } from '../../tools/uat/tv-select';
+import { remotePress, remoteStep, remoteControl } from '../../tools/uat/tv-select';
 // RZ-004/005/007/012/016/031/032, PLAT-022/025; D-349/350/353/360/371/373/378.
 // Integrator: --phones 8 --timeout-min 20 --max-mb 32. No browser execution in the issue lane.
 import assert from 'node:assert/strict';
@@ -41,9 +41,8 @@ export default async function teamsAndClocks(h) {
   const until = (predicate, label, timeoutMs = 15000) => h.until(predicate, { label, timeoutMs, stepMs: 100 });
   /** @param {Page} phone @param {string} control */
   async function press(phone, control) {
-    const engine = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
-    const button = control === 'Circle' ? engine.locator('[data-part="console-menu-choose"] button') : engine.getByRole('button', { name: control, exact: true });
-    await button.click();
+    if (['Up', 'Down', 'Left', 'Right'].includes(control)) await remoteStep(phone, /** @type {'Up'|'Down'|'Left'|'Right'} */ (control));
+    else await remoteControl(phone, /** @type {'Circle'|'Cross'} */ (control)).click();
     await h.host.clock.runFor(100); await delay(50);
   }
   /** Acknowledge a discrete selection before retrying; never repeat an unobserved toggle.

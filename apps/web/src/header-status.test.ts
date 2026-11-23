@@ -90,7 +90,8 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   expect(route).toContain('<PhoneMenuHeading stats={[]}');
   expect(route).toContain('<div class="phone-results-summary"><PhoneMenuStats');
-  expect(css).not.toContain('.phone-game-page[data-results="true"] .phone-game-controls {');
+  // D-454: portrait hides controls while the separate stats row stays visible.
+  expect(css).toContain('.phone-game-page[data-results="true"] .phone-game-controls { display: none; }');
   expect(css).toContain('.phone-game-controls { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }');
   expect(css).toContain('.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
   const portraitResults = css.slice(css.lastIndexOf('@media (orientation: portrait) {'));
@@ -186,4 +187,10 @@ it('PLAT-022 CTRL-001 RZ-012 C-96 selection identity survives fractional status 
     expect(badgeRight).toBeLessThan(statusLeft);
     expect(statusLeft + status + space[5] + space[21] + space[5] + space[89]).toBe(667 - space[13]);
   }
+});
+
+// PLAT-021 / D-355: seated lobby status is shared copy, not a selection list.
+it.each([true, false])('PLAT-021 keeps seated lobby status for leader=%s', leader => {
+  const view = { ...phoneView('lobby', { seat: 1, leader }), picker: { screen: 'lobby' as const } };
+  expect(selectionStatus(view as Parameters<typeof selectionStatus>[0])).toContain(view.detail);
 });
