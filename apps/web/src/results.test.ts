@@ -81,9 +81,10 @@ it('PLAT-024 winner score keeps a 21 px gap, mono points and independently sized
   expect((/\.winner-score \.seat-number \{([^}]+)\}/.exec(css))?.[1]).toContain('width: var(--ka-space-144)');
 });
 
-it.each([144, 89, 55])('D-126 layout effect measures both column ends and settles at %s before paint', size => {
+it.each([144, 89, 55])('D-126 layout effect measures both column ends and settles at %s before paint', async size => {
   let fontSize = '';
   const attempts: string[] = [];
+  const rangeRects = vi.fn(() => [{ top: 0, bottom: 30, left: 55, width: 100 }]);
   const fits = () => fontSize === `var(--ka-type-${String(size)})`;
   const first = vi.fn(() => ({ top: fits() ? 55 : 19 }));
   const last = vi.fn(() => ({ bottom: fits() ? 1025 : 1061 }));
@@ -93,14 +94,19 @@ it.each([144, 89, 55])('D-126 layout effect measures both column ends and settle
   } };
   vi.stubGlobal('getComputedStyle', () => ({ paddingTop: '55px', paddingBottom: '55px', paddingLeft: '55px', paddingRight: '55px', lineHeight: '144px', getPropertyValue: () => '5px' }));
   vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn() });
-  vi.stubGlobal('document', { createRange: () => ({ setStart() { return; }, setEnd() { return; }, getClientRects() { return [{ top: 0, bottom: 30, left: 55, width: 100 }]; } }), createElement: () => ({ style: {}, getBoundingClientRect: () => ({ top: 0 }), remove() { return; }, getContext: () => ({ measureText: () => ({ fontBoundingBoxDescent: 0, actualBoundingBoxAscent: 20, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 100 }) }) }), fonts: { ready: new Promise(() => undefined) } });
+  vi.stubGlobal('document', { createRange: () => ({ setStart() { return; }, setEnd() { return; }, getClientRects: rangeRects }), createElement: () => ({ style: {}, getBoundingClientRect: () => ({ top: 0 }), remove() { return; }, getContext: () => ({ measureText: () => ({ fontBoundingBoxDescent: 0, actualBoundingBoxAscent: 20, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 100 }) }) }), fonts: { status: 'loaded', ready: Promise.resolve() } });
   const props = { session: { gameId: 'test', view: null }, room: createRoom(), back: vi.fn(), again: vi.fn() };
   Results({ ...props, keyboard: false });
   effects[1]?.();
   const expected = [144, 89, 55].slice(0, [144, 89, 55].indexOf(size) + 1).map(value => `var(--ka-type-${String(value)})`);
   expect(attempts).toEqual(expected);
+  await Promise.resolve();
+  // PERF-001: already loaded fonts must not repeat the synchronous fit at mount.
+  expect(attempts).toEqual(expected);
   expect(first).toHaveBeenCalledTimes(expected.length);
   expect(last).toHaveBeenCalledTimes(expected.length);
+  // PERF-001: one range read for the accepted single-line ASCII candidate.
+  expect(rangeRects).toHaveBeenCalledOnce();
   attempts.length = 0;
   Results({ ...props, keyboard: true });
   expect(dependencies[1]).toEqual(['Match complete', false, undefined, 'Match complete']);
@@ -129,7 +135,7 @@ it.each([
   { count: 1, fallback: 'Player 3 wins!', fitSize: 144 },
   { count: 2, fallback: '2 players share first', fitSize: 89 },
   { count: 2, fallback: '2 players share first', fitSize: 55 },
-])('D-131 refits $fallback from 144 after named 55 fails', ({ count, fallback, fitSize }) => {
+])('D-131 refits $fallback from 144 after named 55 fails', async ({ count, fallback, fitSize }) => {
   let textContent = ''; let fontSize = ''; let namedFits = false;
   const attempts: [string, string][] = [];
   const fits = () => namedFits || (textContent === fallback && fontSize === `var(--ka-type-${String(fitSize)})`);
@@ -139,9 +145,12 @@ it.each([
       getBoundingClientRect: () => ({ left: 55, right: 700 }), closest: () => screen, firstElementChild: { getBoundingClientRect: () => ({ top: 55 }) },
       lastElementChild: { getBoundingClientRect: () => ({ bottom: 1025 }) },
     } };
+  const createCanvas = vi.fn(() => ({ getContext: () => ({ measureText: () => ({ fontBoundingBoxDescent: 0, actualBoundingBoxAscent: fits() ? 20 : 1000, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 100 }) }) }));
+  let fontsReady = () => { /* Resolved below. */ };
+  const ready = new Promise<void>(resolve => { fontsReady = resolve; });
   const listeners = new Map<string, () => void>();
   vi.stubGlobal('window', { addEventListener: (event: string, listener: () => void) => listeners.set(event, listener), removeEventListener: vi.fn() });
-  vi.stubGlobal('document', { createRange: () => ({ setStart() { return; }, setEnd() { return; }, getClientRects() { return [{ top: 0, bottom: 30, left: 55, width: 100 }]; } }), createElement: () => ({ style: {}, getBoundingClientRect: () => ({ top: 0 }), remove() { return; }, getContext: () => ({ measureText: () => ({ fontBoundingBoxDescent: 0, actualBoundingBoxAscent: fits() ? 20 : 1000, actualBoundingBoxDescent: 10, actualBoundingBoxLeft: 0, actualBoundingBoxRight: 100 }) }) }), fonts: { ready: new Promise(() => undefined) } });
+  vi.stubGlobal('document', { createRange: () => ({ setStart() { return; }, setEnd() { return; }, getClientRects() { return [{ top: 0, bottom: 30, left: 55, width: 100 }]; } }), createElement: createCanvas, fonts: { status: 'loading', ready } });
   vi.stubGlobal('getComputedStyle', () => ({ paddingTop: '55px', paddingBottom: '55px', paddingLeft: '55px', paddingRight: '55px', lineHeight: '144px', getPropertyValue: () => '5px' }));
   let room = createRoom();
   for (const [index, name] of ['Fern', 'Moss', 'ﷺ'.repeat(12), '𒀱'.repeat(12)].entries()) {
@@ -158,10 +167,14 @@ it.each([
   expect((refs.current as { setAttribute: unknown }).setAttribute).toHaveBeenCalledWith('aria-describedby', 'results-headline-description');
   const descriptionId = 'results-headline-description';
   expect(nodes(tree).find(node => (node.props as { id?: string }).id === descriptionId)?.props).toMatchObject({ children: named, 'aria-hidden': 'true' });
-  namedFits = true; attempts.length = 0; listeners.get('resize')?.();
+  expect(createCanvas).toHaveBeenCalledOnce();
+  namedFits = true; attempts.length = 0; fontsReady(); await Promise.resolve();
+  expect(attempts).toEqual([[named, 'var(--ka-type-144)']]);
+  attempts.length = 0; listeners.get('resize')?.();
   expect(textContent).toBe(named);
   expect((refs.current as { removeAttribute: unknown }).removeAttribute).toHaveBeenCalledWith('aria-describedby');
   expect(attempts).toEqual([[named, 'var(--ka-type-144)']]);
+  expect(createCanvas).toHaveBeenCalledOnce();
 });
 
 it('D-131 accepts 144 px ink past its line box inside the free space', () => {
