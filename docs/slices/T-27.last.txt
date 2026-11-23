@@ -1,0 +1,9 @@
+T-27 r2 — TR-055, TR-041
+Shared crateFaults validates runtime/source floor, facing, reachability and targeting.
+Real runtime/source pair returns []; runtime and source tile-38 counter/wall copies fail.
+Every-crate runtime counter/wall rejection retained through the shared validator.
+Explicit tile 24 wall and tile 30 Cucumber/facing assertions retained.
+Tutorial test: 13/13 pass; root tsc -b: pass; file ESLint: pass.
+Round 2 and old→new expectations appended to docs/slices/T-27.md.
+Round 1 integrator render/UAT and export-test requests remain outstanding.
+No git commands run.
