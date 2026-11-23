@@ -6,7 +6,13 @@ import { tvAction, moveMarker } from '../../tools/uat/tv-select';
 // PLAT-025, RZ-012; D-216, D-349/D-353. Run --phones 8.
 // One invocation covers 3:1, 2:2 (long names), then four pairs in fresh rooms.
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
+
+// Read the application tuple without importing the phone's browser dependencies.
+const source = await readFile(new URL('../../apps/web/src/phone.ts', import.meta.url), 'utf8');
+const nameTaken = /'name-taken': \['([^']+)', '([^']+)'\]/.exec(source);
+assert.ok(nameTaken, 'phoneCopy name-taken tuple must exist');
+const nameTakenNotice = nameTaken.slice(1).join(' · ');
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function teamChips(h) {
@@ -46,8 +52,8 @@ async function runSplit(h, split) {
     const phone = h.phones[phones.length] ?? await h.newPhone(); phones.push(phone);
     await h.openJoin(phone, split === 2 ? 'W'.repeat(12) : name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
     try {
-      // A duplicate name is numbered by the room, and the phone says "Name taken" in place of "You're in".
-      if (split === 2 && phones.length > 1) { await phone.getByRole('heading', { name: 'Name taken', exact: true }).waitFor(); await h.hostSeat(name).waitFor(); }
+      // D-454: a duplicate name is numbered; the standard header carries the full notice.
+      if (split === 2 && phones.length > 1) { await phone.locator('.ka-controller-header').getByText(nameTakenNotice, { exact: true }).waitFor(); await h.hostSeat(name).waitFor(); }
       else await h.waitSeated(phone, name);
     } catch (error) { await h.shot('join-failure-phone', phone); await h.shot('join-failure-tv'); throw error; }
   }
