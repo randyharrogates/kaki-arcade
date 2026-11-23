@@ -30,6 +30,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | A-12 | Original music: a composer script in `tools/` that renders seamless loops from a source file per track, style samples to Randy as an artifact (chosen 2026-11-20, D-314), then the three loops: A "Kopitiam lo-fi" for the menus and Rabakz, B "Arcade bright" and C "Gamelan pop" on rotation for Peek Poker and Tabao Rush; within the transfer budgets; wired through the shared Music level (D-300) | PLAT-036, PP-034, RZ-035, TR-063 | R-07 | 3 | merged, UAT pending (D-318) |
 | A-14 | The moving trolley's own sprite, option C kopitiam drinks cart, in its own atlas (D-346) | TR-050, TR-051 | T-11 | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
 | A-15 | Bakes for the three versus arenas through the A-06 pipeline (D-347) | TR-052, TR-057, TR-051 | T-14a | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
+| A-16 | Item and cook legibility (D-450): every ingredient and dish recognisable in each state on stations and in hands; held item readable from 3 m; cooks never look as if standing on counters. Board first (rule 5) | TR-034, TR-035, TR-041, TR-042 | — | 3 | in progress |
 
 ## Carried from reviews
 
