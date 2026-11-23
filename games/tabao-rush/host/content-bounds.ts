@@ -47,7 +47,7 @@ export function kitchenFit(width: number, height: number, versus = false) {
   const northClearance=versus?space[5]:space[13];
   const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-northClearance,
     width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+northClearance+space[13]};
-  const top=space[55]+space[5]+(versus?space[89]:0), bottom=cardLayout(versus).y-space[5];
+  const top=space[55]+space[5]+(versus?space[55]:0), bottom=cardLayout(versus).y-space[5];
   const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
   // HUD uses the card row; it never changes the kitchen fit.
   const left=(1920-source.width*scale)/2;
@@ -62,7 +62,7 @@ export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:
   const width=(HUD_COLUMN.width-space[13])/2;
   out.x=versus?(tv.width-width)/2:HUD_COLUMN.x+(index===1?width+space[13]:0);
   out.y=versus?space[55]:HUD_COLUMN.y+(index===2?space[89]+space[5]:0);
-  out.width=index===2?233:width;out.height=space[89];out.visible=!versus||index===0;return out;
+  out.width=index===2?233:width;out.height=versus?space[55]:space[89];out.visible=!versus||index===0;return out;
 }
 export const HUD_GOLD={x:cardLayout(true).x+cardLayout(true).width+space[8]+space[55]+space[21],y:cardLayout(true).y,width:301,height:space[89]};
 export function tvTopReservations(versus: boolean) {

@@ -140,9 +140,8 @@ export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:n
   }
   throw new Error('TR-032 route exceeds two rows: '+dish);
 }
-export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number) {
-  const card=cardLayout();
-  const layout=routeChipLayout(ctx,dish,width,2,card.height-89);
+export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number,height=cardLayout().height) {
+  const layout=routeChipLayout(ctx,dish,width,2,height-89);
   ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
   for(const stop of layout){
     if(stop.arrowX!==undefined)ctx.fillText('→',stop.arrowX,stop.y);

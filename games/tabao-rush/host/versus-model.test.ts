@@ -68,7 +68,7 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
   expect(kitchenTop(height)).toBeGreaterThanOrEqual(55+89+(89*(PULSE_SCALE-1)/2)+13);
   expect(VERSUS_PLAQUE_Y+55).toBeLessThanOrEqual(TILE*DEPTH);
   for(const row of model.teams){
-    expect(row.height).toBe(89);
+    expect(row.height).toBe(55);
     const out=model.trims[row.team];if(!out)throw new Error('Missing kitchen trim');
     expect(out).toEqual({x:row.team===0?60:1020,y:versusProjectY(height,height),width:840,height:13,colour:row.colour,depth:30001});
     expect(out.y+13).toBe(873);expect(881-out.y-out.height).toBe(8);expect(Number.isInteger(out.y)).toBe(true);
@@ -85,7 +85,7 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
 });
 it('places the actual top HUD inside the safe margin and hides co-op-only parts in versus',()=>{
   const box={x:0,y:0,width:0,height:0,visible:true};
-  tvHudPlacement(true,0,box);expect(box).toEqual({x:(1920-185)/2,y:55,width:185,height:89,visible:true});
+  tvHudPlacement(true,0,box);expect(box).toEqual({x:(1920-185)/2,y:55,width:185,height:55,visible:true});
   for(const i of [1,2])expect(tvHudPlacement(true,i,box).visible).toBe(false);
   for(const i of [0,1,2]){
     tvHudPlacement(false,i,box);

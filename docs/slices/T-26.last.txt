@@ -1,12 +1,11 @@
-T-26 r13 continuation: reviewed inherited patch and finished implementation/sweep.
-OPEN finding 2: versus kitchen 83.2492% < required 94%; two strict tests fail.
-Co-op kitchen 94.6613%; D-462 corner scores, central clock, team cards implemented.
-HUD values use 13 px insets and measured 55 px advances; never silently omitted.
-Stage same-x/different-y movement, all-level note collisions and tutorial rings tested.
-Gold/pop ease-out motion, per-chip icons, trailing arrows and context glow fixed.
-Sweep updated DOM tests and T-07/C-29d; DOM/browser runs remain integrator-owned.
-Targeted suite: 146/148 pass; only two scale assertions fail, thresholds unchanged.
-Root/build-config tsc, ESLint, design lint and web build/budgets pass; asset repack cancelled.
-Round 13 per-finding list and icon table appended to docs/slices/T-26.md.
-Evidence: uat/evidence/T-26-recipe-guidance/round13/.
-Not acceptance-ready: integrator must resolve 76.709 px versus height shortfall.
+T-26 r14: D-463 versus height implemented (TR-032).
+Versus kitchen minimum 98.26275787187839% of main; strict 94% floors unchanged.
+Co-op unchanged: minimum 94.66127065084822%.
+Versus corner scores/centre clock 55 px tall; values 34 px, inset 13 px.
+Team cards 670×199 px; minimum complete worst-route height proven at 34 px.
+Gold/room centre gap; score pops top gaps with points and tip side by side.
+Strict simultaneous collision tests pass at 1920 and 1280 on every level.
+Changed/importer tests: 8 files / 108 pass across final targeted runs.
+Root/build-config tsc, changed ESLint, design lint and web build pass.
+Evidence: uat/evidence/T-26-recipe-guidance/round14/.
+No DOM/browser runs; integrator records D-463 measurement.

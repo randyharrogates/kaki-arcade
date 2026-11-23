@@ -8,7 +8,7 @@ import { HUD_GOLD } from './content-bounds';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
 import { RECIPE_LABELS } from './view-model';
-it('TR-032 TR-058 complete titles and routes fit the real 440px versus card',async()=>{
+it('TR-032 TR-058 complete titles and routes fit the real 670px versus card',async()=>{
   const source=readFileSync(new URL('./text.ts',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
   const production=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext}}).outputText;
   const browser=await chromium.launch({headless:true});

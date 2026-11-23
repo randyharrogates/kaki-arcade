@@ -1,4 +1,4 @@
-import { cardLayout, cardPosition, scorePopPlacement, ROOM_SLOT } from './card-layout';
+import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
 import { stationLabel } from '../src/rules/route';
 import { createStationGlows } from './station-glow';
@@ -65,7 +65,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const routeRows=new Map<string,ReturnType<typeof raster>>();
   for(const [dish] of RECIPE_LABELS){
     const route=raster(cardWidth,cardHeight-55-34);
-    paintOrderRoute(route.ctx,dish,cardWidth);route.texture.source.update();routeRows.set(dish,route);
+    paintOrderRoute(route.ctx,dish,cardWidth,cardHeight);route.texture.source.update();routeRows.set(dish,route);
   }
 
   const overflows=Array.from({length:versusPrepared?2:1},(_,ki)=>{
@@ -77,7 +77,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const cueOrigin={x:0,y:0};
   const vm=new ViewModel();
   const versus=new VersusModel();
-  const teamPanels=Array.from({length:versusPrepared?2:0},()=>{const r=raster(teamHudPlacement(0).width,89);layer.addChild(r.sprite);return r;});
+  const teamPanels=Array.from({length:versusPrepared?2:0},()=>{const r=raster(teamHudPlacement(0).width,55);layer.addChild(r.sprite);return r;});
   const trim=Array.from({length:versusPrepared?2:0},(_,i)=>{const r=raster(7*TILE,13);r.ctx.fillStyle=teamTheme(i).colour;r.ctx.fillRect(0,0,7*TILE,13);r.texture.source.update();stage.addChild(r.sprite);r.sprite.zIndex=30001;return r;});
   const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,55);stage.addChild(r.sprite);r.sprite.zIndex=-0.5;return r;});
   const gold=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(gold){layer.addChild(gold.sprite);gold.sprite.visible=false;}
@@ -95,7 +95,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const placement=versus.trims[i];if(placement){edge.sprite.position.set(placement.x,placement.y);edge.sprite.zIndex=placement.depth;}
       if(versus.visible&&row.dirty){
         paper(r.ctx,box.width,box.height);r.ctx.save();r.ctx.beginPath();r.ctx.roundRect(0,0,box.width,box.height,space[13]);r.ctx.clip();r.ctx.fillStyle=row.colour;r.ctx.fillRect(0,0,box.width,box.height);r.ctx.globalAlpha=0.08;r.ctx.fillStyle=ON_COLOUR;for(let y=13;y<box.height;y+=21)for(let x=13;x<box.width;x+=21){r.ctx.beginPath();r.ctx.arc(x,y,1,0,Math.PI*2);r.ctx.fill();}r.ctx.restore();r.ctx.fillStyle=ON_COLOUR;
-        fittedText(r.ctx,row.name.split(' ')[0] ?? '',13,34,HUD_LABEL_SIZE,box.width-26,false,34,1,String(TEAM_TEXT_WEIGHT));fittedText(r.ctx,String(row.score),13,89-13,HUD_VALUE_SIZE,box.width-26,true,55,1);r.texture.source.update();
+        fittedText(r.ctx,String(row.score),13,55-13,34,box.width-26,true,34,1);r.texture.source.update();
       }
     }
     for(let i=0;i<pieces.length;i++){
@@ -142,7 +142,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const obstacles=Array.from({length:cueOffset+2*stationCount},()=>({x:-10000,y:-10000,width:0,height:0}));
   const markerObstacles=Array.from({length:stationCount+8},()=>({x:0,y:0,width:0,height:0}));
   const screenBounds={x:5,y:5,width:1910,height:1070};
-  const feedbackReservations=[...panelContentReservations(versusPrepared,true),ROOM_SLOT,...Array.from({length:versusPrepared?2:1},(_,team)=>scorePopPlacement(versusPrepared,team))];
+  const feedbackReservations=[...panelContentReservations(versusPrepared,true),roomSlot(versusPrepared),...Array.from({length:versusPrepared?2:1},(_,team)=>scorePopPlacement(versusPrepared,team))];
   const feedbackObstacles=feedbackReservations.map(box=>({...box}));
   obstacles.push(...feedbackObstacles);
   let bounds=levelBox(1,1),band=-Infinity;
@@ -160,7 +160,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   function fitHud(index:number){
     const r=hud[index];if(!r)return;
     const width=tvHudPlacement(!!currentView?.versus,index,r.drawnBox).width;
-    r.drawnWidth=width;layoutWidths[index]=width;setHudWidth(r.texture,width);
+    r.texture.frame.height=r.drawnBox.height;r.texture.orig.height=r.drawnBox.height;r.texture.update();r.drawnWidth=width;layoutWidths[index]=width;setHudWidth(r.texture,width);
     for(let i=0;i<hud.length;i++){const panel=hud[i];if(!panel)continue;const box=tvHudPlacement(!!currentView?.versus,i,panel.drawnBox);panel.sprite.pivot.set(box.width/2,box.height/2);panel.sprite.position.set(box.x+box.width/2,box.y+box.height/2);panel.sprite.visible=box.visible;}
   }
   function update(view:View,reduced:boolean){
@@ -176,7 +176,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     updateVersus(view);
     if(level!==view.level){level=view.level;bounds=levelBox(level.width,level.height);bounds.y=projectY(0,level.height);let serving=0;for(let i=0;i<level.tiles.length;i++){const tile=level.tiles[i];if(tile?.kind==='station'&&tile.stationType==='serving'){serving=i;break;}}triggerX=projectX(serving%level.width+0.5,level.width);triggerY=projectY(Math.floor(serving/level.width)+0.5,level.height);}
     for(let eventIndex=0;eventIndex<view.orderEvents.length;eventIndex++){const event=view.orderEvents[eventIndex];if(event?.type==='served')servedAt=event.step;}
-    if(hudSeconds!==vm.seconds){const r=hud[0];if(r){const value=`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`;fitHud(0);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Time',13,34,HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,value,13,89-13,HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudSeconds=vm.seconds;}
+    if(hudSeconds!==vm.seconds){const r=hud[0];if(r){const value=`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`;fitHud(0);paper(r.ctx,r.texture.frame.width,versusPrepared?55:89);if(!versusPrepared)text(r.ctx,'Time',13,34,HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,value,13,(versusPrepared?55:89)-13,versusPrepared?34:HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudSeconds=vm.seconds;}
     if(hudScore!==vm.score){const r=hud[1];if(r){fitHud(1);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Score',13,34,HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,String(vm.score),13,89-13,HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudScore=vm.score;}
     if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Stars',13,34,HUD_LABEL_SIZE,r.texture.frame.width-26);for(let star=0;star<3;star++){r.ctx.globalAlpha=star<vm.stars?1:0.3;text(r.ctx,'★',13+star*55,89-13,HUD_VALUE_SIZE,55,true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
     for(let i=0;i<cards.length;i++){const card=cards[i];if(card)card.seen=false;}
@@ -240,7 +240,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         pop.step=event.step;pop.kitchen=event.kitchen;pop.order=order;pop.x=slot.x;pop.y=slot.y;
         pop.ctx.clearRect(0,0,377,89);pop.ctx.fillStyle=theme.panel.ink;pop.ctx.textAlign='left';
         setHudWidth(pop.texture,slot.width);pop.texture.frame.height=slot.height-space[13];pop.texture.orig.height=slot.height-space[13];pop.texture.update();
-        if(event.type==='lunch-rush')fittedText(pop.ctx,trolleyWarning?'Trolley coming':'Lunch rush!',0,29,34,slot.width,false,34,2);else {fittedText(pop.ctx,`+${String(event.points)}`,0,29,34,slot.width,false,34,1);if(event.tip)fittedText(pop.ctx,`Tip +${String(event.tip)}`,0,63,34,slot.width,false,34,1);}
+        if(event.type==='lunch-rush')fittedText(pop.ctx,trolleyWarning?'Trolley coming':'Lunch rush!',0,29,34,slot.width,false,34,2);else {fittedText(pop.ctx,`+${String(event.points)}`,0,29,34,view.versus&&event.tip?(slot.width-13)/2:slot.width,false,34,1);if(event.tip)fittedText(pop.ctx,`Tip +${String(event.tip)}`,view.versus?(slot.width+13)/2:0,view.versus?29:63,34,view.versus?(slot.width-13)/2:slot.width,false,34,1);}
         pop.texture.source.update();pop.sprite.visible=true;if(event.type==='lunch-rush')rushShownStep=rush ?? -1;break;
       }
     }

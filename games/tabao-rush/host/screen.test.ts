@@ -405,8 +405,8 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
   expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
   const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
-  expect(blue?.sprite.x).toBe(scorePopPlacement(true,0).x);
-  for(const value of ['+100','Tip +20'])expect(drawn).toContainEqual(expect.objectContaining({value,x:0,textAlign:'left'}));
+  expect(blue?.sprite.x).toBe(scorePopPlacement(true,1).x);
+  for(const value of ['+100','Tip +20'])expect(drawn).toContainEqual(expect.objectContaining({value,x:value==='Tip +20'?(scorePopPlacement(true,1).width+13)/2:0,textAlign:'left'}));
   expect(blue?.sprite.y).toBe(scorePopPlacement(true,1).y);
   const sameStep={...active,tick:132,orderEvents:[{...served(0,132),order:20},{...served(0,132),order:21}]};
   panels.update(sameStep,true);
@@ -524,11 +524,11 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
   const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
   expect(panels.routeRows.size).toBe(7);
-  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===cardLayout(versus).width&&texture.source.pixelHeight===ROUTE_CARD.height);
+  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===cardLayout(versus).width&&texture.source.pixelHeight===cardLayout(versus).height);
   expect(cardTextures).toHaveLength(12);
-  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*cardLayout(versus).width*ROUTE_CARD.height*4);
+  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*cardLayout(versus).width*cardLayout(versus).height*4);
   for(const row of panels.routeRows.values()){
-    expect(row.canvas.width).toBe(cardLayout(versus).width);expect(row.canvas.height).toBe(ROUTE_CARD.height-55-34);
+    expect(row.canvas.width).toBe(cardLayout(versus).width);expect(row.canvas.height).toBe(cardLayout(versus).height-55-34);
   }
   expect(draws.every(calls=>calls.length===0)).toBe(true);
   if(!versus){
@@ -593,7 +593,7 @@ it.each([false,true])('TR-032 overflow follows its own row and only rerasterises
   const {teamTheme}=await import('./versus-model');if(versus)expect(inks).toEqual([teamTheme(0).colour,teamTheme(1).colour]);
   expect(fillText.mock.calls.filter(c=>c[0].startsWith('+')).map(c=>c[0])).toEqual(versus?['+2','+2']:['+3']);
   const badges=panels.layer.children.filter(c=>c instanceof Sprite&&c.visible&&c.texture.source.pixelWidth===55);
-  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[0,1].map(team=>[cardPosition(true,team,0)+cardLayout(true).width+8,ROUTE_CARD.y]):[[1414,ROUTE_CARD.y]]);
+  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[0,1].map(team=>[cardPosition(true,team,0)+cardLayout(true).width+8,cardLayout(true).y]):[[1414,ROUTE_CARD.y]]);
   for(const factor of [1,2/3])for(const badge of badges){
     const badgeWidth=55;
     expect((badge.x+badgeWidth)*factor).toBeLessThanOrEqual(1865*factor);
@@ -649,19 +649,19 @@ it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star i
   const panels=createPanels(new Container(),{frames:new Map(),animations:new Map()} as unknown as Assets,0,[],versus);
   const active:View={...view,stations:[],cooks:[],tick:100,kitchens:view.kitchens.map(k=>({...k,score:9999,stars:2,orders:[]})),...(view.standings?{standings:view.standings.map(row=>({...row,score:9999}))}:{}),gold:versus?{dish:'chicken-rice',nextAt:1000}:null};
   drawn.length=0;panels.update(active,true);
-  const labels=versus?['Time','Red','Blue']:['Time','Score','Stars'];
+  const labels=versus?[]:['Time','Score','Stars'];
   for(const value of labels)expect(drawn.find(d=>d.value===value)?.font).toMatch(/(?:^| )34px /);
-  expect(drawn.some(d=>d.value.includes(':')&&d.font.startsWith('55px'))).toBe(true);
-  expect(drawn.filter(d=>d.value==='9999'&&d.font.startsWith('55px'))).toHaveLength(versus?2:1);
+  expect(drawn.some(d=>d.value.includes(':')&&d.font.startsWith(versus?'34px':'55px'))).toBe(true);
+  expect(drawn.filter(d=>d.value==='9999'&&d.font.startsWith(versus?'34px':'55px'))).toHaveLength(versus?2:1);
   if(!versus)expect(drawn.filter(d=>d.value==='★'&&d.font.startsWith('55px'))).toHaveLength(3);
-  for(const panel of panels.hud.filter(p=>p.sprite.visible))expect(panel.drawnBox.height).toBe(89);
-  if(versus)for(const panel of panels.teamPanels){expect(panel.canvas.width).toBe(377);expect(panel.canvas.height).toBe(89);}
-  for(const value of drawn.filter(entry=>entry.font.startsWith('55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?233:185)-13);}
+  for(const panel of panels.hud.filter(p=>p.sprite.visible))expect(panel.drawnBox.height).toBe(versus?55:89);
+  if(versus)for(const panel of panels.teamPanels){expect(panel.canvas.width).toBe(377);expect(panel.canvas.height).toBe(55);}
+  for(const value of drawn.filter(entry=>(entry.value.includes(':')||entry.value==='9999'||entry.value==='★')&&entry.font.startsWith(versus?'34px':'55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(versus?42:76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?233:versus&&value.value==='9999'?377:185)-13);}
   drawn.length=0;panels.update(active,true);expect(drawn).toEqual([]);
   for(const seconds of [208,599]){
     drawn.length=0;panels.update({...active,timer:{...active.timer,remaining:seconds*60}},true);
     const value=drawn.find(entry=>entry.value===(seconds===208?'3:28':'9:59'));expect(value).toBeDefined();
-    expect(value?.x).toBe(13);expect(value?.y).toBe(76);expect((value?.x ?? 0)+(value?.width ?? 0)).toBeLessThanOrEqual((panels.hud[0]?.drawnWidth ?? 0)-13);
+    expect(value?.x).toBe(13);expect(value?.y).toBe(versus?42:76);expect((value?.x ?? 0)+(value?.width ?? 0)).toBeLessThanOrEqual((panels.hud[0]?.drawnWidth ?? 0)-13);
   }
   panels.destroy();
 });

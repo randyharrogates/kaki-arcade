@@ -6,8 +6,7 @@ import { TILE, DEPTH, projectY } from './model';
 import { versusProjectY } from './versus-model';
 import { cueLayout } from './station-cue';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
-import { ROUTE_CARD } from './text';
-import { cardLayout, cardPosition, scorePopPlacement, ROOM_SLOT } from './card-layout';
+import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
 import { expect, it, vi } from 'vitest';
 import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
@@ -83,7 +82,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
   for(const definition of [...LEVELS,...ARENAS,FULL_KITCHEN]) for(const versus of [false,true]) {
     const level=compileLevel(definition),fit=kitchenFit(level.width,level.height,versus);
     {
-      const viewport=1920;
+      for(const viewport of [1920,1280]) {
       const factor=viewport/1920,b=fit.bounds;
       const cue=cueLayout(),pivotY=(cue.plaque.y+cue.bar.y+cue.bar.height)/2;
       const northCue=pivotY+(cue.plaque.y-pivotY)*PULSE_SCALE;
@@ -94,7 +93,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
       }
       for(const box of tvTopReservations(versus))for(let index=0;index<(versus?2:3);index++) {
         const x=cardPosition(versus,versus?index:0,versus?0:index);
-        expect(intersects(box,{x,y:ROUTE_CARD.y,width:cardLayout(versus).width,height:ROUTE_CARD.height})).toBe(false);
+        expect(intersects(box,{x,y:cardLayout(versus).y,width:cardLayout(versus).width,height:cardLayout(versus).height})).toBe(false);
       }
       // D-460 preserves the kitchen scale floor with two complete chip rows.
       scales.push(fit.scale);
@@ -103,7 +102,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
       const room=adaptiveCorner(obstacles);
       expect('fallback' in room && room.fallback,JSON.stringify({level:level.id,versus,obstacles})).toBe(false);
       for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
-      expect(room.rect).toEqual(ROOM_SLOT);
+      expect(room.rect).toEqual(roomSlot(versus));
       // Worst case: gold, both teams, room chip and score feedback coexist.
       const simultaneous=[b,...panelContentReservations(versus,true),room.rect,...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))];
       const scaled=simultaneous.map(box=>({x:box.x*factor,y:box.y*factor,width:box.width*factor,height:box.height*factor}));
@@ -114,10 +113,10 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
         for(const box of [...obstacles,room.rect])expect(intersects(pop,box),level.id+' pop').toBe(false);
       }
       expect(b.y*factor,level.id).toBeGreaterThanOrEqual(60*factor-1e-9);
-      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((ROUTE_CARD.y-5)*factor+1e-9);
+      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((cardLayout(versus).y-5)*factor+1e-9);
       expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
       expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1865*factor+1e-9);
-    }
+    }}
   }
   expect(Math.min(...scales)).toBeGreaterThanOrEqual(0.94);
 });
