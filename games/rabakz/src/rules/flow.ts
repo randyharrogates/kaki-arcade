@@ -134,9 +134,10 @@ export function step(state: State, inputs: StepInputs): State {
       continue;
     }
     if (action.control === 'answer') {
-      const reason = actionReason({ ...current, wrong: state.wrong }, { ...action, receivedAt: action.receivedAt ?? inputs.hostTime ?? current.tick * 1000 / 60 });
+      const stamped = { ...action, receivedAt: action.receivedAt ?? inputs.hostTime ?? current.tick * 1000 / 60 };
+      const reason = actionReason({ ...current, wrong: state.wrong }, stamped);
       if (reason !== null) {
-        if (reason === 'closed' && actionReason({ ...current, wrong: state.wrong }, action, true) === null) {
+        if (reason === 'closed' && actionReason({ ...current, wrong: state.wrong }, stamped, true) === null) {
           current = { ...current, players: current.players.map(player => player.info.id === action.player ? { ...player, closedPick: true } : player) };
         }
         continue;
@@ -145,7 +146,7 @@ export function step(state: State, inputs: StepInputs): State {
       if (Number.isInteger(pick) && pick >= 0 && pick < 4) {
         // All taps in this step saw the options enabled at its start.
         const before = current;
-        current = answer(current, action.player, pick, state.wrong, stepWorth, action.receivedAt ?? inputs.hostTime ?? current.tick * 1000 / 60);
+        current = answer(current, action.player, pick, state.wrong, stepWorth, stamped.receivedAt);
         // A solo wrong answer ends the question before any later tap can skip it.
         if (current !== before && current.firstCorrect === null &&
             current.players.filter(player => player.eligible).length === 1 &&

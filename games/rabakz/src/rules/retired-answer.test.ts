@@ -66,3 +66,14 @@ it('D-442 retains the correct tie window across the deadline', () => {
   const expired = { ...init(), elapsed: 1200, tick: 1200 };
   expect(driveStep(rabakz, expired, createTick({ actions: [tap(0, 20100)] }), STEP_MS).winners).toHaveLength(0);
 });
+
+it('RZ-006 synthetic late correct uses the same host stamp for closed-pick recheck', () => {
+  const state = { ...init(), firstCorrect: 1, firstCorrectAt: 1000 };
+  const after = rabakz.step(state, createTick({ hostTime: 1251, actions: [{
+    player: state.players[1]?.info.id ?? '', control: 'answer', revision: 1,
+    value: String(state.questions[0]?.correct),
+  }] }), STEP_MS);
+  expect(after.players[1]?.closedPick).toBe(state.players[1]?.closedPick);
+  expect(after.players[1]?.score).toBe(0);
+  expect(after.phase).toBe('reveal');
+});

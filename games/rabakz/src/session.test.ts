@@ -2,11 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import { cloneState, hashState } from '@kaki/sim-core';
 import type { Tick } from '@kaki/platform';
-import { driveStep } from '@kaki/platform';
+import { driveStep, createSession, AXIS_COUNT } from '@kaki/platform';
+import { createInputBuffer } from '@kaki/sim-core';
 import { applyPhoneEvent } from '@kaki/platform';
 import { QUESTION_DATA, questionData, rabakz } from './index';
 import type { Question } from './index';
-import { joinRoom, twin } from '../../../packages/platform/src/session/testing.fixture';
+import { FakeTransport, makeRoom, joinRoom, twin } from '../../../packages/platform/src/session/testing.fixture';
 
 const bank = (n = 10): Question[] => Array.from({ length: n }, (_, i) => ({
   id: `q-${String(i)}`, prompt: `Question ${String(i)}`,
@@ -136,17 +137,17 @@ it('RZ-004 a repayable stall closes at 20 seconds and preserves the full reveal'
 
 it('RZ-006 repayment judges the same-time window by real receive times', () => {
   const t = twin({ game: rabakz, seed: 7, players: 3, settings, context });
-  t.session.advance(600);
+  t.session.advance(600, 600);
   const right = String(t.session.state?.questions[0]?.correct);
   const tap = (seat: number, receivedAt: number) => { t.transport.receive({ type: 'tap', connectionId: `c${String(seat)}`,
     action: { control: 'answer', value: right, revision: t.transport.lastLayout.get(`c${String(seat)}`)?.revision ?? -1 }, receivedAt }); };
   tap(1, 600);
-  t.session.advance(1000 / 60);
+  t.session.advance(1000 / 60, 600 + 1000 / 60);
   tap(2, 849);
   tap(3, 851);
   const before = t.session.step;
   // Both taps arrived between frames; wall time reaches the later receipt while debt remains.
-  t.session.advance(851 - (600 + 1000 / 60));
+  t.session.advance(851 - (600 + 1000 / 60), 851);
   expect(t.session.step - before).toBe(6);
   expect(t.session.state?.winners.map(player => player.info.id)).toEqual(['seat-1', 'seat-2']);
   expect(t.session.state?.firstCorrectAt).toBe(600);
@@ -180,27 +181,68 @@ it('RZ-006 host-time window survives multiple six-step debt frames and replays e
     return original(state, input, dt);
   } };
   const run = twin({ game, seed: 7, players: 3, settings, context });
-  run.session.advance(1000);
+  run.session.advance(1000, 1000);
   const right = String(run.session.state?.questions[0]?.correct);
   const tap = (seat: number, receivedAt: number) => { run.transport.receive({ type: 'tap', connectionId: `c${String(seat)}`, receivedAt,
     action: { control: 'answer', value: right, revision: run.transport.lastLayout.get(`c${String(seat)}`)?.revision ?? -1 } }); };
   tap(1, 1000);
   for (let i = 0; i < 3; i++) {
     const before = run.session.step;
-    run.session.advance(16.7);
+    run.session.advance(16.7, 1000 + (i + 1) * 16.7);
     expect(run.session.step - before).toBe(6);
     expect(run.session.state?.phase).toBe('question');
   }
   tap(2, 1200);
-  run.session.advance(149.9);
+  run.session.advance(149.9, 1200);
   expect(run.session.state?.winners.map(p => p.info.id)).toEqual(['seat-1', 'seat-2']);
   expect(run.session.state?.phase).toBe('question');
   tap(3, 1251);
-  run.session.advance(51);
+  run.session.advance(51, 1251);
   expect(run.session.state?.phase).toBe('reveal');
   expect(run.session.state?.players.map(p => p.score)).toEqual([100, 100, 0]);
   let replayed = initial;
   for (const input of recorded) replayed = driveStep(rabakz, replayed, input, 1000 / 60);
   expect(hashState(replayed)).toBe(hashState(run.session.state));
   expect(recorded.every(input => input.hostTime !== undefined)).toBe(true);
+});
+
+
+it.each([200, 250, 251])('RZ-006 live normal-speed +%i ms with epoch room clock records and replays host time', offset => {
+  const transport = new FakeTransport();
+  const recorded: Tick[] = [], hooked: Tick[] = [];
+  const session = createSession({ game: rabakz, seed: 7, settings,
+    room: { ...makeRoom(2), clock: 1_800_000_000_000 },
+    context: { firstInRoom: false, saved: null, teams: false, ...context },
+    buffer: createInputBuffer<string>({ axisCount: AXIS_COUNT, seqModulus: 65536, staleAfterSteps: 15 }), transport,
+    publicView() { /* No display in this fixture. */ }, event() { /* No shell events needed. */ },
+    record(input) { recorded.push(cloneState(input)); },
+    recordInput(input) { if (input.kind === 'tick') hooked.push(cloneState(input.tick)); },
+  });
+  if (!session.state) throw new Error('Missing initial state');
+  const initial = cloneState(session.state);
+  const right = String(initial.questions[0]?.correct);
+  const tap = (seat: number, receivedAt: number) => { transport.receive({ type: 'tap', connectionId: `c${String(seat)}`, receivedAt,
+    action: { control: 'answer', value: right, revision: transport.lastLayout.get(`c${String(seat)}`)?.revision ?? -1 } }); };
+  tap(1, 1000);
+  session.advance(1000 / 60, 1000);
+  expect(session.state.phase).toBe('question');
+  let sent = false;
+  for (let frame = 1; frame <= 16; frame++) {
+    const now = 1000 + frame * 1000 / 60;
+    if (!sent && now + 1e-7 >= 1000 + offset) { tap(2, 1000 + offset); sent = true; }
+    const before = session.step;
+    session.advance(1000 / 60, now);
+    expect(session.step - before).toBe(1);
+    if (frame <= 15) expect(session.state.phase).toBe('question');
+  }
+  expect(session.state).toMatchObject({ phase: 'reveal', firstCorrectAt: 1000 });
+  expect(session.state.players.map(p => p.score)).toEqual([100, offset <= 250 ? 100 : 0]);
+  expect(recorded).toEqual(hooked);
+  expect(recorded.map(t => t.hostTime)).toEqual(Array.from({ length: 17 }, (_, i) => 1000 + i * 1000 / 60));
+  for (const inputs of [recorded, hooked]) {
+    let replayed = cloneState(initial);
+    for (const input of inputs) replayed = driveStep(rabakz, replayed, input, 1000 / 60);
+    expect(hashState(replayed)).toBe(hashState(session.state));
+  }
+  session.dispose();
 });

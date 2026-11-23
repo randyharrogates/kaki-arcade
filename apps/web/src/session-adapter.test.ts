@@ -20,7 +20,7 @@ function fixture(onDisplay?: (display: SessionDisplay | null) => void, counts?: 
     assets: () => [], isOver: s => s >= 2, results: () => ({ mode: 'players', players: [{ id: 'seat-1', place: 1, score: 2, joinedMidGame: false }] }), secrets: () => [],
   };
   const staleFrames: ((ms: number) => void)[] = [];
-  let frame: ((ms: number) => void) | undefined;
+  let frame: ((ms: number, now?: number) => void) | undefined;
   let receive: ((event: SessionTransportEvent) => void) | undefined;
   let display: SessionDisplay | null = null;
   const events: SessionEvent[] = [];
@@ -34,7 +34,7 @@ function fixture(onDisplay?: (display: SessionDisplay | null) => void, counts?: 
     frames: { subscribe(fn) { frame = fn; staleFrames.push(fn); return endFrames; } },
     transport: { sendLayout: layouts, sendPrivateView: () => true, fence: () => undefined, status: () => undefined, subscribe(fn) { receive = fn; return endTransport; } },
   });
-  return { adapter, room, game, staleFrames, load, assets, layouts, calls, events, endFrames, endTransport, get receive() { return receive; }, get display() { return display; }, frame(ms: number) { frame?.(ms); } };
+  return { adapter, room, game, staleFrames, load, assets, layouts, calls, events, endFrames, endTransport, get receive() { return receive; }, get display() { return display; }, frame(ms: number, now?: number) { frame?.(ms, now); } };
 }
 describe('C-16 session adapter (PLAT-022, PLAT-023, PLAT-031)', () => {
   it('shares prefetch, initialises before frames, and never loads after the first step', async () => {
@@ -306,7 +306,7 @@ it('TR-054 selected-round hand-off waits for the chosen assets before accepting 
 it('TR-054 Play again restarts the real cached registration with the played level highlighted', async () => {
   const { loadGame } = await import('./game-registry');
   const { room } = fixture();
-  let frame: ((ms: number) => void) | undefined;
+  let frame: ((ms: number, now?: number) => void) | undefined;
   let shown: SessionDisplay | null = null;
   const adapter = createSessionAdapter({
     load: async () => ({ game: await loadGame('tabao-rush') as LoadedGame }),
@@ -405,7 +405,7 @@ it.each([1, 3])('C-81 TR-061 TR-064 CTRL-001 PLAT-030 one Choose stays unready a
   for (let seat = 2; seat <= count; seat++) room = applyPhoneEvent(room,
     { connectionId: `c${String(seat)}`, deviceId: `d${String(seat)}` },
     { type: 'join', name: `Cook ${String(seat)}`, seatToken: String(seat).repeat(32) }, 0).state;
-  let frame: ((ms: number) => void) | undefined;
+  let frame: ((ms: number, now?: number) => void) | undefined;
   let shown: SessionDisplay | null = null;
   let releaseAssets: (() => void) | undefined;
   let loads = 0;
@@ -515,5 +515,17 @@ it('PERF-001 zero-time publication retains preview before a separately rendered 
   expect(f.display?.results).toBeDefined();
   expect(f.display?.preparedResults).toBeUndefined();
   expect(zero?.preparedResults).toBeDefined();
+  f.adapter.stop();
+});
+
+
+it('RZ-006 forwards the frame timestamp through the adapter into StepInputs', async () => {
+  const f = fixture();
+  f.room = { ...f.room, clock: 1_800_000_000_000 };
+  const times: (number | undefined)[] = [];
+  f.game.step = (state, inputs) => { times.push(inputs.hostTime); return state + 1; };
+  await f.adapter.start('test', f.room);
+  f.frame(1000 / 60, 1234);
+  expect(times).toEqual([1234]);
   f.adapter.stop();
 });
