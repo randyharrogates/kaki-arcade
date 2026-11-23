@@ -83,9 +83,9 @@ export default async function productionChip(h) {
           await capture('wok-kaki-kitchen');
           const chip=h.host.locator('.room-code-chip:not([data-outgoing])');
           const rect=await chip.boundingBox();assert.ok(rect);
-          // D-456 reserves a clear top-left compact-code slot in the kitchen.
+          // D-461 places the compact code in the right HUD column.
           const scale=1280/1920;
-          assert.ok(rect.x>=55*scale && rect.y>=55*scale && rect.x+rect.width<=708*scale && rect.y+rect.height<=149*scale,'Kitchen chip stays in the reserved top-left slot');
+          assert.ok(rect.x>=1564*scale && rect.y>=936*scale && rect.x+rect.width<=1865*scale && rect.y+rect.height<=1025*scale,'Kitchen chip stays in the right HUD column');
         } else {
           const first = game === 'peek-poker' ? '.pp-table[data-phase="memorise"]' : '.rz-question';
           await h.host.locator(first).waitFor();

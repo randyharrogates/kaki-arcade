@@ -1,11 +1,12 @@
-Round 10: B only; A/C and cards query removed.
-Co-op 3 cards; versus 1/team with team-coloured overflow counts.
-T-07 card count and HUD pixel scan updated; P HUDs are Peek Poker.
-Tutorial retains its own panel; targeted tutorial tests passed.
-B route/texture/position tests updated; round10 measurements saved.
-BLOCKED acceptance: wide versus kitchen leaves no room-code position.
-Gold reservation restored so its kitchen overlap is detected too.
-Collision assertions remain strict; targeted layout tests fail.
-Root tsc/build and lint results: see round10 check logs.
-No browser/UAT/perf runs; no commit.
-See T-26.md round 10 Requests before integration.
+Round 11: reviewed and retained interrupted work; D-461 HUD column complete.
+Cards: 458×267 both modes; 305.333×178 at 1280; ≤2 route rows, 34px stage type.
+Co-op: 3 cards; versus: 1/team with coloured overflow counts.
+HUD column x1564–1865; Time y758; co-op Score/Stars y800/842.
+Versus team scores share y800; gold 301×89 at (1564,842).
+Room chip 301×89 at (1564,936); existing hide/show retained; C-29d updated.
+Kitchen scale: co-op 94.994%; versus 97.124%, both viewport sizes.
+Strict collision/route checks pass; round11 measurement evidence saved.
+Targeted non-DOM tests: 8 files / 119 tests passed.
+Root/build tsc, changed-file ESLint and design lint all passed.
+No browser/UAT/perf runs or commit; integrator visual review remains.
+See T-26.md round 11 Close-out and Requests.

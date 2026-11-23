@@ -30,8 +30,8 @@ export default async function tabaoScreen(h){
       const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
       const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Pixel canvas unavailable');ctx.drawImage(bitmap,0,0);
       const data=ctx.getImageData(0,0,canvas.width,canvas.height).data,columns=[];
-      for(let x=1632;x<1865;x++){
-        let count=0;for(let y=763;y<808;y++){const i=(y*canvas.width+x)*4;if(Math.abs((data[i]??0)-181)<25&&Math.abs((data[i+1]??0)-55)<25&&Math.abs((data[i+2]??0)-31)<25)count++;}
+      for(let x=1564;x<1865;x++){
+        let count=0;for(let y=763;y<787;y++){const i=(y*canvas.width+x)*4;if(Math.abs((data[i]??0)-181)<25&&Math.abs((data[i+1]??0)-55)<25&&Math.abs((data[i+2]??0)-31)<25)count++;}
         if(count>=8)columns.push(x);
       }
       bitmap.close();return columns;
@@ -40,8 +40,8 @@ export default async function tabaoScreen(h){
     for(const x of columns){const last=edges.at(-1);if(last&&x-(last.at(-1)??x)<=3)last.push(x);else edges.push([x]);}
     assert.equal(edges.length,2,'two drawn vertical Time borders');
     const centres=edges.map(xs=>Math.round(((xs[0]??0)+(xs.at(-1)??0))/2));
-    assert.equal((centres[1]??0)-(centres[0]??0),232);
-    await h.shot('hud-score-width',h.host,{x:1632,y:758,width:233,height:191});
+    assert.equal((centres[1]??0)-(centres[0]??0),300);
+    await h.shot('hud-score-width',h.host,{x:1564,y:758,width:301,height:118});
     await h.shot('rack-column',h.host,{x:0,y:200,width:233,height:650});
   });
   await h.step('Burning station label' ,async()=>{await fixture(h.host,'burning');await h.shot('burning-label');});

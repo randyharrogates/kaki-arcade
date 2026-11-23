@@ -38,7 +38,7 @@ export function rasterContentBounds<T extends { visible: boolean; alpha: number;
 }
 
 /** TR-032/TR-034/TR-042: fit the complete wall, brackets and south trim into
- * the remaining safe area. The top band ends at 144, with 5px clearance;
+ * the remaining safe area, starting at the 55px margin with 5px clearance;
  * cards start at ROUTE_CARD.y, with 5px clearance above them. */
 export function kitchenFit(width: number, height: number, versus = false) {
   const project = versus ? versusProjectY : projectY;
@@ -47,16 +47,17 @@ export function kitchenFit(width: number, height: number, versus = false) {
     width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+northClearance+space[13]};
   const top=space[55]+space[5], bottom=cardLayout(versus).y-space[5];
   const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
-  // Leave the compact room-code footprint (301px) clear at the north-west.
-  const left=Math.min(1865-source.width*scale,Math.max(55+301,(1920-source.width*scale)/2));
+  // HUD uses the card row; it never changes the kitchen fit.
+  const left=(1920-source.width*scale)/2;
   const x=left-source.x*scale, y=bottom-(source.y+source.height)*scale;
   return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
 }
 
 /** Compact TV HUD positions inside the 55px safe margin. */
 export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:number;width:number;height:number;visible:boolean}) {
-out.x=versus?1488:1632;out.y=cardLayout().y+index*68;out.width=versus?224:233;out.height=55;out.visible=!versus||index===0;return out;
+out.x=1564;out.y=cardLayout().y+index*42;out.width=301;out.height=34;out.visible=!versus||index===0;return out;
 }
+export const HUD_GOLD={x:1564,y:842,width:301,height:89};
 export function tvTopReservations(versus: boolean) {
-  return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[{x:843,y:55,width:234,height:89},{x:1488,y:826,width:377,height:89},{x:1488,y:923,width:377,height:89}]:[])];
+  return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[HUD_GOLD,{x:1564,y:800,width:144,height:34},{x:1721,y:800,width:144,height:34}]:[])];
 }

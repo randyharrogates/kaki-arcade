@@ -111,8 +111,8 @@ export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,iconCo
   return {size:tvType.label,titleLines:[value],titleBottom:Math.ceil(tvType.label+(Number.isFinite(descent)?descent:space[8]))};
 }
 /** One line leaves both the label and points bands clear. */
-export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string){
-  fittedText(ctx,value,CARD_INSET,55,34,GOLD_BOX.width-2*CARD_INSET,true,21,1);
+export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string,width=GOLD_BOX.width){
+  fittedText(ctx,value,CARD_INSET,76,34,width-2*CARD_INSET,true,34,1);
 }
 
 /** Drawn station pictograms: no font glyph or platform emoji dependency. */

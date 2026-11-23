@@ -141,7 +141,7 @@ it('drives the mounted update through changing cooks, items, station progress an
     const panel=isolated.hud[i];expect(panel?.canvas.width).toBe(377);
     expect(panel?.texture.dynamic).toBe(true);
     expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
-    if(i>0){const previous=isolated.hud[i-1];expect((panel?.drawnBox.y ?? 0)-(previous?.drawnBox.y ?? 0)-(previous?.drawnBox.height ?? 0)).toBe(13);}
+    if(i>0){const previous=isolated.hud[i-1];expect((panel?.drawnBox.y ?? 0)-(previous?.drawnBox.y ?? 0)-(previous?.drawnBox.height ?? 0 )).toBe(8);}
   }
   const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(1);
   isolated.destroy();
@@ -376,24 +376,24 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   const panels=createPanels(new Container(),assets,v.stations.length,[],true);
   const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
   panels.update(active,false);panels.render(120,false);
-  expect(panels.gold?.sprite.y).toBe(55);expect(panels.gold?.canvas.height).toBe(89);
-  expect(drawn.map(d=>d.value)).toContain('Chicken');expect(drawn.map(d=>d.value)).toContain('200 points');
-  for(const value of ['Gold order','Chicken rice','200 points'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
+  expect(panels.gold?.sprite.y).toBe(842);expect(panels.gold?.canvas.height).toBe(89);
+  expect(drawn.map(d=>d.value)).toContain('Chicken');expect(drawn.map(d=>d.value)).toContain('Gold · 200');
+  for(const value of ['Chicken rice','Gold · 200'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
   panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeLessThan(1);
   expect(panels.goldExit?.sprite.visible).toBe(true);expect(panels.goldExit?.sprite.alpha).toBeLessThan(1);expect(panels.goldExit?.sprite.scale.x).toBeLessThan(1);
   panels.render(125,true);expect(panels.goldExit?.sprite.visible).toBe(false);expect(panels.teamPanels[0]?.sprite.scale.x).toBe(1);
   panels.update({...active,tick:130,orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
-  const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(55);expect(pop?.sprite.y).toBe(ROUTE_CARD.y+21);
+  const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(1297);expect(pop?.sprite.y).toBe(842);
   expect((pop?.sprite.y ?? 0)+55).toBeLessThanOrEqual(1025);
   const served=(team:number,step:number)=>({type:'served' as const,step,kitchen:v.kitchens[team]?.id ?? '',order:step,dish:'chicken-rice',cook:team===0?'a':'b',seat:team+1,points:100,tip:20,delta:120});
   panels.update({...active,tick:131,orderEvents:[served(0,130),served(0,131),served(1,131)]},true);
   expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
   expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
   const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
-  expect(blue?.sprite.x).toBe(763);
+  expect(blue?.sprite.x).toBe(1297);
   expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:0,textAlign:'left'}));
-  expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:377,textAlign:'right'}));
+  expect(blue?.sprite.y).toBe(918);
   const sameStep={...active,tick:132,orderEvents:[{...served(0,132),order:20},{...served(0,132),order:21}]};
   panels.update(sameStep,true);
   const uploads=metrics.uploads,draws=drawn.length;
@@ -578,7 +578,7 @@ it.each([false,true])('TR-032 overflow follows its own row and only rerasterises
   fillText.mockClear();panels.update(publication,true);
   expect(fillText.mock.calls.filter(c=>String(c[0]).startsWith('+')).map(c=>String(c[0]))).toEqual(versus?['+2','+2']:['+3']);
   const badges=panels.layer.children.filter(c=>c instanceof Sprite&&c.visible&&c.texture.source.pixelWidth===(versus?55:89));
-  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[[703,ROUTE_CARD.y],[1411,ROUTE_CARD.y]]:[[1534,ROUTE_CARD.y]]);
+  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[[521,ROUTE_CARD.y],[1229,ROUTE_CARD.y]]:[[1468,ROUTE_CARD.y]]);
   for(const factor of [1,2/3])for(const badge of badges){
     const badgeWidth=versus?55:89;
     expect((badge.x+badgeWidth)*factor).toBeLessThanOrEqual(1865*factor);

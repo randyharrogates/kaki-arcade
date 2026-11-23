@@ -7,7 +7,7 @@ import { versusProjectY } from './versus-model';
 import { cueLayout } from './station-cue';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { ROUTE_CARD } from './text';
-import { cardLayout, cardPosition } from './card-layout';
+import { cardLayout, cardPosition, scorePopPlacement } from './card-layout';
 import { expect, it, vi } from 'vitest';
 import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
@@ -101,6 +101,11 @@ it('TR-032 every kitchen including the tallest fits above the card row at both T
       const room=adaptiveCorner(obstacles);
       expect('fallback' in room && room.fallback,JSON.stringify({level:level.id,versus,obstacles})).toBe(false);
       for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
+      expect(room.rect).toEqual({x:1564,y:936,width:301,height:89});
+      for(const team of versus?[0,1]:[0]) {
+        const pop=scorePopPlacement(versus,team);
+        for(const box of [...obstacles,room.rect])expect(intersects(pop,box),level.id+' pop').toBe(false);
+      }
       expect(b.y*factor,level.id).toBeGreaterThanOrEqual(60*factor-1e-9);
       expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((ROUTE_CARD.y-5)*factor+1e-9);
       expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
