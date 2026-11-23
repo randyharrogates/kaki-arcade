@@ -423,3 +423,10 @@
     grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-21)), 1fr) minmax(0, max-content) auto auto;
   }
 }
+
+/* TR-064: gameplay selection headings also surrender the connection word
+   before instruction space, as the public selection remote does. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page[data-selection-heading="true"] .ka-controller-word { display: none; }
+  .phone-game-page[data-selection-heading="true"] .ka-controller-link { gap: 0; }
+}

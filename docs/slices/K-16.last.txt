@@ -1,12 +1,12 @@
-K-16 round 2: resize inset conflict resolved by integrator under D-465(1).
-Edge clearance now uses platform placeController margin for measured play area.
-Only edge checks allow 0.5 px sub-pixel rounding; no browser inset hard-coded.
-Added every stick/face and face/face rim gap check at full platform gap.
-Face floors, ring protection and 844×390 → 932×430 sequence retained.
-Node decision figures: margins 13/8/13 plus 5 at 844×318; gap exactly 13.
-4 Node cases passed with VITEST_MAX_WORKERS=2.
-Root/build tsc, changed TS ESLint and design lint passed.
-Evidence: uat/evidence/K-16/round2/; old→new table in docs/slices/K-16.md.
-Round-1 changes retained; no production placement changes.
-No git commands, DOM tests, UAT, dependencies or shared tracker edits.
-Integrator combined browser run and review remain required.
+K-16 round 3: resize test geometry fixed; cook heading compact rule restored.
+5.149872605 reproduced exactly from invisible capture rectangle as a circle.
+Visible stick slot now measured as rectangle; faces use circular rims.
+844×390 face rim minimum 13.01448; visible stick gap minimum 372.
+932×430 face rim minimum 13.01883; visible stick gap minimum 417.
+No placement fault; every full gap, size floor and inset check retained.
+Header fault: cook-long 390×844 leader/no teams, horizontal overflow.
+Selection-heading now also suppresses compact connection word/gap.
+Strict heading diagnostics include screen, role, size and measured geometry.
+36 Node tests passed; both tsc builds, changed ESLint and design lint passed.
+Standalone browser diagnostic blocked at launch by sandbox; no DOM tests run.
+Round-3 table/evidence appended; integrator browser run and review required.

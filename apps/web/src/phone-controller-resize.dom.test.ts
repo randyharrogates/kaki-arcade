@@ -52,9 +52,9 @@ it('TR-020 resizes the mounted controller from 844 × 390 to 932 × 430 with cle
       const geometry = await page.locator('.phone-game-controls').evaluate(node => {
         const play = node.closest('.ka-controller-play')?.getBoundingClientRect();
         if (!play) throw Error('Missing play area');
-        return { area: { width: play.width, height: play.height }, boxes: [...node.querySelectorAll('.ka-layout-face, .ka-stick')].map(control => {
+        return { area: { width: play.width, height: play.height }, boxes: [...node.querySelectorAll('.ka-layout-face, .ka-stick-slot')].map(control => {
           const box = control.getBoundingClientRect();
-          return { face: control.classList.contains('ka-layout-face'), width: box.width, height: box.height, left: box.left, top: box.top,
+          return { name: control.closest('[data-part]')?.getAttribute('data-part') ?? control.className, face: control.classList.contains('ka-layout-face'), width: box.width, height: box.height, left: box.left, top: box.top,
             clearances: [box.left-play.left,box.top-play.top,play.right-box.right,play.bottom-box.bottom] };
         }) };
       });
@@ -70,11 +70,16 @@ it('TR-020 resizes the mounted controller from 844 × 390 to 932 × 430 with cle
           expect(box.height).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
         }
       }
-      // Circular border rings: keep the full core gap, independently of edge insets.
+      // Faces are circles; the visible stick occupies its rectangular slot.
       for (const [index, a] of geometry.boxes.entries()) for (const b of geometry.boxes.slice(index + 1)) {
-        const gap = Math.hypot(a.left + a.width / 2 - b.left - b.width / 2,
-          a.top + a.height / 2 - b.top - b.height / 2) - (a.width + b.width) / 2;
-        expect(gap).toBeGreaterThanOrEqual(placement.gap);
+        const face = a.face ? a : b, slot = a.face ? b : a;
+        const radius = Math.min(face.width, face.height) / 2;
+        const gap = a.face && b.face
+          ? Math.hypot(a.left + a.width / 2 - b.left - b.width / 2,
+            a.top + a.height / 2 - b.top - b.height / 2) - Math.min(a.width, a.height) / 2 - Math.min(b.width, b.height) / 2
+          : Math.hypot(Math.max(slot.left - face.left - face.width / 2, 0, face.left + face.width / 2 - slot.left - slot.width),
+            Math.max(slot.top - face.top - face.height / 2, 0, face.top + face.height / 2 - slot.top - slot.height)) - radius;
+        expect(gap, JSON.stringify({ pair: [a.name, b.name], viewport: { width, height }, a, b, gap, required: placement.gap })).toBeGreaterThanOrEqual(placement.gap);
       }
     }
   } finally { await browser.close(); }
