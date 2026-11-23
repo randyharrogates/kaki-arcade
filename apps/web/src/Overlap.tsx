@@ -1,3 +1,4 @@
+import { retainOutgoing } from './fade-layers';
 import { roundEndTiming } from './round-end-timing';
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -54,17 +55,29 @@ function FadeOverlap({ identity, children, prepared, surface = false, tempo = 's
   const current = useRef({ identity, children, id: 0 });
   if (current.current.identity !== identity) {
     const previous = current.current;
-    setLayers(old => [...old, { id: previous.id, content: previous.children, identity: previous.identity }]);
+    setLayers(old => retainOutgoing(old, { id: previous.id, content: previous.children, identity: previous.identity }));
     current.current = { identity, children, id: previous.id + 1 };
   } else current.current.children = children;
   return <div class="overlap">
-    {[...layers.map(layer => <FadeLayer tempo={tempo} key={layer.identity === 'results' ? 'results' : layer.id} surface={surface} outgoing done={() => { setLayers(old => old.filter(item => item.id !== layer.id)); }}>{layer.content}</FadeLayer>),
-      <FadeLayer tempo={tempo} key={identity === 'results' ? 'results' : current.current.id} surface={surface} initial={current.current.id === 0}>{children}</FadeLayer>,
-      ...(prepared && prepared.identity !== identity ? [<FadeLayer key={prepared.identity} surface={surface} prepared initial>{prepared.content}</FadeLayer>] : [])] }
+    {[...(prepared && prepared.identity !== identity ? [<FadeLayer key={prepared.identity} surface={surface} prepared initial>{prepared.content}</FadeLayer>] : []),
+      ...layers.map(layer => <FadeLayer tempo={tempo} key={layer.identity === 'results' ? 'results' : layer.id} surface={surface} outgoing done={() => { setLayers(old => old.filter(item => item.id !== layer.id)); }}>{layer.content}</FadeLayer>),
+      <FadeLayer tempo={tempo} key={identity === 'results' ? 'results' : current.current.id} surface={surface} initial={current.current.id === 0}>{children}</FadeLayer>] }
   </div>;
 }
 function FadeLayer({ children, prepared = false, outgoing = false, initial = false, surface = false, tempo = 'slow', done }: { children: LayerContent; prepared?: boolean; surface?: boolean; outgoing?: boolean; initial?: boolean; done?: () => void; tempo?: Tempo }) {
   const element = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!prepared || !surface) return;
+    // The live opaque game surface follows this grid layer and covers it. Allow
+    // raster warm-up only after mount, initial fit and alternate fits have yielded.
+    let frame = 0, remaining = 8;
+    const warm = () => {
+      if (--remaining) frame = requestAnimationFrame(warm);
+      else if (element.current) element.current.style.visibility = 'visible';
+    };
+    frame = requestAnimationFrame(warm);
+    return () => { cancelAnimationFrame(frame); };
+  }, [prepared, surface]);
   useLayoutEffect(() => {
     if (prepared || (initial && !outgoing)) return;
     if (!element.current?.animate) { done?.(); return; }
@@ -77,5 +90,5 @@ function FadeLayer({ children, prepared = false, outgoing = false, initial = fal
     animation.onfinish = () => { done?.(); };
     return () => { animation.cancel(); };
   }, [outgoing, prepared]);
-  return <div ref={element} style={prepared ? { visibility: 'hidden', position: 'absolute', inset: 0, pointerEvents: 'none' } : undefined} class={`${outgoing ? 'outgoing' : 'incoming'}${surface ? ' ka-surface' : ''}`} aria-hidden={prepared || outgoing || undefined} inert={prepared || outgoing || undefined}>{renderLayer(children, !outgoing && !prepared)}</div>;
+  return <div ref={element} data-prepared={prepared || undefined} style={prepared ? { visibility: 'hidden', pointerEvents: 'none' } : undefined} class={`${outgoing ? 'outgoing' : 'incoming'}${surface ? ' ka-surface' : ''}`} aria-hidden={prepared || outgoing || undefined} inert={prepared || outgoing || undefined}>{renderLayer(children, !outgoing && !prepared)}</div>;
 }

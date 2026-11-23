@@ -3,7 +3,7 @@ import { BUTTON as WIRE_BUTTON } from '@kaki/protocol';
 import { describe, expect, it, vi } from 'vitest';
 import { createRoom, applyPhoneEvent } from '@kaki/platform';
 import type { GameModule, SessionEvent, SessionTransportEvent } from '@kaki/platform';
-import { createSessionAdapter, hostScreen, animationFrames } from './session-adapter';
+import { createSessionAdapter, hostScreen, animationFrames, prepareRoundResults } from './session-adapter';
 import type { LoadedGame, AdapterOptions } from './session-adapter';
 import { hostCounts } from './counts';
 import type { SessionDisplay } from './session-adapter';
@@ -455,7 +455,7 @@ it('PERF-030 throwing diagnostics cannot interrupt steps or results', async () =
 
 it('PERF-001 prepares current results before time-up and preserves authoritative final scoring', async () => {
   const f = fixture();
-  f.game.publicView = state => ({ timer: { remaining: 4 - state } }) as unknown as number;
+  f.game.publicView = state => ({ phase: 'play', timer: { remaining: 4 - state }, kitchens: [{ score: state, stars: 0 }] }) as unknown as number;
   f.game.isOver = state => state >= 4;
   f.game.results = state => ({ mode: 'coop', score: state, players: [] });
   await f.adapter.start('tabao-rush', f.room);
@@ -467,7 +467,54 @@ it('PERF-001 prepares current results before time-up and preserves authoritative
   expect(f.display?.preparedResults?.score).toBe(3);
   f.frame(17);
   expect(f.display?.results?.score).toBe(4);
-  expect(f.display?.preparedResults?.score).toBe(3);
+  expect(f.display?.preparedResults).toBeUndefined();
   expect(f.load).toHaveBeenCalledOnce(); expect(f.assets).toHaveBeenCalledOnce();
   f.adapter.stop();
+});
+
+it('PERF-001 prepares only play and clears previews when leaving the window', async () => {
+  expect(prepareRoundResults({ phase: 'tutorial', timer: { remaining: 1 } })).toBe(false);
+  const f = fixture();
+  f.game.isOver = () => false;
+  f.game.publicView = state => ({ phase: state === 1 ? 'tutorial' : 'play', timer: { remaining: state === 3 ? 500 : 10 }, kitchens: [{ score: 1, stars: 1 }] }) as unknown as number;
+  await f.adapter.start('tabao-rush', f.room);
+  f.frame(17); expect(f.display?.preparedResults).toBeUndefined();
+  f.frame(17); expect(f.display?.preparedResults).toBeDefined();
+  f.frame(17); expect(f.display?.preparedResults).toBeUndefined();
+  f.adapter.stop();
+});
+it.each(['peek-poker', 'rabakz'])('PERF-001 %s never prepares results', async id => {
+  const f = fixture(); f.game.publicView = () => ({ phase: 'play', timer: { remaining: 10 } }) as unknown as number;
+  await f.adapter.start(id, f.room); f.frame(17);
+  expect(f.display?.preparedResults).toBeUndefined(); f.adapter.stop();
+});
+it('PERF-001 retains the preview reference and avoids scoring unchanged publications', async () => {
+  const f = fixture(); f.game.isOver = () => false;
+  f.game.publicView = state => ({ phase: 'play', tick: state, timer: { remaining: 100 - state }, kitchens: [{ score: state < 3 ? 1 : 2, stars: 1 }] }) as unknown as number;
+  const score = vi.fn((state: number) => ({ mode: 'coop' as const, score: state < 3 ? 1 : 2, players: [] }));
+  f.game.results = score;
+  await f.adapter.start('tabao-rush', f.room); f.frame(17);
+  const preview = f.display?.preparedResults;
+  f.frame(17); expect(f.display?.preparedResults).toBe(preview); expect(score).toHaveBeenCalledTimes(1);
+  f.frame(17); expect(f.display?.preparedResults).not.toBe(preview); expect(score).toHaveBeenCalledTimes(2);
+  f.adapter.stop();
+});
+
+it('PERF-001 production host publications and final scoring emit enabled User Timing', async () => {
+  vi.stubEnv('DEV', false);
+  const f = fixture();
+  f.game.publicView = state => ({ phase: 'play', timer: { remaining: 4 - state }, kitchens: [{ score: state, stars: 0 }] }) as unknown as number;
+  f.game.isOver = state => state >= 4;
+  performance.mark('kaki:round-end:enabled');
+  try {
+    await f.adapter.start('tabao-rush', f.room);
+    f.frame(17); f.frame(17); f.frame(17); f.frame(17);
+    const names = performance.getEntriesByType('measure').map(e => e.name);
+    expect(names).toContain('kaki:round-end:results-model');
+    expect(names).toContain('kaki:round-end:final-scoring-stars');
+    expect(names).toContain('kaki:round-end:phase-change');
+  } finally {
+    f.adapter.stop(); vi.unstubAllEnvs(); performance.clearMarks('kaki:round-end:enabled');
+    for (const entry of performance.getEntriesByType('measure')) if (entry.name.startsWith('kaki:round-end:')) performance.clearMeasures(entry.name);
+  }
 });

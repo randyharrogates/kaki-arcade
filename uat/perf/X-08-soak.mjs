@@ -296,7 +296,7 @@ const scenario = {
           /** @type {unknown} */ const snapshot = Reflect.get(root ?? {}, '__trView');
           const view = /** @type {{phase?:string}|undefined} */ (snapshot);
           const picker = document.querySelector('.tr-cook-picker');
-          const state = { main: document.querySelector('main')?.getAttribute('aria-label') ?? null, phase: view?.phase ?? null, cookPickerHidden: picker ? picker.hasAttribute('hidden') : null };
+          const state = { main: [...document.querySelectorAll('main')].find(node => !node.closest('.outgoing, [inert], [data-prepared]'))?.getAttribute('aria-label') ?? null, phase: view?.phase ?? null, cookPickerHidden: picker ? picker.hasAttribute('hidden') : null };
           const pokerPhase = document.querySelector('.pp-table')?.getAttribute('data-phase');
           const rabakzOver = !!document.querySelector('.rz-results[data-final="true"]');
           if (game === 'peek-poker') state.phase = pokerPhase ?? null;

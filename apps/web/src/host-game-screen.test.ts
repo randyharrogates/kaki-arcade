@@ -75,3 +75,24 @@ it('TR-054 keeps the previous renderer visible until the replacement is ready', 
   expect(first.destroy).toHaveBeenCalledOnce();
   expect(nodes[2]?.style.visibility).toBe('');
 });
+
+it('PERF-001 unmount hides and pauses immediately while deferring destruction', async () => {
+  const frames: (() => void)[] = [];
+  const idle: (() => void)[] = [];
+  vi.stubGlobal('requestAnimationFrame', (callback: () => void) => { frames.push(callback); });
+  vi.stubGlobal('requestIdleCallback', (callback: () => void) => { idle.push(callback); });
+  const nodes: { style: { visibility?: string }; append: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }[] = [];
+  vi.stubGlobal('document', { createElement: () => { const node = { style: {}, append: vi.fn(), remove: vi.fn() }; nodes.push(node); return node; } });
+  const screen = { ready: Promise.resolve(), update: vi.fn(), pause: vi.fn(), destroy: vi.fn() };
+  const node = HostGameScreen({ Screen: { mount: () => screen }, view: {} as never, width: 1920, height: 1080 });
+  (node.type as (props: ScreenProps) => VNode)(node.props as ScreenProps);
+  const prepareCleanup = hooks.effects[1]?.();
+  const unmount = hooks.effects[2]?.();
+  await Promise.resolve();
+  if (prepareCleanup) prepareCleanup();
+  if (unmount) unmount();
+  expect(nodes[1]?.style.visibility).toBe('hidden'); expect(screen.pause).toHaveBeenCalledOnce();
+  expect(screen.destroy).not.toHaveBeenCalled();
+  frames.shift()?.(); frames.shift()?.(); expect(screen.destroy).not.toHaveBeenCalled();
+  idle.shift()?.(); expect(screen.destroy).toHaveBeenCalledOnce(); expect(nodes[1]?.remove).toHaveBeenCalledOnce();
+});

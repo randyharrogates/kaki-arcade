@@ -79,6 +79,10 @@ function paintedHeadlineFits(element: HTMLHeadingElement, scale: number, context
 function placeLabel(row: { place: number }, peers: readonly { place: number }[]): string {
   return `${peers.filter(peer => peer.place === row.place).length > 1 ? '=' : ''}${String(row.place)}`;
 }
+/** PERF-001: every input that changes the headline's available column space. */
+export function headlineFitKey(text: string, keyboard: boolean, badges: number, scoreLength: number): string {
+  return JSON.stringify([typeof innerWidth === 'number' ? innerWidth : 0, typeof innerHeight === 'number' ? innerHeight : 0, keyboard, badges, scoreLength, text]);
+}
 export function Results({ session, room, back, again, keyboard, active = true, prewarmed = false }: { prewarmed?: boolean; active?: boolean; session: SessionDisplay; room: RoomState; back: () => void; again: () => void; keyboard: boolean }) {
   const endMount = roundEndTiming('results-dom-mount');
   const endModel = roundEndTiming('results-view-model');
@@ -113,6 +117,12 @@ export function Results({ session, room, back, again, keyboard, active = true, p
   const fallbackHeadline = coop || teams.length ? headline : winners.length === 1 && winner
     ? `Player ${String(seat(winner.id)?.seat ?? winner.id.replace('seat-', ''))} wins!`
     : winners.length > 1 ? `${String(winners.length)} players share first` : headline;
+  const summary = coop ? session.results : teams[0] ?? winner;
+  const badgePlayers = coop ? players : winners;
+  const score = summary?.score;
+  const scoreLine = score === undefined ? '' : `${score.toLocaleString('en-GB')} ${score === 1 ? 'point' : 'points'}`;
+  const badgeCount = teams.length ? winningTeams.length : Math.min(4, badgePlayers.length);
+  const cacheKey = (text: string) => headlineFitKey(text, keyboard, teams.length === 2 ? text.includes('share first') ? 2 : 1 : badgeCount, scoreLine.length);
   const fitted = useRef(new Map<string, { fontSize: string; clipPath: string; text: string }>());
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
@@ -150,7 +160,7 @@ export function Results({ session, room, back, again, keyboard, active = true, p
       else element.removeAttribute('aria-describedby');
     };
     const applyCached = (): boolean => {
-      const cached = fitted.current.get(headline);
+      const cached = fitted.current.get(cacheKey(headline));
       if (!cached) return false;
       element.textContent = cached.text;
       element.style.fontSize = cached.fontSize;
@@ -165,7 +175,7 @@ export function Results({ session, room, back, again, keyboard, active = true, p
       const end = roundEndTiming('headline-fit');
       context ??= document.createElement('canvas').getContext('2d');
       fitHeadline = candidate; fit();
-      fitted.current.set(candidate, { fontSize: element.style.fontSize, clipPath: element.style.clipPath, text: element.textContent });
+      fitted.current.set(cacheKey(candidate), { fontSize: element.style.fontSize, clipPath: element.style.clipPath, text: element.textContent });
       if (prewarmed) applyCached();
       end();
     };
@@ -187,17 +197,19 @@ export function Results({ session, room, back, again, keyboard, active = true, p
       if (pending.length) warmFrame = requestAnimationFrame(warm);
     };
     const fontsLoading = document.fonts.status === 'loading';
-    if (!(prewarmed && active && applyCached())) measuredFit();
-    window.addEventListener('resize', measuredFit);
+    const invalidate = () => { fitted.current.clear(); measuredFit(); };
+    if (!(active && applyCached())) {
+      // Mount/layout and the first fit must not occupy the same frame. Two rAFs
+      // ensure the hidden DOM has committed and had a rendering opportunity.
+      if (prewarmed && !active) warmFrame = requestAnimationFrame(() => { warmFrame = requestAnimationFrame(() => { if (alive) invalidate(); }); });
+      else measuredFit();
+    }
+    window.addEventListener('resize', invalidate);
     // A resolved fonts.ready used to repeat all forced layouts in the same frame.
     // Only an actual font load can invalidate the fit computed above.
-    if (fontsLoading) void document.fonts.ready.then(() => { if (alive) measuredFit(); });
-    return () => { alive = false; if (warmFrame) cancelAnimationFrame(warmFrame); window.removeEventListener('resize', measuredFit); };
-  }, [headline, keyboard, session.results?.mode, fallbackHeadline, active, prewarmed]);
-  const summary = coop ? session.results : teams[0] ?? winner;
-  const badgePlayers = coop ? players : winners;
-  const score = summary?.score;
-  const scoreLine = score === undefined ? '' : `${score.toLocaleString('en-GB')} ${score === 1 ? 'point' : 'points'}`;
+    if (fontsLoading) void document.fonts.ready.then(() => { if (alive) invalidate(); });
+    return () => { alive = false; if (warmFrame) cancelAnimationFrame(warmFrame); window.removeEventListener('resize', invalidate); };
+  }, [headline, keyboard, session.results?.mode, fallbackHeadline, active, prewarmed, badgeCount, scoreLine.length]);
   endModel();
   return <main class="screen console-results" aria-label="Results">
     <span id="results-headline-description" aria-hidden="true" class="announcements">{headline}</span>

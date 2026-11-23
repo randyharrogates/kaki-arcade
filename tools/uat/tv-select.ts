@@ -461,13 +461,13 @@ export async function focusPauseControl(h: Harness, phone: Page, action: string)
  */
 export async function teamMatchStarted(h: Harness): Promise<boolean> {
   return h.host.locator('.rz-question, .pp-table, [role="region"][aria-label="Cook picker"]')
-    .evaluateAll(nodes => nodes.some(node => !node.closest('.outgoing, .rz-results-outgoing')));
+    .evaluateAll(nodes => nodes.some(node => !node.closest('.outgoing, .rz-results-outgoing, [inert], [data-prepared]')));
 }
 
 /** Read phase identity only: countdowns, scores and animation styles cannot acknowledge a press. */
 async function continueState(h: Harness): Promise<string> {
   return h.host.evaluate(() => {
-    const live = (selector: string) => [...document.querySelectorAll(selector)].filter(n => !n.closest('.outgoing, .rz-results-outgoing'));
+    const live = (selector: string) => [...document.querySelectorAll(selector)].filter(n => !n.closest('.outgoing, .rz-results-outgoing, [inert], [data-prepared]'));
     if (live('main[aria-label="Results"]').length) return 'results';
     if (live('.game-final-hint').length) return 'final';
     const board = live('.rz-results')[0];

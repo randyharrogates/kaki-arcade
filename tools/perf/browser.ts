@@ -73,9 +73,15 @@ export async function startFrames(page: Page) {
     const observer = supported ? new PerformanceObserver(list => { for (const entry of list.getEntries()) recordTask(entry); }) : null;
     observer?.observe({ type: 'longtask' });
     const windowStart = performance.now();
+    // Consume measures as they are produced, rather than depending on entries
+    // surviving in the shared timeline until the next one-second polling drain.
+    const recorded: PerformanceEntry[] = [];
+    const timingObserver = PerformanceObserver.supportedEntryTypes.includes('measure')
+      ? new PerformanceObserver(list => { recorded.push(...list.getEntries()); }) : null;
+    timingObserver?.observe({ type: 'measure' });
     performance.mark('kaki:round-end:enabled');
-    const drain = () => { const userTiming = performance.getEntriesByType('measure').filter(entry => entry.name.startsWith('kaki:round-end:') && entry.startTime >= windowStart).map(entry => ({ name: entry.name, startTime: entry.startTime, duration: entry.duration })); for (const entry of userTiming) performance.clearMeasures(entry.name); for (const entry of observer?.takeRecords() ?? []) recordTask(entry); return { userTiming, clockTickMs, frames: frames.splice(0), slowFrames: slowFrames.splice(0), longTasks: longTasks.splice(0), longTaskEntries: longTaskEntries.splice(0), longTasksSupported: supported, hidden }; };
-    Object.assign(globalThis, { __kakiPerfDrain: drain, __kakiPerfStop() { stopped = true; cancelAnimationFrame(raf); const batch = drain(); observer?.disconnect(); document.removeEventListener('visibilitychange', visibility); performance.clearMarks('kaki:round-end:enabled'); Reflect.deleteProperty(globalThis, '__kakiPerfStop'); Reflect.deleteProperty(globalThis, '__kakiPerfDrain'); return batch; } });
+    const drain = () => { const entries = timingObserver ? [...recorded.splice(0), ...timingObserver.takeRecords()] : performance.getEntriesByType('measure'); const userTiming = entries.filter(entry => entry.name.startsWith('kaki:round-end:') && entry.startTime >= windowStart).map(entry => ({ name: entry.name, startTime: entry.startTime, duration: entry.duration })); for (const entry of userTiming) performance.clearMeasures(entry.name); for (const entry of observer?.takeRecords() ?? []) recordTask(entry); return { userTiming, clockTickMs, frames: frames.splice(0), slowFrames: slowFrames.splice(0), longTasks: longTasks.splice(0), longTaskEntries: longTaskEntries.splice(0), longTasksSupported: supported, hidden }; };
+    Object.assign(globalThis, { __kakiPerfDrain: drain, __kakiPerfStop() { stopped = true; cancelAnimationFrame(raf); const batch = drain(); observer?.disconnect(); timingObserver?.disconnect(); document.removeEventListener('visibilitychange', visibility); performance.clearMarks('kaki:round-end:enabled'); Reflect.deleteProperty(globalThis, '__kakiPerfStop'); Reflect.deleteProperty(globalThis, '__kakiPerfDrain'); return batch; } });
   });
   const collector = { cycleStart: 0, cycles: [] as NonNullable<FrameBatch['cycles']>, batches: [] as FrameBatch[], pending: Promise.resolve(), timer: undefined as unknown as ReturnType<typeof setInterval>, error: undefined as unknown };
   collector.timer = setInterval(() => {

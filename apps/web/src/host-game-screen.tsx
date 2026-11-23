@@ -40,7 +40,7 @@ function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { 
       if (mounted.current === prepared) mounted.current = undefined;
     };
   }, [Screen, root]);
-  useLayoutEffect(() => () => { const old = visible.current; visible.current = undefined; if (old) { const end = roundEndTiming('pixi-hide'); old.node.style.visibility = 'hidden'; end(); deferScreenDestroy(() => { old.screen.destroy(); old.node.remove(); }); } }, []);
+  useLayoutEffect(() => () => { const old = visible.current; visible.current = undefined; if (old) { const end = roundEndTiming('pixi-hide'); old.node.style.visibility = 'hidden'; old.screen.pause?.(); end(); deferScreenDestroy(() => { old.screen.destroy(); old.node.remove(); }); } }, []);
   useLayoutEffect(() => { mounted.current?.screen.update(options); }, [options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
   const attach = useCallback((element: HTMLDivElement | null): void => {
     if (element && root.parentNode !== element) element.appendChild(root);

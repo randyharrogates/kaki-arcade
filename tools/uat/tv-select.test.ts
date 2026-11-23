@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import { tmpdir } from 'node:os';
@@ -7,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
-import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress, settingNotch } from './tv-select';
+import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress, settingNotch, canContinue } from './tv-select';
 const clockHost = () => ({ clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
 describe('D-355 TV navigation decisions', () => {
@@ -340,4 +341,25 @@ it('reads 5% volume notches and Detail option indices without treating a wrap as
   expect(() => { assertRemoteEffect({ expect: 'value', delta: -1 }, focus, focus, 0, 2, true); }).toThrow('one notch');
   expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, focus, focus, 0, 1, true); }).not.toThrow();
   expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, focus, focus, 0, 2, true); }).toThrow('one notch');
+});
+
+it('PERF-030 Continue phase probes ignore prepared, inert and outgoing results', async () => {
+  for (const ancestor of ['[inert]', '[data-prepared]', '.outgoing', '.rz-results-outgoing']) {
+    const hidden = { closest: (selector: string) => selector.includes(ancestor) ? {} : null };
+    const board = { closest: () => null, querySelector: () => ({ textContent: 'Round complete' }) };
+    const document = { querySelectorAll: (selector: string) => selector.startsWith('main') ? [hidden] : selector === '.rz-results' ? [board] : [] };
+    const h = { host: { evaluate: (fn: () => unknown) => Promise.resolve(runInNewContext(`(${fn.toString()})()`, { document })) } };
+    expect(await canContinue(h as unknown as Harness)).toBe(true);
+  }
+});
+it('PERF-030 soak phase probe ignores prepared Results and keeps live play', () => {
+  const source = readFileSync(new URL('../../uat/perf/X-08-soak.mjs', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('const readPhase = () => {') + 'const readPhase = () => {'.length, source.indexOf("Reflect.set(window, '__soakPlaying'"));
+  const probe = body.slice(0, body.lastIndexOf('};'));
+  for (const ancestor of ['[inert]', '[data-prepared]', '.outgoing']) {
+    const prepared = { closest: (selector: string) => selector.includes(ancestor) ? {} : null, getAttribute: () => 'Results' };
+    const game = { closest: () => null, getAttribute: () => 'Game screen' };
+    const document = { querySelectorAll: () => [prepared, game], querySelector: (selector: string) => selector === '[data-tr-texture-bytes]' ? { __trView: { phase: 'play' } } : null };
+    expect(runInNewContext(`(() => {${probe}})()`, { document, game: 'tabao-rush' })).toMatchObject({ main: 'Game screen', phase: 'play' });
+  }
 });

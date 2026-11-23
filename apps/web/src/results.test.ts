@@ -3,7 +3,7 @@ import type { VNode } from 'preact';
 import { afterEach, expect, it, vi } from 'vitest';
 import { applyPhoneEvent, createRoom } from '@kaki/platform';
 import { ChoiceShape } from './choice-shape';
-import { Results, headlineInkFits } from './results';
+import { Results, headlineInkFits, headlineFitKey } from './results';
 const effects = vi.hoisted(() => [] as (() => void)[]);
 const dependencies = vi.hoisted(() => [] as unknown[][]);
 const refs = vi.hoisted<{ current: unknown; cache: Map<string, unknown> }>(() => ({ current: null, cache: new Map() }));
@@ -109,8 +109,8 @@ it.each([144, 89, 55])('D-126 layout effect measures both column ends and settle
   expect(rangeRects).toHaveBeenCalledOnce();
   attempts.length = 0;
   Results({ ...props, keyboard: true });
-  expect(dependencies[1]).toEqual(['Match complete', false, undefined, 'Match complete', true, false]);
-  expect(dependencies[3]).toEqual(['Match complete', true, undefined, 'Match complete', true, false]);
+  expect(dependencies[1]).toEqual(['Match complete', false, undefined, 'Match complete', true, false, 0, 0]);
+  expect(dependencies[3]).toEqual(['Match complete', true, undefined, 'Match complete', true, false, 0, 0]);
   effects[3]?.();
   expect(attempts).toEqual(expected);
   // Prepare every star outcome while hidden, including a final-tick star change.
@@ -120,14 +120,14 @@ it.each([144, 89, 55])('D-126 layout effect measures both column ends and settle
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
   Results({ ...coop, keyboard: true, prewarmed: true, active: false });
   effects[5]?.();
-  expect(refs.cache.has('Three stars!')).toBe(false);
+  expect([...refs.cache.keys()].some(key => key.includes('Three stars!'))).toBe(false);
   while (warmFrames.length) warmFrames.shift()?.();
-  expect(refs.cache.has('Three stars!')).toBe(true);
+  expect([...refs.cache.keys()].some(key => key.includes('Three stars!'))).toBe(true);
   // Promotion must not read geometry, create a canvas or inspect font geometry.
   attempts.length = 0;
   vi.stubGlobal('getComputedStyle', () => { throw new Error('transition layout read'); });
   vi.stubGlobal('document', { createElement: () => { throw new Error('transition canvas'); }, fonts: { status: 'loaded' } });
-  Results({ ...coop, session: { ...coop.session, results: { ...coop.session.results, extras: { stars: 3 } } }, keyboard: true, prewarmed: true });
+  Results({ ...coop, session: { ...coop.session, results: { ...coop.session.results, extras: { stars: 3 } } }, keyboard: true, prewarmed: false });
   effects[7]?.();
   expect((refs.current as { textContent: string }).textContent).toBe('Three stars!');
   expect(attempts).toHaveLength(1); // cached font write only
@@ -274,7 +274,7 @@ it.each([
     },
   } });
   expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe(headline);
-  expect(dependencies[1]).toEqual([headline, false, 'coop', headline, true, false]);
+  expect(dependencies[1]).toEqual([headline, false, 'coop', headline, true, false, 1, 12]);
   const summary = nodes(tree).find(node => node.props.class === 'winner-score');
   const valid = typeof stars === 'number' && Number.isInteger(stars) && stars >= 0 && stars <= 3;
   const scoreNode = nodes(summary).find(node => node.type === 'strong');
@@ -325,4 +325,16 @@ it.each([
     const rows = nodes(tree).filter(node => node.type === 'li');
     expect(rows.map(row => nodes(row).find(node => node.type === 'span')?.props.children)).toEqual(mode === 'teams' ? [...labels, ...labels] : labels);
   }
+});
+
+it('PERF-001 fit keys invalidate viewport, keyboard, badges and score width independently', () => {
+  vi.stubGlobal('innerWidth', 1920); vi.stubGlobal('innerHeight', 1080);
+  const base = headlineFitKey('One star', false, 1, 9);
+  expect(headlineFitKey('One star', true, 1, 9)).not.toBe(base);
+  expect(headlineFitKey('One star', false, 2, 9)).not.toBe(base);
+  expect(headlineFitKey('One star', false, 1, 10)).not.toBe(base);
+  expect(headlineFitKey('Two stars', false, 1, 9)).not.toBe(base);
+  vi.stubGlobal('innerWidth', 1280); expect(headlineFitKey('One star', false, 1, 9)).not.toBe(base);
+  vi.stubGlobal('innerWidth', 1920); vi.stubGlobal('innerHeight', 720);
+  expect(headlineFitKey('One star', false, 1, 9)).not.toBe(base);
 });
