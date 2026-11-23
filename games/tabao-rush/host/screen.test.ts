@@ -142,7 +142,7 @@ it('drives the mounted update through changing cooks, items, station progress an
   isolated.render(916,false);isolated.update({...sweep,tick:916,cooks:view.cooks.map(c=>({...c,x:7,y:4}))},false);
   expect([note?.x,note?.y]).toEqual(held);
   for(let i=0;i<isolated.hud.length;i++){
-    const panel=isolated.hud[i];expect(panel?.canvas.width).toBe(377);
+    const panel=isolated.hud[i];expect(panel?.canvas.width).toBe(i===2?233:185);
     expect(panel?.texture.dynamic).toBe(true);
     expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
     if(i===1){const previous=isolated.hud[0];expect(panel?.drawnBox.y).toBe(previous?.drawnBox.y);expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(13);}
@@ -394,9 +394,9 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   panels.render(125,true);expect(panels.goldExit?.sprite.visible).toBe(false);expect(panels.teamPanels[0]?.sprite.scale.x).toBe(1);
   panels.update({...active,tick:130,orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
   const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(scorePopPlacement(true,0).x);expect(pop?.sprite.y).toBe(scorePopPlacement(true,0).y+13);
-  if(!pop)throw new Error('Missing pop');
+  if(!pop)throw new Error('Missing pop');expect(pop.sprite.alpha).toBe(0);
   const slot=scorePopPlacement(true,0),startY=pop.sprite.y;
-  panels.render(136,false);expect(pop.sprite.y).toBeLessThan(startY);expect(pop.sprite.y).toBeGreaterThan(slot.y);
+  panels.render(136,false);expect(pop.sprite.alpha).toBeGreaterThan(0);expect(pop.sprite.alpha).toBeLessThan(1);expect(pop.sprite.y).toBeLessThan(startY);expect(pop.sprite.y).toBeGreaterThan(slot.y);
   expect(pop.sprite.y+pop.texture.frame.height).toBeLessThanOrEqual(slot.y+slot.height);
   const {duration,exitDuration}=await import('../../../packages/ui/src/motion-tokens');
   panels.render(130+(duration.slow+1000+exitDuration('base')/2)*60/1000,false);
@@ -673,13 +673,25 @@ it('TR-033 previews only changed cook/station pairs and reuses prepared level st
     for(let si=0;si<view.stations.length;si++)for(const sprite of glows.sprites[si] ?? [])expect(sprite.zIndex).toBeCloseTo(plaqueDepth(Math.floor(required(view.stations[si]).tile/view.level.width),view.level.height)-0.05,8);
     preview.mockClear();prepare.mockClear();
     glows.update({...view,tick:view.tick+1});expect(preview).not.toHaveBeenCalled();expect(prepare).not.toHaveBeenCalled();
+    const {ARENAS}=await import('../src/levels/catalogue'),{advanceVersus}=await import('../src/rules/versus');
+    const arena=required(ARENAS.find(arena=>arena.twists.some(twist=>twist.kind==='shared-pantry')));
+    const versusState=required(loadLevel(arena,707,players.map((player,index)=>({...player,team:index%2 as 0|1}))).state);
+    let ticking=advanceVersus({...versusState,versus:true});
+    const stable=tabaoRush.publicView(ticking) as View;
+    const versusGlows=createStationGlows(new Container(),stable.stations.length);versusGlows.update(stable);
+    const rebuilds=versusGlows.rebuilds;
+    for(let tick=1;tick<=100;tick++){
+      ticking=advanceVersus({...ticking,tick:ticking.tick+1});
+      versusGlows.update(tabaoRush.publicView(ticking) as View);
+    }
+    expect(versusGlows.rebuilds).toBe(rebuilds);versusGlows.destroy();preview.mockClear();prepare.mockClear();
     const changed=items.map((item,index)=>index===0?{...item,kind:'chopped' as const,processes:['chop' as const]}:item);
     glows.update({...view,items:changed});expect(preview).toHaveBeenCalledTimes(view.stations.length);expect(prepare).not.toHaveBeenCalled();
     preview.mockClear();
     const stations=view.stations.map((station,index)=>index===0?{...station,fire:!station.fire}:station);
     glows.update({...view,items:changed,stations});expect(preview).toHaveBeenCalledTimes(8);expect(prepare).not.toHaveBeenCalled();
     let context:View={...view,items:changed,stations};
-    for(const change of [{tutorial:{step:1,done:[]}},{pantry:{ingredient:0,plates:0,refillAt:1000}},{gold:{dish:'satay',nextAt:1000}},{sabo:[]}]){
+    for(const change of [{tutorial:{step:1,done:[]}},{pantry:{ingredient:0,plates:0,refillAt:1000}},{gold:{dish:'satay',nextAt:1000}}]){
       preview.mockClear();context={...context,...change};glows.update(context);
       const teaching=context.stations.filter(station=>station.type==='serving'||station.type==='dish-rack');
       expect(preview).toHaveBeenCalledTimes(teaching.length*8);
@@ -692,7 +704,7 @@ it('TR-033 previews only changed cook/station pairs and reuses prepared level st
 
 it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star icons with 34px labels (%s)',async versus=>{
   const drawn:{value:string;font:string;x:number;y:number;width:number}[]=[];
-  const ctx=new Proxy({font:'',fillText:(value:string,x:number,y:number,maxWidth?:number)=>drawn.push({value,font:ctx.font,x,y,width:Math.min(ctx.measureText(value).width,maxWidth ?? Infinity)}),measureText:(value:string)=>({width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[/(\d+)px/.exec(ctx.font)?.[1] ?? '34']?.[c] ?? 34),0)}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({font:'',fillText:(value:string,x:number,y:number,maxWidth?:number)=>{expect(maxWidth).toBeUndefined();drawn.push({value,font:ctx.font,x,y,width:ctx.measureText(value).width});},measureText:(value:string)=>({width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[/(\d+)px/.exec(ctx.font)?.[1] ?? '34']?.[c] ?? 34),0)}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
   const {FIRST_KITCHEN}=await import('../src/levels/catalogue');

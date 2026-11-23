@@ -24,7 +24,6 @@ const GOLD_BOX=HUD_GOLD;
 const theme=THEMES['tabao-rush'];
 export const MARKER_RADIUS=19.5,MARKER_LINE_WIDTH=3,MARKER_OUTER_RADIUS=MARKER_RADIUS+MARKER_LINE_WIDTH/2,MARKER_NUMERAL_SIZE=34;
 const STATION_WIDTH=TILE;
-const hudWidths=[377,377,377],hudHeights=[89,89,89];
 const entranceCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.out,i/duration.base));
 const moveCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.inOut,i/duration.base));
 const exitCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.in,i/duration.base));
@@ -123,8 +122,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const emptyLayers:readonly string[]=[];
   const defaultGeometry=cueLayout();
   const layoutWidths=new Float64Array(3);
-  let hudX=1920-55-178-178-233-2*13;
-  const hud=Array.from({length:3},(_,i)=>{const w=hudWidths[i] ?? 178,h=hudHeights[i] ?? 102;const region=raster(w,h);layer.addChild(region.sprite);region.sprite.pivot.set(w/2,h/2);region.sprite.position.set(hudX+w/2,1080-55-h/2);hudX+=w+13;return {...region,drawnWidth:0,drawnBox:{x:0,y:0,width:0,height:0,visible:true}};});
+  const hud=Array.from({length:3},(_,i)=>{const box=tvHudPlacement(versusPrepared,i,{x:0,y:0,width:0,height:0,visible:true}),w=box.width,h=box.height;const region=raster(w,h);layer.addChild(region.sprite);region.sprite.pivot.set(w/2,h/2);region.sprite.position.set(box.x+w/2,box.y+h/2);return {...region,drawnWidth:0,drawnBox:{x:0,y:0,width:0,height:0,visible:true}};});
   const cards=Array.from({length:12},()=>{const region=raster(cardWidth,cardHeight);const group=new Container();const icon=new Sprite();const steps=Array.from({length:1},()=>new Sprite());group.addChild(region.sprite,icon,...steps);layer.addChild(group);group.visible=false;return {...region,sprite:group,icon,steps,id:-1,kitchen:'',dish:'',patience:-1,warning:false,urgency:-1,seen:false,exiting:false,arrival:0,fromX:0,fromY:0,toX:0,toY:0,moved:0,exitAt:0,hatchX:0,hatchY:0};});
   const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());cue.sprite.addChild(...art);stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,warning:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
   // Small, pre-Ready plaque strips; their bounds are already covered by the kitchen rectangle.
@@ -345,9 +343,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
           const counter=oi>=cueOffset+stations.length?view.stations[oi-cueOffset-stations.length]:undefined;
           if(counter){box.x=projectX(counter.tile%view.level.width+0.5,view.level.width)+21-34;box.y=projectY(Math.floor(counter.tile/view.level.width)+0.5,view.level.height)-34-34;box.width=68;box.height=68;continue;}
           if(cue?.cue.sprite.visible){const p=cue.worldCue.plaque,b=cue.worldCue.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;box.x=cx-b.width*PULSE_SCALE/2;box.y=cy-(b.y+b.height-p.y)*PULSE_SCALE/2;box.width=b.width*PULSE_SCALE;box.height=(b.y+b.height-p.y)*PULSE_SCALE;continue;}
-          box.x=card?.sprite.visible?card.sprite.x:h?h.sprite.x-h.texture.frame.width*(h.sprite.scale.x||1)/2:cook?projectX(cook.x,view.level.width)-space[89]/2:-10000;
-          box.y=card?.sprite.visible?card.sprite.y:h?h.sprite.y-h.drawnBox.height/2*(h.sprite.scale.y||1):cook?Math.min(projectY(cook.y,view.level.height)-144,(currentHeldTops?.[oi-cookOffset] ?? Infinity)-space[8]):-10000;
-          box.width=card?.sprite.visible?cardWidth*card.sprite.scale.x:h?h.texture.frame.width*(h.sprite.scale.x||1):cook?space[89]+2*space[21]:0;box.height=card?.sprite.visible?cardHeight:h?h.drawnBox.height*(h.sprite.scale.y||1):cook?projectY(cook.y,view.level.height)-box.y:0;
+          if(cook){cookNoteObstacle(box,cook,currentHeldTops?.[oi-cookOffset] ?? Infinity,view.level,!!view.versus);continue;}
+          box.x=card?.sprite.visible?card.sprite.x:h?h.sprite.x-h.texture.frame.width*(h.sprite.scale.x||1)/2:-10000;
+          box.y=card?.sprite.visible?card.sprite.y:h?h.sprite.y-h.drawnBox.height/2*(h.sprite.scale.y||1):-10000;
+          box.width=card?.sprite.visible?cardWidth*card.sprite.scale.x:h?h.texture.frame.width*(h.sprite.scale.x||1):0;box.height=card?.sprite.visible?cardHeight:h?h.drawnBox.height*(h.sprite.scale.y||1):0;
         }
         for(let oi=0;oi<cookOffset;oi++){const box=obstacles[oi];if(box){screenBoxToStage(box,fit);}}
         for(let i=0;i<feedbackObstacles.length;i++){const box=feedbackObstacles[i],source=feedbackReservations[i];if(box&&source){Object.assign(box,source);
@@ -405,7 +404,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         popHeldBox.y=(top-space[8])*currentFit.scale+currentFit.y;popHeldBox.width=(space[89]+2*space[21])*currentFit.scale;popHeldBox.height=(feet-top+space[8])*currentFit.scale;
         if(intersects(popBox,popHeldBox))popBox.y=popHeldBox.y+popHeldBox.height+space[8];
       }
-      pop.sprite.position.set(popBox.x,popBox.y);pop.sprite.alpha=1-(entranceCurve[Math.round(fade*duration.base)] ?? 1);
+      pop.sprite.position.set(popBox.x,popBox.y);pop.sprite.alpha=ease*(1-(exitCurve[Math.round(fade*duration.base)] ?? 1));
       if(elapsed>=(reduced?1000:duration.slow+1000+exitDuration('base')))pop.sprite.visible=false;
     }
     const age=(nowTick-servedAt)*1000/60/duration.base;
@@ -440,4 +439,11 @@ export function panelContentReservations(versus:boolean,gold=false) {
 /** TR-004: card/HUD coordinates belong to the screen sibling, notes to the kitchen stage. */
 export function screenBoxToStage(box:{x:number;y:number;width:number;height:number},fit:{x:number;y:number;scale:number}) {
   box.x=(box.x-fit.x)/fit.scale;box.y=(box.y-fit.y)/fit.scale;box.width/=fit.scale;box.height/=fit.scale;
+}
+
+/** TR-061: reserve the complete cook and overhead carry for rejection notes. */
+export function cookNoteObstacle(box:{x:number;y:number;width:number;height:number},cook:{x:number;y:number},heldTop:number,level:{width:number;height:number},versus:boolean){
+ const feet=(versus?versusProjectY:coopProjectY)(cook.y,level.height);
+ box.x=projectX(cook.x,level.width)-space[89]/2;box.y=Math.min(feet-144,heldTop-space[8]);
+ box.width=space[89]+2*space[21];box.height=feet-box.y;return box;
 }

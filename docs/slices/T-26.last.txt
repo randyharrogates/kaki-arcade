@@ -1,11 +1,11 @@
-T-26 round 16 (TR-032, TR-055): three DOM-test fixes; no app changes.
-Phone/TV tutorial: stale four-step expectations replaced with all nine guided satay steps and five overview groups.
-Text canvas: fixture fault; inject real THEMES and paint with actual versus height (D-462/D-463).
-Tutorial count: stale 21px expectation; visible TV step count must be 34px (DESIGN §6).
-D-451 button meanings and D-459 header Skip/hints retained; geometry/motion/fit assertions remain strict.
-Root/build-config tsc, changed ESLint and design lint pass.
-Non-DOM: 4 files / 39 tests pass; extra tutorial-bake file fails 2 unchanged asset-match assertions.
-Evidence: uat/evidence/T-26-recipe-guidance/round16/.
-DOM tests not run; integrator reruns the three named files and resolves generated tutorial bake mismatch.
-Web production build and transfer budgets pass; broader pnpm build asset-pack check interrupted (exit 130).
-No git mutations per prior briefs.
+T-26 round 17 — all 12 review findings addressed.
+Glows use semantic context; real advanceVersus/publicView 100-tick rebuild regression passes.
+Per-mode floors restored: versus >=0.96, co-op >=0.94; room-code gap restored.
+Real-canvas checks cover digits, piece labels, both card modes and independent Node routes.
+Fit checks reject squeezed text; tutorial Cucumber band widened using 8px ring inset.
+Shared cook obstacle covers worst-case overhead carry; HUD/pop reservations retained.
+Char kway teow now visible in renderer fixture; HUD geometry shared; clock/pop x rounded.
+Score pops fade in with ease-out and exit with ease-in; reduced state retained.
+Non-DOM: nine files / 116 tests pass; final screen/layout rerun 40 tests passes.
+Root and build-config tsc pass; changed-file ESLint and design lint pass.
+DOM, renders and tutorial bake left to integrator; evidence round17/; no git mutations.

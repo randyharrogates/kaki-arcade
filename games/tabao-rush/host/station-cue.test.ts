@@ -5,7 +5,7 @@ import { botMarkerBox, cueLayout, drawCue, hasCue, intersects, levelBox, rejecti
 import { THEMES } from '../../../packages/ui/src/themes';
 import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
-import { MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, panelContentReservations, screenBoxToStage } from './panels';
+import { cookNoteObstacle, MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, panelContentReservations, screenBoxToStage } from './panels';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import { labelOrigin, nameText } from './text';
 import { stationLabel } from '../src/rules/route';
@@ -80,11 +80,11 @@ it('TR-004 TR-061 every level and mode places station rejections clear of produc
    const p=world.plaque,b=world.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
    obstacles.push({x:cx-b.width*PULSE_SCALE/2,y:cy-(b.y+b.height-p.y)*PULSE_SCALE/2,width:b.width*PULSE_SCALE,height:(b.y+b.height-p.y)*PULSE_SCALE});
   }
-  const workers=state.cooks.map(cook=>({x:projectX(cook.x,level.width)-34,y:project(cook.y,level.height)-144,width:68,height:144}));obstacles.push(...workers);
+  const workers=state.cooks.map(cook=>cookNoteObstacle({x:0,y:0,width:0,height:0},cook,project(cook.y,level.height)-144-89,level,versus));obstacles.push(...workers);
   for(let tile=0;tile<level.tiles.length;tile++){
    if(level.tiles[tile]?.kind!=='station')continue;
    const column=tile%level.width,row=Math.floor(tile/level.width),worker=workers[0];
-   if(worker){worker.x=projectX(column===0?1.5:column===level.width-1?column-0.5:column+0.5,level.width)-34;worker.y=project(row===0?1.5:row===level.height-1?row-0.5:row+0.5,level.height)-144;}
+   if(worker){const cook={x:column===0?1.5:column===level.width-1?column-0.5:column+0.5,y:row===0?1.5:row===level.height-1?row-0.5:row+0.5};cookNoteObstacle(worker,cook,project(cook.y,level.height)-144-89,level,versus);}
    const note={x:0,y:0,width:0,height:0};rejectionBox(note,bounds,tile,level.width,level.height,377,102,obstacles);
    inside(note,bounds);for(const obstacle of obstacles)expect(intersects(note,obstacle),`${definition.id} ${String(versus)} tile ${String(tile)}`).toBe(false);
    inside({x:note.x*fit.scale+fit.x,y:note.y*fit.scale+fit.y,width:note.width*fit.scale,height:note.height*fit.scale},{x:55,y:55,width:1810,height:970});

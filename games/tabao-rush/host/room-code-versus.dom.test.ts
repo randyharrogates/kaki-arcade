@@ -96,7 +96,7 @@ it.each(['full', 'half'] as const)('TR-058 PLAT-002 PLAT-034 room code reserves 
           for(const kitchen of [0,1]) expect(reservations).toContainEqual({x:cardPosition(true,kitchen,0),y:layout.y,width:layout.width,height:layout.height});
           for(const box of reservations){
             const slot={x:box.x*scale,y:box.y*scale,width:box.width*scale,height:box.height*scale};
-            expect(code.x<slot.x+slot.width&&code.x+code.width>slot.x&&code.y<slot.y+slot.height&&code.y+code.height>slot.y).toBe(false);
+            expect(code.x<slot.x+slot.width+space[21]*scale&&code.x+code.width+space[21]*scale>slot.x&&code.y<slot.y+slot.height+space[21]*scale&&code.y+code.height+space[21]*scale>slot.y).toBe(false);
           }
           if (ARENAS.find(level=>level.id===arena)?.twists.some(twist=>twist.kind==='gold-order')) {
             await page.evaluate(()=>{ (Reflect.get(window,'offerGold') as ()=>void)(); });

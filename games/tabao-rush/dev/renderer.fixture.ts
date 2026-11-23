@@ -30,7 +30,7 @@ const options=()=>({view:tabaoRush.publicView(state),width:innerWidth,height:inn
 const screen=await mount(root,options());
 // T-21 round 10 recorded Char kway teow as the widest title. Pin that
 // review case and the drinks/cup row independently of device font resolution.
-const versusDishes=['kopi-teh','char-kway-teow','kaya-toast'] as const;
+const versusDishes=['char-kway-teow','kopi-teh','kaya-toast'] as const;
 if(versus)document.documentElement.dataset.trVersusDishes=JSON.stringify(versusDishes);
 function publish(){screen.update(options());if(tutorial)document.documentElement.dataset.trPhase=state.phase;}
 function advance(){

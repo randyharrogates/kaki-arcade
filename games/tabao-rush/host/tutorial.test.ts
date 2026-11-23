@@ -59,12 +59,13 @@ it('TR-055 every tutorial label clears every target ring stroke and keeps descen
    const entry=TUTORIAL_LEVEL.tiles[tile];if(entry?.kind!=='station')continue;
    const origin=labelOrigin(TUTORIAL_LEVEL,tile,entry.ingredient?'ingredient':'station'),name=stationLabel(TUTORIAL_LEVEL,tile);
    const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[String(parseFloat(this.font))]?.[c] ?? 34),0)};},fillText(value:string,x:number,y:number,maxWidth?:number){
-    const size=parseFloat(this.font),ink={x:projectX(tile%TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.width)-TUTORIAL_OFFSET+x,y:projectY(Math.floor(tile/TUTORIAL_LEVEL.width),TUTORIAL_LEVEL.height)+y-size,width:Math.min(this.measureText(value).width,maxWidth ?? Infinity),height:size+space[13]};
+    expect(maxWidth,name+" "+this.font+" "+String(this.measureText(value).width)).toBeUndefined();expect(this.measureText(value).width).toBeLessThanOrEqual(origin.width);
+    const size=parseFloat(this.font),ink={x:projectX(tile%TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.width)-TUTORIAL_OFFSET+x,y:projectY(Math.floor(tile/TUTORIAL_LEVEL.width),TUTORIAL_LEVEL.height)+y-size,width:this.measureText(value).width,height:size+space[13]};
     for(const edge of edges)expect(intersects(ink,edge),`step ${String(step)} label ${name}`).toBe(false);
     expect(y+space[13]).toBeLessThanOrEqual(entry.ingredient?TILE*DEPTH:100+space[13]);
    }};
    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
-   if(entry.ingredient){expect(origin.x).toBeGreaterThanOrEqual(13);expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-13);}
+   if(entry.ingredient){expect(origin.x).toBeGreaterThanOrEqual(stroke);expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-stroke);}
   }
  }
 });

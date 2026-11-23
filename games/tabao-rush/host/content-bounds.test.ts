@@ -96,7 +96,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
         expect(intersects(box,{x,y:cardLayout(versus).y,width:cardLayout(versus).width,height:cardLayout(versus).height})).toBe(false);
       }
       // D-460 preserves the kitchen scale floor with two complete chip rows.
-      scales.push(fit.scale);
+      scales.push(fit.scale);expect(fit.scale).toBeGreaterThanOrEqual(versus?0.96:0.94);
       for(const box of tvTopReservations(versus))expect(intersects(b,box),level.id).toBe(false);
       const obstacles=[b,...tvTopReservations(versus),...panelContentReservations(versus,true)];
       const room=adaptiveCorner(obstacles);

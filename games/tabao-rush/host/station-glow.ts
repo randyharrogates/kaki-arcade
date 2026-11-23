@@ -51,7 +51,7 @@ export function createStationGlows(stage: Container, capacity: number) {
   const contents: (Item | null | undefined)[] = Array.from({length:capacity});
   const fires = new Uint8Array(capacity), done = new Uint8Array(capacity);
   const orderIds = new Int32Array(12).fill(-1);
-  let tutorialStep:number|undefined,pantry:View['pantry'],gold:View['gold'],sabo:View['sabo'];
+  let tutorialStep:number|undefined,ingredient:number|undefined,plates:number|undefined,goldDish:string|null|undefined,saboLength=0,firstFlight:NonNullable<View['sabo']>[number]|undefined;
   let level: View['level'] | undefined;
   let cachedCount = -1, rebuilds = 0, prepared:TabaoState|undefined;
   const dirtyCooks=new Uint8Array(8),dirtyStations=new Uint8Array(capacity);
@@ -61,8 +61,8 @@ export function createStationGlows(stage: Container, capacity: number) {
     get rebuilds(){return rebuilds;},
     update(view: View) {
       const reset=level!==view.level || cachedCount!==view.cooks.length;
-      const contextChanged=tutorialStep!==view.tutorial?.step||pantry!==view.pantry||gold!==view.gold||sabo!==view.sabo;
-      tutorialStep=view.tutorial?.step;pantry=view.pantry;gold=view.gold;sabo=view.sabo;
+      const contextChanged=tutorialStep!==view.tutorial?.step||ingredient!==view.pantry?.ingredient||plates!==view.pantry?.plates||goldDish!==view.gold?.dish||saboLength!==(view.sabo?.length ?? 0)||firstFlight!==view.sabo?.[0];
+      tutorialStep=view.tutorial?.step;ingredient=view.pantry?.ingredient;plates=view.pantry?.plates;goldDish=view.gold?.dish;saboLength=view.sabo?.length ?? 0;firstFlight=view.sabo?.[0];
       let acceptanceChanged=reset||contextChanged,ordersChanged=false;dirtyCooks.fill(reset?1:0);dirtyStations.fill(reset?1:0);
       for(let ci=0;ci<8;ci++){
         let held: Item | undefined;

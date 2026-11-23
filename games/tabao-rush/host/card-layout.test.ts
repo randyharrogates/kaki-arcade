@@ -5,14 +5,14 @@ import { kitchenFit } from './content-bounds';
 import { panelContentReservations } from './panels';
 import { LEVELS, ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
-it('TR-032/TR-034 measures chosen layout across every, route, level and viewport without DOM',()=>{
+it('TR-032/TR-034 keeps per-mode kitchen floors and safe reservations across levels and viewports without DOM',()=>{
  const rows:unknown[]=[],scales:number[]=[];
 
  for(const versus of [false,true])for(const viewport of [1920,1280])for(const definition of [...LEVELS,...ARENAS,FULL_KITCHEN]){
  const level=compileLevel(definition),card=cardLayout(versus),fit=kitchenFit(level.width,level.height,versus);
- expect(card.width*viewport/1920).toBeCloseTo((versus?670:440)*viewport/1920);
- expect(fit.bounds.y*viewport/1920).toBeGreaterThanOrEqual((versus?115:60)*viewport/1920-1e-9);
+ expect(card.width*viewport/1920).toBeGreaterThanOrEqual(versus?446:293);
  for(const box of panelContentReservations(versus)) {expect(box.x).toBeGreaterThanOrEqual(55);expect(box.x+box.width).toBeLessThanOrEqual(1865);expect(box.y+box.height).toBeLessThanOrEqual(1025);}
+ expect(fit.scale).toBeGreaterThanOrEqual(versus?0.96:0.94);
  scales.push(fit.scale);
  rows.push({versus,viewport,level:level.id,kitchenScale:fit.scale,cardWidth:card.width*viewport/1920,cardHeight:card.height*viewport/1920,decodedBytes:4*card.width*(12*card.height+7*(card.height-89))});
  }

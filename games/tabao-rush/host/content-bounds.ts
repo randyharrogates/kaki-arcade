@@ -1,6 +1,6 @@
 import { tvType } from '../../../packages/ui/src/type';
 export { teamHudPlacement } from './card-layout';
-import { teamHudPlacement, cardLayout } from './card-layout';
+import { teamHudPlacement, cardLayout, tvHudPlacement } from './card-layout';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import { versusProjectY, WALL_Z } from './versus-model';
 import { space, tv } from '../../../packages/ui/src/scale';
@@ -56,14 +56,8 @@ export function kitchenFit(width: number, height: number, versus = false) {
 }
 
 /** D-462: inset values, separated HUD bands, and the authored versus arrangement. */
-export const HUD_COLUMN={x:tv.width-space[55]-383,y:cardLayout().y,width:383,height:cardLayout().height};
+export { HUD_COLUMN, tvHudPlacement } from './card-layout';
 export const HUD_VALUE_SIZE=tvType.title, HUD_LABEL_SIZE=tvType.body;
-export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:number;width:number;height:number;visible:boolean}) {
-  const width=(HUD_COLUMN.width-space[13])/2;
-  out.x=versus?(tv.width-width)/2:HUD_COLUMN.x+(index===1?width+space[13]:0);
-  out.y=versus?space[55]:HUD_COLUMN.y+(index===2?space[89]+space[5]:0);
-  out.width=index===2?233:width;out.height=versus?space[55]:space[89];out.visible=!versus||index===0;return out;
-}
 export const HUD_GOLD={x:cardLayout(true).x+cardLayout(true).width+space[8]+space[55]+space[21],y:cardLayout(true).y,width:301,height:space[89]};
 export function tvTopReservations(versus: boolean) {
   return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[HUD_GOLD,teamHudPlacement(0),teamHudPlacement(1)]:[])];
