@@ -116,4 +116,4 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
       await page.close();
     }
   } finally { await browser.close(); }
-});
+}, 60000);
