@@ -4,7 +4,7 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
-import { walkPoints } from '../../tools/uat/walk';
+import { floorRoute, floorWaitingTiles, walkPoints } from '../../tools/uat/walk';
 /** @typedef {import('playwright').Page} Page */
 /** Read only the renderer's public snapshot; every action goes through a paired phone. @param {Page} host */
 async function view(host) {
@@ -95,11 +95,18 @@ export default async function tutorial(h) {
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
     await readyPhones(phones,h.host);
     await tutorialUp.waitFor();
-    // Keep the other cooks clear of the north/south preparation lanes.
+    // Derive spare-cook parking from the current crate row, never the crate itself.
+    const state = await view(h.host), level = state.level;
+    const crate = level.tiles.findIndex(tile => tile.kind === 'station' && tile.ingredient === 'cucumber');
+    assert.ok(crate >= 0, 'Tutorial must contain the Cucumber crate');
+    const waiting = floorWaitingTiles(level, crate, phones.length - 1);
     for(let index=1;index<phones.length;index++){
       const phone=phones[index];assert.ok(phone);const id=`seat-${String(index+1)}`;
       const cook=(await view(h.host)).cooks.find(c=>c.id===id);assert.ok(cook);
-      await walk(h.host,phone,id,cook.x,2.7);await walk(h.host,phone,id,4.5+index,2.7);await walk(h.host,phone,id,4.5+index,3.5);
+      const goal=waiting[index-1];assert.ok(goal!==undefined);
+      const route=floorRoute(level,cook,goal);
+      await walkPoints(phone,async()=>{const current=(await view(h.host)).cooks.find(c=>c.id===id);assert.ok(current);return current;},
+        route.map(tile=>({x:tile%level.width+0.5,y:Math.floor(tile/level.width)+0.5})),0.12);
     }
   }
   /** @param {number} step */

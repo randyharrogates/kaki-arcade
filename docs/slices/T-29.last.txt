@@ -1,12 +1,12 @@
-T-29 round 1: TR-040/041/060/054/055, TR-006/052/058, PLAT-002/025/034, PERF-023/024.
-Fixed stale item collector-call checks and exact nine body/mask pairs + carry-hands overlay.
-Half-detail decoded accounting now derives 741096 promotion from current atlas sizes; no budget raised.
-Level-select builds/drives browser pages: explicit 60000 ms as requested; workload unchanged.
-Ring fixture: five Pixi chunks -> one pure chunk; strict ten-station coverage; third bundle guard.
-Room-code uses Vite dev serving, not first-chunk injection; contention provisional; DOM rerun required.
-Bots: 61 pass + 1 expected fail, 195.97 s; TR-006 16.391 s / unchanged 60 s.
-Versus: 40 pass, 500.57 s; arena-1 114.195 s / unchanged 526 s: contention.
-Corrected files 30 tests + importers 103 pass; both tsc builds, changed ESLint, design lint pass.
-Pipeline: 6 pass, 1 missing-sheet error (sparse); current grill composition 168 >=145 in both themes.
-Integrator: regenerate A-05 station sheets (command in note); run named DOM files; no DOM/git/render run here.
-Full classification, old->new table, Close-out/Requests: T-29.md; evidence T-29-main-faults/round1/.
+T-29 round 2: TR-055 tutorial parking stale after T-27.
+Fixed third-cook waypoint (6.5,3.5), now Cucumber crate tile 30.
+Parking derives floor tiles beside current crate; current goals 29 and 28.
+Each cook follows cardinal floor-only BFS from the public snapshot.
+All lesson checks, screenshots, arrival precision, attempts and timeouts unchanged.
+Swept every UAT slice and tools/uat helper; no other stale tutorial walks found.
+walk.test.ts + helpers.test.ts: 37 tests pass (VITEST_MAX_WORKERS=2).
+node --check T-10, changed ESLint and design lint pass.
+Both TypeScript builds pass: root and tsconfig.build.json.
+No git commands, UAT or browser runs; integrator reruns T-10 and reviews visuals.
+Old->new table, Close-out/Requests: docs/slices/T-29.md round 2.
+Audit evidence: uat/evidence/T-29-main-faults/round2/coordinate-audit.txt.

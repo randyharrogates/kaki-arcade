@@ -29,6 +29,17 @@ export function floorRoute(level: Level, start: Point, goal: number): number[] {
   return route;
 }
 
+/** TR-055: park spare tutorial cooks beside a crate, clear of its north/south access lanes. */
+export function floorWaitingTiles(level: Level, crate: number, count: number): number[] {
+  assert.equal(level.tiles[crate]?.kind, 'station', 'Waiting area must be beside a station');
+  const row = Math.floor(crate / level.width);
+  const tiles = level.tiles.flatMap((tile, index) =>
+    tile.kind === 'floor' && Math.floor(index / level.width) === row ? [index] : [])
+    .sort((a, b) => Math.abs(a - crate) - Math.abs(b - crate) || a - b);
+  assert.ok(tiles.length >= count, 'Not enough floor waiting tiles beside the station');
+  return tiles.slice(0, count);
+}
+
 /** Intermediate centres allow drift; the final point stays safely in the standing tile. */
 export function walkArrived(position: Point, goal: Point, final: boolean, finalTolerance = 0.2): boolean {
   return Math.hypot(goal.x - position.x, goal.y - position.y) <= (final ? finalTolerance : 0.35);

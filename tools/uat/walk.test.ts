@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createTick } from '../../packages/platform/src/index';
+import { TUTORIAL_LEVEL } from '../../games/tabao-rush/src/rules/tutorial';
 import { FIRST_KITCHEN } from '../../games/tabao-rush/src/levels/catalogue';
 import { compileLevel } from '../../games/tabao-rush/src/levels/loader';
 import { clearOfWalls } from '../../games/tabao-rush/src/rules/level';
@@ -9,7 +10,7 @@ import type { Page } from 'playwright';
 import { trackClock } from './helpers';
 import { describe, expect, it } from 'vitest';
 import { stickModel } from '../../packages/controller-kit/src/stick-model';
-import { faceStation, floorRoute, stationWorkDone, walkArrived, walkDeflection, walkPoints } from './walk';
+import { faceStation, floorRoute, floorWaitingTiles, stationWorkDone, walkArrived, walkDeflection, walkPoints } from './walk';
 
 const area = { left: 0, top: 0, width: 178, height: 178 };
 const origin = { x: 0, y: 0 };
@@ -43,6 +44,27 @@ describe('U-01 TR-001 UAT walking', () => {
     expect(route.at(-1)).toBe(24);
     expect(route.map(tile => level.tiles[tile]?.kind)).toEqual(route.map(() => 'floor'));
     expect({ x: 24 % level.width + 0.5, y: Math.floor(24 / level.width) + 0.5 }).toEqual({ x: 2.5, y: 2.5 });
+  });
+
+  it('TR-055 parks both spare tutorial cooks on reachable floor beside the moved crate', () => {
+    expect(TUTORIAL_LEVEL.tiles[30]?.kind).toBe('station');
+    const waiting = floorWaitingTiles(TUTORIAL_LEVEL, 30, 2);
+    expect(waiting).toEqual([29, 28]);
+    for (const [index, goal] of waiting.entries()) {
+      const start = TUTORIAL_LEVEL.spawns[index + 1]; expect(start).toBeDefined();
+      const route = floorRoute(TUTORIAL_LEVEL, start ?? origin, goal);
+      expect(route.at(-1)).toBe(goal);
+      for (const tile of route) {
+        expect(TUTORIAL_LEVEL.tiles[tile]?.kind).toBe('floor');
+        expect(tile).not.toBe(30);
+        expect(clearOfWalls(TUTORIAL_LEVEL, tile % 8 + 0.5, Math.floor(tile / 8) + 0.5)).toBe(true);
+      }
+    }
+    // Moving the station again must change parking rather than retain fixed coordinates.
+    const moved = { width: 4, tiles: ['wall', 'floor', 'station', 'floor'].map(kind => ({ kind })) };
+    expect(floorWaitingTiles(moved, 2, 2)).toEqual([1, 3]);
+    expect(() => floorWaitingTiles(moved, 1, 1)).toThrow('must be beside a station');
+    expect(() => floorWaitingTiles(moved, 2, 3)).toThrow('Not enough floor');
   });
 
   it('allows intermediate drift while keeping the final standing point precise enough', () => {

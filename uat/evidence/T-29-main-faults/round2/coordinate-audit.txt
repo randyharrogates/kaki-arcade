@@ -1,0 +1,30 @@
+uat/slices/T-17-one-level.mjs:2:import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+uat/slices/T-17-one-level.mjs:6:import { faceStation, floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk';
+uat/slices/T-17-one-level.mjs:108:  await enterLevelPlay(phones,h.host);
+uat/slices/T-17-one-level.mjs:160:async function walk(h,phone,tile) {
+uat/slices/T-17-one-level.mjs:170:  await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
+uat/slices/T-17-one-level.mjs:204:    await walk(h,phone,station('dish-rack'));await cross(h,phone);await walk(h,phone,station('plating'));await cross(h,phone);await still(h,'plate-ready',solo);
+uat/slices/T-17-one-level.mjs:206:      await walk(h,phone,level.tiles.findIndex(t=>t.kind==='station'&&t.ingredient===ingredient));await cross(h,phone);
+uat/slices/T-17-one-level.mjs:207:      const kind=ingredient==='rice'?'rice':'chop';await walk(h,phone,station(kind));await cross(h,phone);
+uat/slices/T-17-one-level.mjs:209:      await cross(h,phone);await walk(h,phone,station('plating'));await cross(h,phone);await still(h,`${ingredient}-added`,solo);
+uat/slices/T-17-one-level.mjs:211:    await cross(h,phone);await walk(h,phone,station('serving'));
+uat/slices/T-08-controller.mjs:2:import { faceStation } from '../../tools/uat/walk';
+uat/slices/T-08-controller.mjs:7:import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+uat/slices/T-08-controller.mjs:66:  await enterLevelPlay(phones,h.host);
+uat/slices/T-08-controller.mjs:171:  await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
+tools/uat/cook-picker.ts:55:export async function enterLevelPlay(phones: readonly Page[], host: Page): Promise<void> {
+tools/uat/walk.test.ts:13:import { faceStation, floorRoute, floorWaitingTiles, stationWorkDone, walkArrived, walkDeflection, walkPoints } from './walk';
+tools/uat/walk.test.ts:193:    const result = faceStation(host, phone, () => { reads++; return Promise.resolve({ ...cook }); },
+uat/slices/T-09-cook-picker.mjs:2:import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+uat/slices/T-09-cook-picker.mjs:108:  await enterLevelPlay(phones,h.host);
+tools/uat/walk.ts:97:export async function faceStation(host: Page, phone: Page,
+tools/uat/cook-picker.test.ts:6:import { enterLevelPlay, readyPhones, readyKeyboardCook } from './cook-picker';
+tools/uat/cook-picker.test.ts:78:  await enterLevelPlay([leader], host);
+uat/slices/T-10-tutorial.mjs:14:async function walk(host, phone, id, x, y) {
+uat/slices/T-10-tutorial.mjs:31:  if (leavingCrate) await walk(host, phone, id, 5.5, cook.y);
+uat/slices/T-10-tutorial.mjs:32:  await walk(host, phone, id, cucumber||leavingCrate?5.5:cook.x, 2.7);
+uat/slices/T-10-tutorial.mjs:33:  await walk(host, phone, id, cucumber?5.5:x, 2.7);
+uat/slices/T-10-tutorial.mjs:34:  if (cucumber) await walk(host, phone, id, 5.5, 4.5);
+uat/slices/T-10-tutorial.mjs:35:  await walk(host, phone, id, x, cucumber?4.5:south?4.5:2.4);
+uat/slices/C-16-start-game.mjs:1:import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+uat/slices/C-16-start-game.mjs:329:          await enterLevelPlay(phones, h.host);
