@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRoom, applyPhoneEvent } from '@kaki/platform';
 import type { GameModule, SessionEvent, SessionTransportEvent } from '@kaki/platform';
 import { createSessionAdapter, hostScreen, animationFrames } from './session-adapter';
-import type { LoadedGame, AdapterOptions } from './session-adapter';
+import type { LoadedGame, AdapterOptions, SoakEvent } from './session-adapter';
 import { hostCounts } from './counts';
 import type { SessionDisplay } from './session-adapter';
 
@@ -528,4 +528,22 @@ it('RZ-006 forwards the frame timestamp through the adapter into StepInputs', as
   f.frame(1000 / 60, 1234);
   expect(times).toEqual([1234]);
   f.adapter.stop();
+});
+
+it('TR-005 diagnostics expose long host frames and real debt drops without changing the clock policy', async () => {
+  const samples: SoakEvent[] = [];
+  const previous = globalThis.__kakiSoak;
+  globalThis.__kakiSoak = event => { samples.push(event); };
+  const f = fixture(); f.game.isOver = () => false;
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(1500, 1500);
+    expect(samples).toContainEqual({ kind: 'clock-resync', droppedMs: 400, sequence: 1 });
+    const frame = samples.find(event => event.kind === 'frame');
+    expect(frame?.kind).toBe('frame');
+    if (frame?.kind !== 'frame') throw new Error('Missing frame diagnostic');
+    expect(frame.elapsedMs).toBe(1500); expect(frame.advanceMs).toBeGreaterThanOrEqual(0);
+    expect(f.calls.filter(c => c === 'step')).toHaveLength(6);
+    expect(f.display?.clockResync).toEqual({ droppedMs: 400, sequence: 1 });
+  } finally { f.adapter.stop(); globalThis.__kakiSoak = previous; }
 });

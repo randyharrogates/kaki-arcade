@@ -6,7 +6,7 @@ export interface RoundRateSample { document?: { visibility: string; browserNow: 
 /** TR-005/055: natural completion, with 15 s stall bound and sampled real-time rate.
  * Wok Kaki public remaining/tick values are 60 Hz ticks, not seconds. */
 export async function waitForRoundEnd(host: Page, phones: readonly Page[], read: () => Promise<Snapshot | undefined>, timeoutMs: number,
-  diagnostic: (sample: RoundRateSample) => void = sample => { console.info('Round completion rate', JSON.stringify(sample)); }) {
+  diagnostic: (sample: RoundRateSample) => void = sample => { console.info('Round completion rate', JSON.stringify(sample)); }, stepMs = 1000) {
   for (const page of [host, ...phones]) await resumeClock(page);
   await assertClockRunning(host, 'Round completion');
   let previous = await read(); let progressedAt = performance.now();
@@ -37,6 +37,6 @@ export async function waitForRoundEnd(host: Page, phones: readonly Page[], read:
     if (now - progressedAt >= 15000) throw new Error(`Round completion stalled for 15 s: phase=${String(current.phase)}, tick=${String(current.tick)}, remaining=${String(current.timer.remaining)}; game seconds per real second=${String(rate)}; check pause/rejoin, frame cost and TV background throttling`);
     previous = current;
     return false;
-  }, { label: 'Real round reaches Results', stepMs: 1000, timeoutMs });
+  }, { label: 'Real round reaches Results', stepMs, timeoutMs });
   } catch (error) { throw new Error(`${error instanceof Error ? error.message : String(error)}; last game seconds per real second=${String(rate)}`, { cause: error }); }
 }

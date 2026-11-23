@@ -1,0 +1,17 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/apps/web/src/session-adapter.test.ts
+  534:18  error  `import()` type annotations are forbidden  @typescript-eslint/consistent-type-imports
+  541:70  error  Unsafe assignment of an `any` value        @typescript-eslint/no-unsafe-assignment
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/X-13-wok-kaki-versus.mjs
+  375:13   error  Unsafe assignment of an `any` value                                                                                 @typescript-eslint/no-unsafe-assignment
+  390:86   error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  390:123  error  Unsafe argument of type `any` assigned to a parameter of type `string | number | Timeout | undefined`               @typescript-eslint/no-unsafe-argument
+  392:42   error  Unsafe argument of type `any` assigned to a parameter of type `string | number | Timeout | undefined`               @typescript-eslint/no-unsafe-argument
+  393:5    error  Unsafe return of a value of type `any`                                                                              @typescript-eslint/no-unsafe-return
+  441:11   error  Unsafe assignment of an `any` value                                                                                 @typescript-eslint/no-unsafe-assignment
+  441:81   error  Unsafe return of a value of type `any`                                                                              @typescript-eslint/no-unsafe-return
+
+✖ 9 problems (9 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

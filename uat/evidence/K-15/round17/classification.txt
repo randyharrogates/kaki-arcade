@@ -1,0 +1,39 @@
+K-15 round 17: classification from saved evidence; no UAT/browser runs.
+Source run commit: f302dfdefa55e72e0b616144c50fc4c6f7f374d9
+Source command: node tools/uat/run.mjs X-13-wok-kaki-versus --frames --phones 8 --timeout-min 50 --max-mb 128 --out k15f-1123
+
+1. Completion: app slow-clock fault, plus script fault (D-466 bypass).
+arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058)
+{"natural round game seconds": 139.88333333333333, "natural round game seconds per real second": 0.9679783372283907, "natural round real seconds": 144.51080975000002, "natural round remaining seconds": 0}
+arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058)
+{"natural round game seconds": 151.8, "natural round game seconds per real second": 1.0168304601645943, "natural round real seconds": 149.28742395799998, "natural round remaining seconds": 0}
+arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058)
+{"natural round game seconds": 159.7, "natural round game seconds per real second": 1.0152369262610537, "natural round real seconds": 157.30318299999996, "natural round remaining seconds": 0}
+arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058)
+{"natural round game seconds": 197.71666666666667, "natural round game seconds per real second": 1.01141865164041, "natural round real seconds": 195.48449729100008, "natural round remaining seconds": 0}
+arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058)
+{"natural round game seconds": 156.01666666666668, "natural round game seconds per real second": 1.0166259757056852, "natural round real seconds": 153.465158667, "natural round remaining seconds": 0}
+3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058)
+{"natural round game seconds": 200.01666666666668, "natural round game seconds per real second": 0.8333913445478985, "natural round real seconds": 240.00329254100006, "natural round remaining seconds": 2.3666666666666667}
+zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16)
+{"natural round game seconds": 91.7, "natural round game seconds per real second": 0.3820780599269742, "natural round real seconds": 240.00331245799993, "natural round remaining seconds": 112.41666666666667}
+zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16)
+{"natural round game seconds": 117, "natural round game seconds per real second": 0.4874673596588469, "natural round real seconds": 240.01607016699995, "natural round remaining seconds": 86.91666666666667}
+
+simulated 0 ms is the harness clock-accounting field, not zero game progress; the public-timer notes above establish positive progress.
+X-13 finish() used h.until directly; it never invoked waitForRoundEnd. Therefore there are NO D-466 five-second rate samples in this run. Only aggregate natural-round notes were emitted in finally, after timeout.
+Opened 104/121/138-host-failure.png: still cooking, 0:02 / 1:52 / 1:27 respectively, no pause overlay. This does not establish visibility/pause for the preceding 240 seconds.
+No per-host-frame elapsed times, advancement costs, debt values or dropped-time/resync counts occur in run.json, REPORT.md or the supplied log. The log is an aggregate error stack. Screenshot strip capture times measure harness screenshot throughput, not host rAF cadence.
+Cannot honestly assert that measured host frames exceeded the 1,000 ms ceiling: the requested measurements were not recorded. Under the CONDITIONAL assumption that the full wait was unpaused and elapsed host time tracked real time, the three waits leave at least 38.987 / 147.303 / 122.016 seconds unaccounted for after allowing 1 second of retained debt (realSeconds-gameSeconds-1); that is consistent with sustained debt drops, but is not a measured debt record.
+D-467: six fixed steps advance 100 ms per frame. Sustained frames above 105.263 ms cannot reach the D-466 0.95 floor. A hypothetical saturated cadence matching these rates would be 119.992 / 261.727 / 205.142 ms; these are inferred equivalents, NOT measured frame times.
+Rounds 14-16 do not fix this: r14 forwards monotonic host timestamps for RZ-006, Wok remaining time still uses tick; r15/r16 affect layout checks. No Wok tick-rate or rendering-performance fix is claimed.
+Added opt-in DEV frame elapsed/advance-cost and clock-resync dropped-ms/count diagnostics. X-13 records aggregates on failure and D-466 samples fail early. Ceiling 1000 ms, cap six, fixed dt and 240000 ms limit unchanged.
+APP FAULT REMAINS OPEN: identifying/optimising the workload requires the missing frame/advance/drop measurements. Increasing catch-up work or replacing tick timers changes the D-467/D-468 policy; this workload instead needs a measured performance correction. No speculative policy change or false success claim.
+
+2. Flight: script capture-timing fault.
+Opened 26-strip-tv-arena-2-full-2v2-trade-throw-arc.jpg. Times: 0, 151, 380, 636, 1063, 1348, 1679, 2073 ms. The held cucumber disappears and the cucumber lands across the centre. Eight nominal 55 ms screenshots were not 55 ms apart. Script reads before each screenshot; the brief transient can occur between those reads. This supports a throw/capture-timing classification, not no throw.
+Fix: additionally sample the same published __trView in the browser every 5 ms during the same strip, retaining tick/time/place evidence (bounded 64 samples), then keep the exact actual-published-flight assertion. Landing alone never fulfils it. Keep eight strip frames, press/release, natural landing deadline and opposing-kitchen assertions. No manufactured state or paused clock. Screenshot pixels still need integrator review; publication observation is not pixel proof.
+
+3. PP-005: stale expectation.
+menu-controller.ts declares console-menu-stick, Choose on face-right and Back on face-bottom. standardController fills disabled Square/Triangle. D-355 TV navigation uses stick, D-454 silent unused faces, D-465 unchanged geometry. Six buttons Up/Down/Left/Right/Choose/Back are obsolete; four faces + stick are intended.
+Updated exact button count and names, active/refused states, all four face floors/bounds and 178px square stick floor/bounds at every existing viewport; all four directional wire messages via physical stick gestures and Choose still required. No size/fit bound reduced. DOM test execution is reserved to integrator.

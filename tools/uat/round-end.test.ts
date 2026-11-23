@@ -38,7 +38,7 @@ it('TR-005 undefined observations wait for a real snapshot or Results', async ()
   isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   await expect(waitForRoundEnd(host, [], () => Promise.resolve(undefined), 240000)).resolves.toBeUndefined();
 });
-it.each([0.5, 0.94, 0.95, 1])('TR-055 enforces sampled real-time rate %s', async rate => {
+it.each([0.3820780599269742, 0.4874673596588469, 0.8333913445478985, 0.5, 0.94, 0.95, 1])('TR-055 enforces sampled real-time rate %s', async rate => {
   const { host, isVisible } = fixture();
   isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(5000);
@@ -46,7 +46,7 @@ it.each([0.5, 0.94, 0.95, 1])('TR-055 enforces sampled real-time rate %s', async
   const read = vi.fn().mockResolvedValueOnce({tick:0,timer:{remaining:12600}}).mockResolvedValue({tick:300*rate,timer:{remaining:12450}});
   try {
     const result = waitForRoundEnd(host, [], read, 240000, diagnostic);
-    if (rate < 0.95) await expect(result).rejects.toThrow(`slow clock: game seconds per real second=${String(rate)}`);
+    if (rate < 0.95) await expect(result).rejects.toThrow(`slow clock: game seconds per real second=${String(((300*rate)/60)/5)}`);
     else await expect(result).resolves.toBeUndefined();
     expect(diagnostic).toHaveBeenCalledWith({realSeconds:5,gameSeconds:(300*rate)/60,gameSecondsPerRealSecond:((300*rate)/60)/5,tick:300*rate,remaining:12450,document:{visibility:'visible',browserNow:5000}});
   } finally { now.mockRestore(); }

@@ -1,7 +1,14 @@
-K-15 round 16 — round-15 review
-Requirements: CTRL-001/002, PP-005/007, RZ-005.
-Restored X-12 strict capture engine containment alongside viewport bounds; added capture/header/status/other visible part/private-panel rectangle collision checks. Every stick geometry clause reports separately with numeric capture, engine, visual-slot and part rectangles; obstacle collisions include obstacle rectangles and scrollHeight includes measured heights. Existing strict conditions retained.
-Face dimensions must be square to two decimals. P-07 pick parts must fit the engine and avoid the controller header. Corrected round-13 coverage, round-15 table/validation and resolved face request; appended round 16.
-Historical k15f-1123 run.json has only the aggregate message: it cannot distinguish capture, scrollHeight or invalidDescendant. Prior script-fault classification withdrawn. Capture leaving the engine is an app fault; no measured escape exists in supplied evidence to justify an app change. Integrator must run combined browser checks with the split diagnostics to finish classification.
-Validation: 22/22 targeted non-DOM tests passed (private-layout-overlap and rerun, VITEST_MAX_WORKERS=2); root/build tsc, changed-file ESLint, design lint and both slice syntax checks passed. Evidence: uat/evidence/K-15/round16/*.txt.
-No browser/DOM run, git commands, dependencies or shared tracker edits.
+K-15 round 17 — k15f-1123 faults
+
+Script/stale fixes implemented: X-13 completion now calls D-466 guard with unchanged 100 ms polling/240 s budget; published-flight observer samples between screenshot RPCs and preserves exact assertion and landing checks; PP-005 expects standard stick + four faces with active Choose/Back, disabled Square/Triangle and full target-floor/fit/directional wire coverage.
+
+App slow-clock fault remains OPEN. Rates from saved waits: 0.833391 / 0.382078 / 0.487467. The source run did not record frame times/debt/resync counts, and bypassed D-466. Rounds 14–16 do not change Wok tick-based clock rate. Added opt-in DEV frame elapsed/advance-cost and resync/drop metrics to identify the costly path on the next integrator run. No speculative clock-policy change, cap/ceiling/budget increase, or real-rate success claimed.
+
+Evidence and classification: uat/evidence/K-15/round17/*.txt.
+Notes and old→new table: docs/slices/K-15.md round 17.
+Tests: 313 distinct passing / 314 total; unchanged session-loading.test.ts Rabakz loader case still exceeds its 5000 ms timeout. New/corrected final adapter/clock/flight tests 56/56 pass. ESLint, design lint and slice syntax pass. Final root/build typecheck status appended on completion.
+No git commands, UAT/browser/DOM runs, dependencies or shared tracker edits.
+
+Integrator: review script/browser-test changes; collect new host frame/cost/drop metrics and assign the underlying app-performance correction; reconcile D-467/D-468 explicitly if a clock-policy change is proposed. This round does not close the app fault or claim passing reruns.
+
+Final: root tsc -b and tsc -b tsconfig.build.json both PASS (tsc-root-last.txt / tsc-build-last.txt, exit 0). Hook restoration recheck 39/39 and test-only ESLint pass. One unchanged loader timeout remains; app slow-clock remains open.

@@ -1,0 +1,1 @@
+apps/web/src/session-adapter.test.ts(547,40): error TS2790: The operand of a 'delete' operator must be optional.
