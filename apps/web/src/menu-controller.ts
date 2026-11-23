@@ -89,6 +89,7 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
 /** D-355: a single status accompanies the controller, never a phone picker. */
 export function selectionStatus(view: PhoneView): string | null {
   if (view.phase !== 'lobby') return null;
+  if (view.picker?.screen === 'starting') return `Starting ${view.picker.game?.name ?? 'the game'}`;
   const setup = view.teamSetup;
   if (!setup && view.picker?.screen === 'lobby') return [view.state === 'lobby' ? view.notice : '', view.title, view.detail].filter(Boolean).join(' · ');
   if (setup?.screen === 'teams') {

@@ -73,7 +73,7 @@ export default async function layoutEngine(h) {
       const margin = Number(await page.locator('.ka-layout-engine').getAttribute('data-margin'));
       const gap = Number(await page.locator('.ka-layout-engine').getAttribute('data-gap'));
       assert.ok((name === 'shoulders' ? [5] : diamond ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
-      if (gap === 5 && !diamond) assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
+      if (gap === 5 && name !== 'shoulders') assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
       // Independent floor sums: D-122 scaled diamond, 296 px grid, and edge margins.
       // D-306 gives the stick + four faces its own ring-gap and edge ladder.
       const ring = diamond;
@@ -112,6 +112,7 @@ export default async function layoutEngine(h) {
       }
       const stickTarget = geometry.targets.find(t => t.id === 'stick');
       if (name === 'stick-faces' && stickTarget?.capture) {
+        assert.ok(stickTarget.capture.left <= stickTarget.left && stickTarget.capture.top <= stickTarget.top && stickTarget.capture.right >= stickTarget.right && stickTarget.capture.bottom >= stickTarget.bottom, 'D-454 capture contains visual stick');
         assert.ok(stickTarget.capture.right - stickTarget.capture.left >= stickTarget.width, 'D-454 capture covers visual stick');
         assert.ok(stickTarget.capture.bottom - stickTarget.capture.top >= stickTarget.height, 'D-454 capture covers visual stick height');
         assert.ok(stickTarget.capture.right - stickTarget.capture.left > stickTarget.width, 'D-454 capture extends into free centre');
@@ -136,7 +137,9 @@ export default async function layoutEngine(h) {
         for (const b of geometry.targets.slice(index+1)) {
           // D-306 reports face-ring spacing only. The stick column keeps
           // the edge step (13 → 8 → 5); other fixtures retain D-117/118.
-          const pairGap = ring && a.face && b.face ? ringGap : ring && name !== 'shoulders' ? margin : gap;
+          /** @param {{face:boolean,id:string}} target */
+          const isCore = target => target.face || target.id === 'stick' || target.id === 'unused-stick';
+          const pairGap = ring && a.face && b.face ? ringGap : ring && (name !== 'shoulders' || (isCore(a) && isCore(b))) ? margin : gap;
           const minimumGap = a.grid && b.grid && pairGap === 13 ? 8 : pairGap;
           const distance = a.face && b.face ? Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)-(a.width+b.width)/2 : Math.hypot(Math.max(a.left-b.right,b.left-a.right,0),Math.max(a.top-b.bottom,b.top-a.bottom,0));
           assert.ok(distance >= minimumGap-0.01,`${name}: ${a.id} gap to ${b.id} at least ${String(minimumGap)}`);

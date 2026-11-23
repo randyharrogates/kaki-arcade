@@ -129,3 +129,14 @@ it.each([[667,375,307,100,13],[844,390,322,110,13],[932,430,362,121,13]])(
     expect(css).toMatch(/\.ka-layout-target \{[^}]*box-sizing: border-box;[^}]*width: 100%; height: 100%/);
     expect(css).toMatch(/\.ka-layout-face \{[^}]*border: var\(--ka-space-5\) solid/);
   });
+
+it.each([[667,375,307,100,13],[844,390,322,110,8],[932,430,362,121,13]])(
+  'CTRL-001 CTRL-002 D-465 disabled standard fixture retains ring geometry at %i × %i', (width,height,playHeight,face,margin) => {
+    const layout = layoutFixtures['disabled-faces'];
+    if (!layout) throw Error('Missing disabled standard fixture');
+    expect(layout.controls).toHaveLength(5);
+    expect(layout.controls.find(control => control.kind === 'stick')).toMatchObject({disabled:true});
+    const placed = placeController(layout,null,{width,height:playHeight},false,{}, {width,height});
+    expect(placed.fits).toBe(true); expect(placed.margin).toBe(margin); expect(placed.gap).toBe(13);
+    for (const part of placed.parts.filter(part => part.control.kind === 'button')) expect(part.width).toBe(face);
+  });

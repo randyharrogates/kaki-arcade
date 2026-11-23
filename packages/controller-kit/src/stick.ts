@@ -72,7 +72,7 @@ export function Stick({ onChange, disabled, capture }: StickProps) {
   }, []);
   useEffect(() => { if (disabled) handlers.current?.cancel(); }, [disabled]);
   const handle = (type: StickEvent['type'], event: PointerEvent) => { if (!disabled) handlers.current?.handle(type, event); };
-  return h('div', { ref: root, class: 'ka-stick', style: capture ? { left: `${String(capture.left)}px`, top: `${String(capture.top)}px`, width: `${String(capture.width)}px`, height: `${String(capture.height)}px`, borderColor: 'transparent' } : undefined, 'data-held': 'false', 'aria-label': disabled ? 'Left stick, not used here' : 'Left stick', 'aria-disabled': disabled === true,
+  return h('div', { ref: root, class: 'ka-stick', style: capture ? { left: `${String(capture.left)}px`, top: `${String(capture.top)}px`, width: `${String(capture.width)}px`, height: `${String(capture.height)}px`, borderColor: 'transparent' } : undefined, 'data-held': 'false', 'aria-label': disabled ? 'Left stick, not used here' : 'Left stick', 'aria-disabled': disabled ? true : undefined,
     onPointerDown: (e: PointerEvent) => { handle('down', e); }, onPointerMove: (e: PointerEvent) => { handle('move', e); },
     onPointerUp: (e: PointerEvent) => { handle('up', e); }, onPointerCancel: (e: PointerEvent) => { handlers.current?.onPointerCancel(e); },
     onLostPointerCapture: (e: PointerEvent) => { handlers.current?.onLostPointerCapture(e); } },

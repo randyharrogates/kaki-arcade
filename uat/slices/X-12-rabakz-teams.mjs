@@ -19,25 +19,44 @@ export default async function teamsAndClocks(h) {
   assert.equal(h.maxPhones, 8, 'X-12 requires --phones 8');
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
   await resizeViewport(h.host, { width: 1920, height: 1080 });
+  let matchStarted = false;
+  /** @type {{url:string,reason:string}[]} */ const matchNavigations = [];
+  let navigationReason = 'No Vite reload signal observed';
+  h.host.on('websocket', socket => socket.on('framereceived', event => {
+    const payload = String(event.payload);
+    if (payload.includes('full-reload') || payload.includes('"type":"update"')) navigationReason = `Vite: ${payload}`;
+  }));
+  h.host.on('framenavigated', frame => {
+    if (frame === h.host.mainFrame() && matchStarted) {
+      const failure = { url: frame.url(), reason: navigationReason };
+      matchNavigations.push(failure); h.note(`X-12 unexpected mid-match navigation: ${JSON.stringify(failure)}`, 1);
+    }
+  });
+  const assertMatchDocument = () => { assert.deepEqual(matchNavigations, [], `TV document reloaded mid-match: ${JSON.stringify(matchNavigations)}`); };
+  await h.host.exposeFunction('x12MatchStarted', () => { matchStarted = true; });
   // Fixed seed and read-only public observation, as in R-08. Never expose bank/state to phones.
   await h.host.route('**/src/session-adapter.ts*', async route => {
+    assert.equal(matchStarted, false, `Session adapter fetched mid-match: ${route.request().url()}; ${navigationReason}`);
     const response = await route.fetch(), source = await response.text();
     assert.ok(source.includes('const seed = o.seed();') && source.includes('runner = next;'));
     await route.fulfill({ response, body: source.replace('const seed = o.seed();', 'const seed = 1212;').replace('runner = next;', `runner = next;
+      window.x12MatchStarted();
       Reflect.set(window, 'x12Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
   });
   const view = async () => {
+    assertMatchDocument();
     // Navigation can replace window before its module observer is installed.
     // Bound that handover; never accept a missing snapshot as a game phase.
     await h.until(() => h.host.evaluate(() => typeof Reflect.get(window, 'x12Public') === 'function'),
       { label: 'X-12 current-document public observer installed', timeoutMs: 5000 });
-    return h.host.evaluate(() => {
+    const current = await h.host.evaluate(() => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Read-only browser observer injected at the checked module seam.
       const read = /** @type {undefined | (() => Public | null)} */ (/** @type {unknown} */ (Reflect.get(window, 'x12Public')));
       const current = read?.();
       if (!current) throw new Error(`X-12 public observer unavailable after navigation: ${location.href}; document=${document.readyState}; TV=${document.body.innerText.slice(0, 300)}`);
       return current;
     });
+    matchStarted = true; assertMatchDocument(); return current;
   };
   /** @type {Page[]} */ const phones = [];
   // Advance installed phone clocks with the TV, so accelerated waits exercise both local timers.
@@ -128,6 +147,7 @@ export default async function teamsAndClocks(h) {
   /** @param {number} count @param {number} seconds */
   async function setup(count, seconds) {
     // Disconnected old phones must not reconnect into the next room.
+    assertMatchDocument(); matchStarted = false;
     if (phones.length) await h.host.clock.resume();
     for (const phone of phones) {
       // Clock state survives navigation: resume before unloading a seated phone.
@@ -325,6 +345,7 @@ export default async function teamsAndClocks(h) {
         await check(`${label} ${String(role)} resize settled`, async () => {
           await until(async () => {
             await phone.clock.runFor(50);
+            if (width === 390) return await phone.locator('.ka-controller-portrait').isVisible() && !await phone.locator('.phone-game-controls').isVisible();
             return phone.evaluate(() => {
               const controls = document.querySelector('.phone-game-controls');
               const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')];
@@ -333,7 +354,7 @@ export default async function teamsAndClocks(h) {
                 const css = getComputedStyle(el);
                 return Math.abs(parseFloat(css.width) - area.width) < 0.1 && Math.abs(parseFloat(css.height) - area.height) < 0.1;
               });
-            // Only Results and the scoreboard follower rotate; the leader keeps a remote.
+            // D-454: Results and both scoreboard audiences rotate in portrait.
             });
           }, 'screen-specific measured controls or portrait rotate-only screen settled');
         });
@@ -362,6 +383,9 @@ export default async function teamsAndClocks(h) {
           await check('X-12-rabakz-teams post-condition 275', async () => { assert.match(await stats.innerText(), /Place/); });
           await check('X-12-rabakz-teams post-condition 276', async () => { assert.match(await stats.innerText(), /Score/); });
           await fits(phone, '.ka-controller-header, .ka-controller-heading, .phone-menu-stats');
+        } else if (width === 390) {
+          assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible(), 'D-454 scoreboard portrait rotate prompt');
+          assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0, 'Scoreboard controls hidden only in portrait');
         } else if (index === 0) {
           assert.ok(await phone.locator('[data-part="console-menu-choose"] button').isVisible(), 'Circle remote');
           const menu = phone.getByRole('button', { name: 'Menu', exact: true });
@@ -585,7 +609,8 @@ export default async function teamsAndClocks(h) {
     // Transform only the existing dev demo, never the production session or game rules.
     await h.host.clock.resume();
     await h.host.route('**/host/demo.tsx', async route => {
-      const response = await route.fetch(), source = await response.text();
+      assert.equal(matchStarted, false, `Session adapter fetched mid-match: ${route.request().url()}; ${navigationReason}`);
+    const response = await route.fetch(), source = await response.text();
       const seam = 'let state = scenario(from ?? stateName, count);';
       assert.ok(source.includes(seam), 'R-20 demo fixture seam changed');
       await route.fulfill({ response, body: source.replace(seam, `${seam}
@@ -604,6 +629,7 @@ export default async function teamsAndClocks(h) {
     });
     const demo = `/@fs${new URL('../../games/rabakz/dev/index.html', import.meta.url).pathname}`;
     for (const teams of [3, 4]) for (const phase of ['reveal-one-winner', 'scoreboard', 'podium']) {
+      assertMatchDocument(); matchStarted = false;
       await h.host.goto(`${h.origin}${demo}?state=${phase}&players=${teams === 3 ? '5' : '8'}&at=2500&reduced=1&x12Teams=${String(teams)}`);
       const readiness = { ready: false };
       await check(`fixture ${String(teams)} teams ${phase} ready`, async () => {
@@ -661,5 +687,6 @@ export default async function teamsAndClocks(h) {
     await check('X-12-rabakz-teams post-condition 511', async () => { assert.equal(await need(phones[7]).locator('[data-part="answer"] button').count(), 4); });
     await shot('ffa-8-next-question-tv'); await shot('ffa-eighth-joiner-answering-phone', need(phones[7]));
   }, 180000);
+  assertMatchDocument();
   if (appFaults.length) throw new AggregateError(appFaults, `X-12 app faults; remaining checks completed:\n${appFaults.map((fault, index) => `${String(index + 1)}. ${fault.message}`).join('\n')}`);
 }

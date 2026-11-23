@@ -2,11 +2,13 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { readFileSync } from 'node:fs';
 import { motionStatusHeight } from '@kaki/platform/private-placement';
+import { Stick } from './stick';
 import { LayoutEngine } from './layout-renderer';
 import { phoneLayout } from '@kaki/platform/layout';
 import type { Layout, LayoutOutput } from './layout-types';
 const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
 vi.mock('preact/hooks',() => ({
+  useEffect: () => undefined,
   useMemo:(compute:() => unknown) => compute(),
   useRef:(initial:unknown) => hooks.refs[hooks.index++] ?? (hooks.refs[hooks.index-1] = { current:initial }),
   useState:(initial:unknown) => [initial,(value:unknown) => { hooks.updates.push(value); }],
@@ -746,4 +748,18 @@ it.each(['lobby leader', 'lobby follower', 'paused', 'results', 'Ali Bomb watch'
     const id = String((part.props as Record<string, unknown>)['data-part']);
     expect(1 + attributes.filter(attrs => attrs.get('data-part') === id).length).toBe(1);
   }
+});
+
+
+it('CTRL-001 D-454 draws the stick border without offsetting its capture origin', () => {
+  const css = readFileSync(new URL('./stick.css', import.meta.url), 'utf8');
+  const slot = /\.ka-stick-slot \{([^}]+)\}/.exec(css)?.[1];
+  expect(slot).toBeDefined();
+  expect(slot).not.toMatch(/border\s*:/);
+  expect(css).toMatch(/\.ka-stick-slot::before \{[^}]*inset: 0;[^}]*border: var\(--ka-panel-edge\);[^}]*pointer-events: none/);
+});
+
+it('CTRL-001 enabled sticks omit aria-disabled while unused sticks expose it', () => {
+  expect(Stick({onChange:vi.fn()}).props['aria-disabled']).toBeUndefined();
+  expect(Stick({onChange:vi.fn(),disabled:true}).props['aria-disabled']).toBe(true);
 });

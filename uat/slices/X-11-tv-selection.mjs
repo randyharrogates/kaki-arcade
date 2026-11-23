@@ -201,20 +201,21 @@ export default async function tvSelection(h) {
     }
   }
 
-  /** @param {Page} page @param {string} name */
-  async function shotPhone(page, name) {
-    if (await page.locator('.ka-controller-shell:not([data-selection-remote="true"])').count() && (page.viewportSize()?.height ?? 0) > (page.viewportSize()?.width ?? 0)) {
+  /** @param {Page} page @param {string} name @param {'remote'|'rotate'} mode */
+  async function shotPhone(page, name, mode) {
+    assert.equal(await page.locator('.ka-controller-shell').getAttribute('data-selection-remote'), mode === 'remote' ? 'true' : null, `${name}: expected ${mode} mode`);
+    if (mode === 'rotate' && (page.viewportSize()?.height ?? 0) > (page.viewportSize()?.width ?? 0)) {
       assert.ok(await visible(page.locator('.ka-controller-portrait')), 'D-454 portrait rotate prompt');
       assert.equal(await page.locator('.phone-game-controls button:visible').count(), 0);
     } else await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
     await h.shot(name, page);
   }
-  /** @param {Page} page @param {string} state @param {readonly {width:number,height:number}[]} matrix */
-  async function matrix(page, state, matrix) {
+  /** @param {Page} page @param {string} state @param {readonly {width:number,height:number}[]} matrix @param {'remote'|'rotate'} mode */
+  async function matrix(page, state, matrix, mode) {
     for (const size of matrix) {
       await resizePhone(page, size);
       await until(async () => await page.evaluate(height => Math.abs((document.querySelector('.phone-game-page, .phone-page')?.getBoundingClientRect().height ?? 0) - height) < 2, size.height), `${state}: rotation layout`);
-      await shotPhone(page, `${state}-${String(size.width)}x${String(size.height)}`);
+      await shotPhone(page, `${state}-${String(size.width)}x${String(size.height)}`, mode);
     }
     await resizePhone(page, landscape);
   }
@@ -362,8 +363,8 @@ export default async function tvSelection(h) {
     await check('X-11-tv-selection post-condition 226', async () => { assert.equal(await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game'), before); });
     await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'leader moves highlight', { expect: 'move', delta: 1 });
     await h.shot('01-picker-leader-moved-highlight-tv-1920');
-    await matrix(leader(), '01-picker-leader', [landscape, portrait]);
-    await matrix(follower(), '01-picker-non-leader-inert', [landscape]);
+    await matrix(leader(), '01-picker-leader', [landscape, portrait], 'remote');
+    await matrix(follower(), '01-picker-non-leader-inert', [landscape], 'remote');
     await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects highlighted game', { expect: 'group' });
     await h.shot('01-picker-circle-selected-tv-1920');
   }, 180000);
@@ -375,7 +376,7 @@ export default async function tvSelection(h) {
     await press(leader(), 'Right', async () => await row().locator('dd').innerText() !== before, 'Right changes question time', { expect: 'value', delta: 1 });
     await press(leader(), 'Left', async () => await row().locator('dd').innerText() === before, 'Left restores question time', { expect: 'value', delta: -1 });
     await h.shot('02-settings-time-row-focus-ring-tv-1920');
-    await matrix(leader(), '02-start-leader-remote', [portrait]);
+    await matrix(leader(), '02-start-leader-remote', [portrait], 'remote');
     await focusRow('Categories');
     const overlay = h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
     await press(leader(), 'Circle', () => visible(overlay), 'open categories overlay', { expect: 'group' });
@@ -451,8 +452,8 @@ export default async function tvSelection(h) {
     await press(leader(), 'Circle', async () => await marker(seat).getAttribute('data-held') === 'true', 'pick up for Cross test', { expect: 'group' });
     await press(leader(), 'Cross', async () => await marker(seat).getAttribute('data-held') === 'false', 'Cross drops before backing out', { expect: 'group' });
     assert.ok(await visible(teamScreen()), 'first Cross stays on Teams');
-    await matrix(leader(), '03-team-leader', [landscape, portrait]);
-    await matrix(follower(), '03-team-non-leader', [landscape, portrait]);
+    await matrix(leader(), '03-team-leader', [landscape, portrait], 'remote');
+    await matrix(follower(), '03-team-non-leader', [landscape, portrait], 'remote');
     await press(leader(), 'Cross', () => visible(picker()), 'second Cross returns to picker', { expect: 'group' });
   }, 240000);
 
@@ -533,7 +534,7 @@ export default async function tvSelection(h) {
       await press(phone, 'Down', async () => await h.host.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Effects', 'every phone drives pause focus', { expect: 'group' });
     }
     await h.shot('05-paused-question-all-phones-drive-tv-1920');
-    for (const [index, phone] of [leader(), follower()].entries()) await matrix(phone, `05-paused-${index === 0 ? 'leader' : 'non-leader'}`, [landscape, { width: 667, height: 375 }, portrait]);
+    for (const [index, phone] of [leader(), follower()].entries()) await matrix(phone, `05-paused-${index === 0 ? 'leader' : 'non-leader'}`, [landscape, { width: 667, height: 375 }, portrait], 'remote');
     for (let i = 0; i < 6 && await h.host.evaluate(() => document.activeElement?.textContent.trim()) !== 'Quit to picker'; i++) {
       const before = await h.host.evaluate(() => document.activeElement?.outerHTML);
       await press(follower(), 'Down', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'focus Quit on TV', { expect: 'move', delta: 1 });
@@ -661,7 +662,7 @@ export default async function tvSelection(h) {
           await check('X-11-tv-selection rendering 488', async () => { assert.ok(await phone.locator('.ka-controller-header').evaluate(node => Math.abs(node.getBoundingClientRect().height - 50) <= 1), 'single 50 px bar'); });
           await targetsFit(phone);
         }
-        await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'single-bar-and-stats'}`);
+        await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'single-bar-and-stats'}`, 'rotate');
       }
       await resizePhone(phone, landscape);
     }
@@ -698,7 +699,7 @@ export default async function tvSelection(h) {
       await resizePhone(leader(), size);
       // D-454: portrait gameplay, including cook selection, shows the rotate prompt.
       await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('○ to take'), 'cook status line');
-      await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
+      await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`, 'rotate');
     }
     await resizePhone(leader(), landscape);
     await until(async () => await leader().locator('.ka-layout-engine[data-fits="false"]').count() === 0, 'cook stick fits after rotation');
@@ -803,7 +804,7 @@ export default async function tvSelection(h) {
       await press(leader(), direction, async () => await value() !== previous, 'phone changes TV setting', { expect: 'value', delta: (['Up', 'Left'].includes(direction) ? -1 : 1) });
       await targetsFit(leader());
       await h.shot(`10-settings-tv-after-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
-      await shotPhone(leader(), `10-settings-phone-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
+      await shotPhone(leader(), `10-settings-phone-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`, 'remote');
     }
     await press(leader(), 'Cross', () => visible(leader().locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button')), 'Settings Cross returns to lobby', { expect: 'group' });
   }, 180000);

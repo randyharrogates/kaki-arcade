@@ -7,7 +7,7 @@ import { animationsUnsettled, settleAnimations, trackClock, until } from './help
 
 function fixture() {
   const clock = { install: vi.fn(() => Promise.resolve(undefined)), pauseAt: vi.fn(() => Promise.resolve(undefined)), resume: vi.fn(() => Promise.resolve(undefined)), runFor: vi.fn((ms: number) => Promise.resolve(ms).then(() => undefined)) };
-  const page = { clock, evaluate: vi.fn(() => Promise.resolve(false)), goto: vi.fn(() => Promise.resolve(undefined)) } as unknown as Page;
+  const page = { clock, evaluate: vi.fn(() => Promise.resolve(false)), waitForLoadState: vi.fn(() => Promise.resolve(undefined)), goto: vi.fn(() => Promise.resolve(undefined)) } as unknown as Page;
   trackClock(page);
   vi.spyOn(clock, 'runFor'); vi.spyOn(clock, 'install'); vi.spyOn(clock, 'resume');
   const network = { stopSignal: () => Promise.resolve(undefined), startSignal: () => Promise.resolve(undefined), resetSignal: () => Promise.resolve(undefined) };
@@ -240,4 +240,14 @@ it('detects an untracked frozen page timer and labels a running-clock timeout ac
   vi.mocked(page.evaluate).mockResolvedValue(100);
   await expect(assertClockRunning(page, 'finish')).rejects.toThrow(/TV clock is paused/);
   await expect(until(page, () => false, { label: 'natural', timeoutMs: 5 })).rejects.toThrow(/^natural: phase wait timed out/);
+});
+
+it('NFR-TEST rejects a new-room load event beyond the stated 15000 ms bound', async () => {
+  const { h } = fixture();
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(15001);
+  const create = vi.spyOn(h, 'createRoom');
+  try {
+    await expect(h.newRoom()).rejects.toThrow('newRoom load event exceeded 15000 ms: 15001');
+    expect(create).not.toHaveBeenCalled();
+  } finally { now.mockRestore(); }
 });

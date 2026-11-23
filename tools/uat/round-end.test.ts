@@ -9,7 +9,7 @@ vi.mock('./helpers', () => ({
 function fixture(visible = false) {
   const isVisible = vi.fn(() => Promise.resolve(visible));
   const getByRole = vi.fn(() => ({ isVisible }));
-  return { host: { getByRole } as unknown as Page, getByRole, isVisible };
+  return { host: { getByRole, evaluate: () => Promise.resolve({visibility:'visible',browserNow:5000}) } as unknown as Page, getByRole, isVisible };
 }
 it('TR-005 resumes every device and requires actual TV Results after simulation progress', async () => {
   const { host, getByRole, isVisible } = fixture(); const phone = {} as Page;
@@ -31,4 +31,21 @@ it('TR-055 fails stalled simulation with phase, tick and remaining time instead 
 it('TR-005 does not accept a running kitchen as a completed round', async () => {
   const { host } = fixture(); let tick = 0;
   await expect(waitForRoundEnd(host, [], () => Promise.resolve({ tick: ++tick, timer: { remaining: 700 } }), 240000)).rejects.toThrow('No Results');
+});
+
+it('TR-005 undefined observations wait for a real snapshot or Results', async () => {
+  const { host, isVisible } = fixture();
+  isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  await expect(waitForRoundEnd(host, [], () => Promise.resolve(undefined), 240000)).resolves.toBeUndefined();
+});
+it('TR-055 samples simulation seconds per real second, even when ticks keep advancing slowly', async () => {
+  const { host, isVisible } = fixture();
+  isVisible.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(5000);
+  const diagnostic = vi.fn();
+  const read = vi.fn().mockResolvedValueOnce({tick:0,timer:{remaining:12600}}).mockResolvedValue({tick:150,timer:{remaining:12450}});
+  try {
+    await waitForRoundEnd(host, [], read, 240000, diagnostic);
+    expect(diagnostic).toHaveBeenCalledWith({realSeconds:5,gameSeconds:2.5,gameSecondsPerRealSecond:0.5,tick:150,remaining:12450,document:{visibility:'visible',browserNow:5000}});
+  } finally { now.mockRestore(); }
 });

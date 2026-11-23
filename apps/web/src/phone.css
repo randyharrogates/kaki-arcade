@@ -344,6 +344,9 @@
 .phone-game-page .ka-controller-heading:has(.phone-menu-status) { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* C-66: the status stays within the single header row in portrait too. */
 .phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* D-465(3): the visible lobby instruction wraps within the fixed header. */
+.phone-game-page[data-lobby-home="true"] .ka-controller-shell .ka-controller-header .ka-controller-heading { white-space: normal; overflow: visible; text-overflow: clip; line-height: var(--ka-line-body); }
+.phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 @media (orientation: portrait) {
   /* Share one full-width column: auto-placement would split stats and rotate
      into separate implicit columns. Keep the normal phone side gutters. */

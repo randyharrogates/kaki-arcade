@@ -1,12 +1,12 @@
-K-15 round 6: per-slice classification table appended to K-15.md.
-T-08 app repair restores D-340/341 row in fixed landscape slots and quantised ring sizing.
-K-04/T-08 separate visual slots, capture and auxiliary/ring spacing; floors retained.
-C-09 exact lobby sentences restored as separate live-region elements.
-C-11 checks follower Teams stick/four faces; P-07 pins full current wire layout/flags.
-T-10/T-17 resume clocks and require real Results; stalled simulation fails after 15 s.
-X-11 unloads old remotes and cancels failed contexts before independent recovery.
-X-12 bounds observer handover and matches cache-busted URLs; document-loss cause unconfirmed.
-X-13 readiness now reports HTTP/process causes; startup cause unconfirmed.
-Targeted non-DOM/importer checks, root/build tsc, ESLint, design lint and syntax checks pass.
-Evidence/check logs: uat/evidence/K-15/round6/; no browser/UAT pass claimed.
-No commit: inherited brief prohibits git operations; integrator reruns/reviews.
+K-15 round 7: fixes and full per-item / old→new tables appended to K-15.md.
+D-465 visible lobby wrapping; C-09 checks visible copy and clipping, fixes starting fixtures.
+Phone Up/Down marker navigation restored; keyboard only for cross-column focus.
+K-04 core margins preserved; disabled demo now has all five standard controls.
+T-08 capture border-origin fix; enabled sticks omit aria-disabled.
+C-11 live-face count, P-03 exact reveal, P-07 exact current wire forms repaired.
+X-11 modes explicit; X-12 portrait checks migrated and mid-match navigation fails with reason.
+Round-end sampled game/real rate plus visibility; room load bounded at15s.
+Root/build tsc, ESLint, design/syntax and targeted non-browser checks recorded in round7 evidence.
+Two misnamed Chromium importer tests inadvertently attempted; sandbox launch failed; not retried.
+OPEN: slow-clock root cause, historical reload cause, X-13 cook cursor after neutral.
+No git/UAT/merge; no closure or browser pass claimed; integrator review/rerun required.

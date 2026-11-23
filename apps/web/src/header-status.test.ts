@@ -76,7 +76,8 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
             picker: { v: 1 as const, t: 'picker-state' as const, revision: 1, leaderName: null, game: null, failed: false, screen: starting ? 'starting' as const : 'start' as const, reason: null },
             teamSetup: { kind: 'team-setup' as const, revision: 1, screen: 'choice' as const, enabled, teamsOffered, players: [], error: null, teamsReason: null, settings: null } };
           const status = selectionStatus(view) ?? 'Watch the TV';
-          expect(['Teams on', 'Teams off', 'Circle to start', 'The leader chooses']).toContain(status);
+          if (starting) expect(status).toBe('Starting the game');
+          else expect(['Teams on', 'Teams off', 'Circle to start', 'The leader chooses']).toContain(status);
           // Portrait status may ellipsise in its narrow header column; stats may not.
           if (width > height) expect(status.length * 13 / 2, `${game} ${String(width)} ${status}`).toBeLessThanOrEqual(box.status);
           // Stats use the full play width, never the narrow heading column.
@@ -91,10 +92,13 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
   expect(route).toContain('<PhoneMenuHeading stats={[]}');
   expect(route).toContain('<div class="phone-results-summary"><PhoneMenuStats');
   // D-454: portrait hides controls while the separate stats row stays visible.
-  expect(css).toContain('.phone-game-page[data-results="true"] .phone-game-controls { display: none; }');
+  const hideResults = '.phone-game-page[data-results="true"] .phone-game-controls { display: none; }';
   expect(css).toContain('.phone-game-controls { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }');
-  expect(css).toContain('.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
-  const portraitResults = css.slice(css.lastIndexOf('@media (orientation: portrait) {'));
+  expect(css).toContain('.phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }');
+  const portraitStart = css.lastIndexOf('@media (orientation: portrait) {');
+  const portraitResults = css.slice(portraitStart);
+  expect(portraitResults).toContain(hideResults);
+  expect(css.slice(0, portraitStart)).not.toContain(hideResults);
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }');

@@ -19,7 +19,7 @@ export const layoutFixtures: Readonly<Record<string, Layout>> = {
   'readonly-hidden-cards':{ revision:1,controls:[{ kind:'cards',id:'hidden',tappable:false,cards:[{ id:'back',label:'Secret',face:'face-bottom',colour:'shape-cross',faceDown:true },{ id:'disabled',label:'Secret',faceDown:true,state:'disabled' }] }] },
   options:{ privatePick:true,revision:1,controls:[answers] },
   shoulders:{ revision:1,controls:[{ kind:'stick',id:'move' },...faces,{ kind:'button',id:'l',button:'shoulder-left',label:'L' },{ kind:'button',id:'r',button:'shoulder-right',label:'R' }] },
-  'disabled-faces':{ revision:1,controls:faces.map(c => ({ ...c,disabled:true })) },
+  'disabled-faces':{ revision:1,controls:[{ kind:'stick',id:'unused-stick',disabled:true },...faces.map(c => ({ ...c,disabled:true }))] },
   'disabled-options':{ privatePick:true,revision:1,controls:[{ ...answers,options:answers.options.map(o => ({ ...o,state:'disabled' as const })) }] },
   'selected-picker':{ privatePick:true,revision:1,controls:[{ ...grid,cells:grid.cells.map(c => ({ ...c,state:'selected' as const })) },{ kind:'options',id:'lock',size:'large',options:[{ id:'lock',label:'Lock in',face:'face-bottom' }] }] },
   watch:{ revision:2,controls:[{ kind:'text',id:'watch',text:'Watch the TV',tone:'title' }] },

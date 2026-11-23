@@ -56,7 +56,7 @@ it.each(areas)('CTRL-002 no motion preserves placement at %i × %i', (width,heig
   const area = { width,height }, viewport = { width,height:height+68 };
   expect(motionStatusHeight(plain,false)).toBe(0);
   const placed = placeController(plain,null,area,false,{},viewport,0);
-  // D-306 boxes (844 × 322 corrected in K-13 round 6): stick, then top/left/right/bottom face boxes.
+  // D-465(1) standard motion-row boxes (supersedes D-384; 844 × 322): stick, then top/left/right/bottom face boxes.
   const goldens:Readonly<Record<string,readonly number[]>> = {
     '844,301':[8,115,178,178,552,8,110,13],
     '874,301':[8,115,178,178,582,8,110,13],
@@ -236,7 +236,7 @@ it.each([[390,776,241,750],[375,599,247,573]])('CTRL-002 keeps the compact two-f
 
 // D-306 exhausts ring gaps before shrinking the D-122 preferred face.
 it.each([[667,375,307,110,260,13,100,13],[844,390,322,110,285,13,110,8],[932,430,362,121,315,13,121,13]])(
-  'CTRL-002 D-306 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face,margin) => {
+  'CTRL-002 D-465 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face,margin) => {
     const viewport = {width,height};
     const placed = placeController(plain,null,{width,height:playHeight},false,{},viewport);
     expect(buttonSizes(viewport).face).toBe(preferred);

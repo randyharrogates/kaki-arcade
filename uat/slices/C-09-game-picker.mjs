@@ -57,7 +57,8 @@ export default async function picker(h) {
   const watcher = await join('Pebble Puff');
   /** @param {string} name */
   const capture = async name => {
-    for (const page of [h.host, leader, watcher]) await h.shot(name, page);
+    await h.shot(name, h.host);
+    if (['real-picker','real-reload-lobby'].includes(name)) for (const page of [leader, watcher]) await h.shot(name, page);
   };
   /** @param {import('playwright').Page} page @param {string} name */
   const action = async (page, name) => tvAction(h, page, name);
@@ -170,8 +171,12 @@ export default async function picker(h) {
     await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle'); await h.waitSeated(watcher, 'Pebble Puff');
     await check('C-09-game-picker post-condition 168', async () => { assert.equal(await h.host.locator('.picker-stage').count(), 0); });
-    await leader.getByText("Pick a game when everyone’s in.", { exact: true }).waitFor();
-    await watcher.getByText('Waiting for the leader to pick a game.', { exact: true }).waitFor();
+    for (const [page, instruction] of /** @type {[import('playwright').Page,string][]} */ ([[leader, "Pick a game when everyone’s in."], [watcher, 'Waiting for the leader to pick a game.']])) {
+      const status = page.locator('.ka-controller-heading .phone-menu-status');
+      await status.filter({ hasText: instruction }).waitFor({ state: 'visible' });
+      assert.ok((await status.innerText()).includes(instruction));
+      assert.ok(await status.evaluate(el => [el, el.parentElement].every(node => node && node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight && getComputedStyle(node).textOverflow !== 'ellipsis')), 'D-465 whole visible instruction, no clipping or ellipsis');
+    }
     await capture('real-reload-lobby');
     await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await action(leader, 'Leave');
@@ -256,9 +261,9 @@ export default async function picker(h) {
           const expected = role === 'leader' ? 'Watch the TV' : `${leaderName} chooses`;
           await stateCheck('exact header status', async () => {
             if (starting) {
-              await page.locator('.picker-status h2').filter({ hasText: /^Starting Wok Kaki$/ }).waitFor();
-              assert.equal(await page.locator('.phone-id').count(), 1, 'Starting retains the seated header');
-              assert.equal(await page.locator('.phone-menu-status').count(), 0, 'Starting has no header selection status');
+              await page.locator('.ka-controller-heading .phone-menu-status').filter({ hasText: /^Starting Wok Kaki$/ }).waitFor();
+              assert.equal(await page.locator('.ka-controller-header').count(), 1, 'Starting retains one seated header');
+              assert.equal(await page.locator('.phone-menu-status').count(), 1, 'Starting has one standard header status');
             } else {
               await page.waitForFunction(expected => {
                 const statuses = document.querySelectorAll('.phone-menu-status');

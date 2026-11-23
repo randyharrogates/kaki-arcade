@@ -99,14 +99,14 @@ export default async function controller(h) {
       assert.ok([13, 8, 5].includes(inset), `Illegal edge inset ${String(inset)}`);
       {
         // D-306: width-specific floor, 13 px minimum rim gap, then edges 13 → 8 → 5.
-        // D-384: diagonal face offsets round outward to 1/64 px.
+        // D-465: diagonal face offsets round outward to 1/64 px.
         // D-340/D-341: keep the 21 px full-width status row whenever floors fit;
         // otherwise reserve it only in the stick column. These are decision sizes,
         // independent of the placement result. C-100/D-441 zones preserve this baseline.
         assert.equal(statusHeight, 21, 'D-340: persistent motion status row');
         const floor = size.width >= 844 ? 110 : 89;
-        const preferred = size.width === 667 ? 108 : size.width === 932 ? 121 : 110;
-        assert.ok(preferred >= floor, 'D-384 preferred sizes respect D-306 floors');
+        const preferred = size.width === 667 ? 110 : size.width === 932 ? 121 : 110;
+        assert.ok(preferred >= floor, 'D-465 preferred sizes respect D-306 floors');
         const floorExtent = Math.ceil(floor + 2 * Math.ceil((floor + 13) / Math.SQRT2 * 64) / 64);
         const fullRowFits = play.height >= floorExtent + 2 * 5 + 21;
         const ringHeight = play.height - (fullRowFits ? 21 : 0);
@@ -119,10 +119,10 @@ export default async function controller(h) {
         const expectedGap = [34, 21, 13].find(gap => extent(preferred, gap) <= available) ?? 13;
         let expectedFace = preferred;
         while (expectedFace > floor && extent(expectedFace, expectedGap) > available) expectedFace--;
-        assert.equal(placed.gap, expectedGap, 'D-306/D-384 gap ladder from independent ring geometry');
+        assert.equal(placed.gap, expectedGap, 'D-306/D-465 gap ladder from independent ring geometry');
         for (const part of placed.parts.filter(part => part.control.kind === 'button')) {
-          assert.equal(part.width, expectedFace, 'D-384 face diameter from independent ring geometry');
-          assert.equal(part.height, expectedFace, 'D-384 face diameter from independent ring geometry');
+          assert.equal(part.width, expectedFace, 'D-465 face diameter from independent ring geometry');
+          assert.equal(part.height, expectedFace, 'D-465 face diameter from independent ring geometry');
         }
         if (inset < 13) {
           assert.equal(placed.gap, 13, 'D-306: ring gaps exhaust before edges yield');

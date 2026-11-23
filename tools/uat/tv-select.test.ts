@@ -1,3 +1,4 @@
+import { transpileModule, ModuleKind } from 'typescript';
 import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
@@ -12,7 +13,7 @@ import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowD
 /** CTRL-001: directional remotes deflect a stick; one release is one press. */
 function stickPhone(step: () => void): Page {
   const stick = {count:async () => 1,isVisible:async () => true,boundingBox:async () => ({x:0,y:0,width:178,height:178})};
-  return {locator: (selector: string) => selector === '.ka-motion-parts' ? {count:async () => 0} : {locator: (selector: string) => {
+  return {locator: (selector: string) => selector === '.ka-layout-engine:not(.ka-layout-ghost) .ka-motion-parts' ? {count:async () => 0} : {locator: (selector: string) => {
     expect(selector).toBe('[data-part="console-menu-stick"] .ka-stick'); return stick;
   }},mouse:{move:async () => undefined,down:async () => undefined,up:async () => { step(); }}} as unknown as Page;
 }
@@ -377,7 +378,7 @@ it.each([['Up',0,-1],['Down',0,1],['Left',-1,0],['Right',1,0]] as const)('CTRL-0
   expect(down).toHaveBeenCalledOnce(); expect(up).toHaveBeenCalledOnce();
 });
 
-it('PLAT-025 CTRL-009 focuses another seat with the TV keyboard, preserving own-marker phone stick (D-454)', async () => {
+it('PLAT-025 CTRL-009 crosses focus columns with the TV keyboard only (D-454 horizontal exception)', async () => {
   const { focusMarker } = await import('./tv-select');
   let seat = '2';
   const keys: string[] = [];
@@ -389,4 +390,26 @@ it('PLAT-025 CTRL-009 focuses another seat with the TV keyboard, preserving own-
   }, until: async (predicate: () => Promise<boolean>) => { expect(await predicate()).toBe(true); } } as unknown as Harness;
   await focusMarker(h, { locator: () => { throw Error('Phone stick must not navigate other seats'); } } as unknown as Page, 1);
   expect(keys).toEqual(['ArrowLeft']);
+});
+
+it.each(['Up','Down'] as const)('PLAT-025 %s marker focus is acknowledged through the leader phone', async key => {
+  const source = readFileSync(new URL('./tv-select.ts', import.meta.url), 'utf8');
+  const start = source.indexOf('export async function focusMarker(');
+  const body = source.slice(start, source.indexOf('export async function moveMarker(', start)).replace('export ', '');
+  let seat = key === 'Up' ? 2 : 1;
+  const wanted = key === 'Up' ? 1 : 2;
+  const calls: string[] = [];
+  const marker = {getAttribute: async (name: string) => name === 'data-team' ? '0' : String(seat === wanted)};
+  const focus = {count: async () => 1, getAttribute: async (name: string) => name === 'data-team' ? '0' : String(seat)};
+  const h = {host:{locator:(selector:string) => selector.includes('data-seat') ? marker : focus}};
+  const phone = {};
+  const invoke = runInNewContext(transpileModule(body + '\nfocusMarker;', {compilerOptions:{module:ModuleKind.ESNext}}).outputText, {
+    assert: {ok: (value: unknown) => { expect(value).toBeTruthy(); }, fail: (message: string) => { throw Error(message); }},
+    focusedMarkerSeat: () => Promise.resolve(String(seat)),
+    remotePress: async (received: unknown, device: unknown, direction: string, done: () => Promise<boolean>) => {
+      expect(received).toBe(h); expect(device).toBe(phone); calls.push(direction); seat = wanted; expect(await done()).toBe(true);
+    },
+  }) as (h:unknown, phone:unknown, seat:number) => Promise<void>;
+  await invoke(h, phone, wanted);
+  expect(calls).toEqual([key]);
 });

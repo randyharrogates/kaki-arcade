@@ -231,7 +231,7 @@ export default async function fullMatch(h) {
               `Seat ${String(row.seat)} round skew: phone round ${String(row.round)}, host round ${String(row.hostRound)}`);
             roundSkew.push({seat:row.seat,phone:row.round,host:row.hostRound,phase:row.phase});
           }
-          const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,privatePick?:boolean,feedback?:'success'|'error',controls:{kind:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
+          const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,privatePick?:boolean,feedback?:'success'|'error',controls:{kind:string,id:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
           if(['reveal','scoreboard','over'].includes(row.phase) && preReveal(row.hostPhase)) {
             // These callbacks arrive on independent channels; only a bounded host lag is allowed.
             let reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && v.receivedAt>=row.receivedAt);
@@ -295,6 +295,9 @@ export default async function fullMatch(h) {
               const state=required(required(required(controls[1], 'lock control').options[0], 'lock option').state, 'lock option state');
               assert.ok(['plain','disabled'].includes(state));
               assert.deepEqual(controls[1],{kind:'options',id:'lock',size:'large',options:[{id:'go',label:'Lock in',state}]});
+            } else if (controls[0]?.id === 'unused-stick') {
+              assert.deepEqual(controls,[{kind:'stick',id:'unused-stick',disabled:true},
+                .../** @type {const} */ (['face-right','face-bottom','face-left','face-top']).map((button,index)=>({kind:'button',id:`unused-${button}`,button,label:['Circle','Cross','Square','Triangle'][index],disabled:true}))], 'Reveal has exactly five disabled standard controls, no private cards on the wire');
             } else {
               assert.ok(['Watch the TV','Locked in'].includes(required(controls[0], 'watch control').text));
               assert.deepEqual(controls,[{kind:'text',id:'watch',text:required(controls[0], 'watch control').text,tone:'title'},

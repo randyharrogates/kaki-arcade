@@ -26,7 +26,7 @@ function phone(initial: 'picker' | 'ready' | 'tutorial' | 'play', stuck = false)
     waitFor: async () => { calls.push('motion hidden'); },
   };
   const page = {
-    locator: (selector: string) => { expect(selector).not.toContain('[data-selection-remote'); return selector.startsWith('.ka-motion-parts') ? motion : circle; },
+    locator: (selector: string) => { expect(selector).not.toContain('[data-selection-remote'); return selector.endsWith('.ka-motion-parts') ? motion : circle; },
     getByRole: () => circle,
     evaluate: async () => state !== 'picker',
     waitForFunction: async () => { if (stuck) throw new Error('not acknowledged'); },
@@ -70,7 +70,7 @@ it.each([true, false])('TR-055 enters level play with tutorial=%s using only lea
   const controller = { waitFor: async () => { calls.push('controller'); }, or() { return this; }, first() { return this; } };
   const leader = {
     getByRole: () => ({ waitFor: async () => { calls.push('skip visible'); }, click: async () => { calls.push('skip'); } }),
-    locator: (selector: string) => selector === '.ka-motion-parts' ? { count: async () => 0 } : controller,
+    locator: (selector: string) => selector === '.ka-layout-engine:not(.ka-layout-ghost) .ka-motion-parts' ? { count: async () => 0 } : controller,
   } as unknown as Page;
   const host = {
     locator: () => ({ waitFor: async () => { calls.push('phase wait'); }, isVisible: async () => tutorial }),

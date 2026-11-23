@@ -343,7 +343,7 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
   // Raw kit diagnostics may still exercise the legacy D-pad. phoneLayout
   // removes it before any standard phone or conformance placement.
   if (visible.some(c => c.kind === 'dpad') || core.length !== 5 || !core.some(c => c.kind === 'stick')) return legacyPlacement(layout, view, area, leader, widths, viewport, statusHeight, zones);
-  // D-340/D-341: reserve the motion row in every landscape phase so
+  // D-465(1), extending D-340/D-341: reserve the motion row in every landscape phase so
   // enabling motion cannot move the CTRL-001 slots. The legacy ladder chooses
   // a full row when floors fit and otherwise reserves only the stick column.
   const reservedStatus = area.width >= area.height ? space[21] : 0;
