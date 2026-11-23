@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { EDGE_WIDTH, lineHeight } from '@kaki/ui';
+import { EDGE_WIDTH, lineHeight, space } from '@kaki/ui';
 import { expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { LayoutEngine } from './layout-renderer';
@@ -335,11 +335,11 @@ it('RZ-003 D-205 restores four two-line names to 34 before the placed group pain
   } finally { vi.unstubAllGlobals(); }
 });
 
-it('CTRL-003 does no style, probe or range work for face-down empty labels', () => {
+it('CTRL-003 does no padding, probe or range work for face-down empty labels', () => {
   const read = vi.fn();
   vi.stubGlobal('getComputedStyle',read);
-  const button = {querySelector:() => ({textContent:''})} as unknown as HTMLButtonElement;
-  try { measureLabelGroup([button],{width:89,height:68}); expect(read).not.toHaveBeenCalled(); }
+  const button = {style:{paddingTop:'',paddingBottom:''},querySelector:() => ({textContent:''})} as unknown as HTMLButtonElement;
+  try { measureLabelGroup([button],{width:89,height:68}); expect(read).not.toHaveBeenCalled(); expect(button.style.paddingTop).toBe(''); expect(button.style.paddingBottom).toBe(''); }
   finally { vi.unstubAllGlobals(); }
 });
 
@@ -422,7 +422,7 @@ it('CTRL-002 rejects three wrapped lines at 21 in the smallest 667 option/grid c
   } finally { vi.unstubAllGlobals(); }
 });
 
-it.each(['44.2px','normal'])('CTRL-002 measures three minimum-step lines with icon and weight changes (%s leading)', leading => {
+it.each(['44.2px','normal'])('CTRL-002 rejects subpixel overflow of three minimum-step lines with icon and weight changes (%s leading)', leading => {
   const label = {style:{},textContent:'Three wrapped lines'};
   const icon = {};
   const button = {style:{},dataset:{labelStep:'34'},getBoundingClientRect:() => ({width:150}),querySelector:(selector:string) => selector === ':scope > span' ? label : selector === 'svg' ? icon : null};
@@ -447,7 +447,7 @@ it.each(['44.2px','normal'])('CTRL-002 measures three minimum-step lines with ic
   try {
     const box = {width:150,height:81.9};
     const result = measureLabelGroup([button as unknown as HTMLButtonElement],box);
-    expect(result).toBe(true); // Exactly three 27.3 px lines, including sub-pixel rounding.
+    expect(result).toBe(false); // Even subpixel excess exceeds the exact line-box limit.
     expect(button.dataset.labelStep).toBe('21');
     expect(weights).toContain('700');
     expect(widths).toContain('116px'); // 150 - 21 icon - 13 gap, remeasured at 21.
@@ -456,5 +456,98 @@ it.each(['44.2px','normal'])('CTRL-002 measures three minimum-step lines with ic
     expect(spy).toHaveBeenCalledExactlyOnceWith(result);
     cleanup();
     expect(measureLabelGroup([button as unknown as HTMLButtonElement],{...box,height:81})).toBe(false);
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('CTRL-001 CTRL-002 D-132 fits eight long options beside text at 667×375 without clipping label leading', async () => {
+  const { placeController } = await import('./private-panel');
+  const { privateFixtures } = await import('../../../apps/web/src/private-fixtures');
+  const { textWidth } = await import('@kaki/platform/private-placement');
+  const { PHONE } = await import('@kaki/platform/layout');
+  const textContent = 'Word Word Word Word Word Word Word Word';
+  const options = Array.from({length:8},(_,i) => ({id:String(i),label:textContent}));
+  const placed = placeController({revision:2,controls:[{kind:'options',id:'eight',options}]},privateFixtures.text,
+    {width:667,height:307},false,{}, {width:667,height:375});
+  expect(placed.fits).toBe(true);
+  const { checkPrivatePhoneFit } = await import('../../platform/src/game/conformance');
+  expect(checkPrivatePhoneFit({privatePick:true,revision:2,controls:[{kind:'options',id:'eight',options}]},privateFixtures.text ?? null,
+    {width:667,height:307},{width:667,height:375})).toEqual([]);
+  expect(placed.metrics?.fits).toBe(true);
+  const part = placed.parts[0];
+  if (!part || !placed.panel) throw new Error('Missing combined placement');
+  expect(part.left+part.width+placed.gap).toBeLessThanOrEqual(placed.panel.left);
+  const box = labelCellBox('options',part.width,part.height,2,4,placed.gap);
+  expect(box.height).toBe((PHONE.play.height-2*placed.margin-3*placed.gap)/4);
+  const buttons = options.map(() => ({style:{paddingTop:'',paddingBottom:''},dataset:{labelStep:''},
+    label:{style:{},textContent},getBoundingClientRect:() => ({width:box.width}),
+    querySelector(selector:string) { return selector === ':scope > span' ? this.label : null; }}));
+  vi.stubGlobal('getComputedStyle',(node:unknown) => {
+    const button = buttons.find(button => button === node);
+    return {fontSize:'34px',lineHeight:String(34*lineHeight.body),width:String(box.width),
+      paddingTop:button?.style.paddingTop === '0px' ? '0px' : '5px',paddingBottom:button?.style.paddingBottom === '0px' ? '0px' : '5px',
+      paddingLeft:'5px',paddingRight:'5px',borderTopWidth:String(EDGE_WIDTH),borderBottomWidth:String(EDGE_WIDTH),
+      borderLeftWidth:String(EDGE_WIDTH),borderRightWidth:String(EDGE_WIDTH)};
+  });
+  vi.stubGlobal('document',{body:{append:vi.fn()},
+    createRange:() => ({selectNodeContents:vi.fn(),getClientRects:() => [{width:220}]}),
+    createElement:() => {
+      const probe = {style:{} as Record<string,string>,textContent:'',remove:vi.fn(),
+        get clientWidth() { return Math.round(probe.getBoundingClientRect().width); },
+        get scrollWidth() { return probe.clientWidth; },
+        get clientHeight() { return Math.round(probe.getBoundingClientRect().height); },
+        get scrollHeight() { return probe.clientHeight; },
+        getBoundingClientRect:() => {
+          const size = probe.style.fontSize === 'var(--ka-phone-type-21)' ? 21 : 34;
+          const natural = textWidth(textContent,size);
+          const width = probe.style.whiteSpace === 'nowrap' ? natural : parseFloat(probe.style.width ?? '0');
+          // Whole-word wrapping with fractional browser line boxes, outside animations.
+          let lines = 1, advance = 0;
+          for (const word of textContent.split(' ')) {
+            const next = textWidth(word,size)+(advance ? textWidth(' ',size) : 0);
+            if (advance+next > width && advance) { lines++; advance = textWidth(word,size); }
+            else advance += next;
+          }
+          return {width,height:lines*parseFloat(probe.style.lineHeight ?? '0')};
+        }};
+      return probe;
+    }});
+  try {
+    expect(measureLabelGroup(buttons as unknown as HTMLButtonElement[],box)).toBe(true);
+    expect(buttons.every(button => button.dataset.labelStep === '21' && button.style.paddingTop === '' && button.style.paddingBottom === '')).toBe(true);
+    expect(2*21*lineHeight.body+2*(EDGE_WIDTH+space[5])).toBeLessThanOrEqual(box.height);
+    // Re-measurement keeps CSS padding when the larger box permits the label.
+    expect(measureLabelGroup(buttons as unknown as HTMLButtonElement[],{...box,height:100})).toBe(true);
+    expect(buttons.every(button => button.style.paddingTop === '' && button.style.paddingBottom === '')).toBe(true);
+    expect(measureLabelGroup(buttons as unknown as HTMLButtonElement[],{...box,height:54})).toBe(false);
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it('CTRL-002 selected labels keep their full line box inside normal insets', () => {
+  const button = {style:{paddingTop:'',paddingBottom:''},dataset:{state:'selected',labelStep:''},getBoundingClientRect:() => ({width:200}),
+    label:{style:{},textContent:'Long selected answer'},querySelector(selector:string) { return selector === ':scope > span' ? this.label : null; }};
+  vi.stubGlobal('getComputedStyle',() => ({fontSize:'34px',lineHeight:String(34*lineHeight.body),
+    paddingTop:'5px',paddingBottom:'5px',
+    paddingLeft:'5px',paddingRight:'5px',borderTopWidth:String(EDGE_WIDTH),borderBottomWidth:String(EDGE_WIDTH),
+    borderLeftWidth:String(EDGE_WIDTH),borderRightWidth:String(EDGE_WIDTH)}));
+  vi.stubGlobal('document',{body:{append:vi.fn()},
+    createRange:() => ({selectNodeContents:vi.fn(),getClientRects:() => [{width:100}]}),
+    createElement:() => {
+      const probe = {style:{} as Record<string,string>,remove:vi.fn(),clientWidth:100,scrollWidth:100,clientHeight:82,scrollHeight:82,
+        getBoundingClientRect:() => ({width:100,height:probe.style.fontSize === 'var(--ka-phone-type-21)' ? 3*21*lineHeight.body : 3*34*lineHeight.body})};
+      return probe;
+    }});
+  try {
+    const buttons = [button as unknown as HTMLButtonElement];
+    expect(measureLabelGroup(buttons,{width:200,height:98})).toBe(true);
+    expect(button.style.paddingTop).toBe('');
+    expect(button.style.paddingBottom).toBe('');
+    expect(98-2*EDGE_WIDTH-10).toBeGreaterThanOrEqual(3*21*lineHeight.body);
+    expect(measureLabelGroup(buttons,{width:200,height:88})).toBe(false);
+    expect(button.style.paddingTop).toBe('');
+    expect(button.style.paddingBottom).toBe('');
+    button.label.textContent = '';
+    expect(measureLabelGroup(buttons,{width:200,height:98})).toBe(true);
+    expect(button.style.paddingTop).toBe('');
+    expect(button.style.paddingBottom).toBe('');
   } finally { vi.unstubAllGlobals(); }
 });

@@ -1,0 +1,244 @@
+[
+  {
+    "size": "667x375",
+    "inputs": 6024,
+    "bank/": {
+      "inputs": 5468,
+      "stepRows": 2470,
+      "labelSteps": 5602,
+      "sharedGroupSteps": 1710,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "K05/": {
+      "inputs": 512,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 2,
+      "mainUnfit": 80,
+      "finalUnfit": 82
+    },
+    "K04/": {
+      "inputs": 34,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 2,
+      "finalUnfit": 2
+    },
+    "shipped/": {
+      "inputs": 10,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "actualK05": {
+      "inputs": 34,
+      "mainUnfit": [],
+      "finalUnfit": [
+        "K05/eight/text/667x375/false",
+        "K05/eight/text/667x375/true"
+      ]
+    }
+  },
+  {
+    "size": "667x443",
+    "inputs": 6024,
+    "bank/": {
+      "inputs": 5468,
+      "stepRows": 108,
+      "labelSteps": 114,
+      "sharedGroupSteps": 53,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "K05/": {
+      "inputs": 512,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 82,
+      "finalUnfit": 82
+    },
+    "K04/": {
+      "inputs": 34,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 2,
+      "finalUnfit": 2
+    },
+    "shipped/": {
+      "inputs": 10,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "actualK05": {
+      "inputs": 34,
+      "mainUnfit": [],
+      "finalUnfit": []
+    }
+  },
+  {
+    "size": "844x390",
+    "inputs": 6024,
+    "bank/": {
+      "inputs": 5468,
+      "stepRows": 26,
+      "labelSteps": 29,
+      "sharedGroupSteps": 17,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "K05/": {
+      "inputs": 512,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 46,
+      "finalUnfit": 46
+    },
+    "K04/": {
+      "inputs": 34,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 2,
+      "finalUnfit": 2
+    },
+    "shipped/": {
+      "inputs": 10,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "actualK05": {
+      "inputs": 34,
+      "mainUnfit": [],
+      "finalUnfit": []
+    }
+  },
+  {
+    "size": "932x430",
+    "inputs": 6024,
+    "bank/": {
+      "inputs": 5468,
+      "stepRows": 10,
+      "labelSteps": 13,
+      "sharedGroupSteps": 10,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "K05/": {
+      "inputs": 512,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 42,
+      "finalUnfit": 42
+    },
+    "K04/": {
+      "inputs": 34,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 2,
+      "finalUnfit": 2
+    },
+    "shipped/": {
+      "inputs": 10,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "actualK05": {
+      "inputs": 34,
+      "mainUnfit": [],
+      "finalUnfit": []
+    }
+  },
+  {
+    "size": "390x844",
+    "inputs": 6024,
+    "bank/": {
+      "inputs": 5468,
+      "stepRows": 1582,
+      "labelSteps": 2160,
+      "sharedGroupSteps": 290,
+      "newlyUnfit": 0,
+      "mainUnfit": 0,
+      "finalUnfit": 0
+    },
+    "K05/": {
+      "inputs": 512,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 244,
+      "finalUnfit": 244
+    },
+    "K04/": {
+      "inputs": 34,
+      "stepRows": 0,
+      "labelSteps": 0,
+      "sharedGroupSteps": 0,
+      "newlyUnfit": 0,
+      "mainUnfit": 10,
+      "finalUnfit": 10
+    },
+    "shipped/": {
+      "inputs": 10,
+      "stepRows": 2,
+      "labelSteps": 2,
+      "sharedGroupSteps": 2,
+      "newlyUnfit": 0,
+      "mainUnfit": 4,
+      "finalUnfit": 4
+    },
+    "actualK05": {
+      "inputs": 34,
+      "mainUnfit": [
+        "K05/picker/picker/390x844/false",
+        "K05/picker/picker/390x844/true",
+        "K05/picker/stats/390x844/false",
+        "K05/picker/stats/390x844/true",
+        "K05/picker/stats-second/390x844/false",
+        "K05/picker/stats-second/390x844/true"
+      ],
+      "finalUnfit": [
+        "K05/picker/picker/390x844/false",
+        "K05/picker/picker/390x844/true",
+        "K05/picker/stats/390x844/false",
+        "K05/picker/stats/390x844/true",
+        "K05/picker/stats-second/390x844/false",
+        "K05/picker/stats-second/390x844/true"
+      ]
+    }
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "size": "667x375",
+    "rows": 6024,
+    "changed": 4,
+    "bankRows": 5468,
+    "bankChanged": 0,
+    "newlyUnfit": [],
+    "bankNewlyScaled": [],
+    "scaleChanges": [],
+    "mainNewlyUnfit": [],
+    "gridChanged": []
+  },
+  {
+    "size": "667x443",
+    "rows": 6024,
+    "changed": 4,
+    "bankRows": 5468,
+    "bankChanged": 0,
+    "newlyUnfit": [],
+    "bankNewlyScaled": [],
+    "scaleChanges": [],
+    "mainNewlyUnfit": [],
+    "gridChanged": []
+  },
+  {
+    "size": "844x390",
+    "rows": 6024,
+    "changed": 0,
+    "bankRows": 5468,
+    "bankChanged": 0,
+    "newlyUnfit": [],
+    "bankNewlyScaled": [],
+    "scaleChanges": [],
+    "mainNewlyUnfit": [],
+    "gridChanged": []
+  },
+  {
+    "size": "932x430",
+    "rows": 6024,
+    "changed": 14,
+    "bankRows": 5468,
+    "bankChanged": 0,
+    "newlyUnfit": [],
+    "bankNewlyScaled": [],
+    "scaleChanges": [],
+    "mainNewlyUnfit": [],
+    "gridChanged": []
+  },
+  {
+    "size": "390x844",
+    "rows": 6024,
+    "changed": 4,
+    "bankRows": 5468,
+    "bankChanged": 0,
+    "newlyUnfit": [],
+    "bankNewlyScaled": [],
+    "scaleChanges": [],
+    "mainNewlyUnfit": [],
+    "gridChanged": []
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "reason": "slice failure",
+    "capturedAt": "2026-11-23T17:55:58.425Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6700/play?demo=controller&layout=options&private=text",
+        "second": 0,
+        "counts": []
+      }
+    ],
+    "topThree": []
+  }
+]

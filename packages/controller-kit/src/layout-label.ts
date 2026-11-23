@@ -148,7 +148,7 @@ export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: S
         button.dataset.labelStep = '21';
         button.style.fontSize = 'var(--ka-phone-type-21)';
       });
-      probes.forEach(({ natural,wrapped,available,typography,label,icon,iconWidth }) => {
+      const results = probes.map(({ natural,wrapped,available,typography,label,icon,iconWidth }) => {
         const widthAt21 = available.width + iconWidth - (icon ? px(getComputedStyle(icon).width) : 0);
         wrapped.style.width = `${String(Math.max(0,widthAt21))}px`;
         const leading = px(typography.lineHeight) * 21 / 34;
@@ -158,8 +158,10 @@ export function measureLabelGroup(buttons: readonly HTMLButtonElement[], box?: S
         const bounds = natural.getBoundingClientRect(), wrappedBounds = wrapped.getBoundingClientRect();
         const width = Math.max(Math.min(bounds.width,widthAt21),wrapped.scrollWidth > wrapped.clientWidth ? wrapped.scrollWidth : 0);
         const height = Math.max(bounds.height,wrappedBounds.height,wrapped.scrollHeight > wrapped.clientHeight ? wrapped.scrollHeight : 0);
-        fits = fits && width <= widthAt21 && height <= (leading ? Math.min(available.height,3*leading) : available.height) + 0.5;
+        const limit = leading ? 3*leading : Infinity;
+        return width <= widthAt21 && height <= Math.min(available.height,limit);
       });
+      fits = results.every(Boolean);
     }
   } finally { probes.forEach(({ natural,wrapped }) => { natural.remove(); wrapped.remove(); }); }
   const step = steps.includes(21) ? '21' : '34';
