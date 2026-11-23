@@ -4,6 +4,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-22 — C-70 to C-75 versus start, room code, headers and rejoin
 
+- Wok Kaki's round end no longer stalls the TV: order cards repaint only their patience bar (C-108), the results headline fit is cheaper (C-109), and the results screen is prepared in the round's last seconds and swapped in place while the game screen is disposed after it paints (C-110). Longest frame 64 → 33 ms in production Chrome with 8 phones. Perf runs meet their own evidence rule (X-18).
 - A Wok Kaki round on a versus arena starts without a team prompt when teams are off, and a failed setup is logged instead of freezing the TV (TR-052, TR-058; C-70).
 - In versus, the room code is placed clear of both teams' order rows, the clock and the team chips before the round starts (PLAT-034; C-71).
 - Rabakz header items keep their width; two-team rows fit names, status marks and scores beside the room code; the tutorial's Skip stays on screen at 667 × 375 (RZ-009, RZ-012, PLAT-034, TR-055; C-72).
