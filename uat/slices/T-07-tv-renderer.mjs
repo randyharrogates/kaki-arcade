@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 const colourModule=/** @type {unknown} */ (await import(new URL('../../packages/ui/src/colour.ts',import.meta.url).href));
 const {PLAYER_COLOURS}=/** @type {typeof import('../../packages/ui/src/colour')} */ (colourModule);
+const recipeModule=/** @type {unknown} */ (await import(new URL('../../games/tabao-rush/host/view-model.ts',import.meta.url).href));
+const {RECIPE_LABELS}=/** @type {typeof import('../../games/tabao-rush/host/view-model')} */ (recipeModule);
 const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
 /** @param {import('playwright').Page} page @param {string} name @param {number} at */
 async function fixture(page,name,at=0){
@@ -16,7 +18,7 @@ export default async function tabaoScreen(h){
     await resizeViewport(h.host, {width,height});await h.host.goto(`${h.origin}${demo}?players=${String(players)}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     assert.equal(await h.host.locator('canvas').count(),1);
-    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'6');
+    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'3');
     const hud=await h.host.locator('[data-tr-hud]').getAttribute('data-tr-hud');assert.ok(hud);
     assert.deepEqual(JSON.parse(hud),[208,120,20,2]);
     await h.shot(`${String(players)}-cooks-${String(width)}-showcase`);
@@ -30,18 +32,18 @@ export default async function tabaoScreen(h){
       const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
       const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Pixel canvas unavailable');ctx.drawImage(bitmap,0,0);
       const data=ctx.getImageData(0,0,canvas.width,canvas.height).data,columns=[];
-      for(let x=1200;x<1900;x++){
-        let count=0;for(let y=945;y<1005;y++){const i=(y*canvas.width+x)*4;if(Math.abs((data[i]??0)-181)<25&&Math.abs((data[i+1]??0)-55)<25&&Math.abs((data[i+2]??0)-31)<25)count++;}
+      for(let x=1482;x<1667;x++){
+        let count=0;for(let y=779;y<813;y++){const i=(y*canvas.width+x)*4;if(Math.abs((data[i]??0)-181)<25&&Math.abs((data[i+1]??0)-55)<25&&Math.abs((data[i+2]??0)-31)<25)count++;}
         if(count>=8)columns.push(x);
       }
       bitmap.close();return columns;
     },pixels);
     const edges=/** @type {number[][]} */([]);
     for(const x of columns){const last=edges.at(-1);if(last&&x-(last.at(-1)??x)<=3)last.push(x);else edges.push([x]);}
-    assert.equal(edges.length,6,'six drawn vertical HUD borders');
+    assert.equal(edges.length,2,'two drawn vertical Time borders');
     const centres=edges.map(xs=>Math.round(((xs[0]??0)+(xs.at(-1)??0))/2));
-    assert.equal((centres[2]??0)-(centres[1]??0)-1,13);assert.equal((centres[4]??0)-(centres[3]??0)-1,13);
-    await h.shot('hud-score-width',h.host,{x:1200,y:850,width:720,height:230});
+    assert.equal((centres[1]??0)-(centres[0]??0),184);
+    await h.shot('hud-score-width',h.host,{x:1482,y:758,width:383,height:267});
     await h.shot('rack-column',h.host,{x:0,y:200,width:233,height:650});
   });
   await h.step('Burning station label' ,async()=>{await fixture(h.host,'burning');await h.shot('burning-label');});
@@ -141,46 +143,53 @@ export default async function tabaoScreen(h){
     await h.host.goto(`${h.origin}/host/tabao-renderer?players=8&fixture=${encodeURIComponent(demo.replace('index.html','renderer.fixture.ts'))}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trProductionReady==='1'&&document.documentElement.dataset.trReady==='1');
     assert.equal(await h.host.locator('canvas').count(),1);
-    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'6');
+    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'3');
     assert.equal(await h.host.locator('[data-tr-pool-overflow]').getAttribute('data-tr-pool-overflow'),'0');
   });
-  await h.step('Versus card titles and step glyphs at both TV sizes',async()=>{
+  await h.step('Versus visible card titles and complete routes at both TV sizes',async()=>{
     await h.host.goto(`${h.origin}${demo}?players=8&versus=1`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     const dishes=await h.host.locator('html').getAttribute('data-tr-versus-dishes');
-    assert.equal(dishes,JSON.stringify(['kopi-teh','char-kway-teow','kaya-toast']),'pinned drinks, T-21 widest-title case and toast dishes');
-    h.coverage+=` Versus shots include Kopi / teh, Char kway teow (the widest title recorded by T-21 round 10; pinned independently of device fonts), and Kaya toast set: ${dishes}.`;
+    assert.equal(dishes,JSON.stringify(['char-kway-teow','kopi-teh','kaya-toast']),'pinned drinks, T-21 widest-title case and toast dishes');
+    h.coverage+=` Versus fixture queues Kopi / teh, Char kway teow and Kaya toast set; only Char kway teow is visible, with +2 per team: ${dishes}.`;
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
-      await resizeViewport(h.host, {width,height});await fixture(h.host,'showcase');
+      await resizeViewport(h.host, {width,height});
+      for(const state of ['showcase','exit']){
+      await fixture(h.host,state);
       const titleChecks=await h.host.evaluate(async base=>{
         const textModule=/** @type {unknown} */(await import(`${base}text.ts`));
         const text=/** @type {typeof import('../../games/tabao-rush/host/text')} */(textModule);
         const modelModule=/** @type {unknown} */(await import(`${base}view-model.ts`));
         const model=/** @type {typeof import('../../games/tabao-rush/host/view-model')} */(modelModule);
-        const versusModule=/** @type {unknown} */(await import(`${base}versus-model.ts`));
-        const versus=/** @type {typeof import('../../games/tabao-rush/host/versus-model')} */(versusModule);
+        const layoutModule=/** @type {unknown} */(await import(`${base}card-layout.ts`));
+        const layout=/** @type {typeof import('../../games/tabao-rush/host/card-layout')} */(layoutModule);
+        const card=layout.cardLayout(true);
         const root=document.querySelector('canvas')?.parentElement;
         const view=/** @type {HTMLElement&{__trView:import('../../games/tabao-rush/host/model').View}} */(root).__trView;
         const ctx=document.createElement('canvas').getContext('2d');if(!ctx)throw new Error('Title measurement canvas unavailable');
         let inkFits=true;
-        ctx.fillText=(value,x,_y,maxWidth)=>{inkFits &&= x>=0&&x+(maxWidth ?? ctx.measureText(value).width)<=versus.VERSUS_CARD_WIDTH-text.CARD_INSET;};
-        return view.kitchens.map(kitchen=>kitchen.orders.map(order=>{
+        ctx.fillText=(value,x,_y,maxWidth)=>{inkFits &&= maxWidth===undefined&&x>=0&&x+ctx.measureText(value).width<=card.width-text.CARD_INSET;};
+        return view.kitchens.map(kitchen=>kitchen.orders.slice(0,card.count).map(order=>{
           const recipe=model.RECIPE_LABELS.get(order.dish);if(!recipe)throw new Error(`Unknown recipe ${order.dish}`);
           inkFits=true;
-          const title=text.versusCardTitle(ctx,recipe.name,recipe.icons.length);
-          return {dish:order.dish,name:recipe.name,icons:recipe.icons,title:title.titleLines.join(' '),
+          const words=/** @type {string[]} */([]);ctx.fillText=(value,x,_y,maxWidth)=>{words.push(value);inkFits &&= maxWidth===undefined&&x>=8&&x+ctx.measureText(value).width<=card.width-8;};
+          text.fittedText(ctx,recipe.name,8,34,34,card.width-16,false,34,1);
+          const route=text.routeChipLayout(ctx,order.dish,card.width,2,card.height-89);
+          return {dish:order.dish,name:recipe.name,icons:recipe.icons,title:words.join(' '),
             fits:inkFits,
-            rowFits:title.titleBottom+5+text.versusIconRow(recipe.icons.length).size<=text.VERSUS_URGENCY_Y-5};
+            rowFits:route.every(stop=>stop.y-34+stop.height<=card.height-89)};
         }));
       },`${h.origin}/@fs${new URL('../../games/tabao-rush/host/',import.meta.url).pathname}`);
       assert.equal(titleChecks.length,2,'both versus kitchens are visible');
       for(const kitchen of titleChecks){
-        assert.deepEqual(kitchen.map(card=>card.dish),['kopi-teh','char-kway-teow','kaya-toast']);
-        assert.deepEqual(kitchen.map(card=>card.name),['Kopi / teh','Char kway teow','Kaya toast set']);
-        assert.deepEqual(kitchen[0]?.icons,['portion-kopi-cooked'],'D-391 drink portion depicts its cup');
-        for(const card of kitchen){assert.equal(card.title,card.name,'complete title is retained');assert.ok(card.fits&&card.rowFits,`${card.name} title and glyph row fit`);}
+        const dish=state==='showcase'?'char-kway-teow':'kopi-teh';
+        assert.deepEqual(kitchen.map(card=>card.dish),[dish],'only the oldest card is visible; overflow counts the hidden cards');
+        assert.deepEqual(kitchen.map(card=>card.name),[RECIPE_LABELS.get(dish)?.name]);
+        for(const card of kitchen)assert.deepEqual(card.icons,state==='showcase'?RECIPE_LABELS.get('char-kway-teow')?.icons:['portion-kopi-cooked'],'D-391 visible recipe portions include the drink cup');
+        for(const card of kitchen){assert.equal(card.title,card.name,'complete title is retained');assert.ok(card.fits&&card.rowFits,`${card.name} title and complete route fit`);}
       }
-      await h.shot(`versus-cards-${String(width)}`);
+      await h.shot(`versus-cards-${state}-${String(width)}`);
+      }
     }
   });
   await h.step('Letterbox portrait window',async()=>{

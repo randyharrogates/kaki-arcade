@@ -1,6 +1,10 @@
+import { tvType } from '../../../packages/ui/src/type';
+export { teamHudPlacement } from './card-layout';
+import { teamHudPlacement, cardLayout, tvHudPlacement } from './card-layout';
+import { TILE, DEPTH, projectX, projectY } from './model';
+import { versusProjectY, WALL_Z } from './versus-model';
 import { space, tv } from '../../../packages/ui/src/scale';
 import { clientRectToBoard } from '../../../packages/ui/src/board';
-import { GOLD_BOX, orderX, hudPlacement, VERSUS_CARD_WIDTH } from './versus-model';
 import type { ContentBox } from '../../../packages/platform/src/game/presentation';
 /** PLAT-034: this game's visible DOM content, excluding outgoing surfaces. */
 export const contentSelectors = '.tr-level-select:not([hidden]) header, .tr-level-select:not([hidden]) .tr-level-card, .tr-level-select:not([hidden]) footer, .tr-tutorial:not([hidden]) .tr-tutorial-rail, .tr-tutorial:not([hidden]) .tr-tutorial-ring, .tr-cook-picker:not([hidden]) h1, .tr-cook-picker:not([hidden]) .tr-cook-hint, .tr-cook-picker:not([hidden]) .tr-cook-card, .tr-cook-picker:not([hidden]) .tr-cook-rail, .tr-cook-picker:not([hidden]) .tr-cook-team';
@@ -35,25 +39,26 @@ export function rasterContentBounds<T extends { visible: boolean; alpha: number;
   return boxes;
 }
 
-/** PLAT-034: reserve future orders and full HUD surfaces before the round starts. */
-export function hudContentBounds(versus: boolean, card: ContentBox, widths: ArrayLike<number>, offersGold = false): ContentBox[] {
-  const slots = versus ? 5 : 6, width = versus ? VERSUS_CARD_WIDTH : card.width;
-  const boxes: ContentBox[] = Array.from({ length: versus ? 2 : 1 }, (_, kitchen) => ({
-    x: orderX(versus, kitchen, 0), y: card.y,
-    width: orderX(versus, kitchen, slots - 1) + width - orderX(versus, kitchen, 0), height: card.height,
-  }));
-  for (let index = 0; index < (versus ? 1 : 3); index++) {
-    const box = hudPlacement(versus, index, widths, { x: 0, y: 0, width: 0, height: 0, visible: true });
-    boxes.push({ x: box.x, y: box.y, width: box.width, height: box.height });
-  }
-  if (versus) for (const x of [tv.safeMargin, tv.width - tv.safeMargin - space[377]]) {
-    boxes.push({ x, y: tv.safeMargin, width: space[377], height: space[89] });
-  }
-  // Reserve the complete raster, including its 21px clearance, while it is still hidden.
-  // GOLD_BOX is shared with the renderer and is independent of dish text and detail level.
-  if (versus && offersGold) boxes.push({
-    x: GOLD_BOX.x - space[21], y: GOLD_BOX.y - space[21],
-    width: GOLD_BOX.width + 2 * space[21], height: GOLD_BOX.height + 2 * space[21],
-  });
-  return boxes;
+/** TR-032/TR-034/TR-042: fit the complete wall, brackets and south trim into
+ * the remaining safe area, starting at the 55px margin with 5px clearance;
+ * cards start at ROUTE_CARD.y, with 5px clearance above them. */
+export function kitchenFit(width: number, height: number, versus = false) {
+  const project = versus ? versusProjectY : projectY;
+  const northClearance=versus?space[5]:space[13];
+  const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-northClearance,
+    width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+northClearance+space[13]};
+  const top=space[55]+space[5]+(versus?space[55]:0), bottom=cardLayout(versus).y-space[5];
+  const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
+  // HUD uses the card row; it never changes the kitchen fit.
+  const left=(1920-source.width*scale)/2;
+  const x=left-source.x*scale, y=bottom-(source.y+source.height)*scale;
+  return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
+}
+
+/** D-462: inset values, separated HUD bands, and the authored versus arrangement. */
+export { HUD_COLUMN, tvHudPlacement } from './card-layout';
+export const HUD_VALUE_SIZE=tvType.title, HUD_LABEL_SIZE=tvType.body;
+export const HUD_GOLD={x:cardLayout(true).x+cardLayout(true).width+space[8]+space[55]+space[21],y:cardLayout(true).y,width:301,height:space[89]};
+export function tvTopReservations(versus: boolean) {
+  return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[HUD_GOLD,teamHudPlacement(0),teamHudPlacement(1)]:[])];
 }

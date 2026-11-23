@@ -2,12 +2,13 @@ import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, s
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
-import './tutorial.css';
+import { isolatedTutorialCrate } from './text';
+import tutorialCss from './tutorial.css?inline';
 export const TUTORIAL_OFFSET = Math.round((1920 - 1187) / 2);
 /** One perimeter; the Act lesson encloses all three adjacent boards (TR-055). */
 export function tutorialOutline(step: number, level: View['level']) {
   const target = TUTORIAL_TARGETS[step] ?? TUTORIAL_TARGETS[0];
-  const tiles = step === 2
+  const tiles = (step === 1 || step === 4)
     ? level.tiles.flatMap((tile, index) => tile.kind === 'station' && tile.stationType === 'chop' ? [index] : [])
     : [target];
   const left = Math.min(...tiles.map(tile => projectX(tile % level.width, level.width)));
@@ -16,8 +17,9 @@ export function tutorialOutline(step: number, level: View['level']) {
   const bottom = Math.max(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height) + TILE * DEPTH));
   // Border-box: the 8 px stroke sits outside the tile. Chop labels sit at
   // baseline 100, only 3.92 px above its bottom; reserve 13 px for descenders.
-  const labelClearance = step === 2 ? space[13] : 0;
-  const outset = space[8];
+  const labelClearance = tiles.some(tile=>{const entry=level.tiles[tile];return entry?.kind==='station'&&!entry.ingredient;}) ? space[13] : 0;
+  // Isolated crates use ordinary labels; their own ring reserves the ink gap.
+  const outset = isolatedTutorialCrate(level,target) ? space[21] : space[8];
   return {
     x: left - TUTORIAL_OFFSET - outset,
     y: top - outset,
@@ -27,20 +29,22 @@ export function tutorialOutline(step: number, level: View['level']) {
 }
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */
 export function createTutorial(root: HTMLElement) {
+  const styles = document.createElement('style'); styles.textContent = tutorialCss; root.append(styles);
   const layer = document.createElement('section'); layer.className = 'tr-tutorial';
-  layer.setAttribute('aria-label', 'Tutorial'); layer.hidden = true;
+  layer.dataset.theme = 'tabao-rush'; layer.setAttribute('aria-label', 'Tutorial'); layer.hidden = true;
 
   const rail = document.createElement('div'); rail.className = 'tr-tutorial-rail';
-  const count = document.createElement('span'); count.className = 'tr-tutorial-count'; count.textContent = 'Tutorial · about 60 seconds';
+  const count = document.createElement('span'); count.className = 'tr-tutorial-count'; count.textContent = 'Tutorial · make one satay dish';
   const titles = document.createElement('div'); titles.className = 'tr-tutorial-titles';
   const instruction = document.createElement('p'); instruction.className = 'tr-tutorial-instruction';
   const list = document.createElement('ol'); list.className = 'tr-tutorial-steps';
-  const rows = TUTORIAL_STEPS.map((step, index) => {
+  const groups = ['Pick up satay', 'Chop', 'Grill', 'Plate', 'Serve'];
+  const rows = groups.map((rowText, index) => {
     const row = document.createElement('li');
     const number = document.createElement('span'); number.className = 'tr-tutorial-number'; number.textContent = String(index + 1);
-    row.append(number, document.createTextNode(step.row)); list.append(row); return row;
+    row.append(number, document.createTextNode(rowText)); list.append(row); return row;
   });
-  const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Leader: Skip on your phone';
+  const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Leader: Skip at the top of your phone';
   rail.append(count, titles, instruction, list, hint);
   const ring = document.createElement('div'); ring.className = 'tr-tutorial-ring'; ring.setAttribute('aria-hidden', 'true');
   ring.classList.add('tr-tutorial-main');
@@ -67,7 +71,7 @@ export function createTutorial(root: HTMLElement) {
   return {
     update(view: View, width: number, height: number, localLeader = false) {
       const visible = view.phase === 'tutorial' && view.tutorial !== undefined;
-      if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip on your phone'; }
+      if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip at the top of your phone'; }
       if (visible !== wasVisible) {
         wasVisible = visible;
         if (visible) layer.hidden = false;
@@ -102,13 +106,15 @@ export function createTutorial(root: HTMLElement) {
         const fade = crossfade(); animate(title, fade.incoming);
         if (old) animate(old, crossfade({ exitOnly: true }).outgoing, () => { old.remove(); });
       } else { old?.remove(); if (!reducedMotion()) arrival(ring); }
+      const group = copy.group;
+      count.textContent = `Satay · step ${String(step + 1)} of ${String(TUTORIAL_STEPS.length)}`;
       rows.forEach((row, index) => {
-        row.dataset.state = index < step ? 'done' : index === step ? 'current' : 'next';
+        row.dataset.state = index < group ? 'done' : index === group ? 'current' : 'next';
         const number = row.querySelector('span');
-        if (number) { number.textContent = index < step ? '✓' : String(index + 1); if (index === step - 1 && previous >= 0) animate(number, pulse()); }
+        if (number) { number.textContent = index < group ? '✓' : String(index + 1); if (index === group - 1 && previous >= 0) animate(number, pulse()); }
       });
       point = destination; previous = step;
     },
-    destroy() { media.removeEventListener('change', stopMotion); animations.forEach((_, a) => { a.cancel(); }); layer.remove(); },
+    destroy() { media.removeEventListener('change', stopMotion); animations.forEach((_, a) => { a.cancel(); }); layer.remove(); styles.remove(); },
   };
 }

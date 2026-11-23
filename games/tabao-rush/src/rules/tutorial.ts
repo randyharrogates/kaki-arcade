@@ -4,24 +4,35 @@ import { advanceStations, prepareStations } from './stations';
 import { interactItems, landItems } from './items';
 import { moveCooks } from './movement';
 import { roundLevel } from '../levels/round';
+import { checkRecipe } from './recipes';
 import { inventory } from './state';
 import type { Level, TabaoState, Tile } from './state';
 import { targetTile } from './target';
 
 export interface Tutorial { readonly step: number; readonly done: readonly string[] }
-export const TUTORIAL_TARGETS = [30, 10, 12, 14] as const;
+export const TUTORIAL_TARGETS = [9, 11, 43, 24, 11, 42, 41, 41, 14] as const;
 export const TUTORIAL_STEPS = [
-  { title: 'Move', row: 'Move', instruction: 'Walk to the glowing ring', control: 'move' },
-  { title: 'Pick up', row: 'Pick up the cucumber', instruction: 'Press cross at the cucumber crate', control: 'cross' },
-  { title: 'Act', row: 'Chop it', instruction: "Put it down with cross. Hold circle until it’s done, then pick it up with cross.", control: 'circle' },
-  { title: 'Serve', row: 'Serve it', instruction: 'Pick it up. Press cross at the serving counter', control: 'cross' },
+  { title: 'Pick up', row: 'Pick up satay', instruction: 'Pick up satay at Satay with ✕.', control: 'cross', group: 0 },
+  { title: 'Chop', row: 'Chop', instruction: 'Put it at Chop with ✕. Hold ○ until chopped.', control: 'circle', group: 1 },
+  { title: 'Grill', row: 'Grill', instruction: 'Take it with ✕. Put it at Grill with ✕. At halfway, press ○ to turn it once.', control: 'circle', group: 2 },
+  { title: 'Cucumber', row: 'Plate', instruction: 'Leave the satay at Grill. Pick up cucumber at Cucumber with ✕.', control: 'cross', group: 3 },
+  { title: 'Chop side', row: 'Plate', instruction: 'Put cucumber at Chop with ✕. Hold ○ until chopped. Leave it there.', control: 'circle', group: 3 },
+  { title: 'Get a plate', row: 'Plate', instruction: 'Take a plate from Plates with ✕. Put it at Plate with ✕.', control: 'cross', group: 3 },
+  { title: 'Add satay', row: 'Plate', instruction: 'Take cooked satay from Grill with ✕. Add it at Plate with ✕.', control: 'cross', group: 3 },
+  { title: 'Add side', row: 'Plate', instruction: 'Take chopped cucumber from Chop with ✕. Add it at Plate with ✕.', control: 'cross', group: 3 },
+  { title: 'Serve', row: 'Serve', instruction: 'Take the full dish at Plate with ✕. Serve it at Serve with ✕.', control: 'cross', group: 4 },
 ] as const;
 /** Short counter, eight distinct starts, real crate, chopping board and placement rules. */
 // labelInset is display-only (host text placement), the φ step 13 px; rules never read it.
 export const TUTORIAL_LEVEL: Level = {
-  labelInset: 13, id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
+  labelInset: 13, insetCrateLabels: true, id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
   tiles: Array.from({ length: 48 }, (_, tile): Tile => {
-    if (tile === 10) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber' };
+    if (tile === 44) return { kind: 'station', stationId: 'tutorial-bin', stationType: 'bin' };
+    if (tile === 9) return { kind: 'station', stationId: 'satay', ingredient: 'satay' };
+    if (tile === 41) return { kind: 'station', stationId: 'tutorial-plate', stationType: 'plating' };
+    if (tile === 42) return { kind: 'station', stationId: 'tutorial-plates', stationType: 'dish-rack', container: 'plate' };
+    if (tile === 43) return { kind: 'station', stationId: 'tutorial-grill', stationType: 'grill' };
+    if (tile === 24) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber', facing: 0, isolatedCrateLabel: true };
     if ([11, 12, 13].includes(tile)) return { kind: 'station', stationId: `chop-${String(tile)}`, stationType: 'chop' };
     if (tile === 14) return { kind: 'station', stationId: 'tutorial-serving', stationType: 'serving' };
     return { kind: tile < 8 || tile >= 40 || tile % 8 === 0 || tile % 8 === 7 ? 'wall' : 'floor' };
@@ -54,21 +65,22 @@ export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState 
   if (inputs.actions.some(a => a.control === 'header-action' && a.value === 'skip-tutorial' && a.player === inputs.leader &&
       state.players.some(p => p.id === a.player && !p.spectating) && !inputs.disconnected.includes(a.player))) return startRound(state);
   const prepared = prepareStations(state);
-  const next = landItems({ ...advanceStations(interactItems(prepared, inputs)), tick: state.tick + 1,
+  // A lesson has no deadline: completed food waits safely for the next prompt.
+  const waiting = { ...prepared, stations: Object.fromEntries(Object.entries(prepared.stations ?? {}).map(([tile, station]) => [tile, station.content?.kind === 'cooked' ? { ...station, doneAge: 0, warning: false } : station])) };
+  const next = landItems({ ...advanceStations(interactItems(waiting, inputs)), tick: state.tick + 1,
     cooks: moveCooks(state.level, state.cooks, inputs, state.tick) });
-  const done = new Set(lesson.done);
-  for (const cook of next.cooks) {
-    if (state.players.find(p => p.id === cook.id)?.bot || inputs.disconnected.includes(cook.id)) { done.add(cook.id); continue; }
-    if (lesson.step === 0 && Math.floor(cook.y) * state.level.width + Math.floor(cook.x) === TUTORIAL_TARGETS[0]) done.add(cook.id);
-    if (lesson.step === 1 && next.inventory.held[cook.id]?.ingredient === 'cucumber') done.add(cook.id);
-    const chop = [11, 12, 13].map(tile => next.stations?.[tile]).find(station => station !== undefined && station.worker === state.players.find(p => p.id === cook.id)?.seat && station.workedAt === state.tick);
-    if (lesson.step === 2 && chop?.content?.kind === 'chopped' && chop.workedAt === state.tick &&
-        chop.worker === state.players.find(p => p.id === cook.id)?.seat) done.add(cook.id);
-    const portion = state.inventory.held[cook.id];
-    if (lesson.step === 3 && portion?.kind === 'chopped' && portion.ingredient === 'cucumber' &&
-        cook.targetTile === TUTORIAL_TARGETS[3] && !next.inventory.held[cook.id]) done.add(cook.id);
-  }
-  const all = next.cooks.length > 0 && next.cooks.every(c => done.has(c.id));
-  if (all && lesson.step === 3) return startRound(next);
-  return { ...next, tutorial: { step: lesson.step + (all ? 1 : 0), done: all ? [] : [...done] } };
+  const portions = [...Object.values(next.inventory.held), ...Object.values(next.stations ?? {}).map(station => station.content)];
+  const has = (ingredient: string, kind: string) => portions.some(item => item?.ingredient === ingredient && item.kind === kind);
+  const plates = Object.values(next.stations ?? {}).filter(station => station.type === 'plating').map(station => station.content);
+  const advanced = lesson.step === 0 ? has('satay', 'raw')
+    : lesson.step === 1 ? has('satay', 'chopped')
+    : lesson.step === 2 ? has('satay', 'cooked')
+    : lesson.step === 3 ? has('cucumber', 'raw')
+    : lesson.step === 4 ? has('cucumber', 'chopped')
+    : lesson.step === 5 ? plates.some(item => item?.container === 'plate' && item.kind !== 'dirty-plate')
+    : lesson.step === 6 ? plates.some(item => item?.contents?.some(part => part.ingredient === 'satay' && part.kind === 'cooked'))
+    : lesson.step === 7 ? plates.some(item => item && 'dish' in checkRecipe(item) && (checkRecipe(item) as {dish:string}).dish === 'satay')
+    : (next.serviceEvents ?? []).some(event => event.type === 'served' && event.dish === 'satay' && event.step === state.tick);
+  if (advanced && lesson.step === TUTORIAL_STEPS.length - 1) return startRound(next);
+  return { ...next, tutorial: { step: lesson.step + (advanced ? 1 : 0), done: [] } };
 }
