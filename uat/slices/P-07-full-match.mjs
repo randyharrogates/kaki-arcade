@@ -33,6 +33,17 @@ async function assertPrivatePlacement(phone, mode) {
     const rect = node => node.getBoundingClientRect();
     /** @param {DOMRect} a @param {DOMRect} b */
     const overlaps = (a,b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    /** @param {Element} node */
+    const identity = node => {
+      const box = node.getBoundingClientRect();
+      return { tag: node.tagName.toLowerCase(), class: node.getAttribute('class'),
+        data: Object.fromEntries([...node.attributes].filter(a => a.name.startsWith('data-')).map(a => [a.name, a.value])),
+        ariaLabel: node.getAttribute('aria-label'), text: node.textContent,
+        rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height },
+        client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight],
+        overflow: [getComputedStyle(node).overflowX, getComputedStyle(node).overflowY],
+        parent: node.parentElement ? { tag: node.parentElement.tagName.toLowerCase(), class: node.parentElement.getAttribute('class'), target: node.parentElement.getAttribute('data-target'), ariaLabel: node.parentElement.getAttribute('aria-label') } : null };
+    };
     if (mode === 'pick') {
       const parts = [...engine.querySelectorAll('.ka-layout-part')];
       const engineBox = rect(engine);
@@ -50,14 +61,14 @@ async function assertPrivatePlacement(phone, mode) {
       for (const group of [parts,cells,labels]) for (const [i,node] of group.entries()) {
         const box = rect(node);
         if (!box.width || !box.height || getComputedStyle(node).visibility !== 'visible') {
-          faults.push(`Hidden pick content ${node.className}`); continue;
+          faults.push(`Hidden pick content ${JSON.stringify(identity(node))}`); continue;
         }
-        if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) faults.push(`Pick content outside viewport ${node.className}`);
-        if (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(`Pick content clips ${node.className}`);
+        if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) faults.push(`Pick content outside viewport ${JSON.stringify(identity(node))}`);
+        if (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(`Pick content clips ${JSON.stringify(identity(node))}`);
         const parent = node.matches('[data-target]') ? node.closest('.ka-layout-part') : node.closest('[data-target]') ?? node.closest('.ka-layout-part');
         if (parent && parent !== node) {
           const bounds = rect(parent);
-          if (box.left < bounds.left || box.top < bounds.top || box.right > bounds.right || box.bottom > bounds.bottom) faults.push('Pick content outside its control');
+          if (box.left < bounds.left || box.top < bounds.top || box.right > bounds.right || box.bottom > bounds.bottom) faults.push(`Pick content outside its control ${JSON.stringify({ element: identity(node), parent: identity(parent) })}`);
         }
         for (const other of group.slice(i+1)) if (!node.contains(other) && !other.contains(node) && overlaps(box,rect(other))) faults.push('Pick controls overlap');
       }
@@ -74,7 +85,7 @@ async function assertPrivatePlacement(phone, mode) {
         const box = rect(node);
         if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) faults.push(`Private block ${String(i)} outside viewport`);
         for (const slot of [...slots,...blocks.filter(other => other !== block)]) if (overlaps(box,rect(slot))) faults.push(`Private block ${String(i)} overlaps ${slot.className}`);
-        if (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(`Private block ${String(i)} clips ${node.className}`);
+        if (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(`Private block ${String(i)} clips ${JSON.stringify(identity(node))}`);
       }
     }
     return faults;

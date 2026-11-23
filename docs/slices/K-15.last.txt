@@ -1,13 +1,24 @@
-K-15 round 18 — round-17 review
 
-Fixed PP-005 isEnabled() to equal active for each face; all target/fit/aria assertions remain. Proved from stick-model.ts that the existing 55 px drag gives magnitude 1 (radius <=55 px, dead zone 5), clearing menuKey's 0.5 threshold at every size; no drag/threshold change.
+## Round 19 — element identity in placement faults (2026-11-23)
 
-X-13 now installs only a separate DEV __kakiClock with preallocated counters/histogram. It does not enable diagnosticGame, step-event allocations or revision bookkeeping. The adapter reads the actual existing simulation clock through the unchanged default loop factory/options. finish snapshots counters at entry, resets diagnostic maxima, reports interval frames, mean/max frame/advance ms, steps/frame 0..6, debt-at-cap, droppedMs/resyncs. Every rate sample reports browserNow-vs-Node elapsed drift; host Playwright clock installation is recorded. Guarded final evidence reads cannot mask D-466 errors on a closed page/missing hook.
+PP-005/007, CTRL-001/002; D-469 unchanged. Both supplied runs are k15g-1123.
 
-Renamed round17 error logs: eslint-final.txt -> eslint-final-initial.txt; eslint.txt -> eslint-initial.txt; tsc-root.txt -> tsc-root-initial.txt; tsc-build.txt -> tsc-build-initial.txt. Notes/old->new table: docs/slices/K-15.md round 18. Evidence: uat/evidence/K-15/round18/*.txt.
+### Old → new expectation table
 
-All targeted tests pass with VITEST_MAX_WORKERS=2: importer run 211/211, observer/helper importer run 105/105 (overlapping helpers), regression recheck 71/71 and strengthened original-game clock regression 40/40. Previously failing loader passed. Node VM tests cover missing/closed-page diagnostics preserving the original rate error, exact delta metrics, drift, installation state and unchanged wait/poll limits. No DOM/browser/UAT runs.
+| Check | Old | New |
+|---|---|---|
+| P-07 clipping | Empty class in fault | Same strict +2 width/height checks; identity includes tag, class, data attributes, aria-label, text, rect, client/scroll sizes, overflow CSS and owning control |
+| X-12 invalidDescendant | Boolean hides offender | Collect every failing descendant with the same identity and sizes |
+| X-12 capture wrapper | Expanded capture scroll extent treated as text overflow | Exempt only horizontal scroll of text-free div.ka-layout-content[data-kind=stick] with exact sole-child slot/capture chain; own viewport and every other check retained |
 
-Clock policy (timestep.ts and session/index.ts), thresholds and wait/limits unchanged. No git commands, dependencies or shared tracker edits. Open slow-clock app fault still requires the integrator's measured host run; no real-rate success claimed.
+### Classification
 
-Final round-18 checks: root tsc -b, tsc -b tsconfig.build.json, all seven changed-file ESLint checks, design lint (797 files) and node --check X-13 PASS. Evidence: round18/tsc-root-final.txt, tsc-build-final.txt, eslint-final.txt, design-lint-final.txt, syntax-final.txt; summary-final.txt.
+P-07: source identifies the node as span inside button[data-target="lock:go"][aria-label="Lock in"]. games/peek-poker/src/rules/views.ts declares only sixteen face-down cells and Lock in for privatePick. Parts and target buttons have classes; face-down cell spans are empty and excluded by the nonempty-text filter. The only remaining anonymous span is Lock in. Card-back patterns, selected-card pseudo-elements and outlines belong to other nodes, so decorative overflow is not a supported classification. Options labels have line-height:1; font ink can exceed line-box metrics, but that does not prove safe text containment. The old message contains no sizes. Keep every text/geometry assertion strict; no speculative CSS fix or exemption. Actual clipping versus label scroll metrics remains unresolved until measured diagnostics arrive.
+
+X-12: script fault. Part renders content wrapper > visual slot > stick capture > decorative base/knob. The old predicate excludes the stick subtree and exempts slot scrollWidth; the only other descendant is div.ka-layout-content[data-kind=stick]. Its expanded capture explains scrollable horizontal overflow without label clipping. Saved capture 5..550 × 77..385 versus wrapper/slot 5..183 × 207..385; engine 0..844 × 72..390. Expected wrapper scroll extent approximately 545 against 178 px client width is an inference, not a measured scrollWidth. Part scrollHeight/clientHeight are both 178. Only exact text-free capture-wrapper horizontal scroll is exempted. Its bounds, all other descendants and every capture/engine/obstacle clause remain strict.
+
+### Close-out and Requests
+
+Evidence: uat/evidence/K-15/round19/*.txt. Two non-browser VM regressions execute the actual predicate/reporter: exact wrapper passes; text-bearing/ordinary overflow and wrapper viewport violations fail; anonymous span diagnostics include owner and sizes. Tests pass 2/2 with VITEST_MAX_WORKERS=2. Root tsc -b, build-project tsc, changed-file ESLint, design lint and both slice syntax checks pass. Initial type errors from an inferred predicate return type in the new fixture are preserved as tsc-*-initial.txt; explicit boolean annotation corrected them.
+
+No browser/UAT/DOM runs, git commands, dependencies, shared tracker edits, application layout edits or clock code changes. X-13 passed in the supplied run and D-469 is unchanged. Request: integrator's next P-07 run must inspect Lock in span diagnostics to classify actual clipping; no P-07 pass claimed. X-12 geometry also awaits integrator confirmation.

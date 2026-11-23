@@ -118,6 +118,17 @@ export default async function teamsAndClocks(h) {
         return geometryHelpers.labelClipped(el, 2);
       });
       if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
+      /** @param {Element} node */
+      const identity = node => {
+        const box = node.getBoundingClientRect();
+        return { tag: node.tagName.toLowerCase(), class: node.getAttribute('class'),
+          data: Object.fromEntries([...node.attributes].filter(a => a.name.startsWith('data-')).map(a => [a.name, a.value])),
+          ariaLabel: node.getAttribute('aria-label'), text: node.textContent,
+          rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height },
+          client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight],
+          overflow: [getComputedStyle(node).overflowX, getComputedStyle(node).overflowY],
+          parent: node.parentElement ? { tag: node.parentElement.tagName.toLowerCase(), class: node.parentElement.getAttribute('class'), target: node.parentElement.getAttribute('data-target'), ariaLabel: node.parentElement.getAttribute('aria-label') } : null };
+      };
       if (node.matches('[data-part]') && node.querySelector('.ka-stick-slot')) {
         const slot = node.querySelector('.ka-stick-slot');
         const stick = node.querySelector('.ka-stick'), container = node.closest('.ka-layout-engine');
@@ -127,11 +138,18 @@ export default async function teamsAndClocks(h) {
         const visual = slot.getBoundingClientRect();
         /** @param {DOMRect} box */
         const outsideViewport = box => box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1;
-        const invalidDescendant = [...node.querySelectorAll('*')].filter(el => !el.closest('.ka-stick')).some(el => {
+        const invalidDescendants = [...node.querySelectorAll('*')].filter(el => !el.closest('.ka-stick')).filter(el => {
           const box = el.getBoundingClientRect(), css = getComputedStyle(el);
+          // Part renders exactly content > visual slot > expanded capture.
+          // Only this text-free wrapper inherits the capture's scrollable overflow.
+          // Its own viewport bounds and all label/control descendants stay strict.
+          const captureWrapper = el.matches('div.ka-layout-content[data-kind="stick"]') &&
+            el.children.length === 1 && el.firstElementChild === slot && slot.children.length === 1 &&
+            slot.firstElementChild === stick && !el.textContent.trim();
           return css.display !== 'none' && css.visibility !== 'hidden' && box.width > 0 && box.height > 0 &&
-            (outsideViewport(box) || (!el.matches('.ka-stick-slot') && el.scrollWidth > el.clientWidth + 2));
-        });
+            (outsideViewport(box) || (!el.matches('.ka-stick-slot') && !captureWrapper && el.scrollWidth > el.clientWidth + 2));
+        }).map(identity);
+        const invalidDescendant = invalidDescendants.length > 0;
         /** @param {DOMRect} box */
         const numbers = box => ({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height });
         /** @param {DOMRect} box @param {DOMRect} bounds */
@@ -152,7 +170,7 @@ export default async function teamsAndClocks(h) {
           invalidDescendant,
           partOutsideViewport: r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight,
         };
-        const geometry = { capture: numbers(capture), engine: numbers(engine), visualSlot: numbers(visual), partRect: numbers(r) };
+        const geometry = { invalidDescendants, capture: numbers(capture), engine: numbers(engine), visualSlot: numbers(visual), partRect: numbers(r) };
         return [
           ...Object.entries(clauses).filter(([, failed]) => failed).map(([clause]) => ({ clause, part: node.getAttribute('data-part'), ...geometry, clientHeight: node.clientHeight, scrollHeight: node.scrollHeight })),
           ...obstacles.filter(el => intersects(capture, el.getBoundingClientRect())).map(el => ({ clause: 'captureIntersectsObstacle', part: node.getAttribute('data-part'), ...geometry, obstacle: el.className, obstacleRect: numbers(el.getBoundingClientRect()) })),
