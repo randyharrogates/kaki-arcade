@@ -1,0 +1,8 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/games/tabao-rush/host/level-select.fixture.ts
+  14:3    error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  14:10   error  Unsafe call of a type that could not be resolved  @typescript-eslint/no-unsafe-call
+  14:240  error  Unexpected empty method 'onOutput'                @typescript-eslint/no-empty-function
+
+✖ 3 problems (3 errors, 0 warnings)
+

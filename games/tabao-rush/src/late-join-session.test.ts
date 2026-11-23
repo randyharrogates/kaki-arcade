@@ -32,7 +32,7 @@ it.each([true, false])('TR-056 TR-052 TR-053 PLAT-034 session late join watches 
   expect(joined.players.find(p => p.id === 'seat-5')).toMatchObject({ spectating: true, joinedMidGame: true, ...(teams ? { team: 1 } : {}) });
   expect(joined.cooks).toEqual(before.cooks);
   expect(joined.players.filter(p => p.bot).map(p => p.id).sort()).toEqual(bots.map(p => p.id).sort());
-  expect(transport.lastLayout.get('c5')?.controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch until the next round' }]);
+  expect(transport.lastLayout.get('c5')?.controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch until the next round' }, ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]]);
   // D-358: rank a watcher's zero against both positive and negative team scores.
   if (teams) for (const score of [300, -300]) {
     const result = game.results({ ...joined, kitchens: (joined.kitchens ?? []).map(k => ({ ...k, score })) });

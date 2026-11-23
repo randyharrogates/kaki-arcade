@@ -2,7 +2,7 @@ import { postconditions } from '../../tools/uat/postconditions';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { settleAnimations, withClockRunning } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
-import { tvAction, remoteControl } from '../../tools/uat/tv-select';
+import { tvAction, remoteStep } from '../../tools/uat/tv-select';
 // PLAT-006, PLAT-009, PLAT-020, PLAT-021; NFR-A11Y, NFR-DES, NFR-TEST.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -57,7 +57,8 @@ export default async function picker(h) {
   const watcher = await join('Pebble Puff');
   /** @param {string} name */
   const capture = async name => {
-    for (const page of [h.host, leader, watcher]) await h.shot(name, page);
+    await h.shot(name, h.host);
+    if (['real-picker','real-reload-lobby'].includes(name)) for (const page of [leader, watcher]) await h.shot(name, page);
   };
   /** @param {import('playwright').Page} page @param {string} name */
   const action = async (page, name) => tvAction(h, page, name);
@@ -142,9 +143,9 @@ export default async function picker(h) {
       requestAnimationFrame(sample);
     }));
     await h.host.waitForFunction(() => document.documentElement.getAttribute('data-uat-sampling') === 'true');
-    await remoteControl(leader, 'Right').click();
+    await remoteStep(leader, 'Right');
     await new Promise(resolve => setTimeout(resolve, 60));
-    await remoteControl(leader, 'Right').click();
+    await remoteStep(leader, 'Right');
     const result = await continuity;
     h.note('Largest timeline sample gap (ms)', result.largestGap);
     h.note('Samples during tile motion', result.motionSamples);
@@ -170,8 +171,23 @@ export default async function picker(h) {
     await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle'); await h.waitSeated(watcher, 'Pebble Puff');
     await check('C-09-game-picker post-condition 168', async () => { assert.equal(await h.host.locator('.picker-stage').count(), 0); });
-    await leader.getByText("Pick a game when everyone’s in.", { exact: true }).waitFor();
-    await watcher.getByText('Waiting for the leader to pick a game.', { exact: true }).waitFor();
+    for (const [page, instruction] of /** @type {[import('playwright').Page,string][]} */ ([[leader, "Pick a game when everyone’s in."], [watcher, 'Waiting for the leader to pick a game.']])) {
+      const status = page.locator('.ka-controller-heading .phone-menu-status');
+      await status.filter({ hasText: instruction }).waitFor({ state: 'visible' });
+      assert.ok((await status.innerText()).includes(instruction));
+      for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 }]) {
+        await resizeViewport(page, viewport);
+        assert.ok(await status.evaluate(el => {
+          const header = el.closest('.ka-controller-header');
+          if (!header) return false;
+          const r = el.getBoundingClientRect(), h = header.getBoundingClientRect();
+          return [el, el.parentElement].every(node => node && node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight && getComputedStyle(node).textOverflow !== 'ellipsis') &&
+            r.left >= h.left && r.right <= h.right && r.top >= h.top && r.bottom <= h.bottom && r.height <= 2 * parseFloat(getComputedStyle(el).lineHeight) &&
+            [...header.querySelectorAll('.ka-controller-link, .phone-menu-actions')].every(node => { const b = node.getBoundingClientRect(); return r.right <= b.left || b.right <= r.left || r.bottom <= b.top || b.bottom <= r.top; });
+        }), 'D-465 whole instruction inside header, at most two lines, no clipping or overlap');
+      }
+      await resizeViewport(page, { width: 844, height: 390 });
+    }
     await capture('real-reload-lobby');
     await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await action(leader, 'Leave');
@@ -254,11 +270,17 @@ export default async function picker(h) {
           const starting = state === '&state=starting';
           const leaderName = state.includes('players=0') ? 'The leader' : names ? 'WWWWWWWWWWWW' : 'Cloud Noodle';
           const expected = role === 'leader' ? 'Watch the TV' : `${leaderName} chooses`;
+          await stateCheck('seated identity', async () => {
+            const player = page.locator('.ka-controller-player');
+            assert.ok((await player.innerText()).includes(names ? 'WWWWWWWWWWWW' : role === 'leader' ? 'Cloud Noodle' : 'Pebble Puff'));
+            assert.equal((await player.locator('.ka-controller-seat').innerText()).trim(), role === 'leader' ? '1' : '2');
+          });
           await stateCheck('exact header status', async () => {
             if (starting) {
-              await page.locator('.picker-status h2').filter({ hasText: /^Starting Wok Kaki$/ }).waitFor();
-              assert.equal(await page.locator('.phone-id').count(), 1, 'Starting retains the seated header');
-              assert.equal(await page.locator('.phone-menu-status').count(), 0, 'Starting has no header selection status');
+              await page.locator('.ka-controller-heading .phone-menu-status').filter({ hasText: /^Starting Wok Kaki$/ }).waitFor();
+              assert.equal(await page.locator('.ka-controller-header').count(), 1, 'Starting retains one seated header');
+
+              assert.equal(await page.locator('.phone-menu-status').count(), 1, 'Starting has one standard header status');
             } else {
               await page.waitForFunction(expected => {
                 const statuses = document.querySelectorAll('.phone-menu-status');

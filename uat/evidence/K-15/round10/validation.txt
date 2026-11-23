@@ -1,0 +1,10 @@
+PASS: VITEST_MAX_WORKERS=2 pnpm exec vitest run (9 targeted/importer non-DOM files; 188 tests)
+PASS: pnpm exec tsc -b
+PASS: pnpm exec tsc -b tsconfig.build.json
+PASS: pnpm exec eslint (all 8 changed code/test/slice files) --max-warnings 0
+PASS: pnpm run lint:design (794 files)
+PASS: node --check uat/slices/X-12-rabakz-teams.mjs
+PASS: node --check uat/slices/C-09-game-picker.mjs
+PASS: no remaining *.log in round8/round9; all existing logs renamed without content edits.
+No browser/UAT run; visual acceptance assigned to integrator.
+Initial failures retained; overbroad intermediate test run interrupted and replaced with correct targeted/importer scope.

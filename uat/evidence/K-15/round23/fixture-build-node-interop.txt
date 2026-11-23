@@ -1,0 +1,8 @@
+file:///private/tmp/k15-round23-build.ts:15
+    plugins: [preact(), rabakzBank(), { name: 'level-select-test', resolveId: (id        ) => id === entry ? id : undefined, load: (id        ) => id === entry ? `
+              ^
+
+TypeError: preact is not a function
+    at file:///private/tmp/k15-round23-build.ts:15:15
+
+Node.js v24.21.0

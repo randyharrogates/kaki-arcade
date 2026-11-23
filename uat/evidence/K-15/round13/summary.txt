@@ -1,0 +1,13 @@
+K-15 round 13 — validation
+PASS targeted-tests.txt: 18 files, 332 tests, VITEST_MAX_WORKERS=2.
+PASS expanded-private-tests.txt: 3 placement cases after expanding to all nine Ali Bomb hand names and the random-fill note.
+PASS importer-tests.txt: 4 files, 72 tests, VITEST_MAX_WORKERS=2.
+Total targeted/importer files: 22; 404 tests (the expanded 3 are included in the targeted file count, rerun only after expanding that test).
+PASS tsc-root-final.txt: pnpm exec tsc -b, exit 0.
+PASS tsc-build-final.txt: pnpm exec tsc -b tsconfig.build.json, exit 0.
+PASS eslint-final.txt: all eight changed TS/MJS files, exit 0.
+PASS design-lint-final.txt: 797 files scanned, exit 0.
+PASS node-check.txt: P-07, T-08, K-04, X-11, all exit 0.
+Initial tsc/eslint diagnostics are retained. Missing JS annotations, tuple types, redundant null guard and numeric interpolation were corrected; no assertion was weakened. eslint-current.txt is the intermediate clean run; eslint-final.txt includes the final exit status.
+Read geometry-and-audit.txt for root cause, screenshot observation and scope of the selector sweep. stick-audit.txt contains every matching UAT slice/tool/perf source line.
+No git commands or browser/DOM tests. All edits confined to K-15d. No UAT, visual acceptance or performance acceptance is claimed. Integrator: review, run combined browser checks and P-07/T-10, commit.

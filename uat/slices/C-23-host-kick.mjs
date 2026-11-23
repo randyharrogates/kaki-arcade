@@ -1,3 +1,4 @@
+import { prepareLobbyUtility } from '../../tools/uat/controller.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -51,6 +52,7 @@ export default async function hostKick(h) {
   assert.notEqual(await third.evaluate(() => performance.timeOrigin), beforeReload, 'removed phone loaded a new document');
   await third.getByText('You were removed from this game', { exact: true }).waitFor();
   await h.shot('05-reload-refused', third);
+  await prepareLobbyUtility(leader);
   const player = leader.getByRole('listitem').filter({ has: leader.getByText(nonLeaderName, { exact: true }) });
   await player.getByRole('button', { name: `Remove ${nonLeaderName}`, exact: true }).click();
   await h.shot('06-leader-confirm', leader);

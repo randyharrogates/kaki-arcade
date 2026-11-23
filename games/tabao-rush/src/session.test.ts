@@ -38,3 +38,23 @@ describe('C-10 review: Wok Kaki through the session runner', { timeout: 60_000 }
     expect(seen).toBe(0);
   });
 });
+
+it('TR-005 TR-055 210-second Wok Kaki round keeps wall time through long frames', () => {
+  const t = twin({ game: tabaoRush, seed: 42, players: 8, settings: {} });
+  const stepMs = 1000 / 60;
+  let realMs = 0;
+  // Each second has a 250 ms stall followed by 45 ordinary frames.
+  // Recovery must retain every fixed step without exceeding six per callback.
+  for (let second = 0; second < 210; second++) {
+    for (const dt of [250, ...Array<number>(45).fill(stepMs)]) {
+      const before = t.session.step;
+      t.session.advance(dt);
+      realMs += dt;
+      expect(t.session.step - before).toBeLessThanOrEqual(6);
+    }
+    expect(Math.abs(t.session.step * stepMs / realMs - 1)).toBeLessThanOrEqual(0.01);
+  }
+  expect(t.session.ended).toBe(true);
+  expect(t.session.step).toBe(ROUND_STEPS);
+  expect(realMs / 1000).toBeCloseTo(210);
+});

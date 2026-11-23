@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRoom, applyPhoneEvent } from '@kaki/platform';
 import type { GameModule, SessionEvent, SessionTransportEvent } from '@kaki/platform';
 import { createSessionAdapter, hostScreen, animationFrames } from './session-adapter';
-import type { LoadedGame, AdapterOptions } from './session-adapter';
+import type { LoadedGame, AdapterOptions, SoakEvent } from './session-adapter';
 import { hostCounts } from './counts';
 import type { SessionDisplay } from './session-adapter';
 
@@ -20,7 +20,7 @@ function fixture(onDisplay?: (display: SessionDisplay | null) => void, counts?: 
     assets: () => [], isOver: s => s >= 2, results: () => ({ mode: 'players', players: [{ id: 'seat-1', place: 1, score: 2, joinedMidGame: false }] }), secrets: () => [],
   };
   const staleFrames: ((ms: number) => void)[] = [];
-  let frame: ((ms: number) => void) | undefined;
+  let frame: ((ms: number, now?: number) => void) | undefined;
   let receive: ((event: SessionTransportEvent) => void) | undefined;
   let display: SessionDisplay | null = null;
   const events: SessionEvent[] = [];
@@ -34,7 +34,7 @@ function fixture(onDisplay?: (display: SessionDisplay | null) => void, counts?: 
     frames: { subscribe(fn) { frame = fn; staleFrames.push(fn); return endFrames; } },
     transport: { sendLayout: layouts, sendPrivateView: () => true, fence: () => undefined, status: () => undefined, subscribe(fn) { receive = fn; return endTransport; } },
   });
-  return { adapter, room, game, staleFrames, load, assets, layouts, calls, events, endFrames, endTransport, get receive() { return receive; }, get display() { return display; }, frame(ms: number) { frame?.(ms); } };
+  return { adapter, room, game, staleFrames, load, assets, layouts, calls, events, endFrames, endTransport, get receive() { return receive; }, get display() { return display; }, frame(ms: number, now?: number) { frame?.(ms, now); } };
 }
 describe('C-16 session adapter (PLAT-022, PLAT-023, PLAT-031)', () => {
   it('shares prefetch, initialises before frames, and never loads after the first step', async () => {
@@ -97,7 +97,7 @@ it('animationFrames starts at zero, measures deltas and cancels even a queued ca
   const request = vi.fn((callback: FrameRequestCallback) => { tick = callback; return ++serial; });
   const cancel = vi.fn(); const frame = vi.fn();
   const stop = animationFrames(request, cancel).subscribe(frame);
-  tick(100); tick(117); expect(frame.mock.calls).toEqual([[0], [17]]);
+  tick(100); tick(117); expect(frame.mock.calls).toEqual([[0, 100], [17, 117]]);
   stop(); expect(cancel).toHaveBeenCalledWith(3); tick(150);
   expect(frame).toHaveBeenCalledTimes(2); expect(request).toHaveBeenCalledTimes(3);
 });
@@ -306,7 +306,7 @@ it('TR-054 selected-round hand-off waits for the chosen assets before accepting 
 it('TR-054 Play again restarts the real cached registration with the played level highlighted', async () => {
   const { loadGame } = await import('./game-registry');
   const { room } = fixture();
-  let frame: ((ms: number) => void) | undefined;
+  let frame: ((ms: number, now?: number) => void) | undefined;
   let shown: SessionDisplay | null = null;
   const adapter = createSessionAdapter({
     load: async () => ({ game: await loadGame('tabao-rush') as LoadedGame }),
@@ -335,22 +335,23 @@ it('TR-054 Play again restarts the real cached registration with the played leve
 
 it('RZ-004 delivers a clock correction even when the display key is stable', async () => {
   const f = fixture();
-  f.game.isOver = () => false;
-  let key = 'question-5';
-  f.load.mockResolvedValue({ game: f.game, viewKey: () => key } as Awaited<ReturnType<typeof f.load>>);
-  await f.adapter.start('test', f.room);
-  f.frame(8000);
-  expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
-  expect(f.display?.clockResync?.sequence).toBe(1);
-  const correction = f.events.at(-1);
-  if (correction?.type !== 'clock-resync') throw new Error('Missing TV correction');
-  expect(f.display?.clockResync).toEqual({ droppedMs: correction.droppedMs, sequence: correction.sequence });
-  expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display?.clockResync });
-  key = 'scoreboard'; f.frame(17);
-  expect(f.display?.clockResync).toBeUndefined();
-  key = 'question-6'; f.frame(17);
-  expect(f.display?.clockResync).toBeUndefined();
-  f.adapter.stop();
+  try {
+    f.game.isOver = () => false;
+    let key = 'question-5';
+    f.load.mockResolvedValue({ game: f.game, viewKey: () => key } as Awaited<ReturnType<typeof f.load>>);
+    await f.adapter.start('test', f.room);
+    f.frame(8000);
+    expect(f.display?.clockResync?.droppedMs).toBeCloseTo(6900);
+    expect(f.display?.clockResync?.sequence).toBe(1);
+    const correction = f.events.at(-1);
+    if (correction?.type !== 'clock-resync') throw new Error('Missing TV correction');
+    expect(f.display?.clockResync).toEqual({ droppedMs: correction.droppedMs, sequence: correction.sequence });
+    expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display?.clockResync });
+    key = 'scoreboard'; f.frame(17);
+    expect(f.display?.clockResync).toBeUndefined();
+    key = 'question-6'; f.frame(17);
+    expect(f.display?.clockResync).toBeUndefined();
+  } finally { f.adapter.stop(); }
 });
 
 it('RZ-004 same-frame view clear then correction set retains the new correction immutably', async () => {
@@ -404,7 +405,7 @@ it.each([1, 3])('C-81 TR-061 TR-064 CTRL-001 PLAT-030 one Choose stays unready a
   for (let seat = 2; seat <= count; seat++) room = applyPhoneEvent(room,
     { connectionId: `c${String(seat)}`, deviceId: `d${String(seat)}` },
     { type: 'join', name: `Cook ${String(seat)}`, seatToken: String(seat).repeat(32) }, 0).state;
-  let frame: ((ms: number) => void) | undefined;
+  let frame: ((ms: number, now?: number) => void) | undefined;
   let shown: SessionDisplay | null = null;
   let releaseAssets: (() => void) | undefined;
   let loads = 0;
@@ -515,4 +516,55 @@ it('PERF-001 zero-time publication retains preview before a separately rendered 
   expect(f.display?.preparedResults).toBeUndefined();
   expect(zero?.preparedResults).toBeDefined();
   f.adapter.stop();
+});
+
+
+it('RZ-006 forwards the frame timestamp through the adapter into StepInputs', async () => {
+  const f = fixture();
+  f.room = { ...f.room, clock: 1_800_000_000_000 };
+  const times: (number | undefined)[] = [];
+  f.game.step = (state, inputs) => { times.push(inputs.hostTime); return state + 1; };
+  await f.adapter.start('test', f.room);
+  f.frame(1000 / 60, 1234);
+  expect(times).toEqual([1234]);
+  f.adapter.stop();
+});
+
+it('TR-005 diagnostics expose long host frames and real debt drops without changing the clock policy', async () => {
+  const samples: SoakEvent[] = [];
+  const previous = globalThis.__kakiSoak;
+  globalThis.__kakiSoak = event => { samples.push(event); };
+  const f = fixture(); f.game.isOver = () => false;
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(1500, 1500);
+    expect(samples).toContainEqual({ kind: 'clock-resync', droppedMs: 400, sequence: 1 });
+    const frame = samples.find(event => event.kind === 'frame');
+    expect(frame?.kind).toBe('frame');
+    if (frame?.kind !== 'frame') throw new Error('Missing frame diagnostic');
+    expect(frame.elapsedMs).toBe(1500); expect(frame.advanceMs).toBeGreaterThanOrEqual(0);
+    expect(f.calls.filter(c => c === 'step')).toHaveLength(6);
+    expect(f.display?.clockResync).toEqual({ droppedMs: 400, sequence: 1 });
+  } finally { f.adapter.stop(); globalThis.__kakiSoak = previous; }
+});
+
+it('TR-005 clock-only counters observe the original game without enabling soak diagnostics', async () => {
+  const previous = globalThis.__kakiClock;
+  const clock = { frames: 0, elapsedMs: 0, advanceMs: 0, maxFrameMs: 0, maxAdvanceMs: 0, droppedMs: 0, resyncs: 0, debtAtCap: 0, steps: [0, 0, 0, 0, 0, 0, 0] };
+  globalThis.__kakiClock = clock;
+  const f = fixture(); f.game.isOver = () => false;
+  // An Object.create diagnostic wrapper would read inherited metadata with itself as receiver.
+  const meta = f.game.meta;
+  Object.defineProperty(f.game, 'meta', { get() { expect(this).toBe(f.game); return meta; } });
+  const steps = clock.steps;
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(1500, 1500); f.frame(17, 1517);
+    expect(clock.frames).toBe(2); expect(clock.elapsedMs).toBe(1517);
+    expect(clock.maxFrameMs).toBe(1500); expect(clock.advanceMs).toBeGreaterThanOrEqual(0);
+    expect(clock.maxAdvanceMs).toBeGreaterThanOrEqual(0);
+    expect(clock.resyncs).toBe(1); expect(clock.droppedMs).toBe(400);
+    expect(clock.steps).toBe(steps); expect(clock.steps[6]).toBe(2); expect(clock.debtAtCap).toBe(2);
+    expect(f.calls.filter(c => c === 'step')).toHaveLength(12);
+  } finally { f.adapter.stop(); globalThis.__kakiClock = previous; }
 });

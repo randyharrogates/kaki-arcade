@@ -30,7 +30,7 @@ describe('Ali Bomb through the harness', { timeout: 60_000 }, () => {  // Whole 
     match.step(3);
     // The final lock immediately reveals (PP-022); controls give way to the own hand.
     expect(match.publicView().phase).toBe('reveal');
-    expect(match.layoutFor('p1').controls).toEqual([]);
+    expect(match.layoutFor('p1').controls).toEqual([{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]);
     match.until((m) => m.publicView().phase === 'reveal', 5);
     const hands = match.publicView().hands;
     expect(hands).toHaveLength(players);

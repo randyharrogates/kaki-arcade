@@ -31,7 +31,7 @@ it.each([0,1])('TR-056 late joiner at tick %i watches until the next round start
   const joiner=cooks[3];if(!joiner)throw new Error('Missing fourth cook');
   run.state=tabaoRush.join(run.state,joiner);
   expect(run.state.cooks).toHaveLength(3);
-  expect(tabaoRush.controllerLayout(run.state,'p4').controls).toEqual([{kind:'text',id:'watch',text:'Watch until the next round'}]);
+  expect(tabaoRush.controllerLayout(run.state,'p4').controls).toEqual([{kind:'text',id:'watch',text:'Watch until the next round'}, ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]]);
   const next=tabaoRush.init(18,cooks.slice(0,4),{}, {firstInRoom:false,data:{},saved:null,teams:false});
   const playing=takeCooks(next);
   expect(playing.cooks.some(c=>c.id==='p4')).toBe(true);
@@ -43,7 +43,7 @@ it('TR-051 level 1 conforms at 1, 4 and 8 cooks', {timeout:conformanceTimeout(60
     return {name:`Level 1, ${String(players)} cooks`,players,seed:17,steps:12602,script:context=>({
       // Membership replay can leave or rejoin while the picker is still open.
       // Acknowledge the current seats rather than only the original first tick.
-      pads: context.players.some(p => context.layout(p.id).controls.some(c => c.id === 'circle' && c.kind === 'button' && c.label === 'Take'))
+      pads: context.players.some(p => context.layout(p.id).controls.some(c => c.id === 'circle' && c.kind === 'button' && c.label === 'Choose'))
         ? Object.fromEntries(context.players.map(p => [p.id, { buttons: ['FACE_RIGHT'] as const }]))
         : {p1:pads[context.step-1] ?? {buttons:[],stick:[0,0]}},
     })};

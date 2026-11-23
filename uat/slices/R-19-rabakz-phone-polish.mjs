@@ -16,7 +16,7 @@ export default async function phonePolish(h) {
   /** @param {boolean} teams */
   async function continueChoice(teams) {
     const leader = phones[0]; assert.ok(leader);
-    await leader.locator('[data-part="console-menu-pad"]').waitFor();
+    await leader.locator('[data-part="console-menu-stick"]').waitFor();
     await leader.getByRole('button',{name:'Choose',exact:true}).waitFor();
     await leader.getByRole('button',{name:'Back',exact:true}).waitFor();
     // D-377: Watch the TV belongs to the scoreboard; the Results leader
@@ -47,7 +47,7 @@ export default async function phonePolish(h) {
       }
     }
     await check('R-19-rabakz-phone-polish post-condition 46', async () => { assert.equal(await leader.getByRole('button',{name:'Continue',exact:true}).count(),0); });
-    await check('R-19-rabakz-phone-polish post-condition 47', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),6,'Only D-pad, Choose and Back on the phone'); });
+    await check('R-19-rabakz-phone-polish post-condition 47', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),4,'Standard four faces on the phone'); });
     if (!results) {
       const hint = h.host.getByText('○ Leader continues', { exact: false });
       await h.until(() => hint.isVisible(), { label: 'TV leader continues hint', timeoutMs: 10000 });
@@ -335,16 +335,16 @@ export default async function phonePolish(h) {
             }, { label: `${mode} leader receives platform Results status`, page: phone, timeoutMs: 10000 });
             assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Play again · ✕ Game picker']);
           });
-          await phone.locator('[data-part="console-menu-pad"]').waitFor();
+          await phone.locator('[data-part="console-menu-stick"]').waitFor();
           await phone.getByRole('button',{name:'Choose',exact:true}).waitFor();
           await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
           await phone.getByRole('button',{name:'Leave',exact:true}).waitFor();
-          await check('R-19-rabakz-phone-polish post-condition 330', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),6,'Leader Results has exactly D-pad, Choose and Back'); });
+          await check('R-19-rabakz-phone-polish post-condition 330', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),4,'Leader Results has exactly four standard faces'); });
         } else {
           // menuScreen(results) is true for all seats; controllerLayout returns
-          // an empty layout for followers. Their status names the leader.
+          // four unused faces for followers. Their status names the leader.
           await phone.locator('.phone-game-page[data-results="true"]').waitFor();
-          await check('R-19-rabakz-phone-polish post-condition 335', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),0,'Follower Results has no selection controls'); });
+          await check('R-19-rabakz-phone-polish post-condition 335', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),4,'Follower Results keeps four unused faces'); });
           await check(`${mode} follower platform Results status`, async () => {
             assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['R19Mango chooses']);
           });

@@ -1,0 +1,9 @@
+Source: /tmp/claude-502-k15-logs/T-17-one-level.log
+Samples: 70
+{"realSeconds": 5.246201291999954, "gameSeconds": 4.933333333333334, "gameSecondsPerRealSecond": 0.9403629519241438, "tick": 10071, "remaining": 2529, "document": {"visibility": "visible", "browserNow": 390580}}
+{"realSeconds": 5.265205375000019, "gameSeconds": 4.8, "gameSecondsPerRealSecond": 0.9116453505861549, "tick": 10359, "remaining": 2241, "document": {"visibility": "visible", "browserNow": 395845}}
+{"realSeconds": 5.430595749999979, "gameSeconds": 4.6, "gameSecondsPerRealSecond": 0.8470525540406902, "tick": 11246, "remaining": 1354, "document": {"visibility": "visible", "browserNow": 411815}}
+{"realSeconds": 5.226160374999978, "gameSeconds": 4.25, "gameSecondsPerRealSecond": 0.8132165289703759, "tick": 11501, "remaining": 1099, "document": {"visibility": "visible", "browserNow": 417042}}
+{"realSeconds": 5.381830334000057, "gameSeconds": 4.45, "gameSecondsPerRealSecond": 0.8268562410611202, "tick": 11768, "remaining": 832, "document": {"visibility": "visible", "browserNow": 422424}}
+{"realSeconds": 5.37401529099996, "gameSeconds": 4.583333333333333, "gameSecondsPerRealSecond": 0.8528694254013739, "tick": 12043, "remaining": 557, "document": {"visibility": "visible", "browserNow": 427797}}
+Visibility is visible in the failing samples. Log alone cannot distinguish frame scheduling contention from app step/render cost.

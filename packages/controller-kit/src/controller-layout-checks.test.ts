@@ -27,18 +27,19 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-001 CTRL-005 K-03 fac
   expect(css).toContain('(var(--control-size) + var(--ka-space-13)) / var(--diagonal-axis) - var(--ka-space-13)');
 });
 
-it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 K-04 D-306 ring placement at %s × %s', (width,height,playHeight) => {
+it.each([[667,375,307,203],[844,390,322,366],[932,430,362,417]])('CTRL-002 K-04 D-306 ring placement at %s × %s', (width,height,playHeight,privateWidth) => {
   const layout = layoutFixtures['stick-faces'];
   if (!layout) throw new Error('Missing stick fixture');
   const placed = placeController(layout,null,{ width,height:playHeight },false,{}, { width,height });
   expect(placed.fits).toBe(true);
-  expect(placed.gap).toBe(width === 667 ? 13 : 21);
-  expect(placed.margin).toBe(13);
+  expect(placed.gap).toBe(13);
+  const inset = width === 844 ? 8 : 13;
+  expect(placed.margin).toBe(inset);
   for (const part of placed.parts) {
-    expect(part.left).toBeGreaterThanOrEqual(13);
-    expect(part.top).toBeGreaterThanOrEqual(13);
-    expect(part.left+part.width).toBeLessThanOrEqual(width-13);
-    expect(part.top+part.height).toBeLessThanOrEqual(playHeight-13);
+    expect(part.left).toBeGreaterThanOrEqual(inset);
+    expect(part.top).toBeGreaterThanOrEqual(inset);
+    expect(part.left+part.width).toBeLessThanOrEqual(width-inset);
+    expect(part.top+part.height).toBeLessThanOrEqual(playHeight-inset);
   }
   const faces = placed.parts.filter(p => p.control.kind === 'button');
   const stick = placed.parts.find(p => p.control.kind === 'stick');
@@ -46,8 +47,8 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 K-04 D-306 ring p
   const stickDistances = faces.map(face => Math.hypot(
     Math.max(stick.left-face.left-face.width,face.left-stick.left-stick.width,0),
     Math.max(stick.top-face.top-face.height,face.top-stick.top-stick.height,0)));
-  // D-306's reported ring gap is distinct from the stick column clearance.
-  expect(Math.min(...stickDistances)).toBeCloseTo(13);
+  // CTRL-001 reserves the centre for private content on every standard screen.
+  expect(Math.min(...stickDistances)).toBeCloseTo(privateWidth);
   for (const distance of stickDistances) expect(distance).toBeGreaterThanOrEqual(placed.margin-0.01);
   for (const [index,a] of faces.entries()) for (const b of faces.slice(index+1)) {
     const distance = Math.hypot(a.left-b.left,a.top-b.top)-a.width;
@@ -97,7 +98,7 @@ it.each([[667,375,307],[667,443,375],[844,390,322],[932,430,362]])('CTRL-003 D-2
 
 // K-04: reproduce the renderer's inline border boxes and CSS layout precision,
 // rather than testing only ideal floating-point placement coordinates.
-it.each([[667,375,307,108,13],[844,390,322,110,21],[932,430,362,121,21]])(
+it.each([[667,375,307,100,13],[844,390,322,110,13],[932,430,362,121,13]])(
   'CTRL-002 rendered outer rim boxes at %s × %s', (width,height,playHeight,size,gap) => {
     const layout = layoutFixtures['stick-faces'];
     if (!layout) throw Error('Missing stick fixture');
@@ -127,4 +128,15 @@ it.each([[667,375,307,108,13],[844,390,322,110,21],[932,430,362,121,21]])(
     const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
     expect(css).toMatch(/\.ka-layout-target \{[^}]*box-sizing: border-box;[^}]*width: 100%; height: 100%/);
     expect(css).toMatch(/\.ka-layout-face \{[^}]*border: var\(--ka-space-5\) solid/);
+  });
+
+it.each([[667,375,307,100,13],[844,390,322,110,8],[932,430,362,121,13]])(
+  'CTRL-001 CTRL-002 D-465 disabled standard fixture retains ring geometry at %i × %i', (width,height,playHeight,face,margin) => {
+    const layout = layoutFixtures['disabled-faces'];
+    if (!layout) throw Error('Missing disabled standard fixture');
+    expect(layout.controls).toHaveLength(5);
+    expect(layout.controls.find(control => control.kind === 'stick')).toMatchObject({disabled:true});
+    const placed = placeController(layout,null,{width,height:playHeight},false,{}, {width,height});
+    expect(placed.fits).toBe(true); expect(placed.margin).toBe(margin); expect(placed.gap).toBe(13);
+    for (const part of placed.parts.filter(part => part.control.kind === 'button')) expect(part.width).toBe(face);
   });

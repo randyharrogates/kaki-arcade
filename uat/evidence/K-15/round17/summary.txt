@@ -1,0 +1,20 @@
+K-15 round 17 — incomplete app-performance close-out
+
+Fixed: X-13 bypass of D-466 rate/missing-state/stall guard (same 100 ms polling and 240 s limit); X-13 sparse flight-state capture; PP-005 stale D-pad expectation.
+Added: opt-in DEV frame elapsed/advance cost and resync dropped-time diagnostics; browser-local published-flight snapshots; regression tests for all three recorded slow rates and for rejecting landing-only evidence.
+Not fixed: underlying host slow-clock app fault. No historical frame/debt samples exist in supplied evidence. Rounds 14-16 do not alter Wok tick timing. See classification.txt and docs/slices/K-15.md round 17 for measured rates, conditional deficits, and Requests. No ceiling/cap/timestep/budget increase.
+
+Validation:
+- tests-primary.txt: 4 files, 84/84 pass.
+- tests-importers.txt: 13 files, 225/226 pass. Unchanged session-loading.test.ts first Rabakz loader case times out at the existing 5000 ms limit.
+- tests-final.txt: 24/26 pass initially; historical floating-point rate exact-string fixture corrected to the actual arithmetic result; session-loading timeout repeats. Neither production threshold nor existing timeout changed.
+- tests-corrected.txt: 3 files, 56/56 pass (adapter, round-end with historical rates, injected flight observer).
+- Distinct final coverage: 18 files, 313 passing tests; 1 unresolved loader timeout (314 total).
+- ESLint final successful output: eslint-passed.txt; syntax-passed.txt empty means success. Earlier failed diagnostics retained.
+- design-lint-final.txt: pass, 797 files scanned.
+- Root/build tsc final results recorded separately after completion. Initial errors retained: importing an application type into root UAT JSDoc pulled browser modules into the root project; replaced with a local structural event annotation. Harness notes accept numbers only; corrected diagnostics to numeric fields / flight .txt files.
+
+No git commands, UAT, browser/DOM execution, dependencies or shared trackers.
+Frame diagnostics cover the room from observer installation, including setup/round handovers; D-466 rate samples cover the completion wait. No measured host-frame or real-rate acceptance claim.
+Root final typecheck: tsc-root-last.txt, exit 0. Initial build check additionally found the diagnostic test deleting a required global; fixed by restoring the prior hook, with focused ESLint/test results retained. Final build check: tsc-build-last.txt.
+Final build-project typecheck PASS: tsc-build-last.txt, exit 0. Hook-restoration test recheck PASS: 39/39; ESLint-test-clean.txt empty (success). No browser or performance pass is claimed.

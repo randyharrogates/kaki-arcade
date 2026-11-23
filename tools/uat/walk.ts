@@ -93,7 +93,7 @@ export async function walkPoints(phone: Page, readCook: () => Promise<Point>, po
   await prepareController(phone);
   // Below about 0.08 tile the requested stick falls inside the game's own 0.12 dead zone and the cook stops.
   assert.ok(finalTolerance >= 0.08, `walkPoints finalTolerance ${String(finalTolerance)} is below the game's stick dead zone`);
-  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+  const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
   try {
@@ -131,7 +131,7 @@ export async function faceStation(host: Page, phone: Page,
   level: Level, target: number, direction: Point, timeoutMs = 10000): Promise<void> {
   await prepareController(phone);
   assert.ok(level.tiles[target] && direction.x * direction.x + direction.y * direction.y > 0);
-  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+  const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   let cook = await readCook();
   if (cook.targetTile === target) return;

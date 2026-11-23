@@ -136,6 +136,9 @@ describe('advanceClock', () => {
   });
 
   it.each([
+    { maxBacklogMs: -1 },
+    { maxBacklogMs: Number.POSITIVE_INFINITY },
+    { maxBacklogMs: Number.NaN },
     { stepMs: 0 },
     { stepMs: -1 },
     { stepMs: Number.NaN },
@@ -358,4 +361,61 @@ describe('runSteps', () => {
     expect(end).toEqual({ ticks: 4, sum: 10, timeMs: 20 });
     expect(runSteps(addStep, { ticks: 0, sum: 0, timeMs: 0 }, [1]).timeMs).toBe(DEFAULT_STEP_MS);
   });
+});
+
+it('PLAT-032 retains stall debt with bounded work, fractional interpolation and deterministic recovery', () => {
+  const clock = createStepClock({ retainBacklog: true });
+  let steps = advanceClock(clock, 5007);
+  expect(steps).toBe(6);
+  expect(clock.accumulatorMs).toBeCloseTo(1000);
+  expect(clock.alpha).toBe(0);
+  for (let i = 0; i < 60; i++) {
+    const ran = advanceClock(clock, DEFAULT_STEP_MS);
+    expect(ran).toBeLessThanOrEqual(6);
+    steps += ran;
+  }
+  expect(steps * DEFAULT_STEP_MS).toBeCloseTo(2100);
+  expect(clock.accumulatorMs).toBeCloseTo(0);
+  expect(clock.totalDroppedMs).toBeCloseTo(3907);
+  expect(advanceClock(clock, 107)).toBe(6);
+  expect(clock.accumulatorMs).toBeCloseTo(7);
+  expect(clock.alpha).toBeCloseTo(0.42);
+  advanceClock(clock, 1000);
+  resetClock(clock);
+  expect(advanceClock(clock, DEFAULT_STEP_MS)).toBe(1);
+});
+
+
+it('PLAT-032 bounds retained debt after a minute stall and sustained 150 ms frames', () => {
+  const clock = createStepClock({ retainBacklog: true, maxBacklogMs: 1000 });
+  expect(advanceClock(clock, 60000)).toBe(6);
+  expect(clock.accumulatorMs).toBe(1000);
+  expect(clock.droppedMs).toBeCloseTo(58900);
+  for (let i = 0; i < 1000; i++) {
+    expect(advanceClock(clock, 150)).toBe(6);
+    expect(clock.accumulatorMs).toBeLessThanOrEqual(1000);
+  }
+  let repaid = 0;
+  while (clock.accumulatorMs > 1e-6) repaid += advanceClock(clock, 0);
+  expect(repaid * DEFAULT_STEP_MS).toBeCloseTo(1000);
+});
+
+it('PLAT-032 snaps interpolation just below a whole retained step to zero', () => {
+  const clock = createStepClock({ retainBacklog: true, maxBacklogMs: 1000 });
+  advanceClock(clock, 5000);
+  expect(clock.accumulatorMs % clock.stepMs).toBeGreaterThan(clock.stepMs - 1e-6);
+  expect(clock.alpha).toBe(0);
+});
+
+it('PLAT-032 spreads host time evenly across debt steps without reading a clock', () => {
+  const times: (number | undefined)[] = [];
+  const loop = createSimLoop({ initialState: 0, retainBacklog: true, step: s => s + 1,
+    sampleInputs: (_tick, hostTime) => { times.push(hostTime); return null; } });
+  loop.advance(600, 1000);
+  expect(times).toEqual([500, 600, 700, 800, 900, 1000]);
+  times.length = 0;
+  loop.advance(18, 1018);
+  expect(times).toEqual([1003, 1006, 1009, 1012, 1015, 1018]);
+  loop.stepOnce();
+  expect(times.at(-1)).toBeUndefined();
 });

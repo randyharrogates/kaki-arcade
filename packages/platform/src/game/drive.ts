@@ -36,6 +36,7 @@ const NOTHING: readonly never[] = Object.freeze([]);
 /** A tick in which nothing happened, optionally with some parts filled in. */
 export function createTick(parts: Partial<Tick> = {}): Tick {
   return {
+    ...(parts.hostTime === undefined ? {} : { hostTime: parts.hostTime }),
     frames: parts.frames ?? NO_FRAMES,
     actions: parts.actions ?? NOTHING,
     leader: parts.leader ?? null,
@@ -112,6 +113,7 @@ export function stepChecked<State>(
   return module.step(
     state,
     {
+      ...tick,
       frames: tick.frames,
       actions,
       leader: tick.leader,

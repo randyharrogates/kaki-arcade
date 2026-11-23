@@ -1,7 +1,14 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import * as simCore from '@kaki/sim-core';
 import { twin } from './testing.fixture';
 import { timerPauseLayout } from './index';
 import { fixture } from './session.fixture';
+
+afterEach(() => { vi.restoreAllMocks(); });
+function discardTime(): void {
+  const create = simCore.createSimLoop;
+  vi.spyOn(simCore, 'createSimLoop').mockImplementation(options => create({ ...options, retainBacklog: false }));
+}
 
 it('RZ-004 pause and resume resend every connected phone with host time after wall time advances', () => {
   const t = twin({ game: { ...fixture, controllerLayout: s => ({ revision: 0, controls: [
@@ -44,12 +51,13 @@ it('RZ-004 dropped eight-second frame resends authoritative time to every connec
   expect(correction?.type).toBe('clock-resync');
   if (correction?.type !== 'clock-resync') throw new Error('Missing correction');
   expect(correction.sequence).toBe(1);
-  expect(correction.droppedMs).toBeCloseTo(7900);
+  expect(correction.droppedMs).toBeCloseTo(6900);
   t.session.advance(1000 / 60);
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(6);
 });
 
 it('RZ-004 retains unpaused timer controls and limits resends to timer seats once per second', () => {
+  discardTime();
   const controls = [{ kind: 'timer' as const, id: 'clock', totalMs: 20000, remainingMs: 20000 }];
   const t = twin({ game: { ...fixture, controllerLayout: (_s, id) => ({ revision: 0, controls: id === 'seat-1' ? controls : [] }) }, seed: 1, players: 3, settings: { steps: 10000 } });
   const layout = { revision: 0, controls };
@@ -66,6 +74,7 @@ it('RZ-004 retains unpaused timer controls and limits resends to timer seats onc
 });
 
 it('RZ-004 resume discards a sub-threshold remainder', () => {
+  discardTime();
   const t = twin({ game: fixture, seed: 1, players: 3, settings: { steps: 10000 } });
   t.session.advance(200);
   t.session.advance(1000 / 60 * 8); // two dropped steps, below 100 ms
@@ -79,6 +88,7 @@ it('RZ-004 resume discards a sub-threshold remainder', () => {
 });
 
 it('RZ-004 emits each threshold crossing without throttling the TV', () => {
+  discardTime();
   const t = twin({ game: fixture, seed: 1, players: 3, settings: { steps: 10000 } });
   t.session.advance(200);
   t.session.advance(200);

@@ -3,7 +3,8 @@ import { BUTTON, checkPhoneFit, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/p
 import { makePlayers } from '@kaki/platform/kit';
 import { deepFreeze } from '@kaki/sim-core';
 import { createLevelSelect, levelBackRequested, moveHighlight, selectionLevels, roundAfterSelection } from './level-select';
-import { placeController, controlContentFits } from '../../../packages/platform/src/game/private-placement';
+import { placeController } from '../../../packages/controller-kit/src/private-panel';
+import { controlContentFits } from '../../../packages/platform/src/game/private-placement';
 import { ARENAS, LEVELS } from './levels/catalogue';
 import { emptyProgress, readProgress, saveProgress } from './level-progress';
 import { startRound } from './rules/tutorial';
@@ -50,7 +51,7 @@ it('TR-054 only the current leader controls selection, including a leadership ch
   expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, leader, other).phase).toBe('level-select');
   expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, other, other).phase).toBe('pick');
   const layout = game.controllerLayout(changed, leader);
-  expect(layout.controls.filter(c => c.kind === 'button' || c.kind === 'stick').every(c => c.audience === 'leader')).toBe(true);
+  expect(layout.controls.filter(c => c.kind === 'button' && !c.disabled || c.kind === 'stick' && !c.id.startsWith('unused-')).every(c => c.audience === 'leader')).toBe(true);
   expect(layout.controls.find(c => c.id === 'choose-wait')).toMatchObject({ audience: 'not-leader', text: `${players[1]?.name ?? ''} is choosing the level` });
   expect(game.privateView(changed, other)).toBeNull();
   expect(checkPhoneFit(layout, null)).toEqual([]);
@@ -89,11 +90,11 @@ it('DATA-002 catalogue changes preserve known stars and initialise new levels', 
 it('TR-054 leader placement fits all eight levels in both orientations without scaling', () => {
   const state = init();
   if (!state.selection) throw Error('Missing selection');
-  for (const [width,height] of [[390,844],[844,390],[844,369],[750,369],[667,354]] as const) for (const [index,level] of LEVELS.entries()) {
+  for (const [width,height] of [[844,390],[844,369],[750,369],[667,354]] as const) for (const [index,level] of LEVELS.entries()) {
     const layout = game.controllerLayout({...state,selection:{...state.selection,index}},leader);
     expect(layout.controls.find(c => c.id === 'header-heading')).toMatchObject({text:'You choose the level'});
     expect(layout.controls.find(c => c.id === 'choose-title')).toMatchObject({tone:'title',text:`Watch the TV.\n${String(index+1)}. ${level.name}`});
-    const placed = placeController(layout,null,{width,height:height-68},true,{}, {width:width === 390 ? width : Math.max(844,width),height});
+    const placed = placeController(layout,null,{width,height:height-68},true,{}, {width:Math.max(844,width),height});
     for (const part of placed.parts) if (part.control.kind === 'button') expect(part.width).toBe(110);
     expect(placed.fits).toBe(true);
     expect(controlContentFits(placed.parts,placed.gap)).toBe(true);

@@ -1,0 +1,11 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15e/games/rabakz/src/session.test.ts
+  217:18  error  Unexpected empty method 'publicView'                                                                                @typescript-eslint/no-empty-function
+  217:30  error  Unexpected empty method 'event'                                                                                     @typescript-eslint/no-empty-function
+  224:53  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  236:42  error  Unnecessary optional chain on a non-nullish value                                                                   @typescript-eslint/no-unnecessary-condition
+  239:23  error  Unnecessary optional chain on a non-nullish value                                                                   @typescript-eslint/no-unnecessary-condition
+
+✖ 5 problems (5 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

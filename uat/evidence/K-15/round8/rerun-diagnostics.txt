@@ -1,0 +1,136 @@
+
+K-04-layout-engine — k15e-1123
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    [
+      'press',
+      1
+    ],
+-   [
+-     'release',
+-     1
+-   ]
+  ]
+
+    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/K-04-layout-engine.mjs:216:12
+    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/core.ts:231:16)
+    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/harness.ts:170:26)
+    at async layoutEngine (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/K-04-layout-engine.mjs:211:3)
+    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/runner.ts:119:7)
+    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/runner.ts:129:5)
+    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/run.mjs:17:8
+
+P-07-full-match — k15e-1123
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
++     cards: [
++       {
++         id: 'card-0',
++         label: 'K',
++         mark: 'diamond'
++       },
++       {
++         id: 'card-1',
++         label: '8',
++         mark: 'spade'
++       },
++       {
++         id: 'card-2',
++         label: '3',
++         mark: 'club'
++       },
++       {
++         id: 'card-3',
++         label: '5',
++         mark: 'heart'
++       },
++       {
++         id: 'card-4',
++         label: 'K',
++         mark: 'club'
++       }
++     ],
++     kind: 'cards'
++   },
++   {
+      kind: 'text',
++     text: 'Pair'
+-     text: 'Watch the TV for the reveal'
+    },
++   {
++     kind: 'stat',
++     label: 'Points',
++     value: 2
++   }
+  ]
+
+    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/P-07-full-match.mjs:342:27
+    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/P-07-full-match.mjs:83:11
+    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/core.ts:231:16)
+    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/harness.ts:170:26)
+    at async fullMatch (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/P-07-full-match.mjs:223:7)
+    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/runner.ts:119:7)
+    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/runner.ts:129:5)
+    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/run.mjs:17:8
+
+X-12-rabakz-teams — k15e-1123
+AggregateError: X-12 app faults; remaining checks completed:
+1. X-12-rabakz-teams post-condition 66: Visible .ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part] fits {"width":844,"height":390}
++ actual - expected
+
++ [
++   {
++     client: [
++       178,
++       178
++     ],
++     element: 'ka-layout-part',
++     part: 'console-menu-stick',
++     rect: {
++       bottom: 385,
++       left: 5,
++       right: 183,
++       top: 207
++     },
++     scroll: [
++       545,
++       178
++     ]
++   }
++ ]
+- []
+
+2. X-12-rabakz-teams post-condition 66: Visible .ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part] fits {"width":844,"height":390}
++ actual - expected
+
++ [
++   {
++     client: [
++       178,
++       178
++     ],
++     element: 'ka-layout-part',
++     part: 'console-menu-stick',
++     rect: {
++       bottom: 385,
++       left: 5,
++       right: 183,
++       top: 207
++     },
++     scroll: [
++       545,
++       178
++     ]
++   }
++ ]
+- []
+
+    at teamsAndClocks (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/X-12-rabakz-teams.mjs:691:31)
+    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/runner.ts:119:7)
+    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/runner.ts:129:5)
+    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/tools/uat/run.mjs:17:8

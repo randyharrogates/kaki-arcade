@@ -84,7 +84,7 @@ export function twin<S, Settings extends object, View>(o: TwinOptions<S, Setting
   const transport = new FakeTransport();
   const events: SessionEvent[] = [];
   const publicViews: unknown[] = [];
-  let frame: (ms: number) => void = () => undefined;
+  let frame: (ms: number, hostTime?: number) => void = () => undefined;
   const leaksFound: string[] = [];
   const holder: { state: () => S | undefined; step: () => number } = { state: () => undefined, step: () => 0 };
   const session = createSession({ game: o.game, settings: o.settings as Settings, seed: o.seed, room, context, buffer, transport,
@@ -112,6 +112,7 @@ export function twin<S, Settings extends object, View>(o: TwinOptions<S, Setting
   const seq = new Map<string, number>();
   const pads = new Map<string, { buttons: number; x: number; y: number }>();
   for (const p of players) { seq.set(p.id, 0); pads.set(p.id, { buttons: 0, x: 0, y: 0 }); }
+  let hostTime = room.clock;
   const api = {
     session, match, transport, events, buffer, room, publicViews, leaksFound, players,
     set(id: string, buttons: number, x = 0, y = 0) { pads.set(id, { buttons, x, y }); },
@@ -133,8 +134,9 @@ export function twin<S, Settings extends object, View>(o: TwinOptions<S, Setting
         const s = (seq.get(p.id) ?? 0);
         buffer.receive(p.id, s, pad.buttons, [pad.x, pad.y, 0, 0]); seq.set(p.id, (s + 1) % SEQ_MODULO);
       }
-      match.step(1);
-      frame(STEP_MS);
+      hostTime += STEP_MS;
+      match.step(1, hostTime);
+      frame(STEP_MS, hostTime);
     },
     hashes(): [string, string] { return [hashState(match.state), hashState(session.state)]; },
   };

@@ -1,0 +1,10 @@
+Round 21 completed. See classification.txt and docs/slices/K-15.last.txt.
+PASS importer tests 18 files / 288 tests (tests.txt).
+PASS placement/level-select/conformance/label tests 4 files / 50 tests (tests-placement-label-final.txt).
+PASS label/renderer/header/registry tests 4 files / 89 tests (tests-label-renderer-final.txt).
+PASS final focused tests 3 files / 84 tests (tests-final.txt). Runs overlap.
+PASS root tsc -b (tsc-root-final.txt).
+PASS tsc -b tsconfig.build.json (tsc-build-final.txt); earlier cast error preserved separately.
+PASS changed-file ESLint (eslint-final.txt).
+PASS design lint (design-lint-final.txt).
+No git commands, DOM tests, browser runs or UAT.

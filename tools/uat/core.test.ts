@@ -153,3 +153,12 @@ it('fails pre-flight with the listener process on a busy port', async () => {
     expect(listen).toHaveBeenCalledTimes(1);
   } finally { socket.mockRestore(); owner.mockRestore(); }
 });
+
+it('NFR-TEST reports rejected readiness HTTP status and never swallows a process exit after fetch', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('wrong service', { status: 503 }))));
+  try {
+    await expect(ready('http://localhost', () => undefined, new AbortController().signal, 1)).rejects.toThrow(/HTTP 503.*readiness predicate=false/);
+    let checks = 0;
+    await expect(ready('http://localhost', () => { if (++checks > 1) throw new Error('Web exited after request'); }, new AbortController().signal, 1000)).rejects.toThrow('Web exited after request');
+  } finally { vi.unstubAllGlobals(); }
+});

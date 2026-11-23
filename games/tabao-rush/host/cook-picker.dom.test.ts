@@ -112,7 +112,10 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
       expect(await page.locator('.ka-controller-portrait').isVisible()).toBe(false);
       expect(await page.getByText('Songkok · ○ to take',{exact:true}).count()).toBe(1);
       expect(await page.locator('.ka-controller-heading').evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
-      expect(await page.locator('.ka-layout-engine button').count()).toBe(2);
+      expect(await page.locator('.ka-layout-engine button').count()).toBe(4);
+      expect(await page.locator('.ka-layout-engine button[aria-disabled="false"]').count()).toBe(2);
+      for (const shape of ['circle','cross']) expect(await page.locator(`.ka-layout-engine button.ka-kit-${shape}`).getAttribute('aria-disabled')).toBe('false');
+      for (const shape of ['square','triangle']) expect(await page.locator(`.ka-layout-engine button.ka-kit-${shape}`).getAttribute('aria-disabled')).toBe('true');
       await page.close();
     }
   } finally { await browser.close(); }

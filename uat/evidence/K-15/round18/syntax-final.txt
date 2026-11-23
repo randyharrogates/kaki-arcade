@@ -1,0 +1,2 @@
+node --check uat/slices/X-13-wok-kaki-versus.mjs
+PASS: completed without diagnostics.

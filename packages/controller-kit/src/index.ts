@@ -20,3 +20,6 @@ export { revisionProblem, layoutOutput } from './layout-types';
 export type { Layout, LayoutPart, LayoutOutput, LayoutValue } from './layout-types';
 
 export type { PrivateView, PanelBlock } from './layout-types';
+
+export { phoneFeedback, feedbackPatterns } from './feedback';
+export type { Feedback } from './feedback';

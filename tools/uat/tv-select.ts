@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { withClockPaused, withClockRunning } from './helpers.js';
-import { prepareController } from './controller.js';
+import { prepareController, prepareLobbyUtility } from './controller.js';
 import type { Page, Locator } from 'playwright';
 import type { Harness } from './harness';
 
@@ -24,7 +24,20 @@ export function remoteControl(phone: Page, key: RemoteKey): Locator {
   const engine = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
   return key === 'Circle' || key === 'Cross'
     ? engine.locator(`[data-part="console-menu-${key === 'Circle' ? 'choose' : 'back'}"] button`)
-    : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
+    : engine.locator('[data-part="console-menu-stick"] .ka-stick');
+}
+/** CTRL-001: one physical stick deflection and release is one menu step. */
+export async function remoteStep(phone: Page, key: RemoteKey): Promise<void> {
+  const node = remoteControl(phone, key);
+  if (key === 'Circle' || key === 'Cross') { await node.click(); return; }
+  const box = await node.boundingBox();
+  assert.ok(box, 'Menu stick has bounds');
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const distance = Math.min(box.width, box.height) / 3;
+  await phone.mouse.move(x, y); await phone.mouse.down();
+  try { await phone.mouse.move(x + (key === 'Right' ? distance : key === 'Left' ? -distance : 0),
+    y + (key === 'Down' ? distance : key === 'Up' ? -distance : 0), { steps: 3 }); }
+  finally { await phone.mouse.up(); }
 }
 export interface HighlightState { group: string; index: number; count: number; wrap: boolean; expected?: number | undefined }
 export type RemoteEffect =
@@ -129,7 +142,7 @@ export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done:
       if (await observedDone()) { await validate(); return; }
       await prepareController(phone);
       presses++;
-      await remoteControl(phone, key).click();
+      await remoteStep(phone, key);
       try { await h.until(observedDone, { label, timeoutMs: 1800 }); await validate(); return; }
       catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
     }
@@ -151,22 +164,27 @@ async function openedGroupState(host: Page): Promise<string | null> {
     })));
   });
 }
+/** PLAT-025 / D-466(1): UAT's independent marker destination model. */
+export function markerHighlight(markers: readonly { team: number; seat: number; focused: boolean }[], key: RemoteKey): HighlightState {
+  const vertical = key === 'Up' || key === 'Down';
+  const upper = Math.max(1, ...[0, 1].map(team => markers.filter(n => n.team === team).length));
+  const positions = markers.map((n, index) => ({ index, column: n.team % 2,
+    row: markers.filter(other => other.team === n.team && other.seat <= n.seat).length + (n.team > 1 ? upper + 2 : 0) }));
+  const index = markers.findIndex(n => n.focused);
+  const current = positions[index];
+  const destination = !current ? key === 'Up' ? [...positions].sort((a,b) => b.row-a.row || a.column-b.column)[0] : undefined
+    : !vertical ? positions.filter(p => p.column === (key === 'Left' ? 0 : 1)).sort((a,b) => Math.abs(a.row-current.row)-Math.abs(b.row-current.row) || a.row-b.row)[0] ?? current
+    : positions.filter(p => p.column === current.column && (key === 'Up' ? p.row < current.row : p.row > current.row)).sort((a,b) => key === 'Up' ? b.row-a.row : a.row-b.row)[0] ?? (key === 'Down' ? positions.filter(p => p.column > current.column).sort((a,b) => a.column-b.column || a.row-b.row)[0] : positions.filter(p => p.column < current.column).sort((a,b) => b.column-a.column || b.row-a.row)[0] ?? current);
+  return { group: 'team markers', index, count: markers.length, wrap: false, expected: destination?.index ?? -1 };
+}
 /** Lists whose arrows mean one adjacent item; capture the starting index across retries. */
 async function highlight(host: Page, key: RemoteKey) {
-  return host.evaluate(key => {
+  const snapshot = await host.evaluate(key => {
     const vertical = key === 'Up' || key === 'Down';
-    const markers = [...document.querySelectorAll<HTMLElement>('.team-player')];
-    if (markers.length && !markers.some(n => n.getAttribute('data-held') === 'true')) {
-      const upper = Math.max(1, ...[0, 1].map(team => markers.filter(n => Number(n.dataset.team) === team).length));
-      const positions = markers.map((n, index) => ({ index, column: Number(n.dataset.team) % 2,
-        row: markers.filter(other => other.dataset.team === n.dataset.team && Number(other.dataset.seat) <= Number(n.dataset.seat)).length + (Number(n.dataset.team) > 1 ? upper + 2 : 0) }));
-      const index = markers.findIndex(n => n.dataset.focused === 'true');
-      const current = positions[index];
-      const destination = !current ? key === 'Up' ? [...positions].sort((a,b) => b.row-a.row || a.column-b.column)[0] : undefined
-        : !vertical ? positions.filter(p => p.column === (key === 'Left' ? 0 : 1)).sort((a,b) => Math.abs(a.row-current.row)-Math.abs(b.row-current.row) || a.row-b.row)[0] ?? current
-        : positions.filter(p => p.column === current.column && (key === 'Up' ? p.row < current.row : p.row > current.row)).sort((a,b) => key === 'Up' ? b.row-a.row : a.row-b.row)[0] ?? (key === 'Up' ? current : undefined);
-      return { group: 'team markers', index, count: markers.length, wrap: false, expected: destination?.index ?? -1 };
-    }
+    const markers = [...document.querySelectorAll<HTMLElement>('.team-player')].map(n => ({
+      team: Number(n.dataset.team), seat: Number(n.dataset.seat), focused: n.dataset.focused === 'true', held: n.dataset.held === 'true',
+    }));
+    if (markers.length && !markers.some(n => n.held)) return { markers };
     const groups = [
       { selector: '.settings-screen:not([inert]) .settings-row', wrap: true, vertical: true },
       { selector: '.game-tile', wrap: true, vertical: false },
@@ -183,6 +201,7 @@ async function highlight(host: Page, key: RemoteKey) {
     }
     return null;
   }, key);
+  return snapshot && 'markers' in snapshot ? markerHighlight(snapshot.markers, key) : snapshot;
 }
 const expanded = (h: Harness) => h.host.locator('.game-tile[data-expanded="true"]');
 const rows = (h: Harness) => expanded(h).locator('.setup-mirror-row');
@@ -387,8 +406,7 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     // The TV is authoritative: the outgoing lobby button can remain visible
     // briefly after open. Never click it again when the picker already exists.
     if (await picker()) return;
-    await phone.getByRole('button', { name: action, exact: true }).click();
-    await h.until(picker, { label: 'Open TV picker', timeoutMs: 15000 }); return;
+    await remotePress(h, phone, 'Circle', picker, 'Open TV picker', { expect: 'group' }); return;
   }
   if (action === 'Resume' || action === 'Quit to picker') {
     await focusPauseControl(h, phone, action);
@@ -441,6 +459,7 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     });
     return;
   }
+  if (['Settings', 'Change name', 'Leave'].includes(action)) await prepareLobbyUtility(phone);
   await phone.getByRole('button', { name: action, exact: true }).click();
 }
 
@@ -547,14 +566,13 @@ export async function focusMarker(h: Harness, phone: Page, seat: number): Promis
   const signature = () => focusedMarkerSeat(h);
   const move = async (key: RemoteKey) => {
     const before = await signature();
-    await remotePress(h, phone, key, async () => await signature() !== before, `Focus team marker ${String(seat)}`, { expect: 'move', delta: (['Up', 'Left'].includes(key) ? -1 : 1) });
+    await remotePress(h, phone, key, async () => await signature() !== before, `Phone focuses team marker ${String(seat)}`, { expect: 'move', delta: key === 'Up' ? -1 : 1 });
   };
   if (!await focus.count()) await move('Up');
-  if (await focus.getAttribute('data-team') !== team) await move(team === '0' ? 'Left' : 'Right');
   for (let i = 0; i < 8; i++) {
     if (await marker.getAttribute('data-focused') === 'true') return;
     const current = Number(await focus.getAttribute('data-seat'));
-    await move(current < seat ? 'Down' : 'Up');
+    await move(await focus.getAttribute('data-team') !== team ? (team === '1' ? 'Down' : 'Up') : current < seat ? 'Down' : 'Up');
   }
   assert.fail(`Could not focus team marker ${String(seat)}`);
 }

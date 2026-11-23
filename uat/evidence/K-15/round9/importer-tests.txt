@@ -1,0 +1,50 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c
+
+ ❯ apps/web/src/session-adapter.test.ts (37 tests | 2 failed) 1182ms
+   × RZ-004 delivers a clock correction even when the display key is stable 4ms
+   × RZ-004 same-frame view clear then correction set retains the new correction immutably 4ms
+[sim-core overhead] clock + loop: 0.0196 µs per step (0.00012% of a 16.7 ms step)
+[sim-core overhead] clock + loop + 8-controller input buffer: 0.8015 µs per step (0.00481% of a 16.7 ms step)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/session-adapter.test.ts > RZ-004 delivers a clock correction even when the display key is stable
+AssertionError: expected undefined to be close to 7900, received difference is NaN, but expected 0.005
+ ❯ apps/web/src/session-adapter.test.ts:343:45
+    341|   await f.adapter.start('test', f.room);
+    342|   f.frame(8000);
+    343|   expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
+       |                                             ^
+    344|   expect(f.display?.clockResync?.sequence).toBe(1);
+    345|   const correction = f.events.at(-1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  apps/web/src/session-adapter.test.ts > RZ-004 same-frame view clear then correction set retains the new correction immutably
+AssertionError: expected undefined to match object { sequence: 1 }
+
+- Expected:
+{
+  "sequence": 1,
+}
+
++ Received:
+undefined
+
+ ❯ apps/web/src/session-adapter.test.ts:367:36
+    365|     key = 'question-6';
+    366|     f.frame(8000);
+    367|     expect(published?.clockResync).toMatchObject({ sequence: 1 });
+       |                                    ^
+    368|     expect(f.display?.clockResync).toMatchObject({ sequence: 2 });
+    369|     expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 16 passed (17)
+      Tests  2 failed | 133 passed (135)
+   Start at  20:32:37
+   Duration  14.11s (transform 1.89s, setup 0ms, import 3.25s, tests 15.72s, environment 1ms)
+

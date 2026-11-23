@@ -10,7 +10,7 @@ it('TR-064 declines the motion prompt once before controls are queried', async (
     getByRole: (_role: string, options: { name: string }) => ({ click: async () => { calls.push(options.name); shown = false; } }),
     waitFor: async (options: { state: string }) => { calls.push(options.state); },
   };
-  const page = { locator: () => prompt } as unknown as Page;
+  const page = { locator: (selector: string) => { expect(selector).toBe('.ka-layout-engine:not(.ka-layout-ghost) .ka-motion-parts'); return prompt; } } as unknown as Page;
   await prepareController(page); await prepareController(page);
   expect(calls).toEqual(['Not now', 'hidden']);
 });

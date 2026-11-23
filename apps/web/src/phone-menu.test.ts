@@ -26,7 +26,11 @@ it('PLAT-006 / D-210 renders a one-line status and personal Place and Score sepa
   expect(rendered.find(node => node.props.class === 'phone-menu-status')?.props.children).toBe('Randy chooses');
   expect(heading.props.stats).toEqual([]);
   const stats = tree.find(node => (node.type as unknown) === PhoneMenuStats) as VNode<Parameters<typeof PhoneMenuStats>[0]>;
-  expect((PhoneMenuStats(stats.props).props as { children: unknown }).children).toBe('Place =2 · Score 1,234');
+  const renderedStats = PhoneMenuStats(stats.props);
+  const text = (value: unknown): string => Array.isArray(value) ? value.map(text).join('') : value && typeof value === 'object' && 'props' in value ? text((value as VNode<{children: unknown}>).props.children) : typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+  expect(text(renderedStats)).toBe('Place =2 · Score 1,234');
+  expect(nodes(renderedStats).filter(node => node.props.children === 'Place')).toHaveLength(1);
+  expect(nodes(renderedStats).filter(node => node.props.children === 'Score')).toHaveLength(1);
 });
 
 it('PLAT-023 an unavailable menu panel draws nothing on its first frame, even with a wait message', () => {
@@ -155,10 +159,11 @@ it.each([false, true])('PLAT-022 CTRL-001 D-348 platform Results retains console
   } as Parameters<typeof GameController>[0]['view'];
   const layout = controllerLayout(view);
   expect(layout?.controls).toEqual([
-    ...(stick ? [{ kind: 'stick', id: 'console-menu-stick' }] : []),
-    { kind: 'dpad', id: 'console-menu-pad' },
+    { kind: 'stick', id: 'console-menu-stick' },
     { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' },
     { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' },
+    { kind: 'button', id: 'unused-face-left', button: 'face-left', label: 'Square', disabled: true },
+    { kind: 'button', id: 'unused-face-top', button: 'face-top', label: 'Triangle', disabled: true },
   ]);
   for (const [control, value, key] of [
     ['console-menu-pad', 'up', 'ArrowUp'], ['console-menu-pad', 'down', 'ArrowDown'],
@@ -180,4 +185,18 @@ it.each([false, true])('PLAT-022 RZ-032 scoreboard route preserves both audience
     expect(leader ? (shell?.props.heading as VNode<Parameters<typeof PhoneMenuHeading>[0]>).props.status : shell?.props.heading).toBe('Watch the TV');
     expect(shell?.props.badge).toEqual(teams ? {text:'Red team',colour:'seat-1'} : undefined);
   }
+});
+
+it.each(['lobby', 'paused', 'playing', 'results'] as const)('CTRL-004 D-454 only public menu remotes opt into portrait (%s)', phase => {
+  const view = { ...phoneView('lobby', { seat: 1, leader: true, phase }) };
+  const tree = nodes(GameController({ view, controller: { seat: 1, name: 'Fern', link: 'connected', theme: 'console' }, send: vi.fn() }));
+  expect(tree.find(node => (node.type as unknown) === ControllerShell)?.props.selectionRemote).toBe(phase === 'lobby' || phase === 'paused');
+});
+
+it('PLAT-006 keeps lobby title and detail individually addressable after reload', () => {
+  const view = { ...phoneView('lobby', { seat: 1, leader: true, phase: 'lobby' }), picker: { screen: 'lobby' as const } };
+  const tree = nodes(GameController({ view: view as Parameters<typeof GameController>[0]['view'], controller: { seat: 1, name: 'Fern', link: 'connected', theme: 'console' }, send: vi.fn() }));
+  const sentences = tree.filter(node => node.type === 'span').map(node => node.props.children);
+  expect(sentences).toContain(view.title);
+  expect(sentences).toContain('Pick a game when everyone’s in.');
 });

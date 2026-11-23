@@ -25,7 +25,7 @@ export default async function scores(h) {
       await h.waitSeated(phone,`Player ${String(i+1)}`);
     }
     const leader=phones[0];assert.ok(leader);
-    await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
+    await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await tvAction(h, leader, 'Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
     await tvAction(h, leader, 'Select');

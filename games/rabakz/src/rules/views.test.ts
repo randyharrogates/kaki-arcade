@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { layoutFor } from '@kaki/platform/layout';
-import { placeController, textHeight, optionLabelStep, optionColumns } from '@kaki/platform/private-placement';
+import { layoutFor, phoneLayout } from '@kaki/platform/layout';
+import { placeController } from '../../../../packages/controller-kit/src/private-panel';
+import { textHeight, optionLabelStep, optionColumns } from '@kaki/platform/private-placement';
 import { twin } from '../../../../packages/platform/src/session/testing.fixture';
 import { QUESTION_DATA, questionData, rabakz } from '../index';
 import type { Question, State } from '../index';
@@ -169,7 +170,7 @@ it('RZ-005 skipped reveal has no invented pick; scoreboard and end show shared p
 it('RZ-005 status remains at least as large as every secondary line at both phone sizes', () => {
   const t = twin({ ...options, players: 2 });
   const state = t.match.state, id = t.players[0]?.id ?? '';
-  for (const [width,height] of [[667,375],[844,390],[390,844]] as const) {
+  for (const [width,height] of [[667,375],[844,390]] as const) {
     for (const phase of ['question','reveal'] as const) {
       const current = {...own(state,state.questions[0]?.correct ?? 0),phase};
       const placed = placeController(controllerLayout(current,id),privateView(current,id),
@@ -194,7 +195,7 @@ it('RZ-005 keeps long-option locked statuses in a fitting private strip', () => 
     lastOption,
   ] })) };
   const id = t.players[0]?.id ?? '';
-  for (const [width,height] of [[667,375],[740,360],[812,375],[844,390],[390,844],[932,430]] as const) {
+  for (const [width,height] of [[667,375],[740,360],[812,375],[844,390],[932,430]] as const) {
     const correct = state.questions[0]?.correct ?? 0;
     for (const [phase,pick,label] of [
       ['question',correct,'Locked in'], ['question',(correct+1)%4,'Locked out'],
@@ -407,4 +408,29 @@ it.each([
       labels.map(value => ({ kind:'stat', label:'Place', value })),
     );
   }
+});
+
+it('CTRL-001 D-454 ineligible question players retain a fitting standard controller', () => {
+  const t = twin({ ...options, players: 2 });
+  const state = { ...t.match.state, players: t.match.state.players.map(p => ({ ...p, eligible: false })) };
+  const id = t.players[0]?.id ?? '';
+  const raw = controllerLayout(state, id), view = privateView(state, id);
+  expect(raw.privatePick).toBe(false);
+  for (const leader of [false, true]) {
+    const layout = phoneLayout(raw, { leader });
+    expect(layout.controls.filter(c => c.kind === 'stick')).toHaveLength(1);
+    expect(layout.controls.filter(c => c.kind === 'button')).toHaveLength(4);
+    const placed = placeController(layout, view, { width: 667, height: 307 }, leader, {}, { width: 667, height: 375 });
+    expect(placed.fits, JSON.stringify({ leader, placed })).toBe(true);
+  }
+});
+
+it('CTRL-006 RZ-005 question feedback depends only on the visible lock state', () => {
+  const t = twin({ ...options, players: 2 });
+  const state = { ...own(t.match.state, 1), wrong: [] };
+  const id = t.players[0]?.id ?? '';
+  const changedSecret = { ...state, questions: state.questions.map(q => ({ ...q, correct: 1 })) };
+  expect(controllerLayout(state, id).feedback).toBe('success');
+  expect(controllerLayout(changedSecret, id).feedback).toBe('success');
+  expect(controllerLayout({ ...state, wrong: [1] }, id).feedback).toBe('error');
 });

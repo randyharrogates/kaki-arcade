@@ -1,3 +1,4 @@
+import { levelSelectFixture } from './level-select-fixture';
 import { tutorialRingFixture } from './tutorial-ring-fixture';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -61,6 +62,19 @@ it('TR-055 web tutorial ring fixture remains one injectable chunk', async () => 
     name: 'tutorial-ring-fixture', resolveId: (id: string) => id === entry ? id : undefined,
     load: (id: string) => id === entry ? tutorialRingFixture(path) : undefined,
   }] });
+  const output = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!output || !('output' in output)) throw Error('bundle');
+  expect(output.output.filter(chunk => chunk.type === 'chunk')).toHaveLength(1);
+}, 60000);
+
+it('TR-054 level-select TV and landscape phone fixture remains one injectable chunk', async () => {
+  const path = (value: string) => fileURLToPath(new URL(value, import.meta.url));
+  const entry = path('./level-select.fixture.ts');
+  const bundle = await build({ configFile: false,
+    resolve: { alias: [{ find: /^preact$/, replacement: requireWeb.resolve('preact') }] },
+    build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] } },
+    plugins: [{ name: 'level-select-fixture', resolveId: (id: string) => id === entry ? id : undefined, load: (id: string) => id === entry ? levelSelectFixture(path) : undefined }],
+  });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw Error('bundle');
   expect(output.output.filter(chunk => chunk.type === 'chunk')).toHaveLength(1);

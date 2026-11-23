@@ -1,0 +1,59 @@
+uat/slices/K-04-layout-engine.mjs:38:        const targets = [...engine.querySelectorAll('button, .ka-stick')].map(node => {
+uat/slices/K-04-layout-engine.mjs:39:          const rect = node.classList.contains('ka-stick') ? (node.closest('.ka-stick-slot') ?? node).getBoundingClientRect() : geometryHelpers.hitBox(node);
+uat/slices/K-04-layout-engine.mjs:198:    await down(page.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick')); await finger.up();
+uat/perf/X-08-soak.mjs:92:            const button = target?.closest('[data-control], .ka-stick');
+uat/perf/X-08-soak.mjs:436:          if (await root.locator('.ka-stick').count() || await buttons.count()) break;
+uat/perf/X-08-soak.mjs:446:          const nodes = [...(root?.querySelectorAll('[data-part] button, .ka-stick') ?? [])].filter(node => {
+uat/perf/X-08-soak.mjs:457:        const moving = await target.evaluate(node => node.matches('.ka-stick'));
+uat/slices/T-17-one-level.mjs:39:    const box=await leader.locator('[data-part="move-level"] .ka-stick').boundingBox();assert.ok(box);
+uat/slices/T-17-one-level.mjs:114:  const box=await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
+uat/slices/T-10-tutorial.mjs:39:  const stick = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick');
+uat/slices/T-09-cook-picker.test.mjs:79:        assert.equal(selector, '.ka-layout-engine:not(.ka-layout-ghost) .ka-stick');
+uat/slices/P-07-full-match.mjs:30:    const slots = [...engine.querySelectorAll('.ka-stick-slot, .ka-layout-face')];
+uat/slices/X-12-rabakz-teams.mjs:121:      if (node.matches('[data-part]') && node.querySelector('.ka-stick-slot')) {
+uat/slices/X-12-rabakz-teams.mjs:122:        const slot = node.querySelector('.ka-stick-slot');
+uat/slices/X-12-rabakz-teams.mjs:123:        const stick = node.querySelector('.ka-stick'), container = node.closest('.ka-layout-engine');
+uat/slices/X-12-rabakz-teams.mjs:130:        const invalidDescendant = [...node.querySelectorAll('*')].filter(el => !el.closest('.ka-stick')).some(el => {
+uat/slices/X-12-rabakz-teams.mjs:133:            (outsideViewport(box) || (!el.matches('.ka-stick-slot') && el.scrollWidth > el.clientWidth + 2));
+uat/slices/X-12-rabakz-teams.mjs:228:        const phone = need(phones[i]), box = await phone.locator('[data-part="console-menu-stick"] .ka-stick').boundingBox(); assert.ok(box);
+uat/slices/K-02-left-stick.mjs:11:  const read = () => page.locator('.ka-stick-readout').evaluate(node => ({ x: Number(node.dataset.x), y: Number(node.dataset.y) }));
+uat/slices/K-02-left-stick.mjs:13:  const visual = () => page.locator('.ka-stick-knob').evaluate(node => {
+uat/slices/K-02-left-stick.mjs:27:      const readout = document.querySelector('.ka-stick-readout');
+uat/slices/K-02-left-stick.mjs:28:      const knob = document.querySelector('.ka-stick-knob');
+uat/slices/K-02-left-stick.mjs:31:        && document.querySelector('.ka-stick')?.getAttribute('data-held') === String(held)
+uat/slices/K-02-left-stick.mjs:43:    const knob = document.querySelector('.ka-stick-knob');
+uat/slices/K-02-left-stick.mjs:44:    const base = document.querySelector('.ka-stick-base');
+uat/slices/K-02-left-stick.mjs:53:      const box = await page.locator('.ka-stick').boundingBox(); assert.ok(box);
+uat/slices/K-02-left-stick.mjs:57:      const baseBox = await page.locator('.ka-stick-base').boundingBox(); assert.ok(baseBox);
+uat/slices/K-02-left-stick.mjs:72:        const n = document.querySelector('.ka-stick-readout');
+uat/slices/K-02-left-stick.mjs:91:        const knob = document.querySelector('.ka-stick-knob');
+uat/slices/K-02-left-stick.mjs:97:        document.querySelector('.ka-stick')?.addEventListener('pointerup', () => {
+uat/slices/K-02-left-stick.mjs:115:          assert.equal(await page.locator('.ka-stick-base').evaluate(n => getComputedStyle(n).opacity), '0');
+uat/slices/K-02-left-stick.mjs:134:      assert.equal(await page.locator('.ka-stick-base').evaluate(n => getComputedStyle(n).opacity), '0');
+uat/slices/K-02-left-stick.mjs:137:      await page.waitForFunction(() => document.querySelector('.ka-stick')?.getAttribute('data-held') === 'true');
+uat/slices/K-02-left-stick.mjs:138:      const knobBox = await page.locator('.ka-stick-knob').boundingBox(); assert.ok(knobBox);
+uat/slices/K-02-left-stick.mjs:142:      const padding = await page.locator('.ka-stick').evaluate(n => {
+uat/slices/K-02-left-stick.mjs:146:      const edge = await page.locator('.ka-stick-base').boundingBox(); assert.ok(edge);
+uat/slices/K-02-left-stick.mjs:151:      await page.waitForFunction(x => Number(document.querySelector('.ka-stick-readout')?.getAttribute('data-x')) !== x, landed.x);
+uat/slices/K-02-left-stick.mjs:163:    const box = await page.locator('.ka-stick').boundingBox(); assert.ok(box);
+uat/slices/K-02-left-stick.mjs:173:    assert.equal(await page.locator('.ka-stick-base').evaluate(n => getComputedStyle(n).opacity), '0');
+uat/slices/X-13-wok-kaki-versus.mjs:137:    const part=phone.locator(`${engine} [data-part="move"] .ka-stick`);
+uat/slices/X-11-tv-selection.mjs:109:    const part = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="move"] .ka-stick');
+uat/slices/X-11-tv-selection.mjs:319:        const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox(); assert.ok(box);
+uat/slices/X-11-tv-selection.mjs:357:    await check('X-11-tv-selection post-condition 220', async () => { assert.equal(await follower().locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-layout-part').count(), 5); assert.equal(await follower().locator('.ka-stick[aria-disabled="true"], button[aria-disabled="true"]').count(), 5); });
+uat/slices/T-08-controller.mjs:19:  const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
+uat/slices/T-08-controller.mjs:73:    const stickBox=await phone.locator('[data-part="move"] .ka-stick-slot').boundingBox();assert.ok(stickBox);
+uat/slices/T-08-controller.mjs:74:    const captureBox=await phone.locator('[data-part="move"] .ka-stick').boundingBox();assert.ok(captureBox);
+uat/slices/T-08-controller.mjs:157:  const box=await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
+uat/slices/T-08-controller.mjs:280:  await phone.locator('[data-part="console-menu-stick"] .ka-stick').waitFor();
+uat/slices/T-08-controller.mjs:291:  await phone.locator('[data-part="move"] .ka-stick').waitFor();
+uat/slices/K-01-controller-shell.mjs:30:        assert.equal(await page.locator('.ka-stick').getAttribute('data-held'), 'false');
+uat/slices/K-01-controller-shell.mjs:31:        assert.equal(await page.locator('.ka-stick-base').evaluate(node => getComputedStyle(node).opacity), '0');
+uat/slices/K-01-controller-shell.mjs:35:          if (node.closest('.ka-stick[data-held="false"] .ka-stick-base')) return false;
+uat/slices/C-11-team-setup.mjs:162:    const newcomerStick = newcomer.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="console-menu-stick"] .ka-stick');
+tools/uat/walk.test.ts:93:      locator: (selector: string) => selector === '.ka-layout-engine:not(.ka-layout-ghost) .ka-stick'
+tools/uat/walk.test.ts:153:      locator: (selector: string) => selector === '.ka-layout-engine:not(.ka-layout-ghost) .ka-stick'
+tools/uat/tv-select.test.ts:18:    expect(selector).toBe('[data-part="console-menu-stick"] .ka-stick'); return stick;
+tools/uat/walk.ts:53:  const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox(); assert.ok(box);
+tools/uat/walk.ts:91:  const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox(); assert.ok(box);
+tools/uat/tv-select.ts:27:    : engine.locator('[data-part="console-menu-stick"] .ka-stick');

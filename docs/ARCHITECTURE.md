@@ -63,6 +63,27 @@ docs/
 
 ## 3. The game interface (PLAT-030 to PLAT-033)
 
+CTRL-001/002: `standardController(layout)` completes the fixed left stick and four
+face slots, replacing the D-pad. `phoneLayout(layout, { leader })` filters the
+control audience before completion and is shared by phone delivery and conformance.
+A game declares `privatePick: true` only for a private choice (Ali Bomb's card grid
+or an eligible Rabakz answer); that layout bypasses standard completion. Ineligible
+players receive the standard controller. Only public menu layouts declare
+`portraitRemote: true` (lobby, TV picker, teams and pause); gameplay, private picks
+and Results retain the rotate prompt. Screens without an active seat have no
+controller (join, removal, connection failure, rejoin chooser, rename and disconnected lobby).
+
+CTRL-006 / D-454: a stick or button may declare `disabled: true`. The kit draws it
+with disabled tokens and `aria-disabled`, drops its input, and gives no vibration,
+thumb movement or press scale. The phone input boundary also drops disabled stick
+and button outputs before they reach the game. Unused faces retain their shape and
+are named by face to assistive technology, without visible unused labels. Games
+may declare a layout `feedback: 'success' | 'error'`; the route acknowledges its
+revision/epoch once, independent of controller remounts. Cues must depend only on
+information already visible to that phone; the hidden answer cannot determine a cue
+before reveal.
+
+
 Every game is a module exporting the interface below. The exact types are in
 `packages/platform/src/game/types.ts`, which is the contract; this is a summary.
 
@@ -192,9 +213,9 @@ Rules:
 
 - `step` has no access to the DOM, network, timers or `Math.random`. All randomness comes from
   the seed. Same inputs give the same result on the same browser engine (D-062). Games count
-  steps (`STEPS_PER_SECOND`, `secondsToSteps`), never milliseconds.
+  steps (`STEPS_PER_SECOND`, `secondsToSteps`) for simulation timing. Real-time windows use only the host milliseconds supplied in inputs (D-468), never a clock read in `step`.
 - `StepInputs` gives sampled stick and button frames per player in seat order, the taps of this
-  step, the leader, and who is connected. The console's pause button never reaches a game.
+  step, the leader, and who is connected. Optional `hostTime` is a deterministic timestamp in the same host monotonic millisecond origin as tap `receivedAt`. The browser frame source forwards its rAF timestamp through the adapter; tap receipts use performance.now() in that same host window origin. The generic sim loop spreads the frame interval evenly across the steps actually run, ending at that timestamp, including during debt repayment. Sessions without an explicit frame timestamp leave hostTime undefined; room.clock is a separate lifecycle clock and never substitutes for this monotonic timestamp. The timestamp is recorded with each tick and preserved through input filtering, so replay consumes exactly the original times. Rabakz closes its RZ-006 tie window once `hostTime - firstCorrectAt > 250 ms` (with floating-point tolerance); inputs without host time (including old replays), or legacy states with null/absent firstCorrectAt, retain the `TIE_STEPS` closure. Live play supplies both timestamps and never uses that fallback. Other game timers remain tick-based. The console's pause button never reaches a game.
   Button bits follow the wire order in `packages/protocol` and are named by position
   (`FACE_BOTTOM`, `FACE_RIGHT`, `FACE_LEFT`, `FACE_TOP`), never by letter (D-047, D-062).
 - A layout names controls by position and carries a per-player revision that changes only when
@@ -284,7 +305,9 @@ The kit animates locally from authoritative remaining milliseconds and freezes w
 paused. Decreasing remaining time alone does not resend a layout; increasing time,
 changed duration, pause state or revision does. A restarted timer changes the layout
 revision, and that revision is a timer-effect dependency even when its values match.
-Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and immediately emits a TV-only, game-neutral clock-resync carrying dropped milliseconds and a sequence number, without an event throttle. Phone layout resends alone are throttled to once per second and target only seats whose sent layout contains a timer. The adapter delivers corrections independently of the public view key and clears them when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since the question's start or the last resume; a correction arriving with a question change or mount is recorded but not applied. Drops reaching the threshold during reveal are delivered before the next question mounts; sub-100 ms remainders are bounded by the counted-time cap. Resume discards pending dropped time and phone resends. Shown time is clamped to the question total. Local
+Production sessions retain elapsed-time debt when the six-step per-frame budget is exhausted; debt is capped at 1,000 ms (D-467), and subsequent frames run the same fixed steps until caught up. Overflow is dropped through the clock-resync path. After a long stall or hidden TV tab, at most one second of debt is repaid within the six-step frame budget (PLAT-032, TR-005, TR-055; K-15 round 9). Interpolation uses only the fractional remainder. Pause/resume clears debt so paused time is never replayed. The low-level clock retains its explicit discard mode for custom callers and correction fallback tests.
+
+Pause/resume invalidates both layout caches for every connected seat. For production ceiling overflow or a custom loop that discards time, dropped time accumulates to 100 ms and immediately emits a TV-only, game-neutral clock-resync carrying dropped milliseconds and a sequence number, without an event throttle. Phone layout resends alone are throttled to once per second and target only seats whose sent layout contains a timer. The adapter delivers corrections independently of the public view key and clears them when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since the question's start or the last resume; a correction arriving with a question change or mount is recorded but not applied. Drops reaching the threshold during reveal are delivered before the next question mounts; sub-100 ms remainders are bounded by the counted-time cap. Resume discards pending dropped time and phone resends. Shown time is clamped to the question total. Local
 animations and whole-second digit/reduced-motion updates resume from the correction.
 
 ### Pre-round selection modules (TR-054; D-354)

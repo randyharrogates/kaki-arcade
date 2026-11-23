@@ -36,9 +36,10 @@ export default async function layoutEngine(h) {
         const box = play.getBoundingClientRect();
         const note = play.parentElement?.querySelector('.ka-controller-wake')?.getBoundingClientRect();
         const targets = [...engine.querySelectorAll('button, .ka-stick')].map(node => {
-          const rect = geometryHelpers.hitBox(node);
+          const rect = node.classList.contains('ka-stick') ? (node.closest('.ka-stick-slot') ?? node).getBoundingClientRect() : geometryHelpers.hitBox(node);
           return { id:node.getAttribute('data-control') ?? 'stick',
             face:node.classList.contains('ka-layout-face'),
+            capture:node.classList.contains('ka-stick') ? geometryHelpers.hitBox(node) : null,
             shape:['triangle','circle','cross','square'].find(shape => node.classList.contains(`ka-kit-${shape}`)),
             grid:node.closest('.ka-layout-grid') !== null,
             left:rect.left-box.left,top:rect.top-box.top,
@@ -71,16 +72,18 @@ export default async function layoutEngine(h) {
       if (cannotFit) { assert.equal(fits,'false','square diamond retains its floor on an insufficient canvas'); await h.shot(`${name}-${String(width)}`,page); return; }
       const margin = Number(await page.locator('.ka-layout-engine').getAttribute('data-margin'));
       const gap = Number(await page.locator('.ka-layout-engine').getAttribute('data-gap'));
-      assert.ok((name === 'stick-faces' ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
-      if (gap === 5) assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
+      assert.ok((name === 'shoulders' ? [5] : diamond ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
+      if (gap === 5 && name !== 'shoulders') assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
       // Independent floor sums: D-122 scaled diamond, 296 px grid, and edge margins.
       // D-306 gives the stick + four faces its own ring-gap and edge ladder.
-      const ring = name === 'stick-faces';
+      const ring = diamond;
       const ringFloor = width >= 844 ? 110 : 89;
       /** @param {number} size @param {number} ringGap */
       const ringSpan = (size, ringGap) => size + 2*(size+ringGap)/Math.SQRT2;
-      const ringMargin = [13,8,5].find(m => Math.ceil(ringSpan(ringFloor,13)) <= Math.floor(Math.min(geometry.height-2*m,geometry.width-3*m-ringFloor))) ?? 5;
-      const ringAvailable = Math.floor(Math.min(geometry.height-2*ringMargin,geometry.width-3*ringMargin-ringFloor));
+      const floorExtent = Math.ceil(ringFloor+2*Math.ceil((ringFloor+13)/Math.SQRT2*64)/64);
+      const ringHeight = geometry.height-(geometry.height >= floorExtent+10+21 ? 21 : 0);
+      const ringMargin = [13,8,5].find(m => Math.ceil(ringSpan(ringFloor,13)) <= Math.floor(Math.min(ringHeight-2*m,geometry.width-3*m-ringFloor))) ?? 5;
+      const ringAvailable = Math.floor(Math.min(ringHeight-2*ringMargin,geometry.width-3*ringMargin-ringFloor));
       const ringPreferred = await page.evaluate(async ({ width,height,path }) => {
         /** @type {unknown} */
         const loaded = await import(path);
@@ -88,8 +91,8 @@ export default async function layoutEngine(h) {
         return kit.buttonSizes({ width,height }).face;
       },{ width,height,path:`/@fs${join(process.cwd(),'packages/ui/src/buttons.ts')}` });
       const ringGap = [34,21,13].find(g => ringSpan(ringPreferred,g) <= ringAvailable) ?? 13;
-      const expectedMargin = ring ? ringMargin : (diamond && geometry.height < faceFloor*(1+2*95/110)+26) || (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
-      const expectedGap = ring ? ringGap : ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
+      const expectedMargin = ring ? ringMargin : (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
+      const expectedGap = name === 'shoulders' ? 5 : ring ? ringGap : ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
       assert.equal(margin,expectedMargin,`${name}: D-117 margin from floor sums`);
       assert.equal(gap,expectedGap,`${name}: D-118 spacing from floor sums`);
       if (diamond) {
@@ -106,6 +109,13 @@ export default async function layoutEngine(h) {
         assert.deepEqual(geometry.targets.map(t => t.id),['answers:a','answers:b','answers:c','answers:d']);
         const [a,b,c,d] = geometry.targets; assert.ok(a && b && c && d);
         assert.ok(a.left < b.left && c.left < d.left && a.top === b.top && c.top === d.top && a.top < c.top,'TV row order');
+      }
+      const stickTarget = geometry.targets.find(t => t.id === 'stick');
+      if (name === 'stick-faces' && stickTarget?.capture) {
+        assert.ok(stickTarget.capture.left <= stickTarget.left && stickTarget.capture.top <= stickTarget.top && stickTarget.capture.right >= stickTarget.right && stickTarget.capture.bottom >= stickTarget.bottom, 'D-454 capture contains visual stick');
+        assert.ok(stickTarget.capture.right - stickTarget.capture.left >= stickTarget.width, 'D-454 capture covers visual stick');
+        assert.ok(stickTarget.capture.bottom - stickTarget.capture.top >= stickTarget.height, 'D-454 capture covers visual stick height');
+        assert.ok(stickTarget.capture.right - stickTarget.capture.left > stickTarget.width, 'D-454 capture extends into free centre');
       }
       assert.equal(fits,'true',`${name}: fits`);
       for (const [index,a] of geometry.targets.entries()) {
@@ -127,7 +137,9 @@ export default async function layoutEngine(h) {
         for (const b of geometry.targets.slice(index+1)) {
           // D-306 reports face-ring spacing only. The stick column keeps
           // the edge step (13 → 8 → 5); other fixtures retain D-117/118.
-          const pairGap = ring && !(a.face && b.face) ? margin : gap;
+          /** @param {{face:boolean,id:string}} target */
+          const isCore = target => target.face || target.id === 'stick' || target.id === 'unused-stick';
+          const pairGap = ring && a.face && b.face ? ringGap : ring && (name !== 'shoulders' || (isCore(a) && isCore(b))) ? margin : gap;
           const minimumGap = a.grid && b.grid && pairGap === 13 ? 8 : pairGap;
           const distance = a.face && b.face ? Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)-(a.width+b.width)/2 : Math.hypot(Math.max(a.left-b.right,b.left-a.right,0),Math.max(a.top-b.bottom,b.top-a.bottom,0));
           assert.ok(distance >= minimumGap-0.01,`${name}: ${a.id} gap to ${b.id} at least ${String(minimumGap)}`);
@@ -183,7 +195,7 @@ export default async function layoutEngine(h) {
     assert.deepEqual((await outputs()).map(o => [o.control,o.phase,o.value,o.revision]),[['pick','press',true,1],['pick','release',false,1]]);
   });
   await h.step('stick vector and neutral carry revision',async () => {
-    await down(page.locator('.ka-stick')); await finger.up();
+    await down(page.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick')); await finger.up();
     const stick = (await outputs()).filter(o => o.control === 'move');
     assert.ok(stick.length); assert.ok(stick.every(o => o.revision === 1));
     assert.deepEqual(stick.at(-1)?.value,{ x:0,y:0 });
@@ -203,9 +215,9 @@ export default async function layoutEngine(h) {
     await finger.up();
     assert.deepEqual((await outputs()).slice(-2).map(o => [o.phase,o.revision]),[['press',1],['release',1]]);
     await down(page.locator('[data-target="pick"]'));
-    assert.equal(await page.locator('[data-target="pick"]').getAttribute('data-held'),'true');
+    assert.equal(await page.locator('[data-target="pick"]').getAttribute('data-held'),'false', 'D-454 dimmed face gives no press feedback');
     await finger.up();
-    assert.deepEqual((await outputs()).slice(-2).map(o => [o.phase,o.revision]),[['press',2],['release',2]]);
+    assert.deepEqual((await outputs()).map(o => [o.phase,o.revision]),[['press',1],['release',1]], 'D-454 dimmed press emits no new input');
     await h.shot('disabled-face-feedback',page);
   });
   await h.step('state-only grid update advances the wire revision',async () => {

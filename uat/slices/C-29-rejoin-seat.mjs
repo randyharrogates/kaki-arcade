@@ -12,7 +12,7 @@ export default async function rejoinSeat(h) {
   let leader = (await h.joinPhone('Mei')).page;
   let second = (await h.joinPhone('Randy')).page;
   const third = (await h.joinPhone('Cloud')).page;
-  await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+  await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   for (const target of ['peek-poker', 'rabakz']) {
     await tvAction(h, leader, 'Next');
     await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();

@@ -39,7 +39,7 @@ it('NFR-DES seated layouts reserve intrinsic header space and never truncate ide
   const header = /<header class="phone-id">(.*?)<\/header>/.exec(route)?.[1] ?? '';
   expect(header.match(/>Leave<\/button>/g)).toHaveLength(1);
   expect(header).not.toContain("picker.screen");
-  expect(route).toContain('role="img" aria-label={view.connected');
+  expect(route).toContain('role="status" aria-label={view.connected');
 });
 
 it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered buttons', () => {
@@ -61,8 +61,10 @@ it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered b
   expect(css).not.toContain('[data-menu="false"]');
 });
 
-it('PLAT-022 CTRL-005 portrait Results show the rotation prompt without remote targets', () => {
+it('PLAT-022 CTRL-005 CTRL-001 portrait gameplay and Results retain the rotate prompt', () => {
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
-  expect(route).toContain("selectionRemote={consoleMenu ? view.phase !== 'results' : isSelectionRemote(view.gameLayout)}");
-  expect(route).toContain("area && (view.phase !== 'results' || !portraitNow()) && renderedLayout && <LayoutEngine");
+  expect(route).toContain("selectionRemote={consoleMenu && (view.phase === 'lobby' || view.phase === 'paused')}");
+  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
+  expect(css).toContain('.phone-game-page[data-results="true"] .phone-game-controls { display: none; }');
+  expect(route).toContain('area && renderedLayout && <LayoutEngine');
 });

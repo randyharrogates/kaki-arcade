@@ -1,0 +1,44 @@
+Command: VITEST_MAX_WORKERS=2 pnpm exec vitest run apps/web/src/phone-relay.test.ts apps/web/src/phone-input.test.ts apps/web/src/session-adapter.peek-poker.test.ts apps/web/src/menu-controller.test.ts apps/web/src/session-links.rabakz.test.ts apps/web/src/phone-probe.test.ts apps/web/src/settings-screen.test.ts apps/web/src/late-join.test.ts apps/web/src/phone-private.test.ts apps/web/src/host.test.ts apps/web/src/four-teams.test.ts apps/web/src/team-required.test.ts apps/web/src/host-game-screen.test.ts apps/web/src/phone-browser.test.ts apps/web/src/team-setup.test.ts apps/web/src/session-storage.test.ts apps/web/src/phone.test.ts apps/web/src/restore-round4.test.ts apps/web/src/image-loading.test.ts apps/web/src/production-choose.test.ts apps/web/src/session-loading.test.ts apps/web/src/team-match-menu.test.ts apps/web/src/picker-host.test.ts apps/web/src/private-session.test.ts apps/web/src/host-settings.test.ts apps/web/src/host-tap-entry.test.ts apps/web/src/game-setup.test.ts packages/platform/src/local-seat.test.ts packages/platform/src/reconnect/removal.test.ts packages/platform/src/reconnect/rejoin.test.ts packages/platform/src/reconnect/late-join.test.ts packages/platform/src/reconnect/reconnect.test.ts packages/platform/src/reconnect/phone.test.ts packages/platform/src/reconnect/review.test.ts packages/platform/src/reconnect/host-store.test.ts packages/platform/src/session/c10r2-perf.test.ts packages/platform/src/session/compare.test.ts packages/platform/src/session/c10r2-replay.test.ts packages/platform/src/session/netcode-adapter.test.ts packages/platform/src/session/c10-review.test.ts packages/platform/src/session/timer.test.ts packages/platform/src/session/team-setup.test.ts packages/platform/src/session/c10-round3.test.ts packages/platform/src/session/c10-round2.test.ts packages/platform/src/session/clock-fidelity.test.ts packages/platform/src/session/late-team.test.ts packages/platform/src/session/session.test.ts packages/platform/src/session/c10r2-sends.test.ts games/rabakz/host/header-room-code.test.ts games/rabakz/src/ffa-team-scores.test.ts games/rabakz/src/meta.test.ts games/rabakz/src/phone-polish.test.ts games/rabakz/src/reconnect.test.ts games/rabakz/src/rules/rules.test.ts games/rabakz/src/rules/retired-answer.test.ts games/rabakz/src/rules/views.test.ts games/rabakz/src/rules/four-teams.test.ts games/rabakz/src/rules/shuffle.test.ts games/rabakz/src/rules/phone-render.test.ts games/rabakz/src/rules/attack.test.ts games/rabakz/src/rules/harness.test.ts games/rabakz/src/rules/setup.test.ts games/peek-poker/src/reconnect.test.ts games/peek-poker/src/session.test.ts games/tabao-rush/src/late-join-session.test.ts games/tabao-rush/src/session-perf.test.ts games/tabao-rush/src/controller.test.ts games/tabao-rush/src/reconnect.test.ts games/tabao-rush/src/replay-picker.test.ts games/tabao-rush/src/session.test.ts
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15e
+
+ ❯ games/rabakz/src/rules/retired-answer.test.ts (13 tests | 1 failed) 47ms
+   × RZ-006 synthetic late correct uses the same host stamp for closed-pick recheck 38ms
+ ❯ games/rabakz/src/rules/rules.test.ts (57 tests | 1 failed) 147330ms
+     × RZ-001 RZ-012 passes conformance at minimum and maximum in FFA and teams 142346ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/src/rules/retired-answer.test.ts > RZ-006 synthetic late correct uses the same host stamp for closed-pick recheck
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ games/rabakz/src/rules/retired-answer.test.ts:76:40
+     74|     value: String(state.questions[0]?.correct),
+     75|   }] }), STEP_MS);
+     76|   expect(after.players[1]?.closedPick).toBe(state.players[1]?.closedPi…
+       |                                        ^
+     77|   expect(after.players[1]?.score).toBe(0);
+     78|   expect(after.phase).toBe('reveal');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  games/rabakz/src/rules/rules.test.ts > Rabakz rules > RZ-001 RZ-012 passes conformance at minimum and maximum in FFA and teams
+Error: Test timed out in 131000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ games/rabakz/src/rules/rules.test.ts:420:3
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 68 passed (70)
+      Tests  2 failed | 892 passed (894)
+   Start at  21:27:44
+   Duration  149.29s (transform 5.13s, setup 0ms, import 15.93s, tests 212.62s, environment 7ms)
+

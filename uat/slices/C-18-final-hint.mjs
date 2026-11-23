@@ -34,7 +34,7 @@ export default async function finalHint(h) {
         await h.waitSeated(phone, `Player ${String(i + 1)}`);
       }
       const leader = phones[0]; assert.ok(leader);
-      await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+      await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
       for (let i = 0; i < 3 && !(await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count()); i++) {
         const previous = await h.host.locator('[data-game][data-focused="true"]').getAttribute('data-game');
         await tvAction(h, leader, 'Next');

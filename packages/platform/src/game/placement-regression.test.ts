@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { cook,tutorial,picker,cards,answers,score,boundary } from './fixtures/controller-layouts.fixture';
 import { placeController,motionStatusHeight } from './private-placement';
 
+// D-465(1): the 844 landscape snapshots reserve the motion row on every standard screen.
 it.each([[390,844],[844,390],[844,369]])('CTRL-002 existing controller boxes at %i × %i', (width,height) => {
   const boxes = [
     {name:'cook',layout:cook,view:null}, {name:'tutorial',layout:tutorial,view:null},

@@ -1,3 +1,4 @@
+import { prepareLobbyUtility } from '../../tools/uat/controller';
 import { measureHitBox } from '../../tools/uat/hit-box';
 import { tvAction } from '../../tools/uat/tv-select';
 // PLAT-008, RZ-014, PP-013. Integrator runs with --phones 3 (web 5250, signal 5251, UAT 5252).
@@ -55,7 +56,7 @@ export default async function lateJoin(h) {
   };
   /** @param {string} id */
   async function start(id, teams = false) {
-    if (await leader.getByRole('button', { name: 'Pick a game', exact: true }).count()) await click('Pick a game');
+    if (await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').count()) await click('Pick a game');
     for (let i = 0; i < 3; i++) {
       if (await h.host.locator(`[data-game="${id}"][data-focused="true"]`).count()) break;
       await click('Next');
@@ -166,7 +167,7 @@ export default async function lateJoin(h) {
     assert.equal(scores.find(p => p.id === 'seat-3')?.score, 0);
     await shots('04-rabakz-entered');
     await quit(); await shots('05-rabakz-picker');
-    await late.getByRole('button', { name: 'Leave', exact: true }).click();
+    await prepareLobbyUtility(late); await late.getByRole('button', { name: 'Leave', exact: true }).click();
   });
   await h.step('Ali Bomb running with two players', async () => { await start('peek-poker'); await shots('06-poker-two'); });
   await h.step('Third phone seated with no private cards and next-round message', async () => {
@@ -208,7 +209,7 @@ export default async function lateJoin(h) {
     await shots('08-poker-entered'); await quit(); await shots('09-poker-picker');
   });
   await h.step('Rabakz teams assign Cloud by D-234 and admit at the next question with zero', async () => {
-    await late.getByRole('button', { name: 'Leave', exact: true }).click();
+    await prepareLobbyUtility(late); await late.getByRole('button', { name: 'Leave', exact: true }).click();
     await start('rabakz', true);
     const before = await view();
     assert.equal(before.players.length, 2);

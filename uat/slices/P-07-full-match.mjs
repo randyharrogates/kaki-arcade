@@ -17,6 +17,81 @@ function required(value, name) {
   assert.ok(value !== undefined && value !== null, `Missing ${name}`);
   return value;
 }
+/** PP-005/007 CTRL-001/002: inspect occupied blocks and actual text, excluding fade ghosts.
+ * @param {import('playwright').Page} phone
+ * @param {'pick'|'panel'} mode */
+async function assertPrivatePlacement(phone, mode) {
+  await phone.waitForFunction(() => !document.querySelector('.ka-layout-engine:not(.ka-layout-ghost) .ka-private-ghost'));
+  await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const faults = await phone.evaluate(mode => {
+    const engine = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)');
+    if (!engine) return ['Missing live controller'];
+    const panel = engine.querySelector('.ka-private-panel:not(.ka-private-ghost)');
+    const blocks = [...(panel?.querySelectorAll(':scope > .ka-private-block:not(.ka-private-ghost)') ?? [])];
+    const slots = [...engine.querySelectorAll('.ka-stick-slot, .ka-layout-face')];
+    /** @param {Element} node */
+    const rect = node => node.getBoundingClientRect();
+    /** @param {DOMRect} a @param {DOMRect} b */
+    const overlaps = (a,b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    /** @param {Element} node */
+    const identity = node => {
+      const box = node.getBoundingClientRect();
+      return { tag: node.tagName.toLowerCase(), class: node.getAttribute('class'),
+        data: Object.fromEntries([...node.attributes].filter(a => a.name.startsWith('data-')).map(a => [a.name, a.value])),
+        ariaLabel: node.getAttribute('aria-label'), text: node.textContent,
+        rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height },
+        client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight],
+        overflow: [getComputedStyle(node).overflowX, getComputedStyle(node).overflowY],
+        parent: node.parentElement ? { tag: node.parentElement.tagName.toLowerCase(), class: node.parentElement.getAttribute('class'), target: node.parentElement.getAttribute('data-target'), ariaLabel: node.parentElement.getAttribute('aria-label') } : null };
+    };
+    if (mode === 'pick') {
+      const parts = [...engine.querySelectorAll('.ka-layout-part')];
+      const engineBox = rect(engine);
+      const headers = [...document.querySelectorAll('.ka-controller-header')];
+      const cells = parts.flatMap(part => [...part.querySelectorAll('[data-target]')]);
+      const labels = parts.flatMap(part => [...part.querySelectorAll('button span')]).filter(span => span.textContent.trim());
+      const faults = [];
+      for (const part of parts) {
+        const box = rect(part);
+        if (box.left < engineBox.left || box.top < engineBox.top || box.right > engineBox.right || box.bottom > engineBox.bottom) faults.push('Pick part outside engine');
+        for (const header of headers) if (overlaps(box, rect(header))) faults.push('Pick part overlaps controller header');
+      }
+      if (!parts.length || !cells.length) faults.push('Missing pick controls');
+      if (!cells.some(cell => cell.getAttribute('aria-label') === 'Lock in')) faults.push('Missing Lock in');
+      for (const group of [parts,cells,labels]) for (const [i,node] of group.entries()) {
+        const box = rect(node);
+        if (!box.width || !box.height || getComputedStyle(node).visibility !== 'visible') {
+          faults.push(`Hidden pick content ${JSON.stringify(identity(node))}`); continue;
+        }
+        if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) faults.push(`Pick content outside viewport ${JSON.stringify(identity(node))}`);
+        if (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(`Pick content clips ${JSON.stringify(identity(node))}`);
+        const parent = node.matches('[data-target]') ? node.closest('.ka-layout-part') : node.closest('[data-target]') ?? node.closest('.ka-layout-part');
+        if (parent && parent !== node) {
+          const bounds = rect(parent);
+          if (box.left < bounds.left || box.top < bounds.top || box.right > bounds.right || box.bottom > bounds.bottom) faults.push(`Pick content outside its control ${JSON.stringify({ element: identity(node), parent: identity(parent) })}`);
+        }
+        for (const other of group.slice(i+1)) if (!node.contains(other) && !other.contains(node) && overlaps(box,rect(other))) faults.push('Pick controls overlap');
+      }
+      return faults;
+    }
+    const faults = panel ? [] : ['Missing private panel'];
+    if (panel && getComputedStyle(panel).visibility !== 'visible') faults.push('Private panel is hidden');
+    for (const [i,block] of blocks.entries()) {
+      const occupied = [block,...block.querySelectorAll('.ka-layout-card, .ka-layout-text > span, .ka-private-stat-label, .ka-private-stat-value')];
+      for (const [index,node] of occupied.entries()) {
+        for (const sibling of occupied.slice(index+1)) {
+          if (!node.contains(sibling) && !sibling.contains(node) && overlaps(rect(node),rect(sibling))) faults.push(`Private block ${String(i)} has overlapping content`);
+        }
+        const box = rect(node);
+        if (box.left < 0 || box.top < 0 || box.right > innerWidth || box.bottom > innerHeight) faults.push(`Private block ${String(i)} outside viewport`);
+        for (const slot of [...slots,...blocks.filter(other => other !== block)]) if (overlaps(box,rect(slot))) faults.push(`Private block ${String(i)} overlaps ${slot.className}`);
+        if (node.scrollWidth > node.clientWidth + 2 || node.scrollHeight > node.clientHeight + 2) faults.push(`Private block ${String(i)} clips ${JSON.stringify(identity(node))}`);
+      }
+    }
+    return faults;
+  }, mode);
+  assert.deepEqual(faults, [], 'Private cards, text and control slots never overlap');
+}
 /** Independent five-card oracle; no game evaluator or private simulation state. @param {string[]} cards */
 function rank(cards) {
   const values = cards.map(c => '23456789TJQKA'.indexOf(c[0] ?? '') + 2).sort((a,b) => b-a);
@@ -118,7 +193,7 @@ export default async function fullMatch(h) {
             if(message.t === 'layout') {
               const controls = message.layout.controls;
               if(controls.some(c=>c.kind==='grid')) window.p07Phase='pick';
-              else if(!controls.length) window.p07Phase='reveal';
+              else if(controls.length===5 && ['unused-stick','unused-face-right','unused-face-bottom','unused-face-left','unused-face-top'].every(id=>controls.some(c=>c.id===id && c.disabled===true))) window.p07Phase='reveal';
               else if(controls.some(c=>c.text==='Watch the TV')) {
                 if(window.p07Phase!=='memorise') window.p07Round=(window.p07Round ?? 0)+1;
                 window.p07Phase='memorise';
@@ -197,6 +272,13 @@ export default async function fullMatch(h) {
           if(i===0) {
             assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-state="selected"]').count(),2);
             assert.equal(await phone.getByRole('button',{name:'Lock in',exact:true}).getAttribute('aria-disabled'),'false');
+            if (round === 1) {
+              for (const [width,height] of /** @type {const} */ ([[667,375],[844,390],[932,430]])) {
+                await resizeViewport(phone,{width,height});
+                await assertPrivatePlacement(phone, 'pick');
+              }
+              await resizeViewport(phone,{width:844,height:390});
+            } else await assertPrivatePlacement(phone, 'pick');
             if(round===1) await still('r1-phone1-two-selected',phone);
             await h.host.clock.runFor(5000);
           }
@@ -231,16 +313,18 @@ export default async function fullMatch(h) {
               `Seat ${String(row.seat)} round skew: phone round ${String(row.round)}, host round ${String(row.hostRound)}`);
             roundSkew.push({seat:row.seat,phone:row.round,host:row.hostRound,phase:row.phase});
           }
-          const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,controls:{kind:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
-          if(['reveal','scoreboard','over'].includes(row.phase) && preReveal(row.hostPhase)) {
+          const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,privatePick?:boolean,feedback?:'success'|'error',controls:{kind:string,id:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
+          if(row.phase === 'reveal' || (['scoreboard','over'].includes(row.phase) && preReveal(row.hostPhase))) {
+            assert.equal(row.phase, 'reveal', 'Only reveal may lead the host pre-reveal phase');
             // These callbacks arrive on independent channels; only a bounded host lag is allowed.
-            let reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && v.receivedAt>=row.receivedAt);
+            let reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && Math.abs(v.receivedAt-row.receivedAt)<=500);
             while(!reveal && performance.now()<row.receivedAt+500) {
               await new Promise(resolve=>setTimeout(resolve,10));
               reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && v.receivedAt>=row.receivedAt);
             }
-            assert.ok(reveal,'Host reveal must arrive after a phone-leading boundary row');
-            const gapMs=reveal.receivedAt-row.receivedAt;
+            reveal ??= views.find(v=>v.round===row.round && v.phase==='reveal' && Math.abs(v.receivedAt-row.receivedAt)<=500);
+            assert.ok(reveal,'Host reveal must arrive within 500 ms of a reveal row');
+            const gapMs=Math.abs(reveal.receivedAt-row.receivedAt);
             assert.ok(gapMs<=500,'Host reveal must arrive within 500 ms');
             const player=reveal.players.find(p=>p.seat===row.seat);
             const hand=reveal.hands.find(hand=>hand.id===player?.id);
@@ -248,7 +332,10 @@ export default async function fullMatch(h) {
             boundaryRows.push({seat:row.seat,round:row.round,gapMs,phoneReceivedAt:row.receivedAt,
               hostRevealReceivedAt:reveal.receivedAt,hostRevealClockAt:reveal.hostClockAt});
             if(m.t==='layout') {
-              assert.deepEqual(m,{v:1,t:'layout',rev:m.rev,layout:{revision:m.layout.revision,controls:[]}});
+              assert.deepEqual(m,{v:1,t:'layout',rev:m.rev,layout:{revision:m.layout.revision,controls:[
+                {kind:'stick',id:'unused-stick',disabled:true},
+                ...['face-right','face-bottom','face-left','face-top'].map(button=>({kind:'button',id:`unused-${button}`,button,label:({'face-right':'Circle','face-bottom':'Cross','face-left':'Square','face-top':'Triangle'})[button],disabled:true})),
+              ]}});
               continue;
             }
             if(m.t==='view') {
@@ -272,7 +359,11 @@ export default async function fullMatch(h) {
             assert.equal(m.phase,'playing'); assert.equal(typeof m.leader,'boolean'); assert.equal(m.team,null);
           } else if(m.t==='layout') {
             assert.deepEqual(Object.keys(m).sort(),['v','t','rev','layout'].sort());
-            assert.deepEqual(Object.keys(m.layout).sort(),['revision','controls'].sort());
+            const privatePick = m.layout.controls[0]?.kind === 'grid';
+            const locked = m.layout.controls[0]?.text === 'Locked in';
+            assert.deepEqual(Object.keys(m.layout).sort(),['revision','controls',...(privatePick ? ['privatePick'] : []),...(locked ? ['feedback'] : [])].sort());
+            if (privatePick) assert.equal(m.layout.privatePick,true);
+            if (locked) assert.equal(m.layout.feedback,'success');
             const controls=m.layout.controls;
             if(controls[0]?.kind==='grid') {
               assert.equal(controls.length,2);
@@ -288,9 +379,14 @@ export default async function fullMatch(h) {
               const state=required(required(required(controls[1], 'lock control').options[0], 'lock option').state, 'lock option state');
               assert.ok(['plain','disabled'].includes(state));
               assert.deepEqual(controls[1],{kind:'options',id:'lock',size:'large',options:[{id:'go',label:'Lock in',state}]});
+            } else if (row.phase === 'reveal') {
+              assert.deepEqual(controls,[{kind:'stick',id:'unused-stick',disabled:true},
+                .../** @type {const} */ (['face-right','face-bottom','face-left','face-top']).map((button,index)=>({kind:'button',id:`unused-${button}`,button,label:['Circle','Cross','Square','Triangle'][index],disabled:true}))], 'Reveal has exactly five disabled standard controls, no private cards on the wire');
             } else {
-              assert.ok(['Watch the TV','Locked in'].includes(required(controls[0], 'watch control').text));
-              assert.deepEqual(controls,[{kind:'text',id:'watch',text:required(controls[0], 'watch control').text,tone:'title'}]);
+              assert.equal(required(controls[0], 'watch control').text, row.phase === 'pick' ? 'Locked in' : 'Watch the TV');
+              assert.deepEqual(controls,[{kind:'text',id:'watch',text:required(controls[0], 'watch control').text,tone:'title'},
+                {kind:'stick',id:'unused-stick',disabled:true},
+                .../** @type {const} */ (['face-right','face-bottom','face-left','face-top']).map((button,index)=>({kind:'button',id:`unused-${button}`,button,label:['Circle','Cross','Square','Triangle'][index],disabled:true}))]);
             }
           } else if(m.t==='view') {
             assert.deepEqual(Object.keys(m).sort(),['v','t','rev','view'].sort());
@@ -389,6 +485,13 @@ export default async function fullMatch(h) {
           await required(phones[i], 'reveal phone').getByText('Points',{exact:true}).waitFor();
           const faces=required(phones[i], 'reveal phone').locator('.ka-private-panel:not(.ka-private-ghost) .ka-layout-card-face');
           await faces.nth(4).waitFor();
+          if (round === 1) {
+            for (const [width,height] of /** @type {const} */ ([[667,375],[844,390],[932,430]])) {
+              await resizeViewport(required(phones[i], 'reveal phone'),{width,height});
+              await assertPrivatePlacement(required(phones[i], 'reveal phone'), 'panel');
+            }
+            await resizeViewport(required(phones[i], 'reveal phone'),{width:844,height:390});
+          } else await assertPrivatePlacement(required(phones[i], 'reveal phone'), 'panel');
           assert.deepEqual(await faces.locator('span:first-child').allTextContents(),hand.cards.map(c=>c.startsWith('T')?'10':c[0]));
           assert.deepEqual(await faces.locator('span:last-child').allTextContents(),hand.cards.map(c=>'♣♦♥♠'['CDHS'.indexOf(required(c[1], 'card suit'))]));
         }

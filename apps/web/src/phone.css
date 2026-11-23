@@ -212,7 +212,7 @@
 /* PLAT-023: the paused game is veiled; console controls stay live above it. */
 .phone-game-page[data-menu="true"][data-paused="true"] .ka-controller-play::before { content: ''; position: absolute; inset: 0; background: var(--ka-pause-scrim-colour); opacity: var(--ka-pause-scrim-opacity); pointer-events: none; }
 
-.phone-game-page[data-menu="true"] .phone-game-controls { position: relative; z-index: 1; }
+.phone-game-page[data-menu="true"] .phone-game-controls { z-index: 1; }
 
 
 .phone-menu-actions { position: relative; grid-column: 3; grid-row: 1; z-index: 3; display: flex; gap: var(--ka-space-8); align-items: center; }
@@ -247,10 +247,6 @@
 .phone-menu-details .phone-game-setup footer { position: sticky; bottom: 0; flex-shrink: 0; background: var(--ka-panel-treatment); padding-block: var(--ka-space-8); z-index: 1; }
 .phone-menu-details .setup-option-grid { overflow-y: auto; max-height: calc(100dvh - var(--ka-space-233)); }
 
-/* PLAT-022, D-377: portrait Results shows only the rotate prompt; CSS follows orientation at once, before the controller re-measures. */
-@media (orientation: portrait) {
-  .phone-game-page[data-results="true"] .phone-game-controls { display: none; }
-}
 
 /* C-51 / Board 4: landscape has one 50 px identity bar. Action targets
    extend into the outer play margin without taking another row of height. */
@@ -284,7 +280,7 @@
 
 /* C-56 / CTRL-001, PLAT-034: the rejoin veil owns the viewport, not a
    popover over live controls. Rows scroll within their own bounded column. */
-.phone-game-page[data-waiting="true"] .phone-game-controls { visibility: hidden; pointer-events: none; }
+.phone-game-page[data-waiting="true"] .phone-game-controls { opacity: var(--ka-opacity-ghost); pointer-events: none; }
 .phone-game-veils .phone-waiting-veil { display: grid; grid-template-columns: var(--ka-golden-columns); grid-template-rows: minmax(0, 1fr); gap: var(--ka-space-13); padding: var(--ka-space-13); padding-top: calc(var(--ka-space-13) + env(safe-area-inset-top)); padding-bottom: calc(var(--ka-space-13) + env(safe-area-inset-bottom)); text-align: left; }
 .phone-waiting-actions { display: flex; flex-wrap: wrap; align-content: center; gap: var(--ka-space-8); min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
 .phone-waiting-actions h2 { flex-basis: 100%; margin: 0; font: var(--ka-phone-type-34)/var(--ka-line-display) var(--ka-font-display); overflow-wrap: anywhere; }
@@ -343,18 +339,22 @@
 .phone-results-summary { position: absolute; top: 0; left: 0; right: 0; height: var(--ka-space-21); text-align: center; }
 .phone-game-page .phone-results-summary .phone-menu-stats { display: block; white-space: nowrap; font: var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body); }
 .phone-game-page .phone-results-summary .phone-menu-stats::before { content: none; }
-.phone-game-page[data-results="true"] .phone-game-controls { top: var(--ka-space-21); height: calc(100% - var(--ka-space-21)); }
 /* C-91 / PLAT-022: bound the text box itself to the heading column in
    every orientation; the parent must not clip a wider child before its ellipsis. */
 .phone-game-page .ka-controller-heading:has(.phone-menu-status) { display: grid; grid-template-columns: minmax(0, 1fr); }
 /* C-66: the status stays within the single header row in portrait too. */
 .phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* D-465(3): the visible lobby instruction wraps within the fixed header. */
+.phone-game-page[data-lobby-home="true"] .ka-controller-shell .ka-controller-header .ka-controller-heading { white-space: normal; overflow: visible; text-overflow: clip; line-height: var(--ka-line-body); }
+.phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 @media (orientation: portrait) {
   /* Share one full-width column: auto-placement would split stats and rotate
      into separate implicit columns. Keep the normal phone side gutters. */
   .phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }
   .phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }
-  .phone-game-page[data-results="true"] .ka-controller-play { display: block; }
+  .phone-game-page[data-results="true"] .ka-controller-play { display: block; grid-row: 1; height: var(--ka-space-21); }
+  .phone-game-page[data-results="true"] .phone-game-controls { display: none; }
+  .phone-game-page[data-results="true"] .ka-controller-portrait { grid-row: 1; }
   .phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }
 }
 
@@ -410,4 +410,8 @@
   .phone-game-page .ka-controller-shell .ka-controller-player .ka-controller-badge { width: var(--ka-space-34); min-width: var(--ka-space-34); justify-content: center; padding-inline: 0; }
   .phone-game-page .ka-controller-shell .ka-controller-badge-label { display: none; }
   .phone-game-page .ka-controller-shell .ka-controller-badge::after { content: attr(data-short-label); }
+}
+
+@media (orientation: landscape) and (max-width: 667px) {
+  .phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { font-size: var(--ka-phone-type-13); }
 }

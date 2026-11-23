@@ -1,0 +1,772 @@
+[
+  {
+    "realSeconds": 5.203217707999997,
+    "gameSeconds": 5.2,
+    "gameSecondsPerRealSecond": 0.999381592664276,
+    "tick": 3177,
+    "remaining": 9423,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 56855
+    }
+  },
+  {
+    "realSeconds": 5.178161209000005,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 1.0009988341661398,
+    "tick": 3488,
+    "remaining": 9112,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 62034
+    }
+  },
+  {
+    "realSeconds": 5.175484083000003,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 1.001516621480706,
+    "tick": 3799,
+    "remaining": 8801,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 67209
+    }
+  },
+  {
+    "realSeconds": 5.2736391249999865,
+    "gameSeconds": 5.25,
+    "gameSecondsPerRealSecond": 0.9955174928659938,
+    "tick": 4114,
+    "remaining": 8486,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 72483
+    }
+  },
+  {
+    "realSeconds": 5.178689000000013,
+    "gameSeconds": 5.166666666666667,
+    "gameSecondsPerRealSecond": 0.9976784986830942,
+    "tick": 4424,
+    "remaining": 8176,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 77661
+    }
+  },
+  {
+    "realSeconds": 5.141382457999993,
+    "gameSeconds": 5.133333333333334,
+    "gameSecondsPerRealSecond": 0.9984344435115629,
+    "tick": 4732,
+    "remaining": 7868,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 82803
+    }
+  },
+  {
+    "realSeconds": 5.216724541999996,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 0.9999889058099841,
+    "tick": 5045,
+    "remaining": 7555,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 88020
+    }
+  },
+  {
+    "realSeconds": 5.0788688330000005,
+    "gameSeconds": 5.016666666666667,
+    "gameSecondsPerRealSecond": 0.9877527519653245,
+    "tick": 5346,
+    "remaining": 7254,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 93099
+    }
+  },
+  {
+    "realSeconds": 5.135988084000012,
+    "gameSeconds": 5.133333333333334,
+    "gameSecondsPerRealSecond": 0.9994831080946336,
+    "tick": 5654,
+    "remaining": 6946,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 98234
+    }
+  },
+  {
+    "realSeconds": 5.184751499999998,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.999726473551015,
+    "tick": 5965,
+    "remaining": 6635,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 103419
+    }
+  },
+  {
+    "realSeconds": 5.19189158299999,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.9983516124075705,
+    "tick": 6276,
+    "remaining": 6324,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 108611
+    }
+  },
+  {
+    "realSeconds": 5.199695292000004,
+    "gameSeconds": 5.2,
+    "gameSecondsPerRealSecond": 1.0000586011261978,
+    "tick": 6588,
+    "remaining": 6012,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 113811
+    }
+  },
+  {
+    "realSeconds": 5.16318475,
+    "gameSeconds": 5.166666666666667,
+    "gameSecondsPerRealSecond": 1.000674373828414,
+    "tick": 6898,
+    "remaining": 5702,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 119006
+    }
+  },
+  {
+    "realSeconds": 5.150605916000001,
+    "gameSeconds": 5.116666666666666,
+    "gameSecondsPerRealSecond": 0.9934106297614608,
+    "tick": 7205,
+    "remaining": 5395,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 124124
+    }
+  },
+  {
+    "realSeconds": 5.219121749999991,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 0.9995295983786305,
+    "tick": 7518,
+    "remaining": 5082,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 129344
+    }
+  },
+  {
+    "realSeconds": 5.205511041999999,
+    "gameSeconds": 5.166666666666667,
+    "gameSecondsPerRealSecond": 0.9925378363392334,
+    "tick": 7828,
+    "remaining": 4772,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 134549
+    }
+  },
+  {
+    "realSeconds": 5.095038500000024,
+    "gameSeconds": 5.05,
+    "gameSecondsPerRealSecond": 0.9911603219484948,
+    "tick": 8131,
+    "remaining": 4469,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 139644
+    }
+  },
+  {
+    "realSeconds": 5.144999666999996,
+    "gameSeconds": 5,
+    "gameSecondsPerRealSecond": 0.9718173612468776,
+    "tick": 8431,
+    "remaining": 4169,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 144913
+    }
+  },
+  {
+    "realSeconds": 5.297395790999988,
+    "gameSeconds": 5.25,
+    "gameSecondsPerRealSecond": 0.9910530017257704,
+    "tick": 8746,
+    "remaining": 3854,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 150086
+    }
+  },
+  {
+    "realSeconds": 5.264604250000004,
+    "gameSeconds": 5.266666666666667,
+    "gameSecondsPerRealSecond": 1.0003917515104126,
+    "tick": 9062,
+    "remaining": 3538,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 155351
+    }
+  },
+  {
+    "realSeconds": 5.175595958999998,
+    "gameSeconds": 5.166666666666667,
+    "gameSecondsPerRealSecond": 0.9982747315663613,
+    "tick": 9372,
+    "remaining": 3228,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 160527
+    }
+  },
+  {
+    "realSeconds": 5.191927790999995,
+    "gameSeconds": 5.166666666666667,
+    "gameSecondsPerRealSecond": 0.9951345385856257,
+    "tick": 9682,
+    "remaining": 2918,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 165786
+    }
+  },
+  {
+    "realSeconds": 5.205905834000005,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.9956640589771623,
+    "tick": 9993,
+    "remaining": 2607,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 170925
+    }
+  },
+  {
+    "realSeconds": 5.2985441250000145,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 0.9845471781678619,
+    "tick": 10306,
+    "remaining": 2294,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 176223
+    }
+  },
+  {
+    "realSeconds": 5.209706624999992,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 1.0013359757406062,
+    "tick": 10619,
+    "remaining": 1981,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 181433
+    }
+  },
+  {
+    "realSeconds": 5.300474625000002,
+    "gameSeconds": 5.133333333333334,
+    "gameSecondsPerRealSecond": 0.9684667310964311,
+    "tick": 10927,
+    "remaining": 1673,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 186734
+    }
+  },
+  {
+    "realSeconds": 5.304252332999982,
+    "gameSeconds": 5.15,
+    "gameSecondsPerRealSecond": 0.9709191186021989,
+    "tick": 11236,
+    "remaining": 1364,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 192038
+    }
+  },
+  {
+    "realSeconds": 5.254186625000002,
+    "gameSeconds": 5.1,
+    "gameSecondsPerRealSecond": 0.9706545206699806,
+    "tick": 11542,
+    "remaining": 1058,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 197292
+    }
+  },
+  {
+    "realSeconds": 5.2551637080000075,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 0.992674435379675,
+    "tick": 11855,
+    "remaining": 745,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 202547
+    }
+  },
+  {
+    "realSeconds": 5.215549417000002,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 1.0002142151434752,
+    "tick": 12168,
+    "remaining": 432,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 207763
+    }
+  },
+  {
+    "realSeconds": 5.280011375000002,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.9816898042825394,
+    "tick": 12479,
+    "remaining": 121,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 213043
+    }
+  },
+  {
+    "realSeconds": 5.239778667000006,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 0.9955891266020648,
+    "tick": 750,
+    "remaining": 11850,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 234133
+    }
+  },
+  {
+    "realSeconds": 5.076879082999978,
+    "gameSeconds": 5.066666666666666,
+    "gameSecondsPerRealSecond": 0.9979884460184391,
+    "tick": 1054,
+    "remaining": 11546,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 239279
+    }
+  },
+  {
+    "realSeconds": 5.268779167000001,
+    "gameSeconds": 5.283333333333333,
+    "gameSecondsPerRealSecond": 1.0027623413075442,
+    "tick": 1371,
+    "remaining": 11229,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 244478
+    }
+  },
+  {
+    "realSeconds": 5.156166083000018,
+    "gameSeconds": 5.066666666666666,
+    "gameSecondsPerRealSecond": 0.9826422549443407,
+    "tick": 1675,
+    "remaining": 10925,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 249635
+    }
+  },
+  {
+    "realSeconds": 5.193743625000002,
+    "gameSeconds": 5.05,
+    "gameSecondsPerRealSecond": 0.9723236964743321,
+    "tick": 1978,
+    "remaining": 10622,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 254829
+    }
+  },
+  {
+    "realSeconds": 5.22891620800001,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.991282538703348,
+    "tick": 2289,
+    "remaining": 10311,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 260057
+    }
+  },
+  {
+    "realSeconds": 5.160422416999994,
+    "gameSeconds": 5.15,
+    "gameSecondsPerRealSecond": 0.9979803170830243,
+    "tick": 2598,
+    "remaining": 10002,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 265218
+    }
+  },
+  {
+    "realSeconds": 5.151208583,
+    "gameSeconds": 5.15,
+    "gameSecondsPerRealSecond": 0.99976537874937,
+    "tick": 2907,
+    "remaining": 9693,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 270369
+    }
+  },
+  {
+    "realSeconds": 5.336769792000006,
+    "gameSeconds": 5.3,
+    "gameSecondsPerRealSecond": 0.993110103408409,
+    "tick": 3225,
+    "remaining": 9375,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 275706
+    }
+  },
+  {
+    "realSeconds": 5.226804166999995,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.9916830950083956,
+    "tick": 3536,
+    "remaining": 9064,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 280932
+    }
+  },
+  {
+    "realSeconds": 5.274632500000007,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.9826908952108657,
+    "tick": 3847,
+    "remaining": 8753,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 286207
+    }
+  },
+  {
+    "realSeconds": 5.261949749999971,
+    "gameSeconds": 5.35,
+    "gameSecondsPerRealSecond": 1.016733388607527,
+    "tick": 4168,
+    "remaining": 8432,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 291469
+    }
+  },
+  {
+    "realSeconds": 5.172112499999988,
+    "gameSeconds": 5.116666666666666,
+    "gameSecondsPerRealSecond": 0.9892798477733572,
+    "tick": 4475,
+    "remaining": 8125,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 296641
+    }
+  },
+  {
+    "realSeconds": 5.2712425410000145,
+    "gameSeconds": 5.283333333333333,
+    "gameSecondsPerRealSecond": 1.0022937271884713,
+    "tick": 4792,
+    "remaining": 7808,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 301912
+    }
+  },
+  {
+    "realSeconds": 5.140122000000032,
+    "gameSeconds": 5.066666666666666,
+    "gameSecondsPerRealSecond": 0.9857094183108174,
+    "tick": 5096,
+    "remaining": 7504,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 307053
+    }
+  },
+  {
+    "realSeconds": 5.201736749999982,
+    "gameSeconds": 5.2,
+    "gameSecondsPerRealSecond": 0.9996661211277211,
+    "tick": 5408,
+    "remaining": 7192,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 312254
+    }
+  },
+  {
+    "realSeconds": 5.34951566699997,
+    "gameSeconds": 5.35,
+    "gameSecondsPerRealSecond": 1.000090537729054,
+    "tick": 5729,
+    "remaining": 6871,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 317604
+    }
+  },
+  {
+    "realSeconds": 5.1596549170000365,
+    "gameSeconds": 5.166666666666667,
+    "gameSecondsPerRealSecond": 1.001358957096826,
+    "tick": 6039,
+    "remaining": 6561,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 322763
+    }
+  },
+  {
+    "realSeconds": 5.155595290999976,
+    "gameSeconds": 5.116666666666666,
+    "gameSecondsPerRealSecond": 0.992449247441655,
+    "tick": 6346,
+    "remaining": 6254,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 327919
+    }
+  },
+  {
+    "realSeconds": 5.186370750000002,
+    "gameSeconds": 5.15,
+    "gameSecondsPerRealSecond": 0.992987244500405,
+    "tick": 6655,
+    "remaining": 5945,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 333105
+    }
+  },
+  {
+    "realSeconds": 5.221336125000031,
+    "gameSeconds": 5.216666666666667,
+    "gameSecondsPerRealSecond": 0.9991056966604762,
+    "tick": 6968,
+    "remaining": 5632,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 338327
+    }
+  },
+  {
+    "realSeconds": 5.145454749999975,
+    "gameSeconds": 5.116666666666666,
+    "gameSecondsPerRealSecond": 0.9944051430374917,
+    "tick": 7275,
+    "remaining": 5325,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 343516
+    }
+  },
+  {
+    "realSeconds": 5.239559958999976,
+    "gameSeconds": 5.25,
+    "gameSecondsPerRealSecond": 1.0019925415648867,
+    "tick": 7590,
+    "remaining": 5010,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 348712
+    }
+  },
+  {
+    "realSeconds": 5.151721250000002,
+    "gameSeconds": 5.033333333333333,
+    "gameSecondsPerRealSecond": 0.9770197355560204,
+    "tick": 7892,
+    "remaining": 4708,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 353864
+    }
+  },
+  {
+    "realSeconds": 5.336708250000025,
+    "gameSeconds": 5.333333333333333,
+    "gameSecondsPerRealSecond": 0.9993676033036485,
+    "tick": 8212,
+    "remaining": 4388,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 359200
+    }
+  },
+  {
+    "realSeconds": 5.212644582999987,
+    "gameSeconds": 5.2,
+    "gameSecondsPerRealSecond": 0.9975742480043193,
+    "tick": 8524,
+    "remaining": 4076,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 364413
+    }
+  },
+  {
+    "realSeconds": 5.189208542000037,
+    "gameSeconds": 5.15,
+    "gameSecondsPerRealSecond": 0.9924442153976482,
+    "tick": 8833,
+    "remaining": 3767,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 369602
+    }
+  },
+  {
+    "realSeconds": 5.350266165999987,
+    "gameSeconds": 5.333333333333333,
+    "gameSecondsPerRealSecond": 0.9968351420020449,
+    "tick": 9153,
+    "remaining": 3447,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 374952
+    }
+  },
+  {
+    "realSeconds": 5.180353999999992,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 1.0005751215714875,
+    "tick": 9464,
+    "remaining": 3136,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 380133
+    }
+  },
+  {
+    "realSeconds": 5.200719792000018,
+    "gameSeconds": 5.183333333333334,
+    "gameSecondsPerRealSecond": 0.996656913011651,
+    "tick": 9775,
+    "remaining": 2825,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 385333
+    }
+  },
+  {
+    "realSeconds": 5.246201291999954,
+    "gameSeconds": 4.933333333333334,
+    "gameSecondsPerRealSecond": 0.9403629519241438,
+    "tick": 10071,
+    "remaining": 2529,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 390580
+    }
+  },
+  {
+    "realSeconds": 5.265205375000019,
+    "gameSeconds": 4.8,
+    "gameSecondsPerRealSecond": 0.9116453505861549,
+    "tick": 10359,
+    "remaining": 2241,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 395845
+    }
+  },
+  {
+    "realSeconds": 5.289788416000025,
+    "gameSeconds": 5.15,
+    "gameSecondsPerRealSecond": 0.9735739116564271,
+    "tick": 10668,
+    "remaining": 1932,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 401135
+    }
+  },
+  {
+    "realSeconds": 5.249697749999992,
+    "gameSeconds": 5.033333333333333,
+    "gameSecondsPerRealSecond": 0.9587853573728775,
+    "tick": 10970,
+    "remaining": 1630,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 406385
+    }
+  },
+  {
+    "realSeconds": 5.430595749999979,
+    "gameSeconds": 4.6,
+    "gameSecondsPerRealSecond": 0.8470525540406902,
+    "tick": 11246,
+    "remaining": 1354,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 411815
+    }
+  },
+  {
+    "realSeconds": 5.226160374999978,
+    "gameSeconds": 4.25,
+    "gameSecondsPerRealSecond": 0.8132165289703759,
+    "tick": 11501,
+    "remaining": 1099,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 417042
+    }
+  },
+  {
+    "realSeconds": 5.381830334000057,
+    "gameSeconds": 4.45,
+    "gameSecondsPerRealSecond": 0.8268562410611202,
+    "tick": 11768,
+    "remaining": 832,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 422424
+    }
+  },
+  {
+    "realSeconds": 5.37401529099996,
+    "gameSeconds": 4.583333333333333,
+    "gameSecondsPerRealSecond": 0.8528694254013739,
+    "tick": 12043,
+    "remaining": 557,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 427797
+    }
+  },
+  {
+    "realSeconds": 5.189370834000001,
+    "gameSeconds": 4.95,
+    "gameSecondsPerRealSecond": 0.953872860187274,
+    "tick": 12340,
+    "remaining": 260,
+    "document": {
+      "visibility": "visible",
+      "browserNow": 432987
+    }
+  }
+]

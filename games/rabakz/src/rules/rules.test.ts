@@ -228,7 +228,7 @@ describe('Rabakz rules', () => {
     state = rabakz.join(state, newcomer);
     state = rabakz.leave(state, state.players[0]?.info.id ?? '');
     const layout = rabakz.controllerLayout(state, newcomer.id);
-    expect(layout.controls).toEqual([]);
+    expect(layout.controls).toEqual([{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]);
     state = tick(state, [], 'continue');
     expect(state.players[0]?.eligible).toBe(true);
     expect(state.round).toBe(1);

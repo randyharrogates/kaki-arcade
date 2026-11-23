@@ -1,3 +1,4 @@
+import type { Layout } from './phone-placement-types';
 // The controller layout schema and the private view schema (PLAT-031, CTRL-002, CTRL-003).
 //
 // A game never draws on a phone. It says which parts it wants, as plain data; the controller
@@ -56,6 +57,7 @@ interface ControlBase {
 /** The left stick. Read it from `frame.axes[AXIS.STICK_X]` and `[AXIS.STICK_Y]`. */
 export interface StickControl extends ControlBase {
   readonly kind: 'stick';
+  readonly disabled?: boolean;
 }
 /** The D-pad. Read `BUTTON.DPAD_UP`, `DPAD_DOWN`, `DPAD_LEFT` and `DPAD_RIGHT` from the frame. */
 export interface DpadControl extends ControlBase {
@@ -69,7 +71,7 @@ export interface ButtonControl extends ControlBase {
   readonly label: string;
   /** Overrides the colour the theme gives this button. */
   readonly colour?: ColourToken;
-  /** Drawn but dimmed; the press still arrives in the frame and the game ignores it. */
+  /** Drawn but dimmed; the kit silently drops input, with no haptic or press scale. */
   readonly disabled?: boolean;
 }
 /** One shake model: read wire bit 11 (BUTTON.SHAKE). `button` is the accessible alternative, which must also be in the layout (CTRL-007). */
@@ -170,6 +172,9 @@ export type LayoutControl =
   | CardsControl
   | TextControl;
 export interface ControllerLayout {
+  /** D-454: only private choices replace the standard controller. */
+  readonly privatePick?: boolean; readonly portraitRemote?: boolean;
+  readonly feedback?: 'success' | 'error';
   /**
    * A whole number per player that never decreases during a match. Advance it when tap
    * meaning changes; presentation and disabled-state updates may also advance it.
@@ -237,6 +242,8 @@ export const PHONE = {
   columnGap: 21,
   rowGap: 13,
   gridGap: 8,
+  /** CTRL-001: compact schema gap mirrors space[5]; the interface stays UI-independent. */
+  compactGap: 5,
   /** FLOOR (D-051): a face button is at least 110 px. */
   face: 110,
   /** FLOOR (D-053): any other control tapped during play is at least 89 px wide, 68 px tall. */
@@ -308,7 +315,7 @@ const TONES: readonly string[] = ['title', 'body', 'note'];
 const SWIPES: readonly string[] = ['up', 'down', 'left', 'right'];
 const AUDIENCES: readonly string[] = ['everyone', 'leader', 'not-leader'];
 const CONTROL_KEYS: Record<LayoutControl['kind'], readonly string[]> = {
-  stick: [],
+  stick: ['disabled'],
   dpad: [],
   button: ['button', 'label', 'colour', 'disabled'],
   shake: ['button'],
@@ -477,6 +484,8 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
       if (!isWhole(control.totalMs, 1) || !isWhole(control.remainingMs, 0) || control.remainingMs > control.totalMs) problems.add(where, 'timer requires whole milliseconds within totalMs');
       break;
     case 'stick':
+      problems.flag(`${where} disabled`, control.disabled);
+      break;
     case 'dpad':
     case 'tilt':
       break;
@@ -552,11 +561,14 @@ export function checkLayout(layout: unknown): string[] {
   if (notJson !== null) return [notJson];
   if (!isObject(layout)) return ['layout: must be an object'];
   const problems = new Problems();
-  problems.keys('layout', layout, ['revision', 'inputEpoch', 'controls']);
+  problems.keys('layout', layout, ['revision', 'inputEpoch', 'privatePick', 'portraitRemote', 'feedback', 'controls']);
   if (!isWhole(layout.revision, 0))
     problems.add('layout', 'revision must be a whole number of at least 0');
   if (layout.inputEpoch !== undefined && !isWhole(layout.inputEpoch, 0))
     problems.add('layout', 'inputEpoch must be a whole number of at least 0');
+  problems.flag('layout privatePick', layout.privatePick);
+  problems.flag('layout portraitRemote', layout.portraitRemote);
+  problems.oneOf('layout feedback', layout.feedback, ['success', 'error'], false);
   const controls = layout.controls;
   if (!Array.isArray(controls)) {
     problems.add('layout', 'controls must be a list');
@@ -724,8 +736,7 @@ function inAudience(
 export function layoutFor(layout: ControllerLayout, isLeader: boolean): ControllerLayout {
   if (layout.controls.every((control) => inAudience(control, isLeader))) return layout;
   return {
-    revision: layout.revision,
-    ...(layout.inputEpoch === undefined ? {} : { inputEpoch: layout.inputEpoch }),
+    ...layout,
     controls: layout.controls.filter((control) => inAudience(control, isLeader)),
   };
 }
@@ -867,6 +878,7 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
     return { ...body, width: Math.max(PHONE.play.width, body.width), height, fits: body.fits && height <= PHONE.play.height,
       problems: [...body.problems, ...(height > PHONE.play.height ? ['timer row exceeds phone height'] : [])] };
   }
+  const standard = layout.controls.some(c => c.kind === 'stick') && layout.controls.filter(c => c.kind === 'button' && c.button.startsWith('face')).length === 4;
   const moving: Box[] = [];
   const panel: ((width: number) => Box)[] = [];
   const words: ((width: number) => number)[] = [];
@@ -876,8 +888,8 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
     words.push((width) => textHeight(text, tone, width));
   };
   const addCards = (what: string, cards: readonly CardItem[], tappable: boolean): void => {
-    const box = cardsBox(what, cards.length, tappable ? PHONE.cardTappable : PHONE.card);
-    panel.push(() => box);
+    const box = cardsBox(what, cards.length, tappable ? PHONE.cardTappable : standard ? { width: PHONE.tappable, height: Math.ceil(PHONE.tappable * PHONE.card.height / PHONE.card.width) } : PHONE.card);
+    panel.push(() => standard && !tappable ? { ...box, width: box.width - Math.max(0, cards.length - 1) * (PHONE.rowGap - PHONE.compactGap) } : box);
   };
   for (const control of layout.controls) {
     if (control.id === 'header-heading' && control.kind === 'text' || control.id === 'header-action' && control.kind === 'options' && control.options.length === 1) continue;
@@ -981,7 +993,7 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
       sides.length +
       (hasPanel ? (separatePanels ? Math.max(1, panel.length) : 1) : 0) +
       (wordsColumn ? 1 : 0);
-    const gaps = Math.max(0, columns - 1) * PHONE.columnGap;
+    const gaps = Math.max(0, columns - 1) * (standard ? PHONE.compactGap : PHONE.columnGap);
     const wordsWidth = wordsColumn ? PHONE.infoColumn : 0;
     const room = PHONE.play.width - sideWidth - wordsWidth - gaps;
     const problems: string[] = [];
@@ -1204,4 +1216,26 @@ export function tapSignature(layout: ControllerLayout, ignoreLabels = false): st
     }
   }
   return JSON.stringify(parts);
+}
+
+/** CTRL-001/002: reserve the same stick and face slots, including unused controls.
+ * Private pick layouts deliberately do not call this helper. Audience filtering must
+ * happen before completing a phone layout so a hidden face becomes an unused slot.
+ */
+export function standardController<T extends Layout>(layout: T): T {
+  const controls = layout.controls.filter(c => c.kind !== 'dpad');
+  if (!controls.some(c => c.kind === 'stick')) controls.push({ kind: 'stick', id: 'unused-stick', disabled: true });
+  for (const button of ['face-right', 'face-bottom', 'face-left', 'face-top'] as const) {
+    if (!controls.some(c => c.kind === 'button' && c.button === button))
+      controls.push({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true });
+  }
+  return controls.length === layout.controls.length && !layout.controls.some(c => c.kind === 'dpad') ? layout : { ...layout, controls };
+}
+
+
+/** CTRL-001 / D-454: the single audience and completion boundary for phones. */
+export function phoneLayout(layout: Layout, { leader }: { leader: boolean }): Layout {
+  const controls = layout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
+  const filtered = { ...layout, controls };
+  return layout.privatePick ? filtered : standardController(filtered);
 }

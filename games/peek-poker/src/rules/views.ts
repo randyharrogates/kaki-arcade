@@ -1,3 +1,4 @@
+import { standardController } from '@kaki/platform/layout';
 import { must } from './invariant';
 import type { ControllerLayout, JsonValue, PrivateView, Results, Secret } from '@kaki/platform';
 import { STEPS_PER_SECOND } from '@kaki/platform';
@@ -7,13 +8,17 @@ import { rankedHands } from './round';
 import type { State } from './state';
 
 export function controllerLayout(state: State, id: string): ControllerLayout {
+  const layout = phaseLayout(state, id);
+  return layout.privatePick ? layout : standardController(layout);
+}
+function phaseLayout(state: State, id: string): ControllerLayout {
   const p = state.players.find((p) => p.info.id === id);
   const revision = p?.revision ?? 0;
   if (p === undefined || p.waiting) {
     return { revision, controls: [{ kind: 'text', id: 'wait', text: 'You join at the next round' }] };
   }
   if (state.phase === 'pick' && !p.locked) {
-    return { revision, controls: [
+    return { revision, privatePick: true, controls: [
       { kind: 'grid', id: 'grid', rows: 4, cols: 4,
         cells: Array.from({ length: 16 }, (_, i) => ({
           faceDown: true, state: p.picks.includes(i) ? 'selected' : 'plain',
@@ -28,7 +33,7 @@ export function controllerLayout(state: State, id: string): ControllerLayout {
   const text = state.phase === 'memorise' ? 'Watch the TV' :
     state.phase === 'swap' ? 'Watch the TV' : state.phase === 'pick' ? 'Locked in' :
     state.phase === 'scoreboard' ? 'Scores on the TV' : 'Match over';
-  return { revision, controls: [{ kind: 'text', id: 'watch', text, tone: 'title' }] };
+  return { revision, ...(state.phase === 'pick' && p.locked ? { feedback: 'success' as const } : {}), controls: [{ kind: 'text', id: 'watch', text, tone: 'title' }] };
 }
 
 export function privateView(state: State, id: string): PrivateView | null {

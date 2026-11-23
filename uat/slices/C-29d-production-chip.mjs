@@ -62,7 +62,7 @@ export default async function productionChip(h) {
           await h.waitSeated(phone, `Player ${String(index + 1)}`);
         }
         const leader = phones[0]; assert.ok(leader);
-        await budgetStep(h, 'click Pick a game', () => leader.getByRole('button', { name: 'Pick a game', exact: true }).click());
+        await budgetStep(h, 'click Pick a game', () => leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click());
         for (let n = 0; n < 3 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); n++) {
           await tvAction(h, leader, 'Next');
         }

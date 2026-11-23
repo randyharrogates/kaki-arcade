@@ -118,7 +118,7 @@ it('PLAT-008 PP-013 late seat has no cards or picks until next round and starts 
   t.session.updateRoom(joinRoom(t.room, 3));
   expect(t.session.state?.players[2]).toMatchObject({ score: 0, waiting: true, joinedMidGame: true });
   expect(t.session.state?.players.slice(0, 2).map(p => p.score)).toEqual(existing);
-  expect(t.transport.lastLayout.get('c3')?.controls.map(c => c.id)).toEqual(['wait']);
+  expect(t.transport.lastLayout.get('c3')?.controls.map(c => c.id)).toEqual(['wait', 'unused-stick', 'unused-face-right', 'unused-face-bottom', 'unused-face-left', 'unused-face-top']);
   t.transport.tap('c3', 'grid', 1); t.step();
   expect(t.session.state?.players[2]?.picks).toEqual([]);
   for (let i = 0; i < 6000 && t.session.state?.round === 1; i++) t.step();

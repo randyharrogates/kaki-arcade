@@ -106,13 +106,25 @@ export async function localFetch(url: string, init?: RequestInit): Promise<Respo
 
 export async function ready(url: string, check: () => void, signal: AbortSignal, timeoutMs = 60000, accepts: (response: Response) => Promise<boolean> = response => Promise.resolve(response.ok)) {
   const deadline = Date.now() + timeoutMs;
+  let last = 'no HTTP response';
   while (Date.now() < deadline) {
     signal.throwIfAborted(); check();
-    try { const response = await localFetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) }); const accepted = await accepts(response); if (!response.bodyUsed) await response.body?.cancel(); check(); if (accepted) return; }
-    catch { signal.throwIfAborted(); }
+    try {
+      const response = await localFetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) });
+      const accepted = await accepts(response);
+      last = `HTTP ${String(response.status)}, content-type=${response.headers.get('content-type') ?? 'absent'}, readiness predicate=${String(accepted)}`;
+      if (!response.bodyUsed) await response.body?.cancel();
+      if (accepted) { check(); return; }
+    } catch (error) {
+      signal.throwIfAborted();
+      const cause = error instanceof Error ? error.cause : undefined;
+      last = `request failed (${error instanceof Error ? error.name : 'unknown'}; code=${String(cause && typeof cause === 'object' ? Reflect.get(cause, 'code') : 'unavailable')})`;
+    }
+    // Process failures must never be swallowed by the HTTP retry catch.
+    check();
     await delay(200, undefined, { signal });
   }
-  throw new Error(`Readiness timed out: ${url}`);
+  throw new Error(`Readiness timed out: ${url}; ${last}; server was started but did not satisfy its readiness predicate`);
 }
 export function evidenceName(step: number, target: string, name: string) {
   if (!Number.isInteger(step) || step < 1) throw new Error('Invalid evidence step');

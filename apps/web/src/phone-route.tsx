@@ -1,7 +1,7 @@
 import { PhoneMenuPanel, PhoneMenuHeading, PhoneMenuStats } from './phone-menu-panel';
 import { menuScreen, controllerLayout, selectionStatus, scoreboardRemote, gameplayWatchHeading } from './menu-controller';
 import { TEAM_LABELS } from '@kaki/platform';
-import { isSelectionRemote, phoneHeaderHeading } from './phone-heading';
+import { phoneHeaderHeading } from './phone-heading';
 import '../../../packages/controller-kit/src/layout.css';
 import '../../../games/rabakz/controller.css';
 import '../../../packages/controller-kit/src/buttons.css';
@@ -11,10 +11,9 @@ import { createPortal } from 'preact/compat';
 import { installPhoneFullscreen } from './phone-fullscreen';
 import { pageWake, shellAfterWake } from './phone-wake';
 import type { LayoutOutput } from '@kaki/controller-kit';
-import { ControllerShell, LayoutEngine } from '@kaki/controller-kit';
+import { ControllerShell, LayoutEngine, phoneFeedback } from '@kaki/controller-kit';
 import '@kaki/controller-kit/shell.css';
 import { pickerAnnouncement } from './picker-announcement';
-import { duration } from '@kaki/ui';
 import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { createPhone, phoneView, phoneController } from './phone';
 import type { PhoneView } from './phone';
@@ -28,6 +27,14 @@ export function PhonePage() {
   const params = new URLSearchParams(location.search);
   const [view, setView] = useState<PhoneView>(() => phoneView('entry', { code: params.get('code') ?? '' }));
   useEffect(() => { if (view.picker?.game?.id && view.picker.screen !== 'picker' && view.picker.screen !== 'lobby') void preloadControllerImages(view.picker.game.id).catch(() => { /* The controller retries; labelled controls remain usable. */ }); }, [view.picker?.game?.id, view.picker?.screen]);
+  // Keep acknowledgement identity above GameController: shell remounts must not buzz again.
+  const feedbackSeen = useRef<string | null>(null);
+  useEffect(() => {
+    const cue = view.gameLayout?.feedback;
+    const key = `${view.picker?.game?.id ?? ''}:${String(view.gameLayout?.revision)}:${String(view.gameLayout?.inputEpoch)}:${cue ?? ''}`;
+    if (!cue) feedbackSeen.current = null;
+    else if (feedbackSeen.current !== key) { feedbackSeen.current = key; phoneFeedback(cue); }
+  }, [view.gameLayout, view.picker?.game?.id]);
   const [code, setCode] = useState(params.get('code') ?? '');
   const [name, setName] = useState('');
   const lastView = useRef(view);
@@ -91,23 +98,22 @@ export function PhonePage() {
   const announcement = pickerAnnouncement(view);
   const teamAnnouncement = ownTeam === undefined ? '' : ` Your team is ${TEAM_LABELS[ownTeam]}. ${view.teamSetup?.notice ?? ''}`;
   const form = view.action === 'Join' && !view.renaming;
-  const feedback = (): void => { if ('vibrate' in navigator) navigator.vibrate(duration.fast); };
-  if (view.rejoinSeats) return <main ref={setPage} class="phone-page ka-surface" data-theme="console"><section class="phone-join ka-panel"><h1>Are you one of these players?</h1><div class="phone-fields">{view.rejoinSeats.map(player => <button class="ka-panel ka-pressable rejoin-choice" key={player.seat} onClick={() => { phone.current?.claimSeat(player.seat); }}><span class="rejoin-colour" style={{ background: `var(--ka-seat-${String(player.colour + 1)})` }}>{player.seat}</span>{player.name}</button>)}<button class="ka-panel ka-pressable" onClick={() => { phone.current?.claimSeat(null); }}>I'm new</button></div></section></main>;
-  if (controller && wakeReady) return <GameController removePlayer={seat => { phone.current?.removePlayer(seat); }} leave={() => { phone.current?.leave(); }} sessionCommand={action => { phone.current?.sessionCommand(action); }} controller={controller} view={view} send={output => { phone.current?.controllerInput(output); }}/>;
+  if (view.rejoinSeats) return <main ref={setPage} class="phone-page ka-surface" data-theme="console"><section class="phone-join ka-panel"><h1>Are you one of these players?</h1><div class="phone-fields">{view.rejoinSeats.map(player => <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable rejoin-choice" key={player.seat} onClick={() => { phone.current?.claimSeat(player.seat); }}><span class="rejoin-colour" style={{ background: `var(--ka-seat-${String(player.colour + 1)})` }}>{player.seat}</span>{player.name}</button>)}<button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { phone.current?.claimSeat(null); }}>I'm new</button></div></section></main>;
+  if (controller && wakeReady) return <GameController removePlayer={seat => { phone.current?.removePlayer(seat); }} leave={() => { phone.current?.leave(); }} sessionCommand={action => { phone.current?.sessionCommand(action); }} lobbyAction={action => { if (action === 'settings') phone.current?.consoleSettings('open'); else { setName(view.name); phone.current?.changeName(); } }} controller={controller} view={view} send={output => { phone.current?.controllerInput(output); }}/>;
   return <main ref={setPage} class="phone-page ka-surface" data-seated={view.seat !== null} data-setup={view.leader && view.teamSetup?.screen === 'choice' && picker?.screen === 'start'} data-theme={view.theme} data-results={results} data-leader={view.leader} aria-label="Phone lobby">
     <PhoneLive announcement={announcement}><span>{teamAnnouncement}</span></PhoneLive>
-    {view.seat !== null && <header class="phone-id"><span class="phone-badge" style={{ backgroundColor: view.colour }}>{view.seat}</span><strong>{view.name}</strong><span class="phone-connection" role="img" aria-label={view.connected ? 'Connected' : 'Disconnected'} data-connected={view.connected}><Icon kind={view.connected ? 'good' : 'weak'}/><span aria-hidden="true">{view.connected ? 'Connected' : 'Disconnected'}{ownTeam === undefined ? '' : ` · on ${TEAM_LABELS[ownTeam]}`}</span></span><button class="phone-leave ka-panel ka-pressable" onClick={() => { feedback(); phone.current?.leave(); }}>Leave</button></header>}
+    {view.seat !== null && <header class="phone-id"><span class="phone-badge" style={{ backgroundColor: view.colour }}>{view.seat}</span><strong>{view.name}</strong><span class="phone-connection" role="status" aria-label={view.connected ? 'Connected' : 'Disconnected'} data-connected={view.connected}><Icon kind={view.connected ? 'good' : 'weak'}/><span aria-hidden="true">{view.connected ? 'Connected' : 'Disconnected'}{ownTeam === undefined ? '' : ` · on ${TEAM_LABELS[ownTeam]}`}</span></span><button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="phone-leave ka-panel ka-pressable" onClick={() => { phone.current?.leave(); }}>Leave</button></header>}
     <Overlap fade identity={view.settings ? 'settings' : view.teamSetup?.screen === 'teams' ? 'teams' : results ? 'results' : picker && picker.screen !== 'lobby' ? 'picker' : view.renaming ? 'rename' : form ? 'form' : 'lobby'}>{() => view.connected && view.leader && view.settings ? <section class="phone-settings" aria-label="TV Settings">
       <div class="phone-status" aria-live="polite"><h2>TV Settings</h2><strong>{['Detail level', 'Music', 'Effects'][view.settings.selected]}</strong><output>{view.settings.selected === 0 ? view.settings.detail : `${String(view.settings.selected === 1 ? view.settings.music : view.settings.effects)}%`}</output></div>
-      <div class="phone-settings-controls">{([['previous', '↑ Previous'], ['next', '↓ Next'], ['lower', '−'], ['raise', '+'], ['close', 'Back']] as const).map(([action, label]) => <button class="ka-panel ka-pressable" aria-label={action === 'lower' ? 'Decrease' : action === 'raise' ? 'Increase' : label} onClick={() => { feedback(); phone.current?.consoleSettings(action); }}>{label}</button>)}</div>
+      <div class="phone-settings-controls">{([['previous', '↑ Previous'], ['next', '↓ Next'], ['lower', '−'], ['raise', '+'], ['close', 'Back']] as const).map(([action, label]) => <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" aria-label={action === 'lower' ? 'Decrease' : action === 'raise' ? 'Increase' : label} onClick={() => { phone.current?.consoleSettings(action); }}>{label}</button>)}</div>
     </section> : view.renaming ? <section class="phone-join ka-panel">
       <div class="phone-intro"><h1>Change your name</h1></div>
-      <form class="phone-fields" onSubmit={event => { event.preventDefault(); feedback(); phone.current?.saveName(name); }}>
+      <form class="phone-fields" onSubmit={event => { event.preventDefault(); phone.current?.saveName(name); }}>
         <label for="rename">Your name</label>
         <input id="rename" class="ka-panel" value={name} autoFocus ref={element => { element?.focus(); }} onInput={event => { setName(event.currentTarget.value); }}/>
         <div class="phone-actions">
-          <button type="submit" class="ka-panel ka-pressable">Save name</button>
-          <button type="button" class="ka-panel ka-pressable" onClick={() => { setName(view.name); phone.current?.cancelName(); }}>Cancel</button>
+          <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} type="submit" class="ka-panel ka-pressable">Save name</button>
+          <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} type="button" class="ka-panel ka-pressable" onClick={() => { setName(view.name); phone.current?.cancelName(); }}>Cancel</button>
         </div>
         {view.state !== 'rename' && view.state !== 'lobby' && <p>{view.title}. {view.detail}</p>}
       </form>
@@ -115,7 +121,7 @@ export function PhonePage() {
       <div class="phone-status picker-status"><h2>{picker.screen === 'starting' ? `Starting ${picker.game?.name ?? 'the game'}` : view.leader ? picker.screen === 'start' ? 'Ready to start?' : 'You choose the game' : picker.screen === 'start' ? `${picker.leaderName ?? 'The leader'} starts the game` : `${picker.leaderName ?? 'The leader'} is choosing`}</h2><p>Watch the TV.</p><strong>{picker.screen !== 'starting' && !picker.failed && picker.game?.name}{picker.reason && <span class="phone-picker-reason"><Icon kind="weak"/>{picker.reason}</span>}</strong></div>
     </section> : results ? <section class="phone-picker phone-results-picker"><div class="phone-status phone-results"><h2>Results</h2>{view.resultStats?.map(stat => <p key={stat.label}>{stat.label} <strong>{stat.value}</strong></p>)}<p>Watch the TV.</p></div></section> : form ? <section class="phone-join ka-panel">
       <div class="phone-intro"><h1>Kaki Arcade</h1><p>Join the room on the TV</p></div>
-      <form class="phone-fields" onSubmit={event => { event.preventDefault(); feedback(); phone.current?.join(code, name); }}>
+      <form class="phone-fields" onSubmit={event => { event.preventDefault(); phone.current?.join(code, name); }}>
         <label for="room-code">Room code</label>
         <input onPointerDown={event => {
           // PERF-020: observational only; the cold-load probe dispatches after paint.
@@ -123,27 +129,27 @@ export function PhonePage() {
         }} id="room-code" name="code" class="phone-code ka-panel" value={code} onInput={event => { setCode(event.currentTarget.value); }} autoCapitalize="characters" autoCorrect="off" spellcheck={false} enterKeyHint="next" aria-describedby="code-help"/>
         <span id="code-help" class="phone-help">8 characters, as shown on the TV</span>
         <label for="nickname">Your name</label>
-        <div class="phone-name-row"><input id="nickname" name="nickname" class="ka-panel" value={name} onInput={event => { setName(event.currentTarget.value); }} autoComplete="nickname" enterKeyHint="go" aria-describedby="name-help"/><button class="ka-panel ka-pressable" type="submit">Join</button></div>
+        <div class="phone-name-row"><input id="nickname" name="nickname" class="ka-panel" value={name} onInput={event => { setName(event.currentTarget.value); }} autoComplete="nickname" enterKeyHint="go" aria-describedby="name-help"/><button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" type="submit">Join</button></div>
         <span id="name-help" class="phone-help">1 to 12 visible characters</span>
         <div class="phone-feedback">{view.state !== 'entry' && <><strong>{view.title}</strong><p>{view.detail}</p></>}</div>
       </form>
     </section> : <section class="phone-lobby" data-players={view.connected && view.leader} data-seated={view.seat !== null} data-setup={view.teamSetup?.screen === 'choice' && picker?.screen === 'start'}>
       {view.connected && view.leader && <PhonePlayers players={view.players ?? []} ownSeat={view.seat} remove={seat => { phone.current?.removePlayer(seat); }}/>}
       <div class="phone-message">{view.leader && <strong class="phone-leader">You’re the leader</strong>}<Overlap fade identity={view.state}><div class="phone-status"><h2>{view.title}</h2><p>{view.detail}</p></div></Overlap>
-        {view.connected && view.leader && picker?.screen === 'lobby' && <div class="phone-actions phone-lobby-actions"><button class="ka-panel ka-pressable" onClick={() => { feedback(); phone.current?.pickerInput('open'); }}>Pick a game</button><button class="ka-panel ka-pressable" onClick={() => { feedback(); phone.current?.consoleSettings('open'); }}>Settings</button></div>}
-        {(view.connected || ['waiting-for-lobby', 'hold-over'].includes(view.state)) && <div class="phone-actions">{view.connected && <button class="ka-panel ka-pressable" onClick={() => { setName(view.name); feedback(); phone.current?.changeName(); }}>Change name</button>}{view.seat === null && <button class="ka-panel ka-pressable phone-leave" onClick={() => { feedback(); phone.current?.leave(); }}>Leave</button>}</div>}
-        {view.action && <button class="ka-panel ka-pressable" onClick={() => { feedback(); if (view.action === 'Reload') location.reload(); else if (view.action === 'Try again') phone.current?.retry(); else if (view.action === 'Join again') phone.current?.rejoin(); else phone.current?.edit(); }}>{view.action}</button>}
+        {view.connected && view.leader && picker?.screen === 'lobby' && <div class="phone-actions phone-lobby-actions"><button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { phone.current?.pickerInput('open'); }}>Pick a game</button><button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { phone.current?.consoleSettings('open'); }}>Settings</button></div>}
+        {(view.connected || ['waiting-for-lobby', 'hold-over'].includes(view.state)) && <div class="phone-actions">{view.connected && <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { setName(view.name); phone.current?.changeName(); }}>Change name</button>}{view.seat === null && <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable phone-leave" onClick={() => { phone.current?.leave(); }}>Leave</button>}</div>}
+        {view.action && <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { if (view.action === 'Reload') location.reload(); else if (view.action === 'Try again') phone.current?.retry(); else if (view.action === 'Join again') phone.current?.rejoin(); else phone.current?.edit(); }}>{view.action}</button>}
       </div>
     </section>}</Overlap>
   </main>;
 }
 
 /** PLAT-022, D-377: orientation is read at render, so a rotation never waits for the controller's re-measure. */
-const portraitNow = (): boolean => typeof matchMedia === 'function' && matchMedia('(orientation: portrait)').matches;
-export function GameController({ controller, view, send, sessionCommand, removePlayer, leave }: { leave?: () => void; removePlayer?: (seat: number) => void; controller: NonNullable<ReturnType<typeof phoneController>>; view: PhoneView; send: (output: LayoutOutput) => void; sessionCommand?: (action?: 'quit') => void }) {
+export function GameController({ controller, view, send, sessionCommand, removePlayer, leave, lobbyAction }: { lobbyAction?: (action: 'settings' | 'rename') => void; leave?: () => void; removePlayer?: (seat: number) => void; controller: NonNullable<ReturnType<typeof phoneController>>; view: PhoneView; send: (output: LayoutOutput) => void; sessionCommand?: (action?: 'quit') => void }) {
   const controls = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState<{ width: number; height: number; viewport: { width: number; height: number } } | null>(null);
   const [pictures, setPictures] = useState<{ id: string; urls: Readonly<Record<string,string>> } | null>(null);
+  const lobbyHome = view.phase === 'lobby' && view.picker?.screen === 'lobby' && !view.settings && !view.teamSetup;
   const gameId = view.picker?.game?.id ?? '';
   useEffect(() => { let active = true; if (gameId) void preloadControllerImages(gameId).then(urls => { if (active) setPictures({ id: gameId, urls }); }, () => { if (active) setPictures({ id: gameId, urls: {} }); /* Failed pictures retain their accessible text fallback. */ }); return () => { active = false; }; }, [gameId]);
   useLayoutEffect(() => {
@@ -176,7 +182,7 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   const pictureHeading = menuScreen(view) ? undefined : headerHeading ?? (needsPictures ? view.gameLayout?.controls.find(c => c.kind === 'text' && c.tone === 'note') : undefined);
   const consoleMenu = menuScreen(view);
   const audienceLayout = useMemo(() => controllerLayout(view),
-    [view.gameLayout, view.leader, consoleMenu, view.phase, view.teamSetup?.screen]);
+    [view.gameLayout, view.leader, consoleMenu, view.phase, view.teamSetup?.screen, view.picker?.screen, Boolean(view.settings)]);
   const renderedLayout = useMemo(() => {
     if (consoleMenu || !audienceLayout?.controls.some(c => c === pictureHeading || c === headerAction)) return audienceLayout;
     return { ...audienceLayout, controls: audienceLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) };
@@ -208,35 +214,37 @@ export function GameController({ controller, view, send, sessionCommand, removeP
     }
   }, [veil, view.leader, header]);
   const notice = !view.connected ? 'Host disconnected. Reconnecting… Your seat is kept for 2 minutes.' : view.phase === 'paused' ? (countdown ? `Back in ${String(view.waiting?.countdown)}` : view.waiting?.message) ?? (view.leader ? 'Paused.' : 'Paused. Only the leader can quit.') : '';
-  return <div class="phone-game-page" data-menu={consoleMenu} data-results={view.phase === 'results'} data-paused={view.phase === 'paused'} data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
-    <PhoneLive announcement={notice}/>
-    <ControllerShell {...controller} selectionRemote={consoleMenu ? view.phase !== 'results' : isSelectionRemote(view.gameLayout)} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: <PhoneMenuHeading stats={[]} status={typeof view.waiting?.countdown === 'number' ? `Back in ${String(view.waiting.countdown)}` : view.waiting?.message ?? (view.phase === 'results' ? view.leader ? view.picker?.screen === 'starting' ? '○ Continue' : '○ Play again · ✕ Game picker' : `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : selectionStatus(view) ?? (view.phase === 'paused' ? 'Paused' : watching ? `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : 'Watch the TV'))}/> } : { heading: pictureHeading?.kind === 'text' ? pictureHeading.text : gameplayWatchHeading(view) })}>
-      {header && !consoleMenu && headerAction?.kind === 'options' && createPortal(<button class="phone-header-action ka-panel ka-pressable" disabled={blocked} onClick={() => { const option = headerAction.options[0]; if (option && view.gameLayout) send({ control: headerAction.id, revision: view.gameLayout.revision, phase: 'choose', value: option.id }); }}><span class="phone-session-pill">{headerAction.options[0]?.label}</span></button>, header)}
-      {header && !consoleMenu && sessionCommand && createPortal(<button ref={menu} class="phone-session-button ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}><span class="phone-session-pill">Menu</span></button>, header)}
+  return <div class="phone-game-page" data-lobby-home={lobbyHome} data-menu={consoleMenu} data-results={view.phase === 'results'} data-paused={view.phase === 'paused'} data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
+    <PhoneLive announcement={notice}>{lobbyHome && <><span>{view.title}</span>{' '}<span>{view.detail}</span></>}</PhoneLive>
+    <ControllerShell {...controller} selectionRemote={consoleMenu && (view.phase === 'lobby' || view.phase === 'paused')} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: <PhoneMenuHeading stats={[]} status={typeof view.waiting?.countdown === 'number' ? `Back in ${String(view.waiting.countdown)}` : view.waiting?.message ?? (view.phase === 'results' ? view.leader ? view.picker?.screen === 'starting' ? '○ Continue' : '○ Play again · ✕ Game picker' : `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : selectionStatus(view) ?? (view.phase === 'paused' ? 'Paused' : watching ? `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : 'Watch the TV'))}/> } : { heading: pictureHeading?.kind === 'text' ? pictureHeading.text : gameplayWatchHeading(view) })}>
+
+      {header && !consoleMenu && headerAction?.kind === 'options' && createPortal(<button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="phone-header-action ka-panel ka-pressable" disabled={blocked} onClick={() => { const option = headerAction.options[0]; if (option && view.gameLayout) send({ control: headerAction.id, revision: view.gameLayout.revision, phase: 'choose', value: option.id }); }}><span class="phone-session-pill">{headerAction.options[0]?.label}</span></button>, header)}
+      {header && !consoleMenu && sessionCommand && createPortal(<button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} ref={menu} class="phone-session-button ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}><span class="phone-session-pill">Menu</span></button>, header)}
       {view.phase === 'results' && <div class="phone-results-summary"><PhoneMenuStats stats={view.resultStats ?? []}/></div>}
-      <div ref={controls} data-soak-private={import.meta.env.DEV ? (view.gamePrivateView ? view.gameSourceRevision : null) ?? 'null' : undefined} data-soak-private-at={import.meta.env.DEV && view.gamePrivateView ? view.gameSourceReceivedMs : undefined} data-soak-phase={import.meta.env.DEV ? view.phase : undefined} class="phone-game-controls" inert={controlsInert} aria-busy={picturesPending} aria-hidden={controlsInert}>{area && (view.phase !== 'results' || !portraitNow()) && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={consoleMenu ? null : view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!controlsInert) send(output); }}/>}</div>
+      <div ref={controls} data-soak-private={import.meta.env.DEV ? (view.gamePrivateView ? view.gameSourceRevision : null) ?? 'null' : undefined} data-soak-private-at={import.meta.env.DEV && view.gamePrivateView ? view.gameSourceReceivedMs : undefined} data-soak-phase={import.meta.env.DEV ? view.phase : undefined} class="phone-game-controls" inert={controlsInert} aria-busy={picturesPending} aria-hidden={controlsInert}>{area && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={consoleMenu ? null : view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!controlsInert) send(output); }}/>}</div>
     </ControllerShell>
     {header && consoleMenu && !waiting && createPortal(<aside class="phone-menu-actions">
-      {scoreboardRemote(view) && sessionCommand && <button ref={menu} class="phone-session-button ka-panel ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}>Menu</button>}
-      <PhoneMenuPanel available={view.phase === 'paused' && (view.leader || Boolean(view.waiting?.message))} initialOpen={Boolean(view.waiting?.message)} label={view.phase === 'paused' ? 'Players' : 'Options'}>
+      {scoreboardRemote(view) && sessionCommand && <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} ref={menu} class="phone-session-button ka-panel ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}>Menu</button>}
+      <PhoneMenuPanel available={lobbyHome || view.phase === 'paused' && (view.leader || Boolean(view.waiting?.message))} initialOpen={Boolean(view.waiting?.message)} label={view.phase === 'paused' ? 'Players' : 'Options'}>
+          {lobbyHome && <>{view.leader && <PhonePlayers players={view.players ?? []} ownSeat={view.seat} remove={removePlayer}/>}{view.leader && <button class="ka-panel ka-pressable" onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} onClick={() => { lobbyAction?.('settings'); }}>Settings</button>}<button class="ka-panel ka-pressable" onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} onClick={() => { lobbyAction?.('rename'); }}>Change name</button></>}
           {view.phase === 'paused' && <>{view.waiting?.message && <p role="status">{view.waiting.countdown ?? view.waiting.message}</p>}
-            {(view.leader || view.waiting?.message) && <PhonePlayers waiting={Boolean(view.waiting?.message)} players={view.players ?? []} ownSeat={view.seat} remove={view.leader ? removePlayer : undefined}/>}
+            {(view.leader || view.waiting?.message) && <PhonePlayers waiting={Boolean(view.waiting?.message)} players={view.players ?? []} ownSeat={view.seat} remove={removePlayer}/>}
           </>}
       </PhoneMenuPanel>
-      <button class="ka-panel ka-pressable" onClick={leave}>Leave</button>
+      <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={leave}>Leave</button>
     </aside>, header)}
       <div ref={veils} class="phone-game-veils"><Overlap fade tempo="base" identity={veil}>{waiting && !blocked ? <section class="phone-game-veil phone-waiting-veil" role="region" aria-labelledby="phone-waiting-heading">
         <div class="phone-waiting-actions">
           <h2 id="phone-waiting-heading">{countdown ? `Back in ${String(view.waiting?.countdown)}` : view.waiting?.message}</h2>
           <p role="status">{view.waiting?.countdown}</p>
-          {countdown ? view.leader && <button class="ka-panel ka-pressable" onClick={() => { sessionCommand?.(); }}>Resume</button> : <button class="ka-panel ka-pressable" disabled={!view.leader || view.waiting?.countdown !== null} onClick={() => { sessionCommand?.(); }}>Carry on without them</button>}
-          <button class="ka-panel ka-pressable" onClick={() => { veils.current?.querySelector<HTMLElement>('.phone-players [data-seat]')?.focus(); }}>Players</button>
-          <button class="ka-panel ka-pressable" onClick={leave}>Leave</button>
+          {countdown ? view.leader && <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { sessionCommand?.(); }}>Resume</button> : <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" disabled={!view.leader || view.waiting?.countdown !== null} onClick={() => { sessionCommand?.(); }}>Carry on without them</button>}
+          <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={() => { veils.current?.querySelector<HTMLElement>('.phone-players [data-seat]')?.focus(); }}>Players</button>
+          <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={leave}>Leave</button>
         </div>
         <PhonePlayers waiting players={view.players ?? []} ownSeat={view.seat} remove={view.leader ? removePlayer : undefined}/>
       </section> : (blocked || view.phase === 'paused' && !consoleMenu) && <section class="phone-game-veil" tabIndex={-1} role="dialog" aria-modal="true" aria-label={view.connected ? 'Paused' : 'Connection lost'}>
         <h1>{view.connected ? view.waiting?.countdown ?? view.waiting?.message ?? 'Paused' : 'Reconnecting…'}</h1>
-        {view.connected ? <><div class="phone-veil-actions"><button class="ka-pressable" disabled={!view.leader} onClick={() => { sessionCommand?.(); }}>{view.waiting?.message && view.waiting.countdown === null ? 'Carry on without them' : 'Resume'}</button><button class="ka-pressable" disabled={!view.leader} onClick={() => { sessionCommand?.('quit'); }}>Quit to picker</button></div>{!view.leader && <p>Only the leader can quit.</p>}{(Boolean(view.waiting?.message) || view.leader && Boolean(removePlayer)) && <PhonePlayers waiting={Boolean(view.waiting?.message)} players={view.players ?? []} ownSeat={view.seat} remove={view.leader ? removePlayer : undefined}/>}</> : <><p>Your seat is kept for 2 minutes.</p><p>Host disconnected</p>{view.phase !== 'playing' && <button class="ka-panel ka-pressable" onClick={leave}>Leave</button>}</>}
+        {view.connected ? <><div class="phone-veil-actions"><button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-pressable" disabled={!view.leader} onClick={() => { sessionCommand?.(); }}>{view.waiting?.message && view.waiting.countdown === null ? 'Carry on without them' : 'Resume'}</button><button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-pressable" disabled={!view.leader} onClick={() => { sessionCommand?.('quit'); }}>Quit to picker</button></div>{!view.leader && <p>Only the leader can quit.</p>}{(Boolean(view.waiting?.message) || view.leader && Boolean(removePlayer)) && <PhonePlayers waiting={Boolean(view.waiting?.message)} players={view.players ?? []} ownSeat={view.seat} remove={removePlayer}/>}</> : <><p>Your seat is kept for 2 minutes.</p><p>Host disconnected</p>{view.phase !== 'playing' && <button onPointerDown={event => { if (!event.currentTarget.disabled) phoneFeedback(); }} class="ka-panel ka-pressable" onClick={leave}>Leave</button>}</>}
       </section>}</Overlap></div>
   </div>;
 }

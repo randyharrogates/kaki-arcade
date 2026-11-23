@@ -1,0 +1,21 @@
+All Node runs used VITEST_MAX_WORKERS=2; no *.dom.test.ts executed.
+
+tests.txt: 10 files / 183 tests passed (changed files and importers).
+changed-final.txt: 3 files / 87 tests passed after mock-property correction.
+importers.txt: 7 files / 96 tests passed (overlaps tests.txt; started to diagnose
+apparent stall before initial run's completion was retrieved).
+renderer-final.txt: 57 tests passed after strengthening mounted-group guard test.
+
+tsc-root.txt: pnpm exec tsc -b, exit 0.
+tsc-build.txt and tsc-build-final.txt: pnpm exec tsc -b tsconfig.build.json, exit 0.
+eslint.txt: all seven changed TypeScript files, --max-warnings 0, exit 0.
+eslint-renderer-final.txt: strengthened renderer test, exit 0.
+design-lint.txt: pnpm lint:design, exit 0.
+
+Initial failures preserved: targeted.txt (new mock missing getBoundingClientRect),
+tsc-build-initial.txt (duplicate property from an overly broad mock edit),
+eslint-initial.txt (empty observer mock methods). Corrected fixture implementation;
+no assertion weakened. Initial checks are historical, not the final result.
+
+No git commands, browser runs, UAT, dependency or lockfile changes.
+Production route/shell browser regression is written, awaiting integrator execution.

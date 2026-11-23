@@ -13,6 +13,7 @@ const answers: LayoutPart = { kind:'options',id:'answers',size:'large',options:[
 const grid: LayoutPart = { kind:'grid',id:'grid',rows:4,cols:4,cells:Array.from({ length:16 },(_,i) => ({ label:String(i+1), ...(i === 0 ? { state:'selected' as const } : {}) })) };
 // Minimal K-13 geometry fixtures, copied from the app demo.
 export const layoutFixtures: Readonly<Record<string, Layout>> = {
+  'disabled-faces':{ revision:1,controls:[{ kind:'stick',id:'unused-stick',disabled:true },...faces.map(c => ({ ...c,disabled:true }))] },
   'stick-faces':{ revision:1,controls:[{ kind:'stick',id:'move' },...faces] },
   'long-answer':{ revision:1,controls:[{ ...answers,options:answers.options.map((o,i) => i === 0 ? { ...o,label:'Modular Interface of Digital Instruments' } : o) }] },
   every:{ revision:1,controls:[{ kind:'stick',id:'move' },{ kind:'dpad',id:'directions' },...faces,{ kind:'button',id:'l',button:'shoulder-left',label:'L' },{ kind:'button',id:'r',button:'shoulder-right',label:'R' },answers,grid,{ kind:'cards',id:'hand',tappable:true,cards:[{ id:'q',label:'Q' }] },{ kind:'text',id:'note',text:'Every kind',tone:'note' },{ kind:'swipe',id:'swipe' },{ kind:'shake',id:'shake',button:'face-bottom' },{ kind:'tilt',id:'tilt' }] },

@@ -40,7 +40,7 @@ export default async function detailBenchmark(h) {
       delete document.documentElement.dataset.benchmarkAtlas;
       return Number(document.documentElement.dataset.benchmarkRuns ?? 0);
     }, scenario);
-    await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await tvAction(h, phone, 'Select');
     await tvAction(h, phone, 'Start');
     if (scenario === 'auto' || scenario === 'slow') {

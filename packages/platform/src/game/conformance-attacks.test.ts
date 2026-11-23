@@ -445,14 +445,14 @@ it('round 3 permits needless private revisions', { timeout: conformanceTimeout(5
 it('round 2 repeat probes respect the original control audience', { timeout: conformanceTimeout(2039) }, () => {
   const guarded: GameModule<PicksState, PicksSettings> = {
     ...picks,
-    // This audience probe exercises the legacy control-only phone contract.
+    // This audience probe retains the private grid, without a cosmetic heading.
     privateView: () => null,
     controllerLayout(state, id) {
       const layout = picks.controllerLayout(state, id);
       return {
         ...layout,
         controls: [
-          ...layout.controls,
+          ...layout.controls.filter(c => c.kind !== 'text'),
           {
             kind: 'options',
             id: 'leader-only',

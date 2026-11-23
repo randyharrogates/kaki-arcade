@@ -1,3 +1,4 @@
+import { waitForRoundEnd } from '../../tools/uat/round-end';
 import { TUTORIAL_STEPS } from '../../games/tabao-rush/src/rules/tutorial';
 import { readyPhones } from '../../tools/uat/cook-picker';
 import { resizeViewport } from '../../tools/uat/viewport';
@@ -29,7 +30,10 @@ async function counter(h, phone, id, x, south=false, cucumber=false) {
   for (const point of tutorialCounterPoints(cook, x, south, cucumber)) await walk(host, phone, id, point.x, point.y);
   // The last small correction can leave the cook facing diagonally, with no target tile.
   // Push straight towards the counter until the cook has a target to act on.
-  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+  const stick = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick');
+  await h.until(async () => await stick.count() === 1, { label: 'Exactly one live stick', timeoutMs: 5000 });
+  assert.equal(await stick.count(), 1, 'Exactly one live stick');
+  const box = await stick.boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
   try {
@@ -81,7 +85,7 @@ export default async function tutorial(h) {
   assert.ok(leaderPhone && otherPhone);
   const leader = leaderPhone, other = otherPhone;
   async function start() {
-    await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await tvAction(h, leader, 'Select');
     await tvAction(h, leader, 'Start');
@@ -197,14 +201,7 @@ export default async function tutorial(h) {
     await lessonAdvanced(9);await h.shot('tv-first-real-round');
   },120000);
   await h.step('After a completed real round the same room has no tutorial', async () => {
-    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-    try {
-      // Preserve every simulation frame and real WebRTC yields. Rerun7 advanced
-      // only 13 game seconds in 55 real seconds: a 210-second round needs about
-      // 15 real minutes here. Allow 18 minutes, inside the 20-minute step budget.
-      await h.until(async () => await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible(),
-        { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 1080000 });
-    } finally { await h.host.clock.resume(); }
+    await waitForRoundEnd(h.host, phones, () => view(h.host), 240000);
     await tvAction(h, leader, 'Play again');
     await chooseLevel(h,leader);
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
@@ -213,7 +210,7 @@ export default async function tutorial(h) {
     await readyPhones(phones,h.host);
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
-  }, 1200000);
+  }, 270000);
   await h.step('New room with reduced motion and leader skip at step two', async () => {
     await h.newRoom();
     for (const [index, phone] of phones.entries()) {

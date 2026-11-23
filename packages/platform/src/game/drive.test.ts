@@ -289,3 +289,12 @@ it('C-80 emits one development receipt per game refusal and contains observer fa
     expect(acceptedActions(game, game.init(), createTick({ actions: fresh }), developmentTapDrop)).toEqual([fresh[0]]);
   } finally { vi.unstubAllGlobals(); }
 });
+
+it('PLAT-032 preserves hostTime when filtering a stale tap', () => {
+  let seen: number | undefined;
+  const module: GameOf<Log> = { ...game, step(state, input) { seen = input.hostTime; return state; } };
+  const tick = createTick({ hostTime: 1234, leader: 'p1', actions: [tap('answer', 'a', 'p1', 0)] });
+  expect(tick.hostTime).toBe(1234);
+  driveStep(module, { events: [], round: 1 }, tick, 1000 / 60);
+  expect(seen).toBe(1234);
+});

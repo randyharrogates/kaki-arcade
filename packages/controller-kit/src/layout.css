@@ -5,6 +5,9 @@
 .ka-layout-content, .ka-layout-items, .ka-layout-text { width: 100%; height: 100%; }
 .ka-layout-content { position: relative; }
 .ka-layout-target { box-sizing: border-box; min-width: 0; min-height: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: var(--ka-space-13); padding: var(--ka-space-5); border: var(--ka-panel-edge); border-radius: var(--ka-radius-corner); background: var(--ka-panel-treatment); color: var(--ka-panel-ink); font: inherit; -webkit-tap-highlight-color: transparent; }
+/* CTRL-002: the display line token is 1; body leading contains target label ink.
+ * layout-label copies this computed leading into both fit probes. */
+.ka-layout-target > span { line-height: var(--ka-line-body); }
 .ka-layout-target svg { width: var(--ka-space-55); height: var(--ka-space-55); flex: none; fill: none; stroke: currentColor; }
 .ka-layout-target[class*='ka-kit-'] { color: var(--ka-on-colour); }
 .ka-layout-target.ka-kit-cross { background: var(--ka-shape-cross); }
@@ -36,14 +39,14 @@
 
 .ka-layout-card-face { color: var(--ka-panel-ink); display: flex; flex-direction: column; align-items: center; font-size: var(--ka-phone-type-34); }
 
-.ka-layout-options > button > span { min-width: 0; line-height: 1; }
+.ka-layout-options > button > span { min-width: 0; line-height: var(--ka-line-body); }
 .ka-layout-card-back { background-color: var(--ka-card-back); background-image: var(--ka-card-back-treatment); border: var(--ka-space-8) solid var(--ka-card-back-border); }
 
 .ka-layout-target[aria-disabled='true'], .ka-layout-card[data-state='disabled'] { background: var(--ka-disabled-panel-treatment); color: var(--ka-disabled-ink); border-color: var(--ka-disabled-ink); /* D-125 */ }
 .ka-layout-card[data-state='disabled'] .ka-layout-card-face, .ka-layout-card[data-state='disabled'] .ka-private-grid-label, .ka-layout-target[aria-disabled='true'] .ka-layout-card-face { color: var(--ka-disabled-ink); }
 
 .ka-layout-card-back[aria-disabled='true'], .ka-layout-card-back[data-state='disabled'] { background-color: var(--ka-disabled-fill); background-image: var(--ka-disabled-card-back-treatment); border-color: var(--ka-disabled-border); }
-.ka-layout-grid > button > span { min-width: 0; line-height: 1; }
+.ka-layout-grid > button > span { min-width: 0; line-height: var(--ka-line-body); }
 
 /* D-132: block geometry comes from the same fit calculation as placement. */
 .ka-private-panel { position:absolute; display:flex; flex-direction:column; justify-content:center; gap:var(--layout-gap); }
@@ -143,7 +146,7 @@
 /* D-328: a face shrunk to fit a short screen keeps its icon and label inside the circle. */
 .ka-layout-face { container-type: size; }
 .ka-layout-face > svg { width: min(var(--ka-space-55), 45cqmin); height: min(var(--ka-space-55), 45cqmin); }
-.ka-layout-face > span { font-size: min(var(--ka-phone-type-13), 13cqmin); line-height: 1; }
+.ka-layout-face > span { font-size: min(var(--ka-phone-type-13), 13cqmin); line-height: var(--ka-line-body); }
 
 .ka-motion-parts { position:absolute; inset:0; z-index:2; align-content:center; gap:var(--ka-space-13); }
 .ka-motion-parts button { height:var(--ka-button-in-play-height-floor); min-width:var(--ka-button-in-play-width-floor); width:auto; }
@@ -156,3 +159,6 @@
 .ka-timer-track { flex: 1; height: var(--ka-space-5); background: var(--ka-chip); }
 .ka-timer-fill { height: 100%; background: var(--ka-accent); transform-origin: left; }
 .ka-timer span { min-width: var(--ka-space-21); }
+
+/* D-454: a layout can dim a target while its previous press is still held. */
+.ka-layout-target[aria-disabled='true'] { transform: none !important; }

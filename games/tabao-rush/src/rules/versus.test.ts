@@ -135,7 +135,7 @@ it('TR-052 TR-056 oversized team keeps excess players watching', () => {
   expect(s.players).toHaveLength(8); expect(s.cooks).toHaveLength(7);
   const watcher = required(players[4]);
   expect(s.players.find(p => p.id === watcher.id)?.spectating).toBe(true);
-  expect(tabaoRush.controllerLayout(s, watcher.id).controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch until the next round' }]);
+  expect(tabaoRush.controllerLayout(s, watcher.id).controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch until the next round' }, ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right', 'face-bottom', 'face-left', 'face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]]);
   expect(s.picks).toHaveLength(7);
   const playing = tabaoRush.step({ ...s, phase: 'play' }, createTick(), STEP_MS);
   const result = versusResults({ ...playing, kitchens: required(playing.kitchens).map((k, i) => ({ ...k, score: i ? 300 : 800 })) });

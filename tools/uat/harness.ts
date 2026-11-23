@@ -260,7 +260,12 @@ export class Harness {
   }
   async newRoom() {
     const previous = this.code;
-    await this.host.goto(this.origin);
+    const navigationAt = performance.now();
+    await this.host.goto(this.origin, { waitUntil: 'domcontentloaded' });
+    await this.host.waitForLoadState('load', { timeout: 15000 });
+    const loadMs = performance.now() - navigationAt;
+    this.note('newRoom load event ms (bound 15000)', loadMs);
+    if (loadMs > 15000) throw new Error(`newRoom load event exceeded 15000 ms: ${String(loadMs)}`);
     await this.host.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
     const code = await this.createRoom();
     if (code === previous) throw new Error('Host reload restored the same room: clear kaki.host-reconnect.v1 in sessionStorage before creating a new room');

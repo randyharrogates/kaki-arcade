@@ -1,3 +1,4 @@
+import { standardController } from '@kaki/platform/layout';
 import { readProgress, saveProgress } from '../level-progress';
 import { advanceVersus, versusResults } from './versus';
 import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
@@ -38,10 +39,10 @@ const PLAY_LAYOUT: ControllerLayout = {
     { kind: 'button', id: 'triangle', button: 'face-top', label: 'Throw' },
   ],
 };
-const WATCH_LAYOUT: ControllerLayout = {
+const WATCH_LAYOUT: ControllerLayout = standardController({
   revision: 0,
   controls: [{ kind: 'text', id: 'watch', text: 'Watch until the next round' }],
-};
+});
 
 function spawn(state: TabaoState, player: PlayerInfo): Cook {
   const at = state.level.spawns.find((point) => (!state.versus || point.kitchen === state.level.kitchenIds?.[player.team ?? 0]) && state.cooks.every((cook) =>
@@ -184,7 +185,10 @@ export const tabaoRush: GameModule<TabaoState> = {
   },
   privateView() { return null; },
   controllerLayout(state, id) {
-    if (state.phase === 'pick' && state.players.some(p => p.id === id && !p.spectating)) return pickLayout(state, id);
+    if (state.phase === 'pick' && state.players.some(p => p.id === id && !p.spectating)) {
+      const layout = pickLayout(state, id);
+      return standardController(layout);
+    }
     if (state.phase === 'tutorial' && state.tutorial && state.cooks.some(c => c.id === id)) {
       const step = state.tutorial.step;
       return { revision: state.pickRevision ?? 0, controls: [

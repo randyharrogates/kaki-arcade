@@ -24,7 +24,11 @@ it('CTRL-003 every fitting fixture reserves measured content within its boxes', 
     for (const layout of Object.values(layoutFixtures)) for (const view of Object.values(privateFixtures)) for (const leader of [false,true]) {
       const placed = placeController(layout,view,{ width,height },leader,{}, { width,height:height+68 });
       if (!placed.fits || !placed.panel) continue;
-      const boxes = [...placed.parts,placed.panel];
+      // A private panel can wrap the fixed stick; its actual block boxes are occupied.
+      const panel = placed.panel;
+      const privateBoxes = placed.blockBoxes?.map(box => ({...box,left:panel.left+box.left,top:panel.top+box.top})) ?? [panel];
+      const boxes: (typeof placed.parts[number] | (typeof placed.panel & {control?: never}))[] = [...placed.parts,...privateBoxes];
+      if (placed.blockBoxes) expect(placed.blockBoxes).toHaveLength(view.blocks.filter(b => !b.audience || b.audience === 'everyone' || (b.audience === 'leader') === leader).length);
       for (const box of boxes) {
         expect(box.left).toBeGreaterThanOrEqual(0);
         expect(box.top).toBeGreaterThanOrEqual(0);
@@ -33,7 +37,7 @@ it('CTRL-003 every fitting fixture reserves measured content within its boxes', 
       }
       boxes.forEach((a,i) => { boxes.slice(i+1).forEach(b => {
         // Circular face targets in the diamond have overlapping bounding squares.
-        if ('control' in a && 'control' in b && a.control.kind === 'button' && b.control.kind === 'button' && a.control.button.startsWith('face') && b.control.button.startsWith('face')) {
+        if (a.control?.kind === 'button' && b.control?.kind === 'button' && a.control.button.startsWith('face') && b.control.button.startsWith('face')) {
           expect(Math.hypot(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2)).toBeGreaterThanOrEqual((a.width+b.width)/2);
           return;
         }
@@ -41,7 +45,7 @@ it('CTRL-003 every fitting fixture reserves measured content within its boxes', 
       }); });
       const blocks = view.blocks.filter(b => !b.audience || b.audience === 'everyone' || (b.audience === 'leader') === leader);
       blocks.forEach((block,i) => {
-        if (block.kind === 'stat') expect(textWidth(String(block.value),placed.metrics.steps[i] ?? 21)).toBeLessThanOrEqual(placed.panel.width);
+        if (block.kind === 'stat') expect(textWidth(String(block.value),placed.metrics.steps[i] ?? 21)).toBeLessThanOrEqual(placed.blockBoxes?.[i]?.width ?? placed.panel.width);
       });
       for (const part of placed.parts) {
         const c = part.control;
@@ -93,10 +97,10 @@ it('CTRL-003 stat figures step down as whole lines and reject a too-narrow floor
   expect(textWidth('12345',metrics.steps[0] ?? 21)).toBeLessThanOrEqual(100);
   expect(panelMetrics(blocks,60,300,13).fits).toBe(false);
 });
-it('CTRL-002 control-only grids and eight cards retain the main phone contract', { timeout: conformanceTimeout(1568) }, () => {
+it('CTRL-002 declared private grids and eight cards retain their phone contract', { timeout: conformanceTimeout(1568) }, () => {
   const layouts = [
-    { revision:1,controls:[{ kind:'grid' as const,id:'big-grid',rows:3,cols:8,cells:Array.from({ length:24 },(_,i) => ({ label:String(i) })) }] },
-    { revision:1,controls:[{ kind:'cards' as const,id:'cards8',cards:Array.from({ length:8 },(_,i) => ({ id:String(i),label:'Q' })) }] },
+    { revision:1,privatePick:true,controls:[{ kind:'grid' as const,id:'big-grid',rows:3,cols:8,cells:Array.from({ length:24 },(_,i) => ({ label:String(i) })) }] },
+    { revision:1,privatePick:true,controls:[{ kind:'cards' as const,id:'cards8',cards:Array.from({ length:8 },(_,i) => ({ id:String(i),label:'Q' })) }] },
   ];
   for (const layout of layouts) {
     const report = runConformance({ ...dots,controllerLayout:() => layout,privateView:() => null },[{ name:'control-only legacy fit',players:2 }],{ sources:[],stopOnFailure:['layout'] });

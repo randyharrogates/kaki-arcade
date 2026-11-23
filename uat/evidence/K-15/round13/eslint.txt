@@ -1,0 +1,27 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15d/packages/platform/src/game/private-layout-overlap.test.ts
+  17:24  error  Unnecessary conditional, value is always falsy  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15d/uat/slices/P-07-full-match.mjs
+  29:26   error  Unsafe return of a value of type `any`                         @typescript-eslint/no-unsafe-return
+  29:26   error  Unsafe call of an `any` typed value                            @typescript-eslint/no-unsafe-call
+  29:31   error  Unsafe member access .getBoundingClientRect on an `any` value  @typescript-eslint/no-unsafe-member-access
+  30:33   error  Unsafe member access .left on an `any` value                   @typescript-eslint/no-unsafe-member-access
+  30:42   error  Unsafe member access .right on an `any` value                  @typescript-eslint/no-unsafe-member-access
+  30:53   error  Unsafe member access .left on an `any` value                   @typescript-eslint/no-unsafe-member-access
+  30:62   error  Unsafe member access .right on an `any` value                  @typescript-eslint/no-unsafe-member-access
+  30:73   error  Unsafe member access .top on an `any` value                    @typescript-eslint/no-unsafe-member-access
+  30:81   error  Unsafe member access .bottom on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  30:93   error  Unsafe member access .top on an `any` value                    @typescript-eslint/no-unsafe-member-access
+  30:101  error  Unsafe member access .bottom on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  35:15   error  Unsafe assignment of an `any` value                            @typescript-eslint/no-unsafe-assignment
+  36:17   error  Unsafe member access .left on an `any` value                   @typescript-eslint/no-unsafe-member-access
+  36:33   error  Unsafe member access .top on an `any` value                    @typescript-eslint/no-unsafe-member-access
+  36:48   error  Unsafe member access .right on an `any` value                  @typescript-eslint/no-unsafe-member-access
+  36:74   error  Unsafe member access .bottom on an `any` value                 @typescript-eslint/no-unsafe-member-access
+  36:125  error  Invalid type "number" of template literal expression           @typescript-eslint/restrict-template-expressions
+  37:142  error  Invalid type "number" of template literal expression           @typescript-eslint/restrict-template-expressions
+  38:128  error  Invalid type "number" of template literal expression           @typescript-eslint/restrict-template-expressions
+
+✖ 20 problems (20 errors, 0 warnings)
+

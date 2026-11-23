@@ -1,0 +1,2 @@
+tools/uat/placement-identity.test.ts(26,3): error TS2322: Type '() => false' is not assignable to type '(selector: string) => selector is "div.ka-layout-content[data-kind=\"stick\"]"'.
+  Signature '(): false' must be a type predicate.

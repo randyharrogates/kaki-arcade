@@ -1,0 +1,38 @@
+K-15 round 21 — CTRL-001/002, TR-054/061/064, PP-005/007, TR-005/055
+
+Cook-picker: stale DOM expectations. pickLayout declares move stick, Circle (face-right,
+Choose/take) and Cross (face-bottom, Back/release). The shared standard completion adds
+unused face-left Square and face-top Triangle. Four rendered faces are intended under
+D-355/D-454; exactly Circle/Cross must have aria-disabled=false. Both DOM tests now
+assert total four, exactly two active, and the exact active/inactive shapes. Other
+checks are retained. No browser execution or browser pass is claimed.
+
+Level selection (corrected in round 22): stale expectation under D-454(3),
+not an app placement fault. The 390x844 leader data-fits expectation predates
+D-454(3). Level select is gameplay: menuScreen(view) is false, phone-route sets
+selectionRemote=false and the production shell shows "Turn your phone sideways".
+The portraitRemote=true change in round 21 was contrary to D-454(3) and ineffective
+in production. Round 22 removes it, replaces the portrait data-fits case with a
+production GameController route/shell rotate-prompt check, and checks in Node that
+the game declaration does not opt into portraitRemote. The old failed placement
+is preserved as historical evidence only. Landscape assertions remain unchanged.
+Audience filtering through phoneLayout remains the correct boundary for both roles.
+
+Label minimum: production measureLabelGroup now remeasures the shared 21 step,
+including computed weight, reduced icon width, wrapping, three-line limit and the
+real content box. It returns false on remaining overflow. The observer forwards the
+result to LayoutEngine; data-fits includes every current option/grid group's result.
+Removed groups and ordinary controls do not retain a prior group's false result.
+At 667x375, area 641x299, four-row options have 65 px cells; the four-row grid uses
+68.75 px cells (drawn gap 8). Border 3 and padding 5 on each side leave 49 / 52.75 px
+content height. Three body-leading lines at 21 require 81.9 px and must fail. The Node
+fixture drives production measurement, checks false at both cell sizes, and recovery
+at a 98 px outer height. The Lock in threshold now includes EDGE_WIDTH on all sides:
+61 px outer height retains 34, 60 steps down, 61 recovers (44.2 px line + 10 padding + 6 border).
+
+Review items: the session step getter is read before advance only with a clock hook;
+the exact capture-wrapper predicate rejects both an extra wrapper child and a replaced
+slot.firstElementChild; round-18 table now records removal of over100Ms.
+
+No git commands, browser/DOM runs, UAT, dependencies, shared trackers or clock-policy
+changes. Browser verification remains with the integrator.

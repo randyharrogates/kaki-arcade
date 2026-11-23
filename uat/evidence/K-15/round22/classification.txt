@@ -1,0 +1,20 @@
+CTRL-001/002/004, TR-054; D-355, D-454(3).
+
+390x844 level-select leader: stale expectation under D-454(3).
+The pre-D-454 test rendered LayoutEngine directly and required portrait fit.
+Production menuScreen returns false for playing level select; GameController
+sets selectionRemote=false; shell.css shows the rotate prompt in portrait.
+The round-21 portraitRemote opt-in violated the menu-only arrangement boundary
+and did not change this production behaviour. Reverted it. Node asserts absence
+of the flag for both roles. DOM portrait coverage now uses GameController from
+phone-route.tsx and its production ControllerShell, checking the rotate prompt,
+hidden play and data-menu=false. Landscape assertions are unchanged.
+Round21/classification.txt is corrected; historical placement evidence retained.
+
+Label stale fit state: app fault, reset to true when measurement is inapplicable.
+Minimum-step leading/precision: app fault, preserve non-numeric leading and allow
+0.5px tolerance on 21-step height only. No 34-step or width tolerance changes.
+Tests exercise numeric and normal leading with three lines, overflow beyond the
+allowance, icon width 34->21, weight 400->700 and observer callback equality.
+
+No browser execution or visual acceptance claimed. See slice note and check logs.

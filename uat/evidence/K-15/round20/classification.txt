@@ -1,0 +1,11 @@
+K-15 round 20 — CTRL-001/002, PP-005/007
+Reported P-07 k15h-1123: Lock in span 104 x 34, scroll 104 x 37.
+App fault: target line box lacks vertical leading; no decorative exemption applies.
+packages/ui/src/type.ts: lineHeight.display=1, body=1.3. Using display token alone cannot fix this fault.
+Use existing body token for target/option/grid/face label spans. At 34px: 44.2px line box; at 21px: 27.3px. Font sizes unchanged.
+Renderer fit maths: measureLabelGroup and legacy measureLabelTypeStep already copy label computed lineHeight into detached probes; natural/wrapped bounds, scroll overflow and three-line cap therefore use the same CSS leading. No independent hardcoded line-height maths needed changing.
+Regression exercises production measureLabelGroup with 104px text width, 37px ink extent, 34px type and token-derived leading: 55px button minus 10px padding retains 34, 54px button steps to 21, returning to 55 restores 34. Both probes must copy token leading.
+Audit: every line-height:1 target label in layout.css (options, grid, faces) changed; general target rule covers other buttons/cards. Private grid labels already use a full-height flex box, not a tight text line. Only remaining literal line-height:1 is .ka-timer, a full-height flex timer container outside target/option/grid labels; no change required for this fault.
+P-07 assertions unchanged: scrollWidth > clientWidth + 2 OR scrollHeight > clientHeight + 2 remains a failure. No UAT slice changed.
+D-465 geometry, margins, shoulder gaps and heading policy unchanged.
+No browser measurements made this round. Integrator must confirm real font ink/containment at phone sizes in combined browser/UAT review.

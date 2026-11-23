@@ -1,0 +1,8 @@
+uat/slices/X-13-wok-kaki-versus.mjs(452,24): error TS18046: 'clock.frames' is of type 'unknown'.
+uat/slices/X-13-wok-kaki-versus.mjs(453,147): error TS7053: Element implicitly has an 'any' type because expression of type '"frames" | "droppedMs" | "elapsedMs" | "advanceMs" | "resyncs" | "debtAtCap"' can't be used to index type 'Record<"frames", unknown>'.
+  Property 'droppedMs' does not exist on type 'Record<"frames", unknown>'.
+uat/slices/X-13-wok-kaki-versus.mjs(454,60): error TS2339: Property 'elapsedMs' does not exist on type 'Record<"frames", unknown>'.
+uat/slices/X-13-wok-kaki-versus.mjs(455,62): error TS2339: Property 'advanceMs' does not exist on type 'Record<"frames", unknown>'.
+uat/slices/X-13-wok-kaki-versus.mjs(456,108): error TS7053: Element implicitly has an 'any' type because expression of type '"maxFrameMs" | "maxAdvanceMs"' can't be used to index type 'Record<"frames", unknown>'.
+  Property 'maxFrameMs' does not exist on type 'Record<"frames", unknown>'.
+uat/slices/X-13-wok-kaki-versus.mjs(457,104): error TS2339: Property 'steps' does not exist on type 'Record<"frames", unknown>'.

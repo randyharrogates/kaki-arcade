@@ -1,0 +1,7 @@
+Final root pnpm exec tsc -b: passed (empty tsc-root-final.txt).
+Final pnpm exec tsc -b tsconfig.build.json: passed (empty tsc-build-final.txt).
+Final changed-file ESLint --max-warnings 0: passed (empty eslint-final.txt).
+pnpm lint:design: passed, 796 files scanned (design-lint.txt).
+node --check uat/slices/X-12-rabakz-teams.mjs: passed (empty slice-check.txt).
+Initial TypeScript exactOptionalPropertyTypes and test-only ESLint diagnostics retained in tsc-root.txt, tsc-build.txt and eslint.txt. Corrected without modifying thresholds or existing assertions.
+No pnpm verify workspace suite: this round follows the explicit rule-11 changed-files/importers checks. No DOM tests, git commands, browser UAT or performance acceptance.

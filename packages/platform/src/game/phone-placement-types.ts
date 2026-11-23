@@ -3,7 +3,8 @@ export type Face = 'face-bottom' | 'face-right' | 'face-left' | 'face-top';
 export interface Item { readonly image?: string; readonly badge?: { readonly colour: ColourTokenName; readonly text: string; readonly label?: string; readonly tick?: boolean }; readonly id?: string; readonly label?: string; readonly state?: 'plain' | 'selected' | 'disabled'; readonly focus?: boolean; readonly colour?: ColourTokenName; readonly face?: Face; readonly faceDown?: boolean; readonly mark?: string }
 interface Base { readonly highlighted?: boolean; readonly id: string; readonly audience?: 'everyone' | 'leader' | 'not-leader' }
 export type LayoutPart = Base & (
-  | { readonly kind: 'stick' | 'dpad' | 'tilt' }
+  | { readonly kind: 'stick'; readonly disabled?: boolean }
+  | { readonly kind: 'dpad' | 'tilt' }
   | { readonly kind: 'button'; readonly button: Face | 'shoulder-left' | 'shoulder-right'; readonly label: string; readonly disabled?: boolean; readonly colour?: ColourTokenName }
   | { readonly kind: 'shake'; readonly button: Face | 'shoulder-left' | 'shoulder-right' }
   | { readonly kind: 'swipe'; readonly label?: string }
@@ -13,7 +14,7 @@ export type LayoutPart = Base & (
   | { readonly kind: 'timer'; readonly totalMs: number; readonly remainingMs: number; readonly paused?: boolean }
   | { readonly kind: 'text'; readonly text: string; readonly tone?: 'title' | 'body' | 'note' }
 );
-export interface Layout { readonly revision: number; readonly controls: readonly LayoutPart[] }
+export interface Layout { readonly inputEpoch?: number; readonly privatePick?: boolean; readonly portraitRemote?: boolean; readonly feedback?: 'success' | 'error'; readonly revision: number; readonly controls: readonly LayoutPart[] }
 /** Structural counterpart of platform PrivateView; no transport or game dependency. */
 export type PanelBlock = { readonly audience?: 'everyone'|'leader'|'not-leader' } & (
   | { readonly kind:'text'; readonly text:string; readonly tone?:'title'|'body'|'note' }

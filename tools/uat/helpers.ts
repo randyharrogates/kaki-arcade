@@ -18,6 +18,9 @@ export function trackClock(page: Page) {
   clock.resume = async () => { await resume(); state.installed = true; state.paused = false; };
 }
 
+/** Host clock installation recorded through the public Playwright methods. */
+export function clockInstalled(page: Page): boolean { trackClock(page); return clocks.get(page.clock)?.installed ?? false; }
+
 /** Resume an installed clock after evidence capture without installing one on fresh pages. */
 export async function resumeClock(page: Page): Promise<void> {
   trackClock(page);

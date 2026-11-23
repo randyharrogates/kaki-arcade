@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15
+
+ ❯ apps/web/src/session-loading.test.ts (9 tests | 1 failed) 9670ms
+   × C-16 real Rabakz defaults receive ten seeded questions before init; other modules need no data 5377ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/session-loading.test.ts > C-16 real Rabakz defaults receive ten seeded questions before init; other modules need no data
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ apps/web/src/session-loading.test.ts:10:1
+      8| import type { LoadedGame } from './session-adapter';
+      9| import type { rabakz } from '@kaki/game-rabakz';
+     10| it('C-16 real Rabakz defaults receive ten seeded questions before init…
+       | ^
+     11|   const game = await loadGame('rabakz') as unknown as LoadedGame;
+     12|   const prepared = await prepareSession(game, 7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 12 passed (13)
+      Tests  1 failed | 225 passed (226)
+   Start at  22:05:38
+   Duration  25.72s (transform 8.62s, setup 0ms, import 12.14s, tests 29.85s, environment 2ms)
+

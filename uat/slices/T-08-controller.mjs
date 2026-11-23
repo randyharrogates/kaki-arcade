@@ -16,7 +16,7 @@ async function view(page) {
 }
 /** @param {import('playwright').Page} phone @param {number} x @param {number} y @param {number} ms */
 async function stick(phone,x,y,ms) {
-  const box = await phone.locator('.ka-stick').boundingBox();assert.ok(box);
+  const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
   const cx=box.x+box.width/2,cy=box.y+box.height/2;
   await phone.mouse.move(cx,cy);await phone.mouse.down();
   try { await phone.mouse.move(cx+x*55,cy+y*55);await phone.waitForTimeout(ms); }
@@ -70,7 +70,12 @@ export default async function controller(h) {
     await resizeViewport(phone, size);await phone.locator('.ka-layout-engine[data-fits="true"]').waitFor();
     await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{resolve(null);}))));
     const play=await phone.locator('.ka-controller-play').boundingBox();assert.ok(play);
-    const stickBox=await phone.locator('.ka-stick').boundingBox();assert.ok(stickBox);
+    const stickBox=await phone.locator('[data-part="move"] .ka-stick-slot').boundingBox();assert.ok(stickBox);
+    const captureBox=await phone.locator('[data-part="move"] .ka-stick').boundingBox();assert.ok(captureBox);
+    await check('D-454 capture covers fixed stick', () => {
+      assert.ok(captureBox.x <= stickBox.x && captureBox.y <= stickBox.y && captureBox.x+captureBox.width >= stickBox.x+stickBox.width && captureBox.y+captureBox.height >= stickBox.y+stickBox.height);
+      assert.ok(captureBox.width > stickBox.width, 'Free centre remains touchable');
+    });
     // D-306's edge ladder is 13 → 8 → 5, not an unconditional 13 px.
     // D-341 reserves motion status in the stick column if a full row cannot fit.
     // Query the shipped pure placement with the actual play area, keeping its floors.
@@ -94,14 +99,14 @@ export default async function controller(h) {
       assert.ok([13, 8, 5].includes(inset), `Illegal edge inset ${String(inset)}`);
       {
         // D-306: width-specific floor, 13 px minimum rim gap, then edges 13 → 8 → 5.
-        // D-384: diagonal face offsets round outward to 1/64 px.
+        // D-465: diagonal face offsets round outward to 1/64 px.
         // D-340/D-341: keep the 21 px full-width status row whenever floors fit;
         // otherwise reserve it only in the stick column. These are decision sizes,
         // independent of the placement result. C-100/D-441 zones preserve this baseline.
         assert.equal(statusHeight, 21, 'D-340: persistent motion status row');
         const floor = size.width >= 844 ? 110 : 89;
-        const preferred = size.width === 667 ? 108 : size.width === 932 ? 121 : 110;
-        assert.ok(preferred >= floor, 'D-384 preferred sizes respect D-306 floors');
+        const preferred = size.width === 667 ? 110 : size.width === 932 ? 121 : 110;
+        assert.ok(preferred >= floor, 'D-465 preferred sizes respect D-306 floors');
         const floorExtent = Math.ceil(floor + 2 * Math.ceil((floor + 13) / Math.SQRT2 * 64) / 64);
         const fullRowFits = play.height >= floorExtent + 2 * 5 + 21;
         const ringHeight = play.height - (fullRowFits ? 21 : 0);
@@ -114,10 +119,10 @@ export default async function controller(h) {
         const expectedGap = [34, 21, 13].find(gap => extent(preferred, gap) <= available) ?? 13;
         let expectedFace = preferred;
         while (expectedFace > floor && extent(expectedFace, expectedGap) > available) expectedFace--;
-        assert.equal(placed.gap, expectedGap, 'D-306/D-384 gap ladder from independent ring geometry');
+        assert.equal(placed.gap, expectedGap, 'D-306/D-465 gap ladder from independent ring geometry');
         for (const part of placed.parts.filter(part => part.control.kind === 'button')) {
-          assert.equal(part.width, expectedFace, 'D-384 face diameter from independent ring geometry');
-          assert.equal(part.height, expectedFace, 'D-384 face diameter from independent ring geometry');
+          assert.equal(part.width, expectedFace, 'D-465 face diameter from independent ring geometry');
+          assert.equal(part.height, expectedFace, 'D-465 face diameter from independent ring geometry');
         }
         if (inset < 13) {
           assert.equal(placed.gap, 13, 'D-306: ring gaps exhaust before edges yield');
@@ -149,7 +154,7 @@ export default async function controller(h) {
   await resizeViewport(phone, {width:844,height:390});
   await stick(second,0,1,700);
   const before=(await view(h.host)).cooks[0];assert.ok(before);
-  const box=await phone.locator('.ka-stick').boundingBox();assert.ok(box);
+  const box=await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
   const cx=box.x+box.width/2,cy=box.y+box.height/2;
   await phone.mouse.move(cx,cy);await phone.mouse.down();
   try {
@@ -225,7 +230,7 @@ export default async function controller(h) {
     {label:'TV Resume focused',timeoutMs:5000});
   const pausedStatus=phone.locator('.ka-controller-heading .phone-menu-status').getByText('Paused',{exact:true});
   await pausedStatus.waitFor();
-  await phone.locator('[data-part="console-menu-pad"]').waitFor();
+  await phone.locator('[data-part="console-menu-stick"]').waitFor();
   const choose=phone.getByRole('button',{name:'Choose',exact:true});
   await choose.waitFor();
   await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
@@ -265,7 +270,7 @@ export default async function controller(h) {
       excluded:Boolean(node.closest('[inert], [aria-hidden="true"], [hidden]'))};
   }));
   h.note(`Paused controller part paint and pointer audit: ${JSON.stringify(pausedParts)}`,pausedParts.length);
-  const remoteParts=['console-menu-back','console-menu-choose','console-menu-pad','console-menu-stick'];
+  const remoteParts=['console-menu-back','console-menu-choose','console-menu-stick','unused-face-left','unused-face-top'];
   await check('T-08-controller post-condition 185', () => {
     assert.deepEqual(pausedParts.filter(part=>part.painted || part.hitTestable).map(part=>part.id).sort(),remoteParts,
       'D-348/D-355 paused phone must show only the console remote parts; no game part may be painted or hit-testable');
@@ -285,7 +290,7 @@ export default async function controller(h) {
   await pausedStatus.waitFor({state:'hidden'});
   await phone.locator('[data-part="move"] .ka-stick').waitFor();
   for(const id of ['cross','circle','square','triangle']) await phone.locator(`[data-target="${id}"]`).waitFor();
-  for(const id of ['console-menu-stick','console-menu-pad','console-menu-choose','console-menu-back']) {
+  for(const id of ['console-menu-stick','console-menu-choose','console-menu-back','unused-face-left','unused-face-top']) {
     await phone.locator(`[data-part="${id}"]`).waitFor({state:'hidden'});
   }
   await h.shot('tv-resumed');

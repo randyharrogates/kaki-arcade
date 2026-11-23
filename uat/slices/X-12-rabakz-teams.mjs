@@ -4,7 +4,7 @@ import { join as joinPath } from 'node:path';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { loadAnswerMap, readRabakz } from '../../tools/uat/rabakz-oracle';
 import { resizeViewport } from '../../tools/uat/viewport';
-import { remotePress } from '../../tools/uat/tv-select';
+import { remotePress, remoteStep, remoteControl } from '../../tools/uat/tv-select';
 // RZ-004/005/007/012/016/031/032, PLAT-022/025; D-349/350/353/360/371/373/378.
 // Integrator: --phones 8 --timeout-min 20 --max-mb 32. No browser execution in the issue lane.
 import assert from 'node:assert/strict';
@@ -19,14 +19,47 @@ export default async function teamsAndClocks(h) {
   assert.equal(h.maxPhones, 8, 'X-12 requires --phones 8');
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
   await resizeViewport(h.host, { width: 1920, height: 1080 });
+  let matchStarted = false;
+  /** @type {{url:string,reason:string}[]} */ const matchNavigations = [];
+  let navigationReason = 'No Vite reload signal observed';
+  h.host.on('websocket', socket => socket.on('framereceived', event => {
+    const payload = String(event.payload);
+    if (payload.includes('full-reload') || payload.includes('"type":"update"')) navigationReason = `Vite: ${payload}`;
+  }));
+  h.host.on('framenavigated', frame => {
+    if (frame === h.host.mainFrame() && matchStarted) {
+      const failure = { url: frame.url(), reason: navigationReason };
+      matchNavigations.push(failure); h.note(`X-12 unexpected mid-match navigation: ${JSON.stringify(failure)}`, 1);
+    }
+  });
+  const assertMatchDocument = () => {
+    for (const failure of matchNavigations.splice(0)) appFaults.push(new Error(`TV document reloaded mid-match: ${JSON.stringify(failure)}`));
+  };
+  await h.host.exposeFunction('x12MatchStarted', () => { matchStarted = true; });
   // Fixed seed and read-only public observation, as in R-08. Never expose bank/state to phones.
-  await h.host.route('**/src/session-adapter.ts', async route => {
+  await h.host.route('**/src/session-adapter.ts*', async route => {
+    if (matchStarted) matchNavigations.push({ url: route.request().url(), reason: `Session adapter fetched mid-match; ${navigationReason}` });
     const response = await route.fetch(), source = await response.text();
     assert.ok(source.includes('const seed = o.seed();') && source.includes('runner = next;'));
     await route.fulfill({ response, body: source.replace('const seed = o.seed();', 'const seed = 1212;').replace('runner = next;', `runner = next;
+      window.x12MatchStarted();
       Reflect.set(window, 'x12Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
   });
-  const view = () => h.host.evaluate(() => (/** @type {{ x12Public(): Public }} */ (/** @type {unknown} */ (window))).x12Public());
+  const view = async () => {
+    assertMatchDocument();
+    // Navigation can replace window before its module observer is installed.
+    // Bound that handover; never accept a missing snapshot as a game phase.
+    await h.until(() => h.host.evaluate(() => typeof Reflect.get(window, 'x12Public') === 'function'),
+      { label: 'X-12 current-document public observer installed', timeoutMs: 5000 });
+    const current = await h.host.evaluate(() => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Read-only browser observer injected at the checked module seam.
+      const read = /** @type {undefined | (() => Public | null)} */ (/** @type {unknown} */ (Reflect.get(window, 'x12Public')));
+      const current = read?.();
+      if (!current) throw new Error(`X-12 public observer unavailable after navigation: ${location.href}; document=${document.readyState}; TV=${document.body.innerText.slice(0, 300)}`);
+      return current;
+    });
+    matchStarted = true; assertMatchDocument(); return current;
+  };
   /** @type {Page[]} */ const phones = [];
   // Advance installed phone clocks with the TV, so accelerated waits exercise both local timers.
   const runHost = h.host.clock.runFor.bind(h.host.clock);
@@ -41,9 +74,8 @@ export default async function teamsAndClocks(h) {
   const until = (predicate, label, timeoutMs = 15000) => h.until(predicate, { label, timeoutMs, stepMs: 100 });
   /** @param {Page} phone @param {string} control */
   async function press(phone, control) {
-    const engine = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
-    const button = control === 'Circle' ? engine.locator('[data-part="console-menu-choose"] button') : engine.getByRole('button', { name: control, exact: true });
-    await button.click();
+    if (['Up', 'Down', 'Left', 'Right'].includes(control)) await remoteStep(phone, /** @type {'Up'|'Down'|'Left'|'Right'} */ (control));
+    else await remoteControl(phone, /** @type {'Circle'|'Cross'} */ (control)).click();
     await h.host.clock.runFor(100); await delay(50);
   }
   /** Acknowledge a discrete selection before retrying; never repeat an unobserved toggle.
@@ -68,7 +100,7 @@ export default async function teamsAndClocks(h) {
   async function fits(page, selector, checkLayout = true) {
     await check('X-12-rabakz-teams post-condition 66', async () => { assert.deepEqual(await page.locator(selector).evaluateAll(async (nodes, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
-    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(/** @returns {Record<string, unknown>[]} */ node => {
       const r = node.getBoundingClientRect(), style = getComputedStyle(node);
       // D-413/433/438 deliberately ellipsise nickname/status, with full title.
       // Validate those leaves separately; all other header ink stays strict.
@@ -86,6 +118,65 @@ export default async function teamsAndClocks(h) {
         return geometryHelpers.labelClipped(el, 2);
       });
       if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
+      /** @param {Element} node */
+      const identity = node => {
+        const box = node.getBoundingClientRect();
+        return { tag: node.tagName.toLowerCase(), class: node.getAttribute('class'),
+          data: Object.fromEntries([...node.attributes].filter(a => a.name.startsWith('data-')).map(a => [a.name, a.value])),
+          ariaLabel: node.getAttribute('aria-label'), text: node.textContent,
+          rect: { left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height },
+          client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight],
+          overflow: [getComputedStyle(node).overflowX, getComputedStyle(node).overflowY],
+          parent: node.parentElement ? { tag: node.parentElement.tagName.toLowerCase(), class: node.parentElement.getAttribute('class'), target: node.parentElement.getAttribute('data-target'), ariaLabel: node.parentElement.getAttribute('aria-label') } : null };
+      };
+      if (node.matches('[data-part]') && node.querySelector('.ka-stick-slot')) {
+        const slot = node.querySelector('.ka-stick-slot');
+        const stick = node.querySelector('.ka-stick'), container = node.closest('.ka-layout-engine');
+        if (!slot || !stick || !container) return [{ element: 'Missing stick capture or engine' }];
+        const capture = stick.getBoundingClientRect();
+        const engine = container.getBoundingClientRect();
+        const visual = slot.getBoundingClientRect();
+        /** @param {DOMRect} box */
+        const outsideViewport = box => box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1;
+        const invalidDescendants = [...node.querySelectorAll('*')].filter(el => !el.closest('.ka-stick')).filter(el => {
+          const box = el.getBoundingClientRect(), css = getComputedStyle(el);
+          // Part renders exactly content > visual slot > expanded capture.
+          // Only this text-free wrapper inherits the capture's scrollable overflow.
+          // Its own viewport bounds and all label/control descendants stay strict.
+          const captureWrapper = el.matches('div.ka-layout-content[data-kind="stick"]') &&
+            el.children.length === 1 && el.firstElementChild === slot && slot.children.length === 1 &&
+            slot.firstElementChild === stick && !el.textContent.trim();
+          return css.display !== 'none' && css.visibility !== 'hidden' && box.width > 0 && box.height > 0 &&
+            (outsideViewport(box) || (!el.matches('.ka-stick-slot') && !captureWrapper && el.scrollWidth > el.clientWidth + 2));
+        }).map(identity);
+        const invalidDescendant = invalidDescendants.length > 0;
+        /** @param {DOMRect} box */
+        const numbers = box => ({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height });
+        /** @param {DOMRect} box @param {DOMRect} bounds */
+        const outside = (box, bounds) => box.left < bounds.left || box.top < bounds.top || box.right > bounds.right || box.bottom > bounds.bottom;
+        /** @param {DOMRect} a @param {DOMRect} b */
+        const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const obstacles = [...container.querySelectorAll('.ka-layout-part, .ka-private-panel, .ka-motion-status'), ...document.querySelectorAll('.ka-controller-header')]
+          .filter(el => el !== node && !el.contains(node) && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
+        const clauses = {
+          captureOutsideViewport: outsideViewport(capture),
+          captureOutsideEngine: outside(capture, engine),
+          captureDoesNotContainPart: outside(r, capture),
+          captureDoesNotContainVisualSlot: outside(visual, capture),
+          partOutsideEngine: outside(r, engine),
+          visualSlotOutsideEngine: outside(visual, engine),
+          visualSlotOutsideViewport: outsideViewport(visual),
+          partScrollHeight: node.scrollHeight > node.clientHeight + 2,
+          invalidDescendant,
+          partOutsideViewport: r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight,
+        };
+        const geometry = { invalidDescendants, capture: numbers(capture), engine: numbers(engine), visualSlot: numbers(visual), partRect: numbers(r) };
+        return [
+          ...Object.entries(clauses).filter(([, failed]) => failed).map(([clause]) => ({ clause, part: node.getAttribute('data-part'), ...geometry, clientHeight: node.clientHeight, scrollHeight: node.scrollHeight })),
+          ...obstacles.filter(el => intersects(capture, el.getBoundingClientRect())).map(el => ({ clause: 'captureIntersectsObstacle', part: node.getAttribute('data-part'), ...geometry, obstacle: el.className, obstacleRect: numbers(el.getBoundingClientRect()) })),
+        ];
+      }
+
       return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.ka-controller-header') ? headerClipped : node.matches('button, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [{ element: node.getAttribute('class') ?? node.tagName, part: node.getAttribute('data-part'), rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight] }] : [];
     }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`); });
     if (checkLayout) await check('X-12-rabakz-teams post-condition 73', async () => { const failed = await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').evaluateAll(nodes => nodes.map(node => ({ element: node.outerHTML.slice(0, 800), visible: !!(node.getBoundingClientRect().width && node.getBoundingClientRect().height) && getComputedStyle(node).visibility !== 'hidden' }))); await writeFile(joinPath(h.evidence, `fit-markers-${String(++fitProbe)}.json`), JSON.stringify({ viewport: page.viewportSize(), selector, failed }, null, 2) + '\n'); assert.deepEqual(failed.filter(node => node.visible), [], 'Every visible layout fits (hidden portrait renderer is inactive)'); });
@@ -117,6 +208,7 @@ export default async function teamsAndClocks(h) {
   /** @param {number} count @param {number} seconds */
   async function setup(count, seconds) {
     // Disconnected old phones must not reconnect into the next room.
+    assertMatchDocument(); matchStarted = false;
     if (phones.length) await h.host.clock.resume();
     for (const phone of phones) {
       // Clock state survives navigation: resume before unloading a seated phone.
@@ -130,7 +222,7 @@ export default async function teamsAndClocks(h) {
     for (let i = 0; i < count; i++) await join(i);
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     const leader = need(phones[0]);
-    await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await until(() => h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(), 'picker');
     for (const game of ['peek-poker', 'rabakz']) await choose(leader, 'Right', () => h.host.locator(`[data-game="${game}"][data-focused="true"]`).isVisible(), { expect: 'move', delta: 1 });
     await choose(leader, 'Circle', () => h.host.locator('.setup-mirror-row[data-field="timePerQuestion"]').isVisible(), { expect: 'group' });
@@ -314,20 +406,17 @@ export default async function teamsAndClocks(h) {
         await check(`${label} ${String(role)} resize settled`, async () => {
           await until(async () => {
             await phone.clock.runFor(50);
-            return phone.evaluate(rotateOnly => {
+            if (width === 390) return await phone.locator('.ka-controller-portrait').isVisible() && !await phone.locator('.phone-game-controls').isVisible();
+            return phone.evaluate(() => {
               const controls = document.querySelector('.phone-game-controls');
-              const portrait = matchMedia('(orientation: portrait)').matches;
-              const prompt = document.querySelector('.ka-controller-portrait');
-              if (portrait && rotateOnly) return !!prompt && prompt.getBoundingClientRect().height > 0 &&
-                (!controls || getComputedStyle(controls).display === 'none' || getComputedStyle(controls).visibility === 'hidden' || controls.getClientRects().length === 0 || controls.getBoundingClientRect().height === 0);
               const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')];
               const area = controls?.getBoundingClientRect();
               return !!area && engines.length === 1 && engines.every(el => {
                 const css = getComputedStyle(el);
                 return Math.abs(parseFloat(css.width) - area.width) < 0.1 && Math.abs(parseFloat(css.height) - area.height) < 0.1;
               });
-            // Only Results and the scoreboard follower rotate; the leader keeps a remote.
-            }, final || index !== 0);
+            // D-454: Results and both scoreboard audiences rotate in portrait.
+            });
           }, 'screen-specific measured controls or portrait rotate-only screen settled');
         });
         const header = phone.locator('.ka-controller-header');
@@ -355,6 +444,9 @@ export default async function teamsAndClocks(h) {
           await check('X-12-rabakz-teams post-condition 275', async () => { assert.match(await stats.innerText(), /Place/); });
           await check('X-12-rabakz-teams post-condition 276', async () => { assert.match(await stats.innerText(), /Score/); });
           await fits(phone, '.ka-controller-header, .ka-controller-heading, .phone-menu-stats');
+        } else if (width === 390) {
+          assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible(), 'D-454 scoreboard portrait rotate prompt');
+          assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0, 'Scoreboard controls hidden only in portrait');
         } else if (index === 0) {
           assert.ok(await phone.locator('[data-part="console-menu-choose"] button').isVisible(), 'Circle remote');
           const menu = phone.getByRole('button', { name: 'Menu', exact: true });
@@ -578,6 +670,7 @@ export default async function teamsAndClocks(h) {
     // Transform only the existing dev demo, never the production session or game rules.
     await h.host.clock.resume();
     await h.host.route('**/host/demo.tsx', async route => {
+      if (matchStarted) matchNavigations.push({ url: route.request().url(), reason: `Demo fetched mid-match; ${navigationReason}` });
       const response = await route.fetch(), source = await response.text();
       const seam = 'let state = scenario(from ?? stateName, count);';
       assert.ok(source.includes(seam), 'R-20 demo fixture seam changed');
@@ -597,6 +690,7 @@ export default async function teamsAndClocks(h) {
     });
     const demo = `/@fs${new URL('../../games/rabakz/dev/index.html', import.meta.url).pathname}`;
     for (const teams of [3, 4]) for (const phase of ['reveal-one-winner', 'scoreboard', 'podium']) {
+      assertMatchDocument(); matchStarted = false;
       await h.host.goto(`${h.origin}${demo}?state=${phase}&players=${teams === 3 ? '5' : '8'}&at=2500&reduced=1&x12Teams=${String(teams)}`);
       const readiness = { ready: false };
       await check(`fixture ${String(teams)} teams ${phase} ready`, async () => {
@@ -654,5 +748,6 @@ export default async function teamsAndClocks(h) {
     await check('X-12-rabakz-teams post-condition 511', async () => { assert.equal(await need(phones[7]).locator('[data-part="answer"] button').count(), 4); });
     await shot('ffa-8-next-question-tv'); await shot('ffa-eighth-joiner-answering-phone', need(phones[7]));
   }, 180000);
+  assertMatchDocument();
   if (appFaults.length) throw new AggregateError(appFaults, `X-12 app faults; remaining checks completed:\n${appFaults.map((fault, index) => `${String(index + 1)}. ${fault.message}`).join('\n')}`);
 }

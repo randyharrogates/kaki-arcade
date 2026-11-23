@@ -1,0 +1,420 @@
+uat/slices/R-02-phone-layouts.mjs:23:    await resizeViewport(phone, { width: 844, height: 390 });
+uat/slices/R-02-phone-layouts.mjs:38:    for (const [width, height] of [[667, 375], [844, 390]]) {
+uat/slices/R-02-phone-layouts.mjs:94:  for (const phone of phones) await resizeViewport(phone, {width:667,height:375});
+uat/slices/R-02-phone-layouts.mjs:103:    await h.shot(`console-paused-667-phone${String(i+1)}`,phone);
+uat/slices/R-02-phone-layouts.mjs:166:    for (const [width,height] of [[667,375],[844,390]]) {
+packages/controller-kit/src/buttons.test.ts:5:  it.each([[667, 375], [844, 390], [932, 430]])('keeps D-051 floors at %s × %s', (width, height) => {
+packages/controller-kit/src/buttons.test.ts:11:    if (width > 844) expect(size.face).toBeGreaterThan(110);
+packages/controller-kit/src/buttons.test.ts:14:    expect(controlSizes({ width: 932, height: 430 }, { width: 932, height: 385 }).face).toBe(121);
+packages/controller-kit/src/buttons.test.ts:15:    expect(controlSizes({ width: 844, height: 390 }, { width: 844, height: 345 }).face).toBe(110);
+games/tabao-rush/src/level-select.test.ts:93:  for (const [width,height] of [[844,390],[844,369],[750,369],[667,354]] as const) for (const [index,level] of LEVELS.entries()) {
+games/tabao-rush/src/level-select.test.ts:97:    const placed = placeController(layout,null,{width,height:height-68},true,{}, {width:Math.max(844,width),height});
+games/tabao-rush/src/controller.test.ts:34:      for (const [width,height] of [[844,390],[667,375],[932,430]] as const) {
+games/tabao-rush/src/controller.test.ts:37:        if (state.phase === 'play') expect(placed.gap).toBe(({ 667: 13, 844: 13, 932: 13 })[width]); // D-465.
+games/tabao-rush/src/controller.test.ts:41:          if (state.phase === 'play') expect(part.width).toBeCloseTo(({ 667: 100, 844: 110, 932: 121 })[width]);
+games/tabao-rush/src/controller.test.ts:42:          expect(part.width).toBeGreaterThanOrEqual((width >= 844 ? 110 : 89)-0.01);
+games/tabao-rush/src/controller.test.ts:53:  it.each([[667,375],[844,390]])('TR-064 TR-061 D-355 picker controller fits %i × %i at faceFloor', (width,height) => {
+games/tabao-rush/src/controller.test.ts:60:      expect(part.width).toBeGreaterThanOrEqual(Math.max(89,110*Math.min(1,Math.max(width,height)/844)));
+games/tabao-rush/src/controller.test.ts:64:  it.each([[844, 322], [844, 301], [874, 301], [874, 290]])(
+games/tabao-rush/src/controller.test.ts:77:      const floor = width >= 844 ? 110 : 89;
+packages/controller-kit/src/standard-controller.test.ts:6:const area = { width: 844, height: 319 };
+packages/controller-kit/src/standard-controller.test.ts:16:    const placed = standardPlacement(layout, panel ? { revision: 1, blocks: [{ kind: 'stat', label: 'Score', value: 123 }] } : null, area, false, {}, { width: 844, height: 390 });
+packages/controller-kit/src/standard-controller.test.ts:30:  const area = { width: 667, height: 307 }, viewport = { width: 667, height: 375 };
+packages/controller-kit/src/motion-step.test.ts:5:it.each([{ width:844, height:340 }, { width:390, height:780 }])('CTRL-007 enable step excludes placed boxes at %j', area => {
+packages/controller-kit/src/motion-step.test.ts:7:  const placed = placeLayout(layout, area, false, {}, { width:area.width, height:area.height === 340 ? 390 : 844 });
+packages/controller-kit/src/header-fit.test.ts:32:for (const viewport of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
+packages/controller-kit/src/header-fit.test.ts:43:          expect(part.width).toBeGreaterThanOrEqual(viewport.width === 844 ? 110 : 89);
+packages/controller-kit/src/header-fit.test.ts:62:  expect(placeController(grid, null, { width: 667, height: 254 }, true, {}, { width: 667, height: 375 }).fits).toBe(false);
+packages/controller-kit/src/header-fit.test.ts:65:const sizes = [[568,320],[667,375],[844,390],[932,430],[390,844], [375,667],[430,932]] as const;
+packages/controller-kit/src/header-fit.test.ts:101:it('CTRL-001 reproduces the old 667 × 375 decorative scroll overflow independently of packing', () => {
+packages/controller-kit/src/header-fit.test.ts:102:  const area = {left:0,top:29,width:667,height:304};
+packages/controller-kit/src/header-fit.test.ts:106:  const fixed = surfaceBox({left:0,top:0,width:667,height:375},area,'0px 0px');
+packages/controller-kit/src/header-fit.test.ts:124:it.each([[667,375],[844,390],[390,844]])('CTRL-001 CTRL-002 D-051 header targets clear placed controls at %i × %i', (width,height) => {
+packages/controller-kit/src/header-fit.test.ts:166:  for (const [width,height] of ([[568,320],[667,375],[844,390],[932,430],[390,844],[360,780]] as const)) for (const leader of [false,true]) for (const wide of [false,true]) for (const wake of [false,true]) for (const safe of [{top:0,left:0,right:0,bottom:0},{top:8,left:8,right:8,bottom:8}]) {
+packages/controller-kit/src/header-fit.test.ts:180:      if (width > height && safe.top === 0 && (index !== 2 || width >= 667)) expect(fit.scale).toBe(1);
+packages/controller-kit/src/header-fit.test.ts:190:        if (p.control.kind === 'stick') expect(p.height).toBeGreaterThanOrEqual(index === 4 ? width >= 844 ? 110 : 89 : 178);
+packages/controller-kit/src/layout-renderer.test.ts:20:  return LayoutEngine({ layout,viewport:{ width:844,height:390 }, area:{ width:844,height:322 },onOutput });
+packages/controller-kit/src/layout-renderer.test.ts:149:  expect((vnode.props as { style:Record<string,string> }).style.width).toBe('844px');
+packages/controller-kit/src/layout-renderer.test.ts:151:  expect(() => LayoutEngine({ layout:{ ...layout,revision:1 },viewport:{ width:844,height:390 }, area:{ width:600,height:300 },onOutput:vi.fn(),onRevisionProblem:report })).not.toThrow();
+packages/controller-kit/src/layout-renderer.test.ts:170:  const render = (value:number) => { hooks.index = 0; hooks.effects = []; return LayoutEngine({ layout,privateView:{ revision:value,blocks:[{ kind:'stat',label:'Points',value }] },area:{ width:667,height:307 },viewport:{ width:667,height:375 },onOutput:vi.fn() }); };
+packages/controller-kit/src/layout-renderer.test.ts:229:    LayoutEngine({ layout:{ revision:changed ? 2 : 1,controls:changed ? [{kind:'text',id:'watch',text:'Watch'}] : [] },privateView:{revision:value,blocks:[{kind:'stat',label:'Seconds',value}]},area:{width:844,height:322},viewport:{width:844,height:390},onOutput:vi.fn() });
+packages/controller-kit/src/layout-renderer.test.ts:258:    return LayoutEngine({ layout:{ revision:1,controls:next ? [{ kind:'text',id:'watch',text:'Scores on the TV' }] : [] },privateView:{ revision:1,blocks:next ? [{ kind:'stat',label:'Score',value:0 }] : [{ kind:'cards',cards:[{ id:'one',label:'A',mark:'spade' }] }] },area:{ width:844,height:322 },viewport:{ width:844,height:390 },onOutput:vi.fn() });
+packages/controller-kit/src/layout-renderer.test.ts:279:    return LayoutEngine({ layout:{ revision:1,controls:[] },privateView:view,area:{ width:844,height:390 },viewport:{ width:844,height:390 },onOutput:vi.fn() });
+packages/controller-kit/src/layout-renderer.test.ts:300:  for (const [name,width,height] of [['stick-faces',667,375],['stick-faces',667,443],['shoulders',844,390]] as const) {
+packages/controller-kit/src/layout-renderer.test.ts:341:    LayoutEngine({ layout:{ revision:1,controls:[] },privateView:privateFixtures[name] ?? null,area:{ width:932,height:362 },viewport:{ width:932,height:430 },onOutput:vi.fn() });
+packages/controller-kit/src/layout-renderer.test.ts:400:  const placed = placeController({ revision:1,controls:[] },view,{ width:844,height:322 },false,{}, { width:844,height:390 });
+packages/controller-kit/src/layout-renderer.test.ts:402:  LayoutEngine({ layout:{ revision:1,controls:[] },privateView:view,area:{ width:844,height:322 },viewport:{ width:844,height:390 },onOutput:vi.fn() });
+packages/controller-kit/src/layout-renderer.test.ts:414:  const rect = { left:0,top:0,width:667,height:375 };
+packages/controller-kit/src/layout-renderer.test.ts:440:  expect(surface.style).toMatchObject({ ...paint,backgroundSize:'667px 375px',backgroundPosition:'0px 0px',left:'0px',top:`${String(rect.top-root.getBoundingClientRect().top)}px`,width:'667px',height:'375px' });
+packages/controller-kit/src/layout-renderer.test.ts:459:  const node = LayoutEngine({ layout:{revision:0,controls:[{kind:'grid',id:'pictures',rows:1,cols:1,cells:[{image:'portrait',label:'Portrait',colour:'seat-2',badge:{colour:'seat-1',text:'1',tick:true,...(badgeLabel ? {label:badgeLabel} : {})}}]}]}, images:{portrait:'/picture.webp','portrait-mask':'/mask.webp'},area:{width:844,height:314},viewport:{width:844,height:390},onOutput:vi.fn() });
+packages/controller-kit/src/layout-renderer.test.ts:568:it('D-328 counts the motion row when fitting every placed box at 844×340', () => {
+packages/controller-kit/src/layout-renderer.test.ts:569:  const tree = LayoutEngine({ layout:{ revision:1, controls:[{ kind:'tilt', id:'tilt' }, { kind:'stick', id:'move' }, { kind:'button', id:'a', button:'face-bottom', label:'Act' }, { kind:'button', id:'b', button:'face-top', label:'Back' }] }, area:{ width:844, height:340 }, viewport:{ width:844, height:390 }, onOutput:vi.fn() });
+packages/controller-kit/src/layout-renderer.test.ts:578:    const left = (844 - 844 * scale) / 2 + parseFloat(box.left ?? '0') * scale;
+packages/controller-kit/src/layout-renderer.test.ts:580:    expect(left + parseFloat(box.width ?? '0') * scale).toBeLessThanOrEqual(844);
+packages/controller-kit/src/layout-renderer.test.ts:589:it.each([[844,301,1],[874,290,0.98657],[844,322,1]])('CTRL-007 CTRL-002 D-341 renders placement directly at %i × %i', (width,height,expectedScale) => {
+packages/controller-kit/src/layout-renderer.test.ts:644:  const shell = { getBoundingClientRect:() => ({ left:0,top:0,width:667,height:375 }) };
+packages/controller-kit/src/layout-renderer.test.ts:658:      area:{ width:667,height:307 },viewport:{ width:667,height:375 },onOutput:vi.fn() });
+uat/slices/K-04-layout-engine.mjs:17:  for (const [width,height] of [[667,375],[844,390],[932,430]]) {
+uat/slices/K-04-layout-engine.mjs:19:    const faceFloor = width >= 844 ? 110 : Math.max(89,110*width/844); // D-122, checked at every size.
+uat/slices/K-04-layout-engine.mjs:26:        if (name === 'stick-faces' && width === 844) await h.shot('stick-faces-844-motion-prompt',page);
+uat/slices/K-04-layout-engine.mjs:27:        if (name === 'every' && width === 667) await h.shot('every-667-motion-prompt',page);
+uat/slices/K-04-layout-engine.mjs:80:      const ringFloor = width >= 844 ? 110 : 89;
+uat/slices/K-04-layout-engine.mjs:149:      if (name === 'long-answer' && width === 667) {
+uat/slices/K-04-layout-engine.mjs:150:        await h.shot('long-answer-667-label',page);
+apps/web/src/phone-page-height.dom.test.ts:42:    const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+apps/web/src/phone-page-height.dom.test.ts:60:      for (const [width, height] of [[667, 375], [390, 844], [667, 375]] as const) {
+apps/web/src/phone-page-height.dom.test.ts:74:    await page.setViewportSize({ width: 667, height: 375 });
+apps/web/src/phone-page-height.dom.test.ts:80:    await page.setViewportSize({ width: 390, height: 844 });
+apps/web/src/phone-page-height.dom.test.ts:81:    await page.waitForFunction(() => window.visualViewport?.height === 844);
+apps/web/src/phone-page-height.dom.test.ts:89:      })), { message: `rejoin → rotate → ${screen}` }).toEqual({ height: 844, inlineHeight: screen === 'lobby' ? '844px' : null });
+apps/web/src/phone-page-height.dom.test.ts:93:    await page.setViewportSize({ width: 667, height: 375 });
+apps/web/src/phone-page-height.dom.test.ts:96:    await page.setViewportSize({ width: 390, height: 844 });
+apps/web/src/phone-page-height.dom.test.ts:97:    await page.waitForFunction(() => innerHeight === 844);
+apps/web/src/phone-page-height.dom.test.ts:101:      { message: 'GameController → rotate → Results' }).toBe(844);
+apps/web/src/phone-page-height.dom.test.ts:104:    await page.setViewportSize({ width: 390, height: 844 });
+apps/web/src/phone-page-height.dom.test.ts:106:    await expect.poll(() => page.locator('.phone-page, .phone-game-page').evaluate(node => node.classList.contains('phone-page') ? (node as HTMLElement).style.getPropertyValue('--phone-visual-height') : null)).toBe('844px');
+packages/controller-kit/src/private-panel.test.ts:13:  for (const width of [667,844,932]) for (const view of Object.values(privateFixtures)) {
+packages/controller-kit/src/private-panel.test.ts:21:  for (const width of [667,844,932]) {
+packages/controller-kit/src/private-panel.test.ts:27:  expect(placeController(layout,privateFixtures.grid,{ width:400,height:100 },false,{}, { width:667,height:375 }).fits).toBe(false);
+packages/controller-kit/src/private-panel.test.ts:30:  const result = placeController(picker,null,{ width:667,height:307 },false,{ lock:2000 },{ width:667,height:375 });
+packages/controller-kit/src/private-panel.test.ts:35:  for (const [width,height] of [[667,307],[667,375],[844,390],[932,430]] as const) {
+packages/controller-kit/src/private-panel.test.ts:43:  const cards = placeController({ revision:1,controls:[] },privateFixtures.cards,{ width:667,height:307 },false,{}, { width:667,height:375 });
+packages/controller-kit/src/private-panel.test.ts:46:  const result = placeController(picker,view,{ width:667,height:307 },false,{}, { width:667,height:375 });
+packages/controller-kit/src/private-panel.test.ts:48:  expect(placeController(picker,privateFixtures.cards,{ width:550,height:307 },false,{}, { width:667,height:375 }).fits).toBe(false);
+packages/controller-kit/src/private-panel.test.ts:53:  const text = placeController(empty,privateFixtures.text,{ width:667,height:307 },false,{}, { width:667,height:375 });
+packages/controller-kit/src/private-panel.test.ts:55:  const stats = placeController(empty,privateFixtures.rabakz,{ width:667,height:375 },false,{}, { width:667,height:375 });
+packages/controller-kit/src/private-panel.test.ts:62:  const result = placeController({revision:1,controls:[]},{revision:1,blocks:[{kind:'text',text:'Watch the TV'},{kind:'text',text:'Flush'}]}, {width:667,height:307},false,{}, {width:667,height:375});
+packages/controller-kit/src/private-panel.test.ts:73:  for (const [width,height] of [[667,307],[844,322],[932,362]] as const) {
+packages/controller-kit/src/private-panel.test.ts:76:    expect(result.metrics?.steps[2]).toBe(width === 932 ? 89 : 55);
+packages/controller-kit/src/private-panel.test.ts:84:  for (let width = 667; width <= 932; width++) {
+packages/controller-kit/src/private-panel.test.ts:85:    const height = width < 844 ? 375 + (width-667)*15/177 : 390 + (width-844)*40/88;
+packages/controller-kit/src/private-panel.test.ts:91:      const floor = width >= 844 ? 110 : 89;
+packages/controller-kit/src/private-panel.test.ts:102:          expect(part.width).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
+packages/controller-kit/src/private-panel.test.ts:114:    const placed = placeController(layout,null,{width:844,height},true,{}, {width:844,height:390});
+packages/controller-kit/src/private-panel.test.ts:120:  for (const area of [{width:400,height:320},{width:844,height:100}]) {
+packages/controller-kit/src/private-panel.test.ts:121:    const placed = placeController(layout,null,area,true,{}, {width:844,height:390});
+packages/controller-kit/src/private-panel.test.ts:128:  const area = { width: 844, height: 319 };
+apps/web/src/game-setup.dom.test.ts:88:    for (const [width, height] of [[844,390],[390,844]] as const) {
+apps/web/src/game-setup.dom.test.ts:96:    for (const width of [667, 844]) {
+apps/web/src/game-setup.dom.test.ts:97:      await page.setViewportSize({ width, height: width === 667 ? 375 : 390 });
+apps/web/src/game-setup.dom.test.ts:168:    for (const [width, height] of [[667, 375], [844, 390], [1920, 1080], [1280, 720]] as const) {
+apps/web/src/game-setup.dom.test.ts:171:      await setFixture(2, width > 844); if (width > 844) await settleTV();
+apps/web/src/game-setup.dom.test.ts:172:      const cardBefore = width > 844 ? await page.locator('.game-tile[data-expanded="true"]').boundingBox() : null;
+apps/web/src/game-setup.dom.test.ts:173:      const detailTop = width > 844 ? await page.locator('.game-tile[data-expanded="true"] .game-detail').evaluate(el => el.getBoundingClientRect().top) : null;
+apps/web/src/game-setup.dom.test.ts:174:      const enabled = width <= 844 ? await page.getByRole('button', { name: 'Start', exact: true }).evaluate(el => getComputedStyle(el).backgroundColor) : '';
+apps/web/src/game-setup.dom.test.ts:182:      if (width <= 844) {
+apps/web/src/game-setup.dom.test.ts:216:      const beforeClear = width > 844 ? await notice.boundingBox() : null;
+apps/web/src/game-setup.dom.test.ts:218:      if (width > 844) {
+apps/web/src/removal-layout.dom.test.ts:48:    for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844], [375, 667], [430, 932]] as const) {
+apps/web/src/removal-layout.dom.test.ts:50:      if (width === 667) {
+apps/web/src/removal-layout.dom.test.ts:121:    for (const [width, height] of [[667, 375], [844, 390], [932, 430]] as const) {
+uat/slices/T-17-one-level.mjs:19:    if(existing[i])await phone.evaluate(()=>{localStorage.clear();sessionStorage.clear();});await phone.setViewportSize({width:844,height:390});
+uat/slices/T-17-one-level.mjs:224:      const p=await h.newPhone();await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();phones.push(p);
+packages/controller-kit/src/controller-layout-checks.test.ts:10:// 667 × 375 fixture its documented 307 px play area (D-132).
+packages/controller-kit/src/controller-layout-checks.test.ts:17:it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-001 CTRL-005 K-03 faces retain a 13 px safe margin at %s × %s', (width,height,playHeight) => {
+packages/controller-kit/src/controller-layout-checks.test.ts:19:  expect(size).toEqual(width === 667 ? { face:89,inPlayWidth:89,inPlayHeight:68,minimum:55 } : width === 844 ? { face:110,inPlayWidth:89,inPlayHeight:68,minimum:55 } : { face:120,inPlayWidth:97,inPlayHeight:74,minimum:60 });
+packages/controller-kit/src/controller-layout-checks.test.ts:22:  expect(size.face).toBeGreaterThanOrEqual(width < 844 ? 89 : 110);
+packages/controller-kit/src/controller-layout-checks.test.ts:30:it.each([[667,375,307,203],[844,390,322,366],[932,430,362,417]])('CTRL-002 K-04 D-306 ring placement at %s × %s', (width,height,playHeight,privateWidth) => {
+packages/controller-kit/src/controller-layout-checks.test.ts:36:  const inset = width === 844 ? 8 : 13;
+packages/controller-kit/src/controller-layout-checks.test.ts:63:  const placed = placeController({ revision:1,controls:[] },privateFixtures.text,{ width:667,height:307 },false,{}, { width:667,height:375 });
+packages/controller-kit/src/controller-layout-checks.test.ts:71:it.each([[667,375,307],[844,390,322],[932,430,362],[375,667,599],[390,844,776],[430,932,864]])('CTRL-002 every keeps placement floors and explicitly fails fit at %s × %s', (width,height,playHeight) => {
+packages/controller-kit/src/controller-layout-checks.test.ts:89:it.each([[667,375,307],[667,443,375],[844,390,322],[932,430,362]])('CTRL-003 D-203 answer grid sits below private strip at %s × %s', (width,height,playHeight) => {
+packages/controller-kit/src/controller-layout-checks.test.ts:101:it.each([[667,375,307,100,13],[844,390,322,110,13],[932,430,362,121,13]])(
+packages/controller-kit/src/controller-layout-checks.test.ts:133:it.each([[667,375,307,100,13],[844,390,322,110,8],[932,430,362,121,13]])(
+packages/controller-kit/src/controller-layout-checks.test.ts:134:  'CTRL-001 CTRL-002 D-465 disabled standard fixture retains ring geometry at %i × %i', (width,height,playHeight,face,margin) => {
+uat/slices/X-01-landing.mjs:6:  for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+packages/controller-kit/src/layout-label.test.ts:80:it('CTRL-002 selects 21 for Modular Interface of Digital Instruments in a 667 answer button', () => {
+packages/controller-kit/src/layout-label.test.ts:81:  // Two columns: (667 - 2 * 13 outer margins - 13 gap) / 2 = 314.
+packages/controller-kit/src/layout-label.test.ts:116:it('CTRL-002 gives the 667 × 307 picker its natural 34 px Lock in width', () => {
+packages/controller-kit/src/layout-label.test.ts:120:  const placement = placeLayout(picker,{ width:667,height:307 },false,{ lock:width },{ width:667,height:375 });
+packages/controller-kit/src/layout-label.test.ts:261:    const tree = LayoutEngine({layout:{revision:1,controls:[control]},area:{width:844,height:322},viewport:{width:844,height:390},onOutput:()=>{ /* no inputs */ }});
+uat/slices/C-14-unsupported-browser.mjs:10:  for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
+uat/slices/C-14-unsupported-browser.mjs:84:    const context = await h.browser.newContext({ viewport: { width: 390, height: 844 } });
+uat/slices/C-14-unsupported-browser.mjs:115:    const context = await h.browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+uat/slices/C-14-unsupported-browser.mjs:122:      assert.ok(box && box.y >= 0 && box.y + box.height <= 844, 'noscript heading inside the viewport');
+uat/slices/X-03-privacy-credits.mjs:12:  for (const viewport of [{ width: 1920, height: 1080 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+uat/slices/X-03-privacy-credits.mjs:18:  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+uat/slices/C-15-console-e2e.mjs:23:    assert.deepEqual(page.viewportSize(), { width: 844, height: 390 });
+uat/slices/C-15-console-e2e.mjs:68:    for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 932, height: 430 }]) {
+uat/slices/C-15-console-e2e.mjs:76:    await leader.setViewportSize({ width: 844, height: 390 }); });
+uat/slices/C-15-console-e2e.mjs:87:    for (const { width, height } of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
+uat/slices/C-15-console-e2e.mjs:151:        await phone.setViewportSize({ width: 844, height: 390 });
+games/tabao-rush/host/cook-picker.dom.test.ts:103:    for (const [width,height] of [[390,844],[667,375],[844,390]] as const) {
+apps/web/src/game-setup.test.ts:258:  for (const [width,height] of [[390,844],[844,390]] as const) {
+apps/web/src/tabao-tutorial.dom.test.ts:32:    for (const [width, height] of [[667, 375], [844, 390], [932, 430], [1920, 1080], [1280, 720]] as const) {
+apps/web/src/tabao-tutorial.dom.test.ts:66:            expect(await page.locator('.ka-layout-face').evaluateAll(nodes => nodes.every(n => { const r = n.getBoundingClientRect(); return r.width >= (innerWidth >= 844 ? 110 : 89) - 1 && r.height >= 89; }))).toBe(true);
+uat/slices/K-03-buttons.mjs:11:  for (const [width, height] of /** @type {[number, number][]} */ ([[667, 375], [844, 390], [932, 430]])) {
+uat/slices/P-07-full-match.mjs:105:        await resizeViewport(phone, {width:844,height:390});
+apps/web/src/four-teams.dom.test.ts:52:    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+games/tabao-rush/src/rules/header-fit.test.ts:4:// for Players/Leave, plus 26 px padding and three 8 px gaps at 667 px.
+games/tabao-rush/src/rules/header-fit.test.ts:39:  for (const width of [667, 844]) {
+games/tabao-rush/host/level-select.dom.test.ts:50:    for (const [width, height, leader] of [[844, 390, true], [390, 844, true], [844, 390, false]] as const) {
+apps/web/src/kit-label-performance.dom.test.ts:40:              area:{width:844,height:322},viewport:{width:844,height:390},isLeader:false,onOutput:()=>{}})),container);
+apps/web/src/kit-label-performance.dom.test.ts:64:    const page = await browser.newPage({viewport:{width:844,height:390},reducedMotion:'reduce'});
+uat/slices/A-09-shell-imagery.mjs:8:  const sizes = [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }];
+uat/slices/A-09-shell-imagery.mjs:28:  for (const size of [...sizes, { width: 844, height: 390 }]) {
+uat/slices/P-08-production-atlas.mjs:25:  await resizeViewport(phone, { width: 844, height: 390 });
+uat/slices/T-08-controller.mjs:34:    await resizeViewport(phone, {width:844,height:390});
+uat/slices/T-08-controller.mjs:69:  for(const size of [{width:844,height:390},{width:667,height:375},{width:932,height:430}]) {
+uat/slices/T-08-controller.mjs:102:        // D-465: diagonal face offsets round outward to 1/64 px.
+uat/slices/T-08-controller.mjs:107:        const floor = size.width >= 844 ? 110 : 89;
+uat/slices/T-08-controller.mjs:108:        const preferred = size.width === 667 ? 110 : size.width === 932 ? 121 : 110;
+uat/slices/T-08-controller.mjs:109:        assert.ok(preferred >= floor, 'D-465 preferred sizes respect D-306 floors');
+uat/slices/T-08-controller.mjs:122:        assert.equal(placed.gap, expectedGap, 'D-306/D-465 gap ladder from independent ring geometry');
+uat/slices/T-08-controller.mjs:124:          assert.equal(part.width, expectedFace, 'D-465 face diameter from independent ring geometry');
+uat/slices/T-08-controller.mjs:125:          assert.equal(part.height, expectedFace, 'D-465 face diameter from independent ring geometry');
+uat/slices/T-08-controller.mjs:144:      const minimum=size.width>=844?110:89;
+uat/slices/T-08-controller.mjs:154:  await resizeViewport(phone, {width:844,height:390});
+apps/web/src/landing-keyboard.dom.test.ts:80:    await page.setViewportSize({ width: 390, height: 844 });
+games/peek-poker/src/rules/views.test.ts:16:  for (const width of [667,844]) {
+apps/web/src/late-join.dom.test.ts:29:    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+uat/slices/R-06-solo-best.mjs:28:  await resizeViewport(phone, { width: 844, height: 390 });
+uat/slices/X-12-rabakz-teams.mjs:144:    await resizeViewport(phone, { width: 844, height: 390 });
+uat/slices/X-12-rabakz-teams.mjs:283:    for (const [width, height] of [[844, 390], [667, 375], [390, 844]]) {
+uat/slices/X-12-rabakz-teams.mjs:309:        return {text:label?.textContent, compact:innerWidth <= 667, width:box?.width, height:box?.height,
+uat/slices/X-12-rabakz-teams.mjs:318:        await check('X-12-rabakz-teams rendering 242', () => { assert.equal(header.compact, need(width) <= 667);
+uat/slices/X-12-rabakz-teams.mjs:346:    await resizeViewport(phone, { width: 844, height: 390 });
+uat/slices/X-12-rabakz-teams.mjs:353:      for (const [width, height] of [[844, 390], [390, 844]]) {
+uat/slices/X-12-rabakz-teams.mjs:465:            if (need(width) <= 667) {
+uat/slices/X-12-rabakz-teams.mjs:478:      await resizeViewport(phone, { width: 844, height: 390 });
+apps/web/src/phone-team-chip-fit.dom.test.ts:51:    for (const [width, height] of [[844, 390], [667, 375], [390, 844]] as const) {
+apps/web/src/phone-team-chip-fit.dom.test.ts:70:          const compact = matchMedia('(max-width: 667px)').matches;
+apps/web/src/rabakz-phone-polish.dom.test.ts:27:    const page = await browser.newPage({viewport:{width:667,height:375}});
+apps/web/src/rabakz-phone-polish.dom.test.ts:63:    await page.setViewportSize({width:667,height:375});
+apps/web/src/rabakz-phone-polish.dom.test.ts:74:    for (const width of [667,844,932]) {
+uat/slices/K-05-private-panel.mjs:15:  for (const [width,height] of [[667,375],[667,443],[844,390],[932,430]]) {
+uat/slices/K-05-private-panel.mjs:127:      if (width === 667 && height === 375 || ['picker','eight-long-options'].includes(layout) || ['cards-5','long-text','grid-words'].includes(name)) await h.shot(`private-${layout}-${name}-${String(width)}x${String(height)}`,phone);
+uat/slices/K-05-private-panel.mjs:152:  for (const [width,height] of [[667,375],[932,430]]) {
+apps/web/src/phone-leader-header-fit.dom.test.ts:62:    for (const [width, height] of [[568, 320], [667, 375], [844, 390], [932, 430], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results', 'gameplay']) for (const teams of [false, true]) {
+packages/sim-core/src/rng.test.ts:28:    [1, { a: 4067496034, b: 624776685, c: 3769837062, d: 13 }, [397305436, 192684427, 2199769836, 1558239147, 2452969025]],
+packages/sim-core/src/rng.test.ts:132:    expect(take(splitRng(root, 'deck'), 3)).toEqual([3130797847, 2018667297, 2047419637]);
+uat/slices/P-06-table-in-console.mjs:79:      await resizeViewport(phone, { width: 844, height: 390 });
+apps/web/src/menu-controller.test.ts:82:  for (const [width, height] of [[568, 320], [640, 360], [667, 375], [844, 390], [932, 430]] as const) {
+apps/web/src/menu-controller.test.ts:130:  expect(placeController(layout, null, { width: 667, height: 286 }, false, {}, { width: 667, height: 375 }).fits).toBe(true);
+apps/web/src/menu-controller.test.ts:148:  for (const leader of [true, false]) for (const [width, height] of [[390,844],[844,390]] as const) {
+apps/web/src/menu-controller.test.ts:220:it('CTRL-001 D-465 keeps the starting instruction on the visible standard heading', () => {
+games/rabakz/src/rules/phone-render.test.ts:24:for (const [width, height] of [[667, 375], [844, 390]] as const) for (const leader of [true, false]) {
+games/rabakz/src/rules/phone-render.test.ts:60:    area:{width:667,height:307},viewport:{width:667,height:375},isLeader:true,onOutput:vi.fn()}));
+apps/web/src/pages/legal.dom.test.ts:13:      for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1000, height: 720 }, { width: 1001, height: 720 }]) {
+games/rabakz/src/rules/views.test.ts:115:for (const [width, height] of [[667,375], [844,390], [390,844]] as const) for (const leader of [true,false]) {
+games/rabakz/src/rules/views.test.ts:120:    // Shipped play area (667 × 307 is the smaller supported content box).
+games/rabakz/src/rules/views.test.ts:173:  for (const [width,height] of [[667,375],[844,390]] as const) {
+games/rabakz/src/rules/views.test.ts:198:  for (const [width,height] of [[667,375],[740,360],[812,375],[844,390],[932,430]] as const) {
+games/rabakz/src/rules/views.test.ts:211:      if (width === 667 && phase === 'question') expect(placed.metrics?.widths).toHaveLength(3);
+games/rabakz/src/rules/views.test.ts:223:it('RZ-003 keeps the four short names at 34 in the shipped 844 guest cells', () => {
+games/rabakz/src/rules/views.test.ts:228:  const placed = placeController(controllerLayout(state,id),privateView(state,id),{ width:844,height:322 },false,{}, { width:844,height:390 });
+games/rabakz/src/rules/views.test.ts:423:    const placed = placeController(layout, view, { width: 667, height: 307 }, leader, {}, { width: 667, height: 375 });
+uat/slices/C-09-game-picker.mjs:12:  [320, 568], [360, 667], [390, 844], [430, 932],
+uat/slices/C-09-game-picker.mjs:13:  [568, 320], [667, 375], [844, 390], [932, 430],
+uat/slices/C-09-game-picker.mjs:178:      for (const width of [844, 667]) {
+uat/slices/C-09-game-picker.mjs:187:        }), 'D-465 whole instruction inside header, at most two lines, no clipping or overlap');
+uat/slices/C-09-game-picker.mjs:292:          if (orientation === '390x844' && !names) await stateCheck('screenshot', () => h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page));
+apps/web/src/pages/tv-help.dom.test.ts:45:    for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 960, height: 540 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+uat/slices/R-04-setup.mjs:26:  const size = async (page, width) => { await resizeViewport(page, { width, height: width === 667 ? 375 : 390 }); await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve(undefined); }); }); })); };
+uat/slices/R-04-setup.mjs:87:    for (const width of [667, 844]) { await size(leader, width); await shot(`setup-leader-default-${String(width)}`, leader); }
+uat/slices/R-04-setup.mjs:88:    if (phones[1]) for (const width of [667, 844]) { await size(phones[1], width); await shot(`setup-watcher-${String(width)}`, phones[1]); }
+uat/slices/R-04-setup.mjs:97:    await size(leader, 667); await shot(`${ids[1] ?? ''}-rounds-leader-667`, leader); await shot(`${ids[1] ?? ''}-rounds-tv`, h.host);
+uat/slices/R-04-setup.mjs:101:    await size(leader, 844); await shot(`${ids[0]?.split('-')[0] ?? ''}-no-settings-leader-844`, leader);
+uat/slices/R-04-setup.mjs:192:      for (const width of [667, 844]) { await size(leader, width); await shot(`categories-${slug}-${String(width)}`, leader); }
+uat/slices/R-04-setup.mjs:210:    await shot('categories-group-844', leader); await shot('setup-tv-categories', h.host);
+uat/slices/R-04-setup.mjs:218:    await size(leader, 667);
+uat/slices/R-04-setup.mjs:225:    await shot('difficulty-refused-leader-667', leader); await shot('difficulty-refused-tv', h.host);
+uat/slices/R-04-setup.mjs:229:    await size(leader, 844);
+uat/slices/R-04-setup.mjs:256:    await shot('start-blocked-leader-844', leader); await shot('start-blocked-tv', h.host);
+uat/slices/R-04-setup.mjs:265:    await shot('length-50-unavailable-844', leader);
+uat/slices/R-04-setup.mjs:300:    await size(leader, 844); await shot('settings-kept-leader-844', leader);
+uat/slices/R-04-setup.mjs:302:    await size(leader, 667); await leader.reload(); await settingRow(h, 'Questions').locator('dd').filter({ hasText: /^10$/ }).waitFor();
+uat/slices/R-04-setup.mjs:303:    await shot('leader-reload-setup-667', leader);
+uat/slices/R-04-setup.mjs:308:      await check("R-04-setup.mjs assertion 302", async () => { assert.match(await settingRow(h, 'Teams').innerText(), /(?:Unavailable|at least|another|2 players)/); }); await shot('solo-teams-disabled-667', leader);
+uat/slices/R-04-setup.mjs:311:      await size(leader, 844); await click('Teams'); await shot('teams-on-setup-leader-844', leader); await shot('teams-on-tv', h.host);
+apps/web/src/shell-imagery.dom.test.ts:68:    for (const [width, height] of [[1920, 1080], [1280, 720], [390, 844], [844, 390], [1000, 720], [1001, 720]] as const) {
+uat/slices/X-13-wok-kaki-versus.mjs:469:    const late=await h.newPhone();phones.push(late);await resizeViewport(late, {width:844,height:390});
+uat/slices/C-16b-private-panel.mjs:29:      await resizeViewport(phone, index === 0 ? { width: 667, height: 375 } : { width: 844, height: 390 });
+uat/slices/C-16b-private-panel.mjs:50:      await h.shot(index === 0 ? 'phone-question-667' : 'phone-question-844', phone);
+uat/slices/C-16b-private-panel.mjs:80:    await h.shot('phone-results-844', phones[1]);
+uat/slices/C-16b-private-panel.mjs:89:    await h.shot('phone-paused-667', leader);
+uat/slices/C-16b-private-panel.mjs:94:    await resizeViewport(hand, { width: 667, height: 375 });
+uat/slices/C-16b-private-panel.mjs:104:    await h.shot('peek-poker-hand-667', hand);
+uat/slices/C-16b-private-panel.mjs:116:    await resizeViewport(leader, { width: 844, height: 390 });
+uat/slices/C-16b-private-panel.mjs:119:    await h.shot('tabao-rush-phone-844', leader);
+uat/slices/C-16b-private-panel.mjs:132:    await resizeViewport(leader, { width: 667, height: 375 });
+uat/slices/C-16b-private-panel.mjs:134:    await h.shot('team-setup-console-667', leader);
+uat/slices/T-10-tutorial.mjs:84:    const phone = await h.newPhone(); phones.push(phone); await resizeViewport(phone, { width: 844, height: 390 });
+games/rabakz/host/team-chips.dom.test.ts:220:    await page.setViewportSize({ width: 844, height: 390 });
+apps/web/src/phone-rejoin-resume.dom.test.ts:54:    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+games/rabakz/host/overflow.test.ts:86:    for (const scale of [0.667, 1, 2]) {
+uat/slices/X-10-credits-download.mjs:15:  for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+uat/slices/K-02-left-stick.mjs:49:  for (const [width, height] of /** @type {[number,number][]} */ ([[844, 390], [667, 375]])) {
+uat/slices/C-23-host-kick.mjs:18:  await resizeViewport(leader, { width: 667, height: 375 });
+uat/slices/C-23-host-kick.mjs:19:  await h.shot('leader-lobby-667-before-removal', leader);
+uat/slices/C-23-host-kick.mjs:20:  await resizeViewport(leader, { width: 844, height: 390 });
+uat/slices/C-23-host-kick.mjs:21:  await h.shot('leader-lobby-844-before-removal', leader);
+uat/slices/P-03-phone-pick.mjs:79:      await resizeViewport(phone, { width: index % 2 ? 844 : 667, height: index % 2 ? 390 : 375 });
+uat/slices/P-03-phone-pick.mjs:99:      for (const width of [667, 844]) {
+uat/slices/P-03-phone-pick.mjs:100:        await resizeViewport(leader, { width, height: width === 667 ? 375 : 390 });
+uat/slices/P-03-phone-pick.mjs:134:      for (const size of [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 932, height: 430 }]) {
+apps/web/src/phone-controller-resize.dom.test.ts:8:it('TR-020 resizes the mounted controller from 844 × 390 to 932 × 430 with clear rings', async () => {
+apps/web/src/phone-controller-resize.dom.test.ts:19:        stale.style.cssText='position:absolute;width:844px;height:322px';document.body.append(stale);
+apps/web/src/phone-controller-resize.dom.test.ts:32:    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+apps/web/src/phone-controller-resize.dom.test.ts:37:    for (const [width,height] of [[844,390],[932,430],[900,415],[875,400],[800,385],[667,375],[390,844],[844,390]] as const) {
+apps/web/src/phone-controller-resize.dom.test.ts:61:          expect(box.width).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
+apps/web/src/phone-controller-resize.dom.test.ts:62:          expect(box.height).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
+apps/web/src/phone-coverage.dom.test.ts:52:    for (const [width, height] of [[667, 375], [844, 390], [932, 430]]) {
+apps/web/src/phone-coverage.dom.test.ts:53:      const page = await browser.newPage({ viewport: { width: width ?? 667, height: height ?? 375 } });
+apps/web/src/phone-coverage.dom.test.ts:237:          const floor = faceFloor({ width: width ?? 667, height: height ?? 375 });
+apps/web/src/phone-coverage.dom.test.ts:239:            r.x >= 0 && r.y >= 0 && r.x + r.width <= (width ?? 667) && r.y + r.height <= (height ?? 375)).toBe(true);
+apps/web/src/phone-coverage.dom.test.ts:287:      const draw=state=>render(h(LayoutEngine,{layout:peekPoker.controllerLayout(state,'p1'),privateView:peekPoker.privateView(state,'p1'),area:{width:844,height:322},viewport:{width:844,height:390},onOutput(){}}),root);
+apps/web/src/phone-coverage.dom.test.ts:300:    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+apps/web/src/ready-start.dom.test.ts:47:    const page = await browser.newPage({ viewport: { width: 844, height: 390 }, reducedMotion: 'no-preference' });
+apps/web/src/session-adapter.controller-lock-swap.dom.test.ts:15:    window.draw=(mode)=>render(h(LayoutEngine,{layout:{revision:mode+1,controls:mode===2?[{kind:'text',id:'watch',text:'Watch the TV'}]:[{kind:'options',id:'lock',options:[{id:'go',label:mode?'Locked in':'Lock in',state:mode?'selected':'plain'}]}]},area:{width:844,height:322},viewport:{width:844,height:390},onOutput:o=>{window.outputs.push(o);window.draw(1);}}),document.body);
+apps/web/src/session-adapter.controller-lock-swap.dom.test.ts:23:    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+uat/slices/C-11-team-setup.mjs:95:    for (const page of [leader, watcher]) for (const size of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
+uat/slices/C-11-team-setup.mjs:129:        if (h.maxPhones === 4 && size.width === 667) {
+uat/slices/C-11-team-setup.mjs:132:          await h.shot('move-players-refusal-667', h.host);
+uat/slices/C-11-team-setup.mjs:136:          await h.shot('move-players-refusal-cleared-667', h.host);
+apps/web/src/phone-fullscreen.dom.test.ts:24:    const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
+apps/web/src/layout.test.ts:10:  for (const [width,height] of [[667,354],[667,375],[844,390],[932,430]]) {
+apps/web/src/layout.test.ts:36:    const area = { width:844,height:340 };
+apps/web/src/layout.test.ts:44:    const result = placeLayout({ revision:1,controls:[{ kind:'button',id:'one',button:'face-right',label:'Act' }] },{ width:844,height:340 });
+apps/web/src/layout.test.ts:46:    expect(button?.left).toBeGreaterThan(844/2);
+apps/web/src/layout.test.ts:47:    expect((button?.left ?? 0)+(button?.width ?? 0)).toBe(844-space[13]);
+apps/web/src/layout.test.ts:54:    ] },{ width:844,height:343 });
+apps/web/src/layout.test.ts:59:    expect(first?.width).toBe(844-2*space[13]);
+apps/web/src/layout.test.ts:62:    const result = placeLayout(get('picker'),{ width:667,height:343 },false,{ lock:233 });
+apps/web/src/layout.test.ts:69:    const result = placeLayout(get('picker'),{ width:667,height },false,{ lock:233 });
+apps/web/src/layout.test.ts:81:    const result = placeLayout(get('picker'),{ width:667,height:302 },false,{ lock:233 });
+apps/web/src/layout.test.ts:86:  it('reports impossible layouts without shrinking floors', () => { expect(placeLayout(get('every'),{ width:667,height:325 }).fits).toBe(false); });
+apps/web/src/layout.test.ts:116:  for (const [width,height,margin,gap] of [[667,307,8,5],[844,322,8,8],[932,362,13,13]]) {
+apps/web/src/layout.test.ts:121:  expect(placeLayout(layout,{ width:667,height:302 }).fits).toBe(false);
+apps/web/src/layout.test.ts:124:  const small = placeLayout(get('stick-faces'),{ width:844,height:322 });
+apps/web/src/layout.test.ts:137:  const a = pad(844,322), b = pad(1600,900);
+apps/web/src/layout.test.ts:142:  const result = placeLayout(get('shoulders'),{ width:844,height:322 });
+apps/web/src/layout.test.ts:147:  const result = placeLayout(get('cards'),{ width:932,height:700 });
+apps/web/src/layout.test.ts:151:  expect(row.left).toBeCloseTo((932-row.width)/2);
+apps/web/src/layout.test.ts:161:  const result = placeLayout({ revision:1,controls:[{ kind:'text',id:'title',text:'Title',tone:'title' },{ kind:'text',id:'body',text:'Wrapped body' }] },{ width:844,height:322 },false,{ title:41,body:102 });
+apps/web/src/layout.test.ts:167:it.each([[667,89],[700,110*700/844],[843,110*843/844],[844,110],[932,110]])('CTRL-002 D-122 face floor at %s px is %s px', (width,expected) => {
+apps/web/src/layout.test.ts:176:it('CTRL-002 D-122 fits the Tabao-style diamond on a 667 × 375 phone including shell and wake note', () => {
+apps/web/src/layout.test.ts:177:  const result = placeLayout(get('stick-faces'),{ width:667,height:307 });
+apps/web/src/layout.test.ts:192:  for (const [width,expected] of [[844,110],[667,89]] as const) {
+apps/web/src/layout.test.ts:206:  for (const [width,height] of [[667,307],[844,322],[932,362]] as const) {
+packages/platform/src/game/highlight.test.ts:27:  for (const viewport of [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 932, height: 430 }]) {
+packages/ui/src/tokens.test.ts:56:      [844, 13],
+packages/ui/src/tokens.test.ts:228:  it('holds face 110, in play 89 wide by 68 tall, and 55 for anything tappable, at 844 × 390', () => {
+packages/ui/src/tokens.test.ts:230:    expect(buttonSizes({ width: 844, height: 390 })).toEqual(FLOORS);
+packages/ui/src/tokens.test.ts:231:    expect(inPlaySize({ width: 844, height: 390 })).toEqual({ width: 89, height: 68 });
+packages/ui/src/tokens.test.ts:236:    expect(phoneScale({ width: 932, height: 430 })).toBeCloseTo(430 / 390, 5);
+packages/ui/src/tokens.test.ts:237:    expect(buttonSize('face', { width: 932, height: 430 })).toBe(121);
+packages/ui/src/tokens.test.ts:242:    expect(buttonSizes({ width: 667, height: 375 })).toEqual(FLOORS);
+packages/ui/src/tokens.test.ts:248:    expect(buttonSize('face', { width: 430, height: 932 })).toBe(121);
+packages/ui/src/tokens.test.ts:252:    expect(buttonSizeCss('face')).toBe('max(110px, min(calc(max(100vw, 100svh) * 110 / 844), calc(min(100vw, 100svh) * 110 / 390)))');
+packages/ui/src/tokens.test.ts:253:    expect(buttonSizeCss('inPlayHeight')).toBe('max(68px, min(calc(max(100vw, 100svh) * 68 / 844), calc(min(100vw, 100svh) * 68 / 390)))');
+uat/slices/X-02-tv-help.mjs:18:  for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 960, height: 540 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) await h.step(`Help at ${String(width)} × ${String(height)}`, async () => {
+packages/ui/src/generated.test.ts:83:    expect(css).toContain('calc(max(100vw, 100vh) * 110 / 844)');
+packages/ui/src/generated.test.ts:86:    expect(css).toContain('calc(max(100vw, 100svh) * 110 / 844)');
+uat/slices/T-09-cook-picker.mjs:47:    await resizeViewport(phone, {width:844,height:390});
+uat/slices/T-09-cook-picker.mjs:58:  for(const size of [{width:390,height:844},{width:667,height:375},{width:844,height:390}]) {
+uat/slices/T-09-cook-picker.mjs:73:  await resizeViewport(leader, {width:844,height:390});
+uat/slices/T-09-cook-picker.mjs:96:  await resizeViewport(fourth, {width:844,height:390});
+packages/platform/src/game/private-placement.test.ts:11:const areas = [[844,301],[874,301],[874,290],[844,322]] as const;
+packages/platform/src/game/private-placement.test.ts:21:  const floor = width >= 844 ? 110 : 89;
+packages/platform/src/game/private-placement.test.ts:44:it.each([[844,322],[844,390]])('CTRL-001 CTRL-007 status never moves standard slots at %i × %i', (width,height) => {
+packages/platform/src/game/private-placement.test.ts:59:  // D-465(1) standard motion-row boxes (supersedes D-384; 844 × 322): stick, then top/left/right/bottom face boxes.
+packages/platform/src/game/private-placement.test.ts:61:    '844,301':[8,115,178,178,552,8,110,13],
+packages/platform/src/game/private-placement.test.ts:64:    '844,322':[8,136,178,178,552,29,110,13],
+packages/platform/src/game/private-placement.test.ts:84:it.each([874,844])('CTRL-007 CTRL-002 short %i × 290 keeps the no-motion scale', width => {
+packages/platform/src/game/private-placement.test.ts:111:it.each([[844,322]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (width,height) => {
+packages/platform/src/game/private-placement.test.ts:122:  for (const [width,height] of [[844,390]] as const) {
+packages/platform/src/game/private-placement.test.ts:138:  const placed = placeController(layout,{revision:1,blocks:[{kind:'text',text:'Score 0',tone:'note'}]}, {width:390,height:776},true,{}, {width:390,height:844});
+packages/platform/src/game/private-placement.test.ts:147:it.each([[667,375],[740,360],[812,375],[844,390],[932,430]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
+packages/platform/src/game/private-placement.test.ts:193:it.each([[390,844],[844,390],[844,369],[750,369],[667,354]])('CTRL-002 two faces reserve words above control floors at %i × %i', (width,height) => {
+packages/platform/src/game/private-placement.test.ts:202:    // Narrow landscape areas retain the 844 px viewport floor after insets.
+packages/platform/src/game/private-placement.test.ts:203:    const viewport = {width:width === 390 ? width : Math.max(width,844),height};
+packages/platform/src/game/private-placement.test.ts:238:it.each([[667,375,307,110,260,13,100,13],[844,390,322,110,285,13,110,8],[932,430,362,121,315,13,121,13]])(
+packages/platform/src/game/private-placement.test.ts:239:  'CTRL-002 D-465 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face,margin) => {
+packages/platform/src/game/private-placement.test.ts:283:  const area = {width:390,height:525}, viewport = {width:390,height:844};
+uat/slices/K-12-fullscreen.mjs:61:  await resizeViewport(phone, { width: 844, height: 390 });
+uat/slices/K-12-fullscreen.mjs:86:    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 3, mobile: true, screenOrientation: { type: 'portraitPrimary', angle: 0 } });
+uat/slices/K-12-fullscreen.mjs:90:    await resizeViewport(phone, { width: 390, height: 844 });
+apps/web/src/tabao-cook-picker.dom.test.ts:29:    for(const [width,height] of [[390,844],[667,375],[844,390],[932,430],[1920,1080],[1280,720]] as const) {
+apps/web/src/tabao-cook-picker.dom.test.ts:30:      const page=await browser.newPage({viewport:{width,height},reducedMotion:width===844?'no-preference':'reduce'});
+packages/platform/src/game/phone-placement.test.ts:7:it.each([[667, 375, 286], [844, 390, 301]] as const)('CTRL-001 two movement controls retain floors beside a partial face diamond at %i × %i', (width, height, playHeight) => {
+packages/platform/src/game/phone-placement.test.ts:34:it.each([[667,375],[844,390],[390,844]])('CTRL-001 CTRL-002 selection floors clear 89 × 68 header targets at %i × %i', (width,height) => {
+packages/platform/src/game/picture-grid.test.ts:10:it.each([[667,375],[844,390],[932,430]])('CTRL-003 picture grid fits %i by %i with primary/secondary proportions', (width,height) => {
+packages/platform/src/game/placement-regression.test.ts:5:// D-465(1): the 844 landscape snapshots reserve the motion row on every standard screen.
+packages/platform/src/game/placement-regression.test.ts:6:it.each([[390,844],[844,390],[844,369]])('CTRL-002 existing controller boxes at %i × %i', (width,height) => {
+uat/slices/K-01-controller-shell.mjs:22:  for (const [width, height] of /** @type {[number, number][]} */ ([[844, 390], [667, 375], [568, 320], [390, 844], [320, 568]])) {
+apps/web/src/header-status.test.ts:38:it('PLAT-025 keeps every compact team status meaningful at 667 × 375', () => {
+apps/web/src/header-status.test.ts:39:  const { budget } = columns(667);
+apps/web/src/header-status.test.ts:48:it('CTRL-001 bounds fitted and ellipsised text before the connection at 568–932 px', () => {
+apps/web/src/header-status.test.ts:50:  for (let width = 568; width <= 932; width++) {
+apps/web/src/header-status.test.ts:63:  expect(columns(844).status).toBeGreaterThan(columns(667).status);
+apps/web/src/header-status.test.ts:67:it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 × 375, 844 × 390 and 390 × 844', () => {
+apps/web/src/header-status.test.ts:69:  for (const [width, height] of [[667, 375], [844, 390], [390, 844]] as const) {
+apps/web/src/header-status.test.ts:122:  expect(fix).toContain('@media (orientation: portrait) and (max-width: 667px)');
+apps/web/src/header-status.test.ts:132:  expect(priority).toContain('@media (orientation: portrait) and (max-width: 667px)');
+apps/web/src/header-status.test.ts:152:  expect(priority).toContain('@media (max-width: 667px)');
+apps/web/src/header-status.test.ts:161:  for (const [width, expectedStatus] of [[360, 13], [390, 43], [667, 320]] as const) {
+apps/web/src/header-status.test.ts:176:it('PLAT-022 CTRL-001 RZ-012 C-96 selection identity survives fractional status widths at 667 × 375', () => {
+apps/web/src/header-status.test.ts:185:  const flexible = 667 - 2 * space[13] - 3 * space[5] - space[21] - space[89];
+apps/web/src/header-status.test.ts:197:    expect(statusLeft + status + space[5] + space[21] + space[5] + space[89]).toBe(667 - space[13]);
+uat/slices/K-10-selected-card.mjs:18:    await resizeViewport(phone, {width:667,height:375});
+uat/slices/K-10-selected-card.mjs:52:    for(const size of [{width:667,height:375},{width:844,height:390}]) {
+uat/slices/R-17-no-answer.mjs:8:  await resizeViewport(phone, { width: 844, height: 390 });
+apps/web/src/rabakz-phone.dom.test.ts:69:    const page = await browser.newPage({ viewport: { width:844, height:390 } });
+apps/web/src/rabakz-phone.dom.test.ts:102:      for (const [width,height] of [[667,375],[844,390]] as const) {
+apps/web/src/rabakz-phone.dom.test.ts:110:        if (width === 844) await expect.poll(() => labels.evaluateAll(nodes =>
+apps/web/src/rabakz-phone.dom.test.ts:115:    // placement effects settle, including the exact 667 x 375 Continue failure.
+apps/web/src/rabakz-phone.dom.test.ts:118:    if (scenario !== 'contrast-light' && scenario !== 'contrast-dark') for (const [width,height] of [[667,375],[844,390],[932,430]] as const) {
+apps/web/src/rabakz-phone.dom.test.ts:148:            box.width >= (width >= 844 && button.closest('[data-part="answer"]') ? 110 : 89) && box.height >= (width >= 844 && button.closest('[data-part="answer"]') ? 110 : 68);
+apps/web/src/rabakz-phone.dom.test.ts:152:          if (short && width === 844) {
+apps/web/src/rabakz-phone.dom.test.ts:200:          if (width === 667 && !short && optionSet !== mentsuyuOptions) {
+apps/web/src/rabakz-phone.dom.test.ts:219:      for (const width of [667,844]) for (const theme of ['console','rabakz','peek-poker','tabao-rush']) for (const [label, phase, pick] of [
+apps/web/src/rabakz-phone.dom.test.ts:223:        await page.setViewportSize({width,height:width === 667 ? 375 : 390});
+apps/web/src/rabakz-phone.dom.test.ts:292:    const page = await browser.newPage({ viewport: {width:844,height:390} });
+apps/web/src/rabakz-phone.dom.test.ts:305:    for (const width of [667, 844]) {
+packages/platform/src/game/lone-option.test.ts:16:const sizes = [{ width:667,height:375 },{ width:844,height:390 }];
+packages/platform/src/game/lone-option.test.ts:30:    "disabled-faces": 2731425731, // CTRL-001 / D-465: five disabled standard slots, including stick.
+packages/platform/src/game/lone-option.test.ts:42:    "stick-faces": 404667747,
+packages/platform/src/game/lone-option.test.ts:96:      if (c.id === 'answer') expect(width).toBe(area.width === 667 ? 263 : 351.5);
+packages/platform/src/game/lone-option.test.ts:115:  const area = { width:667,height:307 };
+packages/platform/src/game/lone-option.test.ts:116:  expect(placeLayout(layout,area,false,{ lock:210 },{ width:667,height:375 }).parts.find(p => p.control.id === 'lock')?.width).toBe(210);
+packages/platform/src/game/lone-option.test.ts:126:  const area = { width:844,height:390 };
+packages/platform/src/game/lone-option.test.ts:145:      expect(placed.margin).toBe(viewport.width === 667 ? 8 : 13);
+packages/platform/src/game/lone-option.test.ts:146:      expect(placed.gap).toBe(viewport.width === 667 ? 5 : 13);
+packages/platform/src/game/lone-option.test.ts:182:    const area = { width:844,height:390 }, step = size === 'large' ? 34 : 21;
+packages/platform/src/game/lone-option.test.ts:229:    const area = { width:844,height:390 };
+packages/platform/src/game/conformance-private.test.ts:11:it('CTRL-003 D-132 accepts a picker plus wrapped private note at 667 × 307', { timeout: conformanceTimeout(719) }, () => {
+packages/platform/src/game/conformance-private.test.ts:19:  expect(report.checks.find(c => c.id === 'layout')?.failures.join(' ')).toContain('D-132: layout plus private view cannot fit a 667 × 307');
+packages/platform/src/game/conformance-private.test.ts:23:  for (const [width,height] of [[667,307],[667,375],[844,390],[932,430]] as const) {
+packages/platform/src/game/conformance-private.test.ts:70:  for (const width of [667,844,932]) {
+packages/platform/src/game/conformance-private.test.ts:79:  const p = placeController(layout,privateFixtures.text,{ width:667,height:307 },false,{}, { width:667,height:375 });
+packages/platform/src/game/conformance-private.test.ts:85:  const p = placeController(layout,note,{ width:667,height:307 },false,{}, { width:667,height:375 });
+packages/platform/src/game/conformance-private.test.ts:115:    const p = placeController(layout,note,{ width:667,height },false,{}, { width:667,height:375 });
+packages/platform/src/game/conformance-private.test.ts:117:    expect(checkPrivatePhoneFit(layout,note,{ width:667,height })).toEqual([]);
+packages/platform/src/game/conformance-private.test.ts:133:  expect(placeController(layout,note,{ width:667,height:307 },false,{}, { width:667,height:375 }).fits).toBe(false);
+packages/platform/src/game/conformance-private.test.ts:166:  for (const [width,height] of [[667,307],[667,375],[844,390],[932,430]])
+packages/platform/src/game/conformance-private.test.ts:177:  const placed = placeController(layout,{revision:1,blocks:[{kind:'text',tone:'note',text:'Score 0'}]},{width:844,height:322},false,{}, {width:844,height:390});
+packages/platform/src/game/conformance-private.test.ts:189:  const area = {width:844,height:300}, viewport = {width:844,height:390};
+uat/slices/K-11-could-not-connect.mjs:16:  for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
+uat/slices/C-16-start-game.mjs:52:  for (const phone of phones) await resizeViewport(phone, { width: 844, height: 390 });
+uat/slices/T-07-tv-renderer.mjs:35:      for(let x=1482;x<1667;x++){
+apps/web/src/phone-results-fit.dom.test.ts:52:    for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844]] as const) {
+apps/web/src/phone-timeout.dom.test.ts:28:    for (const [width, height] of [[390, 844], [375, 667]] as const) {
+uat/slices/X-11-tv-selection.mjs:39:const landscape = { width: 844, height: 390 };
+uat/slices/X-11-tv-selection.mjs:40:const portrait = { width: 390, height: 844 };
+uat/slices/X-11-tv-selection.mjs:42:const sizes = [{ width: 667, height: 375 }, landscape, { width: 932, height: 430 }, portrait];
+uat/slices/X-11-tv-selection.mjs:537:    for (const [index, phone] of [leader(), follower()].entries()) await matrix(phone, `05-paused-${index === 0 ? 'leader' : 'non-leader'}`, [landscape, { width: 667, height: 375 }, portrait], 'remote');
+uat/slices/X-11-tv-selection.mjs:636:            const compactStatus = node.scrollWidth > node.clientWidth + 1 && innerWidth < innerHeight && innerWidth <= 667 && node.matches('.phone-menu-status') &&
+uat/slices/X-11-tv-selection.mjs:698:    for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
+apps/web/src/phone-setup.dom.test.ts:50:    for (const [width, height] of [[390, 844], [844, 390]] as const) {
+
+ROUND 8 AUDIT / D-465
+Scope: every matching uat/slices/*.mjs and recursively matching packages/apps/games *test.ts (DOM files read only, never executed).
+Standard ring: 667x375 -> play307 / gap13 / face100 / margin13;
+844x390 -> play322 / gap13 / face110 / margin8;
+932x430 -> play362 / gap13 / face121 / margin13.
+Sources checked: private-placement.test.ts exact boxes and ladder; controller-layout-checks.test.ts ring and disabled standard fixture; placement-regression.test.ts; phone-placement.test.ts; T-08 independent ring geometry; K-04 core-vs-auxiliary clearance and capture; game controller tests.
+The 844x318 compact ladder remains margin5. Shoulders may use5, core/core retains margin, face/face retains ringGap.
+Other numeric matches: viewport presets, target floors, private-panel fits, option rows, legacy D-pad fixtures, DOM viewport sweeps; these are not standard-ring diameter pins and keep their own exact expectations.
+No stale D-384 diameter/gap expectation found. Its remaining mention explicitly says superseded by D-465.
+Found one stale full placement fingerprint: lone-option disabled-faces retained its four-face hash after r7's five-slot fixture change. Updated exact fingerprint 2840821495 -> 2731425731; no hash check removed. Separate standard fixture cases pin all five controls, disabled state, fit, margins and face diameters at all three sizes.

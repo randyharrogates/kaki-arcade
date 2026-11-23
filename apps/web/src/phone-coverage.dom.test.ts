@@ -226,24 +226,37 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
           inert: n.hasAttribute('inert'), opacity: getComputedStyle(n).opacity,
         }))).toEqual({ inert: false, opacity: '1' });
         const targets = activeMenu.getByRole('button');
-        expect(await targets.count()).toBe(6);
-        for (const name of ['Up', 'Down', 'Left', 'Right', 'Choose', 'Back']) {
-          const button = activeMenu.getByRole('button', { name, exact: true });
+        expect(await targets.count()).toBe(4);
+        for (const name of ['Choose', 'Back', 'Square', 'Triangle']) {
+          const button = activeMenu.getByRole('button', { name: name === 'Square' || name === 'Triangle' ? `${name}, not used here` : name, exact: true });
           expect(await button.isVisible()).toBe(true);
-          expect(await button.isEnabled()).toBe(true);
-          expect(await button.getAttribute('aria-disabled')).not.toBe('true');
+          const active = name === 'Choose' || name === 'Back';
+          expect(await button.isEnabled()).toBe(active);
+          if (active) expect(await button.getAttribute('aria-disabled')).not.toBe('true');
+          else expect(await button.getAttribute('aria-disabled')).toBe('true');
           const r = await button.boundingBox();
-          const face = name === 'Choose' || name === 'Back';
           const floor = faceFloor({ width: width ?? 667, height: height ?? 375 });
-          expect(r && r.width >= (face ? floor : 89) && r.height >= (face ? floor : 68) &&
+          expect(r && r.width >= floor && r.height >= floor &&
             r.x >= 0 && r.y >= 0 && r.x + r.width <= (width ?? 667) && r.y + r.height <= (height ?? 375)).toBe(true);
         }
+        const stick = activeMenu.locator('[data-part="console-menu-stick"]');
+        expect(await stick.count()).toBe(1);
+        const slot = await stick.boundingBox();
+        expect(slot && slot.width >= 178 && slot.height >= 178 && slot.x >= 0 && slot.y >= 0 &&
+          slot.x + slot.width <= (width ?? 667) && slot.y + slot.height <= (height ?? 375)).toBe(true);
         if (!leader) {
           await page.evaluate(() => { (Reflect.get(window, 'hostMessages') as unknown[]).length = 0; });
-          await activeMenu.getByRole('button', { name: 'Right', exact: true }).click();
+          const capture = await stick.locator('.ka-stick').boundingBox(); expect(capture).not.toBeNull();
+          if (!capture) throw new Error('Missing menu stick capture');
+          for (const [x, y] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+            const cx = capture.x + capture.width / 2, cy = capture.y + capture.height / 2;
+            await page.mouse.move(cx, cy); await page.mouse.down();
+            await page.mouse.move(cx + (x ?? 0) * 55, cy + (y ?? 0) * 55); await page.mouse.up();
+          }
           await activeMenu.getByRole('button', { name: 'Choose', exact: true }).click();
           expect(await page.evaluate(() => Reflect.get(window, 'hostMessages') as unknown[])).toEqual([
-            { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'ArrowRight' } },
+            ...['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].map(key =>
+              ({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } })),
             { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } },
           ]);
         }

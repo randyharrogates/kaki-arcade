@@ -5,7 +5,7 @@ import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
 import { watchSoakPage, releaseSkippedAtPhaseEnd, classifyPress, correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
-import { chooseLevel } from '../slices/T-17-one-level.mjs';
+import { chooseLevel, view as cookView } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
 /** @typedef {import('../../tools/perf/soak.ts').SoakBrowserState} State */
@@ -359,15 +359,20 @@ const scenario = {
         await h.host.locator('[data-tr-texture-bytes] .tr-cook-picker:not([hidden])').waitFor();
         for (const [i, phone] of h.phones.entries()) {
           step = `${game}: cook confirmations phone ${String(i + 1)}`;
-          const circle = phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
+          const circle = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
           await circle.waitFor({ timeout: 30000 });
-          const acknowledged = () => bounded('cook acknowledgement', () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · × to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button')));
+          const acknowledged = () => bounded('cook acknowledgement', async () => {
+            const view = await cookView(h.host);
+            const player = view.players.find(player => player.seat === i + 1);
+            return view.phase === 'tutorial' || view.phase === 'play' ||
+              Boolean(player && view.picks?.find(pick => pick.player === player.id)?.ready);
+          });
           for (let attempt = 0; attempt < 5 && !await acknowledged(); attempt++) {
             // Never send Circle to the game-picker remote after a host transition.
             await h.host.locator('.tr-cook-picker:not([hidden]) .tr-cook-person:not([hidden])')
               .filter({ has: h.host.getByLabel(`Seat ${String(i + 1)}`, { exact: true }) }).waitFor({ timeout: 30000 });
             await circle.click();
-            await phone.waitForFunction(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · × to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, { timeout: 2000 }).catch(() => undefined);
+            await h.until(acknowledged, { label: 'cook ready on TV', timeoutMs: 2000 }).catch(() => undefined);
           }
           if (!await acknowledged()) throw Error(`Phone ${String(i + 1)} Circle did not ready the seat or leave selection remote`);
         }

@@ -130,3 +130,6 @@ export const cardLift = { turnY: 6, scale: 1.05, shadowAlpha: 0.12, shadowScale:
 
 /** Inactive controls remain visible while another player owns the menu. */
 export const DIMMED_OPACITY = 0.38;
+
+/** CTRL-006: hardware pulse lengths, independent of animation timings. */
+export const hapticDuration = { press: 30, pause: 30, error: 150 } as const;

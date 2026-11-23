@@ -2,18 +2,21 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { readFileSync } from 'node:fs';
 import { motionStatusHeight } from '@kaki/platform/private-placement';
+import { Stick } from './stick';
 import { LayoutEngine } from './layout-renderer';
+import { phoneLayout } from '@kaki/platform/layout';
 import type { Layout, LayoutOutput } from './layout-types';
-const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
+const hooks = vi.hoisted(() => ({ labelFits:undefined as Record<string,boolean> | undefined, updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
 vi.mock('preact/hooks',() => ({
+  useEffect: () => undefined,
   useMemo:(compute:() => unknown) => compute(),
   useRef:(initial:unknown) => hooks.refs[hooks.index++] ?? (hooks.refs[hooks.index-1] = { current:initial }),
-  useState:(initial:unknown) => [initial,(value:unknown) => { hooks.updates.push(value); }],
+  useState:(initial:unknown) => [initial && typeof initial === 'object' && !Array.isArray(initial) ? hooks.labelFits ?? initial : initial,(value:unknown) => { hooks.updates.push(value); }],
   useLayoutEffect:(effect:() => undefined | (() => void), deps:unknown[]) => { hooks.effects.push(effect); hooks.deps.push(deps); },
 }));
-afterEach(() => { hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; hooks.deps = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { hooks.labelFits = undefined; hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; hooks.deps = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
 function engine(layout:Layout,onOutput:(output:LayoutOutput) => void = vi.fn()) {
-  hooks.index = 0; hooks.effects = [];
+  hooks.index = 0; hooks.effects = []; hooks.deps = [];
   return LayoutEngine({ layout,viewport:{ width:844,height:390 }, area:{ width:844,height:322 },onOutput });
 }
 function children<P>(node:VNode<P>): VNode[] {
@@ -30,8 +33,9 @@ it('CTRL-002 accepts a wire state-only revision bump through the engine', () => 
   expect(() => engine({ revision:2,controls:[{ kind:'grid',id:'cells',rows:1,cols:1,cells:[{ state:'selected' }] }] })).not.toThrow();
   expect(children(engine(before))).toHaveLength(2);
 });
-it('CTRL-006 disabled held faces give feedback and release at the press revision after surviving a layout change', () => {
+it('CTRL-006 disabled held faces remain silent and stationary without sending input after a layout change', () => {
   const onOutput = vi.fn();
+  const vibrate = vi.fn(); vi.stubGlobal('navigator', { vibrate });
   const layout:Layout = { revision:1,controls:[{ kind:'button',id:'face',button:'face-top',label:'Act',disabled:true }] };
   const renderTarget = (input:Layout) => {
     const wrapper = children(engine(input,onOutput))[1]; if (!wrapper) throw new Error('No part');
@@ -58,11 +62,54 @@ it('CTRL-006 disabled held faces give feedback and release at the press revision
   const effect = hooks.effects.at(-1); const dispose = effect?.();
   const pointer = (type:string) => { const event = new Event(type,{ cancelable:true }); Object.assign(event,{ button:0,pointerId:1,clientX:55,clientY:55 }); button.dispatchEvent(event); };
   try {
-    pointer('pointerdown'); expect(button.dataset.held).toBe('true'); expect(button.style.transform).toBe('scale(0.97)');
+    pointer('pointerdown'); expect(button.dataset.held).toBe('false'); expect(button.style.transform).toBe('');
+    expect(vibrate).not.toHaveBeenCalled();
     renderTarget({ ...layout,revision:2 }); pointer('pointerup');
-    expect(onOutput.mock.calls.map(call => call[0] as LayoutOutput)).toEqual([
-      { control:'face',phase:'press',value:true,revision:1 },{ control:'face',phase:'release',value:false,revision:1 },
+    expect(onOutput).not.toHaveBeenCalled();
+  } finally { if (typeof dispose === 'function') dispose(); }
+});
+
+it('CTRL-002 releases an enabled press at its original revision after disabling the surviving face', () => {
+  const onOutput = vi.fn<(output:LayoutOutput) => void>();
+  const vibrate = vi.fn(); vi.stubGlobal('navigator', { vibrate });
+  const layout:Layout = { revision:1,controls:[{ kind:'button',id:'face',button:'face-top',label:'Act',disabled:false }] };
+  const renderTarget = (input:Layout) => {
+    const wrapper = children(engine(input,onOutput))[1]; if (!wrapper) throw new Error('No part');
+    // Component hook storage belongs to each mounted instance.
+    hooks.index = 10;
+    const partNode = children(wrapper)[0]; if (!partNode) throw new Error('No content');
+    const part = invoke(partNode);
+    hooks.index = 20;
+    const targetNode = children(part)[0]; if (!targetNode) throw new Error('No target');
+    return invoke(targetNode);
+  };
+  const target = renderTarget(layout);
+  expect((target.props as Record<string,unknown>)['aria-disabled']).toBe(false);
+  expect((target.props as Record<string,unknown>).disabled).toBeUndefined();
+  expect((target.props as Record<string,unknown>)['aria-pressed']).toBeUndefined();
+  class Button extends EventTarget {
+    dataset = { control:'face',held:'false' }; style = { transform:'' }; offsetWidth = 110; offsetHeight = 110;
+    getBoundingClientRect() { return { left:0,top:0,width:110,height:110 }; }
+    getAnimations() { return []; } animate = vi.fn(); setPointerCapture() { /* browser stub */ }
+  }
+  const button = new Button();
+  vi.stubGlobal('window',new EventTarget()); vi.stubGlobal('document',Object.assign(new EventTarget(),{ hidden:false }));
+  const ref = hooks.refs[20]; if (!ref) throw new Error('No target ref'); ref.current = button;
+  const effect = hooks.effects.at(-1); const dispose = effect?.();
+  const pointer = (type:string) => { const event = new Event(type,{ cancelable:true }); Object.assign(event,{ button:0,pointerId:1,clientX:55,clientY:55 }); button.dispatchEvent(event); };
+  try {
+    pointer('pointerdown');
+    renderTarget({ ...layout, revision:2, controls:[{kind:'button',id:'face',button:'face-top',label:'Act',disabled:true}] });
+    const heldTransform = button.style.transform;
+    pointer('pointerup');
+    expect(button.animate).not.toHaveBeenCalled();
+    expect(button.style.transform).toBe(heldTransform);
+    expect(onOutput.mock.calls.map(call => call[0])).toEqual([
+      {control:'face',phase:'press',value:true,revision:1},
+      {control:'face',phase:'release',value:false,revision:1},
     ]);
+    pointer('pointerdown'); pointer('pointerup');
+    expect(onOutput).toHaveBeenCalledTimes(2);
   } finally { if (typeof dispose === 'function') dispose(); }
 });
 
@@ -210,7 +257,7 @@ it('PP-004 full-layout exits own the private snapshot when both views change', (
   vi.stubGlobal('window',{ matchMedia:() => ({ matches:false }) });
   const root = new PrivateNode(), panel = new PrivateNode(); root.append(panel);
   const render = (next:boolean) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     return LayoutEngine({ layout:{ revision:1,controls:next ? [{ kind:'text',id:'watch',text:'Scores on the TV' }] : [] },privateView:{ revision:1,blocks:next ? [{ kind:'stat',label:'Score',value:0 }] : [{ kind:'cards',cards:[{ id:'one',label:'A',mark:'spade' }] }] },area:{ width:844,height:322 },viewport:{ width:844,height:390 },onOutput:vi.fn() });
   };
   render(false);
@@ -230,7 +277,7 @@ for (const [from,to] of [['cards','text'],['cards','stats'],['revealed','text'],
   vi.stubGlobal('ResizeObserver',class { observe() { /* manual geometry */ } disconnect() { /* no observer */ } });
   const root = new PrivateNode(), panel = new PrivateNode(); root.append(panel);
   const render = (name:string) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     const view = privateFixtures[name]; if (!view) throw new Error(`Missing private fixture ${name}`);
     return LayoutEngine({ layout:{ revision:1,controls:[] },privateView:view,area:{ width:844,height:390 },viewport:{ width:844,height:390 },onOutput:vi.fn() });
   };
@@ -257,7 +304,7 @@ it('CTRL-003 D-132 word-grid renderer mount agrees with pure placement at review
     const layout = layoutFixtures[name]; if (!layout) throw new Error(name);
     const area = { width,height:height-68 }, viewport = { width,height };
     const placed = placeController(layout,privateFixtures['grid-words'],area,false,{},viewport);
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     const words = privateFixtures['grid-words']; if (!words) throw new Error('Missing grid-words fixture');
     const node = LayoutEngine({ layout,privateView:words,area,viewport,onOutput:vi.fn() });
     expect((node.props as unknown as Record<string,unknown>)['data-fits']).toBe(String(placed.fits));
@@ -293,7 +340,7 @@ it('CTRL-003 restores live styles before a second private change 90 ms into a fa
   vi.stubGlobal('ResizeObserver',class { observe() { /* manual geometry */ } disconnect() { /* no observer */ } });
   const root = new PrivateNode(), panel = new PrivateNode(); root.append(panel); panel.append(new PrivateNode());
   const render = (name:string) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     LayoutEngine({ layout:{ revision:1,controls:[] },privateView:privateFixtures[name] ?? null,area:{ width:932,height:362 },viewport:{ width:932,height:430 },onOutput:vi.fn() });
   };
   const surface = new PrivateNode();
@@ -395,7 +442,12 @@ it('PP-005 CTRL-001 clips a shell-sized felt painter and retains its opaque pain
   const dispose = hooks.effects[4]?.(); hooks.effects[5]?.();
   expect(surface.style).toMatchObject({ ...paint,backgroundSize:'667px 375px',backgroundPosition:'0px 0px',left:'0px',top:`${String(rect.top-root.getBoundingClientRect().top)}px`,width:'667px',height:'375px' });
   engine({ revision:2,controls:[{ kind:'text',id:'watch',text:'Watch the TV' }] });
-  hooks.effects[5]?.();
+  const transitionEffect = hooks.effects.find((_, index) => {
+    const deps = hooks.deps[index];
+    return deps?.length === 1 && typeof deps[0] === 'string' && deps[0].includes(':');
+  });
+  expect(transitionEffect).toBeDefined();
+  transitionEffect?.();
   expect(surface.animations).toHaveLength(1);
   // Opacity animates, but the covering background itself keeps the shell's opaque colour.
   expect(surface.style.backgroundColor).toBe(paint.backgroundColor);
@@ -411,7 +463,7 @@ it('PP-005 CTRL-001 clips a shell-sized felt painter and retains its opaque pain
   expect(disconnect).toHaveBeenCalledOnce();
 });
 it.each([undefined, 'Bot 2'])('CTRL-003 picture targets retain accessible names, label fallback and token badge metadata (%s)', badgeLabel => {
-  hooks.index = 0; hooks.effects = [];
+  hooks.index = 0; hooks.effects = []; hooks.deps = [];
   const node = LayoutEngine({ layout:{revision:0,controls:[{kind:'grid',id:'pictures',rows:1,cols:1,cells:[{image:'portrait',label:'Portrait',colour:'seat-2',badge:{colour:'seat-1',text:'1',tick:true,...(badgeLabel ? {label:badgeLabel} : {})}}]}]}, images:{portrait:'/picture.webp','portrait-mask':'/mask.webp'},area:{width:844,height:314},viewport:{width:844,height:390},onOutput:vi.fn() });
   const wrapper=children(node)[1]; if(!wrapper)throw Error('Missing part');
   hooks.index=10;
@@ -609,7 +661,7 @@ it('CTRL-002 K-14 scaled every layout clears copied texture and restores it only
   const every = layoutFixtures.every;
   if (!every) throw Error('Missing every fixture');
   const render = (scaled:boolean) => {
-    hooks.index = 0; hooks.effects = [];
+    hooks.index = 0; hooks.effects = []; hooks.deps = [];
     const tree = LayoutEngine({ layout:scaled ? every : { revision:1,controls:[] },
       area:{ width:667,height:307 },viewport:{ width:667,height:375 },onOutput:vi.fn() });
     const ref = hooks.refs[0]; if (!ref) throw Error('Missing root'); ref.current = root;
@@ -696,4 +748,131 @@ it('CTRL-001 CTRL-002 D-441 measures header pseudo targets against the unscaled 
   expect(observe).toHaveBeenCalledWith(play);
   stop?.();
   expect(disconnect).toHaveBeenCalledTimes(2);
+});
+
+
+it.each(['lobby leader', 'lobby follower', 'paused', 'results', 'Ali Bomb watch', 'Rabakz ineligible question', 'Wok Kaki play'])('CTRL-001/002 %s has one button per face part even during an outgoing layout fade', screen => {
+  vi.useFakeTimers();
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  const watch = layoutFixtures.watch, play = layoutFixtures['stick-faces'];
+  if (!watch || !play) throw Error('Missing game fixtures');
+  // Representative wire layouts: lobby home has only Choose for its leader;
+  // followers have unused slots; pause/results use the standard menu remote.
+  const menu: Layout = { revision: 0, controls: screen === 'lobby follower' ? [] : screen === 'lobby leader'
+    ? [{ kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }]
+    : [{ kind: 'stick', id: 'console-menu-stick' }, { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }, { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' }] };
+  const layout = phoneLayout(screen === 'Ali Bomb watch' ? watch
+    : screen === 'Rabakz ineligible question' ? { revision: 1, controls: [{ kind: 'timer', id: 'timer', totalMs: 10000, remainingMs: 5000 }] }
+    : screen === 'Wok Kaki play' ? play : menu, { leader: screen !== 'lobby follower' });
+  const tree = engine(layout);
+  const parts = children(tree).filter(node => (node.props as Record<string, unknown>)['data-part']);
+  const faces = parts.filter(node => layout.controls.some(c => c.id === (node.props as Record<string, unknown>)['data-part'] && c.kind === 'button'));
+  expect(faces).toHaveLength(4);
+  for (const [index, wrapper] of faces.entries()) {
+    hooks.index = 100 + index * 30;
+    const part = children(wrapper)[0]; if (!part) throw Error('Missing part');
+    const target = children(invoke(part))[0]; if (!target) throw Error('Missing target');
+    const button = invoke(target);
+    expect(button.type).toBe('button');
+    expect((button.props as Record<string, unknown>)['data-control']).toBe((wrapper.props as Record<string, unknown>)['data-part']);
+  }
+  // Keep a real renderer transition's outgoing snapshot alive. Model the exact
+  // selector attributes cloned from the mounted layout, including its wrappers.
+  const attributes = parts.map(part => new Map<string, string>([['data-part', String((part.props as Record<string, unknown>)['data-part'])]]));
+  const nodes = attributes.map(attrs => ({ removeAttribute: (key: string) => { attrs.delete(key); } }));
+  const old = new PrivateNode();
+  const metadata = new Map<string, string>();
+  Object.assign(old, { setAttribute: (key: string, value: string) => { metadata.set(key, value); } });
+  old.querySelectorAll = selector => nodes.filter((_, index) => selector.split(', ').some(attr => attributes[index]?.has(attr.slice(1, -1)))) as unknown as PrivateNode[];
+  const root = new PrivateNode(), parent = new PrivateNode(); parent.append(root);
+  Object.assign(root, { parentElement: parent, cloneNode: () => old });
+  root.querySelector = () => null;
+  const ref = hooks.refs[0]; if (!ref) throw Error('Missing engine ref'); ref.current = root;
+  engine({ ...layout, revision: layout.revision + 1, controls: [...layout.controls, { kind: 'text', id: 'next', text: 'Next' }] });
+  const transitionEffect = hooks.effects.find((_, index) => {
+    const deps = hooks.deps[index];
+    return deps?.length === 1 && typeof deps[0] === 'string' && deps[0].includes(':');
+  });
+  expect(transitionEffect).toBeDefined();
+  transitionEffect?.();
+  expect(parent.children).toContain(old);
+  expect(old.inert).toBe(true);
+  expect(metadata.get('aria-hidden')).toBe('true');
+  for (const part of parts) {
+    const id = String((part.props as Record<string, unknown>)['data-part']);
+    expect(1 + attributes.filter(attrs => attrs.get('data-part') === id).length).toBe(1);
+  }
+});
+
+
+it('CTRL-001 D-454 draws the stick border without offsetting its capture origin', () => {
+  const css = readFileSync(new URL('./stick.css', import.meta.url), 'utf8');
+  const slot = /\.ka-stick-slot \{([^}]+)\}/.exec(css)?.[1];
+  expect(slot).toBeDefined();
+  expect(slot).not.toMatch(/border\s*:/);
+  expect(css).toMatch(/\.ka-stick-slot::before \{[^}]*inset: 0;[^}]*border: var\(--ka-panel-edge\);[^}]*pointer-events: none/);
+});
+
+it('CTRL-001 enabled sticks omit aria-disabled while unused sticks expose it', () => {
+  expect(Stick({onChange:vi.fn()}).props['aria-disabled']).toBeUndefined();
+  expect(Stick({onChange:vi.fn(),disabled:true}).props['aria-disabled']).toBe(true);
+});
+
+it('CTRL-001 CTRL-003 transition keeps one live stick and its outgoing copy cannot interact', () => {
+  const layout: Layout = { revision: 1, controls: [{ kind: 'stick', id: 'move' }] };
+  const tree = engine(layout);
+  expect(children(tree).filter(node => (node.props as Record<string, unknown>)['data-part'] === 'move')).toHaveLength(1);
+  const old = new PrivateNode(), root = new PrivateNode(), parent = new PrivateNode();
+  parent.append(root);
+  const metadata = new Map<string, string>();
+  Object.assign(old, { setAttribute: (key: string, value: string) => { metadata.set(key, value); } });
+  Object.assign(root, { parentElement: parent, cloneNode: () => old });
+  root.querySelector = () => null;
+  const ref = hooks.refs[0]; if (!ref) throw Error('Missing engine ref'); ref.current = root;
+  const next = engine({ ...layout, revision: 2, controls: [...layout.controls, { kind: 'text', id: 'lesson', text: 'Next lesson' }] });
+  const transitionEffect = hooks.effects.find((_, index) => {
+    const deps = hooks.deps[index];
+    return deps?.length === 1 && typeof deps[0] === 'string' && deps[0].includes(':');
+  });
+  expect(transitionEffect).toBeDefined();
+  transitionEffect?.();
+  expect(parent.children).toContain(old);
+  expect(old.classes.has('ka-layout-ghost')).toBe(true);
+  expect(old.inert).toBe(true);
+  expect(metadata.get('aria-hidden')).toBe('true');
+  expect(children(next).filter(node => (node.props as Record<string, unknown>)['data-part'] === 'move')).toHaveLength(1);
+  const css = readFileSync(new URL('./layout.css', import.meta.url), 'utf8');
+  expect(css).toMatch(/\.ka-layout-ghost, \.ka-layout-ghost \* \{ pointer-events: none !important;/);
+});
+
+
+it('CTRL-002 reports a measured minimum-step label overflow through engine data-fits', () => {
+  const layout:Layout = {revision:1,privatePick:true,controls:[{kind:'grid',id:'cells',rows:1,cols:1,cells:[{label:'Answer'}]}]};
+  expect(engine(layout).props['data-fits']).toBe('true');
+  hooks.labelFits = {cells:false};
+  expect(engine(layout).props['data-fits']).toBe('false');
+  hooks.labelFits = {cells:true};
+  expect(engine(layout).props['data-fits']).toBe('true');
+  hooks.labelFits = {removed:false};
+  expect(engine(layout).props['data-fits']).toBe('true');
+});
+
+it('CTRL-002 clears a stale group failure when the same id becomes read-only or changes kind', () => {
+  const layout:Layout = {revision:1,privatePick:true,controls:[{kind:'grid',id:'cells',rows:1,cols:1,cells:[{label:'Answer'}]}]};
+  hooks.labelFits = {cells:false};
+  const wrapper = children(engine(layout))[1];
+  const part = wrapper && children(wrapper)[0];
+  if (!part || typeof part.type !== 'function') throw Error('Missing Part');
+  for (const change of [{readOnly:true},{control:{kind:'text',id:'cells',text:'Watch'}}]) {
+    hooks.index = 10; hooks.effects = []; hooks.updates = [];
+    (part.type as (props:unknown) => VNode)({...part.props,...change});
+    const group = hooks.refs[10]; if (!group) throw Error('Missing group ref');
+    group.current = {}; // Prove readOnly/kind guards clear state even with a mounted group.
+    hooks.effects[0]?.();
+    expect(hooks.updates).toHaveLength(1);
+    const update = hooks.updates[0] as (old:Record<string,boolean>) => Record<string,boolean>;
+    hooks.labelFits = update({cells:false});
+    expect(hooks.labelFits).toEqual({cells:true});
+    expect(engine(layout).props['data-fits']).toBe('true');
+  }
 });

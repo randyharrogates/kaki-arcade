@@ -1,0 +1,2 @@
+pnpm exec tsc -b
+PASS: completed without diagnostics.

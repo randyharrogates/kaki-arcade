@@ -10,7 +10,9 @@ export const DEFAULT_STEP_MS = 1000 / 60;
 /**
  * Most steps one advance may run. 6 steps is 100 ms, the longest frame docs/PERFORMANCE.md
  * tolerates anywhere (PERF-002); anything longer is a stall, and the time beyond the cap is
- * dropped so the game slows briefly and never spirals trying to catch up.
+ * discarded by default. Production sessions retain the excess as debt, repaid over later
+ * frames within this same per-frame budget, up to maxBacklogMs; overflow is discarded.
+ * Neither policy runs an unbounded frame.
  */
 export const DEFAULT_MAX_CATCH_UP_STEPS = 6;
 
@@ -23,6 +25,10 @@ export interface StepClockOptions {
   stepMs?: number;
   /** Cap on steps per advance. Default 6. */
   maxCatchUpSteps?: number;
+  /** Keep excess whole steps as debt for later frames instead of discarding time. */
+  retainBacklog?: boolean;
+  /** Maximum retained debt in milliseconds. Default 1000. */
+  maxBacklogMs?: number;
   /**
    * When above 0, an elapsed time within this many milliseconds of a whole number of steps is
    * treated as exactly that many. A 60 Hz display reports frames of 16.6 to 16.8 ms; without
@@ -37,8 +43,10 @@ export interface StepClockOptions {
 export interface StepClock {
   readonly stepMs: number;
   readonly maxCatchUpSteps: number;
+  readonly retainBacklog: boolean;
+  readonly maxBacklogMs: number;
   readonly snapToleranceMs: number;
-  /** Real time received but not yet simulated. Always from 0 up to (not including) `stepMs`. */
+  /** Real time received but not yet simulated. May include whole steps when retainBacklog is enabled. */
   accumulatorMs: number;
   /** Steps the last advance asked for. */
   steps: number;
@@ -56,6 +64,8 @@ export interface StepClock {
 export function createStepClock(options: StepClockOptions = {}): StepClock {
   const stepMs = options.stepMs ?? DEFAULT_STEP_MS;
   const maxCatchUpSteps = options.maxCatchUpSteps ?? DEFAULT_MAX_CATCH_UP_STEPS;
+  const maxBacklogMs = options.maxBacklogMs ?? 1000;
+  if (!Number.isFinite(maxBacklogMs) || maxBacklogMs < 0) throw new RangeError('maxBacklogMs must be finite and non-negative');
   const snapToleranceMs = options.snapToleranceMs ?? 0;
   if (!(stepMs > 0) || !Number.isFinite(stepMs)) {
     throw new RangeError(`stepMs must be a positive number, got ${String(stepMs)}`);
@@ -69,6 +79,8 @@ export function createStepClock(options: StepClockOptions = {}): StepClock {
   return {
     stepMs,
     maxCatchUpSteps,
+    retainBacklog: options.retainBacklog ?? false,
+    maxBacklogMs,
     snapToleranceMs,
     accumulatorMs: 0,
     steps: 0,
@@ -99,11 +111,19 @@ export function advanceClock(clock: StepClock, elapsedMs: number): number {
 
   let dropped = 0;
   if (steps > clock.maxCatchUpSteps) {
-    dropped = (steps - clock.maxCatchUpSteps) * stepMs;
+    const excess = (steps - clock.maxCatchUpSteps) * stepMs;
+    if (clock.retainBacklog) accumulator += excess;
+    else dropped = excess;
     steps = clock.maxCatchUpSteps;
   }
 
-  let alpha = accumulator / stepMs;
+  if (clock.retainBacklog && accumulator > clock.maxBacklogMs) {
+    dropped += accumulator - clock.maxBacklogMs;
+    accumulator = clock.maxBacklogMs;
+  }
+
+  const remainder = accumulator % stepMs;
+  let alpha = stepMs - remainder < EPSILON_MS ? 0 : remainder / stepMs;
   if (alpha >= 1) alpha = 0;
 
   clock.accumulatorMs = accumulator;
@@ -143,9 +163,10 @@ export interface SimLoopOptions<State, Inputs> extends StepClockOptions {
   /**
    * Called once before each step with the number of the step about to run (0 for the first).
    * Returns that step's inputs: on the host this is where the input buffer is sampled, so an
-   * input is applied on the first step after it arrives.
+   * input is applied on the first step after it arrives. Optional hostTime is spread evenly
+   * across the frame interval, ending at the timestamp supplied to advance.
    */
-  sampleInputs: (tick: number) => Inputs;
+  sampleInputs: (tick: number, hostTime?: number) => Inputs;
   /**
    * Called after each step with the new state, the number of the step just run and the inputs
    * it used. For recorders, and for capturing what the renderer interpolates between.
@@ -174,9 +195,9 @@ export interface SimLoop<State> {
    * `tick` include it. Note that `sampleInputs` had already run for the step that failed, so
    * with an input buffer that step's presses and releases have been consumed and are gone.
    */
-  advance(elapsedMs: number): number;
+  advance(elapsedMs: number, hostTime?: number): number;
   /** Runs exactly one step now, whatever the clock says. For tests and step-by-step tools. */
-  stepOnce(): void;
+  stepOnce(hostTime?: number): void;
 }
 
 /** Joins a clock, a step function and an input source into the thing a frame callback drives. */
@@ -190,11 +211,13 @@ export function createSimLoop<State, Inputs>(options: SimLoopOptions<State, Inpu
     state: options.initialState,
     previousState: options.initialState,
     tick: 0,
-    advance(elapsedMs) {
+    advance(elapsedMs, hostTime) {
       const steps = advanceClock(clock, elapsedMs);
       const tickBefore = loop.tick;
       try {
-        for (let i = 0; i < steps; i += 1) loop.stepOnce();
+        for (let i = 0; i < steps; i += 1) {
+          loop.stepOnce(hostTime === undefined ? undefined : hostTime - Math.max(0, elapsedMs) * (steps - i - 1) / steps);
+        }
       } finally {
         // Counted from the tick, so a step that completed before `onStep` threw is counted.
         const ran = loop.tick - tickBefore;
@@ -209,9 +232,9 @@ export function createSimLoop<State, Inputs>(options: SimLoopOptions<State, Inpu
       }
       return loop.tick - tickBefore;
     },
-    stepOnce() {
+    stepOnce(hostTime) {
       const tick = loop.tick;
-      const inputs = sampleInputs(tick);
+      const inputs = sampleInputs(tick, hostTime);
       const before = loop.state;
       const after = step(before, inputs, stepMs);
       loop.previousState = before;

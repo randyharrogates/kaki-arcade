@@ -5,6 +5,8 @@ import { prepareSetup, prepareMatch } from './session-loading';
 import type { PreparedSetup } from './game-setup';
 import { createSession, gamePlayers } from '@kaki/platform';
 import type { GameModule, InitContext, JsonValue, RoomState, SessionEvent, SessionFrames, SessionTransport, Sound, TeamId, GamePresentation, ContentBoundsProps } from '@kaki/platform';
+import { createSimLoop } from '@kaki/sim-core';
+import type { StepClock } from '@kaki/sim-core';
 import { createInputBuffer } from '@kaki/sim-core';
 import { INPUT_STALE_STEPS, SEQ_MODULO } from '@kaki/protocol';
 import type { ComponentType } from 'preact';
@@ -106,6 +108,8 @@ export function createSessionAdapter(o: AdapterOptions) {
       // Only when the perf harness installed its hook before load; otherwise the game object is passed through untouched.
       const timing = import.meta.env.DEV ? globalThis.__kakiActionTiming : undefined;
       const soak = import.meta.env.DEV ? globalThis.__kakiSoak : undefined;
+      const clock = import.meta.env.DEV ? globalThis.__kakiClock : undefined;
+      let stepClock: StepClock | undefined;
       const gameRevisions = new Map<string, number>();
       const wireRevisions = new Map<string, Map<number, number>>();
       const received: { player: string; control: string; value?: string | number; wireRevision: number; gameRevision: number }[] = [];
@@ -133,7 +137,8 @@ export function createSessionAdapter(o: AdapterOptions) {
       if (round) buffer.discardEdges();
       let next: ReturnType<typeof createSession> | undefined;
       // A throwing setup must not leave later reconnect resets suppressed.
-      try { next = createSession({ game: diagnosticGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
+      try { next = createSession({ game: diagnosticGame, ...prepared,
+        ...(clock ? { loop: options => { const loop = createSimLoop(options); stepClock = loop.clock; return loop; } } : {}), context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
         ...(import.meta.env.DEV ? { tapReceipt(connectionId: string, action: { control: string; value?: string | number }, reason: string) {
           try { globalThis.__kakiSoakTapReceipt?.({ connectionId, seat: latestRoom?.players.find(p => p.connectionId === connectionId)?.seat ?? 0, ...action, reason, at: performance.timeOrigin + performance.now() }); } catch { /* Diagnostics cannot affect delivery. */ }
         } } : {}),
@@ -189,7 +194,7 @@ export function createSessionAdapter(o: AdapterOptions) {
           display = publication; if (runner) o.display(display);
         },
         event(event) {
-          if (event.type === 'clock-resync') { display = { ...display, clockResync: { droppedMs: event.droppedMs, sequence: event.sequence } }; if (runner) o.display(display); }
+          if (event.type === 'clock-resync') { if (clock) { clock.droppedMs += event.droppedMs; clock.resyncs++; } try { soak?.({ kind: 'clock-resync', droppedMs: event.droppedMs, sequence: event.sequence }); } catch { /* Diagnostics cannot affect delivery. */ } display = { ...display, clockResync: { droppedMs: event.droppedMs, sequence: event.sequence } }; if (runner) o.display(display); }
           if (event.type === 'waiting') { display = { ...display, waiting: { message: event.message, countdown: event.countdown } }; if (runner) o.display(display); }
           if (event.type === 'paused') { display = { ...display, paused: event.paused }; if (runner) o.display(display); }
           if (event.type === 'error') { try { soak?.({ kind: 'error', message: `${event.operation} (seed ${String(event.seed)}, step ${String(event.step)})` }); } catch { /* Diagnostics cannot affect delivery. */ } setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }
@@ -242,7 +247,16 @@ export function createSessionAdapter(o: AdapterOptions) {
       if (registration?.roundAfterSelection && !registration.selecting?.(display.view)) o.event({ type: 'waiting', message: null, countdown: null, roundStarted: true });
       if (!next.ended) {
         o.counts?.begin();
-        try { stopFrames = o.frames.subscribe(ms => { if (current === generation) { o.counts?.frame(ms); next.advance(ms); } }); }
+        try { stopFrames = o.frames.subscribe((ms, now) => { if (current === generation) { o.counts?.frame(ms); const started = soak || clock ? performance.now() : 0; const before = clock ? next.step : 0; next.advance(ms, now);
+          if (clock) {
+            const cost = performance.now() - started;
+            clock.frames++; clock.elapsedMs += ms; clock.advanceMs += cost;
+            clock.maxFrameMs = Math.max(clock.maxFrameMs, ms); clock.maxAdvanceMs = Math.max(clock.maxAdvanceMs, cost);
+            const steps = next.step - before;
+            clock.steps[steps] = (clock.steps[steps] ?? 0) + 1;
+            if (steps === stepClock?.maxCatchUpSteps && stepClock.accumulatorMs >= stepClock.stepMs) clock.debtAtCap++;
+          }
+          try { if (soak) soak({ kind: 'frame', elapsedMs: ms, advanceMs: performance.now() - started }); } catch { /* Diagnostics cannot affect delivery. */ } } }); }
         catch (error) { stop(); throw error; }
       }
     },
@@ -264,7 +278,7 @@ export function animationFrames(request: typeof requestAnimationFrame, cancel: t
   return { subscribe(frame) {
     let previous: number | undefined; let active = true;
     const isActive = (): boolean => active; let handle: number;
-    const tick = (now: number): void => { if (!active) return; const elapsed = previous === undefined ? 0 : now - previous; previous = now; frame(elapsed); if (isActive()) handle = request(tick); };
+    const tick = (now: number): void => { if (!active) return; const elapsed = previous === undefined ? 0 : now - previous; previous = now; frame(elapsed, now); if (isActive()) handle = request(tick); };
     handle = request(tick);
     return () => { active = false; cancel(handle); };
   } };
@@ -282,5 +296,12 @@ declare global {
   var __kakiSoak: ((event: SoakEvent) => void) | undefined;
 }
 
-export type SoakEvent = { kind: 'error'; message: string } | { kind: 'step'; inputs: Parameters<LoadedGame['step']>[1] } | { kind: 'layout' | 'view'; seat: number; revision: number | null } | { kind: 'complete'; gameId: string } | { kind: 'connection'; connected: boolean };
+export type SoakEvent = { kind: 'frame'; elapsedMs: number; advanceMs: number } | { kind: 'clock-resync'; droppedMs: number; sequence: number } | { kind: 'error'; message: string } | { kind: 'step'; inputs: Parameters<LoadedGame['step']>[1] } | { kind: 'layout' | 'view'; seat: number; revision: number | null } | { kind: 'complete'; gameId: string } | { kind: 'connection'; connected: boolean };
 
+
+/** DEV-only mutable counters, installed before session start; no frame/step event allocation. */
+export interface ClockCounters {
+  frames: number; elapsedMs: number; advanceMs: number; maxFrameMs: number; maxAdvanceMs: number;
+  droppedMs: number; resyncs: number; debtAtCap: number; steps: number[];
+}
+declare global { var __kakiClock: ClockCounters | undefined; }

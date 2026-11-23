@@ -4,3 +4,11 @@
 .ka-stick[data-held='true'] .ka-stick-base { opacity: 1; transition-duration: var(--ka-duration-fast); }
 .ka-stick[data-held='true'] .ka-stick-knob { transition: none; }
 @media (prefers-reduced-motion: reduce) { .ka-stick-base, .ka-stick-knob { transition: none; } }
+
+.ka-stick[aria-disabled='true'] :is(.ka-stick-base, .ka-stick-knob) { background: var(--ka-disabled-panel-treatment); border-color: var(--ka-disabled-ink); color: var(--ka-disabled-ink); }
+
+.ka-stick-slot { position: absolute; inset: 0; border-radius: var(--ka-radius-large); }
+.ka-stick-slot::before { content: ""; position: absolute; inset: 0; border: var(--ka-panel-edge); border-style: dashed; border-color: var(--ka-stick-outline); border-radius: inherit; pointer-events: none; }
+.ka-stick-slot > .ka-stick { inset: 0; width: 100%; height: 100%; border-color: transparent; }
+.ka-stick-slot[aria-disabled='true'] { background: var(--ka-disabled-panel-treatment); }
+.ka-stick-slot[aria-disabled='true']::before { border-color: var(--ka-disabled-ink); }

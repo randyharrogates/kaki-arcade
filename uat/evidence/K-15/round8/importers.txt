@@ -1,0 +1,21 @@
+packages/controller-kit/src/layout-renderer.test.ts:6:import { LayoutEngine } from './layout-renderer';
+apps/web/src/tv-selection.test.ts:2:import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
+apps/web/src/tv-selection.test.ts:39:  expect(markerFocusDestination(players, null, 'ArrowUp')).toBe('c');
+apps/web/src/tv-selection.test.ts:40:  expect(markerFocusDestination(players, 'a', 'ArrowUp')).toBe('a');
+apps/web/src/tv-selection.test.ts:41:  expect(markerFocusDestination(players, 'a', 'ArrowRight')).toBe('b');
+apps/web/src/tv-selection.test.ts:42:  expect(markerFocusDestination(players, 'b', 'ArrowDown')).toBe('d');
+apps/web/src/tv-selection.test.ts:43:  expect(markerFocusDestination(players, 'd', 'ArrowLeft')).toBe('c');
+apps/web/src/tv-selection.test.ts:44:  expect(markerFocusDestination(players, 'c', 'ArrowDown')).toBe('b');
+apps/web/src/tv-selection.test.ts:45:  expect(markerFocusDestination(players, 'b', 'ArrowUp')).toBe('c');
+apps/web/src/tv-selection.test.ts:46:  expect(markerFocusDestination(players, 'd', 'ArrowDown')).toBeNull();
+packages/controller-kit/src/layout-label.test.ts:4:import { LayoutEngine } from './layout-renderer';
+tools/uat/round-end.test.ts:3:import { waitForRoundEnd } from './round-end';
+tools/uat/round-end.test.ts:18:  await waitForRoundEnd(host, [phone], read, 240000);
+tools/uat/round-end.test.ts:28:    await expect(waitForRoundEnd(host, [], () => Promise.resolve({ phase: 'play', tick: 42, timer: { remaining: 700 } }), 240000)).rejects.toThrow(/stalled for 15 s: phase=play, tick=42, remaining=700/);
+tools/uat/round-end.test.ts:33:  await expect(waitForRoundEnd(host, [], () => Promise.resolve({ tick: ++tick, timer: { remaining: 700 } }), 240000)).rejects.toThrow('No Results');
+tools/uat/round-end.test.ts:39:  await expect(waitForRoundEnd(host, [], () => Promise.resolve(undefined), 240000)).resolves.toBeUndefined();
+tools/uat/round-end.test.ts:48:    const result = waitForRoundEnd(host, [], read, 240000, diagnostic);
+tools/uat/round-end.test.ts:58:  try { await expect(waitForRoundEnd(host, [], async () => undefined, 240000)).rejects.toThrow(/empty for 15 s.*real second=undefined/); }
+tools/uat/tv-select.test.ts:383:  const start = source.indexOf('export async function focusMarker(');
+tools/uat/tv-select.test.ts:393:  const invoke = runInNewContext(transpileModule(body + '\nfocusMarker;', {compilerOptions:{module:ModuleKind.ESNext}}).outputText, {
+games/rabakz/src/rules/phone-render.test.ts:3:import { LayoutEngine } from '../../../../packages/controller-kit/src/layout-renderer';

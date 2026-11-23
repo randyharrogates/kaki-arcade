@@ -137,7 +137,7 @@ it.each(['tutorial', 'play'] as const)('TR-056 replaces a bot on a %s join witho
   expect(joined.cooks).toHaveLength(7);
   expect(joined.cooks.some(c => c.id === 'phone-2')).toBe(false);
   expect(joined.players.find(p => p.id === 'phone-2')?.spectating).toBe(true);
-  expect(tabaoRush.controllerLayout(joined, 'phone-2').controls).toMatchObject([{ id: 'watch' }]);
+  expect(tabaoRush.controllerLayout(joined, 'phone-2').controls).toMatchObject([{ id: 'watch' }, { id: 'unused-stick' }, ...['face-right','face-bottom','face-left','face-top'].map(button => ({id:`unused-${button}`,disabled:true}))]);
 });
 it('TR-061 repeated Circle keeps a bot-filled team ready and starts once all humans take', () => {
   const p2 = { ...human, id: 'p2', seat: 2 };

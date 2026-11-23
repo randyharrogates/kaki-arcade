@@ -1,0 +1,8 @@
+Round 18 validation: PASS.
+Root tsc -b and tsc -b tsconfig.build.json: no diagnostics.
+ESLint: all seven changed code/test files, zero warnings/errors.
+Design lint: passed, 797 files scanned.
+node --check: changed X-13 slice passed.
+Targeted Vitest only, VITEST_MAX_WORKERS=2: all selected tests passed; see tests-*-final.txt. No *.dom.test.ts, browser or UAT execution.
+Initial lint diagnostics and the intermediate root type errors are retained in *-initial.txt; final passing logs are *-final.txt.
+No git commands or clock-policy changes. Host real-rate performance remains open pending the measured integrator run.

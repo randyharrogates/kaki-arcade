@@ -1,0 +1,18 @@
+apps/web/src/game-registry.ts(22,78): error TS6142: Module './console-e2e.fixture' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/apps/web/src/console-e2e.fixture.tsx', but '--jsx' is not set.
+apps/web/src/game-registry.ts(70,80): error TS6142: Module './console-e2e.fixture' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/apps/web/src/console-e2e.fixture.tsx', but '--jsx' is not set.
+content/rabakz/src/session.ts(3,19): error TS2307: Cannot find module 'virtual:rabakz-bank-index' or its corresponding type declarations.
+content/rabakz/src/session.ts(7,42): error TS2307: Cannot find module 'virtual:rabakz-bank' or its corresponding type declarations.
+content/rabakz/src/session.ts(9,34): error TS7006: Parameter 'f' implicitly has an 'any' type.
+games/peek-poker/host/console.ts(2,44): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/games/peek-poker/host/Screen.tsx', but '--jsx' is not set.
+games/peek-poker/host/console.ts(4,27): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/games/peek-poker/host/Screen.tsx', but '--jsx' is not set.
+games/peek-poker/host/index.ts(1,33): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/games/peek-poker/host/Screen.tsx', but '--jsx' is not set.
+games/rabakz/host/index.ts(3,45): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/games/rabakz/host/Screen.tsx', but '--jsx' is not set.
+games/rabakz/host/standings.ts(1,30): error TS6142: Module './TeamChip' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/games/rabakz/host/TeamChip.tsx', but '--jsx' is not set.
+games/rabakz/host/view-model.ts(3,30): error TS6142: Module './TeamChip' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/games/rabakz/host/TeamChip.tsx', but '--jsx' is not set.
+games/tabao-rush/host/cook-picker.ts(4,8): error TS2882: Cannot find module or type declarations for side-effect import of './cook-picker.css'.
+games/tabao-rush/host/level-select.ts(7,8): error TS2882: Cannot find module or type declarations for side-effect import of './level-select.css'.
+games/tabao-rush/host/tutorial.ts(6,25): error TS2307: Cannot find module './tutorial.css?inline' or its corresponding type declarations.
+uat/slices/X-13-wok-kaki-versus.mjs(395,45): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+uat/slices/X-13-wok-kaki-versus.mjs(433,46): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+uat/slices/X-13-wok-kaki-versus.mjs(436,43): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+apps/web/src/session-adapter.test.ts(544,40): error TS2790: The operand of a 'delete' operator must be optional.

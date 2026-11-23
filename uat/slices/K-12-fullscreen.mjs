@@ -66,7 +66,7 @@ export default async function fullscreen(h) {
     await h.shot('before-tap', phone);
     assert.equal(await installationHead(phone), manifestUrl, 'Phone links the same full-screen manifest');
     assert.equal(await installationHead(h.host), manifestUrl, 'Host retains the shared D-327 installation head');
-    const box = await phone.getByRole('button', { name: 'Pick a game', exact: true }).boundingBox();
+    const box = await phone.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').boundingBox();
     assert.ok(box, 'Pick a game has a touch target');
     const cdp = await phone.context().newCDPSession(phone);
     // No phone page scripts during this interval: let transient activation expire.

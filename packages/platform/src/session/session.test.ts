@@ -163,8 +163,8 @@ describe('authoritative session', () => {
       expect(JSON.stringify(s.events)).not.toContain('private-game-secret');
       expect(() => { s.frame(); }).not.toThrow();
     });
-  it('PLAT-030 multi-second stalls cap catch-up at six and freeze exactly at natural end', () => {
-    const s = setup(); s.frame(5000); expect(s.session.step).toBe(6); s.frame(); expect(s.session.step).toBe(7);
+  it('PLAT-030 multi-second stalls retain debt, cap each frame at six and freeze exactly at natural end', () => {
+    const s = setup(); s.frame(5000); expect(s.session.step).toBe(6); s.frame(); expect(s.session.step).toBe(12); s.frame(); expect(s.session.step).toBe(18);
     const short = setup(1, fixture, 2); short.frame(5000); expect(short.session.step).toBe(2);
   });
   it('PLAT-030 NET-001 same seed and borrowed per-step recording replay to identical hash', () => {
@@ -457,5 +457,17 @@ it.each([undefined, 10000] as const)('PLAT-030 recorded receive time %s replays 
   let replay = game.init(123, s.session.state?.players ?? [], { steps: 30 }, { ...EMPTY_SETUP, data: { questions: ['preloaded'] } });
   for (const tick of s.log) replay = driveStep(game, replay, tick, STEP_MS);
   expect(hashState(replay)).toBe(hashState(s.session.state));
+  s.session.dispose();
+});
+
+it('RZ-006 absent frame time stays undefined even with an epoch-sized room clock', () => {
+  const s = setup();
+  s.session.updateRoom({ ...s.room, clock: 1_800_000_000_000 });
+  s.frame();
+  expect(s.log).toHaveLength(1);
+  expect(s.log[0]?.hostTime).toBeUndefined();
+  s.session.advance(STEP_MS, 1234);
+  s.frame();
+  expect(s.log.map(t => t.hostTime)).toEqual([undefined, 1234, undefined]);
   s.session.dispose();
 });

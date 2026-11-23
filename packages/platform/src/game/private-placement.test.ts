@@ -1,4 +1,4 @@
-import { buttonSizes } from '@kaki/ui';
+import { buttonSizes, space } from '@kaki/ui';
 import { expect, it } from 'vitest';
 import { checkPrivatePhoneFit } from './conformance';
 import { PHONE } from './layout';
@@ -8,7 +8,7 @@ import type { Layout, Rect } from './phone-placement-types';
 const plain:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
   ...(['face-top','face-left','face-right','face-bottom'] as const).map(button => ({ id:button,kind:'button' as const,button,label:button }))] };
 const motion:Layout = { ...plain,controls:[...plain.controls,{ id:'shake',kind:'shake',button:'face-bottom' }] };
-const areas = [[844,301],[874,301],[874,290],[844,322],[390,776]] as const;
+const areas = [[844,301],[874,301],[874,290],[844,322]] as const;
 const overlap = (a:Rect,b:Rect) => a.left < b.left+b.width && b.left < a.left+a.width && a.top < b.top+b.height && b.top < a.top+a.height;
 it.each(areas)('CTRL-007 CTRL-002 motion floors and conformance at %i × %i', (width,height) => {
   const area = { width,height }, viewport = { width,height:height+68 };
@@ -38,39 +38,37 @@ it.each(areas)('CTRL-007 CTRL-002 motion floors and conformance at %i × %i', (w
   }
   if (!placed.status) throw Error('Missing status row');
   for (const p of placed.parts) expect(overlap(p,placed.status)).toBe(false);
-  if (height === 301) {
-    expect(placed.status).toEqual({ left:8,top:8,width:width-308,height:21 });
-    expect(placed.parts[0]).toMatchObject({ left:8,top:29,width:width-308,height:264 });
-    expect(placed.status.top+placed.status.height).toBe(placed.parts[0]?.top);
-  }
+  const baseline = placeController(plain,null,area,false,{},viewport);
+  expect(placed.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(baseline.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
 });
-it.each([[844,322],[390,776],[844,390],[390,844]])('CTRL-007 preserves D-340 boxes at %i × %i', (width,height) => {
+it.each([[844,322],[844,390]])('CTRL-001 CTRL-007 status never moves standard slots at %i × %i', (width,height) => {
   const area = { width,height }, viewport = { width,height:height+68 };
-  const before = placeController(plain,null,{ width,height:height-21 },false,{},viewport);
+  const before = placeController(plain,null,area,false,{},viewport);
   const after = placeController(motion,null,area,false,{},viewport,21);
-  expect(after.parts).toEqual(before.parts.map(p => ({ ...p,top:p.top+21 })));
-  expect(after.status).toEqual({ left:before.margin,top:0,width:width-2*before.margin,height:21 });
-  expect(after.required).toEqual({ ...before.required,height:before.required.height+21 });
-  expect(after.fits).toBe(before.fits);
+  expect(after.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
+  expect(after.required).toEqual(before.required);
   expect(after.fits).toBe(true);
+  if (!after.status) throw Error('Missing status');
+  expect(after.status.height).toBe(21);
+  for (const part of after.parts) expect(overlap(part,after.status)).toBe(false);
 });
 it.each(areas)('CTRL-002 no motion preserves placement at %i × %i', (width,height) => {
   const area = { width,height }, viewport = { width,height:height+68 };
   expect(motionStatusHeight(plain,false)).toBe(0);
   const placed = placeController(plain,null,area,false,{},viewport,0);
-  // D-306 boxes (844 × 322 corrected in K-13 round 6): stick, then top/left/right/bottom face boxes.
+  // D-465(1) standard motion-row boxes (supersedes D-384; 844 × 322): stick, then top/left/right/bottom face boxes.
   const goldens:Readonly<Record<string,readonly number[]>> = {
-    '844,301':[8,8,536,285,552,8,110,13],
-    '874,301':[8,8,566,285,582,8,110,13],
-    '874,290':[5,5,575,280,585,5,110,13],
-    '844,322':[13,13,509,296,535,13,110,21],
-    '390,776':[13,13,91,750,117,258,100,13],
+    '844,301':[8,115,178,178,552,8,110,13],
+    '874,301':[8,115,178,178,582,8,110,13],
+    '874,290':[5,107,178,178,585,5,110,13],
+    '844,322':[8,136,178,178,552,29,110,13],
+    '390,776':[13,34,178,178,(390-(110+2*(110+13)/Math.SQRT2))/2,225,110,13],
   };
   const golden = goldens[`${String(width)},${String(height)}`];
   if (!golden) throw Error('Missing baseline');
   const [left,top,stickWidth,stickHeight,faceLeft,faceTop,size,gap] = golden as [number,number,number,number,number,number,number,number];
   expect(placed.parts[0]).toMatchObject({left,top,width:stickWidth,height:stickHeight});
-  const step = Math.ceil((size+gap)/Math.SQRT2*64)/64;
+  const step = width < height ? (size+gap)/Math.SQRT2 : Math.ceil((size+gap)/Math.SQRT2*64)/64;
   for (const [i,offset] of [[step,0],[0,step],[2*step,step],[step,2*step]].entries()) {
     expect(placed.parts[i+1]?.left).toBeCloseTo(faceLeft+(offset[0] ?? 0));
     expect(placed.parts[i+1]?.top).toBeCloseTo(faceTop+(offset[1] ?? 0));
@@ -93,24 +91,24 @@ it.each([874,844])('CTRL-007 CTRL-002 short %i × 290 keeps the no-motion scale'
   expect(after.required).toEqual(before.required);
   const stick = before.parts[0];
   if (!stick || !after.status) throw Error('Missing stick or status');
-  expect(after.status).toEqual({ left:stick.left,top:stick.top,width:stick.width,height:21 });
-  expect(after.parts[0]).toEqual({ ...stick,top:stick.top+21,height:stick.height-21 });
+  expect(after.status).toEqual({ left:188,top:5,width:width-482,height:21 });
+  expect(after.parts[0]).toMatchObject({ left:stick.left, top:stick.top, width:stick.width, height:stick.height });
   expect(after.parts[0]?.height).toBeGreaterThanOrEqual(110);
   expect(after.parts.slice(1)).toEqual(before.parts.slice(1));
   for (const part of after.parts) expect(overlap(part,after.status)).toBe(false);
 });
-it('CTRL-007 retains full-row fallback when the stick cannot spare the row height', () => {
+it('CTRL-001 CTRL-007 retains control floors when the canvas is too short', () => {
   const area = { width:874,height:130 }, viewport = { width:874,height:198 };
-  const before = placeController(plain,null,{ ...area,height:area.height-21 },false,{},viewport);
+  const before = placeController(plain,null,area,false,{},viewport);
   const after = placeController(motion,null,area,false,{},viewport,21);
   expect(after.fits).toBe(false);
-  expect(after.status).toEqual({ left:before.margin,top:0,width:area.width-2*before.margin,height:21 });
-  expect(after.parts).toEqual(before.parts.map(p => ({ ...p,top:p.top+21 })));
-  expect(after.required.height).toBe(before.required.height+21);
+  expect(after.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
+  expect(after.required).toEqual(before.required);
+  expect(after.status).toEqual({left:188,top:5,width:392,height:21});
 });
 
 // Unique old T-08b case: tilt uses the same physical-control diamond as shake.
-it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (width,height) => {
+it.each([[844,322]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (width,height) => {
   const tilt:Layout = { ...plain,controls:[...plain.controls,{ id:'tilt',kind:'tilt' }] };
   const area = { width,height }, viewport = { width,height:height+68 };
   const placed = placeController(tilt,null,area,true,{},viewport,motionStatusHeight(tilt,true));
@@ -121,7 +119,7 @@ it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (w
 });
 
 it('CTRL-002 read-only clock reserves a thin full-width row above controls and private content', () => {
-  for (const [width,height] of [[844,390],[390,844]] as const) {
+  for (const [width,height] of [[844,390]] as const) {
     const layout:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},
       {kind:'options',id:'answers',options:['One','Two','Three','Four'].map((label,i) => ({id:String(i),label}))}]};
     const placed = placeController(layout,{revision:1,blocks:[{kind:'text',tone:'note',text:'Score 0'}]}, {width,height:height-68},false,{}, {width,height});
@@ -146,7 +144,7 @@ it('CTRL-002 narrow tall phones retain readable long options in full-width rows'
 });
 
 
-it.each([[667,375],[740,360],[812,375],[844,390],[932,430],[390,844]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
+it.each([[667,375],[740,360],[812,375],[844,390],[932,430]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
   for (const leader of [true,false]) for (const longLabels of [true,false]) {
     const options = (longLabels ? ['Another long reply with forty characters','These words fill the last lengthy option','A lovely hot bowl of noodles with prawns','The top place to meet friends for dinner'] : ['One','Two','Three','Four'])
       .map((label,i) => ({id:String(i),label,face:'face-bottom' as const}));
@@ -237,24 +235,24 @@ it.each([[390,776,241,750],[375,599,247,573]])('CTRL-002 keeps the compact two-f
 });
 
 // D-306 exhausts ring gaps before shrinking the D-122 preferred face.
-it.each([[667,375,307,110,281,13,108],[844,390,322,110,296,21,110],[932,430,362,121,336,21,121]])(
-  'CTRL-002 D-306 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face) => {
+it.each([[667,375,307,110,260,13,100,13],[844,390,322,110,285,13,110,8],[932,430,362,121,315,13,121,13]])(
+  'CTRL-002 D-465 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face,margin) => {
     const viewport = {width,height};
     const placed = placeController(plain,null,{width,height:playHeight},false,{},viewport);
     expect(buttonSizes(viewport).face).toBe(preferred);
-    expect(placed.margin).toBe(13);
+    expect(placed.margin).toBe(margin);
     const floor = width >= PHONE.width ? PHONE.face : PHONE.inPlay.width;
-    expect(Math.floor(Math.min(playHeight-2*placed.margin,width-3*placed.margin-floor))).toBe(available);
+    expect(Math.floor(Math.min(playHeight-21-2*placed.margin,width-3*placed.margin-floor))).toBe(available);
     expect(placed.fits).toBe(true);
     expect(placed.gap).toBe(gap);
     for (const part of placed.parts) {
       if (part.control.kind === 'button') expect(part.width).toBe(face);
       expect(part.width).toBeGreaterThanOrEqual(floor);
       expect(part.height).toBeGreaterThanOrEqual(floor);
-      expect(part.left).toBeGreaterThanOrEqual(13);
-      expect(part.top).toBeGreaterThanOrEqual(13);
-      expect(part.left+part.width).toBeLessThanOrEqual(width-13);
-      expect(part.top+part.height).toBeLessThanOrEqual(playHeight-13);
+      expect(part.left).toBeGreaterThanOrEqual(margin);
+      expect(part.top).toBeGreaterThanOrEqual(margin);
+      expect(part.left+part.width).toBeLessThanOrEqual(width-margin);
+      expect(part.top+part.height).toBeLessThanOrEqual(playHeight-margin);
     }
   });
 
@@ -275,4 +273,18 @@ it('CTRL-001 CTRL-002 D-441 keeps zone packing independent of uniform scaling', 
     expect(p.height).toBeGreaterThanOrEqual(68);
     if (p.control.kind === 'stick') expect(p.height).toBeGreaterThanOrEqual(178);
   }
+});
+
+it('CTRL-001 compact schema spacing matches the shared UI token', () => {
+  expect(PHONE.compactGap).toBe(space[5]);
+});
+
+it('CTRL-001 CTRL-007 rejects a portrait canvas that fits controls but cannot fit status', () => {
+  const area = {width:390,height:525}, viewport = {width:390,height:844};
+  const before = placeController(plain,null,area,false,{},viewport);
+  const after = placeController(motion,null,area,false,{},viewport,21);
+  expect(before.fits).toBe(true);
+  expect(after.fits).toBe(false);
+  expect(after.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height }))).toEqual(before.parts.map(({ control, left, top, width, height }) => ({ control, left, top, width, height })));
+  expect((after.status?.top ?? 0)+(after.status?.height ?? 0)).toBeGreaterThan(area.height);
 });

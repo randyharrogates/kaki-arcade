@@ -1,0 +1,11 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15c
+
+[sim-core overhead] clock + loop: 0.0200 µs per step (0.00012% of a 16.7 ms step)
+[sim-core overhead] clock + loop + 8-controller input buffer: 0.6030 µs per step (0.00362% of a 16.7 ms step)
+
+ Test Files  20 passed (20)
+      Tests  175 passed (175)
+   Start at  20:49:19
+   Duration  24.46s (transform 3.06s, setup 0ms, import 4.91s, tests 40.90s, environment 1ms)
+

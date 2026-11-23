@@ -1,0 +1,40 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15
+
+ ❯ tools/uat/round-end.test.ts (16 tests | 1 failed) 83ms
+   × TR-055 enforces sampled real-time rate 0.8333913445478985 37ms
+ ❯ apps/web/src/session-loading.test.ts (9 tests | 1 failed) 9845ms
+   × C-16 real Rabakz defaults receive ten seeded questions before init; other modules need no data 5525ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/uat/round-end.test.ts > TR-055 enforces sampled real-time rate 0.8333913445478985
+AssertionError: expected [Function] to throw error including 'slow clock: game seconds per real sec…' but got 'Round completion slow clock: game sec…'
+
+Expected: "slow clock: game seconds per real second=0.8333913445478985"
+Received: "Round completion slow clock: game seconds per real second=0.8333913445478986; last game seconds per real second=0.8333913445478986"
+
+ ❯ tools/uat/round-end.test.ts:49:42
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  apps/web/src/session-loading.test.ts > C-16 real Rabakz defaults receive ten seeded questions before init; other modules need no data
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ apps/web/src/session-loading.test.ts:10:1
+      8| import type { LoadedGame } from './session-adapter';
+      9| import type { rabakz } from '@kaki/game-rabakz';
+     10| it('C-16 real Rabakz defaults receive ten seeded questions before init…
+       | ^
+     11|   const game = await loadGame('rabakz') as unknown as LoadedGame;
+     12|   const prepared = await prepareSession(game, 7);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 24 passed (26)
+   Start at  22:08:10
+   Duration  15.26s (transform 6.85s, setup 0ms, import 4.55s, tests 9.95s, environment 0ms)
+

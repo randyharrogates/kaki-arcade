@@ -1,9 +1,10 @@
+import { waitForRoundEnd } from '../../tools/uat/round-end';
 import { coopResults, postconditions } from '../../tools/uat/postconditions';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { prepareController } from '../../tools/uat/controller';
-import { assertClockRunning, resumeClock } from '../../tools/uat/helpers';
+import { assertClockRunning, resumeClock, clockInstalled } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { focusSetting, waitSettingsSettled, remotePress } from '../../tools/uat/tv-select';
@@ -17,6 +18,7 @@ import { chooseLevel, joinPhones, view, stick } from './T-17-one-level.mjs';
  * @typedef {import('../../tools/uat/harness.ts').Harness} Harness
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model.ts').View} View
+ * @typedef {{frames:number,elapsedMs:number,advanceMs:number,maxFrameMs:number,maxAdvanceMs:number,droppedMs:number,resyncs:number,debtAtCap:number,steps:number[]}} ClockCounters
  */
 /** @type {Page[]} */
 let activePhones=[];
@@ -52,6 +54,7 @@ async function press(h,p,part,done) {
 async function room(h,phones,count,level,detail) {
   await h.newRoom();
   await h.host.evaluate(({level,detail})=>{
+    Reflect.set(window, '__kakiClock', { frames: 0, elapsedMs: 0, advanceMs: 0, maxFrameMs: 0, maxAdvanceMs: 0, droppedMs: 0, resyncs: 0, debtAtCap: 0, steps: [0,0,0,0,0,0,0] });
     localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:detail==='half'?'lower':'full',measurement:null,music:55,effects:70}}));
     const url=new URL(location.href);url.searchParams.delete('level');url.searchParams.set('uatLevel',level);history.replaceState(null,'',url);
     const original=crypto.getRandomValues.bind(crypto);
@@ -67,7 +70,7 @@ async function room(h,phones,count,level,detail) {
 /** @param {Harness} h @param {Page[]} phones @param {boolean} versus @param {boolean} uneven */
 async function setup(h,phones,versus,uneven=false) {
   const leader=phones[0];assert.ok(leader);
-  await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
+  await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await press(h,leader,'console-menu-choose',()=>h.host.locator('.game-setup-mirror').isVisible());
   // D-402/D-404: optional Teams remains in game setup; cook Team size is co-op only.
@@ -361,6 +364,19 @@ async function flight(h,p,seat,part,name,kind) {
   const box=await button(p,part).boundingBox();assert.ok(box);
   await resumeClock(h.host);
   const capture={seen:false,down:false};
+  await h.host.evaluate(({id,kind})=>{
+    const samples = /** @type {{at:number,tick:number,place:unknown}[]} */ ([]);
+    Reflect.set(window,'x13FlightSamples',samples);
+    const timer=setInterval(()=>{
+      /** @type {unknown} */ const raw=Reflect.get(document.querySelector('[data-tr-texture-bytes]') ?? {},'__trView');
+      const v=/** @type {View|undefined} */ (raw);
+      if(!v)return;
+      const item=v.items.find(it=>it.id===id);
+      const flying=kind==='sabo'?v.sabo?.some(f=>f.item.id===id):item?.place.kind==='flight';
+      if(flying && samples.length<64)samples.push({at:performance.now(),tick:v.tick,place:item?.place});
+    },5);
+    Reflect.set(window,'x13FlightTimer',timer);
+  },{id:item.id,kind});
   try {
     await h.frameStrip(name,h.host,{frames:8,everyMs:55,checkFrame:async i=>{
       if(i===1){await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();capture.down=true;}
@@ -368,7 +384,14 @@ async function flight(h,p,seat,part,name,kind) {
       capture.seen ||= kind==='sabo'?!!v.sabo?.some(f=>f.item.id===item.id):v.items.some(it=>it.id===item.id&&it.place.kind==='flight');
       if(i===3&&capture.down){await p.mouse.up();capture.down=false;}
     }});
-  }finally{try{if(capture.down)await p.mouse.up();}finally{await resumeClock(h.host);}}
+  }finally{try{if(capture.down)await p.mouse.up();}finally{await h.host.evaluate(()=>{clearInterval(Number(Reflect.get(window,'x13FlightTimer')));});await resumeClock(h.host);}}
+  const samples=await h.host.evaluate(()=>{
+    clearInterval(Number(Reflect.get(window,'x13FlightTimer')));
+    /** @type {unknown} */ const raw=Reflect.get(window,'x13FlightSamples');
+    return /** @type {unknown[]} */ (raw);
+  });
+  await writeFile(join(h.evidence,`${name}-published-flight.txt`),JSON.stringify(samples,null,2));
+  capture.seen ||= samples.length>0;
   assert.ok(capture.seen,`${name}: an actual published flight must be captured`);
   await h.until(async()=>{const v=await view(h.host);return !v.sabo?.some(f=>f.item.id===item.id)&&!v.items.some(it=>it.id===item.id&&it.place.kind==='flight');},{label:`${name} landed`,timeoutMs:3000});
   const after=await view(h.host),landed=after.items.find(i=>i.id===item.id);assert.ok(landed);
@@ -381,17 +404,26 @@ async function flight(h,p,seat,part,name,kind) {
  * a bot holding the same item must move or make station progress within 300 simulation steps.
  * @param {Harness} h @param {boolean} bots @param {boolean} noSabo */
 async function finish(h,bots=false,noSabo=false) {
+  const clockStart = await h.host.evaluate(() => {
+    const value = /** @type {unknown} */ (Reflect.get(window, '__kakiClock'));
+    if (!value) return undefined;
+    const clock = /** @type {ClockCounters} */ (value);
+    clock.maxFrameMs = 0; clock.maxAdvanceMs = 0;
+    return { ...clock, steps: [...clock.steps] };
+  });
+  h.note('host Playwright clock installed', Number(clockInstalled(h.host)));
+  const browserStart = await h.host.evaluate(() => performance.now());
+  const nodeStart = performance.now();
   await assertClockRunning(h.host,'Complete natural 210-second round');
   /** @type {Map<string,{signature:string,tick:number}>} */ const tracked=new Map();
   /** @type {Set<string>} */ const active=new Set();
   let completed=0,trolleyMoved=false;
   const initial=await view(h.host),firstTrolley=initial.trolley?.tile;
   const started=performance.now();let lastRemaining=initial.timer.remaining;
-  try {await h.until(async()=>{
-    if(await h.host.locator('#results-ranking').isVisible()){lastRemaining=0;return true;}
+  try {await waitForRoundEnd(h.host,activePhones,async()=>{
     const v=/** @type {View|undefined} */ (await view(h.host));
     // A results crossfade may unmount the kitchen between the two DOM reads.
-    if(!v)return h.host.locator('#results-ranking').isVisible();
+    if(!v)return undefined;
     lastRemaining=v.timer.remaining;
     if(noSabo)assert.equal(v.sabo?.length ?? 0,0,'Bots never launch sabo');
     trolleyMoved ||= v.trolley?.tile!==firstTrolley;
@@ -405,9 +437,28 @@ async function finish(h,bots=false,noSabo=false) {
       if(old?.signature!==signature) {if(old)active.add(p.id);tracked.set(p.id,{signature,tick:v.tick});}
       else if(item)assert.ok(v.tick-old.tick<=300,`Holding bot ${p.id} stuck for more than 300 steps`);
     }
-    return false;
-  },{label:'Complete natural 210-second round',stepMs:100,timeoutMs:240000});
+    return v;
+  },240000,sample=>{
+    h.note('D-466 game seconds per real second',sample.gameSecondsPerRealSecond);
+    h.note('D-466 sample real seconds',sample.realSeconds);
+    h.note('D-466 sample tick',sample.tick);
+    if (sample.document) h.note('D-466 browser minus Node elapsed ms', (sample.document.browserNow-browserStart)-(performance.now()-nodeStart));
+    h.note(`D-466 visibility ${sample.document?.visibility ?? 'unknown'}`,1);
+  },100);
+  lastRemaining=0;
   }finally{
+    try {
+      const counters = /** @type {Partial<ClockCounters>} */ (await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window,'__kakiClock') ?? {})));
+      if (clockStart && counters.frames !== undefined) {
+        const clock = /** @type {ClockCounters} */ (counters);
+        const frames = clock.frames-clockStart.frames;
+        for (const key of /** @type {const} */ (['frames','elapsedMs','advanceMs','droppedMs','resyncs','debtAtCap'])) h.note(`host clock ${key}`,clock[key]-clockStart[key]);
+        h.note('host clock mean frame ms', frames ? (clock.elapsedMs-clockStart.elapsedMs)/frames : 0);
+        h.note('host clock mean advance ms', frames ? (clock.advanceMs-clockStart.advanceMs)/frames : 0);
+        for (const key of /** @type {const} */ (['maxFrameMs','maxAdvanceMs'])) h.note(`host clock ${key}`,clock[key]);
+        for (let steps=0;steps<=6;steps++) h.note(`host clock steps per frame ${String(steps)}`,(clock.steps[steps] ?? 0)-(clockStart.steps[steps] ?? 0));
+      }
+    } catch { h.note('host clock counters unavailable',1); }
     const realSeconds=(performance.now()-started)/1000;
     // Public timer uses 60 simulation steps per second, as does the game's own timer.
     const gameSeconds=(initial.timer.remaining-lastRemaining)/60;

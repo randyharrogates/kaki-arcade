@@ -8,6 +8,6 @@ export function phoneHeaderHeading(layout:ControllerLayout | null | undefined,le
 /** D-355: a public selection remote has a stick and only confirm/back face controls. */
 export function isSelectionRemote(layout: ControllerLayout | null | undefined): boolean {
   const controls = layout?.controls ?? [];
-  return controls.some(c => c.kind === 'stick') && controls.filter(c => c.kind === 'button').length === 2 &&
+  return controls.some(c => c.kind === 'stick') && controls.filter(c => c.kind === 'button' && !c.disabled).length === 2 &&
     controls.every(c => c.kind === 'text' || c.kind === 'stick' || c.kind === 'button');
 }

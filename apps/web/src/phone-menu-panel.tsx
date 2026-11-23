@@ -1,3 +1,4 @@
+import { phoneFeedback } from '@kaki/controller-kit';
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { duration, easing, exitDuration, POPOVER_START_SCALE, reducedMotion } from '@kaki/ui';
@@ -27,12 +28,12 @@ export function PhoneMenuPanel({ label, available = true, initialOpen = false, c
     return () => { animation.cancel(); };
   }, [open, visible]);
   if (!available && !visible) return null;
-  return <div><button disabled={!available} ref={trigger} class="ka-panel ka-pressable" aria-expanded={open} onClick={() => { setVisible(true); setOpen(!open); }}>{content.current.label}</button>{visible && <div ref={panel} class="phone-menu-details ka-panel" inert={!open} style={{ transformOrigin: 'right top' }}>{content.current.children}</div>}</div>;
+  return <div><button disabled={!available} ref={trigger} class="ka-panel ka-pressable" aria-expanded={open} onPointerDown={() => { phoneFeedback(); }} onClick={() => { setVisible(true); setOpen(!open); }}>{content.current.label}</button>{visible && <div ref={panel} class="phone-menu-details ka-panel" inert={!open} style={{ transformOrigin: 'right top' }}>{content.current.children}</div>}</div>;
 }
 
 /** PLAT-006 / D-210: status and personal results occupy separate compact elements. */
 export function PhoneMenuStats({ stats }: { stats: readonly { label: string; value: string | number }[] }) {
-  return <span class="phone-menu-stats">{stats.map(stat => `${stat.label} ${String(stat.value)}`).join(' · ')}</span>;
+  return <span class="phone-menu-stats">{stats.map((stat, index) => <span key={stat.label}>{index > 0 && ' · '}<span>{stat.label}</span>{' '}<span>{stat.value}</span></span>)}</span>;
 }
 
 export function PhoneMenuHeading({ status, stats }: { status: string; stats: readonly { label: string; value: string | number }[] }) {

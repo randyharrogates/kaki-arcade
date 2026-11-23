@@ -53,16 +53,25 @@ describe('CTRL-005 / PERF-012 stick', () => {
 });
 
 describe('CTRL-005 component routing', () => {
-  function fixture() {
+  function fixture(disabled = false) {
     const captured = new Set<number>();
     const root = { getBoundingClientRect: vi.fn(() => area), clientLeft: 3, clientTop: 3, dataset: {},
       setPointerCapture: (id: number) => { captured.add(id); }, hasPointerCapture: (id: number) => captured.has(id),
       releasePointerCapture: vi.fn((id: number) => { captured.delete(id); }) };
     const base = { style: {} }; const knob = { style: { transform: '' } }; const change = vi.fn();
-    const routing = stickHandlers(root as unknown as HTMLDivElement, base as HTMLDivElement, knob as HTMLDivElement, change, () => false);
+    const routing = stickHandlers(root as unknown as HTMLDivElement, base as HTMLDivElement, knob as HTMLDivElement, change, () => false, () => disabled);
     const send = (type: StickEvent['type'], id = 1, x = 100) => { routing.handle(type, { pointerId: id, clientX: x, clientY: 100 } as PointerEvent); };
     return { root, base, knob, change, routing, send };
   }
+  it('CTRL-006 disabled stick never captures, tracks, emits or vibrates', () => {
+    const vibrate = vi.fn(); vi.stubGlobal('navigator', { vibrate });
+    try {
+      const f = fixture(true); f.send('down'); f.send('move', 1, 155); f.send('up');
+      expect(f.root.getBoundingClientRect).not.toHaveBeenCalled();
+      expect(f.change).not.toHaveBeenCalled(); expect(vibrate).not.toHaveBeenCalled();
+      expect(f.knob.style.transform).toBe(''); expect(f.base.style).toEqual({});
+    } finally { vi.unstubAllGlobals(); }
+  });
   it('routes pointercancel and lost capture through owner cancellation once, ignoring other pointers', () => {
     for (const path of ['onPointerCancel', 'onLostPointerCapture'] as const) {
       const f = fixture(); f.send('down'); f.send('move', 1, 155);

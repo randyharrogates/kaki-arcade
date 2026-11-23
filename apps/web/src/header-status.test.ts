@@ -76,7 +76,8 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
             picker: { v: 1 as const, t: 'picker-state' as const, revision: 1, leaderName: null, game: null, failed: false, screen: starting ? 'starting' as const : 'start' as const, reason: null },
             teamSetup: { kind: 'team-setup' as const, revision: 1, screen: 'choice' as const, enabled, teamsOffered, players: [], error: null, teamsReason: null, settings: null } };
           const status = selectionStatus(view) ?? 'Watch the TV';
-          expect(['Teams on', 'Teams off', 'Circle to start', 'The leader chooses']).toContain(status);
+          if (starting) expect(status).toBe('Starting the game');
+          else expect(['Teams on', 'Teams off', 'Circle to start', 'The leader chooses']).toContain(status);
           // Portrait status may ellipsise in its narrow header column; stats may not.
           if (width > height) expect(status.length * 13 / 2, `${game} ${String(width)} ${status}`).toBeLessThanOrEqual(box.status);
           // Stats use the full play width, never the narrow heading column.
@@ -90,9 +91,19 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   expect(route).toContain('<PhoneMenuHeading stats={[]}');
   expect(route).toContain('<div class="phone-results-summary"><PhoneMenuStats');
-  expect(css).toContain('.phone-game-page[data-results="true"] .phone-game-controls { top: var(--ka-space-21); height: calc(100% - var(--ka-space-21)); }');
-  expect(css).toContain('.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
-  const portraitResults = css.slice(css.lastIndexOf('@media (orientation: portrait) {'));
+  // D-454: portrait hides controls while the separate stats row stays visible.
+  const hideResults = '.phone-game-page[data-results="true"] .phone-game-controls { display: none; }';
+  expect(css).toContain('.phone-game-controls { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }');
+  expect(css).toContain('.phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }');
+  const portraitStart = css.lastIndexOf('@media (orientation: portrait) {');
+  let depth = 1, portraitEnd = css.indexOf('{', portraitStart) + 1;
+  for (; depth > 0 && portraitEnd < css.length; portraitEnd++) {
+    if (css[portraitEnd] === '{') depth++;
+    if (css[portraitEnd] === '}') depth--;
+  }
+  const portraitResults = css.slice(portraitStart, portraitEnd);
+  expect(portraitResults).toContain(hideResults);
+  expect(css.slice(0, portraitStart) + css.slice(portraitEnd)).not.toContain(hideResults);
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }');
@@ -185,4 +196,10 @@ it('PLAT-022 CTRL-001 RZ-012 C-96 selection identity survives fractional status 
     expect(badgeRight).toBeLessThan(statusLeft);
     expect(statusLeft + status + space[5] + space[21] + space[5] + space[89]).toBe(667 - space[13]);
   }
+});
+
+// PLAT-021 / D-355: seated lobby status is shared copy, not a selection list.
+it.each([true, false])('PLAT-021 keeps seated lobby status for leader=%s', leader => {
+  const view = { ...phoneView('lobby', { seat: 1, leader }), picker: { screen: 'lobby' as const } };
+  expect(selectionStatus(view as Parameters<typeof selectionStatus>[0])).toContain(view.detail);
 });

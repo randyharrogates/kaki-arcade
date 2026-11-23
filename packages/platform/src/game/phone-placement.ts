@@ -7,7 +7,7 @@ const floor = { inPlayWidth:PHONE.inPlay.width,inPlayHeight:PHONE.inPlay.height 
 const space = { 5:5,8:8,13:13,144:PHONE.optionWidth } as const;
 export const faceFloor = (viewport:Size) => Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(viewport.width,viewport.height)/PHONE.width));
 export const isHeaderControl = (c:LayoutPart):boolean => c.id === 'header-heading' && c.kind === 'text' || c.id === 'header-action' && c.kind === 'options' && c.options.length === 1;
-export interface PlacedPart extends Rect { readonly control: LayoutPart }
+export interface PlacedPart extends Rect { readonly control: LayoutPart; readonly capture?: Rect }
 export interface Placement { readonly parts: readonly PlacedPart[]; readonly fits: boolean; readonly margin: 13 | 8; readonly gap: 13 | 8 | 5; readonly required: Size }
 
 /** Board 4 1A: equal 95 px centre steps for 110 px circular faces. */

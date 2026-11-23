@@ -10,6 +10,7 @@ vi.mock('preact/hooks', () => ({
   useState: (initial: unknown) => [initial, vi.fn()],
   useMemo: (compute: () => unknown) => compute(),
   useLayoutEffect: vi.fn(),
+  useEffect: vi.fn(),
 }));
 function elements(value: unknown): VNode<Record<string, unknown>>[] {
   if (Array.isArray(value)) return value.flatMap(elements);

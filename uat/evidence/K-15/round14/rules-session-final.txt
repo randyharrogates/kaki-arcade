@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15e
+
+
+ Test Files  2 passed (2)
+      Tests  70 passed (70)
+   Start at  21:30:32
+   Duration  92.13s (transform 1.27s, setup 0ms, import 1.61s, tests 97.89s, environment 0ms)
+
