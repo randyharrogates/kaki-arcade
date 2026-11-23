@@ -4002,9 +4002,7 @@
       "anchors": [
         "root",
         "head",
-        "hands",
-        "hand_l",
-        "hand_r"
+        "hands"
       ],
       "animations": [
         {
