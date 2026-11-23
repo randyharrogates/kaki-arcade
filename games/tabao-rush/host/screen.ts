@@ -496,7 +496,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const reservations = view.phase === 'tutorial' ? [] : panels.contentReservations();
     root.dataset.trCardBounds = JSON.stringify(reservations);
     return wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-      swept, [...panels.labels.map(label => label.sprite), ...panels.reservedSprites]).concat(reservations));
+      swept, [...panels.labels.map(label => label.sprite), ...panels.reservedSprites]).concat(reservations), view.phase);
   };
   boundsReady = true;
   currentBounds?.(measureContent);

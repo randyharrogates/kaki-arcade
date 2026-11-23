@@ -35,7 +35,12 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
   useLayoutEffect(() => {
     if (!playing || !display.hasScreen) return;
     const measure = (settled = false) => {
-      const boxes = measureContent();
+      const boxes = measureContent(screenKey);
+      if (boxes === null) {
+        measuredVisible.current = false;
+        if (chip.current) chip.current.style.visibility = 'hidden';
+        return;
+      }
       const safeSnapshot = discardUnsafeChip(previous.current, boxes);
       if (previous.current && !safeSnapshot) stopFade.current?.();
       previous.current = safeSnapshot;
@@ -64,7 +69,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
   useLayoutEffect(() => {
     const el = chip.current;
     if (!el) return;
-    el.style.visibility = (placement === measured.current ? measuredVisible.current : chipPlacementVisible(placement, measureContent())) ? '' : 'hidden';
+    el.style.visibility = (placement === measured.current ? measuredVisible.current : chipPlacementVisible(placement, measureContent(screenKey))) ? '' : 'hidden';
     const address = el.querySelector('span');
     el.removeAttribute('data-small-address');
     if (address && address.scrollWidth > address.clientWidth) el.dataset.smallAddress = 'true';

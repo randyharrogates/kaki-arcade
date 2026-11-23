@@ -2,6 +2,7 @@ import { deferScreenDestroy } from './defer-screen-destroy';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { contentBoundsRegistration } from './room-code-measure';
+import { roomCodeScreenKey } from './room-code-state';
 import { Overlap } from './Overlap';
 import type { HostScreen, MountedHostScreen, ScreenProps } from './session-adapter';
 
@@ -9,7 +10,9 @@ import type { HostScreen, MountedHostScreen, ScreenProps } from './session-adapt
 export function HostGameScreen({ Screen, ready, starting, ...options }: ScreenProps & { Screen: HostScreen; ready?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
   const bounds = useMemo(() => contentBoundsRegistration(), [Screen]);
   useLayoutEffect(() => { bounds.activate(); return () => { bounds.dispose(); }; }, [bounds]);
-  options.contentBounds = bounds.register;
+  const view = options.view as { phase?: string; round?: number; question?: { id?: string }; tutorial?: { step?: number } };
+  const screenKey = useMemo(() => roomCodeScreenKey(view), [view.phase, view.round, view.question?.id, view.tutorial?.step]);
+  options.contentBounds = useMemo(() => (provider: Parameters<typeof bounds.register>[0]) => { bounds.register(provider, screenKey); }, [bounds, screenKey]);
   if ('mount' in Screen) return <MountedScreen Screen={Screen} ready={ready} starting={starting} {...options}/>;
   return <Screen {...options}/>;
 }

@@ -1,0 +1,8 @@
+apps/web/src/room-code.dom.test.ts
+apps/web/src/room-code-tabao-rush.dom.test.ts
+apps/web/src/room-code-peek-poker.dom.test.ts
+apps/web/src/room-code-rabakz.dom.test.ts
+games/tabao-rush/host/room-code-versus.dom.test.ts
+games/tabao-rush/host/tutorial.dom.test.ts
+games/tabao-rush/host/cook-picker.dom.test.ts
+games/tabao-rush/host/arena-bakes.dom.test.ts

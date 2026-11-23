@@ -1,0 +1,8 @@
+Retained REPORT.md files (read only):
+rerun1-1124: fee89d1eb95697c49e13a95d9052bd8409caf930; report/log mtime 04:39; fails earlier plaque width assertion.
+rerun2-1124: cf34656fa8b2ffb5b90fa449ffdba85e69ad6f04; report/log mtime 05:42; fails cap sample.
+/tmp/claude-502-batch.exit lines 387-394:
+merge-t31 merge=0 buildtsc=0 tsc=0 65f77843 Mer 04:50
+rerun2 T-07-tv-renderer exit 1 04:53
+rerun2 T-07-tv-renderer exit 1 05:42
+The earlier rerun2 report was overwritten: no retained exact commit attribution or per-check result for 04:53 was found. No git used.

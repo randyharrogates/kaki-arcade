@@ -111,3 +111,31 @@ it('PLAT-034 Rabakz-style provider re-registration preserves a safe crossfade th
   expect(incoming).toHaveBeenCalledOnce();
   cleanup();
 });
+
+it('PLAT-034 first tutorial entry stays hidden until incoming kitchen bounds arrive', () => {
+  const h = harness([]);
+  // A keyed provider returns null until the incoming tutorial has published.
+  hooks.measure.mockImplementation((key: string) => key === 'tutorial:::' ? null : []);
+  h.measure(); h.render(); h.reveal();
+  expect(hooks.states[3]).toBeNull();
+  expect(h.chip.style.visibility).toBe('hidden');
+  hooks.measure.mockReturnValue([{ x: 92, y: 117.48, width: 1002, height: 721.52 }, { x: 1208, y: 55, width: 657, height: 970 }]);
+  h.measure(); h.render(); h.reveal();
+  expect(hooks.states[3]).toMatchObject({ corner: 'bottom-left' });
+  expect(h.chip.style.visibility).toBe('');
+});
+
+it('PLAT-034 stale-key null hides live chip while preserving outgoing snapshot and fade', () => {
+  const h = harness([]); h.measure(); h.render(); h.reveal();
+  const snapshot = { remove: vi.fn() };
+  const stop = vi.fn();
+  const previous = hooks.refs[1], fade = hooks.refs[2];
+  if (!previous || !fade) throw Error('Missing snapshot/fade refs');
+  previous.current = snapshot; fade.current = stop;
+  hooks.measure.mockReturnValue(null);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  expect(previous.current).toBe(snapshot);
+  expect(snapshot.remove).not.toHaveBeenCalled();
+  expect(stop).not.toHaveBeenCalled();
+});
