@@ -22,22 +22,22 @@ async function hold(phone, control, ms) {
   await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
   try { await phone.waitForTimeout(ms); } finally { await phone.mouse.up(); }
 }
-/** @param {import('../../tools/uat/harness.ts').Harness} h @param {Page} phone @param {string} id @param {number} x @param {boolean} [south] */
-async function counter(h, phone, id, x, south=false) {
+/** @param {import('../../tools/uat/harness.ts').Harness} h @param {Page} phone @param {string} id @param {number} x @param {boolean} [south] @param {boolean} [west] */
+async function counter(h, phone, id, x, south=false, west=false) {
   const host = h.host;
   const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
-  await walk(host, phone, id, cook.x, 2.7); await walk(host, phone, id, x, 2.7);
-  await walk(host, phone, id, x, south?4.5:2.4);
+  await walk(host, phone, id, cook.x, 2.7); await walk(host, phone, id, west?1.5:x, 2.7);
+  await walk(host, phone, id, west?1.5:x, west?3.5:south?4.5:2.4);
   // The last small correction can leave the cook facing diagonally, with no target tile.
-  // Push straight up against the counter until the cook has a target to act on.
+  // Push straight towards the counter until the cook has a target to act on.
   const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
   try {
-    await phone.mouse.move(anchor.x, anchor.y + (south?89:-89));
+    await phone.mouse.move(anchor.x + (west?-89:0), anchor.y + (west?0:south?89:-89));
     await h.until(async () => {
       const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
-      return cook.targetTile === (south?40:8)+Math.floor(x);
+      return cook.targetTile === (west?24:(south?40:8)+Math.floor(x));
     }, { label: `Cook ${id} at the counter must have a target tile`, timeoutMs: 5000 });
   } catch (error) {
     const last = (await view(host)).cooks.find(c => c.id === id);
@@ -152,7 +152,7 @@ export default async function tutorial(h) {
     }, { label: `Tutorial lesson ${String(step)} actions advance to ${step === 9 ? 'the real round' : `lesson ${String(step + 1)}`}`, timeoutMs: 15000 });
   }
   /** @param {number} tile */
-  async function face(tile) { await counter(h,leader,'seat-1',tile%8+0.5,tile>=40); }
+  async function face(tile) { await counter(h,leader,'seat-1',tile%8+0.5,tile>=40,tile===24); }
   /** @param {number} tile @param {boolean} held @param {string} action */
   async function transfer(tile,held,action) { await face(tile);await crossUntil(h,leader,'seat-1',held,action); }
   await h.step('Start and capture the first lesson', async () => { await start(); await stills(1); });
@@ -165,7 +165,7 @@ export default async function tutorial(h) {
     await lessonAdvanced(3);await stills(4);
   },120000);
   await h.step('Chop cucumber and set out a plate',async()=>{
-    await transfer(10,true,'pick cucumber');await lessonAdvanced(4);await stills(5);
+    await transfer(24,true,'pick cucumber');await lessonAdvanced(4);await stills(5);
     await transfer(11,false,'place cucumber');await chopUntil(leader,'seat-1');await lessonAdvanced(5);await stills(6);
     await transfer(42,true,'take plate');await transfer(41,false,'set plate');await lessonAdvanced(6);await stills(7);
   },120000);

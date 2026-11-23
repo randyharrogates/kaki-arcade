@@ -1,11 +1,11 @@
-T-26 round 18: all six findings addressed (TR-032/033/036/055, PERF-001).
-Tutorial labels require >=13 px from every ring edge at every step; no stations moved.
-Restored 13 px base inset plus 8 px ring reserve; baselines 55/89; tutorial Cucumber plaque/instruction use Cuke.
-Glow cache compares every flight without per-update allocation; launch/replacement/second-flight hop preview counts covered.
-T-07 checks visible Char kway teow icons and a second visible Kopi / teh state with portion-kopi-cooked.
-Restored exact 440/670 widths; fixed versus-aware DOM layout stub.
-119 targeted tests across 12 files pass across initial and affected reruns.
-Root/build tsc, changed ESLint, design lint and UAT node syntax check pass.
-Round 18 note includes per-finding details and every assertion old→new expectation.
-Evidence: uat/evidence/T-26-recipe-guidance/round18/.
-No DOM/browser/renders/tutorial-bake or git mutations; integrator rebakes and visually reviews on main.
+Round 19b — TR-032 / TR-055 / D-464
+Cucumber moved 10 → 24 in runtime/source; tile 10 is floor, tile 24 is a west-facing-access crate.
+Restored Cucumber plaque/instruction; isolated crate uses ordinary label origin with no tutorial inset.
+Its own step-3 ring uses space[21] outset so every ink-to-ring gap remains ≥13 px.
+Updated targets, real-flow aim fixture and T-10 west-aisle route; overview/recovery have no stale tile literal.
+All-step/all-edge gap, unsqueezed fit and descender assertions retained; tile-inset check replaced with ordinary-origin parity plus strict ring-gap sweep.
+Final targeted coverage: 6 files / 40 tests pass. Check logs: uat/evidence/T-26-recipe-guidance/round19b/.
+Root/build-config tsc, changed-file ESLint, design lint and UAT syntax validation recorded there.
+Generated dist rebuilt by TypeScript; no hand edits, DOM tests or rendering.
+Integrator: re-render tutorial kitchen on main; tutorial-bake.test.ts unchanged and pending fresh bake.
+No git mutations under prior T-26 brief rules.

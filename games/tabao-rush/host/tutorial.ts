@@ -17,7 +17,9 @@ export function tutorialOutline(step: number, level: View['level']) {
   // Border-box: the 8 px stroke sits outside the tile. Chop labels sit at
   // baseline 100, only 3.92 px above its bottom; reserve 13 px for descenders.
   const labelClearance = tiles.some(tile=>{const entry=level.tiles[tile];return entry?.kind==='station'&&!entry.ingredient;}) ? space[13] : 0;
-  const outset = space[8];
+  // The isolated Cucumber uses its ordinary full-width label; put its own ring outside the ink gap.
+  const entry = level.tiles[target];
+  const outset = entry?.kind === 'station' && entry.ingredient === 'cucumber' ? space[21] : space[8];
   return {
     x: left - TUTORIAL_OFFSET - outset,
     y: top - outset,

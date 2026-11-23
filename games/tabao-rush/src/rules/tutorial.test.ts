@@ -14,8 +14,8 @@ function begin(count: number, firstInRoom = true) {
 }
 function step(state: TabaoState, inputs: StepInputs = createTick()) { return tabaoRush.step(deepFreeze(state), inputs, STEP_MS); }
 function aim(state: TabaoState, id: string, tile: number): TabaoState {
-  const south=tile>=40;
-  return { ...state, cooks: state.cooks.map((cook,index) => cook.id===id ? {...cook,x:tile%8+0.5,y:Math.floor(tile/8)+(south?-0.5:1.5),facing:south?2:6,targetTile:tile} : {...cook,x:2.5+index%4,y:3.5,targetTile:null}) };
+  const south=tile>=40,west=tile===24;
+  return { ...state, cooks: state.cooks.map((cook,index) => cook.id===id ? {...cook,x:tile%8+(west?1.5:0.5),y:Math.floor(tile/8)+(west?0.5:south?-0.5:1.5),facing:west?4:south?2:6,targetTile:tile} : {...cook,x:2.5+index%4,y:3.5,targetTile:null}) };
 }
 function press(state: TabaoState, id: string, bit:number=BUTTON.FACE_BOTTOM, hold=false) {
   return step(state,createTick({frames:new Map([[id,{axes:[0,0,0,0],held:hold?1<<bit:0,pressed:hold?0:1<<bit,released:0,seq:0,age:0}]])}));
@@ -43,7 +43,7 @@ it.each([1,4,8])('TR-055 any one of %i cooks completes a real satay, with cucumb
   // Completed food survives an arbitrarily slow learner.
   for(let tick=0;tick<1000;tick++)state=step(state);
   expect(state.stations?.[43]?.content?.kind).toBe('cooked');expect(state.stations?.[43]?.fire).toBe(false);
-  state=press(aim(state,id,10),id);expect(state.tutorial?.step).toBe(4);
+  state=press(aim(state,id,24),id);expect(state.tutorial?.step).toBe(4);
   state=chop(state,id);expect(state.tutorial?.step).toBe(5);
   state=press(aim(state,id,42),id);state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(6);
   state=press(aim(state,id,43),id);state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(7);

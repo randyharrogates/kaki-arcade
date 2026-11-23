@@ -10,12 +10,12 @@ import type { Level, TabaoState, Tile } from './state';
 import { targetTile } from './target';
 
 export interface Tutorial { readonly step: number; readonly done: readonly string[] }
-export const TUTORIAL_TARGETS = [9, 11, 43, 10, 11, 42, 41, 41, 14] as const;
+export const TUTORIAL_TARGETS = [9, 11, 43, 24, 11, 42, 41, 41, 14] as const;
 export const TUTORIAL_STEPS = [
   { title: 'Pick up', row: 'Pick up satay', instruction: 'Pick up satay at Satay with ✕.', control: 'cross', group: 0 },
   { title: 'Chop', row: 'Chop', instruction: 'Put it at Chop with ✕. Hold ○ until chopped.', control: 'circle', group: 1 },
   { title: 'Grill', row: 'Grill', instruction: 'Take it with ✕. Put it at Grill with ✕. At halfway, press ○ to turn it once.', control: 'circle', group: 2 },
-  { title: 'Cucumber', row: 'Plate', instruction: 'Leave the satay at Grill. Pick up cucumber at Cuke with ✕.', control: 'cross', group: 3 },
+  { title: 'Cucumber', row: 'Plate', instruction: 'Leave the satay at Grill. Pick up cucumber at Cucumber with ✕.', control: 'cross', group: 3 },
   { title: 'Chop side', row: 'Plate', instruction: 'Put cucumber at Chop with ✕. Hold ○ until chopped. Leave it there.', control: 'circle', group: 3 },
   { title: 'Get a plate', row: 'Plate', instruction: 'Take a plate from Plates with ✕. Put it at Plate with ✕.', control: 'cross', group: 3 },
   { title: 'Add satay', row: 'Plate', instruction: 'Take cooked satay from Grill with ✕. Add it at Plate with ✕.', control: 'cross', group: 3 },
@@ -32,7 +32,7 @@ export const TUTORIAL_LEVEL: Level = {
     if (tile === 41) return { kind: 'station', stationId: 'tutorial-plate', stationType: 'plating' };
     if (tile === 42) return { kind: 'station', stationId: 'tutorial-plates', stationType: 'dish-rack', container: 'plate' };
     if (tile === 43) return { kind: 'station', stationId: 'tutorial-grill', stationType: 'grill' };
-    if (tile === 10) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber' };
+    if (tile === 24) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber' };
     if ([11, 12, 13].includes(tile)) return { kind: 'station', stationId: `chop-${String(tile)}`, stationType: 'chop' };
     if (tile === 14) return { kind: 'station', stationId: 'tutorial-serving', stationType: 'serving' };
     return { kind: tile < 8 || tile >= 40 || tile % 8 === 0 || tile % 8 === 7 ? 'wall' : 'floor' };

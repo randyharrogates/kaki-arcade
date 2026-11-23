@@ -32,7 +32,7 @@ export function stationLabel(level: Level | string, at = -1): string {
   if (typeof level === 'string') return STATION_WORDS[level] ?? 'Plate';
   const tile = level.tiles[at];
   if (tile?.kind !== 'station') return tile?.kind === 'counter' ? tile.label ?? '' : '';
-  if (tile.ingredient) return level.insetCrateLabels && tile.ingredient === 'cucumber' ? 'Cuke' : ingredientName(tile.ingredient);
+  if (tile.ingredient) return ingredientName(tile.ingredient);
   if (tile.stationType === 'dish-rack') return tile.container === 'bowl' ? 'Bowls' : tile.container === 'cup' ? 'Cups' : 'Plates';
   const name = stationLabel(tile.stationType ?? '');
   return name;

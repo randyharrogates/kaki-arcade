@@ -14,7 +14,7 @@
     "wall",
     "wall",
     "counter",
-    "counter",
+    "floor",
     "counter",
     "counter",
     "counter",
@@ -28,7 +28,7 @@
     "floor",
     "floor",
     "wall",
-    "wall",
+    "counter",
     "floor",
     "floor",
     "floor",
@@ -63,9 +63,9 @@
     },
     {
       "id": "cucumber",
-      "tile": 10,
+      "tile": 24,
       "kind": "crate",
-      "facing": 2,
+      "facing": 4,
       "ingredient": "cucumber"
     },
     {

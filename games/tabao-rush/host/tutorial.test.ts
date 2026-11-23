@@ -10,7 +10,7 @@ const css = readFileSync(new URL('./tutorial.css', import.meta.url), 'utf8');
 it.each([0, 1, 2, 3, 4, 5, 6, 7, 8])('clears projected tiles and the Chop label band at step %s (TR-055)', step => {
   const box = tutorialOutline(step, TUTORIAL_LEVEL);
   const tile = TUTORIAL_TARGETS[step] ?? 9;
-  const outset = space[8];
+  const outset = step === 3 ? space[21] : space[8];
   expect(box.x).toBe(projectX(tile % 8, 8) - TUTORIAL_OFFSET - outset);
   expect(box.y).toBe(projectY(Math.floor(tile / 8), 6) - outset);
   expect(box.width).toBe(TILE * ((step === 1 || step === 4) ? 3 : 1) + 2 * outset);
@@ -67,7 +67,11 @@ it('TR-055 every tutorial label clears every target ring stroke and keeps descen
     expect(y+space[13]).toBeLessThanOrEqual(entry.ingredient?TILE*DEPTH:100+space[13]);
    }};
    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
-   if(entry.ingredient){expect(origin.x).toBeGreaterThanOrEqual(space[13]);expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-space[13]);}
+   if(entry.ingredient==='cucumber'){
+    expect(name).toBe('Cucumber');
+    const ordinaryLevel={...TUTORIAL_LEVEL};delete ordinaryLevel.labelInset;delete ordinaryLevel.insetCrateLabels;
+    expect(origin).toEqual(labelOrigin(ordinaryLevel,tile,'ingredient'));
+   }
   }
  }
 });
