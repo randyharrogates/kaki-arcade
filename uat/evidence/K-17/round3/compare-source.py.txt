@@ -1,0 +1,25 @@
+import json, gzip
+from pathlib import Path
+root=Path('uat/evidence/K-17/round3')
+all_changes=[]
+counts={}
+for size in ['667x375','667x443','844x390','932x430','390x844']:
+    datasets=[json.loads(gzip.decompress((root/f'audit-{v}-{size}.json.gz').read_bytes())) for v in ['before','round2','round3']]
+    for k,a in datasets[0].items():
+        b,c=datasets[1][k],datasets[2][k]
+        if a!=b or b!=c:
+            all_changes.append({'input':k,'before':a,'round2':b,'round3':c})
+    counts[size]=len(datasets[0])
+(root/'audit-changes.json').write_text(json.dumps(all_changes,indent=2))
+def compact(x):
+    return json.dumps(x,separators=(',',':'),ensure_ascii=False)
+lines=['# CTRL-002 metrics audit: every changed input','',f'Inputs per size: {counts}. Variants: before round 2 (12/28 px insets), round 2 (16/32 px insets), round 3 (same horizontal insets, compact ink clearance).','', 'Geometry values and per-label estimated steps (null = rejection) are in audit-changes.json; full snapshots preserve unchanged cases too. These are deterministic estimates, not browser font measurements.','']
+for change in all_changes:
+    lines.extend(['## '+change['input'],''])
+    for v in ['before','round2','round3']:
+        lines.append('- '+v+': '+compact(change[v]))
+    lines.append('')
+(root/'audit-changes.md').write_text('\n'.join(lines))
+print('total changed',len(all_changes),'counts',counts)
+from collections import Counter
+print(Counter(x['input'].split('/')[0] for x in all_changes))

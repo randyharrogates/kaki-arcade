@@ -1,0 +1,9 @@
+import { placeController,optionColumns } from '/packages/platform/src/game/private-placement';
+import { textHeight, optionLabelStep } from '/packages/platform/src/game/option-metrics';
+import { privateFixtures } from '/apps/web/src/private-fixtures';
+for (const label of ['Ångström Éclair 漢字テスト 😀 Ñandú Ölgemälde Zoë Ÿ','Ångström Éclair 漢字テスト 😀 Ñandú Zoë Ÿ','Ångström Éclair 漢字 😀 Ñandú Zoë Ÿ','Ångström 漢字 😀 Ÿ','Éclair 漢字 Ÿ','Å 漢 😀 Ÿ Ñ']) {
+const options=Array.from({length:8},(_,i)=>({id:String(i),label}));
+const p=placeController({revision:1,controls:[{id:'eight',kind:'options',options}]},privateFixtures.text,{width:667,height:307},false,{}, {width:667,height:375});
+const part=p.parts[0];const cols=optionColumns(options,part.width,part.height,p.gap);const w=(part.width-(cols-1)*p.gap)/cols,h=(part.height-(Math.ceil(8/cols)-1)*p.gap)/Math.ceil(8/cols);
+console.log(JSON.stringify({label,fits:p.fits,w,h,step:optionLabelStep(label,w,h),height:textHeight(label,21,w-16,true)}));
+}

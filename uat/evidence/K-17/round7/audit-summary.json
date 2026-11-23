@@ -1,0 +1,71 @@
+[
+  {
+    "size": "667x375",
+    "inputs": 6024,
+    "changed": [
+      "K05/eight/text/667x375/false",
+      "K05/eight/text/667x375/true"
+    ],
+    "scaleChanges": [
+      {
+        "input": "K05/eight/text/667x375/false",
+        "old": 0.6855087358684481,
+        "new": 0.9777070063694268
+      },
+      {
+        "input": "K05/eight/text/667x375/true",
+        "old": 0.6855087358684481,
+        "new": 0.9777070063694268
+      }
+    ],
+    "bankRows": 5468,
+    "bankNewlyUnfit": 0,
+    "bankNewlyScaled": [],
+    "newlyScaledFromOne": [],
+    "newlyUnfitFromMain": []
+  },
+  {
+    "size": "667x443",
+    "inputs": 6024,
+    "changed": [],
+    "scaleChanges": [],
+    "bankRows": 5468,
+    "bankNewlyUnfit": 0,
+    "bankNewlyScaled": [],
+    "newlyScaledFromOne": [],
+    "newlyUnfitFromMain": []
+  },
+  {
+    "size": "844x390",
+    "inputs": 6024,
+    "changed": [],
+    "scaleChanges": [],
+    "bankRows": 5468,
+    "bankNewlyUnfit": 0,
+    "bankNewlyScaled": [],
+    "newlyScaledFromOne": [],
+    "newlyUnfitFromMain": []
+  },
+  {
+    "size": "932x430",
+    "inputs": 6024,
+    "changed": [],
+    "scaleChanges": [],
+    "bankRows": 5468,
+    "bankNewlyUnfit": 0,
+    "bankNewlyScaled": [],
+    "newlyScaledFromOne": [],
+    "newlyUnfitFromMain": []
+  },
+  {
+    "size": "390x844",
+    "inputs": 6024,
+    "changed": [],
+    "scaleChanges": [],
+    "bankRows": 5468,
+    "bankNewlyUnfit": 0,
+    "bankNewlyScaled": [],
+    "newlyScaledFromOne": [],
+    "newlyUnfitFromMain": []
+  }
+]

@@ -9,22 +9,24 @@ export const PRIVATE_STAT_STEPS = [89,55,34,21] as const;
 export const PRIVATE_CARD_FLOOR = PHONE.tappable;
 export const PRIVATE_CARD_MAX = PHONE.optionWidth;
 export const PRIVATE_LINE_HEIGHT = lineHeight.body;
-import { textWidth,textHeight,optionLabelStep,optionColumns } from './option-metrics';
+import { OPTION_INSET,textWidth,textHeight,optionLabelStep,optionColumns } from './option-metrics';
 export { textWidth,textHeight,optionLabelStep,optionColumns,SINGLE_OPTION_INSET } from './option-metrics';
 export function privateBlocks(view:PrivateView | null | undefined, leader:boolean):readonly PanelBlock[] {
   return view?.blocks.filter(b => !b.audience || b.audience === 'everyone' || (b.audience === 'leader') === leader) ?? [];
 }
 function gridLabelFits(cells:readonly { readonly label?:string; readonly faceDown?:boolean; readonly face?:unknown }[],width:number,height:number,steps:readonly number[],glyphs = false):boolean {
-  return cells.every(cell => cell.faceDown === true || steps.some(step => textHeight(cell.label ?? '',step,width-12-(glyphs && cell.face ? (step === 34 ? 55 : 21)+13 : 0),true) <= height-12));
+  return cells.every(cell => cell.faceDown === true || steps.some(step => Math.ceil(textHeight(cell.label ?? '',step,width-OPTION_INSET-(glyphs && cell.face ? (step === 34 ? 55 : 21)+13 : 0),true)) <= height-OPTION_INSET));
 }
 /** Reserve every floor, independently grow each block, then share remaining space.
  * Grid geometry keeps square cells inside its box; labels are measured inside each cell. */
 export function panelMetrics(blocks:readonly PanelBlock[],width:number,height:number,gap:number,titlePadding:number = space[5]): { fits:boolean; step:number; steps:number[]; heights:number[]; widths?:number[] } {
   const gridGap = gap === 5 ? 5 : 8;
   const steps: number[] = blocks.map(b => b.kind === 'stat' ? 21 : 13);
+  // Preserve private-panel pixel reservations; K-17's exact line-box rule
+  // applies to option labels, not the panel's floor/slack allocation (D-132).
   const need = (b:PanelBlock,step:number) => {
-    if (b.kind === 'text') return textHeight(b.text,step,width-(b.tone === 'title' ? 2*space[21] : 0),true)+(b.tone === 'title' ? 2*titlePadding : 0);
-    if (b.kind === 'stat') return textHeight(b.label,13,width,true)+(textWidth(String(b.value),step) <= width ? Math.ceil(step*PRIVATE_LINE_HEIGHT) : Infinity);
+    if (b.kind === 'text') return Math.ceil(textHeight(b.text,step,width-(b.tone === 'title' ? 2*space[21] : 0),true))+(b.tone === 'title' ? 2*titlePadding : 0);
+    if (b.kind === 'stat') return Math.ceil(textHeight(b.label,13,width,true))+(textWidth(String(b.value),step) <= width ? Math.ceil(step*PRIVATE_LINE_HEIGHT) : Infinity);
     if (b.kind === 'cards') return PRIVATE_CARD_FLOOR*PHONE.card.height/PHONE.card.width;
     // CSS cells use space-5 padding and panel-edge on both sides. Reserve
     // 10% glyph headroom so estimated whole words also fit the real font.
@@ -64,7 +66,7 @@ export function panelMetrics(blocks:readonly PanelBlock[],width:number,height:nu
 /** Content floor shared by conformance and the renderer. Insets include both borders. */
 export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],gap:number,viewport?:Size):boolean {
   return parts.every(({ control:c,width,height }) => {
-    if (c.kind === 'text') return textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1) <= height;
+    if (c.kind === 'text') return Math.ceil(textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1)) <= height;
     if (c.kind === 'grid') {
       const gridGap = gap === 5 ? 5 : 8;
       return gridLabelFits(c.cells,(width-(c.cols-1)*gridGap)/c.cols,(height-(c.rows-1)*gridGap)/c.rows,[34,21],true);
@@ -138,7 +140,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
         const gap = margin;
         const face = faceFloor(viewport);
         const width = area.width-2*margin;
-        const heights = words.map(c => textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1));
+        const heights = words.map(c => Math.ceil(textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1)));
         let top:number = margin;
         const parts:PlacedPart[] = words.map((control,i) => {
           const height = heights[i] ?? 0;
@@ -245,7 +247,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
       if (c.kind !== 'text' && c.kind !== 'options') continue;
       let low = c.kind === 'text' ? 1 : PHONE.optionWidth, high = Math.ceil(area.width);
       const fits = (width:number) => {
-        if (c.kind === 'text') return textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1) <= area.height-2*margin;
+        if (c.kind === 'text') return Math.ceil(textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1)) <= area.height-2*margin;
         const rows = Math.ceil(c.options.length/2);
         const h = c.options.length === 1 ? (c.size === 'large' ? PHONE.optionWidth : PHONE.inPlay.height) : (area.height-2*margin-(rows-1)*gap)/rows;
         return c.options.every(o => optionLabelStep(o.label,width,h,Boolean(o.face),c.options.length === 1) !== null);
@@ -320,7 +322,14 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
 /** D-441: zones never change the baseline required canvas or its D-328 scale.
  * Solve in that canvas, converting physical zones through the baseline transform. */
 function legacyPlacement(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size,statusHeight = 0,zones:readonly Rect[] = []):ControllerPlacement {
-  const baseline = placeControllerBase(layout,view,area,leader,widths,viewport,statusHeight);
+  let baseline = placeControllerBase(layout,view,area,leader,widths,viewport,statusHeight);
+  // D-328/D-329: preserve private content in the unscaled design canvas before
+  // rejecting it. layoutFit scales this whole required canvas on both axes.
+  if (!baseline.fits && privateBlocks(view,leader).length && area.height < PHONE.play.height) {
+    const design = { ...area,height:PHONE.play.height };
+    const candidate = placeControllerBase(layout,view,design,leader,widths,viewport,statusHeight);
+    if (candidate.fits) baseline = { ...candidate,required:design };
+  }
   if (!zones.length) return baseline;
   const scale = Math.min(1,area.width/baseline.required.width,area.height/baseline.required.height);
   const offset = { left:scale < 1 ? (area.width-baseline.required.width*scale)/2 : 0, top:scale < 1 ? (area.height-baseline.required.height*scale)/2 : 0 };
@@ -387,7 +396,7 @@ export function placeController(layout: Layout, view: PrivateView | null | undef
   const right = Math.min(...base.parts.filter(p => p.control.kind === 'button').map(p => p.left)) - gap;
   const words = visible.filter((c): c is Extract<Layout['controls'][number], { kind: 'text' }> => c.kind === 'text' && c.id !== 'header-heading');
   const wordWidth = area.height > area.width ? area.width - 2 * base.margin : Math.max(0, right - left);
-  const wordHeights = words.map(c => textHeight(c.text, { title:34,body:21,note:13 }[c.tone ?? 'body'], wordWidth, true, 1));
+  const wordHeights = words.map(c => Math.ceil(textHeight(c.text, { title:34,body:21,note:13 }[c.tone ?? 'body'], wordWidth, true, 1)));
   const wordsHeight = wordHeights.reduce((sum, h) => sum + h + gap, 0);
   let wordTop = base.margin + statusHeight;
   let panel = { left, top: base.margin + statusHeight + wordsHeight, width: Math.max(0, right - left), height: Math.max(0, area.height - 2 * base.margin - statusHeight - wordsHeight) };

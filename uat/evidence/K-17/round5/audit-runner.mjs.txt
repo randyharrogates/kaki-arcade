@@ -1,0 +1,4 @@
+import {createServer} from '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-17/node_modules/.pnpm/vite@8.3.8_@types+node@24.19.2_esbuild@0.28.2/node_modules/vite/dist/node/index.js';
+import {readFileSync} from 'node:fs';
+const server=await createServer({configFile:false,plugins:[{name:'k17-baseline',enforce:'pre',transform(code,id){if(process.env.K17_AUDIT==='round4' && id.endsWith('/game/option-metrics.ts'))return readFileSync('/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-17/uat/evidence/K-17/round5/round4-option-metrics.ts.txt','utf8');}}],server:{middlewareMode:true,hmr:false,ws:false}});
+try { await server.ssrLoadModule('/uat/evidence/K-17/round5/audit-source.ts'); } finally { await server.close(); }

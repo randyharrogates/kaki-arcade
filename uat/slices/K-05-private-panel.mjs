@@ -1,3 +1,4 @@
+import { EDGE_WIDTH, space } from '../../packages/ui/src/index';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
 // CTRL-003. Integrator runs this on web 5400 / signal 5401 / UAT 5402.
@@ -43,6 +44,8 @@ export default async function privatePanel(h) {
 
         /** @param {Element} n */
         const rect = n => { const r = n.matches('button') ? geometryHelpers.hitBox(n) : n.getBoundingClientRect(); return { left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height }; };
+        // DOM rects include D-328's uniform scale; computed typography and tokens do not.
+        const scale = new DOMMatrixReadOnly(getComputedStyle(engine).transform).a;
         const panel = engine.querySelector('.ka-private-panel');
         const labels = [...engine.querySelectorAll('.ka-private-panel:not(.ka-private-ghost) .ka-layout-text, .ka-private-panel:not(.ka-private-ghost) .ka-private-stat-value, .ka-private-panel:not(.ka-private-ghost) .ka-private-grid-label')].map(element => {
           assertElement(element);
@@ -99,7 +102,7 @@ export default async function privatePanel(h) {
           const range = document.createRange(); range.selectNodeContents(element);
           return [...range.getClientRects()].every(r => r.left >= box.left-1 && r.right <= box.right+1 && r.top >= box.top && r.bottom <= box.bottom);
         });
-        return { margin:Number(engine.getAttribute('data-margin')),box:rect(engine),statLines,controlText,fits:engine.getAttribute('data-fits'),panel:panel ? rect(panel) : null,parts:[...engine.querySelectorAll(':scope > [data-part]')].map(rect),targets:[...engine.querySelectorAll('button')].map(rect),text:[...engine.querySelectorAll('.ka-private-panel .ka-layout-text')].map(n => ({ fits:n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight })),labels,privateButtons:panel?.querySelectorAll('button').length ?? 0 };
+        return { scale,margin:Number(engine.getAttribute('data-margin')),box:rect(engine),statLines,controlText,fits:engine.getAttribute('data-fits'),panel:panel ? rect(panel) : null,parts:[...engine.querySelectorAll(':scope > [data-part]')].map(rect),targets:[...engine.querySelectorAll('button')].map(rect),text:[...engine.querySelectorAll('.ka-private-panel .ka-layout-text')].map(n => ({ fits:n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight })),labels,privateButtons:panel?.querySelectorAll('button').length ?? 0 };
       }, geometryModule);
       for (const lines of geometry.statLines) assert.equal(lines,1,'stat figure occupies exactly one line');
       for (const fits of geometry.controlText) assert.ok(fits,'control text range stays inside its button or part');
@@ -115,10 +118,10 @@ export default async function privatePanel(h) {
       // D-203 puts the four-answer grid below its private text strip.
       for (const part of geometry.parts) if (geometry.panel) {
         const panel = geometry.panel;
-        assert.ok(part.left >= geometry.box.left+geometry.margin-0.01 && part.right <= geometry.box.right-geometry.margin+0.01,'parts inside horizontal margins');
+        assert.ok(part.left >= geometry.box.left+geometry.margin*geometry.scale-0.01 && part.right <= geometry.box.right-geometry.margin*geometry.scale+0.01,'parts inside horizontal margins');
         if (part.left < panel.right && panel.left < part.right) {
           const separation = geometry.margin === 13 ? 13 : 5; // D-203 / D-370 compact strip.
-          assert.ok(Math.abs(part.top-panel.bottom-separation) <= 0.01,'exact private strip separation');
+          assert.ok(Math.abs(part.top-panel.bottom-separation*geometry.scale) <= 0.01,'exact private strip separation');
         }
       }
       for (const text of geometry.text) assert.ok(text.fits,'private text stays in its box');
@@ -127,6 +130,84 @@ export default async function privatePanel(h) {
       if (width === 667 && height === 375 || ['picker','eight-long-options'].includes(layout) || ['cards-5','long-text','grid-words'].includes(name)) await h.shot(`private-${layout}-${name}-${String(width)}x${String(height)}`,phone);
     });
   }
+  // D-205 amendment: selection is supplied through option state, as in the app.
+  await resizeViewport(phone,{ width:667,height:375 });
+  await phone.goto(`${h.origin}/play?demo=controller&layout=options&private=text`);
+  // The demo attaches its layout listener after mount: wait for the engine before dispatching (as the loop above does).
+  await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').waitFor();
+  for (const [name,tall] of [['eight-long-options-selected-667x375',false],['eight-tall-glyphs-selected-667x375',true]]) {
+    await h.step(String(name),async () => {
+      // Keep whole words; test the full mix first, then shorter mixes if needed.
+      const candidates = tall ? [
+        'Ångström Éclair 漢字テスト 😀 Ñandú Ölgemälde Zoë Ÿ',
+        'Ångström Éclair 漢字テスト 😀 Ñandú Zoë Ÿ',
+        'Ångström Éclair 漢字 😀 Ñandú Zoë Ÿ',
+        'Ångström 漢字 😀 Ÿ',
+        'Éclair 漢字 Ÿ',
+        'Å 漢 😀 Ÿ Ñ',
+      ] : ['Word '.repeat(8).trim()];
+      let twoLines = false;
+      for (const label of candidates) {
+        await phone.evaluate(async label => {
+          const path = '/src/layout-fixtures.ts';
+          /** @type {unknown} */
+          const loaded = await import(path);
+          const fixtures = /** @type {{ layoutFixtures:object }} */ (loaded);
+          Object.assign(fixtures.layoutFixtures,{ 'uat-eight-selected':{ revision:1,controls:[{ kind:'options',id:'eight-selected',options:Array.from({ length:8 },(_,i) => ({ id:String(i),label,...(i === 0 ? { state:'selected' } : {}) })) }] } });
+          window.dispatchEvent(new CustomEvent('controller-demo-layout',{ detail:'uat-eight-selected' }));
+        },label);
+        await phone.locator('[data-part="eight-selected"] button[data-state="selected"]').waitFor();
+        assert.equal(await h.settleAnimations(phone),false,'selected layout animations settle');
+        await phone.locator('.ka-layout-ghost, .ka-private-ghost').waitFor({ state:'detached' });
+        await phone.evaluate(async () => {
+          await document.fonts.ready;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        const candidateFits = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits');
+        assert.ok(candidateFits === 'true' || candidateFits === 'false','candidate engine reports a boolean fit result');
+        if (candidateFits === 'false') continue;
+        const labels = await phone.locator('[data-part="eight-selected"] button').evaluateAll(buttons => buttons.map(button => {
+          const span = button.querySelector('span');
+          if (!span) throw new Error('Missing option label');
+          const engine = button.closest('.ka-layout-engine');
+          if (!engine) throw new Error('Missing layout engine');
+          const scale = new DOMMatrixReadOnly(getComputedStyle(engine).transform).a;
+          return { step:button.getAttribute('data-label-step'),lines:span.getBoundingClientRect().height/scale/parseFloat(getComputedStyle(span).lineHeight) };
+        }));
+        twoLines = labels.length === 8 && labels.every(label => label.step === '21' && Math.abs(label.lines-2) < 0.01);
+        if (twoLines) {
+          h.note(`Selected candidate: ${label}`,1);
+          break;
+        }
+      }
+      assert.ok(twoLines,'all eight labels occupy two lines at 21 px');
+      const engine = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
+      const fits = await engine.getAttribute('data-fits');
+      assert.ok(fits === 'true' || fits === 'false','engine reports a boolean fit result');
+      h.note('engine data-fits (1=true, 0=false)',Number(fits === 'true'));
+      // Verify the reported value survives settling; never substitute an expected true.
+      assert.equal(await engine.getAttribute('data-fits'),fits,'settled engine fit report');
+      const gaps = await phone.locator('[data-part="eight-selected"] button[data-state="selected"]').evaluate(button => {
+        const span = button.querySelector('span');
+        if (!span) throw new Error('Missing selected label');
+        const range = document.createRange(); range.selectNodeContents(span);
+        const rects = [...range.getClientRects()];
+        if (!rects.length) throw new Error('Missing selected line rects');
+        const box = button.getBoundingClientRect();
+        const engine = button.closest('.ka-layout-engine');
+        if (!engine) throw new Error('Missing layout engine');
+        const scale = new DOMMatrixReadOnly(getComputedStyle(engine).transform).a;
+        return { top:(Math.min(...rects.map(r => r.top))-box.top)/scale,bottom:(box.bottom-Math.max(...rects.map(r => r.bottom)))/scale };
+      });
+      h.note('selected first-line top gap',gaps.top);
+      h.note('selected last-line bottom gap',gaps.bottom);
+      assert.ok(gaps.top >= EDGE_WIDTH+space[5]-1/64,'selected first line clears outline inner edge');
+      assert.ok(gaps.bottom >= EDGE_WIDTH+space[5]-1/64,'selected last line clears outline inner edge');
+      await h.shot(String(name),phone);
+    });
+  }
+  // Restore the viewport left by the original fixture loop for its following steps.
+  await resizeViewport(phone,{ width:932,height:430 });
   await phone.goto(`${h.origin}/play?demo=controller&layout=empty&private=cards`);
   await phone.locator('.ka-private-panel').waitFor();
   await phone.evaluate(() => { window.dispatchEvent(new CustomEvent('controller-demo-private',{ detail:'revealed' })); });

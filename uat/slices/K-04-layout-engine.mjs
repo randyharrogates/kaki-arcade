@@ -51,7 +51,7 @@ export default async function layoutEngine(h) {
             labelFits:!geometryHelpers.labelClipped(node, 0),
             label:(() => { const r = node.querySelector('span')?.getBoundingClientRect(); return r ? { left:r.left-box.left,right:r.right-box.left,height:r.height } : null; })() };
         });
-        const scale = engine.getBoundingClientRect().width / engine.clientWidth;
+        const scale = new DOMMatrixReadOnly(getComputedStyle(engine).transform).a;
         return { width:box.width,height:box.height,targets,scale,
           note:note ? { left:note.left-box.left,top:note.top-box.top,right:note.right-box.left,bottom:note.bottom-box.top } : null };
       }, geometryModule);
@@ -119,17 +119,17 @@ export default async function layoutEngine(h) {
       }
       assert.equal(fits,'true',`${name}: fits`);
       for (const [index,a] of geometry.targets.entries()) {
-        assert.ok(a.left >= margin-0.01 && a.top >= margin-0.01 && a.right <= geometry.width-margin+0.01 && a.bottom <= geometry.height-margin+0.01,`${name}: ${a.id} inside play margins`);
+        assert.ok(a.left >= margin*geometry.scale-0.01 && a.top >= margin*geometry.scale-0.01 && a.right <= geometry.width-margin*geometry.scale+0.01 && a.bottom <= geometry.height-margin*geometry.scale+0.01,`${name}: ${a.id} inside play margins`);
         assert.ok(a.labelFits,`${name}: ${a.id} label overflows its button`);
         if (geometry.note) {
           const b = geometry.note;
           assert.ok(Number.isFinite(b.top) && b.bottom > b.top,'wake note measured separately from play area');
-          if (a.left < b.right && b.left < a.right) assert.ok(b.top-a.bottom >= expectedMargin-0.01,'margin to measured wake note');
+          if (a.left < b.right && b.left < a.right) assert.ok(b.top-a.bottom >= expectedMargin*geometry.scale-0.01,'margin to measured wake note');
           assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top,`${name}: ${a.id} overlaps wake note`);
         }
         if (a.id === 'lock:lock') {
           assert.ok(a.label);
-          assert.ok(a.label.left >= a.left+13 && a.label.right <= a.right-13, 'Lock in: label has 13 px inside each side');
+          assert.ok(a.label.left >= a.left+13*geometry.scale && a.label.right <= a.right-13*geometry.scale, 'Lock in: label has 13 px inside each side');
           assert.ok(a.labelSingleLine, 'Lock in: one line');
         }
         assert.ok(a.width >= (a.face ? faceFloor : 89)-0.01 && a.height >= (a.face ? faceFloor : 68)-0.01,`${name}: ${a.id} target floor`);
@@ -142,7 +142,7 @@ export default async function layoutEngine(h) {
           const pairGap = ring && a.face && b.face ? ringGap : ring && (name !== 'shoulders' || (isCore(a) && isCore(b))) ? margin : gap;
           const minimumGap = a.grid && b.grid && pairGap === 13 ? 8 : pairGap;
           const distance = a.face && b.face ? Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)-(a.width+b.width)/2 : Math.hypot(Math.max(a.left-b.right,b.left-a.right,0),Math.max(a.top-b.bottom,b.top-a.bottom,0));
-          assert.ok(distance >= minimumGap-0.01,`${name}: ${a.id} gap to ${b.id} at least ${String(minimumGap)}`);
+          assert.ok(distance >= minimumGap*geometry.scale-0.01,`${name}: ${a.id} gap to ${b.id} at least ${String(minimumGap)}`);
           assert.ok((a.face && b.face) || a.right <= b.left+0.01 || b.right <= a.left+0.01 || a.bottom <= b.top+0.01 || b.bottom <= a.top+0.01,`${name}: ${a.id} overlaps ${b.id}`);
         }
       }

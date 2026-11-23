@@ -1,4 +1,5 @@
 import { expect,it } from 'vitest';
+import { EDGE_WIDTH,space } from '@kaki/ui';
 import { layoutFixtures } from '../../../../apps/web/src/layout-fixtures';
 import { placeLayout } from './phone-placement';
 import { placeController,optionLabelStep,textWidth } from './private-placement';
@@ -53,8 +54,21 @@ it('CTRL-002 captures every existing layout fixture placement', () => {
 });
 
 it('CTRL-002 reduces gaps only for option label overflow, retaining margins', () => {
-  for (const [width,gap] of [[520,13],[506,8],[502,5],[490,5]] as const) {
-    const layout = fixture(Array.from({ length:4 },() => 'W'.repeat(10)));
+  const label = 'W'.repeat(10);
+  const OPTION_INSET = 2*(EDGE_WIDTH+space[5]);
+  const minimumCell = textWidth(label,21)+OPTION_INSET+space[21]+space[13];
+  // Two cells, two retained margins and one gap: minimum width = 2*13+2*239+gap.
+  // 517 just fits 13; 514.5 is inside the 8 band [512,517); 511 is just below;
+  // 499 is well below even the 5 band. 512 exercises the exact 8-band boundary.
+  // Round the derived boundary upward by one floating-point unit: subtracting
+  // insets from an exact integer can otherwise lose the last bit of textWidth.
+  const baseWidth = (2*space[13]+2*minimumCell)*(1+Number.EPSILON);
+  const narrowWidth = baseWidth-space[5];
+  for (const [width,gap] of [
+    [baseWidth+space[13],13],[baseWidth+(space[13]+space[8])/2,8],
+    [baseWidth+space[8]-1,5],[narrowWidth,5],[baseWidth+space[8],8],
+  ] as const) {
+    const layout = fixture(Array.from({ length:4 },() => label));
     const area = { width,height:375 };
     const placement = placeLayout(layout,area,false,{},area);
     expect(placement.margin).toBe(13);
@@ -63,7 +77,7 @@ it('CTRL-002 reduces gaps only for option label overflow, retaining margins', ()
     expect(part).toBeDefined();
     if (!part) return;
     const fits = optionLabelStep('W'.repeat(10),(part.width-gap)/2,(part.height-gap)/2,true);
-    expect(fits === null).toBe(width === 490);
+    expect(fits === null).toBe(width === narrowWidth);
   }
 });
 it('CTRL-002 preserves non-leader and standalone option placement', () => {

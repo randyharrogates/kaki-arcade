@@ -1,0 +1,16 @@
+import json,gzip
+from pathlib import Path
+root=Path('uat/evidence/K-17/round5')
+changes=[]
+counts={}
+for size in ['667x375','667x443','844x390','932x430','390x844']:
+    before=json.loads(gzip.decompress((root/f'audit-round4-{size}.json.gz').read_bytes()))
+    after=json.loads(gzip.decompress((root/f'audit-round5-{size}.json.gz').read_bytes()))
+    counts[size]=len(before)
+    assert before.keys()==after.keys()
+    for key,old in before.items():
+        if old!=after[key]: changes.append({'input':key,'round4':old,'round5':after[key]})
+(root/'audit-changes.json').write_text(json.dumps(changes,indent=2,ensure_ascii=False))
+print('Inputs per size:',counts)
+print('Changed inputs:',len(changes))
+for item in changes: print(json.dumps(item,ensure_ascii=False))

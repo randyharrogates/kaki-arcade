@@ -1,0 +1,152 @@
+[
+  {
+    "input": "K05/eight/text/667x375/false",
+    "old": {
+      "scale": 0.6855087358684481,
+      "required": {
+        "width": 973,
+        "height": 307
+      },
+      "fits": false,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 664,
+        "top": 8,
+        "width": 0,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "eight",
+          "left": 8,
+          "top": 8,
+          "width": 957,
+          "height": 291,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 0.9777070063694268,
+      "required": {
+        "width": 667,
+        "height": 314
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 516,
+        "top": 8,
+        "width": 143,
+        "height": 298
+      },
+      "parts": [
+        {
+          "id": "eight",
+          "left": 8,
+          "top": 8,
+          "width": 503,
+          "height": 298,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "input": "K05/eight/text/667x375/true",
+    "old": {
+      "scale": 0.6855087358684481,
+      "required": {
+        "width": 973,
+        "height": 307
+      },
+      "fits": false,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 664,
+        "top": 8,
+        "width": 0,
+        "height": 291
+      },
+      "parts": [
+        {
+          "id": "eight",
+          "left": 8,
+          "top": 8,
+          "width": 957,
+          "height": 291,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    "new": {
+      "scale": 0.9777070063694268,
+      "required": {
+        "width": 667,
+        "height": 314
+      },
+      "fits": true,
+      "margin": 8,
+      "gap": 5,
+      "panel": {
+        "left": 516,
+        "top": 8,
+        "width": 143,
+        "height": 298
+      },
+      "parts": [
+        {
+          "id": "eight",
+          "left": 8,
+          "top": 8,
+          "width": 503,
+          "height": 298,
+          "columns": 2,
+          "steps": [
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    }
+  }
+]
