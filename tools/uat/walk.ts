@@ -8,14 +8,15 @@ interface Point { readonly x: number; readonly y: number }
 interface Level { readonly width: number; readonly tiles: readonly { readonly kind: string; readonly facing?: number }[] }
 
 /** Cardinal floor-only BFS; row edges never wrap. Include the goal even when already in it. */
-export function floorRoute(level: Level, start: Point, goal: number): number[] {
+export function floorRoute(level: Level, start: Point, goal: number, blocked: ReadonlySet<number> = new Set()): number[] {
   const w = level.width, first = Math.floor(start.y) * w + Math.floor(start.x);
   assert.equal(level.tiles[goal]?.kind, 'floor', `Standing tile ${String(goal)} must be floor`);
+  assert.ok(!blocked.has(goal), `Standing tile ${String(goal)} is occupied`);
   const queue = [first], parents = new Map([[first, first]]);
   for (const at of queue) {
     if (parents.has(goal)) break;
     for (const next of [at - 1, at + 1, at - w, at + w]) {
-      if (next < 0 || next >= level.tiles.length || parents.has(next) || level.tiles[next]?.kind !== 'floor') continue;
+      if (next < 0 || next >= level.tiles.length || parents.has(next) || blocked.has(next) || level.tiles[next]?.kind !== 'floor') continue;
       if (Math.abs(next % w - at % w) + Math.abs(Math.floor(next / w) - Math.floor(at / w)) !== 1) continue;
       parents.set(next, at); queue.push(next);
     }
@@ -29,14 +30,45 @@ export function floorRoute(level: Level, start: Point, goal: number): number[] {
   return route;
 }
 
-/** TR-055: park spare tutorial cooks beside a crate, clear of its north/south access lanes. */
-export function floorWaitingTiles(level: Level, crate: number, count: number): number[] {
-  assert.equal(level.tiles[crate]?.kind, 'station', 'Waiting area must be beside a station');
-  const row = Math.floor(crate / level.width);
-  const tiles = level.tiles.flatMap((tile, index) =>
-    tile.kind === 'floor' && Math.floor(index / level.width) === row ? [index] : [])
-    .sort((a, b) => Math.abs(a - crate) - Math.abs(b - crate) || a - b);
-  assert.ok(tiles.length >= count, 'Not enough floor waiting tiles beside the station');
+/** TR-055: the exact counter waypoints used by the tutorial driver. */
+export function tutorialCounterPoints(cook: Point, x: number, south = false, cucumber = false): Point[] {
+  const leavingCrate = cook.x > 6 && cook.y > 3;
+  return [
+    ...(leavingCrate ? [{ x: 5.5, y: cook.y }] : []),
+    { x: cucumber || leavingCrate ? 5.5 : cook.x, y: 2.7 },
+    { x: cucumber ? 5.5 : x, y: 2.7 },
+    ...(cucumber ? [{ x: 5.5, y: 4.5 }] : []),
+    { x, y: cucumber || south ? 4.5 : 2.4 },
+  ];
+}
+
+/** Include every floor tile touched by the lead's actual straight waypoint segments. */
+export function tutorialLeadRoutes(level: Level, start: Point, stations: readonly number[]): number[][] {
+  let position = start;
+  return stations.map(station => {
+    const route = new Set<number>();
+    for (const goal of tutorialCounterPoints(position, station % level.width + 0.5, station >= 40, station === 30)) {
+      const steps = Math.ceil(Math.hypot(goal.x - position.x, goal.y - position.y) * 100);
+      for (let step = 0; step <= steps; step++) {
+        const fraction = steps === 0 ? 0 : step / steps;
+        const tile = Math.floor(position.y + (goal.y - position.y) * fraction) * level.width
+          + Math.floor(position.x + (goal.x - position.x) * fraction);
+        if (level.tiles[tile]?.kind === 'floor') route.add(tile);
+      }
+      position = goal;
+    }
+    return [...route];
+  });
+}
+
+/** Park outside all routes in this lesson phase; prefer tiles unused by later phases too.
+ * The tutorial has only one permanently unused floor tile, so the second spare relocates before serving. */
+export function floorWaitingTiles(level: Level, routes: readonly (readonly number[])[], count: number,
+  laterRoutes: readonly (readonly number[])[] = []): number[] {
+  const used = new Set(routes.flat()), later = new Set(laterRoutes.flat());
+  const tiles = level.tiles.flatMap((tile, index) => tile.kind === 'floor' && !used.has(index) ? [index] : [])
+    .sort((a, b) => Number(later.has(a)) - Number(later.has(b)) || a - b);
+  assert.ok(tiles.length >= count, 'Not enough floor waiting tiles outside the lead routes');
   return tiles.slice(0, count);
 }
 

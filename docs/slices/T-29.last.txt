@@ -1,12 +1,12 @@
-T-29 round 2: TR-055 tutorial parking stale after T-27.
-Fixed third-cook waypoint (6.5,3.5), now Cucumber crate tile 30.
-Parking derives floor tiles beside current crate; current goals 29 and 28.
-Each cook follows cardinal floor-only BFS from the public snapshot.
-All lesson checks, screenshots, arrival precision, attempts and timeouts unchanged.
-Swept every UAT slice and tools/uat helper; no other stale tutorial walks found.
-walk.test.ts + helpers.test.ts: 37 tests pass (VITEST_MAX_WORKERS=2).
-node --check T-10, changed ESLint and design lint pass.
-Both TypeScript builds pass: root and tsconfig.build.json.
-No git commands, UAT or browser runs; integrator reruns T-10 and reviews visuals.
-Old->new table, Close-out/Requests: docs/slices/T-29.md round 2.
-Audit evidence: uat/evidence/T-29-main-faults/round2/coordinate-audit.txt.
+T-29 round 3: TR-055 parking and PERF-024 non-vacuity review fixes.
+Lead route calculation shares the driver's counter waypoints and current level.
+Only tile 10 avoids all lessons; initial parking is 10 and 22.
+Before serving, seat 3 relocates from 22 to the finished cucumber approach (38).
+Every spare BFS blocks all other cooks, including those still at spawn.
+Tests check all phase-active lead routes and occupied-tile avoidance.
+Atlas decode sets require >=1 atlas each; promotion extras must be positive.
+57 targeted tests pass across walk, helpers (T-10 importer), and assets.
+Root/build tsc, changed ESLint, design lint, and T-10 node --check pass.
+0.12 precision, 160 attempts, all lesson checks/timeouts remain unchanged.
+No git, UAT, browser runs, dependencies, or design-gate edits.
+Old->new table and Close-out/Requests: docs/slices/T-29.md, round 3.

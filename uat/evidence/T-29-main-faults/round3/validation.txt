@@ -1,0 +1,13 @@
+T-29 round 3 — command results (no browser/UAT run)
+VITEST_MAX_WORKERS=2 pnpm exec vitest run tools/uat/walk.test.ts tools/uat/helpers.test.ts games/tabao-rush/host/assets.test.ts
+PASS: 3 files, 57 tests; duration 6.03 s.
+pnpm exec tsc -b
+PASS (exit 0; chained before build config).
+pnpm exec tsc -b tsconfig.build.json
+PASS (exit 0).
+pnpm exec eslint tools/uat/walk.ts tools/uat/walk.test.ts games/tabao-rush/host/assets.test.ts uat/slices/T-10-tutorial.mjs --max-warnings 0
+PASS (exit 0).
+pnpm run lint:design
+PASS: design lint passed, 793 files scanned.
+node --check uat/slices/T-10-tutorial.mjs
+PASS (exit 0).
