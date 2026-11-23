@@ -1,12 +1,9 @@
-T-26 r8 — TR-032/TR-036/TR-055; D-459 applied (r7 measurements folded in).
-Whole routes prepared once; no paging or timed route texture selection.
-Consecutive station ingredients grouped; 34px words, two lines/chip, ≤3 rows.
-All seven launch routes retain icons; fallback tested on a narrower satay fixture.
-364 measured recipe/layout/mode/viewport combinations pass; full JSON in round8.
-Cards 411×322 at y703; 4 co-op / 2 per team; arrows only within rows.
-Kitchen/main: co-op 75.254962%, versus 76.942482%, at both 1920 and 1280.
-Cook plaque / Cook rice chip; distinct Cook, Soup, Plate, Wok and Drinks icons.
-Tutorial overview Grill; hint “Leader: Skip at the top of your phone”.
-13 non-DOM files / 171 tests pass; root/build tsc, ESLint, design lint pass.
-Rebaked tutorial test accepts current asset and rejects an explicit stale fixture.
-Integrator: combined browser UAT/perf and visual review; no git/shared tracker edits.
+Round 9: selectable real TV cards=a|b|c; default a.
+B: 3 co-op cards / 1 per team; all routes fit ≤2 rows at 34px.
+Kitchen/main B 94.994% co-op / 97.124% versus at both sizes.
+C: 4 cards; 92.115% / 94.181%, but six word lines fail width.
+A unchanged: 75.255% / 76.942%, below target.
+Decoded card+route bytes A 9,033,780; B 8,544,000 / 11,392,000; C 5,191,752.
+Fixture measurements: uat/evidence/T-26-recipe-guidance/round9/comparison.json.
+No browsers or git; integrator capture/perf required.
+See T-26.md round 9 for capture URLs and limitations.

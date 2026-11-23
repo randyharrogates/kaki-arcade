@@ -1,4 +1,4 @@
-import { ROUTE_CARD } from './text';
+import { cardOption, cardLayout } from './card-layout';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import { versusProjectY, WALL_Z } from './versus-model';
 import { space, tv } from '../../../packages/ui/src/scale';
@@ -45,7 +45,7 @@ export function kitchenFit(width: number, height: number, versus = false) {
   const northClearance=versus?space[5]:space[21];
   const source = {x:projectX(0,width)-space[21], y:project(0,height,WALL_Z)-northClearance,
     width:width*TILE+2*space[21], height:height*TILE*DEPTH+WALL_Z*TILE/2+northClearance+space[13]};
-  const top=versus?space[55]+space[89]+space[5]:space[89]+space[55]+space[5], bottom=ROUTE_CARD.y-space[5];
+  const top=cardOption()==='b'?space[55]+space[5]:versus?space[55]+space[89]+space[5]:space[89]+space[55]+space[5], bottom=cardLayout(undefined,versus).y-space[5];
   const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
   const x=960-(source.x+source.width/2)*scale, y=bottom-(source.y+source.height)*scale;
   return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
@@ -53,11 +53,13 @@ export function kitchenFit(width: number, height: number, versus = false) {
 
 /** Compact TV HUD positions inside the 55px safe margin. */
 export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:number;width:number;height:number;visible:boolean}) {
+  if(cardOption()==='b'){out.x=versus?1488:1632;out.y=cardLayout().y+index*68;out.width=versus?224:233;out.height=55;out.visible=!versus||index===0;return out;}
   out.x=versus?453:708+index*(space[377]+space[13]);out.y=space[55];
   out.width=versus?224:space[377];out.height=space[55];out.visible=!versus||index===0;
   return out;
 }
 export function tvTopReservations(versus: boolean) {
+  if(cardOption()==='b')return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[{x:1488,y:826,width:377,height:89},{x:1488,y:923,width:377,height:89}]:[])];
   const boxes=Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true}));
   return [...boxes,...(versus?[{x:55,y:55,width:377,height:89},{x:1488,y:55,width:377,height:89},{x:843,y:55,width:234,height:89}]:[])];
 }

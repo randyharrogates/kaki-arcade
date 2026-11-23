@@ -1,3 +1,4 @@
+import { cardOption, cardLayout, cardPosition } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement } from './content-bounds';
 import { stationLabel } from '../src/rules/route';
 import { createStationGlows } from './station-glow';
@@ -56,20 +57,20 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const layer=new Container();stage.addChild(layer);layer.zIndex=100000;
   let currentView:View|undefined;
   function projectY(y:number,height:number,z=0){return (currentView?.versus ?? versusPrepared)?versusProjectY(y,height,z):coopProjectY(y,height,z);}
-  const cardWidth=ROUTE_CARD.width,cardHeight=ROUTE_CARD.height,cardY=ROUTE_CARD.y;
+  const layout=cardLayout(undefined,versusPrepared),cardWidth=layout.width,cardHeight=layout.height,cardY=layout.y;
   const orderBox={x:55,y:cardY,width:cardWidth,height:cardHeight};
-  const cardX=(ki:number,index:number)=>55+(versusPrepared?ki*911:0)+index*(cardWidth+13);
+  const cardX=(ki:number,index:number)=>cardPosition(versusPrepared,ki,index);
   const badgeWidth=versusPrepared?55:89;
   const glows=createStationGlows(stage,stationCount);
   const routeRows=new Map<string,ReturnType<typeof raster>[]>();
   for(const [dish] of RECIPE_LABELS){
-    const route=raster(cardWidth,ROUTE_CARD.height-55-34);
+    const route=raster(cardWidth,cardHeight-55-34);
     paintOrderRoute(route.ctx,dish,cardWidth);route.texture.source.update();routeRows.set(dish,[route]);
   }
 
   const overflows=Array.from({length:versusPrepared?2:1},(_,ki)=>{
     const r=raster(badgeWidth,55);layer.addChild(r.sprite);r.sprite.visible=false;
-    r.sprite.position.set(versusPrepared?cardX(ki,0)+2*cardWidth+13+8:cardX(0,4),cardY);
+    r.sprite.position.set(versusPrepared?cardX(ki,0)+layout.count*cardWidth+(layout.count-1)*13+8:cardX(0,layout.count),cardY);
     return {...r,count:-1};
   });
   let visibleOrders=0;
@@ -89,7 +90,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let i=0;i<teamPanels.length;i++){
       const r=teamPanels[i],row=versus.teams[i],edge=trim[i];if(!r||!row||!edge)continue;
       r.sprite.visible=versus.visible;edge.sprite.visible=versus.visible;
-      r.sprite.position.set(row.x+row.width/2,55+row.height/2);r.sprite.pivot.set(row.width/2,row.height/2);
+      r.sprite.position.set((cardOption()==='b'?1488:row.x)+row.width/2,(cardOption()==='b'?826+i*97:55)+row.height/2);r.sprite.pivot.set(row.width/2,row.height/2);
       const placement=versus.trims[i];if(placement){edge.sprite.position.set(placement.x,placement.y);edge.sprite.zIndex=placement.depth;}
       if(versus.visible&&row.dirty){
         r.ctx.clearRect(0,0,377,89);r.ctx.fillStyle=row.colour;r.ctx.beginPath();r.ctx.roundRect(0,0,377,89,13);r.ctx.fill();
@@ -158,7 +159,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let hudSeconds=-1,hudScore=-1,hudStars=-1,servedAt=-1000,triggerX=0,triggerY=0,tick=0;
   function fitHud(index:number){
     const r=hud[index];if(!r)return;
-    const width=currentView?.versus&&index===0?VERSUS_CLOCK_WIDTH:377;
+    const width=currentView?.versus&&index===0?VERSUS_CLOCK_WIDTH:cardOption()==='b'?233:377;
     r.drawnWidth=width;layoutWidths[index]=width;setHudWidth(r.texture,width);
     for(let i=0;i<hud.length;i++){const panel=hud[i];if(!panel)continue;const box=tvHudPlacement(!!currentView?.versus,i,panel.drawnBox);panel.sprite.pivot.set(box.width/2,27.5);panel.sprite.position.set(box.x+box.width/2,box.y+27.5);panel.sprite.visible=box.visible;}
   }
@@ -177,20 +178,20 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let eventIndex=0;eventIndex<view.orderEvents.length;eventIndex++){const event=view.orderEvents[eventIndex];if(event?.type==='served')servedAt=event.step;}
     if(hudSeconds!==vm.seconds){const r=hud[0];if(r){const value=`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`;fitHud(0);paper(r.ctx,r.texture.frame.width,55);text(r.ctx,`Time ${value}`,13,34,34,r.texture.frame.width-26);r.texture.source.update();}hudSeconds=vm.seconds;}
     if(hudScore!==vm.score){const r=hud[1];if(r){fitHud(1);paper(r.ctx,r.texture.frame.width,55);text(r.ctx,`Score ${String(vm.score)}`,13,34,34,r.texture.frame.width-26);r.texture.source.update();}hudScore=vm.score;}
-    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,55);text(r.ctx,'Stars',13,34,34,110);for(let i=0;i<3;i++){r.ctx.globalAlpha=i<vm.stars?1:0.3;text(r.ctx,'★',144+i*55,34,34,55,true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
+    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,55);if(cardOption()==='b')text(r.ctx,`Stars ${String(vm.stars)}/3`,13,34,34,207);else {text(r.ctx,'Stars',13,34,34,110);for(let i=0;i<3;i++){r.ctx.globalAlpha=i<vm.stars?1:0.3;text(r.ctx,'★',144+i*55,34,34,55,true);}}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
     for(let i=0;i<cards.length;i++){const card=cards[i];if(card)card.seen=false;}
     for(let ki=0;ki<overflows.length;ki++){
       const overflow=overflows[ki];if(!overflow)continue;
       let count=0;
       if(view.versus)count=view.kitchens[ki]?.orders.length ?? 0;
       else for(let k=0;k<view.kitchens.length;k++)count+=view.kitchens[k]?.orders.length ?? 0;
-      const hidden=Math.max(0,count-(view.versus?2:4));
+      const hidden=Math.max(0,count-layout.count);
       overflow.sprite.visible=hidden>0;
       if(hidden!==overflow.count){paper(overflow.ctx,badgeWidth,55);text(overflow.ctx,'+'+String(hidden),5,34,34,badgeWidth-5);overflow.texture.source.update();overflow.count=hidden;}
     }
     let index=0;
     for(let ki=0;ki<view.kitchens.length;ki++){const kitchen=view.kitchens[ki];if(!kitchen)continue;for(let oi=0;oi<kitchen.orders.length;oi++){const order=kitchen.orders[oi];if(!order)continue;
-      if(view.versus?oi>=2:index>=4)break;
+      if(view.versus?oi>=layout.count:index>=layout.count)break;
       let card:typeof cards[number]|undefined;for(let ci=0;ci<cards.length;ci++){const candidate=cards[ci];if(candidate?.id===order.id&&candidate.kitchen===kitchen.id&&candidate.dish===order.dish&&!candidate.seen){card=candidate;break;}}
       if(!card){for(let ci=0;ci<cards.length;ci++){const candidate=cards[ci];if(candidate?.sprite.visible===false){card=candidate;break;}}if(!card)continue;card.id=order.id;card.kitchen=kitchen.id;card.dish=order.dish;card.icon.visible=false;for(let si=0;si<card.steps.length;si++){const sprite=card.steps[si];if(sprite)sprite.visible=false;}card.patience=-1;card.arrival=order.arrivalStep;card.fromX=triggerX;card.fromY=triggerY;
         if(view.versus){const hatch=hatchPosition(view,kitchen.id,card.sprite.position);card.fromX=hatch.x;card.fromY=hatch.y;}card.hatchX=card.fromX;card.hatchY=card.fromY;card.toX=cardX(ki,view.versus?oi:index);card.toY=cardY;card.moved=order.arrivalStep;card.exiting=false;}
@@ -405,10 +406,12 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
 
 /** TR-032 / PLAT-034: the actual four-card row and its reserved overflow gutter. */
 export function panelContentReservations(versus:boolean,gold=false) {
-  const cardWidth=ROUTE_CARD.width,cardHeight=ROUTE_CARD.height,y=ROUTE_CARD.y;
+  const layout=cardLayout(undefined,versus),y=layout.y;
   const boxes=[...tvTopReservations(versus).filter(box=>gold||box.x!==843)];
-  if(versus)for(const x of [55,966])boxes.push({x,y,width:2*cardWidth+13,height:cardHeight},{x:x+2*cardWidth+13+8,y,width:55,height:55});
-  else boxes.push({x:55,y,width:4*cardWidth+3*13,height:cardHeight},{x:1751,y,width:89,height:55});
+  for(let team=0;team<(versus?2:1);team++){
+    const x=cardPosition(versus,team,0),width=layout.count*layout.width+(layout.count-1)*13;
+    boxes.push({x,y,width,height:layout.height},{x:x+width+(versus?8:13),y,width:versus?55:89,height:55});
+  }
   return boxes;
 }
 

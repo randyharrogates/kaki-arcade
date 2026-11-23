@@ -1,3 +1,4 @@
+import { selectCardOption } from '../host/card-layout';
 import { guidanceFixture } from './guidance.fixture';
 import { tutorialFixture, tutorialFixtureTick } from './tutorial.fixture';
 import { servedDishes } from './served-dishes.fixture';
@@ -14,6 +15,7 @@ type Options=Parameters<typeof ConsoleScreen.mount>[1];
 type Mounted=ReturnType<typeof ConsoleScreen.mount>;
 export async function startRenderer(mount:(root:HTMLElement,options:Options)=>Mounted|Promise<Mounted>=(root,options)=>ConsoleScreen.mount(root,options)){
 const params=new URLSearchParams(location.search);
+selectCardOption(params.get('cards'));
 const guidance=params.has('guidance');
 const tutorial=params.get('tutorial')==='1';
 const versus=params.get('versus')==='1';
