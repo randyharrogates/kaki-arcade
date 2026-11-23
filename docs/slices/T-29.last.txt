@@ -1,12 +1,12 @@
-T-29 round 3: TR-055 parking and PERF-024 non-vacuity review fixes.
-Lead route calculation shares the driver's counter waypoints and current level.
-Only tile 10 avoids all lessons; initial parking is 10 and 22.
-Before serving, seat 3 relocates from 22 to the finished cucumber approach (38).
-Every spare BFS blocks all other cooks, including those still at spawn.
-Tests check all phase-active lead routes and occupied-tile avoidance.
-Atlas decode sets require >=1 atlas each; promotion extras must be positive.
-57 targeted tests pass across walk, helpers (T-10 importer), and assets.
-Root/build tsc, changed ESLint, design lint, and T-10 node --check pass.
-0.12 precision, 160 attempts, all lesson checks/timeouts remain unchanged.
-No git, UAT, browser runs, dependencies, or design-gate edits.
-Old->new table and Close-out/Requests: docs/slices/T-29.md, round 3.
+T-29 round 4b: TR-055 tutorial-ring fixture correction.
+Fixture uses production stationLabel, labelOrigin and nameText.
+Tile 42 is Plates; step 3 targets Grill at tile 43.
+Canvas hook measures fitted horizontal ink bounds for maxWidth draws.
+Failure messages include 1-based step, target tile and production label.
+Exact ten tiles, both sizes, rest/reduced motion and pulse peak retained.
+Node geometry checks all production labels and per-label detection controls.
+Existing text-fit tests still reject squeezing; no layout/assertion weakened.
+30 targeted Node tests pass; root/build tsc, ESLint and design lint pass.
+No git, DOM tests, UAT, Blender or design-gate edits.
+Integrator: run corrected DOM test; report geometry if collision remains.
+Old→new table and Close-out/Requests: docs/slices/T-29.md, round 4.

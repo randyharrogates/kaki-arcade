@@ -1,3 +1,5 @@
+import { TUTORIAL_LEVEL, TUTORIAL_TARGETS } from '../../../games/tabao-rush/src/rules/tutorial';
+import { stationLabel } from '../../../games/tabao-rush/src/rules/route';
 import { tutorialRingFixture } from '../../../games/tabao-rush/host/tutorial-ring-fixture';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +50,7 @@ it('TR-055 / D-311 tutorial perimeters clear every other station label at both T
             };
           });
           expect(result.tiles).toEqual([9, 11, 12, 13, 14, 30, 41, 42, 43, 44]);
-          expect(result.collisions, `${String(width)}×${String(height)}, step ${String(step + 1)}, pulse peak ${String(peak)}`).toEqual([]);
+          expect(result.collisions, `${String(width)}×${String(height)}, step ${String(step + 1)}, tile ${String(TUTORIAL_TARGETS[step])} (${stationLabel(TUTORIAL_LEVEL, TUTORIAL_TARGETS[step] ?? 9)}), pulse peak ${String(peak)}`).toEqual([]);
         }
       }
       await page.close();

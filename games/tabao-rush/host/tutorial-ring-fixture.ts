@@ -4,7 +4,8 @@ export function tutorialRingFixture(path: (value: string) => string): string {
       import {createTutorial,TUTORIAL_OFFSET} from '${path('../../../games/tabao-rush/host/tutorial.ts')}';
       import {TUTORIAL_LEVEL,TUTORIAL_STEPS} from '${path('../../../games/tabao-rush/src/rules/tutorial.ts')}';
       import {projectX,projectY,TILE} from '${path('../../../games/tabao-rush/host/model.ts')}';
-      import {nameText,labelOrigin,displayName} from '${path('../../../games/tabao-rush/host/text.ts')}';
+      import {nameText,labelOrigin} from '${path('../../../games/tabao-rush/host/text.ts')}';
+      import {stationLabel} from '${path('../../../games/tabao-rush/src/rules/route.ts')}';
       let tv=createTutorial(document.body);
       const labels=document.createElement('div');
       labels.style.cssText='position:absolute;left:50%;top:0;width:1920px;height:1080px;transform-origin:top center';
@@ -22,14 +23,15 @@ export function tutorialRingFixture(path: (value: string) => string): string {
           if(cell.kind!=='station' && !cell.label)continue;
           const x=projectX(tile%TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.width)-TUTORIAL_OFFSET;
           const y=projectY(Math.floor(tile/TUTORIAL_LEVEL.width),TUTORIAL_LEVEL.height);
-          ctx.fillText=(value,l,t)=>{
+          ctx.fillText=(value,l,t,maxWidth)=>{
             const m=ctx.measureText(value),node=document.createElement('div');
+            const fit=maxWidth===undefined?1:Math.min(1,maxWidth/m.width);
             node.dataset.tile=String(tile);node.dataset.label=value;
-            node.style.cssText='position:absolute;left:'+(l-m.actualBoundingBoxLeft)+'px;top:'+(t-m.actualBoundingBoxAscent)+'px;width:'+(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+'px;height:'+(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+'px';
+            node.style.cssText='position:absolute;left:'+(l-m.actualBoundingBoxLeft*fit)+'px;top:'+(t-m.actualBoundingBoxAscent)+'px;width:'+(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*fit+'px;height:'+(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+'px';
             labels.append(node);
           };
           const origin=labelOrigin(TUTORIAL_LEVEL,tile,cell.kind==='counter'?'counter':cell.ingredient?'ingredient':'station');
-          nameText(ctx,cell.kind==='counter'?cell.label:displayName(cell.ingredient??cell.stationType),x+origin.x,y+origin.y,origin.width,origin.maxLines);
+          nameText(ctx,cell.kind==='counter'?cell.label:stationLabel(TUTORIAL_LEVEL,tile),x+origin.x,y+origin.y,origin.width,origin.maxLines);
         }
         tv.update({phase:'tutorial',tutorial:{step,done:[]},level:TUTORIAL_LEVEL},innerWidth,innerHeight);
         if(peak){
