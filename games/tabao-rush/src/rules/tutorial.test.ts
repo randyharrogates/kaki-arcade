@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { targetTile } from './target';
 import { takeCooks } from './picker.fixture';
 import { expect, it } from 'vitest';
 import { cloneState, deepFreeze, hashState } from '@kaki/sim-core';
@@ -14,8 +16,8 @@ function begin(count: number, firstInRoom = true) {
 }
 function step(state: TabaoState, inputs: StepInputs = createTick()) { return tabaoRush.step(deepFreeze(state), inputs, STEP_MS); }
 function aim(state: TabaoState, id: string, tile: number): TabaoState {
-  const south=tile>=40,west=tile===24;
-  return { ...state, cooks: state.cooks.map((cook,index) => cook.id===id ? {...cook,x:tile%8+(west?1.5:0.5),y:Math.floor(tile/8)+(west?0.5:south?-0.5:1.5),facing:west?4:south?2:6,targetTile:tile} : {...cook,x:2.5+index%4,y:3.5,targetTile:null}) };
+  const south=tile>=40;
+  return { ...state, cooks: state.cooks.map((cook,index) => cook.id===id ? {...cook,x:tile%8+0.5,y:Math.floor(tile/8)+(south?-0.5:1.5),facing:south?2:6,targetTile:tile} : {...cook,x:2.5+index%4,y:3.5,targetTile:null}) };
 }
 function press(state: TabaoState, id: string, bit:number=BUTTON.FACE_BOTTOM, hold=false) {
   return step(state,createTick({frames:new Map([[id,{axes:[0,0,0,0],held:hold?1<<bit:0,pressed:hold?0:1<<bit,released:0,seq:0,age:0}]])}));
@@ -43,7 +45,7 @@ it.each([1,4,8])('TR-055 any one of %i cooks completes a real satay, with cucumb
   // Completed food survives an arbitrarily slow learner.
   for(let tick=0;tick<1000;tick++)state=step(state);
   expect(state.stations?.[43]?.content?.kind).toBe('cooked');expect(state.stations?.[43]?.fire).toBe(false);
-  state=press(aim(state,id,24),id);expect(state.tutorial?.step).toBe(4);
+  state=press(aim(state,id,30),id);expect(state.tutorial?.step).toBe(4);
   state=chop(state,id);expect(state.tutorial?.step).toBe(5);
   state=press(aim(state,id,42),id);state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(6);
   state=press(aim(state,id,43),id);state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(7);
@@ -101,8 +103,47 @@ it.each([4,8])('TR-055 %i cooks can recover a full incorrect plate using Bin',co
   expect(state.inventory.held[id]?.contents).toEqual([]);
   expect(state.inventory.held[id]?.container).toBe('plate');
   const empty=state.inventory.held[id],satay=contents[0];if(!empty||!satay)throw new Error('Recovered plate');
-  const recovered={...empty,contents:[satay,{id:200,kind:'chopped' as const,ingredient:'cucumber',processes:['chop' as const]}]};
+  state=press(aim(state,id,41),id); // Leave the recovered plate while preparing the side.
+  state=press(aim(state,id,30),id);
+  expect(state.inventory.held[id]).toMatchObject({ingredient:'cucumber',kind:'raw'});
+  state=chop(state,id);state=press(state,id);
+  const side=state.inventory.held[id];expect(side).toMatchObject({ingredient:'cucumber',kind:'chopped',processes:['chop']});
+  if(!side)throw new Error('Recovered side');
+  state=press(aim(state,id,41),id);state=press(state,id);
+  expect(state.inventory.held[id]?.contents).toEqual([expect.objectContaining({ingredient:'cucumber',kind:'chopped'})]);
+  const recovered={...empty,contents:[satay,side]};
   state={...state,inventory:inventory([recovered])};
   state=press(aim(state,id,41),id);expect(state.tutorial?.step).toBe(8);
   state=press(state,id);state=press(aim(state,id,14),id);expect(state.phase).toBe('play');
+});
+
+
+it('TR-055 TR-041 tutorial crates have unobstructed south floor and reachable matching approaches',()=>{
+  const source=JSON.parse(readFileSync(new URL('../../../../assets/src/tabao-rush/levels/tutorial.json',import.meta.url),'utf8')) as {
+    collision:string[];stations:{id:string;tile:number;facing:number}[];
+  };
+  const reached=new Set<number>(),queue=TUTORIAL_LEVEL.spawns.map(p=>Math.floor(p.y)*8+Math.floor(p.x));
+  for(const tile of queue){
+    if(reached.has(tile)||TUTORIAL_LEVEL.tiles[tile]?.kind!=='floor')continue;
+    reached.add(tile);
+    for(const next of [tile-8,tile+8,tile-1,tile+1]){
+      if(next>=0&&next<48&&Math.abs(next%8-tile%8)<=1&&!reached.has(next))queue.push(next);
+    }
+  }
+  const southIsFloor=(tiles:readonly {kind:string}[],tile:number)=>tiles[tile+8]?.kind==='floor';
+  for(const [tile,entry] of TUTORIAL_LEVEL.tiles.entries()){
+    if(entry.kind!=='station'||!entry.ingredient)continue;
+    expect(southIsFloor(TUTORIAL_LEVEL.tiles,tile)).toBe(true);
+    expect(source.collision[tile+8]).toBe('floor');
+    expect(source.stations).toContainEqual(expect.objectContaining({id:entry.stationId,tile,facing:2}));
+    expect(entry.facing ?? 2).toBe(2);
+    expect(reached.has(tile+8)).toBe(true);
+    expect(targetTile(TUTORIAL_LEVEL,tile%8+0.5,Math.floor(tile/8)+1.5,6)).toBe(tile);
+    for(const kind of ['counter','wall']){
+      const blocked=TUTORIAL_LEVEL.tiles.map((value,index)=>index===tile+8?{kind}:value);
+      expect(southIsFloor(blocked,tile)).toBe(false);
+    }
+  }
+  expect(TUTORIAL_LEVEL.tiles[24]?.kind).toBe('wall');
+  expect(TUTORIAL_LEVEL.tiles[30]).toMatchObject({ingredient:'cucumber',facing:2});
 });

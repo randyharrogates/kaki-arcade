@@ -1,0 +1,12 @@
+T-27 r1 — TR-055, TR-041; D-464
+Cucumber: tile 24/facing 0 → tile 30/facing 2; south tile 38 is floor.
+Runtime target, source JSON, guided/recovery tests, fixture checks and T-10 route updated.
+Full ≥13 px ink-to-ring sweep unchanged and passing; no assertions weakened.
+Added crate south-floor, wall/counter rejection, facing and reachability coverage.
+Tutorial rerun: 13/13 pass; host ring sweep and fixture tests pass.
+Root/build tsc, changed ESLint, design lint, node --check and Python 7/7 pass.
+Asset-dependent checks fail: assets/dist/manifest.json absent; bake test unchanged.
+Export test: 14/15 pass; out-of-lane line 91 still expects 24/facing 0.
+Integrator: change that expectation to 30/facing 2; re-render/pack, inspect and run T-10.
+Details and old→new table: docs/slices/T-27.md.
+No git commands, rendering, packing, dependencies or shared tracker edits.

@@ -7,6 +7,8 @@ it('TR-055 renderer tutorial deterministically hands off to play at frame 600', 
   function run() {
     let state = tutorialFixture(players);
     expect(state.phase).toBe('tutorial');
+    expect(state.level.tiles[30]).toMatchObject({ingredient:'cucumber',facing:2});
+    expect(state.level.tiles[38]?.kind).toBe('floor');
     for (let frame = 1; frame <= TUTORIAL_SKIP_FRAME; frame++) {
       const frames = new Map(state.players.map((p, i) => [p.id, { held: 0, pressed: 0, released: 0, age: 0, seq: state.tick,
         axes: [Math.sin(state.tick / 120 + i), Math.cos(state.tick / 120 + i), 0, 0] }]));
