@@ -1,0 +1,4 @@
+CTRL-001/002, PP-005: source proof (no browser run)
+packages/controller-kit/src/stick-model.ts: DEAD_ZONE = space[5] = 5 px; stickRadius = max(0,min(space[55],width/2,height/2)), so normalising radius is at most 55 px at every capture size.
+phone-coverage.dom.test.ts starts each drag at the capture centre, which is inside the one-radius anchor clamp. A 55 px drag therefore has magnitude clamp((55-5)/(radius-5),0,1) = 1 for radius > 5; at the three test sizes the >=178 px slot/capture leaves radius = 55 px.
+menu-controller.ts menuKey requires magnitude >= 0.5 for a fresh direction. Magnitude 1 clears this threshold. No drag distance, radius, threshold, size floor or viewport-fit assertion changed.

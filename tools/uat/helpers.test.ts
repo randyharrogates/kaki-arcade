@@ -251,3 +251,13 @@ it('NFR-TEST rejects a new-room load event beyond the stated 15000 ms bound', as
     expect(create).not.toHaveBeenCalled();
   } finally { now.mockRestore(); }
 });
+
+it('TR-005 reports installation without installing a fresh host clock', async () => {
+  const { clockInstalled } = await import('./helpers');
+  const { page } = fixture();
+  expect(clockInstalled(page)).toBe(false);
+  await page.clock.runFor(1);
+  expect(clockInstalled(page)).toBe(true);
+  await page.clock.resume();
+  expect(clockInstalled(page)).toBe(true);
+});

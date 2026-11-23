@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { prepareController } from '../../tools/uat/controller';
-import { assertClockRunning, resumeClock } from '../../tools/uat/helpers';
+import { assertClockRunning, resumeClock, clockInstalled } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { focusSetting, waitSettingsSettled, remotePress } from '../../tools/uat/tv-select';
@@ -18,6 +18,7 @@ import { chooseLevel, joinPhones, view, stick } from './T-17-one-level.mjs';
  * @typedef {import('../../tools/uat/harness.ts').Harness} Harness
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model.ts').View} View
+ * @typedef {{frames:number,elapsedMs:number,advanceMs:number,maxFrameMs:number,maxAdvanceMs:number,droppedMs:number,resyncs:number,debtAtCap:number,steps:number[]}} ClockCounters
  */
 /** @type {Page[]} */
 let activePhones=[];
@@ -53,12 +54,7 @@ async function press(h,p,part,done) {
 async function room(h,phones,count,level,detail) {
   await h.newRoom();
   await h.host.evaluate(({level,detail})=>{
-    const clock = { frames: 0, elapsedMs: 0, maxFrameMs: 0, over100Ms: 0, advanceMs: 0, maxAdvanceMs: 0, droppedMs: 0, resyncs: 0 };
-    Reflect.set(window, 'x13Clock', clock);
-    Reflect.set(window, '__kakiSoak', (/** @type {{kind:string,elapsedMs:number,advanceMs:number,droppedMs:number}} */ event) => {
-      if (event.kind === 'frame') { clock.frames++; clock.elapsedMs += event.elapsedMs; clock.maxFrameMs = Math.max(clock.maxFrameMs, event.elapsedMs); clock.over100Ms += Number(event.elapsedMs > 100); clock.advanceMs += event.advanceMs; clock.maxAdvanceMs = Math.max(clock.maxAdvanceMs, event.advanceMs); }
-      if (event.kind === 'clock-resync') { clock.droppedMs += event.droppedMs; clock.resyncs++; }
-    });
+    Reflect.set(window, '__kakiClock', { frames: 0, elapsedMs: 0, advanceMs: 0, maxFrameMs: 0, maxAdvanceMs: 0, droppedMs: 0, resyncs: 0, debtAtCap: 0, steps: [0,0,0,0,0,0,0] });
     localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:detail==='half'?'lower':'full',measurement:null,music:55,effects:70}}));
     const url=new URL(location.href);url.searchParams.delete('level');url.searchParams.set('uatLevel',level);history.replaceState(null,'',url);
     const original=crypto.getRandomValues.bind(crypto);
@@ -408,6 +404,16 @@ async function flight(h,p,seat,part,name,kind) {
  * a bot holding the same item must move or make station progress within 300 simulation steps.
  * @param {Harness} h @param {boolean} bots @param {boolean} noSabo */
 async function finish(h,bots=false,noSabo=false) {
+  const clockStart = await h.host.evaluate(() => {
+    const value = /** @type {unknown} */ (Reflect.get(window, '__kakiClock'));
+    if (!value) return undefined;
+    const clock = /** @type {ClockCounters} */ (value);
+    clock.maxFrameMs = 0; clock.maxAdvanceMs = 0;
+    return { ...clock, steps: [...clock.steps] };
+  });
+  h.note('host Playwright clock installed', Number(clockInstalled(h.host)));
+  const browserStart = await h.host.evaluate(() => performance.now());
+  const nodeStart = performance.now();
   await assertClockRunning(h.host,'Complete natural 210-second round');
   /** @type {Map<string,{signature:string,tick:number}>} */ const tracked=new Map();
   /** @type {Set<string>} */ const active=new Set();
@@ -436,12 +442,23 @@ async function finish(h,bots=false,noSabo=false) {
     h.note('D-466 game seconds per real second',sample.gameSecondsPerRealSecond);
     h.note('D-466 sample real seconds',sample.realSeconds);
     h.note('D-466 sample tick',sample.tick);
+    if (sample.document) h.note('D-466 browser minus Node elapsed ms', (sample.document.browserNow-browserStart)-(performance.now()-nodeStart));
     h.note(`D-466 visibility ${sample.document?.visibility ?? 'unknown'}`,1);
   },100);
   lastRemaining=0;
   }finally{
-    const clock=/** @type {Record<string,number>} */ (await h.host.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x13Clock'))));
-    for(const [key,value] of Object.entries(clock))h.note(`host clock ${key}`,value);
+    try {
+      const counters = /** @type {Partial<ClockCounters>} */ (await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window,'__kakiClock') ?? {})));
+      if (clockStart && counters.frames !== undefined) {
+        const clock = /** @type {ClockCounters} */ (counters);
+        const frames = clock.frames-clockStart.frames;
+        for (const key of /** @type {const} */ (['frames','elapsedMs','advanceMs','droppedMs','resyncs','debtAtCap'])) h.note(`host clock ${key}`,clock[key]-clockStart[key]);
+        h.note('host clock mean frame ms', frames ? (clock.elapsedMs-clockStart.elapsedMs)/frames : 0);
+        h.note('host clock mean advance ms', frames ? (clock.advanceMs-clockStart.advanceMs)/frames : 0);
+        for (const key of /** @type {const} */ (['maxFrameMs','maxAdvanceMs'])) h.note(`host clock ${key}`,clock[key]);
+        for (let steps=0;steps<=6;steps++) h.note(`host clock steps per frame ${String(steps)}`,(clock.steps[steps] ?? 0)-(clockStart.steps[steps] ?? 0));
+      }
+    } catch { h.note('host clock counters unavailable',1); }
     const realSeconds=(performance.now()-started)/1000;
     // Public timer uses 60 simulation steps per second, as does the game's own timer.
     const gameSeconds=(initial.timer.remaining-lastRemaining)/60;

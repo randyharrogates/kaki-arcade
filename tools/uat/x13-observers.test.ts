@@ -26,3 +26,50 @@ it('TR-058 observes the published flight between screenshot reads, never inferri
     expect(window.x13FlightSamples[0]?.tick).toBe(11);
   }
 });
+
+it('TR-005 finish reports interval deltas and drift, preserving D-466 errors if clock evidence disappears', async () => {
+  const source = readFileSync(new URL('../../uat/slices/X-13-wok-kaki-versus.mjs', import.meta.url), 'utf8');
+  const body = source.split('async function finish(h,bots=false,noSabo=false) {')[1]?.split('\n/** @param {Harness} h */')[0];
+  if (!body) throw new Error('Missing finish observer');
+  for (const unavailable of ['none', 'closed', 'undefined']) {
+    const clock = { frames: 100, elapsedMs: 1000, advanceMs: 200, maxFrameMs: 999, maxAdvanceMs: 999, droppedMs: 10, resyncs: 1, debtAtCap: 2, steps: [0, 100, 0, 0, 0, 0, 0] };
+    const window = { __kakiClock: clock as typeof clock | undefined };
+    const notes = new Map<string, number>(); let evaluations = 0; let now = 100;
+    const failure = new Error('D-466 measured rate 0.4');
+    const host = { evaluate(callback: () => unknown) {
+      evaluations++;
+      if (evaluations === 3 && unavailable === 'closed') return Promise.reject(new Error('page closed'));
+      if (evaluations === 3 && unavailable === 'undefined') window.__kakiClock = undefined;
+      return Promise.resolve(callback());
+    } };
+    const finish = runInNewContext(`(async function(h,bots=false,noSabo=false) {${body})`, {
+      window, performance: { now: () => now }, activePhones: [],
+      clockInstalled: () => true, assertClockRunning: () => Promise.resolve(),
+      view: () => Promise.resolve({ timer: { remaining: 12600 } }),
+      waitForRoundEnd: (_host: unknown, _phones: unknown, _read: unknown, limit: number, sample: (value: unknown) => void, poll: number) => {
+        expect(limit).toBe(240000); expect(poll).toBe(100);
+        now = 5100;
+        sample({ gameSecondsPerRealSecond: 0.4, realSeconds: 5, tick: 120, document: { visibility: 'visible', browserNow: 5600 } });
+        clock.frames += 2; clock.elapsedMs += 80; clock.advanceMs += 12;
+        clock.maxFrameMs = 50; clock.maxAdvanceMs = 8;
+        clock.steps[6] = 2; clock.debtAtCap += 2; clock.droppedMs += 400; clock.resyncs++;
+        return Promise.reject(failure);
+      },
+    }) as (h: unknown) => Promise<unknown>;
+    await expect(finish({ host, note: (key: string, value: number) => notes.set(key, value) })).rejects.toBe(failure);
+    expect(notes.get('host Playwright clock installed')).toBe(1);
+    expect(notes.get('D-466 browser minus Node elapsed ms')).toBe(500);
+    if (unavailable === 'none') {
+      expect(notes.get('host clock frames')).toBe(2);
+      expect(notes.get('host clock mean frame ms')).toBe(40);
+      expect(notes.get('host clock maxFrameMs')).toBe(50);
+      expect(notes.get('host clock mean advance ms')).toBe(6);
+      expect(notes.get('host clock maxAdvanceMs')).toBe(8);
+      expect(notes.get('host clock droppedMs')).toBe(400);
+      expect(notes.get('host clock resyncs')).toBe(1);
+      expect(notes.get('host clock debtAtCap')).toBe(2);
+      expect(notes.get('host clock steps per frame 1')).toBe(0);
+      expect(notes.get('host clock steps per frame 6')).toBe(2);
+    } else if (unavailable === 'closed') expect(notes.get('host clock counters unavailable')).toBe(1);
+  }
+});

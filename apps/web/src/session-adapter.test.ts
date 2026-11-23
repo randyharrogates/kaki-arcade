@@ -547,3 +547,24 @@ it('TR-005 diagnostics expose long host frames and real debt drops without chang
     expect(f.display?.clockResync).toEqual({ droppedMs: 400, sequence: 1 });
   } finally { f.adapter.stop(); globalThis.__kakiSoak = previous; }
 });
+
+it('TR-005 clock-only counters observe the original game without enabling soak diagnostics', async () => {
+  const previous = globalThis.__kakiClock;
+  const clock = { frames: 0, elapsedMs: 0, advanceMs: 0, maxFrameMs: 0, maxAdvanceMs: 0, droppedMs: 0, resyncs: 0, debtAtCap: 0, steps: [0, 0, 0, 0, 0, 0, 0] };
+  globalThis.__kakiClock = clock;
+  const f = fixture(); f.game.isOver = () => false;
+  // An Object.create diagnostic wrapper would read inherited metadata with itself as receiver.
+  const meta = f.game.meta;
+  Object.defineProperty(f.game, 'meta', { get() { expect(this).toBe(f.game); return meta; } });
+  const steps = clock.steps;
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(1500, 1500); f.frame(17, 1517);
+    expect(clock.frames).toBe(2); expect(clock.elapsedMs).toBe(1517);
+    expect(clock.maxFrameMs).toBe(1500); expect(clock.advanceMs).toBeGreaterThanOrEqual(0);
+    expect(clock.maxAdvanceMs).toBeGreaterThanOrEqual(0);
+    expect(clock.resyncs).toBe(1); expect(clock.droppedMs).toBe(400);
+    expect(clock.steps).toBe(steps); expect(clock.steps[6]).toBe(2); expect(clock.debtAtCap).toBe(2);
+    expect(f.calls.filter(c => c === 'step')).toHaveLength(12);
+  } finally { f.adapter.stop(); globalThis.__kakiClock = previous; }
+});

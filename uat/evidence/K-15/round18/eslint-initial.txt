@@ -1,0 +1,35 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/apps/web/src/session-adapter.test.ts
+  557:20  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/apps/web/src/session-adapter.ts
+  257:17  error  Prefer using an optional chain expression instead, as it's more concise and easier to read  @typescript-eslint/prefer-optional-chain
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-15/uat/slices/X-13-wok-kaki-versus.mjs
+  406:9    error  Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  407:11   error  Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  409:11   error  Unsafe member access .maxFrameMs on an `any` value                      @typescript-eslint/no-unsafe-member-access
+  409:33   error  Unsafe member access .maxAdvanceMs on an `any` value                    @typescript-eslint/no-unsafe-member-access
+  410:5    error  Unsafe return of a value of type `any`                                  @typescript-eslint/no-unsafe-return
+  410:32   error  Unsafe spread of an `any` value in an array                             @typescript-eslint/no-unsafe-assignment
+  410:41   error  Unsafe member access .steps on an `any` value                           @typescript-eslint/no-unsafe-member-access
+  449:13   error  Unsafe assignment of an `any` value                                     @typescript-eslint/no-unsafe-assignment
+  449:49   error  Unsafe return of a value of type `any`                                  @typescript-eslint/no-unsafe-return
+  450:31   error  Unsafe member access .frames on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  451:30   error  Unsafe member access .frames on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  451:48   error  Unsafe member access .frames on an `any` value                          @typescript-eslint/no-unsafe-member-access
+  452:130  error  Unsafe member access [key] on an `any` value                            @typescript-eslint/no-unsafe-member-access
+  452:146  error  Unsafe member access [key] on an `any` value                            @typescript-eslint/no-unsafe-member-access
+  453:60   error  Unsafe member access .elapsedMs on an `any` value                       @typescript-eslint/no-unsafe-member-access
+  453:81   error  Unsafe member access .elapsedMs on an `any` value                       @typescript-eslint/no-unsafe-member-access
+  454:62   error  Unsafe member access .advanceMs on an `any` value                       @typescript-eslint/no-unsafe-member-access
+  454:83   error  Unsafe member access .advanceMs on an `any` value                       @typescript-eslint/no-unsafe-member-access
+  455:85   error  Unsafe argument of type `any` assigned to a parameter of type `number`  @typescript-eslint/no-unsafe-argument
+  455:91   error  Unsafe member access [key] on an `any` value                            @typescript-eslint/no-unsafe-member-access
+  456:103  error  Unsafe member access .steps on an `any` value                           @typescript-eslint/no-unsafe-member-access
+  456:127  error  Unsafe member access .steps on an `any` value                           @typescript-eslint/no-unsafe-member-access
+
+✖ 24 problems (24 errors, 0 warnings)
+

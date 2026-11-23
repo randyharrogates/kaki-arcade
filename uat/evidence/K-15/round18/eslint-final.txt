@@ -1,0 +1,2 @@
+pnpm exec eslint <seven changed code/test files> --max-warnings 0
+PASS: completed without diagnostics.

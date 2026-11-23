@@ -231,7 +231,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
           const button = activeMenu.getByRole('button', { name: name === 'Square' || name === 'Triangle' ? `${name}, not used here` : name, exact: true });
           expect(await button.isVisible()).toBe(true);
           const active = name === 'Choose' || name === 'Back';
-          expect(await button.isEnabled()).toBe(true);
+          expect(await button.isEnabled()).toBe(active);
           if (active) expect(await button.getAttribute('aria-disabled')).not.toBe('true');
           else expect(await button.getAttribute('aria-disabled')).toBe('true');
           const r = await button.boundingBox();
