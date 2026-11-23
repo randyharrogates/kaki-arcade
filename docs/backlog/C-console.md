@@ -272,3 +272,6 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-104 | Rabakz worth drops 5 s too early: 60 at 20 s where D-351 gives 70 (X-14 r106, C-17 independent award) | RZ-007, D-349, D-351 | — | — | merged |
 | C-105 | A short stick flick can be lost: a release arriving before the host samples overwrites the excursion (X-14 r110, X-13 cook picker) | NET-005, PLAT-032, TR-064 | — | — | merged (D-447) |
 | C-106 | Rabakz results header scrolls its two rows by 3 px at 1920 since D-399 (batch UAT R-20): the header box must contain its line boxes | RZ-012, RZ-016, RZ-032, PLAT-034 | — | — | merged (D-448; R-20 and X-12 pass) |
+| C-107 | PERF-040 headless Wok Kaki match stalled on the cook picker (harness drives the real setup) | PERF-040 | — | — | merged (PERF-040 passes) |
+| C-108 | Wok Kaki order cards re-rasterised on every patience change (PERF-001 frame time) | PERF-001 | — | — | merged (frames >20 ms 47 → 2) |
+| C-109 | Wok Kaki round end: one 52–64 ms TV frame as the round finishes (PERF-001 no frame over 50 ms) | PERF-001 | C-108 | — | in progress |
