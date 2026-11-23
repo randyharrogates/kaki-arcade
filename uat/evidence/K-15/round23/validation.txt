@@ -1,0 +1,11 @@
+Round 23: only games/tabao-rush/host/level-select.dom.test.ts changed in code.
+All assertions retained. Added app bank plugin and resolved Preact via requireWeb.
+VITEST_MAX_WORKERS=2 for all verification commands.
+PASS pnpm exec tsc -b (tsc-root.txt)
+PASS pnpm exec tsc -b tsconfig.build.json (tsc-build.txt)
+PASS pnpm exec eslint games/tabao-rush/host/level-select.dom.test.ts --max-warnings 0 (eslint.txt)
+PASS pnpm run lint:design (design-lint.txt)
+PASS Node-side extracted fixture build with write:false (fixture-build.txt).
+Node harness alone normalised the preset CJS default export; no browser launch.
+No runnable Node test changed; DOM test execution excluded by brief.
+No git commands, browser tests or UAT executed.

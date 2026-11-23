@@ -1,4 +1,4 @@
-## Round 22 — round-21 review (2026-11-24)
+## Round 24 — level-select fixture graph split (2026-11-24)
 
 CTRL-001/002/004, TR-054; D-355 and D-454(3).
 
@@ -6,43 +6,35 @@ CTRL-001/002/004, TR-054; D-355 and D-454(3).
 
 | Check | Old | New |
 |---|---|---|
-| Level-select leader at 390×844 | Require portrait data-fits=true; opt game into portraitRemote | Stale expectation under D-454(3): production GameController route and ControllerShell must show the rotate prompt and hide play; game must not set portraitRemote |
-| Level-select landscape | Both roles fit; leader raw layout fits | Unchanged assertions at 667×375, 844×390 and 932×430 |
-| Label measurement becomes inapplicable | Early return can retain false for the same id | Publish true when read-only, absent group or non-options/grid kind prevents measurement |
-| Minimum label leading | Unconditionally write 0px for non-numeric leading | Preserve computed leading when numeric leading is unavailable |
-| Minimum-step three-line boundary | Strict floating-point height comparison | Only the 21 step gets 0.5 px sub-pixel height tolerance; width and 34 step unchanged |
-| Observer coverage | No combined shrinking-icon / weight-change callback regression | SVG width changes 34→21 and weight 400→700; callback must equal measureLabelGroup result, including exact three-line height |
+| TV and landscape fixture loading | Inject first chunk of a graph containing GameController; round 23 resolved the virtual bank but produced 31 chunks | Shared virtual level-select entry contains only TV and landscape dependencies; Node guard requires exactly one chunk |
+| Production portrait loading | Inject first chunk, then render GameController through renderPortrait | Separate 390×844 page served by Vite createServer + transformIndexHtml + page.goto, loading apps/web/vite.config.ts and its plugins |
+| Round 23 bank resolution fix | Explicit app rabakzBank plugin in the combined fixture build | Real app config supplies rabakzBank and Preact for the production route; web-package Preact resolution is retained for both paths |
+| TV assertions | Eight cards, 55 px bounds, no card overflow, reduced/normal transition durations | All unchanged |
+| Landscape assertions | Both leader/watcher data-fits=true, expected text and Choose counts | All unchanged |
+| Portrait assertions | Production GameController → ControllerShell: prompt visible, play hidden, data-menu=false | All unchanged, on the separately served production page |
 
 ### Close-out and Requests
 
-Removed level select's portraitRemote opt-in. Corrected round21/classification.txt:
-390×844 was a stale test expectation, not an app fault. Level select is a game
-screen, menuScreen(view) is false, and the production route sets selectionRemote
-false. The DOM fixture now calls production GameController for the portrait case,
-with its real shell, route menu classification and emitted CSS, requiring the
-rotate prompt visible, play hidden and data-menu=false. This replaces only the
-portrait data-fits case. Landscape DOM and Node assertions remain unchanged.
-Node also checks that neither role's game declaration opts into portraitRemote.
+Split the fixture dependency graphs without changing app code or weakening any
+assertion. level-select-fixture.ts supplies one shared virtual entry source to the
+DOM test and tutorial-bundle.test.ts, following the existing tutorial fixture
+pattern. The production portrait path uses the app config, including its real
+bank plugin, with no route or content stubs. The round-23 work remains incorporated:
+web-local module resolution and real bank resolution are preserved, with the
+latter now owned by the app's dev-server config. Round 23's successful 31-chunk
+build proved resolution only; the integrator's unresolved runtime chunk import
+explains why the browser could not draw.
 
-Label fit state now resets on the Part effect's early return. A same-id regression
-covers read-only and changed-kind recovery from false to true in engine data-fits.
-The minimum-step probe guards non-numeric leading, applies the requested 0.5 px
-height tolerance only at 21, and retains width / three-line / available-height
-limits. Tests cover numeric and normal leading, exactly three lines, overflow
-beyond tolerance, changed SVG width and bold weight, and the observer callback.
+Validation: VITEST_MAX_WORKERS=2 pnpm exec vitest run
+ games/tabao-rush/host/tutorial-bundle.test.ts passed (4 tests), including a
+write:false Vite build of the shared level-select entry requiring one chunk.
+Root tsc -b, tsc -b tsconfig.build.json, changed-file ESLint and design lint passed.
+An initial physical fixture crossed TypeScript package boundaries; it was replaced
+with the shared virtual-source helper. Initial diagnostics are retained, and the
+compiler outputs emitted beside controller-kit sources were removed (cleanup list
+recorded). Bundle guards were rerun after that cleanup to verify source resolution.
 
-Validation: VITEST_MAX_WORKERS=2 throughout. Changed files plus direct/importer
-coverage: 10 Node files / 183 tests passed. After correcting a duplicate property
-introduced while extending a mock, the final three changed Node files / 87 tests
-passed. Root tsc -b, tsc -b tsconfig.build.json, changed-file ESLint and design lint
-passed. Initial mock/type/lint failures are retained in round22/*.txt. A verbose
-importer rerun was started while the first run appeared stalled; its result is
-recorded separately: 7 files / 96 tests passed (overlapping coverage). The final
-renderer regression additionally supplies a mounted group to prove the read-only
-and kind guards independently of a null ref; 57 renderer tests, ESLint and build
-typecheck passed after that strengthening.
-
-Evidence: uat/evidence/K-15/round22/*.txt. No git commands, browser/DOM execution,
-UAT, dependencies, shared trackers or contract changes. Request: integrator review
-and combined browser verification of level-select.dom.test.ts through the real
-production route/shell. Browser acceptance remains pending.
+Evidence: uat/evidence/K-15/round24/*.txt. No git commands, DOM/browser execution,
+UAT, dependencies, contracts or shared tracker changes. Browser acceptance remains
+pending. Request: integrator review and combined level-select.dom.test.ts run,
+covering both the one-chunk fixture and Vite-served production portrait page.
