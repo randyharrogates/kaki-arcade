@@ -252,9 +252,9 @@
     }
   ],
   "decodedPixelSHA256": {
-    "head-cap-s.png": "9a85648be8d8eacc517e4156514fdec3c5a64fe43af9ad912a6f68bf90867a20",
+    "head-cap-s.png": "4488d55c06042ecd18ab2a702103833155c732dfc4ef7111855a74e58d20bcd4",
     "head-cap-s-mask.png": "e351c25c5a2816d0328e9fb57047953f8ec0056fd3ae1cd7a8560cf8315abc89",
-    "head-cap-se.png": "0c296ebe231e3fdf443155f242c8e77442b5445fc7ca6f71b35fe38944ea56fb",
+    "head-cap-se.png": "346df89c2128cd8637575de8adb282ffa481b575b2b9f3d611888edf5341f359",
     "head-cap-se-mask.png": "098fc48ba05cf64b816e7101772aaa6929f6c94360f989e42ff5a16302e715b9",
     "head-cap-e.png": "1916f784ceec6584aa7b60aa8bc58dd1be41b35667f63c25711bd23854bdca52",
     "head-cap-e-mask.png": "39b88ad2852d36eb3dadca5765aebeaca096a8d60f7bb31072a9c13f22bcfead",
@@ -262,14 +262,14 @@
     "head-cap-ne-mask.png": "6a9e266a5d045c53b821074801197d5280c77de4b3e5233cfa4e53238a958259",
     "head-cap-n.png": "9d2577e90c85f983aa46fa276b0861f9810af98bae1c62f2e7c3c28e9ac2484a",
     "head-cap-n-mask.png": "715ffb896dd56fc4a20059800116008c9ad98c37519c083d7aa92dd309d449d0",
-    "head-cap-nw.png": "dff8644cb0bd92c19b938c9b0fea43e27e350c687f7f26257e58c03d8635c22b",
+    "head-cap-nw.png": "0688d2c51dd8d02bd7a89134d954820eea208ba07c84e469287c5d3ab8a1eed6",
     "head-cap-nw-mask.png": "ef07118b8a8f4cbcfdf2f398f80215efc9d52de232493a4fe50fa5e44301b8ae",
-    "head-cap-w.png": "48a9da51f9c81cfaacb68a975ff9631a03ca1dd0b26e51c2d231cbcdac232fe3",
+    "head-cap-w.png": "06c12f40bb7c76eeeb458c65dd5468f9171535ebea3b77b34478b3785601946f",
     "head-cap-w-mask.png": "dcfb2da46ac1f6aa64a7dce2f6616a2de4fbf773e4b3269739bd072aa2d35161",
-    "head-cap-sw.png": "b14b02b0eceb9475edc376b3634a1e45a2c7fa6fdb81899091136b2dba4f7d2a",
+    "head-cap-sw.png": "9a477863a1fb4ce80bfc59ea00ae1179a5b9624e35155856da8be20ec2e9d08c",
     "head-cap-sw-mask.png": "ff112284cddd6390711eadbee5eda4e89cdb3374b38ffa6bf744bc3c0f5a58a9"
   },
-  "setupSeconds": 0.5850075000198558,
-  "secondsPerFrame": 0.7357943437527865,
-  "totalSeconds": 12.35771700006444
+  "setupSeconds": 0.5268538750242442,
+  "secondsPerFrame": 0.3531229817526764,
+  "totalSeconds": 6.176821583067067
 }
