@@ -1,7 +1,7 @@
 /** PLAT-034: first free corner, with compact fallback (D-315). */
 import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { adaptiveCorner } from './room-code-layout';
-import { duration, reducedMotion, tv } from '@kaki/ui';
+import { duration, reducedMotion } from '@kaki/ui';
 import { measureContent, subscribeContentBounds } from './room-code-measure';
 import { selectRoomCode, subscribeRoomCode } from './room-code-state';
 import type { sessionDisplayStore } from './session-display';
@@ -47,7 +47,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
       const live = measured.current ?? placement;
       // Hide the live old footprint before Preact commits its replacement.
       if (chip.current && live && !chipClearsContent(live.rect, boxes)) chip.current.style.visibility = 'hidden';
-      const next = adaptiveCorner(boxes ?? [{ x: 0, y: 0, width: tv.width, height: tv.height }]);
+      const next = adaptiveCorner(boxes);
       const visible = settled || !('fallback' in next && next.fallback) && chipPlacementVisible(next, boxes);
       measuredVisible.current = visible;
       if (!visible) {
