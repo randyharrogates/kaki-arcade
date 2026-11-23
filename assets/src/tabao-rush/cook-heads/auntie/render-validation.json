@@ -256,7 +256,7 @@
     "head-auntie-s-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-auntie-se.png": "2b25747517484fea1224ffc5ecf907975f3942cdd907dd0c6fa3f459ff2e9eb9",
     "head-auntie-se-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-auntie-e.png": "168631b00b1c4d29969b2022f014085888a43a50b095528645f1afaf8019ecd7",
+    "head-auntie-e.png": "dfe3de00eb460acb0c4bbd9fc367ffd9b03312f21656c7d906a413ff089a54bc",
     "head-auntie-e-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-auntie-ne.png": "ece150b7537e2bdeb28fe62a9306f4786ef8c28ce8616de5925c4705c115612c",
     "head-auntie-ne-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
@@ -269,7 +269,7 @@
     "head-auntie-sw.png": "d6773329a5086f8b12dda470bc5aa61882088d1d85345c059b02d348ed254897",
     "head-auntie-sw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29"
   },
-  "setupSeconds": 0.7522629169980064,
-  "secondsPerFrame": 0.31056044531214866,
-  "totalSeconds": 5.721230041992385
+  "setupSeconds": 0.7706379590090364,
+  "secondsPerFrame": 0.575044539065857,
+  "totalSeconds": 9.971350584062748
 }

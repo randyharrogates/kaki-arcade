@@ -252,24 +252,24 @@
     }
   ],
   "decodedPixelSHA256": {
-    "head-makcik-s.png": "22848f4ded979a8c0fdd1703dfa76cb98b56722b32be0d38da964542ea7231a9",
+    "head-makcik-s.png": "d074453a99dc908d99638fed40f20bc94d10bdc19ff6b625b8dc2e287f3db49d",
     "head-makcik-s-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-makcik-se.png": "0294f9a493540fa1264498967cb397655e8599a982790f3146e3bd3871857924",
+    "head-makcik-se.png": "88816b55a0597c5a39840e6a317bebcf505ddda4c1549c42978f0a8cedb4cda5",
     "head-makcik-se-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-makcik-e.png": "5ab44cefacf4bc733f005d927c34d160e14d9b8e25162dde28844bb373fd03a1",
+    "head-makcik-e.png": "8e87f0b2d7e64d332d29f2e2c799a0587692cf41366adc89886638acdd7dfabc",
     "head-makcik-e-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
     "head-makcik-ne.png": "c03924025d04ef38563b2f1dac8e9cce95fd8c63f74d0dca2cd99fe8a5e641e9",
     "head-makcik-ne-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-makcik-n.png": "03933562d9a94395a6477d88378d4f0a46a8cd022f2d980e7064a0ae04ed086f",
+    "head-makcik-n.png": "ee6cc1b0775f3086e31980ed1ab414114736a0b496bf4397737350d43d8c1989",
     "head-makcik-n-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-makcik-nw.png": "a4f7f5f0a77a33489c7cafe0baa8d3f86e0e2809152e816ebc1d2a65df733b87",
+    "head-makcik-nw.png": "2e9448ab7d2722d14589b2a9961df71bcfc1d5e26931ddd82d56f7c2d6fa65c0",
     "head-makcik-nw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-makcik-w.png": "04e7cbf2c85f7f54b3a8d694a6c4cc4add905e8de09cb75454d7fdf1110172c9",
+    "head-makcik-w.png": "784095bdc824b539d08334e561f4435278d49fc784d47366cc3ac4bcc1b59d61",
     "head-makcik-w-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29",
-    "head-makcik-sw.png": "a21727d1a23eb3dca5041fd380b7a6187acdd039929a052aa824fa4a34c39389",
+    "head-makcik-sw.png": "01bdadf6f6971ee3eaed58f22c68c379960bd7dc258686416f2221080fc01b08",
     "head-makcik-sw-mask.png": "deebf57fad866b38cb6a56e3a0d1d25cbed5daef5f68e46028ebef7371c89b29"
   },
-  "setupSeconds": 0.6409736659843475,
-  "secondsPerFrame": 0.3915879479391151,
-  "totalSeconds": 6.906380833010189
+  "setupSeconds": 0.6415943340398371,
+  "secondsPerFrame": 0.4388145728735253,
+  "totalSeconds": 7.662627500016242
 }
