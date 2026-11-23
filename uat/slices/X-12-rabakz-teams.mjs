@@ -100,7 +100,7 @@ export default async function teamsAndClocks(h) {
   async function fits(page, selector, checkLayout = true) {
     await check('X-12-rabakz-teams post-condition 66', async () => { assert.deepEqual(await page.locator(selector).evaluateAll(async (nodes, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
-    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(/** @returns {Record<string, unknown>[]} */ node => {
       const r = node.getBoundingClientRect(), style = getComputedStyle(node);
       // D-413/433/438 deliberately ellipsise nickname/status, with full title.
       // Validate those leaves separately; all other header ink stays strict.
@@ -132,11 +132,31 @@ export default async function teamsAndClocks(h) {
           return css.display !== 'none' && css.visibility !== 'hidden' && box.width > 0 && box.height > 0 &&
             (outsideViewport(box) || (!el.matches('.ka-stick-slot') && el.scrollWidth > el.clientWidth + 2));
         });
-        // D-454: capture intentionally extends beyond the visual slot, but must
-        // stay on-screen; the visible part and slot must stay in the play area.
-        if (outsideViewport(capture) || capture.left > r.left || capture.top > r.top || capture.right < r.right || capture.bottom < r.bottom || capture.left > visual.left || capture.top > visual.top || capture.right < visual.right || capture.bottom < visual.bottom || r.left < engine.left || r.top < engine.top || r.right > engine.right || r.bottom > engine.bottom || visual.left < engine.left || visual.top < engine.top || visual.right > engine.right || visual.bottom > engine.bottom || outsideViewport(visual) || node.scrollHeight > node.clientHeight + 2 || invalidDescendant || r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
-          return [{ element: 'stick capture or visual slot outside play bounds', part: node.getAttribute('data-part') }];
-        return [];
+        /** @param {DOMRect} box */
+        const numbers = box => ({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, width: box.width, height: box.height });
+        /** @param {DOMRect} box @param {DOMRect} bounds */
+        const outside = (box, bounds) => box.left < bounds.left || box.top < bounds.top || box.right > bounds.right || box.bottom > bounds.bottom;
+        /** @param {DOMRect} a @param {DOMRect} b */
+        const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const obstacles = [...container.querySelectorAll('.ka-layout-part, .ka-private-panel, .ka-motion-status'), ...document.querySelectorAll('.ka-controller-header')]
+          .filter(el => el !== node && !el.contains(node) && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
+        const clauses = {
+          captureOutsideViewport: outsideViewport(capture),
+          captureOutsideEngine: outside(capture, engine),
+          captureDoesNotContainPart: outside(r, capture),
+          captureDoesNotContainVisualSlot: outside(visual, capture),
+          partOutsideEngine: outside(r, engine),
+          visualSlotOutsideEngine: outside(visual, engine),
+          visualSlotOutsideViewport: outsideViewport(visual),
+          partScrollHeight: node.scrollHeight > node.clientHeight + 2,
+          invalidDescendant,
+          partOutsideViewport: r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight,
+        };
+        const geometry = { capture: numbers(capture), engine: numbers(engine), visualSlot: numbers(visual), partRect: numbers(r) };
+        return [
+          ...Object.entries(clauses).filter(([, failed]) => failed).map(([clause]) => ({ clause, part: node.getAttribute('data-part'), ...geometry, clientHeight: node.clientHeight, scrollHeight: node.scrollHeight })),
+          ...obstacles.filter(el => intersects(capture, el.getBoundingClientRect())).map(el => ({ clause: 'captureIntersectsObstacle', part: node.getAttribute('data-part'), ...geometry, obstacle: el.className, obstacleRect: numbers(el.getBoundingClientRect()) })),
+        ];
       }
 
       return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.ka-controller-header') ? headerClipped : node.matches('button, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [{ element: node.getAttribute('class') ?? node.tagName, part: node.getAttribute('data-part'), rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight] }] : [];

@@ -35,9 +35,16 @@ async function assertPrivatePlacement(phone, mode) {
     const overlaps = (a,b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     if (mode === 'pick') {
       const parts = [...engine.querySelectorAll('.ka-layout-part')];
+      const engineBox = rect(engine);
+      const headers = [...document.querySelectorAll('.ka-controller-header')];
       const cells = parts.flatMap(part => [...part.querySelectorAll('[data-target]')]);
       const labels = parts.flatMap(part => [...part.querySelectorAll('button span')]).filter(span => span.textContent.trim());
       const faults = [];
+      for (const part of parts) {
+        const box = rect(part);
+        if (box.left < engineBox.left || box.top < engineBox.top || box.right > engineBox.right || box.bottom > engineBox.bottom) faults.push('Pick part outside engine');
+        for (const header of headers) if (overlaps(box, rect(header))) faults.push('Pick part overlaps controller header');
+      }
       if (!parts.length || !cells.length) faults.push('Missing pick controls');
       if (!cells.some(cell => cell.getAttribute('aria-label') === 'Lock in')) faults.push('Missing Lock in');
       for (const group of [parts,cells,labels]) for (const [i,node] of group.entries()) {

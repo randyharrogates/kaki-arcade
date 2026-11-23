@@ -21,6 +21,7 @@ function check(layout:Layout, view:PrivateView|null, width:number, height:number
   expect(placed.fits,JSON.stringify({layout,view,width,height,leader})).toBe(true);
   const parts = placed.parts.filter(p => p.width > 0 && p.height > 0);
   for (const [i,part] of parts.entries()) {
+    if (isFace(part)) expect(part.width).toBeCloseTo(part.height, 2);
     expect(part.left).toBeGreaterThanOrEqual(0); expect(part.top).toBeGreaterThanOrEqual(0);
     expect(part.left+part.width).toBeLessThanOrEqual(width);
     expect(part.top+part.height).toBeLessThanOrEqual(height-68);

@@ -1,0 +1,7 @@
+K-15 round 16 — round-15 review
+Requirements: CTRL-001/002, PP-005/007, RZ-005.
+Restored X-12 strict capture engine containment alongside viewport bounds; added capture/header/status/other visible part/private-panel rectangle collision checks. Every stick geometry clause reports separately with numeric capture, engine, visual-slot and part rectangles; obstacle collisions include obstacle rectangles and scrollHeight includes measured heights. Existing strict conditions retained.
+Face dimensions must be square to two decimals. P-07 pick parts must fit the engine and avoid the controller header. Corrected round-13 coverage, round-15 table/validation and resolved face request; appended round 16.
+Historical k15f-1123 run.json has only the aggregate message: it cannot distinguish capture, scrollHeight or invalidDescendant. Prior script-fault classification withdrawn. Capture leaving the engine is an app fault; no measured escape exists in supplied evidence to justify an app change. Integrator must run combined browser checks with the split diagnostics to finish classification.
+Validation: 22/22 targeted non-DOM tests passed (private-layout-overlap and rerun, VITEST_MAX_WORKERS=2); root/build tsc, changed-file ESLint, design lint and both slice syntax checks passed. Evidence: uat/evidence/K-15/round16/*.txt.
+No browser/DOM run, git commands, dependencies or shared tracker edits.
