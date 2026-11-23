@@ -136,13 +136,17 @@ export default async function tabaoScreen(h){
           const c=rgb.map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
           return (c[0]??0)*0.2126+(c[1]??0)*0.7152+(c[2]??0)*0.0722;
         };
-        // Bottom centre of the edged disc and the rendered cap immediately below.
-        // The fixed 1920 stage scales by 2/3; cook x=1560, marker centre y≈214.
+        // Fixed 1280-px windows for the FULL_KITCHEN north fixture after T-31.
+        // Cook x=1560: (1560 × 0.9466127 + 51.2518) × 2/3 = 1018.645.
+        // kitchenFit y=-75.5928; marker/cap rows come from the live render at this fit,
+        // verified offline on north-seat-1-1280-lossless.png in rounds 3/5.
+        // Fixed windows fail loudly if the fixture fit changes again.
         let edge=Infinity,cap=Infinity;
         let capRgb=[0,0,0];
-        for(let y=155;y<=164;y++)for(let x=1038;x<=1042;x++){
+        for(let y=81;y<=144;y++)for(let x=(y<=83?1017:1012);x<=(y<=83?1021:1016);x++){
+          if(y>83&&y<140)continue;
           const i=(y*canvas.width+x)*4,l=luminance([data[i]??0,data[i+1]??0,data[i+2]??0]);
-          if(y<=157)edge=Math.min(edge,l);else if(y>=160&&l<cap){cap=l;capRgb=[data[i]??0,data[i+1]??0,data[i+2]??0];}
+          if(y<=83)edge=Math.min(edge,l);else if(y>=140&&l<cap){cap=l;capRgb=[data[i]??0,data[i+1]??0,data[i+2]??0];}
         }
         bitmap.close();return {ratio:(cap+0.05)/(edge+0.05),capRgb};
       },png);

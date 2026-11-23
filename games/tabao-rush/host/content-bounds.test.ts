@@ -140,3 +140,26 @@ it('PLAT-034 picker to tutorial reserves the tutorial destination rather than th
   expect(target).toEqual({ ...source, x: source.x - 367 });
   expect(target).not.toEqual(kitchenFit(8, 6).bounds);
 });
+
+it('PLAT-034 incoming tutorial includes its kitchen while outgoing picker is still drawn', () => {
+  const kitchen = { x: 92, y: 117.48, width: 1002, height: 721.52 };
+  const rail = { x: 1208, y: 55, width: 657, height: 970 };
+  const root = { querySelectorAll: () => [], querySelector: () => ({}) } as unknown as ParentNode;
+  const boxes = wokContentBounds(root, 1920, 1080, () => [kitchen, rail], 'tutorial');
+  expect(boxes).toContainEqual(kitchen);
+  const chip = adaptiveCorner(boxes);
+  expect(chip.corner).toBe('bottom-left');
+  expect(intersects(chip.rect, kitchen)).toBe(false);
+});
+
+it('PLAT-034 tutorial excludes real exiting-picker boxes before hidden is set', () => {
+  const picker = { closest: (selector: string) => selector === '.tr-cook-picker' ? {} : null,
+    getBoundingClientRect: () => ({ x: 55, y: 55, width: 1810, height: 970 }) };
+  const root = { querySelectorAll: () => [picker] } as unknown as ParentNode;
+  const kitchen = { x: 92, y: 117.48, width: 1002, height: 721.52 };
+  const rail = { x: 1208, y: 55, width: 657, height: 970 };
+  expect(wokContentBounds(root, 1920, 1080, () => [], 'pick')).toEqual([picker.getBoundingClientRect()]);
+  const boxes = wokContentBounds(root, 1920, 1080, () => [kitchen, rail], 'tutorial');
+  expect(boxes).toEqual([kitchen, rail]);
+  expect(adaptiveCorner(boxes)).toMatchObject({ corner: 'bottom-left', compact: false });
+});

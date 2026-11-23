@@ -115,7 +115,12 @@ export default async function productionChip(h) {
           await chooseLevel(h,leader);
           const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
           await readyPhones(phones,h.host);
-          await tutorial.waitFor(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+          await tutorial.waitFor();
+          await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          await clearance('first tutorial entry before settled measure');
+          await h.host.waitForTimeout(duration.slow);
+          await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
           await capture('wok-kaki-tutorial');
           await resizeViewport(h.host, { width: switchWidth, height: switchWidth * 1080 / 1920 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
           const strip = h.frameStrip(`tutorial-to-kitchen-chip-clearance-${String(switchWidth)}`, h.host, { frames: 10, everyMs: 150, checkFrame: async index => {

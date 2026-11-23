@@ -1,0 +1,15 @@
+TR-030 T-07 lower-outline containment obstruction
+Screenshot scale: 0.6310751376723215
+Disc stroke: radius 19.5, line width 3 board pixels (panels.ts).
+Screenshot annulus inner radius 11.359352478101787, outer radius 13.25257789111875, thickness 1.893225413016964.
+5x3 pixel-centre rectangle half extents 2,1 (weaker than full pixel coverage).
+Dense lower-half search step .01 screenshot pixel, x=-14..14 y=1..14:
+minimum violation 0.12935247810178652, at centre/radial bounds (-0.01, 12.23, 11.23, 13.381816020256743).
+No rectangle fits even under pixel-centre-only containment.
+Analytic necessary condition: a lower-half 5x3 pixel-centre rectangle
+inside outer radius R has all corners inside R and its top edge at radius >=r.
+At optimal horizontal centring, max possible minimum radius is sqrt(R^2-4)-2.
+Here sqrt(R^2-4)-2=11.100794661400105 < inner radius 11.359352478101787.
+Moving horizontally increases radial spread (width 4 exceeds height 2).
+Existing edge sampling includes pixels outside the outline; darkest-pixel selection
+can still find outline ink. Requiring all 15 pixels on the ring is stronger.

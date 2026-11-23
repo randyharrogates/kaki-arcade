@@ -8,18 +8,19 @@ import { clientRectToBoard } from '../../../packages/ui/src/board';
 import type { ContentBox } from '../../../packages/platform/src/game/presentation';
 /** PLAT-034: this game's visible DOM content, excluding outgoing surfaces. */
 export const contentSelectors = '.tr-level-select:not([hidden]) header, .tr-level-select:not([hidden]) .tr-level-card, .tr-level-select:not([hidden]) footer, .tr-tutorial:not([hidden]) .tr-tutorial-rail, .tr-tutorial:not([hidden]) .tr-tutorial-ring, .tr-cook-picker:not([hidden]) h1, .tr-cook-picker:not([hidden]) .tr-cook-hint, .tr-cook-picker:not([hidden]) .tr-cook-card, .tr-cook-picker:not([hidden]) .tr-cook-rail, .tr-cook-picker:not([hidden]) .tr-cook-team';
-export function measureContentBounds(root: ParentNode, width: number, height: number): ContentBox[] {
+export function measureContentBounds(root: ParentNode, width: number, height: number, phase?: string): ContentBox[] {
   return [...root.querySelectorAll(contentSelectors)].flatMap(element => {
     if (element.closest('[inert], [hidden]')) return [];
+    if (phase !== undefined && phase !== 'pick' && element.closest('.tr-cook-picker')) return [];
     const rect = element.getBoundingClientRect();
     return rect.width && rect.height ? [clientRectToBoard(rect, width, height)] : [];
   });
 }
 
 /** Picker content replaces raster bounds; tutorial content accompanies the kitchen. */
-export function wokContentBounds(root: ParentNode, width: number, height: number, raster: () => ContentBox[]): ContentBox[] {
-  const dom = measureContentBounds(root, width, height);
-  return root.querySelector('.tr-cook-picker:not([hidden]), .tr-level-select:not([hidden])') ? dom : [...dom, ...raster()];
+export function wokContentBounds(root: ParentNode, width: number, height: number, raster: () => ContentBox[], phase?: string): ContentBox[] {
+  const dom = measureContentBounds(root, width, height, phase);
+  return (phase === undefined ? root.querySelector('.tr-cook-picker:not([hidden]), .tr-level-select:not([hidden])') : phase === 'pick' || phase === 'level-select' || phase === 'level-back') ? dom : [...dom, ...raster()];
 }
 
 /** Raster bounds remain in board coordinates, including the full drawn kitchen and diagnostic line. */

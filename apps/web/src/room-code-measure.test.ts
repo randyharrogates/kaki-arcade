@@ -63,3 +63,12 @@ it('PLAT-034 provider content moves the chip to a free corner without overlap', 
   for (const box of boxes) expect(intersects(placement.rect, box)).toBe(false);
   registration.dispose();
 });
+
+it('PLAT-034 incoming tutorial cannot measure a registered outgoing picker', () => {
+  const registration = contentBoundsRegistration();
+  registration.register(() => [], 'pick:::');
+  expect(measureContent('tutorial:::')).toBeNull();
+  const kitchen = { x: 92, y: 117.48, width: 1002, height: 721.52 };
+  registration.register(() => [kitchen], 'tutorial:::');
+  expect(measureContent('tutorial:::')).toEqual([kitchen]);
+});

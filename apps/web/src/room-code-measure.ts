@@ -1,26 +1,28 @@
 import type { ContentBounds } from '@kaki/platform';
 let nextRegistration = 0, activeRegistration = 0;
+let providerKey: string | undefined;
 let provider: ContentBounds | null = null;
 const listeners = new Set<() => void>();
 /** PLAT-034: registration is a layout change, even when the provider is unchanged. */
-function registerContentBounds(next: ContentBounds | null) {
+function registerContentBounds(next: ContentBounds | null, key?: string) {
   provider = next;
+  providerKey = key;
   for (const listener of listeners) listener();
 }
 export function subscribeContentBounds(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
-export function measureContent() { return provider?.() ?? null; }
+export function measureContent(key?: string) { return key !== undefined && providerKey !== undefined && key !== providerKey ? null : provider?.() ?? null; }
 
 /** An outgoing or asynchronously cancelled screen cannot clear its replacement. */
 export function contentBoundsRegistration() {
   const id = ++nextRegistration;
   let disposed = false;
-  const register = (next: ContentBounds | null) => {
+  const register = (next: ContentBounds | null, key?: string) => {
     if (disposed || id < activeRegistration) return;
     activeRegistration = id;
-    registerContentBounds(next);
+    registerContentBounds(next, key);
   };
   return { register,
     activate() { if (id > activeRegistration) { activeRegistration = id; registerContentBounds(null); } },

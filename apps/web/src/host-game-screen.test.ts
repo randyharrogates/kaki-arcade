@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { measureContent, contentBoundsRegistration } from './room-code-measure';
 import type { VNode } from 'preact';
 import { HostGameScreen } from './host-game-screen';
 import type { MountedHostScreen, ScreenProps } from './session-adapter';
@@ -7,7 +8,12 @@ const hooks = vi.hoisted(() => ({ loading: true, slots: [] as unknown[], index: 
 vi.mock('preact/hooks', () => ({
   useState: () => [hooks.loading, vi.fn()],
   useRef: (initial: unknown) => hooks.slots[hooks.index++] ?? (hooks.slots[hooks.index - 1] = { current: initial }),
-  useMemo: (make: () => unknown) => hooks.slots[hooks.index++] ?? (hooks.slots[hooks.index - 1] = make()),
+  useMemo: (make: () => unknown, deps: unknown[]) => {
+    const index = hooks.index++;
+    const old = hooks.slots[index] as { deps: unknown[]; value: unknown } | undefined;
+    if (old && deps.every((value, i) => Object.is(value, old.deps[i]))) return old.value;
+    const value = make(); hooks.slots[index] = { deps, value }; return value;
+  },
   useCallback: (fn: unknown) => hooks.slots[hooks.index++] ?? (hooks.slots[hooks.index - 1] = fn),
   useLayoutEffect: (effect: () => undefined | (() => void)) => { hooks.effects.push(effect); },
 }));
@@ -95,4 +101,31 @@ it('PERF-001 unmount hides and pauses immediately while deferring destruction', 
   expect(screen.destroy).not.toHaveBeenCalled();
   frames.shift()?.(); frames.shift()?.(); expect(screen.destroy).not.toHaveBeenCalled();
   idle.shift()?.(); expect(screen.destroy).toHaveBeenCalledOnce(); expect(nodes[1]?.remove).toHaveBeenCalledOnce();
+});
+
+it('PLAT-034 real view fields register incoming keys including tutorial steps without a DOM', () => {
+  const Screen = () => null;
+  const boxes = [{ x: 92, y: 117, width: 1002, height: 722 }];
+  const render = (view: unknown) => {
+    hooks.index = 0;
+    return (HostGameScreen({ Screen, view: view as never, width: 1920, height: 1080 }).props as ScreenProps).contentBounds;
+  };
+  try {
+    const pick = render({ phase: 'pick' });
+    pick?.(() => []);
+    expect(measureContent('pick:::')).toEqual([]);
+    const tutorial = render({ phase: 'tutorial', round: 1, tutorial: { step: 0 } });
+    expect(measureContent('tutorial:1::0')).toBeNull();
+    tutorial?.(() => boxes);
+    expect(measureContent('tutorial:1::0')).toEqual(boxes);
+    expect(render({ phase: 'tutorial', round: 1, tutorial: { step: 0 }, tick: 123 })).toBe(tutorial);
+    const step = render({ phase: 'tutorial', round: 1, tutorial: { step: 1 } });
+    expect(step).not.toBe(tutorial);
+    step?.(() => boxes);
+    expect(measureContent('tutorial:1::0')).toBeNull();
+    expect(measureContent('tutorial:1::1')).toEqual(boxes);
+    render({ phase: 'question', round: 2, question: { id: 'q3' } })?.(() => boxes);
+    expect(measureContent('question:2:q3:')).toEqual(boxes);
+    expect(measureContent('tutorial:1::1')).toBeNull();
+  } finally { contentBoundsRegistration().register(null); }
 });
