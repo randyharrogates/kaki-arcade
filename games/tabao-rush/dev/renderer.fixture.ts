@@ -50,10 +50,10 @@ function fixture(name:string,at=0){
   if(versus)state={...state,cooks:state.cooks.map((c,i)=>{
     if(i!==4)return c;
     // Seat 5 used to start on the solid centre divider.
-    const tile=state.level.tiles.findIndex((t,tile)=>t.kind==='floor'&&Math.floor(tile/state.level.width)===3&&tile%state.level.width>=Math.floor(c.x));
+    const tile=state.level.tiles.findIndex((t,tile)=>t.kind==='floor'&&tile%state.level.width<state.level.width/2&&state.cooks.every((other,j)=>j===i||Math.hypot(tile%state.level.width+0.5-other.x,Math.floor(tile/state.level.width)+0.5-other.y)>=0.8));
     return tile<0?c:{...c,x:tile%state.level.width+0.5,y:Math.floor(tile/state.level.width)+0.5};
   })};
-  if(name==='carry-walk'||name==='showcase')for(const c of state.cooks)items.push({id:items.length+100,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:c.id}});
+  if(name==='carry-walk'||name==='showcase')for(const c of state.cooks)if(name!=='showcase'||c.id!==players[0]?.id)items.push({id:items.length+100,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:c.id}});
   if(name==='showcase')items.push({id:200,kind:'chopped',ingredient:'cucumber',place:{kind:'flight',start:{x:2,y:3},end:{x:6.5,y:3.5},rest:{kind:'floor',tile:3*state.level.width+6},startStep:120,duration:23,thrower:players[0]?.id ?? ''}});
   if(name==='carry-walk')state={...state,cooks:state.cooks.map(c=>({...c,vx:3}))};
   const stations={...state.stations};

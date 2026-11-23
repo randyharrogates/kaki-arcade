@@ -1,3 +1,4 @@
+import type { Item } from '../src/rules/state';
 import { readFileSync } from 'node:fs';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { glyphWidths } from './text-widths.fixture';
@@ -505,12 +506,30 @@ it('TR-001 keeps real full-detail kitchen items the same size on half hosts',asy
     const released=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
     const releaseX=released.x,releaseY=released.y,releaseScale=released.scale.x;
     const releaseBadge=required(stage.children.find(s=>s.visible&&s.zIndex===30000+projectY(cook.y,view.level.height)));
-    expect(releaseBadge.y+55/2+21).toBeLessThanOrEqual(released.y-8);
+    const initialBadgeY=releaseBadge.y;
+    expect(initialBadgeY+55/2+21).toBeLessThanOrEqual(released.y-8);
     screen?.update({view:{...flight,cooks:flight.cooks.map(c=>({...c,x:c.x+1,y:c.y+1,facing:4 as const}))},width:1920,height:1080});
     const latched=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
     expect([latched.x,latched.y,latched.scale.x]).toEqual([releaseX,releaseY,releaseScale]);
     expect(latched.x+frame.rect[2]*latched.scale.x/2).toBeCloseTo(projectX(cook.x,view.level.width)+21);
     expect(latched.y+frame.rect[3]*latched.scale.x/2).toBeCloseTo(projectY(cook.y,view.level.height)-131);
+    // Sweep the continuous release arc: the release badge reserves its peak
+    // while the item overlaps it, even between integer simulation steps.
+    let peak=Infinity;
+    for(let step=0;step<=15;step+=0.125){
+      screen?.update({view:{...flight,tick:flight.tick+step},width:1920,height:1080});
+      const flying=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
+      const badgeX=projectX(cook.x,view.level.width);
+      if(flying.x<=badgeX+21&&flying.x+frame.rect[2]*flying.scale.x>=badgeX-21)peak=Math.min(peak,flying.y);
+    }
+    expect(initialBadgeY+55/2+21).toBeLessThanOrEqual(peak-8+1e-8);
+    const later={...flight,tick:flight.tick+14};
+    screen?.update({view:{...later,items:[]},width:1920,height:1080});
+    const normalBadgeY=releaseBadge.y;
+    screen?.update({view:later,width:1920,height:1080});
+    const clear=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
+    expect(clear.x).toBeGreaterThan(projectX(cook.x,view.level.width)+21);
+    expect(releaseBadge.y).toBe(normalBadgeY);
     screen?.destroy();
   }
   const width=frame.rect[2]*Math.min(89/frame.rect[2],89/frame.rect[3]);
@@ -646,7 +665,13 @@ it('TR-034 mounted badges clear real held compositions across every carry facing
   const models=createItemModels(assets);
   const state=required(loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state);
   const base={...tabaoRush.publicView(state) as View,tick:0,orderEvents:[]};
-  const items=[{id:1,kind:'raw' as const,ingredient:'chicken' as const,place:{kind:'held' as const,cook:'a'}},...servedDishes().map(i=>({...i,place:{kind:'held' as const,cook:'a'}}))];
+  const items:Item[]=[
+    {id:1,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:'a'}},
+    ...(['extinguisher','plate','chopped'] as const).map((kind,i)=>({id:10+i,kind,...(kind==='chopped'?{ingredient:'cucumber' as const}:{}),place:{kind:'held' as const,cook:'a'}})),
+    {id:20,kind:'plate',container:'cup',place:{kind:'held',cook:'a'}},
+    {id:21,kind:'plate',container:'cup',contents:[{id:22,kind:'cooked',ingredient:'kopi'}],place:{kind:'held',cook:'a'}},
+    ...servedDishes().map(i=>({...i,place:{kind:'held' as const,cook:'a'}})),
+  ];
   const screen=required(await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view:{...base,items:[required(items[0])]},width:1920,height:1080},()=>false));
   const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
   const bodies=manifest.atlases.filter(a=>a.set==='tabao-rush-cook-body').flatMap(a=>Object.entries(a.frames)).filter(([id])=>/^carry-walk-[a-z]+-\d+$/.test(id));

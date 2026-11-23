@@ -17,7 +17,7 @@ import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { PLAQUE_Y, CARD_LAYOUT, createPanels } from './panels';
+import { PLAQUE_Y, CARD_LAYOUT, MARKER_OUTER_RADIUS, createPanels } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
@@ -168,6 +168,55 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     for(let i=0;i<releaseAnchors.length;i++){const entry=releaseAnchors[i];if(entry?.id===id)return entry;if(entry?.id===-1)free=i;}
     const entry=releaseAnchors[free];if(entry){entry.id=id;entry.handHeight=0;entry.heldScale=1;entry.centre=0;}return entry;
   }
+  // Each extent and the composition top are quadratic in flight progress. Split
+  // horizontal motion at its turning point, then solve each monotonic overlap
+  // interval. Reserve the minimum top across those intervals, including vertices.
+  function flightBadgeTop(item:Item, badgeX:number, handHeight:number, heldScale:number, centre:number, left:number, right:number, top:number){
+    if(item.place.kind!=='flight')return Infinity;
+    const flight=item.place, dx=worldX(flight.end.x)-worldX(flight.start.x);
+    const dy=worldY(flight.end.y)-worldY(flight.start.y);
+    const x0=worldX(flight.start.x), y0=worldY(flight.start.y);
+    const shift=-centre*heldScale;
+    const lq=shift+left*(heldScale-1),rq=shift+right*(heldScale-1);
+    const tq=-handHeight+top*(heldScale-1);
+    const qa=4*TILE+tq,qb=dy-4*TILE-2*tq,qc=y0+top+tq;
+    const end=Math.min(1,15/flight.duration);
+    let highest=Infinity;
+    // Both edges have the same turning point only when their scale is fixed;
+    // split at both vertices to keep every interval monotonic.
+    const lv=lq===0?-1:1-dx/(2*lq),rv=rq===0?-1:1-dx/(2*rq);
+    let start=0;
+    while(start<end){
+      let stop=end;
+      if(lv>start&&lv<stop)stop=lv;
+      if(rv>start&&rv<stop)stop=rv;
+      let lo=start,hi=stop;
+      for(let edge=0;edge<2;edge++){
+        const q=edge===0?lq:rq,base=edge===0?left:right;
+        const bound=badgeX+(edge===0?MARKER_OUTER_RADIUS:-MARKER_OUTER_RADIUS);
+        const v0=x0+dx*lo+base+q*(1-lo)*(1-lo);
+        const v1=x0+dx*hi+base+q*(1-hi)*(1-hi);
+        const ok0=edge===0?v0<=bound:v0>=bound,ok1=edge===0?v1<=bound:v1>=bound;
+        if(!ok0&&!ok1){lo=hi+1;break;}
+        if(ok0!==ok1){
+          let a=lo,b=hi;
+          for(let n=0;n<40;n++){
+            const mid=(a+b)/2,value=x0+dx*mid+base+q*(1-mid)*(1-mid);
+            const ok=edge===0?value<=bound:value>=bound;
+            if(ok===ok0)a=mid;else b=mid;
+          }
+          if(ok0)hi=(a+b)/2;else lo=(a+b)/2;
+        }
+      }
+      if(lo<=hi){
+        highest=Math.min(highest,qa*lo*lo+qb*lo+qc,qa*hi*hi+qb*hi+qc);
+        const peak=-qb/(2*qa);
+        if(qa>0&&peak>lo&&peak<hi)highest=Math.min(highest,qa*peak*peak+qb*peak+qc);
+      }
+      start=stop;
+    }
+    return highest;
+  }
   const poseBuffer = { x: 0, y: 0, height: 0, release: 0 };
   const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean; heldScale:number; centre:number; depthOffset:number; publishScale:number }>(
     pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false, heldScale:1, centre:0, depthOffset:0, publishScale:1 }));
@@ -232,7 +281,12 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         x=groundX-centre*heldScale*pose.release*pose.release; y=groundY-height; controlled=true;
         if(view.tick-item.place.startStep<15){
           const thrower=cookIndex(item.place.thrower),model=itemModels(item);
-          if(thrower>=0)heldTops[thrower]=Math.min(heldTops[thrower] ?? Infinity,y+model.top*flightScale(heldScale,pose.release));
+          const cook=view.cooks[thrower],fit=flightScale(heldScale,pose.release);
+          if(cook){
+            const badgeX=worldX(cook.x);
+            if(x+model.left*fit<=badgeX+MARKER_OUTER_RADIUS&&x+model.right*fit>=badgeX-MARKER_OUTER_RADIUS)
+              heldTops[thrower]=Math.min(heldTops[thrower] ?? Infinity,flightBadgeTop(item,badgeX,handHeight,heldScale,centre,model.left,model.right,model.top));
+          }
         }
       } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=space[13];y-=space[34];} }
       const begin=pool.used;

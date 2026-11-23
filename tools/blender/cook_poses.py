@@ -27,7 +27,7 @@ ZERO = (0., 0., 0.)
 ONE = (1., 1., 1.)
 REST = {bone: (ZERO, ZERO, ONE) for bone in BONES}
 # Arms rotate forward around their local X axis (bones point along world Z).
-# D-455 / TR-034: production two-handed overhead grip (A).
+# D-455 / TR-034: fixed two-handed grip. A overhead; B reaches forward.
 CARRY = dict(REST, arm_l=(ZERO, (0., 0., 3.35), (1., 3., 1.)),
              arm_r=(ZERO, (0., 0., -3.35), (1., 3., 1.)))
 
