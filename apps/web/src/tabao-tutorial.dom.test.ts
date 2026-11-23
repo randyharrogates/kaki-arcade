@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
+import { TUTORIAL_STEPS } from '../../../games/tabao-rush/src/rules/tutorial';
 it('TR-055 TV rail and phone guidance fit every required viewport with reduced motion', async () => {
   const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
   const entry = path('./tutorial-dom.fixture.ts');
@@ -35,7 +36,8 @@ it('TR-055 TV rail and phone guidance fit every required viewport with reduced m
       await page.addScriptTag({ type: 'module', content: chunk.code });
       await page.waitForFunction(() => Reflect.has(window, 'draw'));
       let leaderHeaderHeight: number | undefined;
-      for (let step = 0; step < 4; step++) {
+      // TR-055 guided satay has nine actions; TV overview rows group plating actions.
+      for (let step = 0; step < TUTORIAL_STEPS.length; step++) {
         for (const leader of width < 1000 ? [true, false] : [true]) {
           await page.evaluate(({ step, phone, leader }) => { (Reflect.get(window, 'draw') as (s: number, p: boolean, l: boolean) => void)(step, phone, leader); }, { step, phone: width < 1000, leader });
           if (width < 1000) {
@@ -55,19 +57,19 @@ it('TR-055 TV rail and phone guidance fit every required viewport with reduced m
               expect(skip.width).toBeGreaterThanOrEqual(89);
               expect(skip.inside).toBe(true);
             } else expect(headerHeight).toBe(leaderHeaderHeight);
-            expect(await page.locator('[data-highlighted="true"]').getAttribute('data-part')).toBe(['move', 'cross', 'circle', 'cross'][step]);
-            expect(await page.locator('.ka-controller-heading').textContent()).toBe(`Step ${String(step + 1)} of 4`);
+            expect(await page.locator('[data-highlighted="true"]').getAttribute('data-part')).toBe(TUTORIAL_STEPS[step]?.control);
+            expect(await page.locator('.ka-controller-heading').textContent()).toBe(`Step ${String(step + 1)} of ${String(TUTORIAL_STEPS.length)}`);
             // T-09 (CTRL-008, D-287): the game heading sits beside the connection status, which keeps its own element.
             expect(await page.locator('.ka-controller-word').textContent()).toBe('Connected');
             expect(await page.getByRole('button', { name: 'Skip tutorial', exact: true }).count()).toBe(leader ? 1 : 0);
             expect(await page.locator('.ka-layout-face').count()).toBe(4);
             expect(await page.locator('.ka-layout-face').evaluateAll(nodes => nodes.every(n => { const r = n.getBoundingClientRect(); return r.width >= (innerWidth >= 844 ? 110 : 89) - 1 && r.height >= 89; }))).toBe(true);
           } else {
-            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: Skip on your phone');
+            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: Skip at the top of your phone');
             await page.evaluate(step => { (Reflect.get(window, 'draw') as (s: number, p: boolean, l: boolean, local: boolean) => void)(step, false, true, true); }, step);
             expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: press K or Back to skip');
             expect(await page.locator('.tr-tutorial-titles h1').count()).toBe(1);
-            expect(await page.locator('.tr-tutorial-steps [data-state="done"]').count()).toBe(step);
+            expect(await page.locator('.tr-tutorial-steps [data-state="done"]').count()).toBe(TUTORIAL_STEPS[step]?.group);
             const rail = await page.locator('.tr-tutorial-rail').boundingBox();
             expect(rail?.y).toBeCloseTo(55 * width / 1920); expect((rail?.x ?? 0) / width).toBeCloseTo(1208 / 1920);
             expect(await page.locator('.tr-tutorial-main').evaluate(n => getComputedStyle(n).borderWidth)).toBe('8px');

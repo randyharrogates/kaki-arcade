@@ -88,6 +88,7 @@ it('TR-055 TR-041 exports the actual tutorial tiles and registers its kopitiam b
   expect(config.sets[0]).toMatchObject({ id: 'tabao-rush-level-tutorial', look: 'terrazzo', levelSource: 'tabao-rush/levels/tutorial.json' });
   expect(config.renders[0]).toMatchObject({ timeoutSeconds: 600, args: ['--level', 'tutorial', '--look', 'terrazzo'] });
   expect(Object.keys(config.rounds)).toEqual(['tutorial']);
+  expect(source.stations).toContainEqual({ id: 'cucumber', tile: 30, kind: 'crate', ingredient: 'cucumber', facing: 2 });
   expect(source.stations).toContainEqual({ id: 'tutorial-serving', tile: 14, kind: 'serving', facing: 2 });
   for (const arena of ARENAS) expect(config.rounds[arena.id]).toBeUndefined();
 });

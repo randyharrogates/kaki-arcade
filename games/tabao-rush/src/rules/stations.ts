@@ -1,3 +1,4 @@
+import { TUTORIAL_SERVE_STEP } from './tutorial-constants';
 import { arriveOrders, completeOrder, kitchenId } from './orders';
 import { secondsToSteps } from '@kaki/platform';
 import type { Cook, Item, Station, StationType, TabaoState } from './state';
@@ -117,9 +118,14 @@ export function stationCross(state: TabaoState, cook: Cook): TabaoState {
   const station = state.stations?.[tile];
   if (!station || station.fire) return state;
   if (station.type === 'serving' && held) {
-    // TR-055: practice portions need no recipe or order; accept them at the real serving station.
-    if (state.phase === 'tutorial') return state.tutorial?.step === 3 && held.kind === 'chopped' && held.ingredient === 'cucumber'
-      ? { ...state, inventory: { ...state.inventory, held: { ...state.inventory.held, [cook.id]: undefined } } } : state;
+    // TR-055 practice uses the real recipe, without scoring or requiring an order/return counter.
+    if (state.phase === 'tutorial') {
+      const result = checkRecipe(held);
+      if (state.tutorial?.step !== TUTORIAL_SERVE_STEP || !('dish' in result) || result.dish !== 'satay') return state;
+      const seat = state.players.find(player => player.id === cook.id)?.seat ?? 0;
+      return { ...state, inventory: { ...state.inventory, held: { ...state.inventory.held, [cook.id]: undefined } },
+        serviceEvents: [...(state.serviceEvents ?? []), { type: 'served', dish: result.dish, cook: cook.id, seat, step: state.tick, counter: tile }] };
+    }
     state = state.kitchens ? state : arriveOrders(state);
     const kitchen = kitchenId(station.kitchen);
     const result = checkRecipe(held, state.kitchens?.find((k) => k.id === kitchen)?.orders.map((o) => o.dish) ?? []);

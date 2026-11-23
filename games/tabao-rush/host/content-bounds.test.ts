@@ -1,9 +1,14 @@
+import { LEVELS, ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
+import { compileLevel } from '../src/levels/loader';
 import { adaptiveCorner, intersects } from '../../../apps/web/src/room-code-layout';
-import { CARD_LAYOUT } from './panels';
-import { GOLD_BOX, orderX, VERSUS_CARD_WIDTH } from './versus-model';
-import { space } from '../../../packages/ui/src/scale';
+import { panelContentReservations } from './panels';
+import { TILE, DEPTH, projectY } from './model';
+import { versusProjectY } from './versus-model';
+import { cueLayout } from './station-cue';
+import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
+import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
 import { expect, it, vi } from 'vitest';
-import { contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
+import { tvTopReservations, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
   const element = { closest: vi.fn<(selector: string) => object | null>(() => null), getBoundingClientRect: () => ({ x: 200, y: 100, width: 80, height: 40 }) };
   const root = { querySelectorAll: (selectors: string) => selectors.includes(selector) ? [element] : [] } as unknown as ParentNode;
@@ -65,44 +70,53 @@ it('TR-058 PLAT-034 publishes separate score chips rather than the HUD enclosing
   expect(rasterContentBounds([hud],background,{x:300,y:300,width:1320,height:500})).not.toContainEqual(red.getBounds());
 });
 
-it('TR-058 PLAT-034 reserves both complete order rows, clock and full score chips before any orders arrive',()=>{
-  const boxes=hudContentBounds(true,CARD_LAYOUT,[377,377,377]);
-  expect(boxes).toEqual([
-    {x:55,y:881,width:772,height:144},{x:1093,y:881,width:772,height:144},
-    {x:848,y:923,width:224,height:102},
-    {x:55,y:55,width:377,height:89},{x:1488,y:55,width:377,height:89},
-  ]);
-  const obstacles=[...boxes,{x:180,y:165,width:1560,height:708},{x:55,y:34,width:960,height:21}];
-  const placement=adaptiveCorner(obstacles);
-  expect(placement).toMatchObject({compact:true,fallback:false,rect:{x:848,y:55,width:301,height:89}});
-  for(const box of obstacles) expect(intersects(placement.rect,box)).toBe(false);
-  for(const kitchen of [0,1]) for(let index=0;index<5;index++) {
-    const slot={x:orderX(true,kitchen,index),y:CARD_LAYOUT.y,width:VERSUS_CARD_WIDTH,height:CARD_LAYOUT.height};
-    expect(boxes.some(box=>box.x<=slot.x&&box.x+box.width>=slot.x+slot.width&&box.y===slot.y&&box.height===slot.height)).toBe(true);
-    expect(placement.rect.y+placement.rect.height+space[21]).toBeLessThanOrEqual(slot.y);
-  }
-  expect(1488-placement.rect.x-placement.rect.width).toBeGreaterThanOrEqual(space[21]);
-  expect(placement.rect.x-(55+377)).toBeGreaterThanOrEqual(space[21]);
-});
-it('PLAT-034 reserves all six co-op slots and the HUD without moving a clear top-right code',()=>{
-  const boxes=hudContentBounds(false,CARD_LAYOUT,[377,377,377]);
-  expect(boxes[0]).toEqual({x:55,y:881,width:1133,height:144});
-  expect(boxes.slice(1)).toEqual([
-    {x:708,y:923,width:377,height:102},{x:1098,y:923,width:377,height:102},{x:1488,y:923,width:377,height:102},
-  ]);
-  const floor={x:360,y:199,width:1200,height:627};
-  const before=adaptiveCorner([floor,{...CARD_LAYOUT}]);
-  expect(adaptiveCorner([floor,...boxes])).toEqual(before);
+it.each([false,true])('TR-032 actual card, HUD, team, gold and badge reservations keep the 55px safe margin (%s)',versus=>{
+  const boxes=panelContentReservations(versus,true);
+  for(const b of boxes){expect(b.x).toBeGreaterThanOrEqual(55);expect(b.y).toBeGreaterThanOrEqual(55);expect(b.x+b.width).toBeLessThanOrEqual(1865);expect(b.y+b.height).toBeLessThanOrEqual(1025);}
+  for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a&&b)expect(intersects(a,b)).toBe(false);}
+  const card=cardLayout(versus);expect(boxes).toContainEqual({x:card.x,y:card.y,width:card.count*card.width+(card.count-1)*card.gap,height:card.height});
 });
 
-it('TR-058 PLAT-002 PLAT-034 reserves the full future gold plaque with 21px clearance only in gold arenas',()=>{
-  const ordinary=hudContentBounds(true,CARD_LAYOUT,[377,377,377]);
-  const boxes=hudContentBounds(true,CARD_LAYOUT,[377,377,377],true);
-  expect(boxes.slice(0,-1)).toEqual(ordinary);
-  expect(boxes.at(-1)).toEqual({x:822,y:34,width:276,height:131});
-  expect(hudContentBounds(false,CARD_LAYOUT,[377,377,377],true)).toEqual(hudContentBounds(false,CARD_LAYOUT,[377,377,377]));
-  const placement=adaptiveCorner([...boxes,{x:180,y:165,width:1560,height:708},{x:55,y:34,width:960,height:21}]);
-  expect(placement).toMatchObject({compact:true,fallback:false});
-  for(const box of boxes) expect(intersects(placement.rect,box)).toBe(false);
-  expect(placement.rect.x+placement.rect.width+space[21]<=GOLD_BOX.x || placement.rect.x>=GOLD_BOX.x+GOLD_BOX.width+space[21] || placement.rect.y+placement.rect.height+space[21]<=GOLD_BOX.y || placement.rect.y>=GOLD_BOX.y+GOLD_BOX.height+space[21]).toBe(true);
+it('TR-032 every kitchen including the tallest fits above the card row in board coordinates',()=>{
+  const scales:number[]=[];
+  for(const definition of [...LEVELS,...ARENAS,FULL_KITCHEN]) for(const versus of [false,true]) {
+    const level=compileLevel(definition),fit=kitchenFit(level.width,level.height,versus);
+    {
+      for(const viewport of [1920,1280]) {
+      const factor=viewport/1920,b=fit.bounds;
+      const cue=cueLayout(),pivotY=(cue.plaque.y+cue.bar.y+cue.bar.height)/2;
+      const northCue=pivotY+(cue.plaque.y-pivotY)*PULSE_SCALE;
+      for(let tile=0;tile<level.tiles.length;tile++)if(level.tiles[tile]?.kind==='station') {
+        const y=(versus?versusProjectY:projectY)(Math.floor(tile/level.width),level.height);
+        expect((y+northCue)*fit.scale+fit.y,level.id).toBeGreaterThanOrEqual(b.y);
+        expect((y+TILE*DEPTH)*fit.scale+fit.y,level.id).toBeLessThanOrEqual(b.y+b.height);
+      }
+      for(const box of tvTopReservations(versus))for(let index=0;index<(versus?2:3);index++) {
+        const x=cardPosition(versus,versus?index:0,versus?0:index);
+        expect(intersects(box,{x,y:cardLayout(versus).y,width:cardLayout(versus).width,height:cardLayout(versus).height})).toBe(false);
+      }
+      // D-460 preserves the kitchen scale floor with two complete chip rows.
+      scales.push(fit.scale);expect(fit.scale).toBeGreaterThanOrEqual(versus?0.96:0.94);
+      for(const box of tvTopReservations(versus))expect(intersects(b,box),level.id).toBe(false);
+      const obstacles=[b,...tvTopReservations(versus),...panelContentReservations(versus,true)];
+      const room=adaptiveCorner(obstacles);
+      expect('fallback' in room && room.fallback,JSON.stringify({level:level.id,versus,obstacles})).toBe(false);
+      for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
+      expect(room.rect).toEqual(roomSlot(versus));
+      // Worst case: gold, both teams, room chip and score feedback coexist.
+      const simultaneous=[b,...panelContentReservations(versus,true),room.rect,...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))];
+      const scaled=simultaneous.map(box=>({x:box.x*factor,y:box.y*factor,width:box.width*factor,height:box.height*factor}));
+      for(let i=0;i<scaled.length;i++)for(let j=i+1;j<scaled.length;j++){const a=scaled[i],b=scaled[j];if(a&&b)expect(intersects(a,b),`${level.id} ${String(viewport)} simultaneous ${String(i)}/${String(j)}`).toBe(false);}
+
+      for(const team of versus?[0,1]:[0]) {
+        const pop=scorePopPlacement(versus,team);
+        for(const box of [...obstacles,room.rect])expect(intersects(pop,box),level.id+' pop').toBe(false);
+      }
+      expect(b.y*factor,level.id).toBeGreaterThanOrEqual(60*factor-1e-9);
+      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((cardLayout(versus).y-5)*factor+1e-9);
+      expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
+      expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1865*factor+1e-9);
+    }}
+  }
+  expect(Math.min(...scales)).toBeGreaterThanOrEqual(0.94);
 });

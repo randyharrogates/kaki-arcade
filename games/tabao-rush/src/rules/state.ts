@@ -24,11 +24,12 @@ export type Tile =
   | { readonly kind: 'floor' }
   | { readonly kind: 'wall' }
   | { readonly kind: 'counter'; readonly label?: string }
-  | { readonly kind: 'station'; readonly stationId: string; readonly ingredient?: string; readonly kitchen?: string; readonly container?: Container; readonly stationType?: StationType; readonly stock?: number; readonly facing?: Facing };
+  | { readonly kind: 'station'; readonly stationId: string; readonly ingredient?: string; /** Display-only full-width tutorial plaque; guarded by ring clearance. */ readonly isolatedCrateLabel?: boolean; readonly kitchen?: string; readonly container?: Container; readonly stationType?: StationType; readonly stock?: number; readonly facing?: Facing };
 
 export interface Level {
   /** Optional clearance beside neighbouring tutorial labels (TR-055). */
   readonly labelInset?: number;
+  readonly insetCrateLabels?: boolean;
   readonly venue?: 'kopitiam' | 'hawker centre' | 'pasar malam' | 'zi char';
   readonly id: string;
   readonly name?: string;

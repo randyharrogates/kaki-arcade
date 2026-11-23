@@ -1,20 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { tutorialOutline, TUTORIAL_OFFSET } from './tutorial';
-import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
+import { TUTORIAL_LEVEL, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
-import { labelOrigin } from './text';
+import { isolatedTutorialCrate, labelOrigin } from './text';
 import { space } from '../../../packages/ui/src/scale';
 
 const css = readFileSync(new URL('./tutorial.css', import.meta.url), 'utf8');
-it.each([0, 1, 2, 3])('clears projected tiles and the Chop label band at step %s (TR-055)', step => {
+it.each([0, 1, 2, 3, 4, 5, 6, 7, 8])('clears projected tiles and the Chop label band at step %s (TR-055)', step => {
   const box = tutorialOutline(step, TUTORIAL_LEVEL);
-  const tile = [30, 10, 11, 14][step] ?? 30;
-  const outset = space[8];
+  const tile = TUTORIAL_TARGETS[step] ?? 9;
+  const outset = step === 3 ? space[21] : space[8];
   expect(box.x).toBe(projectX(tile % 8, 8) - TUTORIAL_OFFSET - outset);
   expect(box.y).toBe(projectY(Math.floor(tile / 8), 6) - outset);
-  expect(box.width).toBe(TILE * (step === 2 ? 3 : 1) + 2 * outset);
-  expect(box.height).toBeCloseTo(TILE * DEPTH + 2 * outset + (step === 2 ? space[13] : 0));
+  expect(box.width).toBe(TILE * ((step === 1 || step === 4) ? 3 : 1) + 2 * outset);
+  expect(box.height).toBeCloseTo(TILE * DEPTH + 2 * outset + (TUTORIAL_LEVEL.tiles[tile]?.kind==='station'&&!TUTORIAL_LEVEL.tiles[tile].ingredient ? space[13] : 0));
   expect(css).toContain('border-radius:var(--ka-radius-corner)');
 });
 it('reserves the same border and padding for every row and uses 34 px for the hint (TR-055)', () => {
@@ -24,11 +24,11 @@ it('reserves the same border and padding for every row and uses 34 px for the hi
   expect(row).toContain('padding-left:var(--ka-space-8)');
   expect(current).toBe(' color:var(--ka-panel-ink); border-left-color:var(--ka-highlight); ');
   expect(css).toContain('.tr-tutorial-hint { font-size:var(--ka-type-34)');
-  expect(css).toContain('font:var(--ka-type-21) var(--ka-font-body)');
+  expect(css).toContain('.tr-tutorial-count, .tr-tutorial-hint { font:var(--ka-type-34) var(--ka-font-body)');
 });
 
 it('keeps the Chop baseline and a 13 px descender band inside the stroke (TR-055 / D-311)', () => {
-  const box = tutorialOutline(2, TUTORIAL_LEVEL);
+  const box = tutorialOutline(1, TUTORIAL_LEVEL);
   for (const tile of [11, 12, 13]) {
     const origin = labelOrigin(TUTORIAL_LEVEL, tile, 'station');
     const x = projectX(tile % 8, 8) - TUTORIAL_OFFSET;
@@ -40,3 +40,57 @@ it('keeps the Chop baseline and a 13 px descender band inside the stroke (TR-055
     }
   }
 });
+
+it('TR-055 overview uses the Grill plaque and D-459 names the header Skip',()=>{
+  const source=readFileSync(new URL('./tutorial.ts',import.meta.url),'utf8');
+  expect(source).toContain("['Pick up satay', 'Chop', 'Grill', 'Plate', 'Serve']");
+  expect(source).toContain('Leader: Skip at the top of your phone');
+});
+
+import { nameText } from './text';
+import { glyphWidths } from './text-widths.fixture';
+import { stationLabel } from '../src/rules/route';
+it('TR-055 every tutorial label clears every target ring stroke and keeps descenders in its band',()=>{
+ for(let step=0;step<TUTORIAL_TARGETS.length;step++){
+  const ring=tutorialOutline(step,TUTORIAL_LEVEL),stroke=space[8];
+  const edges=[{x:ring.x,y:ring.y,width:ring.width,height:stroke},{x:ring.x,y:ring.y+ring.height-stroke,width:ring.width,height:stroke},{x:ring.x,y:ring.y,width:stroke,height:ring.height},{x:ring.x+ring.width-stroke,y:ring.y,width:stroke,height:ring.height}];
+  for(let tile=0;tile<TUTORIAL_LEVEL.tiles.length;tile++){
+   const entry=TUTORIAL_LEVEL.tiles[tile];if(entry?.kind!=='station')continue;
+   const origin=labelOrigin(TUTORIAL_LEVEL,tile,entry.ingredient?'ingredient':'station'),name=stationLabel(TUTORIAL_LEVEL,tile);
+   const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[String(parseFloat(this.font))]?.[c] ?? 34),0)};},fillText(value:string,x:number,y:number,maxWidth?:number){
+    expect(maxWidth,name+" "+this.font+" "+String(this.measureText(value).width)).toBeUndefined();expect(this.measureText(value).width).toBeLessThanOrEqual(origin.width);
+    const size=parseFloat(this.font),ink={x:projectX(tile%TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.width)-TUTORIAL_OFFSET+x,y:projectY(Math.floor(tile/TUTORIAL_LEVEL.width),TUTORIAL_LEVEL.height)+y-size,width:this.measureText(value).width,height:size+space[13]};
+    for(const edge of edges){
+     const gap=Math.max(edge.x-(ink.x+ink.width),ink.x-(edge.x+edge.width),edge.y-(ink.y+ink.height),ink.y-(edge.y+edge.height));
+     expect(gap,`step ${String(step)} label ${name}`).toBeGreaterThanOrEqual(space[13]);
+    }
+    expect(y+space[13]).toBeLessThanOrEqual(entry.ingredient?TILE*DEPTH:100+space[13]);
+   }};
+   nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
+   if(entry.ingredient==='cucumber'){
+    expect(name).toBe('Cucumber');
+    const ordinaryLevel={...TUTORIAL_LEVEL};delete ordinaryLevel.labelInset;delete ordinaryLevel.insetCrateLabels;
+    expect(origin).toEqual(labelOrigin(ordinaryLevel,tile,'ingredient'));
+   }else if(entry.ingredient){
+    expect(origin.x).toBeGreaterThanOrEqual(space[13]);
+    expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-space[13]);
+   }
+  }
+ }
+});
+
+it('TR-055 crate isolation checks all four sides and follows position rather than ingredient',()=>{
+  expect(isolatedTutorialCrate(TUTORIAL_LEVEL,30)).toBe(true);
+  expect(isolatedTutorialCrate(TUTORIAL_LEVEL,9)).toBe(false);
+  for(const tile of [8,10,1,17,18]){
+   const level={...TUTORIAL_LEVEL,tiles:TUTORIAL_LEVEL.tiles.map((entry,index)=>index===tile?{kind:'station' as const,stationId:'test-crate',ingredient:'cucumber',isolatedCrateLabel:true}:entry)};
+   expect(isolatedTutorialCrate(level,tile),`crate at ${String(tile)}`).toBe(false);
+   const origin=labelOrigin(level,tile,'ingredient');
+   expect(origin.x).toBeGreaterThanOrEqual(space[13]);
+   expect(origin.x+origin.width).toBeLessThanOrEqual(TILE-space[13]);
+  }
+  const renamed={...TUTORIAL_LEVEL,tiles:TUTORIAL_LEVEL.tiles.map((entry,index)=>index===30?{kind:'station' as const,stationId:'test-crate',ingredient:'satay',isolatedCrateLabel:true}:entry)};
+  expect(isolatedTutorialCrate(renamed,30)).toBe(true);
+  expect(labelOrigin(renamed,30,'ingredient')).toEqual(labelOrigin(TUTORIAL_LEVEL,30,'ingredient'));
+  expect(tutorialOutline(3,renamed)).toEqual(tutorialOutline(3,TUTORIAL_LEVEL));
+ });

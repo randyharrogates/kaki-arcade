@@ -5,20 +5,24 @@ import { botMarkerBox, cueLayout, drawCue, hasCue, intersects, levelBox, rejecti
 import { THEMES } from '../../../packages/ui/src/themes';
 import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
-import { MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, CARD_LAYOUT, hudPanelBox, hudPanelWidth } from './panels';
+import { cookNoteObstacle, MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, panelContentReservations, screenBoxToStage } from './panels';
 import { TILE, DEPTH, projectX, projectY } from './model';
-import { displayName, nameInset, nameText } from './text';
-import { FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
+import { labelOrigin, nameText } from './text';
+import { stationLabel } from '../src/rules/route';
+import { glyphWidths } from './text-widths.fixture';
+import { FULL_KITCHEN, LEVELS, ARENAS } from '../src/levels/catalogue';
+import { kitchenFit } from './content-bounds';
+import { roomSlot, scorePopPlacement } from './card-layout';
+import { versusProjectY } from './versus-model';
 import { loadLevel } from '../src/levels/loader';
 import { COOK_RADIUS, MIN_SEPARATION } from '../src/rules/state';
 import type { Box } from './station-cue';
 const fixture=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;
 if(!fixture)throw new Error('Fixture');
-const level=fixture.level;
 function inside(a:Box,b:Box){expect(a.x).toBeGreaterThanOrEqual(b.x);expect(a.y).toBeGreaterThanOrEqual(b.y);expect(a.x+a.width).toBeLessThanOrEqual(b.x+b.width);expect(a.y+a.height).toBeLessThanOrEqual(b.y+b.height);}
 it('keeps every D-215 cue and D-257 name inside the level, with head-height marker clearance (TR-030, TR-031)',()=>{
   for(const definition of LEVELS){
-  const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Level');
+  const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}]).state;if(!state)throw new Error('Level');
   const level=state.level,cue=cueLayout(),boxes:Box[]=[],bounds={x:0,y:0,width:level.width*TILE,height:level.height*TILE*DEPTH};
   for(let tile=0;tile<level.tiles.length;tile++){
     const entry=level.tiles[tile];if(entry?.kind!=='station')continue;
@@ -28,9 +32,9 @@ it('keeps every D-215 cue and D-257 name inside the level, with head-height mark
       for(const box of [world.plaque,world.bar])inside(box,bounds);
 
     }
-    const left=nameInset(level,tile,-1),right=nameInset(level,tile,1),name=displayName(entry.ingredient ?? entry.stationType ?? '');
-    const drawn:string[]=[];const ctx={font:'',measureText(value:string){return {width:value.length*parseFloat(this.font)*0.47};},fillText(value:string,dx:number,dy:number){drawn.push(value);boxes.push({x:x+dx,y:y+dy-parseFloat(this.font),width:this.measureText(value).width,height:parseFloat(this.font)});}};
-    nameText(ctx as unknown as CanvasRenderingContext2D,name,left,entry.ingredient?34:100,TILE-left-right,entry.ingredient?2:1);
+    const origin=labelOrigin(level,tile,entry.ingredient?'ingredient':'station'),name=stationLabel(level,tile);
+    const drawn:string[]=[];const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>{const width=glyphWidths[String(parseFloat(this.font))]?.[c];if(width===undefined)throw new Error('Unmeasured label glyph');return sum+width;},0)};},fillText(value:string,dx:number,dy:number){drawn.push(value);boxes.push({x:x+dx,y:y+dy-parseFloat(this.font),width:this.measureText(value).width,height:parseFloat(this.font)});}};
+    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
     expect(drawn.join(' ')).toBe(name);
   }
   for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a&&b)expect(intersects(a,b)).toBe(false);}
@@ -58,31 +62,34 @@ it('snapshots five distinct shape command streams, without drawing text (TR-031)
   expect(new Set(Object.values(snapshots).map(c=>c.join('\n'))).size).toBe(5);
   expect(snapshots).toMatchSnapshot();
 });
-it('keeps a rejection at every fixture station inside the level and away from cards, HUD and the worker (TR-004, TR-061)',()=>{
-  const safe={x:5,y:5,width:1910,height:1070},bounds=levelBox(level.width,level.height),obstacles:Box[]=[];
-  for(let i=0;i<6;i++)obstacles.push({...CARD_LAYOUT,x:CARD_LAYOUT.x+i*(CARD_LAYOUT.width+CARD_LAYOUT.gap)});
-  const metrics={font:'',measureText(value:string){return {width:value.length*parseFloat(this.font)*0.47};}};
-  let right=1865;for(const [value,label] of [['★★★','Stars'],['120','Score'],['3:28','Time']]){
-    const width=hudPanelWidth(metrics as unknown as CanvasRenderingContext2D,value ?? '',label ?? '');
-    const box={x:0,y:0,width:0,height:0};hudPanelBox(box,right,width);obstacles.push(box);right=box.x-13;
+it('TR-004 TR-061 every level and mode places station rejections clear of production obstacles inside the TV safe rect',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as {atlases:{frames:Record<string,Frame>}[]};
+ const frames=new Map(manifest.atlases.flatMap(a=>Object.entries(a.frames)));
+ for(const definition of [...LEVELS,...ARENAS,FULL_KITCHEN])for(const versus of [false,true]){
+  const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}]).state;if(!state)throw new Error('Level');
+  const level=state.level,fit=kitchenFit(level.width,level.height,versus),project=versus?versusProjectY:projectY;
+  const bounds=levelBox(level.width,level.height);bounds.y=project(0,level.height);
+  const obstacles:Box[]=[...panelContentReservations(versus,true),roomSlot(versus),...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))].map(box=>{const copy={...box};screenBoxToStage(copy,fit);return copy;});
+  for(const station of Object.values(state.stations ?? {})){
+   const tile=station.tile,column=tile%level.width,row=Math.floor(tile/level.width),x=projectX(column,level.width),y=project(row,level.height);
+   obstacles.push({x:projectX(column+0.5,level.width)+21-34,y:project(row+0.5,level.height)-68,width:68,height:68});
+   if(!hasCue(station.type,station.total))continue;
+   const geometry=cueLayout(frames.get(`station-${station.type}`)?.anchors),origin={x:0,y:0},world=cueLayout();
+   stationCuePosition(origin,geometry,column,row,level.width,level.height,x,y);
+   placeCue(world,geometry,origin.x,origin.y,{x:5,y:5,width:1910,height:1070});
+   const p=world.plaque,b=world.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
+   obstacles.push({x:cx-b.width*PULSE_SCALE/2,y:cy-(b.y+b.height-p.y)*PULSE_SCALE/2,width:b.width*PULSE_SCALE,height:(b.y+b.height-p.y)*PULSE_SCALE});
   }
+  const workers=state.cooks.map(cook=>cookNoteObstacle({x:0,y:0,width:0,height:0},cook,project(cook.y,level.height)-144-89,level,versus));obstacles.push(...workers);
   for(let tile=0;tile<level.tiles.length;tile++){
-    const entry=level.tiles[tile];if(entry?.kind!=='station')continue;
-    obstacles.push({x:projectX(tile%level.width+0.5,level.width)+21-34,y:projectY(Math.floor(tile/level.width)+0.5,level.height)-68,width:68,height:68});
-    if(!entry.stationType||!hasCue(entry.stationType,1))continue;
-    const world=cueLayout();placeCue(world,cueLayout(),bounds.x+tile%level.width*TILE,bounds.y+Math.floor(tile/level.width)*TILE*DEPTH,tile<level.width?safe:bounds);
-    const p=world.plaque,b=world.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
-    obstacles.push({x:cx-b.width*PULSE_SCALE/2,y:cy-(b.y+b.height-p.y)*PULSE_SCALE/2,width:b.width*PULSE_SCALE,height:(b.y+b.height-p.y)*PULSE_SCALE});
+   if(level.tiles[tile]?.kind!=='station')continue;
+   const column=tile%level.width,row=Math.floor(tile/level.width),worker=workers[0];
+   if(worker){const cook={x:column===0?1.5:column===level.width-1?column-0.5:column+0.5,y:row===0?1.5:row===level.height-1?row-0.5:row+0.5};cookNoteObstacle(worker,cook,project(cook.y,level.height)-144-89,level,versus);}
+   const note={x:0,y:0,width:0,height:0};rejectionBox(note,bounds,tile,level.width,level.height,377,102,obstacles);
+   inside(note,bounds);for(const obstacle of obstacles)expect(intersects(note,obstacle),`${definition.id} ${String(versus)} tile ${String(tile)}`).toBe(false);
+   inside({x:note.x*fit.scale+fit.x,y:note.y*fit.scale+fit.y,width:note.width*fit.scale,height:note.height*fit.scale},{x:55,y:55,width:1810,height:970});
   }
-  const worker={x:0,y:0,width:68,height:144};obstacles.push(worker);
-  for(let tile=0;tile<level.tiles.length;tile++){
-    if(level.tiles[tile]?.kind!=='station')continue;
-    const column=tile%level.width,row=Math.floor(tile/level.width);
-    worker.x=bounds.x+(column===0?1.5:column===level.width-1?column-0.5:column+0.5)*TILE-34;
-    worker.y=bounds.y+(row===0?1.5:row===level.height-1?row-0.5:row+0.5)*TILE*DEPTH-144;
-    const note={x:0,y:0,width:0,height:0};rejectionBox(note,bounds,tile,level.width,level.height,377,102,obstacles);
-    inside(note,bounds);for(const obstacle of obstacles)expect(intersects(note,obstacle),`tile ${String(tile)}`).toBe(false);
-  }
+ }
 });
 
 it('pulses a completed cue once over the base duration, with no reduced motion (TR-062)',()=>{
@@ -98,9 +105,10 @@ it('sweeps every reachable cook against both pulse sizes with head socket cleara
   const hands=Math.min(...bodies.map(f=>(f.anchors.hands?.[1] ?? 0)-(f.anchors.root?.[1] ?? 0)));
   expect(markerPosition(-116.5,Infinity)).toBeLessThanOrEqual(head);
   expect(head).toBeGreaterThan(-62);expect(Number.isFinite(hands)).toBe(true);
-  const carry=packed.get('carry-walk-e-0');expect(carry?.anchors.hands?.[1]).toBeLessThan(carry?.anchors.head?.[1] ?? -Infinity);
+  const carrySource=JSON.parse(readFileSync(new URL('../../../assets/src/tabao-rush/cook-body/carry-walk/frames.json',import.meta.url),'utf8')) as (Frame & {id:string})[];
+  const carry=carrySource.find(frame=>frame.id==='carry-walk-e-0');expect(carry?.anchors.hands?.[1]).toBeLessThan(carry?.anchors.head?.[1] ?? -Infinity);
   for(const definition of LEVELS){
-    const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Level');
+    const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}]).state;if(!state)throw new Error('Level');
     const level=state.level,bounds=levelBox(level.width,level.height),safe={x:5,y:5,width:1910,height:1070};
     const cues=level.tiles.flatMap((tile,index)=>{
       if(tile.kind!=='station'||!tile.stationType||!hasCue(tile.stationType,1))return [];
@@ -236,4 +244,10 @@ it('TR-061 keeps a cook beside a top-row station clear of its plaque and bar at 
       expect(intersects(badge,pulsed)).toBe(false);
     }
   }
+});
+
+it('TR-004 converts reserved screen boxes to the kitchen stage before rejection placement',()=>{
+  const fit={x:89,y:55,scale:0.9},box={x:449,y:235,width:377,height:55};
+  screenBoxToStage(box,fit);
+  expect(box).toEqual({x:400,y:200,width:377/0.9,height:55/0.9});
 });

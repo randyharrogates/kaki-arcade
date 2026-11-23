@@ -1,4 +1,5 @@
 import '../../tools/uat/register.mjs';
+const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
 const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
 const { readyPhones } = await import('../../tools/uat/cook-picker');
 const { resizeViewport } = await import('../../tools/uat/viewport');
@@ -38,6 +39,7 @@ export default async function productionChip(h) {
         await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
         const chip = h.host.locator('.room-code-chip:not([data-outgoing])');
         assert.ok(await chip.isVisible(), `${name}: chip visible`);
+        if(name.startsWith('wok-kaki'))assert.equal(await chip.getAttribute('data-fit'),'fits',`${name}: chip must avoid reserved content`);
         assert.equal((await chip.locator('strong').innerText()).replace(/\s/g, ''), h.code);
         await h.shot(`${name}-${String(width)}`);
       }
@@ -74,14 +76,17 @@ export default async function productionChip(h) {
           await tutorial.waitFor(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
           await capture('wok-kaki-tutorial');
           await resizeViewport(h.host, { width: 1920, height: 1080 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
-          const before = await h.host.locator('.room-code-chip:not([data-outgoing])').getAttribute('data-corner');
-          const strip = h.frameStrip('tutorial-to-kitchen-corner-change', h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
+          const strip = h.frameStrip('tutorial-to-kitchen-chip-clearance', h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
             if (index === 1) await press(leader.getByRole('button', { name: 'Skip tutorial', exact: true }), async () => !await tutorial.isVisible());
             await budgetStep(h, 'clock.runFor blocked (100 ms)', () => h.host.clock.runFor(100), 15000);
           } });
           await strip; await until(async () => !await tutorial.isVisible(), 'kitchen');
           await capture('wok-kaki-kitchen');
-          assert.notEqual(await h.host.locator('.room-code-chip:not([data-outgoing])').getAttribute('data-corner'), before, 'Strip covers a corner change');
+          const chip=h.host.locator('.room-code-chip:not([data-outgoing])');
+          const rect=await chip.boundingBox();assert.ok(rect);
+          // D-461 places the compact code in the right HUD column.
+          const scale=1280/1920;
+          assert.ok(rect.x>=ROOM_SLOT.x*scale && rect.y>=ROOM_SLOT.y*scale && rect.x+rect.width<=(ROOM_SLOT.x+ROOM_SLOT.width)*scale && rect.y+rect.height<=(ROOM_SLOT.y+ROOM_SLOT.height)*scale,'Kitchen chip stays in the right HUD column');
         } else {
           const first = game === 'peek-poker' ? '.pp-table[data-phase="memorise"]' : '.rz-question';
           await h.host.locator(first).waitFor();

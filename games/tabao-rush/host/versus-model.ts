@@ -1,17 +1,12 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Publication uses fixed storage. */
+import { teamHudPlacement } from './card-layout';
 import { plaqueDepth } from './cook-drawing';
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 
 export const WALL_Z=1.2;
-export const GOLD_BOX={x:843,y:55,width:234,height:89};
-export const POP_BOXES=[{x:453,y:55,width:377,height:76},{x:1090,y:55,width:377,height:76}] as const;
 export function teamTheme(team:number){return TEAM_THEMES[team===0?'red':'blue'];}
-export function orderX(versus:boolean,kitchen:number,index:number):number {
-  return versus && kitchen===1 ? 1920-55-5*144-4*13+index*(144+13) : 55+index*((versus?144:178)+13);
-}
-export const VERSUS_CARD_WIDTH=144, VERSUS_CLOCK_WIDTH=1920-2*(55+5*144+4*13+21);
 /** Anchor the south trim to the order row: 13 px trim, then an 8 px gap. */
 export function versusCameraCentreY(height:number):number {return 881-8-13-height*DEPTH*TILE/2;}
 export function versusProjectY(y:number,height:number,z=0):number {
@@ -24,11 +19,6 @@ export function trimPlacement(team:number,width:number,height:number,out:{x:numb
   out.width=7*TILE;out.height=13;out.colour=teamTheme(team).colour;out.depth=30001;
   out.x=projectX(team===0?0:8,width);out.y=versusProjectY(height,height);return out;
 }
-export function hudPlacement(versus:boolean,index:number,widths:ArrayLike<number>,out:{x:number;y:number;width:number;height:number;visible:boolean}){
-  const width=versus&&index===0?VERSUS_CLOCK_WIDTH:widths[index] ?? 0;
-  let right=1920-55;for(let i=2;i>index;i--)right-=(widths[i] ?? 0)+13;
-  out.x=versus?960-width/2:right-width;out.y=923;out.width=width;out.height=102;out.visible=!versus||index===0;return out;
-}
 export function hatchPosition(view:View,kitchen:string,out:{x:number;y:number}){
   for(let i=0;i<view.stations.length;i++){const station=view.stations[i];if(!station)continue;const tile=view.level.tiles[station.tile];if(station.type==='serving'&&tile?.kind==='station'&&tile.kitchen===kitchen){out.x=projectX(station.tile%view.level.width+0.5,view.level.width);out.y=(view.versus?versusProjectY:projectY)(Math.floor(station.tile/view.level.width)+0.5,view.level.height);return out;}}
   out.x=0;out.y=0;return out;
@@ -36,7 +26,7 @@ export function hatchPosition(view:View,kitchen:string,out:{x:number;y:number}){
 /** Fixed draw model: kitchen identity follows authored kitchen IDs, never ranking order. */
 export class VersusModel {
   readonly trims=Array.from({length:2},()=>({x:0,y:0,width:0,height:0,colour:'',depth:0}));
-  readonly teams=Array.from({length:2},(_,team)=>({team,kitchen:'',name:teamTheme(team).label,colour:teamTheme(team).colour,x:team===0?55:1920-55-377,y:55,width:377,height:89,score:0,raw:0,stars:0,place:1,orders:0,dirty:true,servedAt:-1000}));
+  readonly teams=Array.from({length:2},(_,team)=>({team,kitchen:'',name:teamTheme(team).label,colour:teamTheme(team).colour,...teamHudPlacement(team),score:0,raw:0,stars:0,place:1,orders:0,dirty:true,servedAt:-1000}));
   readonly pieces=Array.from({length:8},()=>({kind:'',tile:-1,x:0,y:0,stock:-1,index:-1,label:'',depth:0,dirty:true}));
   count=0; visible=false; winner=-1;
   update(view:View):void {

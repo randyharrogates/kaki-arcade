@@ -1,0 +1,12 @@
+T-26 round 20 — TR-032, TR-055
+Cucumber runtime facing 0; regenerated tutorial.json, collision unchanged.
+Added exact tile-24/facing-0 export assertion.
+Restored Satay/non-isolated ingredient left/right ≥13 px inset checks.
+Replaced ingredient-name branching with per-station display flag and position guard.
+Isolation tests cover all four sides, diagonal and renamed isolated ingredient.
+All nine-step ring-gap, unsqueezed fit and descender checks retained.
+Updated round 19b table; appended round 20 old→new table and close-out.
+Non-DOM targeted/importer coverage: 10 files / 132 tests pass in final versions.
+Root/build tsc, changed ESLint, design lint and export --check pass.
+Evidence: uat/evidence/T-26-recipe-guidance/round20/ (initial failures retained).
+No commit, DOM/browser run or render; integrator rebake/visual review pending.
