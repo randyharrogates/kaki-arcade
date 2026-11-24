@@ -2742,14 +2742,17 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - a sideways slide perpendicular to the stick, the usual "slide along what you bump" behaviour, at no more than walk speed and never with a component against the stick.
 - **Choice:** the sideways slide. While blocked, the cook may move only along the axis perpendicular to its stick (or along the stick when the way clears), never backwards. The reported `vx`, `vy` and facing equal the real displacement, so the walk animation matches the ground. TR-022's "at least six cross" and the 0.355 separation floor are unchanged.
 
-- **Amended (T-39 review, 2026-11-25):** the rule binds cooks a player steers. Bots (CPU crew) have no player stick, so a bot may give way by stepping back along its route, under these bounds:
-  - only while its forward sweep is blocked by another cook;
-  - facing and reported vx/vy always equal its real displacement, so it turns and walks, never moonwalks;
-  - its speed never exceeds walk speed;
-  - the retreat ends once the way is clear.
-  - **Tests:** check these against the bot's route intent, not a rewritten stick. A bot never moves against its route in open floor.
-  - **Human cooks:** no sideways or lane bias at all unless the forward sweep is actually blocked (TR-020: the cook follows the stick directly).
-  - **Why:** versions that held bots to the human rule fell below TR-006's dish floors in T-39's parameter search, and a bot turning to make way reads as natural behaviour. The options were bots sliding sideways only (fails TR-006), or bounded retreat for bots (chosen).
+- **Amended (T-39 review, 2026-11-25; corrected after T-39 round 4 measured it):** TR-022's "soft enough that 8 players never deadlock" allows a soft collision to include a small perpendicular lane bias for a **stick-driven** cook, but only when an oncoming cook, or a stationary cook in the path, is predicted to make contact within 1.5 tiles of the held path.
+  - A cook merely ahead, beside, crossing safely ahead or stationary off the path does not trigger it: the step is exactly along the stick (probes: dy = 0).
+  - The bias never has a component against the stick, and the step stays at or below the walk step. At a blockage, the swept perpendicular slide and normal forward and wall slides apply. A held cook never moves against its stick.
+  - **Bots keep main's movement unchanged:** no give-way retreat and no new speed cap. Their 66 matrix records equal main's. Main's existing soft push can exceed walk speed by up to about 0.35 % (3.0104 tiles/s); that is pre-existing and accepted.
+  - **Measured (T-39 round 4):** corridor matrix 81/81 (≥ 6 crossings, 0.355 floor); TR-006 floors 66/66; every-level step p99 ≤ 0.714 ms against 3.34.
+  - **Options considered:**
+    - strict contact-only for humans: corridor 35/81, failed;
+    - round 2's lane bias for any nearby cook: drifted cooks that would never touch, failed DESIGN §3;
+    - bounded bot retreat: TR-006 floors failed;
+    - the narrowed trigger (chosen).
+  - This replaces the earlier text of this amendment, which round 3's numbers contradicted.
 
 **D-499 · 2026-11-25 · Claude** (rule 10; X-28 round 7i review): **amends D-165 item 3. On the start screen, the heading has its own row, and the player count and controls hint wrap on a row below it.**
 - **Context:** with the in-game room chip in the header's right column (D-332, PLAT-034) and leader names up to 12 wide characters (PLAT-004; fixtures go to 14), "<name> starts with ○" at 89 px collided with the count and hint ("8 of 8 players" was drawn over the heading).
