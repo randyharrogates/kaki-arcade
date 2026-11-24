@@ -280,15 +280,22 @@ export default async function hostKeyboard(h) {
         const content = el.closest('.lobby, .picker-screen')?.querySelectorAll('header h1, header p:not(.host-hints):not(.host-pad-hint), header .ka-chip, header .player-count, .join-panel, .picker-stage');
         // Measure what is drawn: text elements by their text, not by a box that may span the header.
         const drawn = (/** @type {Element} */ node) => { if (node.matches('header h1, header p')) { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); } return node.getBoundingClientRect(); };
+        const startHeader = el.closest('.picker-screen header[data-start="true"]');
         const tooClose = el.matches('.host-pad-hint, .host-hints span') && Array.from(content ?? []).some(node => {
           const s = drawn(node);
-          return s.width && !node.closest('.outgoing') && r.left < s.right + gap && r.right > s.left - gap && r.top < s.bottom + gap && r.bottom > s.top - gap;
+          const clearance = startHeader && node.matches('h1, .player-count') ? 0 : gap;
+          return s.width && !node.closest('.outgoing') && r.left < s.right + clearance && r.right > s.left - clearance && r.top < s.bottom + clearance && r.bottom > s.top - clearance;
         });
         const overlap = !el.matches('.seat, .join-panel') && seats.some(s => r.left < s.right && r.right > s.left && r.top < s.bottom + gap && r.bottom > s.top - gap);
         const near = Array.from(content ?? []).find(node => { const s = drawn(node); return s.width && !node.closest('.outgoing') && r.left < s.right + gap && r.right > s.left - gap && r.top < s.bottom + gap && r.bottom > s.top - gap; });
-        const why = outside ? 'outside the 55 px margin' : overlap ? 'within 21 px of a seat' : near ? `within 21 px of ${near.className || near.tagName} (hint ${String(Math.round(r.top))}–${String(Math.round(r.bottom))}, it ${String(Math.round(drawn(near).top))}–${String(Math.round(drawn(near).bottom))})` : '';
-        const headingCrowded = el.matches('.picker-screen header h1') && Array.from(el.closest('header')?.querySelectorAll('.host-hints, .player-count') ?? []).some(node => r.right + gap > node.getBoundingClientRect().left);
-        return outside || overlap || tooClose || headingCrowded ? [`${el.textContent}: ${why}`] : [];
+        const headingCrowded = el.matches('.picker-screen header h1') && Array.from(el.closest('header')?.querySelectorAll(startHeader ? '.host-hints span, .player-count' : '.host-hints, .player-count') ?? []).some(node => startHeader ? drawn(el).bottom > node.getBoundingClientRect().top : r.right + gap > node.getBoundingClientRect().left);
+        const rowOverlap = !!startHeader && el.matches('.host-hints span, .player-count') && Array.from(startHeader.querySelectorAll('.host-hints span, .player-count')).some(node => {
+          if (node === el) return false;
+          const s = node.getBoundingClientRect();
+          return r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top;
+        });
+        const why = outside ? 'outside the 55 px margin' : overlap ? 'within 21 px of a seat' : rowOverlap ? 'rowOverlap: start hint/count boxes intersect' : headingCrowded ? 'heading crowds start controls' : near ? `within 21 px of ${near.className || near.tagName} (hint ${String(Math.round(r.top))}–${String(Math.round(r.bottom))}, it ${String(Math.round(drawn(near).top))}–${String(Math.round(drawn(near).bottom))})` : '';
+        return outside || overlap || tooClose || headingCrowded || rowOverlap ? [`${el.textContent}: ${why}`] : [];
       });
     });
     if (violations.length) await h.shot('unsafe-hints');

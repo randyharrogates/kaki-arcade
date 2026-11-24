@@ -327,26 +327,29 @@ body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .setti
 /* PLAT-020/034: the start heading owns its row; count and controls share
    up to two body lines below it, before the reserved join-chip column. */
 .picker-screen > header[data-start="true"] { grid-template-columns: minmax(0, 1fr); }
+/* The measured 75 px content box fits a 55 + 21 line, centred in its row.
+   Reuse the former top inset inside that line to retain the 175.2 px band. */
+.picker-screen > header .incoming:has(> h1[data-start="true"]),
+.picker-screen > header .outgoing:has(> h1[data-start="true"]) { padding-top: var(--ka-space-0); grid-template-rows: calc(var(--ka-type-55) + var(--ka-space-21)) auto; row-gap: var(--ka-space-8); }
+.picker-screen > header h1[data-start="true"] { line-height: calc(var(--ka-type-55) + var(--ka-space-21)); }
 .picker-screen > header[data-start="true"] .picker-header-side { grid-column: auto; grid-row: auto; position: absolute; top: calc(var(--ka-space-21) + var(--ka-type-55) + var(--ka-space-8)); left: var(--ka-space-0); right: var(--ka-space-0); padding-top: var(--ka-space-0); max-width: none; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--ka-space-21); row-gap: var(--ka-space-0); }
 .picker-screen > header[data-start="true"] .player-count { line-height: var(--ka-line-body); }
 .picker-screen > header[data-start="true"] .host-hints { display: contents; }
 .picker-screen > header[data-start="true"] .host-hints span { white-space: nowrap; }
 
 /* PLAT-020/034 D-499: error uses the chip-clear width; controls follow below the chip. */
-.picker-screen > header[data-start="true"]:has(.incoming > p) .incoming,
-.picker-screen > header[data-start="true"]:has(.incoming > p) .outgoing { grid-template-rows: var(--ka-type-55) auto; row-gap: var(--ka-space-8); }
-.picker-screen > header[data-start="true"]:has(.incoming > p) .incoming > p,
-.picker-screen > header[data-start="true"]:has(.incoming > p) .outgoing > p { width: calc(100% - var(--ka-space-377) - var(--ka-space-89) - var(--ka-space-21)); line-height: var(--ka-line-body); align-items: start; }
+.picker-screen > header .incoming:has(> h1[data-start="true"]) > p,
+.picker-screen > header .outgoing:has(> h1[data-start="true"]) > p { width: calc(100% - var(--ka-space-377) - var(--ka-space-89) - var(--ka-space-21)); line-height: var(--ka-line-body); align-items: start; }
 .picker-screen > header[data-start="true"]:has(.incoming > p) .picker-header-side { top: calc(var(--ka-space-21) + var(--ka-type-55) + var(--ka-space-8) + var(--ka-type-34) * var(--ka-line-body)); left: var(--ka-space-0); margin-right: var(--ka-space-0); }
-/* A separator travels after its whole item, including when that item wraps. */
+/* Only adjacent items on the same rendered row get a separator. */
 .picker-screen > header .host-hints span { position: relative; }
 .picker-screen > header .host-hints span + span::before { content: none; }
-.picker-screen > header .host-hints span:not(:last-child)::after { content: '·'; position: absolute; left: 100%; width: var(--ka-space-21); text-align: center; }
+.picker-screen > header .host-hints span[data-separator="true"]::after { content: '·'; position: absolute; left: 100%; width: var(--ka-space-21); text-align: center; }
 /* PLAT-006/025 D-496: all names in a status row reserve identical top space. */
 .picker-players[data-status-any="true"] li,
 .game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players[data-status-any="true"] li,
 .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players[data-status-any="true"] li { padding-top: calc(var(--ka-space-34) + var(--ka-space-5) * 2); }
 
 /* PLAT-020/034: keep the icon inside the error text lines, clear of display ink. */
-.picker-screen > header[data-start="true"] .incoming > p[data-error="true"] > .icon,
-.picker-screen > header[data-start="true"] .outgoing > p[data-error="true"] > .icon { align-self: center; }
+.picker-screen > header .incoming:has(> h1[data-start="true"]) > p[data-error="true"] > .icon,
+.picker-screen > header .outgoing:has(> h1[data-start="true"]) > p[data-error="true"] > .icon { align-self: center; }

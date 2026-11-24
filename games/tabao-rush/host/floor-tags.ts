@@ -1,8 +1,8 @@
 import { space } from '../../../packages/ui/src/scale';
 import { PLAQUE_Y } from './plaque-layout';
-import { targetPlaque, targetRect } from './target-highlight';
+import { targetPlaque, targetRect } from './target-geometry';
 import { acceptanceBracket } from './acceptance-geometry';
-import { COUNTER_FRONT_HEIGHT } from './cook-drawing';
+import { COUNTER_FRONT_HEIGHT } from './counter-geometry';
 import { TILE, DEPTH } from './model';
 import type { Level } from '../src/rules/state';
 /** TR-058 / D-497: prepared floor tags, mirrored for the shared middle counter. */
