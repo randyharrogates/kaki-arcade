@@ -1,0 +1,39 @@
+{
+  "fits": {
+    "11": [
+      0.9466127065084822,
+      51.251801751857045,
+      -51.20806076061649,
+      514.24
+    ],
+    "15": [
+      0.9466127065084822,
+      51.251801751857116,
+      -51.20806076061649,
+      514.24
+    ]
+  },
+  "formula": "screen = fit.translation + fit.scale * projectX/projectY; TILE=120 DEPTH=.866 WALL_Z=1.2; card y=748, bottom=743, top=60",
+  "crop": "360 \u00d7 322 stage px, doubled from native composite pixels",
+  "states": {
+    "empty": {
+      "width": 11,
+      "targetTile": 1
+    },
+    "holding": {
+      "width": 15,
+      "targetTile": 12,
+      "accepting": [
+        12,
+        13
+      ]
+    },
+    "shared": {
+      "width": 15,
+      "targets": [
+        12,
+        12
+      ]
+    }
+  }
+}

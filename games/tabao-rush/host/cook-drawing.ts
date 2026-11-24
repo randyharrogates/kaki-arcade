@@ -5,6 +5,9 @@ import type { Packed } from './assets';
 import { projectX, projectY, TILE } from './model';
 import type { Level } from '../src/rules/state';
 
+/** Projected front height from the counter bake. */
+export const COUNTER_FRONT_HEIGHT = 0.685 * TILE * 0.5;
+
 /** TR-035: compare floor contact points, never sprite tops or head positions.
  * A counter occupies the entire tile; its north edge occludes cooks to its north. */
 export function counterDepth(row: number, height: number): number {
@@ -48,7 +51,7 @@ export function counterOccluders(level: Level, bake: Packed): Sprite[] {
     if (entry?.kind !== 'counter' && entry?.kind !== 'station') continue;
     const row = Math.floor(tile / level.width);
     const x = projectX(tile % level.width, level.width);
-    const y = projectY(row, level.height) - 0.685 * TILE * 0.5;
+    const y = projectY(row, level.height) - COUNTER_FRONT_HEIGHT;
     const bottom = projectY(row + 1, level.height);
     const left = Math.max(x, frame.trim[0]);
     const top = Math.max(y, frame.trim[1]);

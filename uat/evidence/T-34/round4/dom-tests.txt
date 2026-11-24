@@ -1,0 +1,11 @@
+Integrator only; not run by Codex (rule 11).
+
+games/tabao-rush/host/arena-bakes.dom.test.ts
+  Mounts createScreen for all versus arena bakes and both details.
+games/tabao-rush/host/room-code-versus.dom.test.ts
+  Mounts createScreen and imports panels for versus content reservations.
+apps/web/src/level-select-offset.dom.test.ts
+  Mounts ConsoleScreen (host/index -> screen -> panels -> target-highlight).
+
+Other tabao cook-picker/tutorial DOM fixtures mount the picker/tutorial directly or substitute Screen;
+they do not exercise screen/panels/target-highlight. No browser test was added or executed.
