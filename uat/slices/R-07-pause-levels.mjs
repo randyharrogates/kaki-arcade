@@ -26,7 +26,7 @@ export default async function pauseLevels(h) {
   await h.host.locator('.setup-mirror-problem [role="status"]').filter({ hasText: refusal }).waitFor();
   assert.equal(await h.host.getByRole('main', { name: 'Game picker' }).count(), 1);
   assert.equal(await h.host.locator('.rz-question').count(), 0, 'Keyboard-only Start must be refused');
-  await h.host.locator('.picker-player-text').filter({ hasText: 'Player 1' }).getByText('Watching', { exact: true }).waitFor();
+  await h.host.locator('.game-tile[data-expanded="true"] .picker-players').getByRole('listitem', { name: 'Player 1', exact: true }).getByRole('img', { name: 'Watching', exact: true }).waitFor();
   await h.shot('keyboard-only-start-refused');
   // Joining in setup makes the phone leader. It only confirms Start; all pause input stays on TV.
   const phone = await h.newPhone();

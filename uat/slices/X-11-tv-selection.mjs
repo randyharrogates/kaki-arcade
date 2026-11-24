@@ -474,8 +474,8 @@ export default async function tvSelection(h) {
     await room(8); await openGame('rabakz');
     await check('X-11-tv-selection post-condition 338', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s); });
     const heading = await h.one(h.host.locator('.picker-screen header h1'), { label: 'start heading' });
-    // The TV fitter shrinks first, then elides only if necessary (D-397).
-    await until(async () => /^(WWWWWWWWWWWW|W*…) starts with ○$/.test(await heading.innerText()), 'leader heading preserves Circle suffix');
+    // D-499: the start heading has its own row and preserves the full leader name.
+    await until(async () => await heading.innerText() === 'WWWWWWWWWWWW starts with ○', 'leader heading preserves full name and Circle suffix');
     const headingFit = await heading.evaluate(async (node, path) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source import; helper contract is type-checked.
       const helpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (/** @type {unknown} */ (await import(path)));
