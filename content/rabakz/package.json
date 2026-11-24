@@ -14,5 +14,8 @@
     "build": "node --import ./scripts/register.ts scripts/build.ts",
     "stats": "node --import ./scripts/register.ts scripts/stats.ts",
     "import:otdb": "node --import ./scripts/register.ts scripts/import-otdb.ts"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.3.2"
   }
 }
