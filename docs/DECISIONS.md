@@ -2753,6 +2753,10 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
     - bounded bot retreat: TR-006 floors failed;
     - the narrowed trigger (chosen).
   - This replaces the earlier text of this amendment, which round 3's numbers contradicted.
+  - **Follow-up (T-39 rounds 6–7, 2026-11-25):** the review found that a cook directly behind a team-mate who is moving away (within 0.515 tiles) was stopped and slid sideways. Narrowing that by stick-relative closing speed gave corridor 80/81.
+    - **Decision:** do not amend D-498 to allow it, because it would break DESIGN §3 ("position follows the stick"), which only Randy changes.
+    - **Instead:** judge "closing" and "stationary in the path" from the other cook's real displacement, not its stick. A blocked leader is physically stationary. This is being tried in round 7.
+    - If that cannot hold 81/81, the conflict goes to OPEN-QUESTIONS for Randy.
 
 **D-499 · 2026-11-25 · Claude** (rule 10; X-28 round 7i review): **amends D-165 item 3. On the start screen, the heading has its own row, and the player count and controls hint wrap on a row below it.**
 - **Context:** with the in-game room chip in the header's right column (D-332, PLAT-034) and leader names up to 12 wide characters (PLAT-004; fixtures go to 14), "<name> starts with ○" at 89 px collided with the count and hint ("8 of 8 players" was drawn over the heading).
