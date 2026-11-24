@@ -576,6 +576,30 @@ export default async function fullMatch(h) {
       await h.host.getByRole('main',{name:'Game picker',exact:true}).waitFor();
       await still('continue-picker',h.host);
     });
+    await step('PP-022: every player locks; reveal begins with pick time remaining', async () => {
+      // An extra round preserves all five existing timeout/random-fill cases.
+      for (let move = 0; move < 3 && !await h.host.locator('[data-game="peek-poker"][data-focused="true"]').count(); move++) await tvAction(h, leader, 'Next');
+      await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
+      await tvAction(h, leader, 'Select');
+      await tvAction(h, leader, 'Start');
+      await advance('pick');
+      const start = await h.host.evaluate(() => Date.now());
+      const seconds = (await view()).seconds;
+      for (const [i, phone] of phones.entries()) {
+        for (const cell of [0, 1]) await pressOnce(h, phone, phone.getByRole('button', { name: `Card ${String(cell + 1)}`, exact: true }),
+          () => phone.locator(`[data-target="grid:${String(cell)}"][data-state="selected"]`).isVisible(), `PP-022 Card ${String(cell + 1)}`);
+        await phone.getByRole('button', { name: 'Lock in', exact: true }).click();
+        await h.until(async () => (await view()).players[i]?.locked === true, { label: `PP-022 seat ${String(i + 1)} locked`, stepMs: 16, timeoutMs: 10000 });
+        assert.equal((await view()).players[i]?.locked, true, `PP-022 seat ${String(i + 1)} locked`);
+      }
+      await h.until(async () => (await view()).phase !== 'pick', { label: 'PP-022 immediate reveal', stepMs: 16, timeoutMs: 1000 });
+      const remaining = seconds - ((await h.host.evaluate(() => Date.now())) - start) / 1000;
+      await writeFile(join(h.evidence, 'pp022-early-lock.json'), JSON.stringify({ pickSeconds: seconds, remainingSecondsAtChange: remaining, gameSecondsAtChange: (await view()).seconds, lastGamePickSeconds: views.filter(v => v.phase === 'pick').at(-1)?.seconds, phase: (await view()).phase }, null, 2));
+      assert.equal((await view()).phase, 'reveal');
+      assert.ok(remaining > 5, `App fault PP-022: only ${String(remaining)} seconds remained`);
+      assert.ok((await view()).players.every(player => player.locked), 'Every player locked');
+      await still('all-locked-early-reveal-tv', h.host);
+    });
   } finally {
     const dom=[];
     for(const page of [h.host,...phones]) if(!page.isClosed()) dom.push(await page.evaluate(()=> /** @type {unknown} */ (Reflect.get(window,'p07Frames'))));

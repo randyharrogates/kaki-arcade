@@ -1,15 +1,37 @@
 import { prepareLobbyUtility } from '../../tools/uat/controller.js';
-// NFR-TEST; PLAT-002, PLAT-003, PLAT-004, PLAT-007, PLAT-009, PERF-021.
+// NFR-TEST; PLAT-002, PLAT-003, PLAT-004, PLAT-005, PLAT-007, PLAT-009, PERF-021.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function join(h) {
   if (h.maxPhones < 8) throw new Error('C-08 requires --phones 8');
   await h.createRoom();
-  const names = ['Mango', 'Pebble', 'Fern', 'Comet', 'Noodle', 'Waffle', 'Puddle', 'Kite'];
+  const names = ['Mango', 'Pebble', 'Fern', 'Comet', 'Noodle', 'Waffle', 'Puddle', 'Player 8'];
   for (const name of names) {
-    const { page, ms } = await h.joinPhone(name);
+    /** @type {import('playwright').Page} */ let page;
+    /** @type {number} */ let ms;
+    if (name === 'Player 8') {
+      ({ page, ms } = await h.step('Join Player 8 (blocked name)', async () => {
+      const page = await h.newPhone();
+      // Rejected fixture from packages/platform/src/room/names.test.ts.
+      await h.openJoin(page, 'shit');
+      const started = performance.now();
+      await page.getByRole('button', { name: 'Join', exact: true }).click();
+      await h.waitSeated(page, name); const ms = performance.now() - started; h.joins.push({ name, ms });
+      await h.check('PLAT-005 replacement name and notice', async () => {
+        await page.getByText('Your name was changed', { exact: true }).waitFor();
+        assert.ok((await h.phoneText(page)).includes('The room has given you a neutral name.'), 'PLAT-005 replacement explanation is shown');
+        assert.ok((await h.phoneText(page)).includes(name), 'PLAT-005 phone shows replacement');
+        assert.equal(await h.hostSeat(name).count(), 1, 'PLAT-005 TV shows replacement');
+        assert.ok(!(await h.hostSeatContent().allTextContents()).join(' ').toLowerCase().includes('shit'), 'PLAT-005 blocked name absent from TV');
+        assert.ok(!(await h.phoneText(page)).toLowerCase().includes('shit'), 'PLAT-005 blocked name absent from phone');
+        await h.shot('blocked-name-replacement-tv');
+        await h.shot('blocked-name-replacement-phone', page);
+      });
+      return { page, ms };
+      }));
+    } else ({ page, ms } = await h.joinPhone(name));
     assert.ok(ms <= 5000, `${name} Join-to-seat took ${String(ms)} ms (PERF-021 proxy; QR-to-seat still needs real-device check)`);
-    await h.shot(`seated-${name}`, page);
+    await h.shot(`seated-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, page);
     if (h.phones.length === 1) await h.shot('one-player');
   }
   await h.shot('eight-players');

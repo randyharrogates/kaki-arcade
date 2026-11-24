@@ -1,0 +1,7 @@
+# Run sequentially in the batch on main; inspect all evidence afterwards.
+pnpm uat -- C-27-local-seat --phones 1 --max-mb 24 --timeout-min 10 --out x21-round4-1phones
+pnpm uat -- C-08-join-page --phones 8 --max-mb 32 --timeout-min 15 --out x21-round4-8phones
+pnpm uat -- R-08-full-match --phones 8 --max-mb 64 --timeout-min 30 --out x21-round4-8phones
+# 1,020 + 240 + 240 + 570 s flows + 120 s initial setup = 2,190 s.
+# 50 min = 3,000 s: 37% margin; required minimum 25% = 2,737.5 s.
+pnpm uat -- C-29d-production-chip --production --frames --phones 3 --max-mb 32 --timeout-min 50 --out x21-round4-3phones

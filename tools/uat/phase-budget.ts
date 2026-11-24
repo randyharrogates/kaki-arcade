@@ -24,3 +24,18 @@ export async function phaseWait(h: Pick<Harness, 'host' | 'step'>, predicate: ()
 export function budgetStep<T>(h: Pick<Harness, 'step'>, label: string, action: () => Promise<T>, timeoutMs = 60000) {
   return h.step(label, () => deadline(Promise.resolve().then(action), timeoutMs, `${label}; last predicate value: not sampled`), timeoutMs + 1000);
 }
+
+/** PERF-023: execute every animation-frame callback through a finite round budget.
+ * runFor wall time can exceed simulated time; fastForward would skip simulation frames. */
+export function driveRoundClock(h: Pick<Harness, 'host' | 'step'>, ended: () => Promise<boolean>, maxAdvanceMs: number) {
+  return budgetStep(h, 'PERF-023 full production round ends', async () => {
+    let advancedMs = 0;
+    while (!await ended()) {
+      if (advancedMs >= maxAdvanceMs) throw new Error(`PERF-023 round has not ended after ${String(advancedMs)} ms host-clock advancement`);
+      const step = Math.min(1000, maxAdvanceMs - advancedMs);
+      await deadline(h.host.clock.runFor(step), 15000, 'PERF-023 round clock step blocked');
+      advancedMs += step;
+    }
+    return advancedMs;
+  }, 900000);
+}

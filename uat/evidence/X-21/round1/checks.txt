@@ -1,0 +1,6 @@
+Commands (no browser or UAT execution):
+pnpm exec tsc -b
+pnpm exec tsc -b tsconfig.build.json
+pnpm exec eslint tools/uat/core.ts tools/uat/harness.ts tools/uat/harness.test.ts uat/slices/P-07-full-match.mjs uat/slices/C-08-join-page.mjs uat/slices/C-27-local-seat.mjs uat/slices/C-29d-production-chip.mjs uat/slices/R-08-full-match.mjs --max-warnings 0
+pnpm lint:design
+VITEST_MAX_WORKERS=2 pnpm exec vitest run tools/uat/harness.test.ts

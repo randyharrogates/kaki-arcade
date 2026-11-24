@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import type { Harness } from './harness';
-import { budgetStep, phaseWait } from './phase-budget';
+import { budgetStep, phaseWait, driveRoundClock } from './phase-budget';
 
-function fixture(runFor = vi.fn(() => Promise.resolve())) {
+function fixture(runFor = vi.fn<(ms: number) => Promise<void>>(() => Promise.resolve())) {
   const labels: string[] = [];
   const h = { host: { clock: { runFor } }, step: <T>(name: string, action: () => Promise<T>) => { labels.push(name); return action(); } };
   return { h: h as unknown as Harness, labels, runFor };
@@ -25,4 +25,18 @@ it('PLAT-034 bounds captures and clicks without retrying a stalled action', asyn
   const { h, labels } = fixture(); const action = vi.fn(() => new Promise<void>(() => { /* Deliberately never settles. */ }));
   await expect(budgetStep(h, 'click TV Resume', action, 20)).rejects.toThrow('click TV Resume');
   expect(labels).toEqual(['click TV Resume']); expect(action).toHaveBeenCalledOnce();
+});
+
+it('PERF-023 drives a full idle round despite slower wall-clock steps and checks the final boundary', async () => {
+  const { h, runFor } = fixture();
+  let advanced = 0;
+  runFor.mockImplementation(() => { advanced += 1000; return Promise.resolve(); });
+  expect(await driveRoundClock(h, () => Promise.resolve(advanced >= 210000), 220000)).toBe(210000);
+  expect(runFor).toHaveBeenCalledTimes(210);
+  expect(runFor.mock.calls.every(call => call[0] === 1000)).toBe(true);
+});
+it('PERF-023 fails when Results never arrives instead of accepting budget exhaustion', async () => {
+  const { h, runFor } = fixture();
+  await expect(driveRoundClock(h, () => Promise.resolve(false), 2000)).rejects.toThrow('has not ended after 2000 ms');
+  expect(runFor).toHaveBeenCalledTimes(2);
 });

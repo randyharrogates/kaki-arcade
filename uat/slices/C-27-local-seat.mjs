@@ -1,3 +1,4 @@
+import { readyKeyboardCook } from '../../tools/uat/cook-picker.js';
 import { joinKeyboard, focusKeyboardStart } from '../../tools/uat/keyboard.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
@@ -13,7 +14,31 @@ export default async function localSeat(h) {
     await route.fulfill({ response, body: source.replace('runner = next;', `runner = next;
       Reflect.set(window, 'c27Public', () => next.state ? loaded.game.publicView(next.state) : null);`) });
   });
-  await h.createRoom();
+  await h.step('CTRL-009: lone keyboard seat joins and starts Wok Kaki', async () => {
+    await h.createRoom();
+    assert.equal(h.phones.length, 0);
+    await joinKeyboard(h.host);
+    const seat = h.hostSeat('Player 1');
+    await seat.waitFor();
+    assert.equal(await h.hostSeatContent().locator('xpath=self::*[@data-empty="false"]').count(), 1, 'CTRL-009 only the keyboard seat exists');
+    assert.equal(await seat.locator('.seat-number').innerText(), '1');
+    assert.equal(await seat.getByRole('button', { name: /Remove/ }).count(), 0, 'Local keyboard seat cannot be removed as a phone');
+    assert.match(await h.host.locator('.host-hints').innerText(), /L: leave/);
+    await h.shot('lone-keyboard-seat-1');
+    await h.host.keyboard.press('Enter');
+    await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
+    await h.settleAnimations(); await h.host.keyboard.press('Enter');
+    await focusKeyboardStart(h.host); await h.host.keyboard.press('Enter');
+    await h.host.locator('.tr-level-select:not([hidden])').waitFor();
+    await h.settleAnimations(); await h.host.keyboard.press('Enter');
+    await readyKeyboardCook(h.host);
+    await h.host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
+    await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' });
+    assert.ok(await h.host.locator('[data-tr-kitchen-bounds]').isVisible(), 'Lone keyboard game reaches the kitchen');
+    assert.equal(h.phones.length, 0);
+    await h.shot('lone-keyboard-game-started');
+  }, 120000, { independent: true });
+  await h.newRoom();
   await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.getByRole('main', { name: 'Host lobby' }).waitFor();
   await joinKeyboard(h.host);

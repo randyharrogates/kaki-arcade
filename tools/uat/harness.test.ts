@@ -572,3 +572,21 @@ it('NFR-TEST independent steps cannot swallow an overall abort', async () => {
     return Promise.resolve();
   }, 100, { independent: true })).rejects.toThrow('overall timeout');
 });
+
+
+it('NFR-TEST reports a fatal abort even when every recorded step completed', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'uat-aborted-report-'));
+  const { h } = await nestedFixture();
+  const save = new Harness(h.browser, h.origin, folder, 'X-21', 1, h.network);
+  try {
+    save.steps.push({ name: 'Setup completed', ms: 1, status: 'completed' });
+    const fatal = new Error('overall timeout');
+    fatal.stack = 'Error: overall timeout\n    at aborted | runner';
+    await save.save('failed', fatal);
+    expect(JSON.parse(await readFile(join(folder, 'run.json'), 'utf8'))).toMatchObject({ status: 'failed', error: fatal.stack });
+    const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
+    expect(report).toContain('Status: **failed**');
+    expect(report).toContain('| Fatal / aborted: Error: overall timeout<br>    at aborted \\| runner | 0.0 | failed |');
+    expect(report).toContain('Independent step failures:\n- Fatal / aborted: Error: overall timeout');
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
