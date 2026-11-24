@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +23,9 @@ class ArenaPlaqueTests(unittest.TestCase):
         panels = (ROOT/'games/tabao-rush/host/panels.ts').read_text()
         # T-36 moved the plaque constants into plaque-layout.ts; panels re-exports them.
         layout = (ROOT/'games/tabao-rush/host/plaque-layout.ts').read_text()
-        plaque_y = int(re.search(r'export const VERSUS_PLAQUE_Y=(\d+)', layout)[1])
+        self.assertIn('export const PLAQUE_Y=', layout)
+        geometry = json.loads(subprocess.check_output(
+            ['node', 'tools/assets/plaque-geometry.mjs'], cwd=ROOT, text=True))
         # D-489/D-491 retain at least the former 120 x 55 raster, then grow it
         # for full-height wrapped ink. Check the allocation and resize path,
         # rather than pinning the removed literal allocation.
@@ -49,11 +52,21 @@ class ArenaPlaqueTests(unittest.TestCase):
                 return px, py+offset
 
             props = A.twist_props(level)
+            self.assertTrue(props, f"arena {arena}: no props swept")
             plaques = []
-            for prop in props:
-                x, y = project(prop['tile'] % w+.5, prop['tile']//w)
-                # Piece sprite uses its top-left at the tile's left edge.
-                plaques.append((x-60, y+plaque_y, x+60, y+plaque_y+55))
+            self.assertEqual({p['tile'] for p in props},
+                             {p['tile'] for p in geometry[str(arena)]})
+            for plaque in geometry[str(arena)]:
+                if plaque['first']:
+                    self.assertTrue(any(b['width'] > 0 and b['height'] > 0 for b in plaque['boxes']),
+                                    f"arena {arena} tile {plaque['tile']}: empty run")
+                x, y = project(plaque['tile'] % w+.5, plaque['tile']//w)
+                # Production piece origin is the tile's left edge. Include both
+                # both mirrored name tags, including their inline pantry counts.
+                for box in plaque['boxes']:
+                    left, top = x-60+box['x'], y+box['y']
+                    plaques.append((left, top, left+box['width'], top+box['height']))
+            self.assertGreater(len(plaques), 0, f"arena {arena}: no boxes swept")
             for prop in props:
                 points = []
                 for part in A.twist_geometry(prop['kind']):
@@ -69,4 +82,5 @@ class ArenaPlaqueTests(unittest.TestCase):
                         total += 1
                         covered += any(p[0] <= px+.5 < p[2] and p[1] <= py+.5 < p[3] for p in plaques)
                 with self.subTest(arena=arena, prop=prop):
+                    print(f'arena={arena} tile={prop["tile"]} covered={covered}/{total} ({100*covered/total:.6f}%)', flush=True)
                     self.assertLessEqual(covered, total/2)

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Publication uses fixed storage. */
 import { twistHasPlaque } from './plaque-layout';
 import { teamHudPlacement } from './card-layout';
-import { plaqueDepth } from './plaque-depth';
+import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
@@ -54,7 +54,7 @@ export class VersusModel {
         const stock=twist.kind==='shared-pantry'?(j===0?view.pantry?.ingredient:view.pantry?.plates) ?? 0:twist.kind==='gold-order'&&view.gold?.dish?1:0;
         piece.dirty=piece.tile!==tile||piece.kind!==twist.kind||piece.stock!==stock||piece.index!==j||piece.label!==(twist.kind==='shared-pantry'?(j===0?twist.ingredient ?? '':'plates'):'');
         piece.label=twist.kind==='shared-pantry'?(j===0?twist.ingredient ?? '':'plates'):'';
-        if(piece.tile!==tile)piece.depth=plaqueDepth(Math.floor(tile/view.level.width),view.level.height,versusProjectY(0,view.level.height)-projectY(0,view.level.height));
+        if(piece.tile!==tile)piece.depth=FLOOR_TAG_DEPTH;
         piece.tile=tile;piece.kind=twist.kind;piece.stock=stock;piece.index=j;
         piece.x=projectX(tile%view.level.width,view.level.width);piece.y=versusProjectY(Math.floor(tile/view.level.width),view.level.height);
       }

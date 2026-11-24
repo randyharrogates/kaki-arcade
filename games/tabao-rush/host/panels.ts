@@ -1,3 +1,4 @@
+import { FLOOR_TAG_DEPTH, plaqueFillRect, floorTagLeader, floorTagPiece, floorTags } from './floor-tags';
 import { condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
@@ -52,16 +53,23 @@ export function setHudWidth(texture:Texture,width:number){texture.noFrame=false;
 export function drawPlaque(ctx:CanvasRenderingContext2D,level:View['level'],tile:number,name:string,y=PLAQUE_Y,versusPrepared=false){
   const fit=kitchenFit(level.width,level.height,versusPrepared).scale;
   const layout=plaqueNameLayout(level,tile,name,fit);
-  const top=y+layout.top;
-  ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(layout.x-space[5],top,layout.width+space[5]+layout.rightInset,layout.height);
-  ctx.fillStyle=ON_COLOUR;stationPlaqueText(ctx,level,tile,name,y,fit);
+  const tags=floorTagPiece(level,tile)?floorTags(level,tile,layout.height-space[13]):[layout];
+  for(const tag of tags){
+    const dx=tag.x-layout.x,top=y+tag.top;
+    const leader=floorTagLeader(level,tile,tag.x,top);
+    if(leader){ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(leader.x,leader.y,leader.width,leader.height);}
+    const fill=plaqueFillRect(tag,y);
+    ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(fill.x,fill.y,fill.width,fill.height);
+    ctx.save();ctx.translate(dx,0);ctx.fillStyle=ON_COLOUR;stationPlaqueText(ctx,level,tile,name,y,fit);ctx.restore();
+  }
 }
 /** Preparation only: retain every pixel above/alongside the original counter band. */
 function sizePlaqueRaster(r:ReturnType<typeof raster>,level:View['level'],tile:number,name:string,versus:boolean,stock=false){
   const layout=plaqueNameLayout(level,tile,name,kitchenFit(level.width,level.height,versus).scale);
   const count=stock?pantryStockLayout(level,tile,name,kitchenFit(level.width,level.height,versus).scale):undefined;
-  const left=Math.min(0,layout.x-space[5]),top=Math.min(0,PLAQUE_Y+layout.top,count?count.y-count.size:0);
-  const right=Math.max(TILE,layout.x+layout.width+layout.rightInset,count?count.x-space[5]+count.width:0);
+  const tags=floorTagPiece(level,tile)?floorTags(level,tile,layout.height-space[13]):[layout];
+  const left=Math.min(0,...tags.map(tag=>tag.x-space[5])),top=Math.min(0,PLAQUE_Y+layout.top,count?count.y-count.size:0);
+  const right=Math.max(TILE,...tags.map(tag=>tag.x+tag.width+tag.rightInset),count?count.x-space[5]+count.width:0);
   const bottom=Math.max(TILE*DEPTH,PLAQUE_Y+layout.top+layout.height,count?count.y+space[13]:0);
   r.canvas.width=Math.ceil(right-left);r.canvas.height=Math.ceil(bottom-top);
   r.texture.source.resize(r.canvas.width,r.canvas.height);
@@ -99,6 +107,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const teamPanels=Array.from({length:versusPrepared?2:0},()=>{const r=raster(teamHudPlacement(0).width,55);layer.addChild(r.sprite);return r;});
   const trim=Array.from({length:versusPrepared?2:0},(_,i)=>{const r=raster(7*TILE,13);r.ctx.fillStyle=teamTheme(i).colour;r.ctx.fillRect(0,0,7*TILE,13);r.texture.source.update();stage.addChild(r.sprite);r.sprite.zIndex=30001;return r;});
   const pieces=Array.from({length:versusPrepared&&levels.length===0?8:0},()=>{const r=raster(space[377],space[233]);r.ctx.translate(space[55],space[89]);r.sprite.pivot.set(space[55],space[89]);stage.addChild(r.sprite);return r;});
+  const floorLayer=new Container();floorLayer.zIndex=FLOOR_TAG_DEPTH;stage.addChild(floorLayer);
+  for(const piece of pieces)floorLayer.addChild(piece.sprite);
   const pieceRasters=new Set(pieces);
   const preparedPieces=new Map<View['level'],Map<number,ReturnType<typeof raster>>>();
   function preparePieces(candidate:View['level']){
@@ -106,7 +116,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     const prepared=new Map<number,ReturnType<typeof raster>>();
     for(const twist of candidate.twists??[])if(twistHasPlaque(candidate,twist.kind,true))for(const [index,tile] of (twist.tiles??[]).entries()){
       const label=twist.kind==='shared-pantry'?displayName(index===0?twist.ingredient??'':'plates'):twist.kind==='gold-order'?'Gold order':twist.kind==='trade-across'?'Throw across':'Sabo hatch';
-      const r=raster(STATION_WIDTH,Math.ceil(TILE*DEPTH));sizePlaqueRaster(r,candidate,tile,label,true,twist.kind==='shared-pantry');r.sprite.visible=false;stage.addChild(r.sprite);prepared.set(tile,r);pieceRasters.add(r);
+      const r=raster(STATION_WIDTH,Math.ceil(TILE*DEPTH));sizePlaqueRaster(r,candidate,tile,label,true,twist.kind==='shared-pantry');drawPlaque(r.ctx,candidate,tile,label,PLAQUE_Y,true);r.texture.source.update();r.sprite.visible=false;floorLayer.addChild(r.sprite);prepared.set(tile,r);pieceRasters.add(r);
     }
     preparedPieces.set(candidate,prepared);
   }
@@ -137,9 +147,14 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       r.sprite.visible=versus.visible&&i<versus.count&&twistHasPlaque(view.level,piece.kind,versusPrepared);r.sprite.position.set(piece.x,piece.y);r.sprite.zIndex=piece.depth;
       if(versus.visible&&i<versus.count&&piece.dirty){
         const label=piece.kind==='shared-pantry'?displayName(piece.label):piece.kind==='gold-order'?'Gold order':piece.kind==='trade-across'?'Throw across':'Sabo hatch';
-        r.ctx.clearRect(-r.sprite.pivot.x,-r.sprite.pivot.y,r.canvas.width,r.canvas.height);
-        drawPlaque(r.ctx,view.level,piece.tile,label,PLAQUE_Y,true);
-        if(piece.kind==='shared-pantry'){const count=pantryStockLayout(view.level,piece.tile,label,kitchenFit(view.level.width,view.level.height,true).scale);r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(count.x-space[5],count.y-count.size,count.width,count.height);r.ctx.fillStyle=ON_COLOUR;fittedText(r.ctx,String(piece.stock),count.x,count.y,count.size,count.width-2*space[5],false,34,1,String(TEAM_TEXT_WEIGHT));}
+        if(!prepared||piece.kind==='shared-pantry'){r.ctx.clearRect(-r.sprite.pivot.x,-r.sprite.pivot.y,r.canvas.width,r.canvas.height);drawPlaque(r.ctx,view.level,piece.tile,label,PLAQUE_Y,true);}
+        if(piece.kind==='shared-pantry'){
+          const fit=kitchenFit(view.level.width,view.level.height,true).scale;
+          const count=pantryStockLayout(view.level,piece.tile,label,fit),layout=plaqueNameLayout(view.level,piece.tile,label,fit);
+          for(const tag of floorTags(view.level,piece.tile,count.size)){
+            r.ctx.fillStyle=ON_COLOUR;fittedText(r.ctx,String(piece.stock),count.x+tag.x-layout.x,count.y,count.size,count.width-2*space[5],false,34,1,String(TEAM_TEXT_WEIGHT));
+          }
+        }
         r.texture.source.update();
       }
     }
