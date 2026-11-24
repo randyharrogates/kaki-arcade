@@ -2719,3 +2719,17 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - show the state as a 34 px icon.
 - **Choice:** the icon. It sits in the chip's top inner corner, opposite the side the tab leans to, clear of the tab and the name by at least `space[5]`, and it carries the words as its accessible name. Both states can show together. The roster saves 39 px.
 - **Precedent:** the R2 option on the X-28 board drew the held state as an icon. The full status text stays on the lobby seat card (PLAT-011).
+
+**D-497 · 2026-11-25 · Claude** (rule 10; X-29 board https://claude.ai/artifact/LQobeTyWPR4ZsVpm1j4uVD): **versus middle-counter and twist plaques become tags beside the tile, mirrored for each team.**
+- **Context:** at 34 px (D-489), the plaques on versus's one-tile middle counter and on the twist props hid 50.5–91.7 % of the props both teams contest (TR-058).
+- **Options (all captured):**
+  - **a.** a wide one-line band;
+  - **b.** a golden 1/φ² band, which misses its own 61.8 % visibility goal;
+  - **c.** a tag beside the tile.
+- **Choice:** c, the only option where the contested props are clearly visible. Refinements:
+  - **Mirrored:** each team gets the tag on its own side of the middle counter.
+  - **One tag per run:** adjacent pieces with the same name share one tag.
+  - **Count inline:** the stock count joins the name ("Chicken 4").
+  - **Clear of stations:** a tag never overlaps a counter or station, and keeps the neighbour gap of at least `space[5]`.
+- **Unchanged:** co-op labels, the 34 px text, full names and the D-491 hyphen rule.
+- **Follow-up:** remove a, b and the `?plaques` switch.
