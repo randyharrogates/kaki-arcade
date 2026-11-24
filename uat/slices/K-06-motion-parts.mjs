@@ -17,7 +17,7 @@ export default async function motionParts(h) {
     await h.step(`CTRL-003 CTRL-007 ${mode} ${String(width)}x${String(height)}`,async()=>{
       assert.ok(width && height);
       await h.newRoom();await h.resetPhone(phone);await resizeViewport(phone,{width:844,height:390});
-      await h.openJoin(phone,'Motion checker');await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,'Motion checker');
+      await h.openJoin(phone,'Motion');await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,'Motion');
       await h.host.evaluate(async ({path,mode})=>{
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source module has the checked game-module contract.
         const {tabaoRush}=/** @type {typeof import('../../games/tabao-rush/src/index')} */ (await import(path));

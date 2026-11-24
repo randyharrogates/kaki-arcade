@@ -326,9 +326,9 @@ async function liveTargets(h,phone) {
     await h.step(`CTRL-005 ${game} standard live layout`,async () => {
       await h.newRoom(); await h.resetPhone(phone);
       await resizeViewport(phone,{width:844,height:390});
-      await h.openJoin(phone,'Target checker');
+      await h.openJoin(phone,'Target');
       await phone.getByRole('button',{name:'Join',exact:true}).click();
-      await h.waitSeated(phone,'Target checker');
+      await h.waitSeated(phone,'Target');
       if (game !== 'console') {
         // createRound copies step, so install the observer before selecting the game.
         if(game==='tabao-rush') await h.host.evaluate(async path=>{

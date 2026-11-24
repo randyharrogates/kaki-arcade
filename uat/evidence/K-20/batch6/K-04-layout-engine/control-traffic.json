@@ -1,0 +1,77 @@
+[
+  {
+    "reason": "slice failure",
+    "capturedAt": "2026-11-24T04:41:33.185Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6700/play?code=4PFZKT8K",
+        "second": 15,
+        "counts": []
+      }
+    ],
+    "topThree": []
+  },
+  {
+    "reason": "slice failure",
+    "capturedAt": "2026-11-24T04:41:49.475Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6700/play?code=63PZKHNS",
+        "second": 15,
+        "counts": []
+      }
+    ],
+    "topThree": []
+  },
+  {
+    "reason": "slice failure",
+    "capturedAt": "2026-11-24T04:42:05.834Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6700/play?code=9HWKWNJS",
+        "second": 15,
+        "counts": []
+      }
+    ],
+    "topThree": []
+  },
+  {
+    "reason": "slice failure",
+    "capturedAt": "2026-11-24T04:42:22.279Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6700/play?code=GJNQVD8R",
+        "second": 15,
+        "counts": []
+      }
+    ],
+    "topThree": []
+  },
+  {
+    "reason": "slice failure",
+    "capturedAt": "2026-11-24T04:42:36.562Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6700/play?demo=controller&layout=options",
+        "second": 0,
+        "counts": []
+      }
+    ],
+    "topThree": []
+  }
+]
