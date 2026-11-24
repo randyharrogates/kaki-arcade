@@ -2687,3 +2687,15 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - **Amended (X-28 round 4):** equal one-eighth tracks leave a twelve-W name 188.6 px, and it then needs three lines. Chips are instead sized to their content: at least one-eighth wide, they never grow to fill the row, and long names take the width they need for two lines. With fewer players the chips stay left-aligned at their own width.
   - **Amended (X-28 round 5):** eight one-eighth minimums fill the row exactly, and the two twelve-W fixture names then need 42.4 px more at 1920. The minimum is therefore `space[89]`, a fixed floor that holds the 55 px badge with padding, not one-eighth of the row. Chips shrink to their content and grow only as far as a two-line name needs.
 - **Follow-up:** remove R2 and the `?roster` switch.
+
+**D-494 · 2026-11-25 · Claude** (rule 10; X-28 review): **the picker's Who's-in names are capped at two lines.**
+- **Context:** PLAT-004 allows 12-character nicknames. Eight wide 12-character names need 1,912–2,001 design px at 34 px in two lines each, against a 1,742 px row (D-493). The stage has no height for a second roster row (D-165, D-489).
+- **Options:**
+  - a second roster row, which breaks the picture floor;
+  - smaller text for long names, which D-489 forbids;
+  - two lines and then an ellipsis.
+- **Choice:** two lines and then an ellipsis (`-webkit-line-clamp: 2`), with the full name as the chip's accessible name.
+  - This is a summary row. Each full name still shows on the lobby seat card and on the player's own phone.
+  - Names that fit, which covers every fixture except the all-wide worst case, show in full.
+  - Chips still shrink to their content with an 89 floor and never grow past it. When the row overflows, they shrink evenly to share it.
+  - The seat badge stays 55 px, like every other TV seat badge (amends the round-6 implementation; D-493 says the 89 floor holds the 55 badge).
