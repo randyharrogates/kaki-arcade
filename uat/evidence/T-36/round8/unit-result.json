@@ -1,0 +1,25 @@
+{
+  "command": [
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "apps/web/src/room-code-fade.test.ts",
+    "apps/web/src/room-code-visibility.test.ts",
+    "games/tabao-rush/dev/renderer.fixture.test.ts",
+    "games/tabao-rush/host/card-layout.test.ts",
+    "games/tabao-rush/host/content-bounds.test.ts",
+    "games/tabao-rush/host/cook-drawing.test.ts",
+    "games/tabao-rush/host/screen.test.ts",
+    "games/tabao-rush/host/station-cue.test.ts",
+    "games/tabao-rush/host/target-highlight-constraints.test.ts",
+    "games/tabao-rush/host/target-highlight.test.ts",
+    "games/tabao-rush/host/versus-model.test.ts",
+    "--no-file-parallelism"
+  ],
+  "env": {
+    "VITEST_MAX_WORKERS": "2",
+    "KAKI_WRITE_EVIDENCE": "1"
+  },
+  "exit": 1
+}

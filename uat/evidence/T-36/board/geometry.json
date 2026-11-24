@@ -1,0 +1,95 @@
+{
+  "fit": {
+    "False": [
+      0.9466127065084822,
+      51.251801751857116,
+      -51.20806076061649,
+      514.24
+    ],
+    "True": [
+      0.9826275787187839,
+      16.677524429967427,
+      -36.83387622149837,
+      548.24
+    ]
+  },
+  "cases": {
+    "empty": {
+      "source": "03-host-8-cooks-1920-showcase.jpg",
+      "column": 10,
+      "row": 5,
+      "origin": [
+        1243.9838119525446,
+        632.3220423550283
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        1192,
+        548,
+        1410,
+        769
+      ],
+      "lanes": 1
+    },
+    "holding": {
+      "source": "12-host-action-chop.jpg",
+      "column": 12,
+      "row": 0,
+      "origin": [
+        1471.1708615145803,
+        140.462080053221
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        1419,
+        56,
+        1637,
+        277
+      ],
+      "lanes": 1
+    },
+    "shared": {
+      "source": "14-host-action-wash.jpg",
+      "column": 10,
+      "row": 5,
+      "origin": [
+        1243.9838119525446,
+        632.3220423550283
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        1192,
+        548,
+        1410,
+        769
+      ],
+      "lanes": 3
+    },
+    "versus": {
+      "source": "105-host-versus-cards-showcase-1920.jpg",
+      "column": 5,
+      "row": 5,
+      "origin": [
+        665.2117263843649,
+        706.1111834961998
+      ],
+      "scale": 0.9826275787187839,
+      "crop": [
+        611,
+        619,
+        837,
+        848
+      ],
+      "lanes": 3
+    }
+  },
+  "labelEnvelope": [
+    0,
+    66,
+    120,
+    108
+  ],
+  "frontHeight": 41.1,
+  "tileDepth": 103.92,
+  "notes": "Holding is actual Chop occlusion proxy, not verified held inventory. Shared lanes synthetic. Original stills remain untouched."
+}

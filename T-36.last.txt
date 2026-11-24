@@ -1,0 +1,7 @@
+T-36 round 1 complete: board only. Recommend A. C fails TR-033 distinction.
+Board: uat/evidence/T-36/board/board.png
+16 full proposal composites + 16 exact 2x crops, builder and geometry.json alongside.
+Slice: docs/slices/T-36.md
+Holding evidence is the supplied Chop cook-occlusion proxy, not verified held inventory.
+No game code, git, browser, UAT, Blender, dependencies or shared tracker edits.
+Integrator review and runtime/3 m/performance validation remain pending.

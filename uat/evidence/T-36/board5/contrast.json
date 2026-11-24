@@ -1,0 +1,74 @@
+[
+  {
+    "seat": 1,
+    "colour": "#D9483B",
+    "white": 4.250631793334128,
+    "ink": 3.7050061616223005,
+    "text": "#FFFFFF",
+    "AA34": true,
+    "AA21regular": false
+  },
+  {
+    "seat": 2,
+    "colour": "#2F7FD6",
+    "white": 4.09546394410463,
+    "ink": 3.845380450183315,
+    "text": "#FFFFFF",
+    "AA34": true,
+    "AA21regular": false
+  },
+  {
+    "seat": 3,
+    "colour": "#F2B21B",
+    "white": 1.881815977907567,
+    "ink": 8.368840083184878,
+    "text": "#2B2118",
+    "AA34": true,
+    "AA21regular": true
+  },
+  {
+    "seat": 4,
+    "colour": "#39A85B",
+    "white": 3.032013583858787,
+    "ink": 5.194111619067228,
+    "text": "#2B2118",
+    "AA34": true,
+    "AA21regular": true
+  },
+  {
+    "seat": 5,
+    "colour": "#8E5BD0",
+    "white": 4.60788631772326,
+    "ink": 3.417752934684363,
+    "text": "#FFFFFF",
+    "AA34": true,
+    "AA21regular": true
+  },
+  {
+    "seat": 6,
+    "colour": "#F07C2A",
+    "white": 2.755346087650289,
+    "ink": 5.715658390674522,
+    "text": "#2B2118",
+    "AA34": true,
+    "AA21regular": true
+  },
+  {
+    "seat": 7,
+    "colour": "#22A6A6",
+    "white": 2.968979144194133,
+    "ink": 5.304387878873169,
+    "text": "#2B2118",
+    "AA34": true,
+    "AA21regular": true
+  },
+  {
+    "seat": 8,
+    "colour": "#D95C9A",
+    "white": 3.5307053748198554,
+    "ink": 4.460473280326916,
+    "text": "#2B2118",
+    "AA34": true,
+    "AA21regular": false
+  }
+]

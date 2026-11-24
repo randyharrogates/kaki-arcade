@@ -331,3 +331,5 @@ No DOM/browser tests, git commands or commits were run.
 
 Integrator: review the driver correction with the preserved diagnostic assertions.
 Prior visual/batch UAT requests remain pending; this round adds no visual changes.
+
+Review: clean (Opus reviewer, 2026-11-24, independent review of the code on main against the requirement and the batch 6 stills; recorded because this slice merged before D-475) — TR-064: cook-picker.ts no-duplicate, seat default, simultaneous takes and phone controls; T-09 batch6-4p-1124 stills 02, 04, 06, 08, 09. Follow-up: dim the Choose face when the cook under the cursor is taken (K-15 disabled-face rule).

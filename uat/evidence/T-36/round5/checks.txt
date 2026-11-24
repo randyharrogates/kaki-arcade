@@ -1,0 +1,35 @@
+T-36 round 5 final checks (TR-021/TR-036). All final exit codes: 0.
+
+0  VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/target-highlight.test.ts
+   unit-final.log: 31 tests / 2 files; 14 options x 28,008 cases. 120 seconds per option test unchanged.
+0  pnpm exec tsc -b
+   tsc-final.log
+0  pnpm exec tsc -b tsconfig.build.json
+   tsc-build-final.log
+0  pnpm exec eslint games/tabao-rush/host/target-highlight-constraints.test.ts --max-warnings 0
+   eslint-final.log
+0  pnpm lint:design
+   design-final.log
+0  python3 -I uat/evidence/T-36/board5/build_board.py
+   board-final.log
+0  python3 -I uat/evidence/T-36/round5/validate_artifacts.py
+   artifacts-final.log: 1440x890; 45 native PNGs; all 45 exact doubled crops; sorted depths; old C1-C4 unchanged.
+0  shasum -c /tmp/claude-502-t36-r5-pre/preserved.sha
+   preserved-final.log: product target-highlight source/tests and all board4 files unchanged.
+
+Development history (retained logs):
+unit-initial.log: 130 (interrupted slow per-pixel mask preparation)
+unit-second.log: 130 (same mask bottleneck)
+unit-third.log: 1 (mask helper missing cache initialisation)
+unit-fourth.log: 130 (interrupted for equivalent visibility caching)
+unit-fifth-interrupted.log: 130 (interrupted to correct perimeter segmentation)
+unit-sixth-interrupted.log: 130 (interrupted to include kitchen scale and opaque plaque occlusion)
+unit-seventh-timeout.log: 1 (all results produced, aggregate exceeded original 120-second timeout)
+unit-eighth-interrupted.log: 130 (final V3 unlabelled correction)
+eslint-initial.log: 1 (unused import); eslint-second.log: 0.
+Earlier build logs have no separately captured exit status; final builds above are authoritative.
+Raw intermediate command exit capture: development-checks.txt.
+
+Final board, 45-crop contact sheet and doubled island crop opened and visually inspected.
+No browser, DOM, UAT, full verify, performance timing, git mutation, dependency or product changes.
+No option is claimed to pass all constraints or whole-round performance budgets.

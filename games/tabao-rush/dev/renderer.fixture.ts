@@ -3,8 +3,9 @@ import { tutorialFixture, tutorialFixtureTick } from './tutorial.fixture';
 import { servedDishes } from './served-dishes.fixture';
 import { ConsoleScreen } from '../host';
 import { tabaoRush } from '../src/rules/game';
-import { ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
+import { ARENAS, FULL_KITCHEN, FIRST_KITCHEN } from '../src/levels/catalogue';
 import { loadLevel } from '../src/levels/loader';
+import { targetPlaque } from '../host/target-highlight';
 import { inventory } from '../src/rules/state';
 import type { Item, TabaoState } from '../src/rules/state';
 import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
@@ -17,7 +18,7 @@ const params=new URLSearchParams(location.search);
 const guidance=params.has('guidance');
 const tutorial=params.get('tutorial')==='1';
 const versus=params.get('versus')==='1';
-const fixtureLevel=versus?ARENAS[0] ?? FULL_KITCHEN:FULL_KITCHEN;
+const fixtureLevel=params.get('targets')==='1'?FIRST_KITCHEN:versus?ARENAS[0] ?? FULL_KITCHEN:FULL_KITCHEN;
 const detail=params.get('detail')==='half'?'half' as const:'full' as const;
 const count=Math.max(1,Math.min(8,Number(params.get('players') ?? 8)));
 const players=Array.from({length:count},(_,i)=>({id:`cook-${String(i)}`,seat:i+1,name:`Cook ${String(i+1)}`,...(versus?{team:i%2===0?0 as const:1 as const}:{}),colour:PLAYER_COLOURS[i]?.token ?? 'seat-1' as const}));
@@ -101,6 +102,12 @@ function fixture(name:string,at=0){
     const item:Item={id:200,kind:'chopped',ingredient:'cucumber',place:{kind:'held',cook:cook.id}};
     if(!same||at===0){state={...state,tick:120,inventory:inventory([item])};publish();}
     state={...state,tick:121+at,inventory:inventory([{...item,place:{kind:'flight',start:{x:cook.x,y:cook.y},end:{x:6.5,y:3.5},rest:{kind:'floor',tile:3*state.level.width+6},startStep:121,duration:23,thrower:cook.id}}])};
+  }
+  if(name==='target-labelled'||name==='target-unlabelled'){
+    const tile=state.level.tiles.findIndex((t,i)=>name==='target-labelled'?t.kind==='station'&&!!targetPlaque(state.level,i):t.kind==='counter'&&!targetPlaque(state.level,i));
+    if(tile<0)throw new Error('Missing target review tile');
+    // Deliberate renderer fixture: share one target, keep all body art away from the plaque.
+    state={...state,cooks:state.cooks.map((c,i)=>({...c,targetTile:tile,x:2+i*1.3,y:3,facing:6}))};
   }
   publish();
 }

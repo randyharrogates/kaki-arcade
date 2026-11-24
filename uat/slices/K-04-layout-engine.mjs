@@ -326,9 +326,9 @@ async function liveTargets(h,phone) {
     await h.step(`CTRL-005 ${game} standard live layout`,async () => {
       await h.newRoom(); await h.resetPhone(phone);
       await resizeViewport(phone,{width:844,height:390});
-      await h.openJoin(phone,'Target checker');
+      await h.openJoin(phone,'Target');
       await phone.getByRole('button',{name:'Join',exact:true}).click();
-      await h.waitSeated(phone,'Target checker');
+      await h.waitSeated(phone,'Target');
       if (game !== 'console') {
         // createRound copies step, so install the observer before selecting the game.
         if(game==='tabao-rush') await h.host.evaluate(async path=>{
@@ -350,15 +350,32 @@ async function liveTargets(h,phone) {
         await tvAction(h,phone,'Select'); await tvAction(h,phone,'Start');
         if (game === 'tabao-rush') {
           await chooseLevel(h,phone,'kopitiam-first-shift');
+          const tutorial=h.host.locator('.tr-tutorial');
+          const prompt=phone.getByRole('button',{name:'Tap to enable motion',exact:true});
           const ready=phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
           await h.until(()=>ready.isVisible(),{label:'Cook ready controller',timeoutMs:15000});
           await h.settleAnimations(phone);
-          for(let attempt=0;attempt<5 && !await h.host.locator('.tr-cook-picker[hidden]').count();attempt++) {
+          for(let attempt=0;attempt<5 && !await tutorial.isVisible() && !await prompt.isVisible() && !await h.host.locator('.tr-cook-picker[hidden]').count();attempt++) {
             await ready.click(); await h.host.waitForTimeout(300);
           }
+          await h.until(()=>h.host.locator('.tr-cook-picker[hidden]').count(),{label:'Cook picker exit',timeoutMs:15000});
           assert.equal(await h.host.locator('.tr-cook-picker[hidden]').count(),1);
-          const tutorial=h.host.locator('.tr-tutorial');
           await h.until(async()=>await tutorial.isVisible() || await h.host.locator('.tr-tutorial[hidden]').count()>0,{label:'Tutorial or play',timeoutMs:15000});
+          await h.until(async()=>await prompt.isVisible() || await phone.locator('.ka-motion-status').isVisible(),{label:'Tutorial motion step or status',timeoutMs:15000});
+          const decline=phone.getByRole('button',{name:'Not now',exact:true});
+          if(await decline.isVisible()) {
+            for(const promptWidth of [844,667]) {
+              await resizeViewport(phone,{width:promptWidth,height:promptWidth===844 ? 390 : 375});
+              await h.settleAnimations(phone);
+              for(const name of ['Tap to enable motion','Not now']) {
+                const box=await measureHitBox(phone.getByRole('button',{name,exact:true}));
+                await h.check(`CTRL-005 ${name} ${String(promptWidth)}`,()=>{assert.ok(box.width>=55 && box.height>=55,JSON.stringify(box));});
+              }
+              await h.shot(`CTRL-005-${game}-${String(promptWidth)}-motion-prompt`,phone);
+            }
+            await resizeViewport(phone,{width:844,height:390});
+            await decline.click();
+          }
           for(let attempt=0;attempt<5 && await tutorial.isVisible();attempt++) {
             await h.settleAnimations(phone);
             await phone.getByRole('button',{name:'Skip tutorial',exact:true}).click();
@@ -381,20 +398,6 @@ async function liveTargets(h,phone) {
           if(height>width && game!=='console') {
             await h.check('CTRL-005 portrait gameplay unsupported (D-454)',async()=>{assert.equal(await phone.locator('.ka-controller-portrait').isVisible(),true);});
             await h.shot(`CTRL-005-${game}-portrait-rotate`,phone);continue;
-          }
-          const decline=phone.getByRole('button',{name:'Not now',exact:true});
-          if(await decline.isVisible()) {
-            for(const promptWidth of [844,667]) {
-              await resizeViewport(phone,{width:promptWidth,height:promptWidth===844 ? 390 : 375});
-              await h.settleAnimations(phone);
-              for(const name of ['Tap to enable motion','Not now']) {
-                const box=await measureHitBox(phone.getByRole('button',{name,exact:true}));
-                await h.check(`CTRL-005 ${name} ${String(promptWidth)}`,()=>{assert.ok(box.width>=55 && box.height>=55,JSON.stringify(box));});
-              }
-              await h.shot(`CTRL-005-${game}-${String(promptWidth)}-motion-prompt`,phone);
-            }
-            await resizeViewport(phone,{width,height});
-            await decline.click();
           }
           await h.settleAnimations(phone);
           await h.shot(`CTRL-005-${game}-${String(width)}x${String(height)}`,phone);

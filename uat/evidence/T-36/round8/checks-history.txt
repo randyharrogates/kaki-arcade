@@ -1,0 +1,9 @@
+constraints-measure: exit 1 (old exact C4=84 fails; measured C4=92, C5=9780)
+tsc-build: exit 0
+tsc-test: exit 0
+eslint: exit 0
+design-lint: exit 0
+eslint complete uncommitted source set: exit 0
+unit-final: exit 1
+git diff --check: exit 0
+station-cue isolated retry: exit 0
