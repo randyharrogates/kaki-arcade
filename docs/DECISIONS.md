@@ -2751,3 +2751,7 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
 - **Choice:** the third. The start heading is 55 px (the display size), and the count leads the row below, followed by the hint. The header stays D-165's 175.2 with the 21 `.incoming` inset, and every text clears the chip.
 - **Scope:** the picker list keeps D-165's layout, with the count level with the first heading line.
 - **Error line:** it may wrap but is never cut off with an ellipsis.
+- **Amended (X-30, 2026-11-25):** the 55 px display face's content box is about 75 px, so a 55 px heading row with an 8 row gap let it overlap the count and hint row by 2 px (probe: heading bottom 141, count top 139).
+  - **Options:** keep the 21 inset and grow the header (21 + 76 + 8 + 2 × 44.2 = 193.4 > 175.2, which breaks D-165); shrink the row gap (no token closes 2 px); or fold the 21 inset into the heading's line box.
+  - **Choice:** the third. On the start screen the incoming layer's top padding is 0 and the heading line and first grid row are 55 + 21 = 76, so the 21 inset now lives inside the heading line. The header stays 175.2 (D-165) and the heading's content top sits at header +0.5 rather than +11.
+  - **Scope:** only the incoming (start) layer. The outgoing crossfade layer keeps its own screen's geometry so nothing jumps mid-fade.
