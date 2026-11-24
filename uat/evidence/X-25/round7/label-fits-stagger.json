@@ -1,0 +1,3802 @@
+[
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 2,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 3,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 2,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 3,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 2,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9894607018724072,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 3,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9894607018724072,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 2,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9894607018724072,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "tile": 3,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9894607018724072,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 2,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 3,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 2,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 3,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 2,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 3,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 2,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "tile": 3,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 19,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 28,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 19,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 28,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 19,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 28,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 19,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "tile": 28,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 81,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 82,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 81,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 82,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 81,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 82,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 81,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "tile": 82,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 2,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 7,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 35,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 40,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 2,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 7,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 35,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 40,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 2,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 7,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.375
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 35,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 40,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 2,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 7,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.37499999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 35,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "tile": 40,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 7,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 29,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": -115,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 175.392
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 30,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 83,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 84,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 7,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 29,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": -115,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 175.392
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 30,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 83,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 84,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 7,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.375
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 29,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": -115,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 170.52
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 30,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 83,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 84,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 7,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.37499999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 29,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": -115,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 170.52
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 30,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 83,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "tile": 84,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 2,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 3,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 7,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 10,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 11,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 175.392
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 2,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 3,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 7,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 10,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 11,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 175.392
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 2,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 3,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 7,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.375
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 10,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 11,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 170.52
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 2,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 3,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 7,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.37499999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 10,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "tile": 11,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 170.52
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 7,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 30,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 45,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 175.392
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 85,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 86,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 7,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 220.49999999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 30,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 144.18
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 45,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 175.392
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 85,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 86,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 7,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.375
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 30,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 45,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 170.52
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 85,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 86,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 7,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Extinguisher",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Extinguisher",
+        "width": 214.37499999999997
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 30,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Noodles",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Noodles",
+        "width": 140.175
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 45,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Pineapple",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Pineapple",
+        "width": 170.52
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 85,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "tile": 86,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 3,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 11,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 22,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 3,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 11,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 22,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 3,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 11,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 22,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 3,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 11,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-1",
+    "tile": 22,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 2,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 3,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 11,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 12,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 2,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 3,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 11,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 12,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -32,
+      "top": -68,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 2,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 3,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 11,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 12,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 2,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 3,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 11,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-2",
+    "tile": 12,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": -33,
+      "top": -68,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 3,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 11,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 22,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 3,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 11,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 22,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -15,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 145.224
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 3,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 11,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 22,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 3,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 11,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "arena-3",
+    "tile": 22,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Chicken",
+    "size": 35,
+    "fit": 0.9826275787187839,
+    "region": {
+      "x": 5,
+      "width": 230,
+      "baseline": 21,
+      "top": -14,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Chicken",
+        "width": 141.19
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "tutorial",
+    "tile": 30,
+    "versus": false,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 21,
+      "width": 198,
+      "baseline": -343.76,
+      "top": -379.76,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "tutorial",
+    "tile": 30,
+    "versus": false,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 36,
+    "fit": 0.9466127065084822,
+    "region": {
+      "x": 21,
+      "width": 198,
+      "baseline": -343.76,
+      "top": -379.76,
+      "height": 49,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 186.624
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "tutorial",
+    "tile": 30,
+    "versus": true,
+    "viewport": 1080,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9894607018724072,
+    "region": {
+      "x": 21,
+      "width": 198,
+      "baseline": -344.76,
+      "top": -379.76,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  },
+  {
+    "level": "tutorial",
+    "tile": 30,
+    "versus": true,
+    "viewport": 720,
+    "mode": "stagger",
+    "name": "Cucumber",
+    "size": 35,
+    "fit": 0.9894607018724072,
+    "region": {
+      "x": 21,
+      "width": 198,
+      "baseline": -344.76,
+      "top": -379.76,
+      "height": 48,
+      "rightInset": 5
+    },
+    "lines": [
+      {
+        "value": "Cucumber",
+        "width": 181.44
+      }
+    ],
+    "fits": true
+  }
+]

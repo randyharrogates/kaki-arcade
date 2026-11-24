@@ -1,3 +1,4 @@
+import { cookFrame } from './cook-motion';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
 import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
@@ -15,26 +16,26 @@ import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { nameText, displayName, labelOrigin } from './text';
+import { displayName } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels } from './panels';
+import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels, drawPlaque } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
-import { fontStack, tvType } from '../../../packages/ui/src/type';
+import { fontStack } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
 import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, transportTick, lerp, TILE, DEPTH, projectX, projectY as coopProjectY } from './model';
 import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
 const depthOrder=(a:Container,b:Container)=>a.zIndex-b.zIndex;
+// reduced-motion: prepared easing table only; draw uses motion.matches to settle kitchen movement immediately.
 const kitchenMoveCurve = Array.from({ length: duration.slow + 1 }, (_, i) => bezierAt(bezier.inOut, i / duration.slow));
 const NEUTRAL_TINT=Number.parseInt(ON_COLOUR.slice(1),16);
-const theme = THEMES['tabao-rush'];
 /** PERF-024: atlas frame textures share one source; count its physical RGBA pixels once. */
 export function uploadedTextureBytes(textures: readonly Texture[]): number {
   const sources = new Set(textures.map(texture => texture.source));
@@ -134,7 +135,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
     ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
     const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
-    ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
     root.style.backgroundImage=`url(${canvas.toDataURL()})`;
     backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
   }
@@ -147,10 +147,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
       ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
-      const label=labelOrigin(level,i,tile.kind==='counter'?'counter':'ingredient');
-      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines); }
-      if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines); }
-      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines); }
+      const name=tile.kind==='counter'&&tile.label?tile.label:i===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?tile.ingredient==='rice'?'Rice':displayName(tile.ingredient):'';
+      if(name){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
     }
     return Texture.from(canvas);
   }
@@ -159,7 +157,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (!ids?.length || !anim) return undefined;
     const elapsed=Math.max(0,view.tick-(poseStart[index] ?? 0))/60;
     const sample=anim.strideTiles ? (distances[index] ?? 0)/anim.strideTiles*ids.length : elapsed*anim.fps;
-    const slot=anim.loop ? Math.floor(sample)%ids.length : Math.min(ids.length-1,Math.floor(sample));
+    // NFR-A11Y: keep the action/direction, drop its authored frame motion.
+    const slot=cookFrame(sample,ids.length,anim.loop,motion.matches);
     return assets.frames.get(ids[slot] ?? '');
   }
 
@@ -427,7 +426,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trObserve(){
     return {
       acks:{...inputAcks()},
-      rings: panels.targetHighlights.sprites.map((sprite,index)=>({...observeSprite(sprite),cook:view.cooks[index]?.id ?? null,tile:panels.targetHighlights.observations[index]?.tile ?? null})),
+      rings: panels.targetHighlights.sprites.map((sprite,index)=>({...observeSprite(sprite),cook:view.cooks[index]?.id ?? null,tile:panels.targetHighlights.observations[index]?.tile ?? null,text:observeSprite(panels.targetHighlights.textSprites[index] ?? sprite)})),
       kitchen: observeSprite(background),
       fronts: occluders.filter(entry=>entry.levelId===view.level.id).map(entry=>{const row=Math.round((entry.sprite.zIndex/10-coopProjectY(0,view.level.height))/(DEPTH*TILE));const tile=view.level.tiles.findIndex((t,i)=>Math.floor(i/view.level.width)===row&&(t.kind==='counter'||t.kind==='station')&&Math.abs(projectX(i%view.level.width,view.level.width)-entry.sprite.x)<TILE/2);return {...observeSprite(entry.sprite),row,tile};}),
       sprites: pool.entries.slice(0,pool.used).map(entry=>({...observeSprite(entry.sprite),fireTile:entry.observedFire ?? null,item:entry.observedItem ?? null,cook:entry.observedCook ?? null})),
@@ -449,6 +448,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const alpha=motion.matches?1:Math.min(1,(now-publishedAt)/(1000/60));
     for(let i=0;i<pool.used;i++) {
       const n=pool.entries[i];if(!n)continue;
+      // reduced-motion: alpha above is 1 when motion.matches, settling cookPosition immediately.
       n.sprite.position.set(cookPosition(n.oldX,n.x,alpha,n.controlled),cookPosition(n.oldY,n.y,alpha,n.controlled));
     }
     for(let i=0;i<flying.used;i++){
@@ -456,17 +456,21 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const pose=flightPose(entry.item,transportTick(view.tick,now-publishedAt,motion.matches),poseBuffer);
       const height=pose.height+entry.handHeight*pose.release*pose.release;
       const factor=entry.shadow?1/(1+height/(TILE*0.5)):flightScale(entry.heldScale,pose.release);
+      // reduced-motion: flightPose uses transportTick with motion.matches above to settle transport.
       entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor-(entry.shadow?0:entry.centre*entry.heldScale*pose.release*pose.release),worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
       entry.node.sprite.zIndex=groundDepth(pose.x,pose.y)+entry.depthOffset;
       if(!entry.shadow)entry.node.sprite.scale.set(entry.node.baseScale*factor/entry.publishScale);
+      // reduced-motion: shadow factor derives from the preference-aware flightPose above.
       if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set((assets.frames.get('shadow-0')?.divisor??assets.divisor)*factor);}
     }
+    // reduced-motion: saboPose receives transportTick with motion.matches to settle transport.
     for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
     if(flying.used>0){let flightOrdered=true;for(let i=1;i<stage.children.length;i++){const a=stage.children[i-1],b=stage.children[i];if(a&&b&&a.zIndex>b.zIndex){flightOrdered=false;break;}}
     if(!flightOrdered)stage.children.sort(depthOrder);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     const ease=kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1;
+    // reduced-motion: progress above settles stage interpolation via motion.matches.
     stage.position.set(lerp(stageFrom,stageTo,ease),lerp(stageFromY,stageToY,ease));stage.scale.set(lerp(stageFromScale,stageToScale,ease));
     app.render(); frame=requestAnimationFrame(render);
   }

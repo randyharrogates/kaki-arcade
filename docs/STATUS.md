@@ -4,7 +4,7 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-22 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+**Last updated:** 2026-11-24 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
@@ -139,6 +139,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Categories on the TV are two tabs (Around the world, Singapore) inside the setup panel (C-86, merged 2026-11-22, UAT pending in rerun 11 R-04; D-424). Winner headings keep a name whole (C-82, merged, UAT pending; D-419).
 
 ### Wok Kaki
+- **Batch 6 (2026-11-24):** K-19, T-35, C-112, R-32, X-23 and T-37 merged together after clean reviews (D-475); their UAT batch ran on main (results in the line above). T-36 (TR-021 plaque frame that keeps every station word intact, D-480) merged after it; TR-021 and TR-036 await batch 7.
+- **Batch 6 UAT on main (2026-11-24):** passed (the stills named in TRACEABILITY.md looked at): T-09 (4 phones), R-08 (1, and 8 in teams), C-08 (8), P-07 (3 and 8), C-29d (3, production; the round expires naturally and no request is made from tutorial to Results). Failed and rerun in batch 7: K-04 and K-06 (fixed by K-21) and T-19 (fixed by T-38). Tracker: PLAT-005, PP-022, NET-002 and CTRL-008 done; T-36 merged (TR-036, TR-021), UAT in batch 7.
 - **Batch 5 (2026-11-24):** T-33, T-34, X-21 and X-22 merged together after clean reviews (D-475); TR-021's target ring is built and awaits the batch UAT on main (C-27, C-08, T-09, T-10, P-07, R-08, T-07, T-17, C-29d, T-19). The rule guards are live: `core.hooksPath tools/git-hooks`.
 - Rules: movement, carrying and throwing, stations with burning and fire, seven recipes, orders,
   patience, scoring and stars, and two test kitchens (kopitiam, zi char) (T-01–T-06; D-091, D-093).

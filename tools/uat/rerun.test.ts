@@ -47,7 +47,7 @@ it('PP-033 plans Steady mode with three phones rather than the generic eight', (
 });
 
 
-it.each(['R-07-pause-levels', 'R-06-solo-best', 'R-17-no-answer', 'C-27-local-seat', 'K-01-controller-shell', 'K-02-left-stick', 'K-03-buttons', 'K-04-layout-engine', 'K-05-private-panel', 'K-11-could-not-connect'])('NFR-TEST plans %s with its single-phone design', slice => {
+it.each(['R-07-pause-levels', 'R-06-solo-best', 'R-17-no-answer', 'C-27-local-seat', 'K-01-controller-shell', 'K-02-left-stick', 'K-03-buttons', 'K-05-private-panel', 'K-11-could-not-connect'])('NFR-TEST plans %s with its single-phone design', slice => {
   const args = JSON.parse(execFileSync(process.execPath, ['tools/uat/rerun.mjs', '--dry-run', slice], { encoding: 'utf8' })) as string[];
   expect(args.slice(1)).toEqual(['tools/uat/run.mjs', slice, '--phones', '1', '--timeout-min', '20', '--max-mb', '32']);
 });
@@ -61,4 +61,9 @@ it('NFR-TEST manifests cover flags named by slice invocation contracts', () => {
     for (const flag of required) expect(flags, `${file} requires ${flag}`).toContain(flag);
     for (const match of source.matchAll(/--signal-var\s+([A-Z_]+:[a-z]+)/g)) expect(flags, file).toContain(match[1]);
   }
+});
+
+it.each(['K-04-layout-engine','K-06-motion-parts'])('CTRL-003/005/007 plans %s with one legacy iPhone phone and live-session allowance', slice => {
+  const args = JSON.parse(execFileSync(process.execPath, ['tools/uat/rerun.mjs', '--dry-run', slice], { encoding: 'utf8' })) as string[];
+  expect(args.slice(1)).toEqual(['tools/uat/run.mjs',slice,'--phones','1','--timeout-min','30','--max-mb','64']);
 });

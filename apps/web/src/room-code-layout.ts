@@ -1,4 +1,4 @@
-import { PHI, space, tv } from '@kaki/ui';
+import { PHI, space, tv, tvType, lineHeight } from '@kaki/ui';
 export interface DesignRect { x: number; y: number; width: number; height: number }
 /** PLAT-034 design board coordinates; scale uniformly with the game's artboard. */
 export function codePlacement(): DesignRect {
@@ -41,5 +41,15 @@ export function adaptiveCorner(obstacles: readonly DesignRect[]) {
   return {
     corner: 'top-right' as const, compact: true, fallback: true,
     rect: { x: tv.width - tv.safeMargin - (space[233] + space[55] + space[13]), y: tv.safeMargin, width: space[233] + space[55] + space[13], height: space[89] },
+  };
+}
+
+
+/** PLAT-034: measure the join address's full footprint against registered screen content. */
+export function joinCorner(obstacles: readonly DesignRect[], height = Math.ceil(2*space[13]+space[8]+tvType.body*(lineHeight.display+lineHeight.body))) {
+  const size = { ...codePlacement(), height };
+  const free = freeCorner(obstacles, size);
+  return free ? { ...free, compact: false, fallback: false } : {
+    corner: 'top-right' as const, rect: size, compact: false, fallback: true,
   };
 }

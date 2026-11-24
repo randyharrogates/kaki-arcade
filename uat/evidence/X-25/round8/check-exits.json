@@ -1,0 +1,101 @@
+[
+  {
+    "check": "tsc-build",
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b",
+      "tsconfig.build.json"
+    ],
+    "environment": {},
+    "exit": 0,
+    "seconds": 9.3
+  },
+  {
+    "check": "tsc-all",
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b"
+    ],
+    "environment": {},
+    "exit": 0,
+    "seconds": 3.29
+  },
+  {
+    "check": "eslint",
+    "command": [
+      "pnpm",
+      "exec",
+      "eslint",
+      "games/tabao-rush/host/text-canvas.fixture.ts",
+      "games/tabao-rush/host/text.test.ts",
+      "games/tabao-rush/host/label-modes.test.ts",
+      "--max-warnings",
+      "0"
+    ],
+    "environment": {},
+    "exit": 0,
+    "seconds": 1.65
+  },
+  {
+    "check": "design-lint",
+    "command": [
+      "pnpm",
+      "lint:design"
+    ],
+    "environment": {},
+    "exit": 0,
+    "seconds": 0.27
+  },
+  {
+    "check": "tests-hyphen",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "apps/web/src/tv-typography.test.ts",
+      "games/tabao-rush/host/label-modes.test.ts",
+      "games/tabao-rush/host/station-cue.test.ts",
+      "games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "games/tabao-rush/host/target-highlight.test.ts",
+      "games/tabao-rush/host/text.test.ts",
+      "games/tabao-rush/host/tutorial-ring.test.ts",
+      "games/tabao-rush/host/tutorial.test.ts",
+      "--no-file-parallelism"
+    ],
+    "environment": {
+      "X25_LABEL_MODE": "hyphen",
+      "VITEST_MAX_WORKERS": "2"
+    },
+    "exit": 1,
+    "seconds": 15.27
+  },
+  {
+    "check": "tests-stagger",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "apps/web/src/tv-typography.test.ts",
+      "games/tabao-rush/host/label-modes.test.ts",
+      "games/tabao-rush/host/station-cue.test.ts",
+      "games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "games/tabao-rush/host/target-highlight.test.ts",
+      "games/tabao-rush/host/text.test.ts",
+      "games/tabao-rush/host/tutorial-ring.test.ts",
+      "games/tabao-rush/host/tutorial.test.ts",
+      "--no-file-parallelism"
+    ],
+    "environment": {
+      "X25_LABEL_MODE": "stagger",
+      "VITEST_MAX_WORKERS": "2"
+    },
+    "exit": 1,
+    "seconds": 16.44
+  }
+]

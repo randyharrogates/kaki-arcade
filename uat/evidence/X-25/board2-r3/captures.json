@@ -1,0 +1,254 @@
+[
+  {
+    "screen": "cook",
+    "option": "A",
+    "width": 1920,
+    "path": "cook-A-1920.png"
+  },
+  {
+    "screen": "cook",
+    "option": "A",
+    "width": 1280,
+    "path": "cook-A-1280.png"
+  },
+  {
+    "screen": "cook",
+    "option": "B",
+    "width": 1920,
+    "path": "cook-B-1920.png"
+  },
+  {
+    "screen": "cook",
+    "option": "B",
+    "width": 1280,
+    "path": "cook-B-1280.png"
+  },
+  {
+    "screen": "cook",
+    "option": "A-phi",
+    "width": 1920,
+    "path": "cook-A-phi-1920.png"
+  },
+  {
+    "screen": "cook",
+    "option": "A-phi",
+    "width": 1280,
+    "path": "cook-A-phi-1280.png"
+  },
+  {
+    "screen": "setup",
+    "option": "A",
+    "width": 1920,
+    "path": "setup-A-1920.png"
+  },
+  {
+    "screen": "setup",
+    "option": "A",
+    "width": 1280,
+    "path": "setup-A-1280.png"
+  },
+  {
+    "screen": "setup",
+    "option": "B",
+    "width": 1920,
+    "path": "setup-B-1920.png"
+  },
+  {
+    "screen": "setup",
+    "option": "B",
+    "width": 1280,
+    "path": "setup-B-1280.png"
+  },
+  {
+    "screen": "setup",
+    "option": "A-phi",
+    "width": 1920,
+    "path": "setup-A-phi-1920.png"
+  },
+  {
+    "screen": "setup",
+    "option": "A-phi",
+    "width": 1280,
+    "path": "setup-A-phi-1280.png"
+  },
+  {
+    "screen": "refusal",
+    "option": "A",
+    "width": 1920,
+    "path": "refusal-A-1920.png"
+  },
+  {
+    "screen": "refusal",
+    "option": "A",
+    "width": 1280,
+    "path": "refusal-A-1280.png"
+  },
+  {
+    "screen": "refusal",
+    "option": "B",
+    "width": 1920,
+    "path": "refusal-B-1920.png"
+  },
+  {
+    "screen": "refusal",
+    "option": "B",
+    "width": 1280,
+    "path": "refusal-B-1280.png"
+  },
+  {
+    "screen": "refusal",
+    "option": "A-phi",
+    "width": 1920,
+    "path": "refusal-A-phi-1920.png"
+  },
+  {
+    "screen": "refusal",
+    "option": "A-phi",
+    "width": 1280,
+    "path": "refusal-A-phi-1280.png"
+  },
+  {
+    "screen": "choices",
+    "option": "A",
+    "width": 1920,
+    "path": "choices-A-1920.png"
+  },
+  {
+    "screen": "choices",
+    "option": "A",
+    "width": 1280,
+    "path": "choices-A-1280.png"
+  },
+  {
+    "screen": "choices",
+    "option": "B",
+    "width": 1920,
+    "path": "choices-B-1920.png"
+  },
+  {
+    "screen": "choices",
+    "option": "B",
+    "width": 1280,
+    "path": "choices-B-1280.png"
+  },
+  {
+    "screen": "choices",
+    "option": "A-phi",
+    "width": 1920,
+    "path": "choices-A-phi-1920.png"
+  },
+  {
+    "screen": "choices",
+    "option": "A-phi",
+    "width": 1280,
+    "path": "choices-A-phi-1280.png"
+  },
+  {
+    "screen": "settings",
+    "option": "A",
+    "width": 1920,
+    "path": "settings-A-1920.png"
+  },
+  {
+    "screen": "settings",
+    "option": "A",
+    "width": 1280,
+    "path": "settings-A-1280.png"
+  },
+  {
+    "screen": "settings",
+    "option": "B",
+    "width": 1920,
+    "path": "settings-B-1920.png"
+  },
+  {
+    "screen": "settings",
+    "option": "B",
+    "width": 1280,
+    "path": "settings-B-1280.png"
+  },
+  {
+    "screen": "settings",
+    "option": "A-phi",
+    "width": 1920,
+    "path": "settings-A-phi-1920.png"
+  },
+  {
+    "screen": "settings",
+    "option": "A-phi",
+    "width": 1280,
+    "path": "settings-A-phi-1280.png"
+  },
+  {
+    "screen": "removal",
+    "option": "A",
+    "width": 1920,
+    "path": "removal-A-1920.png"
+  },
+  {
+    "screen": "removal",
+    "option": "A",
+    "width": 1280,
+    "path": "removal-A-1280.png"
+  },
+  {
+    "screen": "removal",
+    "option": "B",
+    "width": 1920,
+    "path": "removal-B-1920.png"
+  },
+  {
+    "screen": "removal",
+    "option": "B",
+    "width": 1280,
+    "path": "removal-B-1280.png"
+  },
+  {
+    "screen": "removal",
+    "option": "A-phi",
+    "width": 1920,
+    "path": "removal-A-phi-1920.png"
+  },
+  {
+    "screen": "removal",
+    "option": "A-phi",
+    "width": 1280,
+    "path": "removal-A-phi-1280.png"
+  },
+  {
+    "screen": "address",
+    "option": "A",
+    "width": 1920,
+    "path": "address-A-1920.png"
+  },
+  {
+    "screen": "address",
+    "option": "A",
+    "width": 1280,
+    "path": "address-A-1280.png"
+  },
+  {
+    "screen": "address",
+    "option": "B",
+    "width": 1920,
+    "path": "address-B-1920.png"
+  },
+  {
+    "screen": "address",
+    "option": "B",
+    "width": 1280,
+    "path": "address-B-1280.png"
+  },
+  {
+    "screen": "address",
+    "option": "A-phi",
+    "width": 1920,
+    "path": "address-A-phi-1920.png"
+  },
+  {
+    "screen": "address",
+    "option": "A-phi",
+    "width": 1280,
+    "path": "address-A-phi-1280.png"
+  }
+]

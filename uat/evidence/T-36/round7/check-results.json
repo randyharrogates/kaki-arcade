@@ -1,0 +1,52 @@
+[
+  {
+    "check": "tsc-build",
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b",
+      "tsconfig.build.json"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "tsc-test",
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "eslint",
+    "command": [
+      "pnpm",
+      "exec",
+      "eslint",
+      "games/tabao-rush/host/target-highlight.ts",
+      "games/tabao-rush/host/target-highlight.test.ts",
+      "games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "games/tabao-rush/host/panels.ts",
+      "games/tabao-rush/host/plaque-layout.ts",
+      "games/tabao-rush/host/versus-model.ts",
+      "games/tabao-rush/host/screen.ts",
+      "games/tabao-rush/dev/renderer.fixture.ts",
+      "games/tabao-rush/dev/renderer.fixture.test.ts",
+      "uat/slices/T-19-wok-coverage.mjs",
+      "--max-warnings",
+      "0"
+    ],
+    "exit": 0
+  },
+  {
+    "check": "design-lint",
+    "command": [
+      "pnpm",
+      "lint:design"
+    ],
+    "exit": 0
+  }
+]

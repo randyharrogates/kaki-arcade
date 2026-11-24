@@ -1,0 +1,6 @@
+games/tabao-rush/host/tutorial.test.ts
+games/tabao-rush/host/station-cue.test.ts
+games/tabao-rush/host/text.test.ts
+games/tabao-rush/host/target-highlight.test.ts
+games/tabao-rush/host/label-modes.test.ts
+games/tabao-rush/host/tutorial-ring.test.ts

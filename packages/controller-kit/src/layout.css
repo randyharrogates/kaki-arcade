@@ -99,6 +99,7 @@
   pointer-events: none;
   opacity: 0;
   transform: scale(var(--ka-popover-start-scale));
+/* reduced-motion: packages/ui/tokens.css reduce media zeros duration tokens; local reduce rules disable animation. */
   transition: opacity var(--ka-duration-fast-exit) var(--ka-ease-out), transform var(--ka-duration-fast-exit) var(--ka-ease-out);
 }
 .ka-layout-card-back::before {
@@ -116,6 +117,7 @@
 .ka-layout-card-back[data-state='selected']::before, .ka-layout-card-back[data-state='selected']::after {
   opacity: 1;
   transform: scale(1);
+/* reduced-motion: packages/ui/tokens.css reduce media zeros duration tokens; local reduce rules disable animation. */
   transition-duration: var(--ka-duration-fast);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -129,6 +131,7 @@
 .ka-layout-picture img { position:absolute; inset:var(--ka-space-5); width:calc(100% - var(--ka-space-5) * 2); height:calc(100% - var(--ka-space-5) * 2); object-fit:contain; }
 .ka-layout-picture-cell[aria-disabled='true'] { background:var(--ka-panel-treatment); border:var(--ka-panel-edge); }
 .ka-layout-picture-cell[data-state='selected'] { outline-offset:0; }
+/* reduced-motion: packages/ui/tokens.css reduce media zeros duration tokens; local reduce rules disable animation. */
 .ka-layout-picture-cell > .ka-layout-badge { position:absolute; top:var(--ka-space-5); right:var(--ka-space-5); min-width:var(--ka-space-34); width:auto; height:var(--ka-space-34); padding-inline:var(--ka-space-5); display:inline-flex; align-items:center; justify-content:center; gap:var(--ka-space-5); border:var(--ka-panel-edge); border-radius:var(--ka-radius-pill); color:var(--ka-ink); font-family:var(--ka-font-mono); font-size:var(--ka-phone-type-21); font-weight:var(--ka-weight-bold); animation:ka-picture-badge var(--ka-duration-fast) var(--ka-ease-out); }
 .ka-layout-ready { font-size:var(--ka-phone-type-13); }
 @keyframes ka-picture-badge { from { opacity:0; } to { opacity:1; } }

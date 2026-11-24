@@ -1,0 +1,37 @@
+{
+  "node-tests": {
+    "exit": 0,
+    "logs": [
+      "node-tests-node24-final.log",
+      "importer-retry-final.log",
+      "changed-tests-confirmed-final.log"
+    ],
+    "coverage": "26 unique files / 302 tests; timeout files replaced by 76-test passing retry; 10 focused tests confirmed after last test edit"
+  },
+  "tsc-build": {
+    "exit": 0,
+    "log": "tsc-build-node24-final.log"
+  },
+  "tsc-all": {
+    "exit": 0,
+    "log": "tsc-all-final.log"
+  },
+  "eslint": {
+    "exit": 0,
+    "logs": [
+      "eslint-node24-final.log",
+      "eslint-test-final.log"
+    ]
+  },
+  "design-lint": {
+    "exit": 0,
+    "log": "design-lint-node24-final.log"
+  },
+  "capture-check": {
+    "exit": 0,
+    "log": "capture-check-node24-final.log"
+  },
+  "T-36 exact pins": {
+    "status": "not runnable: test and implementation absent from X-25 checkout"
+  }
+}

@@ -1,0 +1,18 @@
+Explicit unit command (VITEST_MAX_WORKERS=2 pnpm exec vitest run):
+games/tabao-rush/host/target-highlight.test.ts
+games/tabao-rush/host/content-bounds.test.ts
+games/tabao-rush/host/card-layout.test.ts
+games/tabao-rush/host/station-cue.test.ts
+games/tabao-rush/host/versus-model.test.ts
+Importers found with rg -l "from './panels'|from './target-highlight'" games/tabao-rush/host/*test.ts; DOM file excluded and handed off.
+unit-initial.log: exit 1, missing labelled counter fixture.
+unit-importers-final.log: exit 0, 62 tests / 5 files.
+unit-final.log: final target-highlight rerun after explicit TypeScript union narrowing, exit recorded in log.
+pnpm exec tsc -b: tsc-final.log
+pnpm exec tsc -b tsconfig.build.json: tsc-build-initial.log (exit 2: union narrowing); tsc-build-final.log
+pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0: eslint-final.log
+pnpm run lint:design: design-final.log
+Every check log records EXIT_CODE. Markdown/plain evidence files are outside ESLint language scope.
+No browser, DOM tests, UAT, full verify or git commands.
+
+eslint-initial.log: exit 1 (redundant type guard); corrected with an explicit label property guard.

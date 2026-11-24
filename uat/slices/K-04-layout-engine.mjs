@@ -1,3 +1,7 @@
+import { skipTutorial } from '../../tools/uat/tutorial';
+import { measureHitBox } from '../../tools/uat/hit-box';
+import { tvAction } from '../../tools/uat/tv-select';
+import { chooseLevel } from './T-17-one-level.mjs';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
 // CTRL-002. Run by the integrator; this script alone does not constitute visual acceptance.
@@ -7,6 +11,8 @@ import { join } from 'node:path';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function layoutEngine(h) {
   const page = await h.newPhone();
+  await liveTargets(h,page);
+  await h.resetPhone(page);
   const names = ['stick-faces','options','peek-pick','picker','dpad-only','text-only','cards','hidden-cards','readonly-hidden-cards','long-answer','shoulders','disabled-options','disabled-faces','every'];
   /** @param {string} name */
   const open = async name => {
@@ -311,4 +317,126 @@ export default async function layoutEngine(h) {
     assert.equal(await page.locator('.ka-layout-engine').evaluate(node => node.getAnimations({ subtree:true }).length),0);
     await h.shot('reduced-motion',page);
   });
+}
+
+/** Shipped layouts in paired sessions, measured in rendered viewport pixels.
+ * @param {import('../../tools/uat/harness').Harness} h
+ * @param {import('playwright').Page} phone */
+async function liveTargets(h,phone) {
+  for (const game of ['console','tabao-rush','peek-poker','rabakz']) {
+    await h.step(`CTRL-005 ${game} standard live layout`,async () => {
+      await h.newRoom(); await h.resetPhone(phone);
+      await resizeViewport(phone,{width:844,height:390});
+      await h.openJoin(phone,'Target');
+      await phone.getByRole('button',{name:'Join',exact:true}).click();
+      await h.waitSeated(phone,'Target');
+      if (game !== 'console') {
+        // createRound copies step, so install the observer before selecting the game.
+        if(game==='tabao-rush') await h.host.evaluate(async path=>{
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source module has the checked game-module contract.
+          const {tabaoRush}=/** @type {typeof import('../../games/tabao-rush/src/index')} */ (await import(path));
+          const step=tabaoRush.step.bind(tabaoRush);
+          Reflect.set(window,'k19MultiHeld',false);
+          tabaoRush.step=(state,inputs,dt)=>{
+            for(const frame of inputs.frames.values()) if((frame.axes[0] || frame.axes[1]) && (frame.held & ((1<<4)|(1<<5)))===((1<<4)|(1<<5))) Reflect.set(window,'k19MultiHeld',true);
+            return step(state,inputs,dt);
+          };
+        },`/@fs${new URL('../../games/tabao-rush/src/index.ts',import.meta.url).pathname}`);
+        await tvAction(h,phone,'Pick a game');
+        for (let i=0;i<3;i++) {
+          if (await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count()) break;
+          await tvAction(h,phone,'Next');
+        }
+        await h.until(() => h.host.locator(`[data-game="${game}"][data-focused="true"]`).isVisible(),{label:'Intended game focused',timeoutMs:10000});
+        await tvAction(h,phone,'Select'); await tvAction(h,phone,'Start');
+        if (game === 'tabao-rush') {
+          await chooseLevel(h,phone,'kopitiam-first-shift');
+          const tutorial=h.host.locator('.tr-tutorial');
+          const prompt=phone.getByRole('button',{name:'Tap to enable motion',exact:true});
+          const ready=phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
+          await h.until(()=>ready.isVisible(),{label:'Cook ready controller',timeoutMs:15000});
+          await h.settleAnimations(phone);
+          for(let attempt=0;attempt<5 && !await tutorial.isVisible() && !await prompt.isVisible() && !await h.host.locator('.tr-cook-picker[hidden]').count();attempt++) {
+            await ready.click(); await h.host.waitForTimeout(300);
+          }
+          await h.until(()=>h.host.locator('.tr-cook-picker[hidden]').count(),{label:'Cook picker exit',timeoutMs:15000});
+          assert.equal(await h.host.locator('.tr-cook-picker[hidden]').count(),1);
+          await h.until(async()=>await tutorial.isVisible() || await h.host.locator('.tr-tutorial[hidden]').count()>0,{label:'Tutorial or play',timeoutMs:15000});
+          await h.until(async()=>await prompt.isVisible() || await phone.locator('.ka-motion-status').isVisible(),{label:'Tutorial motion step or status',timeoutMs:15000});
+          const decline=phone.getByRole('button',{name:'Not now',exact:true});
+          if(await decline.isVisible()) {
+            for(const promptWidth of [844,667]) {
+              await resizeViewport(phone,{width:promptWidth,height:promptWidth===844 ? 390 : 375});
+              await h.settleAnimations(phone);
+              for(const name of ['Tap to enable motion','Not now']) {
+                const box=await measureHitBox(phone.getByRole('button',{name,exact:true}));
+                await h.check(`CTRL-005 ${name} ${String(promptWidth)}`,()=>{assert.ok(box.width>=55 && box.height>=55,JSON.stringify(box));});
+              }
+              await h.shot(`CTRL-005-${game}-${String(promptWidth)}-motion-prompt`,phone);
+            }
+            await resizeViewport(phone,{width:844,height:390});
+            await decline.click();
+          }
+          await skipTutorial(h,phone);
+          assert.equal(await h.host.locator('.tr-tutorial[hidden]').count(),1);
+        }
+      }
+      const engine=phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
+      const expected=game==='peek-poker' ? Array.from({length:16},(_,i)=>`grid:${String(i)}`).concat('lock:go')
+        : game==='rabakz' ? ['answer:0','answer:1','answer:2','answer:3','skip:skip'] : game==='console' ? ['console-menu-choose','unused-face-bottom','unused-face-left','unused-face-top'] : ['circle','cross','square','triangle'];
+      const marker=game==='peek-poker' ? '[data-target="grid:0"]' : game==='rabakz' ? '[data-target="answer:0"]' : game==='console' ? '[data-part="console-menu-choose"]' : '[data-part="cross"]';
+      await h.until(()=>engine.locator(marker).count(),{label:`${game} play layout marker`,timeoutMs:30000});
+      assert.equal(await engine.locator(marker).count(),1);
+      await h.host.clock.install(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now())+50);
+      try {
+        for (const [width,height] of [[844,390],[667,375],[390,844]]) {
+          assert.ok(width && height);
+          await resizeViewport(phone,{width,height});
+          if(height>width && game!=='console') {
+            await h.check('CTRL-005 portrait gameplay unsupported (D-454)',async()=>{assert.equal(await phone.locator('.ka-controller-portrait').isVisible(),true);});
+            await h.shot(`CTRL-005-${game}-portrait-rotate`,phone);continue;
+          }
+          await h.settleAnimations(phone);
+          await h.shot(`CTRL-005-${game}-${String(width)}x${String(height)}`,phone);
+          const targets=phone.locator('.ka-controller-shell button, .ka-controller-shell .ka-stick, .ka-controller-shell [data-kind="swipe"] > div').filter({visible:true});
+          await h.check('CTRL-005 expected interactive target set',async()=>{
+            const actual=await engine.locator('[data-target]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-target')));
+            for(const id of expected) assert.ok(actual.includes(id),`${game}: missing ${id}; saw ${JSON.stringify(actual)}`);
+            if(game==='peek-poker') assert.equal(await engine.locator('[data-part="grid"] button').count(),16);
+            if(game==='rabakz') assert.equal(await engine.locator('[data-part="answer"] button').count(),4);
+            if(game==='console' || game==='tabao-rush') assert.equal(await engine.locator('.ka-stick').count(),1);
+            assert.ok(await targets.count()>0);
+          });
+          for(const target of await targets.all()) {
+            const box=await measureHitBox(target);
+            await h.check(`CTRL-005 ${game} ${String(width)} ${await target.getAttribute('aria-label') ?? await target.textContent() ?? 'unnamed'}`,()=>{assert.ok(box.width>=55 && box.height>=55,JSON.stringify(box));});
+          }
+          if(game==='tabao-rush' && width===844) {
+            const fingers=await h.thumbs(phone);
+            try {
+              const controls=[phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick'),phone.locator('[data-target="circle"]'),phone.locator('[data-target="cross"]')];
+              for(const [i,target] of controls.entries()) {
+                const box=await target.boundingBox();assert.ok(box);
+                await fingers.down({x:box.x+box.width/2,y:box.y+box.height/2},i+1);
+              }
+              const stickBox=await controls[0]?.boundingBox(); assert.ok(stickBox);
+              await fingers.move([{x:stickBox.x+stickBox.width*0.75,y:stickBox.y+stickBox.height/2}],{id:1});
+              // Allow real transport timers and simulation steps during the hold.
+              await h.host.clock.resume();
+              await h.check('CTRL-005 host receives moving stick and both buttons',async()=>{
+                await h.until(()=>h.host.evaluate(()=>Reflect.get(window,'k19MultiHeld')===true),{label:'Host simultaneous frame',timeoutMs:5000});
+              });
+              await h.host.clock.pauseAt(await h.host.evaluate(()=>Date.now())+50);
+              await h.check('CTRL-005 stick and two buttons held simultaneously',async()=>{
+                assert.equal(await controls[1]?.getAttribute('data-held'),'true');
+                assert.equal(await controls[2]?.getAttribute('data-held'),'true');
+                assert.equal(await controls[0]?.getAttribute('data-held'),'true');
+              });
+              await h.shot('CTRL-005-three-fingers',phone);
+            } finally {await fingers.dispose();}
+          }
+        }
+      } finally {await h.host.clock.resume();}
+    },180000,{independent:true});
+  }
 }

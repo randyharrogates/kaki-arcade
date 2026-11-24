@@ -25,6 +25,29 @@ function initial(size: number, seed = 808): TabaoState {
   s = chooseSize(s,size);
   return { ...s, phase: 'play' as const, cooks: s.cooks.map((c,i) => ({ ...c, ...s.level.spawns[(i+seed)%8], targetTile: null })) };
 }
+// The TR-006 production and stars checks use identical initial states. Retain
+// their final states so the stars check does not simulate the same nine rounds.
+const scalingRounds = new Map<string, { state: TabaoState; costs: number[]; parallel: boolean }>();
+function scalingRound(seed: number, size: number) {
+  const key = `${String(seed)}/${String(size)}`;
+  const cached = scalingRounds.get(key);
+  if (cached) return cached;
+  let s = initial(size, seed);
+  const costs: number[] = [];
+  let parallel = false;
+  for (let tick = 0; tick < s.endTick; tick++) {
+    const input = createTick(), start = performance.now(); s = tabaoRush.step(s, input, STEP_MS); costs.push(performance.now()-start);
+    if (size === 8 && tick % 60 === 0) {
+      const owners = Object.values(s.botPlans ?? {}).filter(p => p.recipeOwner);
+      expect(new Set(owners.map(p => p.order)).size).toBe(owners.length);
+      if (new Set(Object.entries(s.inventory.held).filter(([,item]) => item?.ingredient).map(([id]) => s.botPlans?.[id]?.order)).size > 1) parallel = true;
+    }
+  }
+  const round = { state: s, costs, parallel };
+  scalingRounds.set(key, round);
+  return round;
+}
+const scalingDishes: Record<number, number> = { 2: 0, 4: 0, 8: 0 };
 describe('TR-053 bots', () => {
   it('defaults to no bots, restricts team choice to the leader, and admits a new phone', () => {
     const base = tabaoRush.init(808, [human], {}, EMPTY_SETUP);
@@ -91,21 +114,11 @@ describe('TR-053 bots', () => {
     expect(idle.botParking).toContain(Math.floor(bot.y)*width+Math.floor(bot.x));
     expect(Math.abs(Math.floor(bot.x)-5)+Math.abs(Math.floor(bot.y)-4)).toBeGreaterThan(1);
   });
-  it('TR-006 increases dishes with team size without a collapse at eight cooks', () => {
-    const dishes: Record<number, number> = { 2: 0,4: 0,8: 0 };
+  it.each([808,809,810])('TR-006 increases dishes with team size without a collapse at eight cooks (seed %i)', seed => {
+    const dishes = scalingDishes;
     const baseline: Record<number, number> = {};
-    for (const seed of [808,809,810]) for (const size of [2,4,8]) {
-      let s = initial(size, seed);
-      const costs: number[] = [];
-      let parallel = false;
-      for (let tick = 0; tick < s.endTick; tick++) {
-        const input = createTick(), start = performance.now(); s = tabaoRush.step(s, input, STEP_MS); costs.push(performance.now()-start);
-        if (size === 8 && tick % 60 === 0) {
-          const owners = Object.values(s.botPlans ?? {}).filter(p => p.recipeOwner);
-          expect(new Set(owners.map(p => p.order)).size).toBe(owners.length);
-          if (new Set(Object.entries(s.inventory.held).filter(([,item]) => item?.ingredient).map(([id]) => s.botPlans?.[id]?.order)).size > 1) parallel = true;
-        }
-      }
+    for (const size of [2,4,8]) {
+      const { state: s, costs, parallel } = scalingRound(seed, size);
       if (size === 8) expect(parallel).toBe(true);
       const kitchen = required(s.kitchens?.[0]);
       dishes[size] = (dishes[size] ?? 0) + kitchen.completed;
@@ -115,8 +128,11 @@ describe('TR-053 bots', () => {
       // eslint-disable-next-line no-console -- Report diagnostics, never assert wall-clock timings.
       console.log('TABLE', seed, size, s.kitchens?.map(k => [k.completed,k.score,k.thresholds,k.thresholds.filter(t => k.score >= t).length]), 'COST',costs[Math.floor(costs.length*.95)],costs[Math.floor(costs.length*.99)]);
     }
-    expect(dishes[4]).toBeGreaterThan(required(dishes[2])); expect(dishes[8]).toBeGreaterThan(required(dishes[4]));
   }, 60000);
+  it('TR-006 increases aggregate dishes from two to four to eight cooks', () => {
+    expect(scalingRounds.size).toBe(9);
+    expect(scalingDishes[4]).toBeGreaterThan(required(scalingDishes[2])); expect(scalingDishes[8]).toBeGreaterThan(required(scalingDishes[4]));
+  });
   it('serves chicken rice with an idle human', () => {
     let s = initial(2);
     for (let i = 0; i < s.endTick; i++) s = tabaoRush.step(s, createTick(), STEP_MS);
@@ -271,8 +287,7 @@ it('TR-053 serves alongside a scripted human using ordinary cooking controls',()
 it.fails('TR-006 teams four and eight retain team-two stars on every seed',()=>{
   const baseline: Record<number,number>={};
   for(const seed of [808,809,810]) for(const size of [2,4,8]) {
-    let s=initial(size,seed);
-    for(let t=0;t<s.endTick;t++) s=tabaoRush.step(s,createTick(),STEP_MS);
+    const { state: s } = scalingRound(seed, size);
     const kitchen=required(s.kitchens?.[0]);
     const earned=kitchen.thresholds.filter(t=>kitchen.score>=t).length;
     if(size===2) baseline[seed]=earned;

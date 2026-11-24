@@ -1,0 +1,7 @@
+node-tests: 0
+regression-before (expected failure): 1
+tsc-build: 0
+eslint: 1
+design-lint: 0
+eslint-final (docs ignored by repo config): 0
+tsc: 0 (initial entry overwritten by node-tests log initialisation; empty tsc.log and sequential tsc-build completion retained)

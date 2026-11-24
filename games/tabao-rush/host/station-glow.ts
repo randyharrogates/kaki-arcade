@@ -9,8 +9,11 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
 import { TILE, DEPTH, projectX, projectY, type View } from './model';
 import { plaqueDepth } from './cook-drawing';
-import { versusProjectY } from './versus-model';
-import { colourFor } from './view-model';
+import { teamTheme, versusProjectY } from './versus-model';
+import { fontStack } from '../../../packages/ui/src/type';
+import { playerFor } from './view-model';
+import { PLAYER_COLOURS, SEAT_NUMERAL } from '../../../packages/ui/src/colour';
+import { acceptanceLane, acceptanceBracket } from './acceptance-geometry';
 export type GlowVariant = 'brackets';
 /** Reconstruct only published inputs to acceptance; seed/timing tuning cannot decide a transfer. */
 export function acceptanceState(view: View, prepared?: TabaoState): TabaoState {
@@ -28,21 +31,43 @@ export function meaningfulGlow(view: View, tile: number): boolean {
   const target=view.level.tiles[tile];
   return target?.kind==='station';
 }
-/** Eight concentric lanes keep simultaneous colours distinct. All pixels exist before ready. */
+/** NFR-A11Y: numbered seat lanes keep simultaneous colours distinct. All pixels exist before ready. */
 export function createStationGlows(stage: Container, capacity: number) {
-  const rasters = Array.from({ length: 8 }, (_, lane) => {
+  const rasters = Array.from({ length: 24 }, (_, index) => {
+    const lane = index % 8;
+    const colour = index < 8 ? PLAYER_COLOURS[lane]?.colour ?? '' : teamTheme(Math.floor(index / 8) - 1).colour;
     const canvas = document.createElement('canvas'); canvas.width = TILE + 2 * space[21]; canvas.height = Math.ceil(TILE * DEPTH) + 2 * space[21];
     const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
-    const inset = space[5] + lane * THEMES.console.panel.edge.width;
-    ctx.strokeStyle = THEMES.console.panel.from; ctx.lineWidth = THEMES.console.panel.edge.width;
+    const box = acceptanceLane(lane), badge = box.badge;
+    ctx.strokeStyle = colour; ctx.lineWidth = THEMES.console.panel.edge.width;
     ctx.beginPath();
-    const right = canvas.width - inset, bottom = space[21] + space[55] - inset;
-    for (const [x, y, sx, sy] of [[inset,inset,1,1],[right,inset,-1,1],[right,bottom,-1,-1],[inset,bottom,1,-1]]) {
+    for (const [x, y, sx, sy] of [[box.x,box.y,1,1],[box.x+box.width,box.y,-1,1],[box.x+box.width,box.y+box.height,-1,-1],[box.x,box.y+box.height,1,-1]]) {
       if (x === undefined || y === undefined || sx === undefined || sy === undefined) continue;
-      ctx.moveTo(x + sx * space[21], y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * space[21]);
+      ctx.moveTo(x + sx * box.arm, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * box.arm);
     }
-    ctx.stroke(); const texture = Texture.from(canvas); texture.source.update(); return texture;
+    ctx.stroke();
+    // Prepaint seat/team colours so sprite tint cannot change SEAT_NUMERAL ink.
+    ctx.beginPath(); ctx.arc(badge.x, badge.y, badge.radius, 0, Math.PI * 2);
+    ctx.fillStyle = colour; ctx.fill();
+    ctx.font = `bold ${String(badge.fontSize)}px ${fontStack.body}`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = SEAT_NUMERAL;
+    ctx.fillText(String(lane + 1), badge.x, badge.y);
+    const texture = Texture.from(canvas); texture.source.update(); return texture;
   });
+  // Prepaint station cues too: no runtime canvas work or multiply tint.
+  const bracketColours = [...PLAYER_COLOURS.map(seat => seat.colour), teamTheme(0).colour, teamTheme(1).colour, SEAT_NUMERAL];
+  const bracketTextures = bracketColours.map(colour => {
+    const canvas=document.createElement('canvas'); canvas.width=TILE+42; canvas.height=Math.ceil(TILE*DEPTH)+42;
+    const ctx=canvas.getContext('2d'); if(!ctx)throw Error('Canvas unavailable');
+    const box=acceptanceBracket;
+    ctx.strokeStyle=colour;ctx.lineWidth=THEMES.console.panel.edge.width;ctx.beginPath();
+    for(const [x,y,sx,sy] of [[box.x,box.y,1,1],[box.x+box.width,box.y,-1,1],[box.x+box.width,box.y+box.height,-1,-1],[box.x,box.y+box.height,1,-1]]) {
+      if(x===undefined||y===undefined||sx===undefined||sy===undefined)continue;
+      ctx.moveTo(x+sx*box.arm,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*box.arm);
+    }
+    ctx.stroke();const texture=Texture.from(canvas);texture.source.update();return texture;
+  });
+  const brackets=Array.from({length:capacity},()=>{const sprite=new Sprite(bracketTextures[0]);sprite.visible=false;stage.addChild(sprite);return sprite;});
   const sprites = Array.from({ length: capacity }, () => Array.from({ length: 8 }, (_, lane) => {
     const sprite = new Sprite(rasters[lane]); sprite.visible = false;
     stage.addChild(sprite); return sprite;
@@ -58,7 +83,7 @@ export function createStationGlows(stage: Container, capacity: number) {
   const dirtyCooks=new Uint8Array(8),dirtyStations=new Uint8Array(capacity);
   const accepted = new Uint8Array(capacity * 8);
   return {
-    textures: rasters, sprites,
+    textures: rasters, sprites, brackets, bracketTextures,
     get rebuilds(){return rebuilds;},
     update(view: View) {
       const reset=level!==view.level || cachedCount!==view.cooks.length;
@@ -91,14 +116,36 @@ export function createStationGlows(stage: Container, capacity: number) {
         if(reset)prepared=ensureOrders(prepareStations({...initialLevelState(view.level,0,view.players),versus:!!view.versus}));
         const state=acceptanceState(view,prepared);
         for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(!dirtyCooks[ci]&&!dirtyStations[si]&&!(ordersChanged&&station.type==='serving'))continue;accepted[si*8+ci]=cook&&heldItems[ci]&&meaningfulGlow(view,station.tile)&&stationAcceptsHeld(state,cook,station.tile)?1:0;}}
-        for(let si=0;si<sprites.length;si++)for(let ci=0;ci<8;ci++){const sprite=sprites[si]?.[ci];if(sprite)sprite.tint=colourFor(view,ci);}
+
         level=view.level;cachedCount=view.cooks.length;
       }
       for (let si = 0; si < sprites.length; si++) {
+        const bracket=brackets[si];
+        if(bracket) {
+          let first=-1, lowestSeat=Infinity, mixed=false;
+          for(let ci=0;ci<view.cooks.length;ci++)if(accepted[si*8+ci]===1) {
+            const cook=view.cooks[ci];if(!cook)continue;
+            const player=playerFor(view,cook.id);
+            const palette=player?.team===undefined?(player?.seat ?? ci+1)-1:8+player.team;
+            if(first>=0&&first!==palette)mixed=true;
+            const seat=player?.seat ?? ci+1;
+            if(seat<lowestSeat){lowestSeat=seat;first=palette;}
+          }
+          bracket.visible=first>=0;
+          const texture=bracketTextures[mixed?10:first];if(texture)bracket.texture=texture;
+          const station=view.stations[si];
+          if(station) {
+            bracket.position.set(projectX(station.tile%view.level.width,view.level.width)-21,(view.versus?versusProjectY:projectY)(Math.floor(station.tile/view.level.width),view.level.height)-21);
+            bracket.zIndex=plaqueDepth(Math.floor(station.tile/view.level.width),view.level.height,view.versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0)-0.05;
+          }
+        }
         const row = sprites[si], station = view.stations[si]; if (!row) continue;
         for (let ci = 0; ci < row.length; ci++) {
           const sprite = row[ci], cook = view.cooks[ci]; if (!sprite) continue;
           sprite.visible = false; if (!station || !cook) continue;
+          const player=playerFor(view,cook.id), seat=player?.seat ?? ci+1;
+          const texture=rasters[(player?.team === undefined ? 0 : (player.team === 0 ? 1 : 2)*8)+seat-1] ?? rasters[ci];
+          if(texture)sprite.texture=texture;
           if(reset)sprite.zIndex=plaqueDepth(Math.floor(station.tile/view.level.width),view.level.height,view.versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0)-0.05;
           sprite.visible=accepted[si*8+ci]===1;
           if (!sprite.visible) continue;
@@ -107,6 +154,6 @@ export function createStationGlows(stage: Container, capacity: number) {
         }
       }
     },
-    destroy() { for (const texture of rasters) texture.destroy(true); },
+    destroy() { for (const texture of [...rasters,...bracketTextures]) texture.destroy(true); },
   };
 }

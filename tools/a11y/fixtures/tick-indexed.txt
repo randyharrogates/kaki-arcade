@@ -1,0 +1,4 @@
+export function draw(sprite, frames, tick) {
+  const frame = Math.floor(tick / 6) % frames.length;
+  sprite.texture = frames[frame];
+}

@@ -40,15 +40,18 @@ const turnOptions={reduced:false};
 const turnScratch={side:'back' as 'back'|'face',width:1};
 function moving(model:ScreenModel,card:ScreenModel['grid'][number]) {return model.phase === 'swap' && (card.point.x !== card.destination.x || card.point.y !== card.destination.y);}
 export function swapProgress(card:ScreenModel['grid'][number], rows:boolean, elapsed:number) {
+  // reduced-motion: draw caller skips swap interpolation when quiet from reduced media.matches.
   return bezierAt(bezier.inOut,Math.max(0,Math.min(1,(elapsed-(rows && card.destination.y<card.point.y ? SWAP_MS*0.2 : 0))/(SWAP_MS*(rows ? 0.8 : 1)))));
 }
 export function handsClip(elapsed:number,reduced:boolean) {
+  // reduced-motion: reduced argument from Screen media.matches chooses final clip.
   const p=reduced ? 1 : bezierAt(bezier.inOut,Math.max(0,Math.min(1,(elapsed-duration.slow/2)/(duration.slow/2))));
   return `inset(0 0 ${String((1-p)*100)}% 0)`;
 }
 /** Paint the same atlas turn and face mask for grid and shared cards.
  * Leaves the face transform active so grid marks follow the turning face. */
 function paintTurn(ctx:CanvasRenderingContext2D,deck:CardDeck,frame:string,faceId:string,x:number,y:number,turning:boolean,hide:boolean,elapsed:number,showFace:boolean) {
+  // reduced-motion: draw caller disables turning when quiet from reduced media.matches.
   const angular=bezierAt(bezier.inOut,Math.min(1,elapsed/duration.slow));
   const sample=Math.round((hide ? angular : 1-angular)*4);
   const turn=cardTurnAt(1-sample/4,turnOptions,turnScratch);
@@ -185,6 +188,7 @@ export function PeekPokerScreen(root: HTMLElement, deck: CardDeck) {
       if(!entry) {const row=document.createElement('div');row.className='pp-player';const badge=document.createElement('b');badge.className='pp-seat';badge.textContent=String(player.seat);badge.style.background=player.colour;badge.style.color=SEAT_NUMERAL;const name=document.createElement('span');name.className='pp-name';const status=document.createElement('span');row.append(badge,name,status);seats.append(row);entry={row,name,status,locked:false};rows.set(player.id,entry);}
       if(entry.name.textContent !== player.name) entry.name.textContent=player.name;
       if(entry.status.textContent !== player.status) entry.status.textContent=player.status;
+    // reduced-motion: quiet comes from the local reduced media query; this branch runs only outside reduced motion.
       if(!quiet && !entry.locked && player.status === 'Picked') {const m=pulse({reduced:false});entry.row.animate(m.keyframes,m.options);}
       entry.locked=player.status === 'Picked';
     }

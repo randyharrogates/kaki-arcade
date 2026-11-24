@@ -1,0 +1,255 @@
+{
+  "slice": "X-25",
+  "status": "running",
+  "command": "",
+  "commit": "",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 2105.222541,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 175.3185000000003,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 240.06383300000016,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 169.97949999999946,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 174.83424999999988,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-choose-level-picker-entry-failure.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-choose-level-picker-entry-failure.jpg"
+  ],
+  "files": [
+    {
+      "file": "01-host-choose-level-picker-entry-failure.jpg",
+      "bytes": 225561
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1201
+    },
+    {
+      "file": "address-A-1280.png",
+      "bytes": 499023
+    },
+    {
+      "file": "address-A-1920.png",
+      "bytes": 897760
+    },
+    {
+      "file": "address-A-phi-1280.png",
+      "bytes": 498615
+    },
+    {
+      "file": "address-A-phi-1920.png",
+      "bytes": 895918
+    },
+    {
+      "file": "address-B-1280.png",
+      "bytes": 498052
+    },
+    {
+      "file": "address-B-1920.png",
+      "bytes": 895163
+    },
+    {
+      "file": "board.png",
+      "bytes": 349331
+    },
+    {
+      "file": "captures.json",
+      "bytes": 4477
+    },
+    {
+      "file": "choices-A-1280.png",
+      "bytes": 388412
+    },
+    {
+      "file": "choices-A-1920.png",
+      "bytes": 673561
+    },
+    {
+      "file": "choices-A-phi-1280.png",
+      "bytes": 388793
+    },
+    {
+      "file": "choices-A-phi-1920.png",
+      "bytes": 673276
+    },
+    {
+      "file": "choices-B-1280.png",
+      "bytes": 381327
+    },
+    {
+      "file": "choices-B-1920.png",
+      "bytes": 660793
+    },
+    {
+      "file": "cook-A-1280.png",
+      "bytes": 405997
+    },
+    {
+      "file": "cook-A-1920.png",
+      "bytes": 738588
+    },
+    {
+      "file": "cook-A-phi-1280.png",
+      "bytes": 472213
+    },
+    {
+      "file": "cook-A-phi-1920.png",
+      "bytes": 765936
+    },
+    {
+      "file": "cook-B-1280.png",
+      "bytes": 375409
+    },
+    {
+      "file": "cook-B-1920.png",
+      "bytes": 679851
+    },
+    {
+      "file": "refusal-A-1280.png",
+      "bytes": 370156
+    },
+    {
+      "file": "refusal-A-1920.png",
+      "bytes": 652537
+    },
+    {
+      "file": "refusal-A-phi-1280.png",
+      "bytes": 369645
+    },
+    {
+      "file": "refusal-A-phi-1920.png",
+      "bytes": 651375
+    },
+    {
+      "file": "refusal-B-1280.png",
+      "bytes": 365997
+    },
+    {
+      "file": "refusal-B-1920.png",
+      "bytes": 644296
+    },
+    {
+      "file": "removal-A-1280.png",
+      "bytes": 238904
+    },
+    {
+      "file": "removal-A-1920.png",
+      "bytes": 445268
+    },
+    {
+      "file": "removal-A-phi-1280.png",
+      "bytes": 237728
+    },
+    {
+      "file": "removal-A-phi-1920.png",
+      "bytes": 445426
+    },
+    {
+      "file": "removal-B-1280.png",
+      "bytes": 235425
+    },
+    {
+      "file": "removal-B-1920.png",
+      "bytes": 436329
+    },
+    {
+      "file": "settings-A-1280.png",
+      "bytes": 226082
+    },
+    {
+      "file": "settings-A-1920.png",
+      "bytes": 413041
+    },
+    {
+      "file": "settings-A-phi-1280.png",
+      "bytes": 225606
+    },
+    {
+      "file": "settings-A-phi-1920.png",
+      "bytes": 409083
+    },
+    {
+      "file": "settings-B-1280.png",
+      "bytes": 217539
+    },
+    {
+      "file": "settings-B-1920.png",
+      "bytes": 400986
+    },
+    {
+      "file": "setup-A-1280.png",
+      "bytes": 286118
+    },
+    {
+      "file": "setup-A-1920.png",
+      "bytes": 482447
+    },
+    {
+      "file": "setup-A-phi-1280.png",
+      "bytes": 286118
+    },
+    {
+      "file": "setup-A-phi-1920.png",
+      "bytes": 482449
+    },
+    {
+      "file": "setup-B-1280.png",
+      "bytes": 334327
+    },
+    {
+      "file": "setup-B-1920.png",
+      "bytes": 585322
+    },
+    {
+      "file": "run.json",
+      "bytes": 4675
+    }
+  ],
+  "totalBytes": 20816136,
+  "maxBytes": 100663296
+}

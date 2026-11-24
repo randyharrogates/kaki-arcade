@@ -1,0 +1,5 @@
+games/tabao-rush/host/cook-picker.dom.test.ts
+games/tabao-rush/host/arena-bakes.dom.test.ts
+games/tabao-rush/host/room-code-versus.dom.test.ts
+apps/web/src/tabao-cook-picker.dom.test.ts
+apps/web/src/tabao-cook-picker-motion.dom.test.ts

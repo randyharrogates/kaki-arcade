@@ -2,6 +2,19 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — batch 6 UAT on main; tracker brought up to date
+
+- Tracker: PLAT-005, PP-022, NET-002 and CTRL-008 marked done on batch 6 evidence (C-08, P-07, T-09; X-21, X-23); TR-036 is merged with T-36, UAT pending; NFR-REL is in progress (soak code and tests exist; the C-112 soak has not run); stale notes corrected for CTRL-003, CTRL-008, CTRL-009, NET-001, NET-002, NFR-A11Y, PERF-001, PERF-002, PERF-010 and TR-057; Wok Kaki rows that rely on T-19 and CTRL-001, -002, -003 and -007 await batch 7 (NN-7, NFR-DOC).
+
+## 2026-11-24 — batch 6 merged (K-19, T-35, C-112, R-32, X-23, T-37); one UAT batch on main pending
+
+- Wok Kaki preloads every cook's portrait mask before the round, so nothing loads once the tutorial starts (PERF-023; T-35, D-477).
+- UAT: live checks that a phone's stick and two buttons held at once reach the host, and that tilt, shake and swipe reach it (CTRL-003, CTRL-005, CTRL-007; K-19).
+- UAT: the pairing connection carries no gameplay in either direction once players are seated, and each live check is tagged with its requirement (NET-001, NET-002, CTRL-008; X-23).
+- Perf: the live soak replays its inputs, checks host and phone agree, and drops a burst of five frames to prove a release still arrives in time (PLAT-032, NET-005, PERF-030; C-112).
+- UAT: Rabakz team totals are checked against an independent tally; team totals are their own and need not equal the members' sum (RZ-006, RZ-007, RZ-012; R-32, D-295).
+- UAT: the Wok Kaki coverage run stays under the room-creation limit, and a handled refusal no longer fails later steps (DATA-005, TR-010, TR-035; T-37).
+
 ## 2026-11-24 — batch 5 merged (T-33, T-34, X-21, X-22); one UAT batch on main pending
 
 - Wok Kaki draws a ring in each cook's seat colour on the station or counter their next press will act on, so a press never surprises (TR-021; T-34, D-474).

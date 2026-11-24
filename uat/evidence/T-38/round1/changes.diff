@@ -1,0 +1,348 @@
+--- pre/uat/slices/T-19-wok-coverage.mjs
++++ current/uat/slices/T-19-wok-coverage.mjs
+@@ -10,15 +10,15 @@
+ import {resizeViewport} from '../../tools/uat/viewport';
+ import {waitForRoundEnd} from '../../tools/uat/round-end';
+ import {readyPhones,enterLevelPlay} from '../../tools/uat/cook-picker';
+-import {tvAction} from '../../tools/uat/tv-select';
++import {tvAction,remoteStep} from '../../tools/uat/tv-select';
+ import {PLAYER_COLOURS} from '../../packages/ui/src/colour';
+ import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
+-import {targetRect,targetPlaque,targetPixels,TARGET_FRAME} from '../../games/tabao-rush/host/target-highlight';
++import {targetRect,targetPlaque,targetPixels,TARGET_RESTORE_BAND} from '../../games/tabao-rush/host/target-highlight';
+ import {stationLabel} from '../../games/tabao-rush/src/rules/route';
+ import {labelOrigin} from '../../games/tabao-rush/host/text';
+ import {COUNTER_FRONT_HEIGHT} from '../../games/tabao-rush/host/cook-drawing';
+ import {projectY} from '../../games/tabao-rush/host/model';
+-import {coverageObstacles,roomCreationPacer} from '../../tools/uat/wok-coverage';
++import {coverageObstacles,roomCreationPacer,corridorWaypoint} from '../../tools/uat/wok-coverage';
+ import {duration} from '../../packages/ui/src/motion-tokens';
+ import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
+ 
+@@ -79,6 +79,18 @@
+ /** Independent tile adjacency, including a single connecting counter; authored fire links are level data.
+  * @param {View} v @param {number} tile */
+ function fireNeighbours(v,tile){if(v.level.fireNeighbours?.[tile])return v.level.fireNeighbours[tile];const w=v.level.width;return [-w,-1,1,w].flatMap(d=>{for(let n=1;n<=2;n++){const at=tile+d*n;if(Math.abs(d)===1&&Math.floor(at/w)!==Math.floor(tile/w))break;if(v.stations.some(s=>s.tile===at))return [at];if(v.level.tiles[at]?.kind!=='counter')break;}return [];});}
++/** TR-001: acknowledge the released stick before accepting a waypoint. A snapshot
++ * taken before the release reaches the host can otherwise drift into the next column.
++ * @param {Harness} h @param {Page} phone @param {()=>Promise<View['cooks'][number]>} read @param {{x:number,y:number}[]} points */
++export async function settledWalk(h,phone,read,points) {
++  const goal=points.at(-1);assert.ok(goal,'Walking goal');
++  for(let attempt=0;attempt<3;attempt++){
++    await walkPoints(phone,read,attempt? [goal]:points);
++    await h.until(async()=>{const c=await read();return c.vx===0&&c.vy===0;},{label:'Released walking stick acknowledged',timeoutMs:1500});
++    const c=await read();if(Math.hypot(c.x-goal.x,c.y-goal.y)<=0.2)return;
++  }
++  const c=await read();assert.ok(Math.hypot(c.x-goal.x,c.y-goal.y)<=0.2,'Cook stays at waypoint after release');
++}
+ /** @param {Harness} h @param {Page[]} phones @param {number} tile @param {number} seat */
+ async function walk(h,phones,tile,seat=1) {
+   const v=await view(h.host),level=v.level,w=level.width,t=level.tiles[tile];
+@@ -87,20 +99,28 @@
+   const options=t?.kind==='station'?[tile+x+y*w]:[tile-w,tile+w,...(tile%w>0?[tile-1]:[]),...(tile%w<w-1?[tile+1]:[])];
+   const c=cook(v,seat),p=phones[seat-1];assert.ok(p);
+   const goal=options.find(at=>level.tiles[at]?.kind==='floor');assert.ok(goal!==undefined,`Access to tile ${String(tile)}`);
+-  for(const parked of v.cooks.filter(other=>other.id!==c.id&&Math.floor(other.y)*w+Math.floor(other.x)===goal)){
+-    const parkedSeat=v.players.find(player=>player.id===parked.id)?.seat;assert.ok(parkedSeat);
+-    const phone=phones[parkedSeat-1];assert.ok(phone);
+-    const obstacles=coverageObstacles(v,parked.id);obstacles.add(goal);
+-    /** @type {number[]|undefined} */ let route=undefined;
+-    for(const [at,target] of level.tiles.entries())if(target.kind==='floor'&&!obstacles.has(at)){
+-      try{route=floorRoute(level,parked,at,obstacles);if(route.length)break;}catch{/* Try another reachable parking tile. */}
+-    }
+-    assert.ok(route?.length,'Reachable parking tile away from station access');
+-    await walkPoints(phone,async()=>cook(await view(h.host),parkedSeat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
+-  }
+-  const blocked=coverageObstacles(await view(h.host),c.id);assert.ok(!blocked.has(goal),'Standing tile is outside parked cooks and trolley path');
+-  const route=floorRoute(level,c,goal,blocked);
+-  await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
++  // First prefer a route around parked cooks. If their parking cuts the floor
++  // graph, move every blocker off the intended route, not only off its goal.
++  let now=await view(h.host),blocked=coverageObstacles(now,c.id);
++  let route;
++  try{route=floorRoute(level,cook(now,seat),goal,blocked);}catch{
++    const fixed=coverageObstacles({...now,cooks:[]},c.id);
++    const intended=floorRoute(level,cook(now,seat),goal,fixed),protectedTiles=new Set(intended);
++    for(const parked of now.cooks.filter(other=>other.id!==c.id&&protectedTiles.has(Math.floor(other.y)*w+Math.floor(other.x)))){
++      const parkedSeat=now.players.find(player=>player.id===parked.id)?.seat;assert.ok(parkedSeat);
++      const phone=phones[parkedSeat-1];assert.ok(phone);
++      const obstacles=coverageObstacles(await view(h.host),parked.id);
++      /** @type {number[]|undefined} */ let parking=undefined;
++      for(const [at,target] of level.tiles.entries())if(target.kind==='floor'&&!protectedTiles.has(at)&&!obstacles.has(at)){
++        try{parking=floorRoute(level,parked,at,obstacles);if(parking.length)break;}catch{/* Another reachable off-route tile. */}
++      }
++      assert.ok(parking?.length,'Reachable parking tile outside station route');
++      await settledWalk(h,phone,async()=>cook(await view(h.host),parkedSeat),parking.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
++    }
++    now=await view(h.host);blocked=coverageObstacles(now,c.id);
++    route=floorRoute(level,cook(now,seat),goal,blocked);
++  }
++  await settledWalk(h,p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
+   const dx=tile%w-goal%w,dy=Math.floor(tile/w)-Math.floor(goal/w);
+   await faceStation(h.host,p,async()=>cook(await view(h.host),seat),level,tile,{x:dx,y:dy});
+ }
+@@ -134,16 +154,40 @@
+   /** @type {Page[]} */ const pool=[];
+   let roomCrew=0,roomRefused=false;
+   const paceCreation=roomCreationPacer();
++  /** D-355: real phone remote, acknowledged TV focus, with a running clock.
++   * The shared helper steps a paused clock repeatedly for its 300 ms stability
++   * check; batch6 exhausted its 1000 ms work budget doing those round trips. */
++  async function quitToPicker() {
++    const leader=phones[0];assert.ok(leader);
++    const picker=()=>h.host.getByRole('main',{name:'Game picker',exact:true}).isVisible();
++    if(await picker())return;
++    if(await h.host.getByRole('main',{name:'Results',exact:true}).isVisible()){await tvAction(h,leader,'Back to game picker');return;}
++    if(!await h.host.getByRole('dialog',{name:'Paused',exact:true}).isVisible())await tvAction(h,leader,'Menu');
++    await resumeClock(h.host);
++    const focus=()=>h.host.evaluate(()=>{
++      const rows=[...document.querySelectorAll('[role="dialog"][aria-label="Paused"] .pause-controls > button, [role="dialog"][aria-label="Paused"] [role="slider"]')].filter(n=>n instanceof HTMLElement&&n.offsetParent!==null);
++      return {index:document.activeElement?rows.indexOf(document.activeElement):-1,labels:rows.map(n=>n.textContent.trim()),text:document.activeElement?.textContent.trim()??''};
++    });
++    for(let n=0;n<8;n++){
++      const before=await focus();if(before.text==='Quit to picker')break;
++      await h.step('Focus TV Quit to picker',async()=>{
++        await remoteStep(leader,'Down');
++        await h.until(async()=>(await focus()).index!==before.index,{label:'Pause focus moves',timeoutMs:1800});
++        const stableAt=performance.now();await h.until(async()=>{const state=await focus();assert.equal(state.index,(before.index+1)%before.labels.length,'Focus stays on the next row');return performance.now()-stableAt>=300;},{label:'Toggle stability',timeoutMs:1000});const after=await focus();
++        assert.deepEqual(after.labels,before.labels);assert.equal(after.index,(before.index+1)%before.labels.length,'One remote step, stable after 300 ms');
++      });
++    }
++    assert.equal((await focus()).text,'Quit to picker');
++    await remoteStep(leader,'Circle');await h.until(picker,{label:'Quit acknowledged by TV picker',timeoutMs:1800});
++    const stableAt=performance.now();await h.until(async()=>{assert.ok(await picker(),'Picker remains after quit');return performance.now()-stableAt>=300;},{label:'Toggle stability',timeoutMs:1000});
++  }
+   /** @param {number} level @param {number} count @param {boolean} zeroStars */
+   async function boot(level=0,count=4,zeroStars=false) {
+     for(const p of [h.host,...phones])await resumeClock(p);
+     // Single-cook rounds add three next-round spectators; a new room keeps crew scaling at one.
+     let reuse=roomCrew===count&&count!==1&&!zeroStars;
+-    if(reuse)try{
+-      const leader=phones[0];assert.ok(leader);
+-      if(await h.host.getByRole('main',{name:'Results',exact:true}).isVisible())await tvAction(h,leader,'Back to game picker');
+-      else if(!await h.host.getByRole('main',{name:'Game picker',exact:true}).isVisible()){if(!await h.host.getByRole('dialog',{name:'Paused',exact:true}).isVisible())await tvAction(h,leader,'Menu');await tvAction(h,leader,'Quit to picker');}
+-    }catch{h.note('Picker reuse failed; creating fresh room',1);reuse=false;}
++    if(reuse)try{await quitToPicker();}
++    catch(error){faults.push(new Error(`TV cleanup failed: ${String(error)}`,{cause:error}));h.note('Picker reuse failed; creating fresh room',1);reuse=false;}
+     if(!reuse){
+       if(roomRefused)throw Error('Room creation previously refused after paced retry');
+       let wait;while((wait=paceCreation(performance.now()))>0){h.note('DATA-005 fresh-room pacing ms',wait);await delay(wait);}
+@@ -173,7 +217,7 @@
+       const v=await view(h.host),w=v.level.width;
+       const candidates=v.level.tiles.flatMap((t,at)=>t.kind==='floor'?[at]:[]).filter(at=>!coverageObstacles(v,'').has(at)).filter(at=>[at-1,at+1,at-w,at+w].every(t=>v.level.tiles[t]?.kind==='floor'));
+       const occupied=coverageObstacles(v,'');
+-      for(let seat=4;seat>=2;seat--){const c=cook(await view(h.host),seat),old=Math.floor(c.y)*w+Math.floor(c.x);occupied.delete(old);const at=candidates.find(t=>{if(occupied.has(t))return false;try{floorRoute(v.level,c,t,occupied);return true;}catch{return false;}});if(at===undefined)continue;const p=phones[seat-1];assert.ok(p);const route=floorRoute(v.level,c,at,occupied);await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(t=>({x:t%w+0.5,y:Math.floor(t/w)+0.5})));occupied.add(at);}
++      for(let seat=4;seat>=2;seat--){const c=cook(await view(h.host),seat),old=Math.floor(c.y)*w+Math.floor(c.x);occupied.delete(old);const at=candidates.find(t=>{if(occupied.has(t))return false;try{floorRoute(v.level,c,t,occupied);return true;}catch{return false;}});if(at===undefined)continue;const p=phones[seat-1];assert.ok(p);const route=floorRoute(v.level,c,at,occupied);await settledWalk(h,p,async()=>cook(await view(h.host),seat),route.map(t=>({x:t%w+0.5,y:Math.floor(t/w)+0.5})));occupied.add(at);}
+     }
+   }
+   /** @param {string} name @param {()=>Promise<void>} action @param {number} timeout */
+@@ -185,8 +229,9 @@
+   }
+   /** A real five-second rate sample, not a check of whether the clock was installed. */
+   async function clock() {
+-    await assertClockRunning(h.host,'Coverage clock');h.note('Clock sample host load average before',loadavg()[0] ?? 0);const before=await view(h.host),at=performance.now();await delay(5000);
+-    const after=await view(h.host),seconds=(performance.now()-at)/1000,rate=(after.tick-before.tick)/60/seconds;
++    await assertClockRunning(h.host,'Coverage clock');h.note('Clock sample host load average before',loadavg()[0] ?? 0);const a0=performance.now(),before=await view(h.host),a1=performance.now();await delay(5000);
++    const b0=performance.now(),after=await view(h.host),b1=performance.now(),seconds=((b0+b1)-(a0+a1))/2000,rate=(after.tick-before.tick)/60/seconds;
++    assert.equal(before.phase,'play');assert.equal(after.phase,'play');h.note('Clock endpoint uncertainty ms',(a1-a0+b1-b0)/2);assert.ok(seconds>=5,'Rate window is at least five real seconds');
+     h.note('Clock sample host load average after',loadavg()[0] ?? 0);h.note('Clock sample ticks',after.tick-before.tick);h.note('Clock sample real seconds',seconds);h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
+   }
+   /** D-474: inspect actual drawn sprites after the entrance has settled.
+@@ -267,7 +312,7 @@
+         sampled++;if([0,1,2].every(i=>(pixels[at+i]??0)>=230))light++;
+       }
+       return {sampled,light};
+-    },{data:png.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,label:labelOrigin(v.level,tile,'station'),word:stationLabel(v.level,tile),plaque,band:TARGET_FRAME,clipWidth:clip.width,scale:scale*canvas.width/1920,offsetX:canvas.x+ring.x*canvas.width/1920-clip.x,offsetY:canvas.y+ring.y*canvas.height/1080-clip.y});
++    },{data:png.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,label:labelOrigin(v.level,tile,'station'),word:stationLabel(v.level,tile),plaque,band:TARGET_RESTORE_BAND,clipWidth:clip.width,scale:scale*canvas.width/1920,offsetX:canvas.x+ring.x*canvas.width/1920-clip.x,offsetY:canvas.y+ring.y*canvas.height/1080-clip.y});
+     await check(`${name}: restored glyph cores stay light in the frame band`,()=>{assert.ok(ink.sampled>=13,JSON.stringify(ink));assert.equal(ink.light,ink.sampled,JSON.stringify(ink));});}
+     const enlarged=await h.host.evaluate(async data=>{const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();const c=document.createElement('canvas');c.width=image.width*3;c.height=image.height*3;const ctx=c.getContext('2d');if(!ctx)throw Error('No crop context');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];},png.toString('base64'));
+     assert.ok(enlarged);await writeFile(join(h.evidence,`${name}-3x.png`),Buffer.from(enlarged,'base64'));
+@@ -365,7 +410,7 @@
+     await check('Every glow uses seat colour',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===Number.parseInt(token.colour.slice(1),16))); });await evidence(h,'held-item-acceptance-glows');
+     const png=await h.host.screenshot({type:'png'});await writeFile(join(h.evidence,'glow-pixels.png'),png);
+     const counts=await h.host.evaluate(async({data,glows,colour})=>{const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,img.width,img.height).data;const rgb=[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16));return glows.map(g=>{let count=0;for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){const at=(y*img.width+x)*4;if(rgb.every((c,i)=>Math.abs((pixels[at+i] ?? -255)-c)<=2))count++;}return count;});},{data:png.toString('base64'),glows,colour:token.colour});
+-    await check('Lossless still contains seat-colour bracket pixels on every glow',()=> { assert.ok(counts.length&&counts.every(n=>n>=3),JSON.stringify(counts)); });
++    await check('Lossless still contains seat-colour lane-marker pixels on every glow',()=> { assert.ok(counts.length&&counts.every(n=>n>=3),JSON.stringify(counts)); });
+   });
+   await scenario('4 TR-021 pre-press target highlight and action',async()=>{
+     await boot();const seat=2,tile=crate(await view(h.host),'chicken');await walk(h,phones,tile,seat);await delay(duration.fast);const before=await highlightView(h.host);
+@@ -434,14 +479,31 @@
+       const current=await view(h.host),w=current.level.width;
+       // Longest uninterrupted floor row: stand 3 tiles apart, facing east.
+       let left=-1;for(let t=0;t<current.level.tiles.length;t++)if([0,1,2,3].every(dx=>Math.floor((t+dx)/w)===Math.floor(t/w)&&current.level.tiles[t+dx]?.kind==='floor')){left=t;break;}assert.ok(left>=0);
+-      for(const [seat,t] of /** @type {const} */ ([[1,left],[2,left+3]])){const p=phones[seat-1];assert.ok(p);const route=floorRoute(current.level,cook(await view(h.host),seat),t);await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));}
++      for(const [seat,t] of /** @type {const} */ ([[1,left],[2,left+3]])){const p=phones[seat-1];assert.ok(p);const route=floorRoute(current.level,cook(await view(h.host),seat),t);await settledWalk(h,p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));}
+       const p=phones[0];assert.ok(p);await stick(p,0.2,0,async()=>{await h.until(async()=>cook(await view(h.host)).facing===0,{label:'Thrower faces teammate east',timeoutMs:3000});});const id=held(await view(h.host))?.id;
+       /** @type {{tick:number,view:View,render:Observation}[]} */const frames=[];
+-      const began=performance.now();
+-      const sampling=(async()=>{while(performance.now()-began<1600){const snapshot=await view(h.host);const render=await observe(h.host);frames.push({tick:snapshot.tick,view:snapshot,render:{...render,sprites:render.sprites.filter(s=>s.item===id),labels:[],fronts:[],glows:[]}});await delay(32);}})().then(()=>undefined,(/** @type {unknown} */ error)=>error);
+-      try{await h.frameStrip(`throw-${chopped?'chopped':'raw'}-arc-catch`,h.host,{frames:12,everyMs:50,checkFrame:async i=>{if(i===1)await press(h,p,'triangle',async()=>frames.some(f=>f.view.items.some(i=>i.id===id&&i.place.kind==='flight'))||held(await view(h.host),2)?.id===id);}});}finally{await sampling;await resumeClock(h.host);}
++      const beforeAck=(await observe(h.host)).acks[`${cook(await view(h.host)).id}:triangle`]??0;
++      const samplingState={finished:false};
++      const captureAt=performance.now();
++      const capture=(async()=>{for(let i=0;i<12;i++){
++        await delay(Math.max(0,captureAt+i*50-performance.now()));
++        await h.host.screenshot({path:join(h.evidence,`throw-${chopped?'chopped':'raw'}-live-${String(i+1)}.png`)});
++      }})().then(()=>undefined,(/** @type {unknown} */ error)=>error);
++      // Start at the input edge, not before a potentially slow screenshot settle.
++      // Read view and drawn sprites atomically in one host task.
++      const sampling=(async()=>{while(!samplingState.finished){const frame=await h.host.evaluate(id=>{
++        const root=document.querySelector('[data-tr-texture-bytes]');
++        const target=/** @type {{__trView:View,__trObserve:()=>Observation}} */ (/** @type {unknown} */ (root));
++        const snapshot=target.__trView,render=target.__trObserve();
++        return {tick:snapshot.tick,view:snapshot,render:{...render,sprites:render.sprites.filter(s=>s.item===id),labels:[],fronts:[],glows:[]}};
++      },id);frames.push(frame);await delay(16);}})().then(()=>undefined,(/** @type {unknown} */ error)=>error);
++      try{
++        await press(h,p,'triangle',async()=>((await observe(h.host)).acks[`${cook(await view(h.host)).id}:triangle`]??0)>beforeAck);
++        await h.until(async()=>!held(await view(h.host))&&!(await view(h.host)).items.some(i=>i.id===id&&i.place.kind==='flight'),{label:'Throw flight completed',timeoutMs:1500});
++      }finally{samplingState.finished=true;await sampling;await capture;await writeFile(join(h.evidence,`throw-${chopped?'chopped':'raw'}-samples.json`),JSON.stringify(frames,null,2));}
++      const captureError=await capture;if(captureError)throw new Error('Throw capture failed',{cause:captureError});
+       const samplingError=await sampling;if(samplingError)throw new Error('Throw observation failed',{cause:samplingError});
+-      await writeFile(join(h.evidence,`throw-${chopped?'chopped':'raw'}-samples.json`),JSON.stringify(frames,null,2));
++      // The sampled live renderer positions prove the arc; capture the resulting catch separately.
+       await check('Throw aims approximately four tiles away',()=>{const flight=frames.flatMap(f=>f.view.items).find(i=>i.id===id&&i.place.kind==='flight');assert.ok(flight?.place.kind==='flight');const distance=Math.hypot(flight.place.end.x-flight.place.start.x,flight.place.end.y-flight.place.start.y);assert.ok(distance>=3.5&&distance<=4.1,`Throw range ${String(distance)}`);});
+       await check('Actual drawn flight rises above its straight-line chord',()=>{
+         const flying=frames.filter(f=>f.view.items.some(i=>i.id===id&&i.place.kind==='flight')).flatMap(f=>{const sprite=f.render.sprites.find(s=>s.item===id&&s.visible);return sprite?[{tick:f.tick,y:sprite.y}]:[];});
+@@ -453,9 +515,9 @@
+   await scenario('9b TR-009 uncaught ingredient lands and can be picked up',async()=>{
+     await boot(0,1);let v=await view(h.host);await visit(crate(v,'chicken'));v=await view(h.host);const w=v.level.width;
+     const left=v.level.tiles.findIndex((t,at)=>t.kind==='floor'&&[1,2,3,4].every(dx=>Math.floor((at+dx)/w)===Math.floor(at/w)&&v.level.tiles[at+dx]?.kind==='floor'));assert.ok(left>=0,'Five-tile clear throw lane');const p=phones[0];assert.ok(p);
+-    await walkPoints(p,async()=>cook(await view(h.host)),floorRoute(v.level,cook(v),left).map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));await stick(p,0.2,0,async()=>h.until(async()=>cook(await view(h.host)).facing===0,{label:'Face landing lane',timeoutMs:3000}));
++    await settledWalk(h,p,async()=>cook(await view(h.host)),floorRoute(v.level,cook(v),left).map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));await stick(p,0.2,0,async()=>h.until(async()=>cook(await view(h.host)).facing===0,{label:'Face landing lane',timeoutMs:3000}));
+     const id=held(await view(h.host))?.id;await press(h,p,'triangle',async()=>!held(await view(h.host)));await h.until(async()=>{const i=(await view(h.host)).items.find(i=>i.id===id);return i?.place.kind==='floor'||i?.place.kind==='counter';},{label:'Uncaught item lands',timeoutMs:3000});await evidence(h,'uncaught-item-landed');
+-    const landed=(await view(h.host)).items.find(i=>i.id===id);assert.ok(landed);assert.ok(landed.place.kind==='floor'||landed.place.kind==='counter');const tile=landed.place.tile;if(landed.place.kind==='floor'){const now=await view(h.host);await walkPoints(p,async()=>cook(await view(h.host)),floorRoute(now.level,cook(now),tile).map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));}else await walk(h,phones,tile);await cross(h,phones);await check('Landed ingredient picked up intact',async()=> { assert.equal(held(await view(h.host))?.id,id); });await evidence(h,'landed-item-picked-up');
++    const landed=(await view(h.host)).items.find(i=>i.id===id);assert.ok(landed);assert.ok(landed.place.kind==='floor'||landed.place.kind==='counter');const tile=landed.place.tile;if(landed.place.kind==='floor'){const now=await view(h.host);await settledWalk(h,p,async()=>cook(await view(h.host)),floorRoute(now.level,cook(now),tile).map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));}else await walk(h,phones,tile);await cross(h,phones);await check('Landed ingredient picked up intact',async()=> { assert.equal(held(await view(h.host))?.id,id); });await evidence(h,'landed-item-picked-up');
+   });
+   await scenario('10 TR-023 counter handoff preserves identity',async()=>{
+     await boot();const v=await view(h.host);await visit(crate(v,'chicken'));const item=held(await view(h.host));assert.ok(item);
+@@ -487,22 +549,23 @@
+     const candidates=v.level.tiles.flatMap((t,at)=>t.kind==='floor'?[at]:[]).filter(at=>at!==throat).sort((a,b)=>Math.abs(a%w-throat%w)+Math.abs(Math.floor(a/w)-row)-Math.abs(b%w-throat%w)-Math.abs(Math.floor(b/w)-row));
+     const north=candidates.filter(at=>Math.floor(at/w)<row).slice(0,4),south=candidates.filter(at=>Math.floor(at/w)>row).slice(0,4);
+     assert.equal(north.length,4);assert.equal(south.length,4);
+-    for(const [i,at] of [...north,...south].entries()){const seat=i+1,p=phones[i];assert.ok(p);await walkPoints(p,async()=>cook(await view(h.host),seat),floorRoute(v.level,cook(await view(h.host),seat),at).map(t=>({x:t%w+0.5,y:Math.floor(t/w)+0.5})));}
++    for(const [i,at] of [...north,...south].entries()){const seat=i+1,p=phones[i];assert.ok(p);await settledWalk(h,p,async()=>cook(await view(h.host),seat),floorRoute(v.level,cook(await view(h.host),seat),at).map(t=>({x:t%w+0.5,y:Math.floor(t/w)+0.5})));}
+     await evidence(h,'corridor-eight-cooks-ready');
++    const exits=[...candidates.filter(at=>Math.floor(at/w)>row).slice(-4),...candidates.filter(at=>Math.floor(at/w)<row).slice(-4)];assert.equal(exits.length,8,'Eight distinct far-side destinations');
+     /** @type {View[]} */const samples=[];
+     /** @type {{p:Page,x:number,y:number}[]} */const sticks=[];
+     for(const p of phones){const box=await p.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);sticks.push({p,x:box.x+box.width/2,y:box.y+box.height/2});}
+     const driving=(async()=>{
+       for(const s of sticks){await s.p.mouse.move(s.x,s.y);await s.p.mouse.down();}
+       while(!samples.length||(samples.at(-1)?.tick ?? 0)-(samples[0]?.tick ?? 0)<1200){const current=await view(h.host);samples.push(current);await Promise.all(sticks.map(async(s,i)=>{
+-        const c=cook(current,i+1),goal=i<4?throat+w:throat-w;
+-        const route=floorRoute(current.level,c,goal),at=route.find(t=>Math.hypot(t%w+0.5-c.x,Math.floor(t/w)+0.5-c.y)>0.15) ?? goal;
+-        const dx=at%w+0.5-c.x,dy=Math.floor(at/w)+0.5-c.y,len=Math.max(0.1,Math.hypot(dx,dy));await s.p.mouse.move(s.x+89*dx/len,s.y+89*dy/len);
++        const c=cook(current,i+1),exit=exits[i];assert.ok(exit!==undefined);
++        const point=corridorWaypoint(current.level,c,throat,i<4,exit);
++        const dx=point.x-c.x,dy=point.y-c.y,len=Math.max(0.1,Math.hypot(dx,dy));await s.p.mouse.move(s.x+89*dx/len,s.y+89*dy/len);
+       }));await delay(100);}
+     })().then(()=>undefined,(/** @type {unknown} */ error)=>error);
+     try{await h.frameStrip('eight-cooks-narrowest-corridor-20s',h.host,{frames:12,everyMs:1800});const error=await driving;if(error)throw new Error('Corridor input driver failed',{cause:error});}finally{await driving;await Promise.all(sticks.map(s=>s.p.mouse.up()));await resumeClock(h.host);}
+     await check('Every cook moves, and both groups push through the one-tile throat',()=>{assert.ok((samples.at(-1)?.tick ?? 0)-(samples[0]?.tick ?? 0)>=1200,'At least 1200 simulation ticks');assert.equal(samples[0]?.cooks.length,8);for(const c of samples[0].cooks)assert.ok(samples.some(v=>{const n=v.cooks.find(n=>n.id===c.id);return n&&Math.hypot(n.x-c.x,n.y-c.y)>0.2;}),`Cook ${c.id} stuck throughout trial`);const crossed=new Set();for(let n=1;n<samples.length;n++){const previous=samples[n-1],sample=samples[n];assert.ok(previous&&sample);for(let seat=1;seat<=8;seat++){const a=cook(previous,seat),b=cook(sample,seat),line=row+0.5;const crosses=seat<=4?a.y<=line&&b.y>line:a.y>=line&&b.y<line;if(crosses){const x=a.x+(b.x-a.x)*(line-a.y)/(b.y-a.y);if(x>=throat%w&&x<=throat%w+1)crossed.add(a.id);}}}assert.ok([...crossed].filter(id=>samples.some(sample=>{const c=sample.cooks.find(c=>c.id===id);const seat=sample.players.find(p=>p.id===id)?.seat;return c&&seat&&(seat<=4?c.y>row+1:c.y<row);})).length>=6,'At least six cooks cross at throat column and reach far side');
+-      const tolerance=ALLOWED_OVERLAP+0.005;for(const sample of samples)for(let i=0;i<sample.cooks.length;i++)for(let j=i+1;j<sample.cooks.length;j++){const a=sample.cooks[i],b=sample.cooks[j];assert.ok(a&&b);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=2*COOK_RADIUS-tolerance,'Cooks cannot walk through each other');}});await evidence(h,'corridor-final');
++      const tolerance=ALLOWED_OVERLAP+0.005;for(const sample of samples)for(let i=0;i<sample.cooks.length;i++)for(let j=i+1;j<sample.cooks.length;j++){const a=sample.cooks[i],b=sample.cooks[j];assert.ok(a&&b);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=2*COOK_RADIUS-tolerance,'Cooks cannot walk through each other');}});await writeFile(join(h.evidence,'corridor-samples.json'),JSON.stringify(samples));await evidence(h,'corridor-final');
+   },300000);
+   for(const count of [1,2,8])await scenario(`4 D-480 labelled station with ${String(count)} cooks`,async()=>{
+     await resizeViewport(h.host,{width:1920,height:1080});
+--- pre/tools/uat/wok-coverage.ts
++++ current/tools/uat/wok-coverage.ts
+@@ -1,3 +1,4 @@
++import { floorRoute } from './walk';
+ import { Admission } from '../../apps/signal/src/core/admission';
+ import type { View } from '../../games/tabao-rush/host/model';
+ 
+@@ -23,3 +24,17 @@
+     return admission.run('coverage-client', { kind: 'create' }) * 1000;
+   };
+ }
++
++/** TR-022: keep the passing lane inside the throat; a centre waypoint would
++ * fight the simulation's lateral yield. Continue beyond the exit, never park in it. */
++export function corridorWaypoint(level: View['level'], cook: { x: number; y: number }, throat: number,
++  southbound: boolean, exit: number): { x: number; y: number } {
++  const w = level.width, column = throat % w, row = Math.floor(throat / w);
++  const cleared = southbound ? cook.y >= row + 1.2 : cook.y <= row - 0.2;
++  if (Math.floor(cook.x) === column && !cleared) {
++    return { x: Math.max(column + 0.21, Math.min(column + 0.79, cook.x)), y: southbound ? row + 1.5 : row - 0.5 };
++  }
++  const route = floorRoute(level, cook, cleared ? exit : throat);
++  const at = route.find(at => Math.hypot(at % w + 0.5 - cook.x, Math.floor(at / w) + 0.5 - cook.y) > 0.2) ?? exit;
++  return { x: at % w + 0.5, y: Math.floor(at / w) + 0.5 };
++}
+--- pre/tools/uat/wok-coverage.test.ts
++++ current/tools/uat/wok-coverage.test.ts
+@@ -3,6 +3,9 @@
+ import { floorRoute } from './walk';
+ import { compileLevel } from '../../games/tabao-rush/src/levels/loader';
+ import { LEVELS } from '../../games/tabao-rush/src/levels/catalogue';
++import type { SampledInput } from '../../packages/sim-core/src/index';
++import type { Page } from 'playwright';
++import type { Harness } from './harness';
+ import type { View } from '../../games/tabao-rush/host/model';
+ 
+ it('TR-010/TR-050 routes level 4 around the trolley at the batch-5 blocked waypoint', () => {
+@@ -42,3 +45,64 @@
+   expect(pace(181000)).toBe(0);
+   expect(pace(181000)).toBe(60000);
+ });
++
++it('TR-022 preserves lateral passing lanes and clears the throat on the authored level', async () => {
++  const { corridorWaypoint } = await import('./wok-coverage');
++  const { moveCooks } = await import('../../games/tabao-rush/src/rules/movement');
++  const { createTick } = await import('../../packages/platform/src/index');
++  const definition = LEVELS[2]; if (!definition) throw Error('Level 3');
++  const level = compileLevel(definition), w = level.width;
++  const floor = (at: number) => level.tiles[at]?.kind === 'floor';
++  const throat = level.tiles.findIndex((t, at) => t.kind === 'floor' && floor(at-w) && floor(at+w) && !floor(at-1) && !floor(at+1));
++  expect(throat).toBeGreaterThanOrEqual(0);
++  const row = Math.floor(throat / w);
++  const candidates = level.tiles.flatMap((t, at) => t.kind === 'floor' ? [at] : []).filter(at => at !== throat)
++    .sort((a,b) => Math.abs(a%w-throat%w)+Math.abs(Math.floor(a/w)-row)-Math.abs(b%w-throat%w)-Math.abs(Math.floor(b/w)-row));
++  const starts = [...candidates.filter(at=>Math.floor(at/w)<row).slice(0,4), ...candidates.filter(at=>Math.floor(at/w)>row).slice(0,4)];
++  const exits = [...candidates.filter(at=>Math.floor(at/w)>row).slice(-4), ...candidates.filter(at=>Math.floor(at/w)<row).slice(-4)];
++  let cooks: Parameters<typeof moveCooks>[1] = starts.map((at,i)=>({id:`p${String(i)}`,x:at%w+.5,y:Math.floor(at/w)+.5,vx:0,vy:0,facing:0,targetTile:null}));
++  const crossed = new Set<string>();
++  let frames = new Map<string,SampledInput>();
++  for (let tick=0; tick<1200; tick++) {
++    // The live driver samples every 100 ms, holding each direction for six ticks.
++    if(tick%6===0)frames = new Map(cooks.map((c,i)=>{
++      const exit=exits[i];if(exit===undefined)throw Error('Exit');
++      const point=corridorWaypoint(level,c,throat,i<4,exit),dx=point.x-c.x,dy=point.y-c.y,len=Math.max(.1,Math.hypot(dx,dy));
++      return [c.id,{axes:[dx/len,dy/len,0,0] as const,held:0,pressed:0,released:0,age:0,seq:tick}];
++    }));
++    const previous=cooks;
++    cooks=moveCooks(level,cooks,createTick({frames}),tick);
++    for (const [i,c] of cooks.entries()) {
++      const before=previous[i];if(!before)throw Error('Cook');
++      const line=row+.5;
++      if(i<4?before.y<=line&&c.y>line:before.y>=line&&c.y<line){const x=before.x+(c.x-before.x)*(line-before.y)/(c.y-before.y);if(x>=throat%w&&x<=throat%w+1)crossed.add(c.id);}
++      for(const other of cooks)if(other.id!==c.id)expect(Math.hypot(c.x-other.x,c.y-other.y)).toBeGreaterThanOrEqual(.355);
++    }
++  }
++  expect(cooks.filter((c,i)=>crossed.has(c.id)&&(i<4?c.y>row+1:c.y<row)).length).toBeGreaterThanOrEqual(6);
++  expect(corridorWaypoint(level,{x:throat%w+.25,y:row+.5},throat,true,exits[0]??0).x).toBe(throat%w+.25);
++});
++
++it('TR-010 batch6 route is cut by parking, not by the trolley alone', async () => {
++  const { readFile } = await import('node:fs/promises');
++  const data = JSON.parse(await readFile(new URL('../../uat/evidence/T-38/batch6/scenario-1-failure.json', import.meta.url), 'utf8')) as { view: View };
++  const v = data.view, actor = v.cooks[0];if(!actor)throw Error('Cook');
++  expect(()=>floorRoute(v.level,actor,63,coverageObstacles(v,actor.id))).toThrow('No floor route from 18 to 63');
++  const route=floorRoute(v.level,actor,63,coverageObstacles({...v,cooks:[]},actor.id));
++  expect(route.at(-1)).toBe(63);
++  expect(v.cooks.some(c=>c.id!==actor.id&&route.includes(Math.floor(c.y)*v.level.width+Math.floor(c.x)))).toBe(true);
++});
++
++it('TR-001/TR-054 rechecks position after release and corrects station-column drift', async () => {
++  const { settledWalk } = await import('../../uat/slices/T-19-wok-coverage.mjs');
++  const goal={x:9.5,y:1.5};let position={...goal},down=false,releases=0;
++  const phone={
++    locator:(selector:string)=>selector.includes('.ka-stick')?{boundingBox:()=>Promise.resolve({x:0,y:0,width:178,height:178})}:{count:()=>Promise.resolve(0)},
++    mouse:{move:()=>Promise.resolve(),down:()=>{down=true;return Promise.resolve();},up:()=>{down=false;releases++;if(releases===1)position={x:8.69,y:1.5};return Promise.resolve();}},
++    waitForTimeout:()=>Promise.resolve(),
++  } as unknown as Page;
++  const read=()=>{if(down)position={...goal};return Promise.resolve({...position,id:'p1',vx:0,vy:0,facing:6 as const,targetTile:null});};
++  const h={until:async(predicate:()=>Promise<boolean>)=>{expect(await predicate()).toBe(true);}} as unknown as Harness;
++  await settledWalk(h,phone,read,[goal]);
++  expect(releases).toBe(2);expect(position).toEqual(goal);
++});

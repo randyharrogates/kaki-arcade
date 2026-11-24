@@ -1,9 +1,10 @@
 import '../../tools/uat/register.mjs';
 const { duration } = await import('../../packages/ui/src/motion-tokens');
 const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
-const { phaseWait, budgetStep, driveRoundClock } = await import('../../tools/uat/phase-budget');
+const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
 const { createRequestPhaseTracker, isUnexpectedRequest } = await import('../../tools/uat/request-phase');
 const { readyPhones } = await import('../../tools/uat/cook-picker');
+const { assertClockRunning } = await import('../../tools/uat/helpers');
 const { resizeViewport } = await import('../../tools/uat/viewport');
 const { tvAction, canContinue } = await import('../../tools/uat/tv-select');
 const { chooseLevel } = await import('./T-17-one-level.mjs');
@@ -171,18 +172,25 @@ export default async function productionChip(h) {
             if (switchWidth === 1920) {
               // Only the first width drives the full idle round; both retain chip checks.
               const startedAt = Date.now();
-              const advancedMs = await driveRoundClock(h, async () => await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible(), 220000);
+              // Captures leave the host clock paused. Let the production round expire
+              // naturally; runFor executes every timer/frame and can consume the wall
+              // budget without a blocked individual step. Keep requests observed until
+              // the incoming Results screen is visible and interactive.
+              await budgetStep(h, 'resume production round clock', () => h.host.clock.resume(), 15000);
+              await budgetStep(h, 'production round clock is running', () => assertClockRunning(h.host, 'PERF-023'), 15000);
+              await h.until(() => h.host.evaluate(() =>
+                document.querySelector('main[aria-label="Results"]:not([inert])')?.checkVisibility() === true),
+              { label: 'PERF-023 full production round ends', stepMs: 1000, timeoutMs: 900000 });
               const wallMs = Date.now() - startedAt;
-              await writeFile(`${h.evidence}/perf023-round-clock.json`, JSON.stringify({ width: switchWidth, advancedMs, wallMs,
-                realMsPerSimulatedSecond: advancedMs > 0 ? wallMs / (advancedMs / 1000) : null,
-                maxAdvanceMs: 220000, wallBudgetMs: 900000, roundSeconds: 210 }, null, 2));
+              await writeFile(`${h.evidence}/perf023-round-clock.json`, JSON.stringify({ width: switchWidth, clockMode: 'natural', wallMs,
+                wallBudgetMs: 900000, roundSeconds: 210 }, null, 2));
             }
           } finally {
             for (const page of [h.host, ...phones]) page.off('request', observeAssets);
             const requests = await Promise.all(pendingRequests);
             const assetRequests = requests.filter(request => request.unexpected);
             await writeFile(`${h.evidence}/perf023-requests-${String(switchWidth)}.json`, JSON.stringify({ requests, unexpected: assetRequests }, null, 2));
-            await h.check('PERF-023 zero unexpected app-origin requests from tutorial to results', () => { assert.deepEqual(assetRequests, [], `App fault PERF-023 requests: ${assetRequests.map(request => `${request.phase}: ${request.url}`).join(', ')}`); });
+            await h.check('PERF-023 endpoint allowlist: zero unexpected app-origin requests from tutorial to results', () => { assert.deepEqual(assetRequests, [], `App fault PERF-023 requests: ${assetRequests.map(request => `${request.phase}: ${request.url}`).join(', ')}`); });
           }
           if (switchWidth === 1920) await h.shot(`production-round-end-${String(switchWidth)}`);
 

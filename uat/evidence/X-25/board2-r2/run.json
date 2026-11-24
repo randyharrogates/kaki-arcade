@@ -1,0 +1,366 @@
+{
+  "slice": "X-25",
+  "status": "running",
+  "command": "",
+  "commit": "",
+  "viewports": [],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1076.4057079999984,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 309.43483299999934,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 508.1867910000001,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 414.02875000000495,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 378.23129200000403,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 383.5210000000079,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start balanced teams",
+      "ms": 1244.0623329999944,
+      "status": "completed",
+      "notes": {
+        "Start balanced teams presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 2402.802250000008,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 1878.895790999988,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 1560.7732079999987,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 858.0179170000047,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 5 with own Circle",
+      "ms": 848.9868330000027,
+      "status": "completed",
+      "notes": {
+        "seat 5 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 6 with own Circle",
+      "ms": 1311.6247500000027,
+      "status": "completed",
+      "notes": {
+        "seat 6 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 7 with own Circle",
+      "ms": 1984.6532080000034,
+      "status": "completed",
+      "notes": {
+        "seat 7 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 8 with own Circle",
+      "ms": 1350.0849580000067,
+      "status": "completed",
+      "notes": {
+        "seat 8 Circle presses": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [],
+  "files": [
+    {
+      "file": "REPORT.md",
+      "bytes": 2089
+    },
+    {
+      "file": "address-A-1280.png",
+      "bytes": 498799
+    },
+    {
+      "file": "address-A-1920.png",
+      "bytes": 897142
+    },
+    {
+      "file": "address-A-phi-1280.png",
+      "bytes": 497703
+    },
+    {
+      "file": "address-A-phi-1920.png",
+      "bytes": 894676
+    },
+    {
+      "file": "address-B-1280.png",
+      "bytes": 498159
+    },
+    {
+      "file": "address-B-1920.png",
+      "bytes": 895499
+    },
+    {
+      "file": "board.png",
+      "bytes": 395178
+    },
+    {
+      "file": "captures.json",
+      "bytes": 5095
+    },
+    {
+      "file": "choices-A-1280.png",
+      "bytes": 388412
+    },
+    {
+      "file": "choices-A-1920.png",
+      "bytes": 673561
+    },
+    {
+      "file": "choices-A-phi-1280.png",
+      "bytes": 388793
+    },
+    {
+      "file": "choices-A-phi-1920.png",
+      "bytes": 673276
+    },
+    {
+      "file": "choices-B-1280.png",
+      "bytes": 381327
+    },
+    {
+      "file": "choices-B-1920.png",
+      "bytes": 660793
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 226
+    },
+    {
+      "file": "cook-A-1280.png",
+      "bytes": 329390
+    },
+    {
+      "file": "cook-A-1920.png",
+      "bytes": 595162
+    },
+    {
+      "file": "cook-A-phi-1280.png",
+      "bytes": 367999
+    },
+    {
+      "file": "cook-A-phi-1920.png",
+      "bytes": 605390
+    },
+    {
+      "file": "cook-B-1280.png",
+      "bytes": 303492
+    },
+    {
+      "file": "cook-B-1920.png",
+      "bytes": 546765
+    },
+    {
+      "file": "coop-K-phi-1280.png",
+      "bytes": 480620
+    },
+    {
+      "file": "coop-K-phi-1920.png",
+      "bytes": 857346
+    },
+    {
+      "file": "coop-K1-1280.png",
+      "bytes": 463462
+    },
+    {
+      "file": "coop-K1-1920.png",
+      "bytes": 828729
+    },
+    {
+      "file": "coop-K2-1280.png",
+      "bytes": 465754
+    },
+    {
+      "file": "coop-K2-1920.png",
+      "bytes": 831991
+    },
+    {
+      "file": "refusal-A-1280.png",
+      "bytes": 370156
+    },
+    {
+      "file": "refusal-A-1920.png",
+      "bytes": 652537
+    },
+    {
+      "file": "refusal-A-phi-1280.png",
+      "bytes": 369645
+    },
+    {
+      "file": "refusal-A-phi-1920.png",
+      "bytes": 651372
+    },
+    {
+      "file": "refusal-B-1280.png",
+      "bytes": 365997
+    },
+    {
+      "file": "refusal-B-1920.png",
+      "bytes": 644293
+    },
+    {
+      "file": "removal-A-1280.png",
+      "bytes": 240894
+    },
+    {
+      "file": "removal-A-1920.png",
+      "bytes": 451583
+    },
+    {
+      "file": "removal-A-phi-1280.png",
+      "bytes": 241605
+    },
+    {
+      "file": "removal-A-phi-1920.png",
+      "bytes": 451121
+    },
+    {
+      "file": "removal-B-1280.png",
+      "bytes": 239204
+    },
+    {
+      "file": "removal-B-1920.png",
+      "bytes": 443104
+    },
+    {
+      "file": "settings-A-1280.png",
+      "bytes": 226082
+    },
+    {
+      "file": "settings-A-1920.png",
+      "bytes": 413041
+    },
+    {
+      "file": "settings-A-phi-1280.png",
+      "bytes": 225606
+    },
+    {
+      "file": "settings-A-phi-1920.png",
+      "bytes": 409083
+    },
+    {
+      "file": "settings-B-1280.png",
+      "bytes": 217539
+    },
+    {
+      "file": "settings-B-1920.png",
+      "bytes": 400986
+    },
+    {
+      "file": "setup-A-1280.png",
+      "bytes": 286118
+    },
+    {
+      "file": "setup-A-1920.png",
+      "bytes": 482449
+    },
+    {
+      "file": "setup-A-phi-1280.png",
+      "bytes": 286118
+    },
+    {
+      "file": "setup-A-phi-1920.png",
+      "bytes": 482449
+    },
+    {
+      "file": "setup-B-1280.png",
+      "bytes": 334327
+    },
+    {
+      "file": "setup-B-1920.png",
+      "bytes": 585322
+    },
+    {
+      "file": "versus-K1-1280.png",
+      "bytes": 529842
+    },
+    {
+      "file": "versus-K1-1920.png",
+      "bytes": 945283
+    },
+    {
+      "file": "versus-K2-1280.png",
+      "bytes": 531245
+    },
+    {
+      "file": "versus-K2-1920.png",
+      "bytes": 947746
+    },
+    {
+      "file": "run.json",
+      "bytes": 6965
+    }
+  ],
+  "totalBytes": 26858540,
+  "maxBytes": 100663296
+}

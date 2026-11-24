@@ -1,0 +1,2292 @@
+{
+  "slice": "T-19-wok-coverage",
+  "status": "failed",
+  "error": "AggregateError: T-19 Wok Kaki independent app faults\n    at coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:405:26)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs T-19-wok-coverage --phones 8 --timeout-min 90 --max-mb 192 --out batch5-8p-1124",
+  "commit": "5b6e01011e3fb66c36dc35f6fa93f3660715c36d",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 892.6564999999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 470.47170800000004,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 166.05254100000002,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 171.64616699999988,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 240.0294159999994,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 536.7961660000001,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 410.81025000000045,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 451.8862079999999,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.1 TR-050/TR-057 level 2: four live cooks, two viewports",
+      "ms": 32694.73525,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 796.1307919999999,
+        "game seconds per real second": 0.9789851345050115,
+        "game seconds per real second #2": 0.9828060222288493
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 887.8134579999969,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 504.55433300000004,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 245.76266599999508,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 236.40654099999665,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 131.02895900000294,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 376.7073750000054,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 286.46091600000364,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 208.32712499999616,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.2 TR-050/TR-057 level 3: four live cooks, two viewports",
+      "ms": 24219.749375,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 290.0219999999972,
+        "game seconds per real second": 0.9769824345927024,
+        "game seconds per real second #2": 1.04860695066168
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 885.9605420000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 567.1710000000021,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 236.07645900000352,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 172.36070800000016,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 262.0184999999983,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 270.1739170000001,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 261.1650000000009,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 340.06883299999754,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.3 TR-050/TR-057 level 4: four live cooks, two viewports",
+      "ms": 30620.492041999998,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 330.56429200000275,
+        "game seconds per real second": 0.9782483642527372,
+        "game seconds per real second #2": 0.9709171348664078
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 900.176959000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 601.2542079999985,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 265.4810829999915,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 267.04412500000035,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 182.1737499999872,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 402.53045800000837,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 194.8274170000077,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 249.36733300000196,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.4 TR-050/TR-057 level 5: four live cooks, two viewports",
+      "ms": 26964.42679099999,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 201.21095900000364,
+        "game seconds per real second": 1.0138386007140394,
+        "game seconds per real second #2": 0.9775979846599682
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 889.0821250000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 583.6935410000006,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 215.33770799999184,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 234.4536669999943,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 188.20216600000276,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 317.5769999999902,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 277.8636669999978,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 248.90875000000233,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.5 TR-050/TR-057 level 6: four live cooks, two viewports",
+      "ms": 27511.336540999997,
+      "status": "failed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 382.4123749999999,
+        "game seconds per real second": 0.9109076318550839,
+        "game seconds per real second #2": 1.0164006225859712
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 886.05891599998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 533.2629169999855,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 227.73908300002222,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 352.51545800000895,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 215.4249589999963,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 231.36220899998443,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 301.0782499999914,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 312.45866699999897,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "2 TR-010 scripted burn, fire spread, refusal and extinguisher",
+      "ms": 65026.025666,
+      "status": "failed",
+      "error": "Error: cross effect acknowledged: phase wait timed out; real 1503 ms (budgeted 1503 ms), simulated 0 ms; last predicate value: false (host)\n    at bounded (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:68:111)\n    at async until (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:72:12)\n    at async press (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:10)\n    at async refusedPress (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:179:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:249:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:236:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 212.05729200001224,
+        "cross attempts": 1,
+        "cross attempts #2": 1,
+        "cross attempts #3": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 984.2725830000127,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 572.9330830000108,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 233.11166699999012,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 242.09537500000442,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 191.18866700000945,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 346.6083750000107,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 223.26833299998543,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 338.47120800000266,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "2b TR-010 level 4 burnt food never ignites",
+      "ms": 56874.14966600001,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: Walk waypoint 9 (4.5, 4.5) not reached after 160 attempts; cook at 5.200000681349052, 4.50197181140573\n    at walkPoints (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/walk.ts:113:14)\n    at async walk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:84:3)\n    at async visit (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:177:31)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:256:139\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:256:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 342.51083300000755
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 1017.859375,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 625.3460000000196,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 228.0333329999703,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 256.2375829999801,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 125.34833399998024,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 403.70945800002664,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 414.1978750000126,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 404.2738750000135,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "3 TR-033 accepting stations glow in the holder seat colour",
+      "ms": 16025.630000000005,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 581.7537080000038,
+        "cross attempts": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 934.4265420000302,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 514.4387500000303,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 268.7252079999889,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 300.5237500000512,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 510.7826669999631,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 391.7068329999456,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 358.92424999998184,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 433.2085000000079,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "4 TR-021 pre-press target highlight and action",
+      "ms": 21336.19645799999,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 288.27108299999963,
+        "cross attempts": 1,
+        "cross attempts #2": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 881.9484999999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 596.7593750000233,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 222.3358340000268,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 193.9429170000367,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 312.3987919999636,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 299.6589169999934,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 392.9760000000242,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 263.6616250000079,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "5 TR-035 live north-counter cook depth",
+      "ms": 14607.035374999978,
+      "status": "failed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 271.21483399998397
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 915.9605830000364,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 613.259458000015,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 254.00304199999664,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 227.24270900001284,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 147.9402499999851,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 260.0401669999701,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 309.8948330000276,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 508.0132919999887,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.1 TR-036 rendered labels level 1",
+      "ms": 12457.939041999984,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 282.2299590000184
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 881.3748749999795,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 630.0874169999734,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 269.0289169999887,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 188.2351670000353,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 303.4924159999937,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 376.76262500003213,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 569.0309579999885,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 444.0551250000135,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.2 TR-036 rendered labels level 2",
+      "ms": 17113.411792,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 277.88991700002225
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 883.0173749999958,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 576.6587500000023,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 253.33983299997635,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 275.44545800000196,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 139.7336250000517,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 385.58237499999814,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 500.9422499999637,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 516.7551250000251,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.3 TR-036 rendered labels level 3",
+      "ms": 12144.149957999995,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 307.38441699999385
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 2095.8924169999664,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)",
+      "notes": {}
+    },
+    {
+      "name": "6.4 TR-036 rendered labels level 4",
+      "ms": 2360.976875000051,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 252.51654099998996
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59333.868874999986,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)",
+      "notes": {}
+    },
+    {
+      "name": "6.5 TR-036 rendered labels level 5",
+      "ms": 59455.711708000046,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 107.47783400001936
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 60015.236124999996,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)",
+      "notes": {}
+    },
+    {
+      "name": "6.6 TR-036 rendered labels level 6",
+      "ms": 60091.29033300001,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 65.39624999999069
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59028.82558399992,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:300:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:298:3)",
+      "notes": {}
+    },
+    {
+      "name": "7 TR-054/DATA-002 earn a star then reload host",
+      "ms": 59117.47470800002,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:300:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:298:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 76.89362499996787
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59959.92220800009,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:316:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:315:3)",
+      "notes": {}
+    },
+    {
+      "name": "8 TR-008 served plate returns dirty, refuses food, washes clean",
+      "ms": 60025.91041599994,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:316:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:315:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 51.05720800010022
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 58983.56350000005,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:329:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:328:37)",
+      "notes": {}
+    },
+    {
+      "name": "9 TR-009 raw throw travels on an arc and is caught",
+      "ms": 59071.83487499994,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:329:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:328:37)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 68.72045799996704
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 60030.29879099992,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:329:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:328:37)",
+      "notes": {}
+    },
+    {
+      "name": "9 TR-009 chopped throw travels on an arc and is caught",
+      "ms": 60115.15641599998,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:329:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:328:37)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 67.3652089999523
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59038.02220799995,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:351:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:350:3)",
+      "notes": {}
+    },
+    {
+      "name": "9b TR-009 uncaught ingredient lands and can be picked up",
+      "ms": 59115.902291000006,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:351:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:350:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 62.464749999926426
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59997.64416699996,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:358:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:357:3)",
+      "notes": {}
+    },
+    {
+      "name": "10 TR-023 counter handoff preserves identity",
+      "ms": 60075.087375,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:358:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:357:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 65.06287499994505
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59094.80320800003,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:364:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:363:3)",
+      "notes": {}
+    },
+    {
+      "name": "11 TR-004 service points, speed tip and expired order loss",
+      "ms": 59176.37533300009,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:364:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:363:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 48.96145800000522
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59988.16312499996,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:370:84\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:370:3)",
+      "notes": {}
+    },
+    {
+      "name": "11b TR-004 wrong dish is refused without consuming it",
+      "ms": 60060.98791699996,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:370:84\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:370:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 55.38124999997672
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 59065.56304200005,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:372:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:371:3)",
+      "notes": {}
+    },
+    {
+      "name": "12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand",
+      "ms": 59166.91116599995,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:372:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:371:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 83.67666599992663
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 60099.83041599998,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:378:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:377:3)",
+      "notes": {}
+    },
+    {
+      "name": "13 TR-022 eight cooks push through narrowest corridor for 20 seconds",
+      "ms": 60200.624500000034,
+      "status": "failed",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:378:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:377:3)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 81.02824999997392
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 429 ()",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6701/rooms",
+      "expected": false
+    }
+  ],
+  "shotStates": [
+    {
+      "file": "01-host-level-2-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-level-2-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-level-3-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-level-3-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-level-4-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-level-4-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-level-5-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-level-5-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-level-6-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-level-6-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-burnt-before-fire.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-fire-start-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-fire-start-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-fire-start-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-fire-start-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-fire-start-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-fire-start-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-fire-start-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-fire-start-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-fire-drawn.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-fire-spread-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-fire-spread-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-fire-spread-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-fire-spread-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-fire-spread-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-fire-spread-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-fire-spread-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-fire-spread-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-host-held-item-acceptance-glows.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-host-before-target-press.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-host-carrying-before-target-press.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-host-after-target-press.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-north-counter-depth.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-host-labels-level-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-host-labels-level-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-host-labels-level-3.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [
+    {
+      "label": "Live clock >= 0.95 game s / real s",
+      "step": "1.5 TR-050/TR-057 level 6: four live cooks, two viewports",
+      "error": "AssertionError [ERR_ASSERTION]: Clock rate 0.9109076318550839\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:148:112\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at clock (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:148:55)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:225:69\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)",
+      "screenshots": [
+        "12-phone3-failure.png",
+        "11-phone2-failure.png",
+        "10-phone1-failure.png",
+        "13-phone4-failure.png",
+        "09-host-failure.png"
+      ]
+    },
+    {
+      "label": "Overlapping south fronts cover cook; faced north station stays behind",
+      "step": "5 TR-035 live north-counter cook depth",
+      "error": "AssertionError [ERR_ASSERTION]: At least one directly south overlapping front\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:287:104\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:285:11\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)",
+      "screenshots": [
+        "54-phone4-failure.png",
+        "53-phone3-failure.png",
+        "52-phone2-failure.png",
+        "51-phone1-failure.png",
+        "50-host-failure.png"
+      ]
+    }
+  ],
+  "independentFailures": [
+    {
+      "step": "2 TR-010 scripted burn, fire spread, refusal and extinguisher",
+      "error": "Error: cross effect acknowledged: phase wait timed out; real 1503 ms (budgeted 1503 ms), simulated 0 ms; last predicate value: false (host)\n    at bounded (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:68:111)\n    at async until (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:72:12)\n    at async press (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:10)\n    at async refusedPress (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:179:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:249:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:236:3)"
+    },
+    {
+      "step": "2b TR-010 level 4 burnt food never ignites",
+      "error": "AssertionError [ERR_ASSERTION]: Walk waypoint 9 (4.5, 4.5) not reached after 160 attempts; cook at 5.200000681349052, 4.50197181140573\n    at walkPoints (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/walk.ts:113:14)\n    at async walk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:84:3)\n    at async visit (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:177:31)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:256:139\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:256:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)"
+    },
+    {
+      "step": "6.4 TR-036 rendered labels level 4",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)"
+    },
+    {
+      "step": "6.5 TR-036 rendered labels level 5",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)"
+    },
+    {
+      "step": "6.6 TR-036 rendered labels level 6",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:291:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:290:35)"
+    },
+    {
+      "step": "7 TR-054/DATA-002 earn a star then reload host",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:300:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:298:3)"
+    },
+    {
+      "step": "8 TR-008 served plate returns dirty, refuses food, washes clean",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:316:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:315:3)"
+    },
+    {
+      "step": "9 TR-009 raw throw travels on an arc and is caught",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:329:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:328:37)"
+    },
+    {
+      "step": "9 TR-009 chopped throw travels on an arc and is caught",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:329:7\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:328:37)"
+    },
+    {
+      "step": "9b TR-009 uncaught ingredient lands and can be picked up",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:351:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:350:3)"
+    },
+    {
+      "step": "10 TR-023 counter handoff preserves identity",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:358:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:357:3)"
+    },
+    {
+      "step": "11 TR-004 service points, speed tip and expired order loss",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:364:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:363:3)"
+    },
+    {
+      "step": "11b TR-004 wrong dish is refused without consuming it",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:370:84\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:370:3)"
+    },
+    {
+      "step": "12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:372:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:371:3)"
+    },
+    {
+      "step": "13 TR-022 eight cooks push through narrowest corridor for 20 seconds",
+      "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]\n    at Harness.assertBrowserErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:444:113)\n    at Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:190)\n    at async Harness.newRoom (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:270:18)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:119:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:378:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:139:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:377:3)"
+    }
+  ],
+  "screenshots": [
+    "01-host-level-2-1920.jpg",
+    "02-host-level-2-1280.jpg",
+    "03-host-level-3-1920.jpg",
+    "04-host-level-3-1280.jpg",
+    "05-host-level-4-1920.jpg",
+    "06-host-level-4-1280.jpg",
+    "07-host-level-5-1920.jpg",
+    "08-host-level-5-1280.jpg",
+    "12-phone3-failure.png",
+    "11-phone2-failure.png",
+    "10-phone1-failure.png",
+    "13-phone4-failure.png",
+    "09-host-failure.png",
+    "14-host-level-6-1920.jpg",
+    "15-host-level-6-1280.jpg",
+    "16-host-burnt-before-fire.jpg",
+    "25-strip-fire-start.jpg",
+    "26-host-fire-drawn.jpg",
+    "35-strip-fire-spread.jpg",
+    "38-phone2-failure.png",
+    "39-phone3-failure.png",
+    "40-phone4-failure.png",
+    "37-phone1-failure.png",
+    "36-host-failure.png",
+    "42-phone1-failure.png",
+    "43-phone2-failure.png",
+    "45-phone4-failure.png",
+    "44-phone3-failure.png",
+    "41-host-failure.png",
+    "46-host-held-item-acceptance-glows.jpg",
+    "47-host-before-target-press.jpg",
+    "48-host-carrying-before-target-press.jpg",
+    "49-host-after-target-press.jpg",
+    "54-phone4-failure.png",
+    "53-phone3-failure.png",
+    "52-phone2-failure.png",
+    "51-phone1-failure.png",
+    "50-host-failure.png",
+    "55-host-north-counter-depth.jpg",
+    "56-host-labels-level-1.jpg",
+    "57-host-labels-level-2.jpg",
+    "58-host-labels-level-3.jpg",
+    "62-phone3-failure.png",
+    "59-host-failure.png",
+    "61-phone2-failure.png",
+    "63-phone4-failure.png",
+    "60-phone1-failure.png",
+    "64-host-failure.png",
+    "67-phone3-failure.png",
+    "65-phone1-failure.png",
+    "68-phone4-failure.png",
+    "66-phone2-failure.png",
+    "69-host-failure.png",
+    "72-phone3-failure.png",
+    "71-phone2-failure.png",
+    "70-phone1-failure.png",
+    "73-phone4-failure.png",
+    "74-host-failure.png",
+    "76-phone2-failure.png",
+    "77-phone3-failure.png",
+    "75-phone1-failure.png",
+    "78-phone4-failure.png",
+    "79-host-failure.png",
+    "81-phone2-failure.png",
+    "80-phone1-failure.png",
+    "83-phone4-failure.png",
+    "82-phone3-failure.png",
+    "84-host-failure.png",
+    "87-phone3-failure.png",
+    "86-phone2-failure.png",
+    "88-phone4-failure.png",
+    "85-phone1-failure.png",
+    "91-phone2-failure.png",
+    "90-phone1-failure.png",
+    "92-phone3-failure.png",
+    "93-phone4-failure.png",
+    "89-host-failure.png",
+    "97-phone3-failure.png",
+    "94-host-failure.png",
+    "98-phone4-failure.png",
+    "95-phone1-failure.png",
+    "96-phone2-failure.png",
+    "99-host-failure.png",
+    "100-phone1-failure.png",
+    "102-phone3-failure.png",
+    "103-phone4-failure.png",
+    "101-phone2-failure.png",
+    "104-host-failure.png",
+    "106-phone2-failure.png",
+    "105-phone1-failure.png",
+    "108-phone4-failure.png",
+    "107-phone3-failure.png",
+    "109-host-failure.png",
+    "110-phone1-failure.png",
+    "111-phone2-failure.png",
+    "112-phone3-failure.png",
+    "113-phone4-failure.png",
+    "114-host-failure.png",
+    "118-phone4-failure.png",
+    "115-phone1-failure.png",
+    "117-phone3-failure.png",
+    "116-phone2-failure.png",
+    "119-host-failure.png",
+    "120-phone1-failure.png",
+    "122-phone3-failure.png",
+    "121-phone2-failure.png",
+    "123-phone4-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-level-2-1920.jpg",
+      "bytes": 337178
+    },
+    {
+      "file": "02-host-level-2-1280.jpg",
+      "bytes": 181341
+    },
+    {
+      "file": "03-host-level-3-1920.jpg",
+      "bytes": 300915
+    },
+    {
+      "file": "04-host-level-3-1280.jpg",
+      "bytes": 177637
+    },
+    {
+      "file": "05-host-level-4-1920.jpg",
+      "bytes": 333103
+    },
+    {
+      "file": "06-host-level-4-1280.jpg",
+      "bytes": 192109
+    },
+    {
+      "file": "07-host-level-5-1920.jpg",
+      "bytes": 339668
+    },
+    {
+      "file": "08-host-level-5-1280.jpg",
+      "bytes": 198024
+    },
+    {
+      "file": "09-host-failure.png",
+      "bytes": 1089281
+    },
+    {
+      "file": "10-phone1-failure.png",
+      "bytes": 188838
+    },
+    {
+      "file": "100-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "101-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "102-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "103-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "104-host-failure.png",
+      "bytes": 398597
+    },
+    {
+      "file": "105-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "106-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "107-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "108-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "109-host-failure.png",
+      "bytes": 406443
+    },
+    {
+      "file": "11-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "110-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "111-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "112-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "113-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "114-host-failure.png",
+      "bytes": 396543
+    },
+    {
+      "file": "115-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "116-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "117-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "118-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "119-host-failure.png",
+      "bytes": 405171
+    },
+    {
+      "file": "12-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "120-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "121-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "122-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "123-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "13-phone4-failure.png",
+      "bytes": 189000
+    },
+    {
+      "file": "14-host-level-6-1920.jpg",
+      "bytes": 340962
+    },
+    {
+      "file": "15-host-level-6-1280.jpg",
+      "bytes": 199987
+    },
+    {
+      "file": "16-host-burnt-before-fire.jpg",
+      "bytes": 356334
+    },
+    {
+      "file": "25-strip-fire-start.jpg",
+      "bytes": 2859588
+    },
+    {
+      "file": "26-host-fire-drawn.jpg",
+      "bytes": 356589
+    },
+    {
+      "file": "35-strip-fire-spread.jpg",
+      "bytes": 2866944
+    },
+    {
+      "file": "36-host-failure.png",
+      "bytes": 1107553
+    },
+    {
+      "file": "37-phone1-failure.png",
+      "bytes": 189058
+    },
+    {
+      "file": "38-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "39-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "40-phone4-failure.png",
+      "bytes": 189000
+    },
+    {
+      "file": "41-host-failure.png",
+      "bytes": 1008333
+    },
+    {
+      "file": "42-phone1-failure.png",
+      "bytes": 188838
+    },
+    {
+      "file": "43-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "44-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "45-phone4-failure.png",
+      "bytes": 189000
+    },
+    {
+      "file": "46-host-held-item-acceptance-glows.jpg",
+      "bytes": 280553
+    },
+    {
+      "file": "47-host-before-target-press.jpg",
+      "bytes": 272837
+    },
+    {
+      "file": "48-host-carrying-before-target-press.jpg",
+      "bytes": 303493
+    },
+    {
+      "file": "49-host-after-target-press.jpg",
+      "bytes": 301386
+    },
+    {
+      "file": "50-host-failure.png",
+      "bytes": 895390
+    },
+    {
+      "file": "51-phone1-failure.png",
+      "bytes": 188838
+    },
+    {
+      "file": "52-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "53-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "54-phone4-failure.png",
+      "bytes": 189000
+    },
+    {
+      "file": "55-host-north-counter-depth.jpg",
+      "bytes": 272200
+    },
+    {
+      "file": "56-host-labels-level-1.jpg",
+      "bytes": 273181
+    },
+    {
+      "file": "57-host-labels-level-2.jpg",
+      "bytes": 323868
+    },
+    {
+      "file": "58-host-labels-level-3.jpg",
+      "bytes": 283259
+    },
+    {
+      "file": "59-host-failure.png",
+      "bytes": 397858
+    },
+    {
+      "file": "60-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "61-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "62-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "63-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "64-host-failure.png",
+      "bytes": 402263
+    },
+    {
+      "file": "65-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "66-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "67-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "68-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "69-host-failure.png",
+      "bytes": 400010
+    },
+    {
+      "file": "70-phone1-failure.png",
+      "bytes": 128273
+    },
+    {
+      "file": "71-phone2-failure.png",
+      "bytes": 129000
+    },
+    {
+      "file": "72-phone3-failure.png",
+      "bytes": 129275
+    },
+    {
+      "file": "73-phone4-failure.png",
+      "bytes": 128713
+    },
+    {
+      "file": "74-host-failure.png",
+      "bytes": 405431
+    },
+    {
+      "file": "75-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "76-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "77-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "78-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "79-host-failure.png",
+      "bytes": 393969
+    },
+    {
+      "file": "80-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "81-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "82-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "83-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "84-host-failure.png",
+      "bytes": 409639
+    },
+    {
+      "file": "85-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "86-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "87-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "88-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "89-host-failure.png",
+      "bytes": 405464
+    },
+    {
+      "file": "90-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "91-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "92-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "93-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "94-host-failure.png",
+      "bytes": 397987
+    },
+    {
+      "file": "95-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "96-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "97-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "98-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "99-host-failure.png",
+      "bytes": 410732
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 73622
+    },
+    {
+      "file": "after-target-press.json",
+      "bytes": 105276
+    },
+    {
+      "file": "before-target-press.json",
+      "bytes": 103670
+    },
+    {
+      "file": "burnt-before-fire.json",
+      "bytes": 134080
+    },
+    {
+      "file": "carrying-before-target-press.json",
+      "bytes": 105544
+    },
+    {
+      "file": "carrying-ring-3x.png",
+      "bytes": 107796
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 84884
+    },
+    {
+      "file": "coverage-faults.json",
+      "bytes": 49341
+    },
+    {
+      "file": "empty-hand-ring-3x.png",
+      "bytes": 108299
+    },
+    {
+      "file": "fire-drawn.json",
+      "bytes": 133540
+    },
+    {
+      "file": "glow-pixels.png",
+      "bytes": 944147
+    },
+    {
+      "file": "held-item-acceptance-glows.json",
+      "bytes": 111737
+    },
+    {
+      "file": "labels-level-1.json",
+      "bytes": 103496
+    },
+    {
+      "file": "labels-level-2.json",
+      "bytes": 106181
+    },
+    {
+      "file": "labels-level-3.json",
+      "bytes": 110244
+    },
+    {
+      "file": "level-2-1280.json",
+      "bytes": 106565
+    },
+    {
+      "file": "level-2-1920.json",
+      "bytes": 106568
+    },
+    {
+      "file": "level-3-1280.json",
+      "bytes": 111164
+    },
+    {
+      "file": "level-3-1920.json",
+      "bytes": 110766
+    },
+    {
+      "file": "level-4-1280.json",
+      "bytes": 114858
+    },
+    {
+      "file": "level-4-1920.json",
+      "bytes": 114456
+    },
+    {
+      "file": "level-5-1280.json",
+      "bytes": 132488
+    },
+    {
+      "file": "level-5-1920.json",
+      "bytes": 132024
+    },
+    {
+      "file": "level-6-1280.json",
+      "bytes": 132963
+    },
+    {
+      "file": "level-6-1920.json",
+      "bytes": 132485
+    },
+    {
+      "file": "north-counter-depth.json",
+      "bytes": 103667
+    },
+    {
+      "file": "scenario-1-failure.json",
+      "bytes": 107761
+    },
+    {
+      "file": "scenario-10-failure.json",
+      "bytes": 2696
+    },
+    {
+      "file": "scenario-11-failure.json",
+      "bytes": 3003
+    },
+    {
+      "file": "scenario-12-failure.json",
+      "bytes": 3336
+    },
+    {
+      "file": "scenario-13-failure.json",
+      "bytes": 3650
+    },
+    {
+      "file": "scenario-14-failure.json",
+      "bytes": 3980
+    },
+    {
+      "file": "scenario-15-failure.json",
+      "bytes": 4303
+    },
+    {
+      "file": "scenario-2-failure.json",
+      "bytes": 90423
+    },
+    {
+      "file": "scenario-3-failure.json",
+      "bytes": 441
+    },
+    {
+      "file": "scenario-4-failure.json",
+      "bytes": 760
+    },
+    {
+      "file": "scenario-5-failure.json",
+      "bytes": 1079
+    },
+    {
+      "file": "scenario-6-failure.json",
+      "bytes": 1410
+    },
+    {
+      "file": "scenario-7-failure.json",
+      "bytes": 1746
+    },
+    {
+      "file": "scenario-8-failure.json",
+      "bytes": 2052
+    },
+    {
+      "file": "scenario-9-failure.json",
+      "bytes": 2375
+    },
+    {
+      "file": "run.json",
+      "bytes": 195223
+    }
+  ],
+  "totalBytes": 34670393,
+  "maxBytes": 201326592
+}

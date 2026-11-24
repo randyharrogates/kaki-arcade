@@ -1,3 +1,6 @@
+import { condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
+import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
+export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { createTargetHighlights } from './target-highlight';
 import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
@@ -9,14 +12,14 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { VersusModel, teamTheme, versusProjectY, hatchPosition } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { paintOrderRoute, fittedText, goldDishTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
+import { paintOrderRoute, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
 import { botMarkerBox, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
 import { space } from '../../../packages/ui/src/scale';
 import { fontStack, TEAM_TEXT_WEIGHT } from '../../../packages/ui/src/type';
-import { duration, exitDuration, bezierAt, bezier, POPOVER_START_SCALE, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
+import { duration, exitDuration, bezierAt, bezier, PULSE_SCALE, POPOVER_START_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { projectX, projectY as coopProjectY, orderUrgency, TILE, DEPTH } from './model';
 import type { View } from './model';
 import type { Assets } from './assets';
@@ -25,6 +28,7 @@ const GOLD_BOX=HUD_GOLD;
 const theme=THEMES['tabao-rush'];
 export const MARKER_RADIUS=19.5,MARKER_LINE_WIDTH=3,MARKER_OUTER_RADIUS=MARKER_RADIUS+MARKER_LINE_WIDTH/2,MARKER_NUMERAL_SIZE=34;
 const STATION_WIDTH=TILE;
+const PLAQUE_HEIGHT=space[34];
 const entranceCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.out,i/duration.base));
 const moveCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.inOut,i/duration.base));
 const exitCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.in,i/duration.base));
@@ -45,12 +49,25 @@ function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:n
 /** Fix the texture view while retaining its preallocated canvas/source. */
 export function setHudWidth(texture:Texture,width:number){texture.noFrame=false;texture.frame.width=width;texture.orig.width=width;texture.update();}
 /** Counter front: projected tile depth minus the 34 px strip, snapped to the 34 px token. */
-export const VERSUS_PLAQUE_Y=48;
-export const PLAQUE_Y=Math.floor((TILE*DEPTH-34)/34)*34;
-export function drawPlaque(ctx:CanvasRenderingContext2D,level:View['level'],tile:number,name:string,y=PLAQUE_Y){
-  const label=labelOrigin(level,tile,'station');
-  ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(0,y,TILE,34);
-  ctx.fillStyle=ON_COLOUR;nameText(ctx,name,label.x,label.y-PLAQUE_Y+y,label.width,label.maxLines);
+export function drawPlaque(ctx:CanvasRenderingContext2D,level:View['level'],tile:number,name:string,y=PLAQUE_Y,versusPrepared=false){
+  const fit=kitchenFit(level.width,level.height,versusPrepared).scale;
+  const layout=plaqueNameLayout(level,tile,name,fit);
+  const top=y+layout.top;
+  ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(layout.x-space[5],top,layout.width+space[5]+layout.rightInset,layout.height);
+  ctx.fillStyle=ON_COLOUR;stationPlaqueText(ctx,level,tile,name,y,fit);
+}
+/** Preparation only: retain every pixel above/alongside the original counter band. */
+function sizePlaqueRaster(r:ReturnType<typeof raster>,level:View['level'],tile:number,name:string,versus:boolean,stock=false){
+  const layout=plaqueNameLayout(level,tile,name,kitchenFit(level.width,level.height,versus).scale);
+  const count=stock?pantryStockLayout(level,tile,name,kitchenFit(level.width,level.height,versus).scale):undefined;
+  const left=Math.min(0,layout.x-space[5]),top=Math.min(0,PLAQUE_Y+layout.top,count?count.y-count.size:0);
+  const right=Math.max(TILE,layout.x+layout.width+layout.rightInset,count?count.x-space[5]+count.width:0);
+  const bottom=Math.max(TILE*DEPTH,PLAQUE_Y+layout.top+layout.height,count?count.y+space[13]:0);
+  r.canvas.width=Math.ceil(right-left);r.canvas.height=Math.ceil(bottom-top);
+  r.texture.source.resize(r.canvas.width,r.canvas.height);
+  r.ctx.setTransform(1,0,0,1,-left,-top);r.sprite.pivot.set(-left,-top);
+  r.texture.frame.width=r.canvas.width;r.texture.frame.height=r.canvas.height;
+  r.texture.orig.width=r.canvas.width;r.texture.orig.height=r.canvas.height;r.texture.update();
 }
 /** Separate raster regions. Position/scale changes never upload text again. */
 export function createPanels(stage:Container,assets:Assets,stationCount:number,levels:readonly View['level'][]=[],versusPrepared=false){
@@ -63,7 +80,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const cardX=(ki:number,index:number)=>cardPosition(versusPrepared,ki,index);
   const badgeWidth=55;
   const glows=createStationGlows(stage,stationCount);
-  const targetHighlights=createTargetHighlights(stage);
+  const targetHighlights=createTargetHighlights(stage,levels,versusPrepared);
   const routeRows=new Map<string,ReturnType<typeof raster>>();
   for(const [dish] of RECIPE_LABELS){
     const route=raster(cardWidth,cardHeight-55-34);
@@ -81,7 +98,19 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const versus=new VersusModel();
   const teamPanels=Array.from({length:versusPrepared?2:0},()=>{const r=raster(teamHudPlacement(0).width,55);layer.addChild(r.sprite);return r;});
   const trim=Array.from({length:versusPrepared?2:0},(_,i)=>{const r=raster(7*TILE,13);r.ctx.fillStyle=teamTheme(i).colour;r.ctx.fillRect(0,0,7*TILE,13);r.texture.source.update();stage.addChild(r.sprite);r.sprite.zIndex=30001;return r;});
-  const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,55);stage.addChild(r.sprite);return r;});
+  const pieces=Array.from({length:versusPrepared&&levels.length===0?8:0},()=>{const r=raster(space[377],space[233]);r.ctx.translate(space[55],space[89]);r.sprite.pivot.set(space[55],space[89]);stage.addChild(r.sprite);return r;});
+  const pieceRasters=new Set(pieces);
+  const preparedPieces=new Map<View['level'],Map<number,ReturnType<typeof raster>>>();
+  function preparePieces(candidate:View['level']){
+    if(preparedPieces.has(candidate))return;
+    const prepared=new Map<number,ReturnType<typeof raster>>();
+    for(const twist of candidate.twists??[])if(twistHasPlaque(candidate,twist.kind,true))for(const [index,tile] of (twist.tiles??[]).entries()){
+      const label=twist.kind==='shared-pantry'?displayName(index===0?twist.ingredient??'':'plates'):twist.kind==='gold-order'?'Gold order':twist.kind==='trade-across'?'Throw across':'Sabo hatch';
+      const r=raster(STATION_WIDTH,Math.ceil(TILE*DEPTH));sizePlaqueRaster(r,candidate,tile,label,true,twist.kind==='shared-pantry');r.sprite.visible=false;stage.addChild(r.sprite);prepared.set(tile,r);pieceRasters.add(r);
+    }
+    preparedPieces.set(candidate,prepared);
+  }
+  if(versusPrepared)for(const candidate of levels)preparePieces(candidate);
   const gold=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(gold){layer.addChild(gold.sprite);gold.sprite.visible=false;}
   const goldExit=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(goldExit){layer.addChild(goldExit.sprite);goldExit.sprite.visible=false;}
   let goldExitAt=-1000,goldArrivalAt=-1000;
@@ -100,14 +129,17 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         fittedText(r.ctx,String(row.score),13,55-13,34,box.width-26,true,34,1);r.texture.source.update();
       }
     }
-    for(let i=0;i<pieces.length;i++){
-      const r=pieces[i],piece=versus.pieces[i];if(!r||!piece)continue;
-      r.sprite.visible=versus.visible&&i<versus.count;r.sprite.position.set(piece.x,piece.y+VERSUS_PLAQUE_Y);r.sprite.zIndex=piece.depth;
+    for(let i=0;i<versus.pieces.length;i++){
+      const piece=versus.pieces[i];if(!piece)continue;
+      const prepared=preparedPieces.get(view.level)?.get(piece.tile);
+      if(prepared&&pieces[i]!==prepared){const previous=pieces[i];if(previous)previous.sprite.visible=false;pieces[i]=prepared;}
+      const r=pieces[i];if(!r)continue;
+      r.sprite.visible=versus.visible&&i<versus.count&&twistHasPlaque(view.level,piece.kind,versusPrepared);r.sprite.position.set(piece.x,piece.y);r.sprite.zIndex=piece.depth;
       if(versus.visible&&i<versus.count&&piece.dirty){
-        r.ctx.clearRect(0,0,TILE,55);r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(0,0,TILE,55);r.ctx.fillStyle=ON_COLOUR;
         const label=piece.kind==='shared-pantry'?displayName(piece.label):piece.kind==='gold-order'?'Gold order':piece.kind==='trade-across'?'Throw across':'Sabo hatch';
-        fittedText(r.ctx,label,5,21,21,TILE-10,false,21,2);
-        if(piece.kind==='shared-pantry')fittedText(r.ctx,String(piece.stock),5,55,34,TILE-10,false,34,1,String(TEAM_TEXT_WEIGHT));
+        r.ctx.clearRect(-r.sprite.pivot.x,-r.sprite.pivot.y,r.canvas.width,r.canvas.height);
+        drawPlaque(r.ctx,view.level,piece.tile,label,PLAQUE_Y,true);
+        if(piece.kind==='shared-pantry'){const count=pantryStockLayout(view.level,piece.tile,label,kitchenFit(view.level.width,view.level.height,true).scale);r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(count.x-space[5],count.y-count.size,count.width,count.height);r.ctx.fillStyle=ON_COLOUR;fittedText(r.ctx,String(piece.stock),count.x,count.y,count.size,count.width-2*space[5],false,34,1,String(TEAM_TEXT_WEIGHT));}
         r.texture.source.update();
       }
     }
@@ -132,8 +164,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     if(!assets.levelBackgrounds?.[level.id])return [];
     const name=tile.kind==='counter'&&tile.label?tile.label:index===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?(tile.ingredient==='rice'?'Rice':displayName(tile.ingredient)):'';
     if(!name)return [];
-    const r=raster(TILE,34);drawPlaque(r.ctx,level,index,name,0);r.texture.source.update();
-    r.sprite.position.set(projectX(index%level.width,level.width),projectY(Math.floor(index/level.width),level.height)+PLAQUE_Y);
+    const r=raster(STATION_WIDTH,TILE*DEPTH);sizePlaqueRaster(r,level,index,name,versusPrepared);drawPlaque(r.ctx,level,index,name,PLAQUE_Y,versusPrepared);r.texture.source.update();
+    r.sprite.pivot.y+=PLAQUE_Y;r.sprite.position.set(projectX(index%level.width,level.width),projectY(Math.floor(index/level.width),level.height)+PLAQUE_Y);
     r.sprite.zIndex=-0.5;r.sprite.visible=false;stage.addChild(r.sprite);
     return [{...r,level:level.id,tile:index,name}];
   }));
@@ -152,9 +184,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const trolleyPlaques=new Map<number,ReturnType<typeof raster>>();
   for(const candidateLevel of levels) for(const twist of candidateLevel.twists ?? []) if(twist.kind==='moving-trolley') for(const tile of twist.path ?? []) {
     if(trolleyPlaques.has(tile))continue;
-    const plaque=raster(TILE,34);drawPlaque(plaque.ctx,candidateLevel,tile,'Trolley',0);plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
+    const plaque=raster(STATION_WIDTH,TILE*DEPTH);sizePlaqueRaster(plaque,candidateLevel,tile,'Trolley',versusPrepared);drawPlaque(plaque.ctx,candidateLevel,tile,'Trolley',PLAQUE_Y,versusPrepared);plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
   }
-  const trolleyPlaque=raster(TILE,34);
+  const trolleyPlaque=raster(STATION_WIDTH,PLAQUE_HEIGHT);
   stage.addChild(trolleyPlaque.sprite);trolleyPlaque.sprite.visible=false;
   const rushEvent={type:'lunch-rush' as const,step:0,kitchen:''};
   let rushShownStep=-1,currentViewSeen=false;
@@ -169,6 +201,12 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     layer.visible = view.phase !== 'tutorial';
     const levelChanged=level!==view.level;
     currentView=view;currentHeldTops=heldTops;
+    if(level!==view.level){
+      {
+        for(let i=0;i<seats.length;i++){const seat=seats[i];if(seat)seat.colour='';}
+        for(let i=0;i<stations.length;i++){const station=stations[i];if(station)station.rejection='';}
+      }
+    }
     glows.update(view);
     targetHighlights.update(view,reduced);
     for(let i=0;i<labels.length;i++){const r=labels[i];if(r)r.sprite.visible=r.level===view.level.id;}
@@ -224,7 +262,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     visibleOrders=index;
     trolleyPlaque.sprite.visible=!!view.trolley;
-    if(view.trolley){const tile=view.trolley.tile;trolleyPlaque.sprite.texture=trolleyPlaques.get(tile)?.texture ?? trolleyPlaque.texture;trolleyPlaque.sprite.position.set(projectX(tile%view.level.width,view.level.width),projectY(Math.floor(tile/view.level.width),view.level.height)+PLAQUE_Y);trolleyPlaque.sprite.zIndex=30000;}
+    if(view.trolley){const tile=view.trolley.tile;const prepared=trolleyPlaques.get(tile);trolleyPlaque.sprite.texture=prepared?.texture ?? trolleyPlaque.texture;if(prepared)trolleyPlaque.sprite.pivot.set(prepared.sprite.pivot.x,prepared.sprite.pivot.y);trolleyPlaque.sprite.position.set(projectX(tile%view.level.width,view.level.width),projectY(Math.floor(tile/view.level.width),view.level.height));trolleyPlaque.sprite.zIndex=30000;}
     const trolleyWarning=!!view.trolley&&view.tick>=TROLLEY_WARNING&&view.tick<TROLLEY_WARNING+TROLLEY_CADENCE&&tickBefore<TROLLEY_WARNING;
     const rush=lunchRushStep(view);
     rushEvent.step=view.tick; rushEvent.kitchen=view.kitchens[0]?.id ?? 'coop';
@@ -255,8 +293,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       r.rejectionRef=station.rejection;
       if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type){
         const name=stationLabel(view.level,station.tile);r.drawnName=name;
-        r.ctx.clearRect(0,0,STATION_WIDTH,TILE*DEPTH);
-        drawPlaque(r.ctx,view.level,station.tile,name);
+        sizePlaqueRaster(r,view.level,station.tile,name,!!view.versus);
+        drawPlaque(r.ctx,view.level,station.tile,name,PLAQUE_Y,!!view.versus);
         r.texture.source.update();r.nameLevel=view.level;r.nameTile=station.tile;r.nameType=station.type;
       }
       const cells=filledCells(station.status,station.total?station.progress/station.total:0);
@@ -270,9 +308,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       }
       if(r.rejection!==rejection){
         r.note.ctx.clearRect(0,0,377,144);if(rejection){
-          r.note.ctx.font=`34px ${fontStack.body}`;
-          r.noteWidth=Math.min(377,Math.ceil(r.note.ctx.measureText(rejection).width)+26);r.noteHeight=r.noteWidth<377?55:102;
-          paper(r.note.ctx,r.noteWidth,r.noteHeight);text(r.note.ctx,rejection,13,34,34,r.noteWidth-26);setHudWidth(r.note.texture,r.noteWidth);
+          const noteSize=rejectionTypeSize(kitchenFit(view.level.width,view.level.height,!!view.versus).scale);
+          r.note.ctx.font=`${String(noteSize)}px ${fontStack.body}`;
+          r.noteWidth=Math.min(377,Math.ceil(r.note.ctx.measureText(rejection).width)+26);r.noteHeight=144;
+          paper(r.note.ctx,r.noteWidth,r.noteHeight);text(r.note.ctx,rejection,13,noteSize,noteSize,r.noteWidth-26);setHudWidth(r.note.texture,r.noteWidth);
           r.note.texture.frame.height=r.noteHeight;r.note.texture.orig.height=r.noteHeight;r.note.texture.update();
         }
         r.note.texture.source.update();r.rejection=rejection;r.notePending=!!rejection;
@@ -305,9 +344,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         if(player?.bot)r.ctx.roundRect(space[5],55/2-MARKER_RADIUS,width-2*space[5],2*MARKER_RADIUS,MARKER_RADIUS);
         else r.ctx.arc(center,55/2,MARKER_RADIUS,0,Math.PI*2);
         r.ctx.fill();r.ctx.strokeStyle=THEMES.console.panel.ink;r.ctx.lineWidth=MARKER_LINE_WIDTH;r.ctx.stroke();
-        r.ctx.fillStyle=SEAT_NUMERAL;r.ctx.font=`bold ${String(MARKER_NUMERAL_SIZE)}px ${fontStack.body}`;r.ctx.textAlign='center';
+        r.ctx.fillStyle=SEAT_NUMERAL;r.ctx.font=`bold ${String(seatTypeSize(kitchenFit(view.level.width,view.level.height,!!view.versus).scale))}px ${fontStack.body}`;r.ctx.textAlign='center';
         const numeral=`${player?.bot ? 'Bot ' : ''}${String(seat)}`,glyph=r.ctx.measureText(numeral);
-        r.ctx.fillText(numeral,center,55/2+(glyph.actualBoundingBoxAscent-glyph.actualBoundingBoxDescent)/2);
+        condensedText(r.ctx,numeral,center,55/2+(glyph.actualBoundingBoxAscent-glyph.actualBoundingBoxDescent)/2,player?.bot ? width-2*space[5] : 2*MARKER_RADIUS);
         r.texture.source.update();r.colour=colour;r.seat=seat;r.bot=!!player?.bot;
       }
       const markerY=projectY(cook.y,view.level.height)-144+55/2;
@@ -376,7 +415,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const progress=reduced?1:Math.max(0,Math.min(1,(nowTick-goldExitAt)*1000/60/exitDuration('base')));
       const ease=exitCurve[Math.round(progress*duration.base)] ?? 1;
       goldExit.sprite.position.set(Math.max(55,Math.min(1865-GOLD_BOX.width,GOLD_BOX.x)),Math.max(55,Math.min(1025-GOLD_BOX.height,GOLD_BOX.y)));
-      goldExit.sprite.alpha=1-ease;goldExit.sprite.scale.set(1-(1-POPOVER_START_SCALE)*ease);
+      goldExit.sprite.alpha=1-ease;goldExit.sprite.scale.set(reduced?1:1-(1-POPOVER_START_SCALE)*ease);
       if(progress===1)goldExit.sprite.visible=false;
     }
 
@@ -388,8 +427,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const ease=curve[Math.round(progress*duration.base)] ?? 1;
       const x=card.exiting?(currentView?.versus?card.hatchX:triggerX):card.toX,y=card.exiting?(currentView?.versus?card.hatchY:triggerY):card.toY;
       card.sprite.position.set(Math.max(55,Math.min(1865-cardWidth,card.fromX+(x-card.fromX)*ease)),Math.max(55,Math.min(1025-cardHeight,card.fromY+(y-card.fromY)*ease)));
-      const scale=card.exiting?1-(1-POPOVER_START_SCALE)*ease:card.arrival===card.moved?POPOVER_START_SCALE+(1-POPOVER_START_SCALE)*ease:1;
-      card.sprite.scale.set(scale);
+      card.sprite.scale.set(reduced?1:card.exiting?1-(1-POPOVER_START_SCALE)*ease:card.arrival===card.moved?POPOVER_START_SCALE+(1-POPOVER_START_SCALE)*ease:1);
       card.sprite.alpha=card.exiting?1-ease:1;
       if(card.exiting&&progress===1){card.sprite.visible=false;card.id=-1;}
     }
@@ -417,6 +455,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       let used=0;
       for(let li=0;li<station.layers.length;li++){
         const id=station.layers[li];if(!id)continue;
+        // reduced-motion: reduced argument from screen motion.matches selects reducedSmoke instead of timed frames.
         const packed=id===smokeAnimation?.frames?.[0]?(reduced?reducedSmoke:smokeFrames[Math.floor(nowTick/60*smokeAnimation.fps)%smokeFrames.length]):assets.frames.get(id==='station-cue-working'&&station.cells===8?'station-cue-done':id);
         drawStationSprite(station,packed,used++);
         if(id==='station-progress-track')for(let ci=0;ci<station.cells;ci++)drawStationSprite(station,cellFrames[ci],used++);
@@ -426,7 +465,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     positionNotes();
   }
-  return {layer,glows,targetHighlights,routeRows,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return panelContentReservations(versusPrepared,!!currentView?.level.twists?.some(twist=>twist.kind==='gold-order'));},reservedSprites:[...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[...targetHighlights.textures,...overflows.map(r=>r.texture),...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...pieces.map(r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){for(const r of overflows)r.texture.destroy(true);glows.destroy();targetHighlights.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieces)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  return {layer,glows,targetHighlights,routeRows,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return panelContentReservations(versusPrepared,!!currentView?.level.twists?.some(twist=>twist.kind==='gold-order'));},reservedSprites:[...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[...targetHighlights.textures,...overflows.map(r=>r.texture),...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...Array.from(pieceRasters,r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){for(const r of overflows)r.texture.destroy(true);glows.destroy();targetHighlights.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieceRasters)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }
 
 /** TR-032 / PLAT-034: the actual card row and its reserved overflow gutter. */

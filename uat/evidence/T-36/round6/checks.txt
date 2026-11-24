@@ -1,0 +1,36 @@
+T-36 round 6 final checks — all final exit codes 0.
+
+0 unit-final.log: 129 tests / 9 explicit files; VITEST_MAX_WORKERS=2,
+  --maxWorkers 2 --no-file-parallelism. Complete file list in tests.txt.
+0 target-final.log: 60 tests / target-highlight.test.ts + screen.test.ts,
+  focused recheck after enforcing one glyph restoration per shared target.
+0 importers-final.log: 15 tests / both app-level importers (also in unit-final).
+0 tsc-final.log: pnpm exec tsc -b
+0 tsc-build-final.log: pnpm exec tsc -b tsconfig.build.json
+0 eslint-final.log: pnpm exec eslint games/tabao-rush/host/target-highlight.ts
+  games/tabao-rush/host/target-highlight.test.ts
+  games/tabao-rush/host/target-highlight-constraints.test.ts
+  games/tabao-rush/host/panels.ts games/tabao-rush/host/screen.ts
+  uat/slices/T-19-wok-coverage.mjs --max-warnings 0
+0 design-final.log: pnpm lint:design
+
+Built constraint result: 28,008 cases; C1=0 C2=0 C3=0 C4=60 C5=10689.
+Measured factory cost: 12,179,040 decoded RGBA bytes, 443 textures, 16 sprites,
+with all catalogue levels/tutorial/arenas prepared together. See costs.json.
+
+Discovery: rg over *test.ts import statements for ./panels, ./screen,
+./target-highlight and tabao-rush/host/{panels,screen,target-highlight}.
+Raw matches: importers.txt. Explicit unit list: tests.txt. DOM handoff: dom-tests.txt.
+No DOM test, browser, UAT, git command, full verify or performance run.
+
+Every invocation and exit code is recorded chronologically in checks-history.txt.
+Repeated historical labels ending '-final' reflect the running check name;
+only the final files listed above describe the final result.
+Retained unit attempts: unit-initial.log (1: old exhaustive assertion loop timed
+out; midpoint test expectation corrected), unit-second.log (0), unit-third.log
+(1: unchanged reachable-allocation scanner caught publication allocations),
+unit-fourth.log (1: station-cue's unchanged 20-second timeout under concurrency).
+Final nine-file run disables file parallelism, without changing any timeout.
+Initial fixture build diagnostic and exit 2: tsc-build-initial-diagnostic.txt.
+Initial lint diagnostics: eslint-initial.log; screen observer non-null diagnostic:
+eslint-second.log. Later unused-import diagnostic was corrected before final lint.

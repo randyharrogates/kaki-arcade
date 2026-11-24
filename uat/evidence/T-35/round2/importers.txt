@@ -1,0 +1,14 @@
+apps/web/atlas-assets.test.ts:2:import { publishAtlases } from './atlas-assets';
+games/tabao-rush/src/rules/cook-picker.test.ts:7:import { HEADS, moveCursor, pickLayout, pickStep } from './cook-picker';
+games/tabao-rush/src/rules/bots.test.ts:7:import { pickStep } from './cook-picker';
+games/tabao-rush/host/item-model.test.ts:8:import type { Assets, Frame, Layer } from './assets';
+games/tabao-rush/host/assets.test.ts:6:import { preload } from './assets';
+games/tabao-rush/host/assets.test.ts:8:import { createCookPicker } from './cook-picker';
+games/tabao-rush/host/assets.test.ts:9:import { HEADS } from '../src/rules/cook-picker';
+games/tabao-rush/host/screen.test.ts:23:import type { Assets, Packed } from './assets';
+games/tabao-rush/host/station-art.test.ts:5:import type {Frame,Packed} from './assets';
+games/tabao-rush/host/station-art.test.ts:55:import type { Assets, Animation } from './assets';
+games/tabao-rush/host/trolley-sprite.test.ts:2:import type { Packed } from './assets';
+games/tabao-rush/host/station-cue.test.ts:2:import type { Frame } from './assets';
+games/tabao-rush/host/atlas.test.ts:5:import type { Animation, Frame } from './assets';
+games/tabao-rush/host/cook-picker.test.ts:7:import { createCookPicker } from './cook-picker';

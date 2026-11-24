@@ -23,6 +23,7 @@ export function inlineStyle(value: Record<string, string>) { return value; }
 
 function play(element: HTMLElement | null, motion: Motion, slow: number) {
   if (motion.options.duration === 0 || element?.closest('[inert]')) return;
+  // reduced-motion: play callers supply shared motion builders; zero duration above prevents animation.
   return element?.animate(motion.keyframes, { ...motion.options,
     duration: motion.options.duration * slow, delay: motion.options.delay * slow });
 }
@@ -60,7 +61,9 @@ export function successFrames() { return [{ opacity: 0 }, { opacity: 1, offset: 
 export function animateBlockWipe(incoming: Pick<HTMLElement, 'animate'> | null, outgoing: Pick<HTMLElement, 'animate'> | null, slow: number, clear: () => void, releaseOnCancel: () => boolean = () => true) {
   const frames = blockMasks();
   const options = { duration: duration.slow * slow, easing: easing.inOut, fill: 'both' as const };
+  // reduced-motion: QuestionBlock checks reduced prop from RabakzScreen reducedMotion() before animateBlockWipe.
   const enter = incoming?.animate(frames.incoming, options);
+  // reduced-motion: QuestionBlock checks reduced prop from RabakzScreen reducedMotion() before animateBlockWipe.
   const exit = outgoing?.animate(frames.outgoing, options);
   if (enter) enter.onfinish = clear;
   else clear();
@@ -126,6 +129,7 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
     const total = model.totalSteps * 1000 / 60;
     const left = () => Math.min(total, Math.max(0, total - c.offset * 1000 / 60 - (c.paused ? 0 : performance.now() - c.start)));
     const remaining = left();
+    // reduced-motion: reduced prop from RabakzScreen reducedMotion() gates this conditional.
     const animation = !reduced && !c.paused ? bar.current?.animate([
       { transform: `scaleX(${String(remaining / total)})` }, { transform: 'scaleX(0)' },
     ], { duration: remaining, easing: 'linear', fill: 'forwards' }) : undefined;
@@ -167,6 +171,7 @@ function RevealSurface({ questionId, active, correct, reduced, slow }: { questio
     const transition = revealTransition(previous.current, questionId, active, blocked);
     if (!transition || reduced || root.current?.closest('[inert], [data-block-mask]')) return;
     const { was } = transition;
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion().
     const animation = root.current?.animate([
       { clipPath: was ? 'inset(0)' : 'inset(0 100% 0 0)' },
       { clipPath: active ? 'inset(0)' : 'inset(0 100% 0 0)' },
@@ -181,11 +186,13 @@ export function Score({ from, to, reduced, slow, frozenAt, index }: { index: num
   const [value, setValue] = useState(reduced ? to : from);
   useLayoutEffect(() => {
     if (root.current?.closest('[inert]')) { setValue(to); return; }
+    // reduced-motion: countUpAt receives reduced prop from RabakzScreen reducedMotion().
     if (frozenAt !== undefined) { setValue(countUpAt(from, to, Math.max(0, frozenAt / slow - index * STAGGER_MS), { reduced })); return; }
     let frame = 0;
     let start: number | undefined;
     const update = (now: number) => {
       start ??= now;
+      // reduced-motion: countUpAt receives reduced prop from RabakzScreen reducedMotion().
       setValue(countUpAt(from, to, Math.max(0, (now - start) / slow - index * STAGGER_MS), { reduced }));
       if (now - start < (countUpDuration({ reduced }) + index * STAGGER_MS) * slow) frame = requestAnimationFrame(update);
     };
@@ -202,11 +209,13 @@ function Option({ questionId, option, identity, reduced, slow, reveal }: { quest
   const blocked = useContext(BlockMotion);
   useLayoutEffect(() => {
     if (reduced || root.current?.closest('[inert], [data-block-mask]')) return;
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion().
     const animation = root.current?.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: duration.slow * slow, delay: option.index * STAGGER_MS * slow, easing: easing.out, fill: 'both' });
     return () => { animation?.cancel(); };
   }, [option.index, reduced, slow]);
   useLayoutEffect(() => {
     if (!option.correct || reduced || blocked || root.current?.closest('[inert], [data-block-mask]')) return;
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion().
     const animation = mark.current?.animate([
       { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' },
     ], { duration: duration.slow * slow, easing: easing.out, fill: 'both' });
@@ -232,6 +241,7 @@ function MaskedChoice({ children, reduced, slow, index }: { children: ComponentC
   const root = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     if (reduced || root.current?.closest('[inert], [data-block-mask]')) return;
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion().
     const animation = root.current?.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: duration.slow * slow, delay: (index + 1) * STAGGER_MS * slow, easing: easing.out, fill: 'both' });
     return () => { animation?.cancel(); };
   }, [reduced, slow, index]);
@@ -242,6 +252,7 @@ function SeatSlot({ player, children, reduced, slow, team = false, identity }: {
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!team || !player || reduced) return;
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion().
     const animation = root.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration.base * slow, easing: easing.out });
     return () => { animation?.cancel(); };
   }, [player?.id, team, reduced, slow]);
@@ -308,7 +319,9 @@ function Copy({ identity, children, reduced, slow, fill = false }: { identity: s
   useLayoutEffect(() => {
     if (!change || reduced) return;
     const options = { duration: duration.slow * slow, easing: easing.out, fill: 'both' as const };
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion().
     const animation = incoming.current?.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }], options);
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion().
     const ghost = outgoing.current?.animate([{ clipPath: 'inset(0)', opacity: 1 }, { clipPath: 'inset(33.333% 0 0 0)', opacity: GHOST_OPACITY, offset: 1 / 3 }, { clipPath: 'inset(100% 0 0 0)', opacity: GHOST_OPACITY }], { ...options, duration: exitDuration('slow') * slow });
     if (animation) animation.onfinish = () => { setOld(null); };
     else setOld(null);

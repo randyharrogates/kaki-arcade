@@ -1,15 +1,29 @@
+import { stationLabel } from '../src/rules/route';
+import { transformedCanvas } from './text-canvas.fixture';
 /* eslint-disable @typescript-eslint/no-empty-function -- Instrumented Node renderer stubs. */
 import { expect, it, vi, afterEach } from 'vitest';
+import { displayName } from './text';
+import { kitchenFit } from './content-bounds';
+import { PLAQUE_Y, drawPlaque, twistHasPlaque } from './panels';
+import { plaqueDepth } from './plaque-depth';
 import { Container } from 'pixi.js';
-import { createTargetHighlights, targetRect, TARGET_PAD } from './target-highlight';
+import { createTargetHighlights, targetRect, targetPlaque, targetPixels, targetSegment, targetDepth, TARGET_FRAME, TARGET_RESTORE_BAND, TARGET_TEXT_DEPTH } from './target-highlight';
 import { TILE, DEPTH, projectX, projectY, type View } from './model';
-import { counterDepth, cookDepth, plaqueDepth } from './cook-drawing';
+import { COUNTER_FRONT_HEIGHT, counterDepth, cookDepth } from './cook-drawing';
 import { versusProjectY } from './versus-model';
-import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
+import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
+import { LEVELS, ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
+import { compileLevel } from '../src/levels/loader';
+import { PRESS_SCALE } from '../../../packages/ui/src/motion-tokens';
+import { space } from '../../../packages/ui/src/scale';
+import { THEMES } from '../../../packages/ui/src/themes';
+import { ON_COLOUR, PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { required } from '../src/levels/journey.fixture';
 import { EMPTY_SETUP } from '../../../packages/platform/src/game/settings';
 import { tabaoRush } from '../src/rules/playing.fixture';
-const metrics=vi.hoisted(()=>({writes:0}));
+const metrics=vi.hoisted(()=>({writes:0,outlines:[] as {colour:string;width:number}[]}));
 vi.mock('pixi.js',()=>{
   class Point{x=0;y=0;set(x:number,y=x){this.x=x;this.y=y;metrics.writes+=Number.isFinite(x+y)?1:0;}}
   class Container{addChild(){} }
@@ -23,32 +37,31 @@ vi.mock('pixi.js',()=>{
     get texture(){return this.values.texture;}set texture(v:unknown){this.values.texture=v;metrics.writes++;}
     constructor(texture:unknown){this.texture=texture;}
   }
-  class Texture{source={update(){metrics.writes++;}};static from(){return new Texture();}destroy(){} }
+  class Texture{canvas:unknown;source={update(){metrics.writes++;}};static from(canvas:unknown){const texture=new Texture();texture.canvas=canvas;return texture;}destroy(){} }
   return {Container,Sprite,Texture};
 });
 afterEach(()=>vi.unstubAllGlobals());
-function setup(){
-  const ctx={beginPath(){},roundRect(){metrics.writes++;},stroke(){},strokeStyle:'',lineWidth:0};
-  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+function setup(levels?:readonly View['level'][]){
+  const canvases:{width:number;height:number;pixels:number[][];clips:number[][]}[]=[];
+  const ctx={rect(){},clip(){},fillRect(){metrics.writes++;},fillText(){},measureText(){return {width:10};},font:'',fillStyle:'',beginPath(){},roundRect(){metrics.writes++;},stroke(){},strokeText(){metrics.outlines.push({colour:this.strokeStyle,width:this.lineWidth});},strokeStyle:'',lineWidth:0};
+  vi.stubGlobal('document',{createElement:()=>{const canvas={width:0,height:0,pixels:[] as number[][],clips:[] as number[][],getContext:()=>transformedCanvas({...ctx,rect(x:number,y:number,w:number,h:number){canvas.clips.push([x,y,w,h]);},fillRect(x:number,y:number,w:number,h:number){metrics.writes++;canvas.pixels.push([x,y,w,h]);}})};canvases.push(canvas);return canvas;}});
   const state=tabaoRush.init(1,[{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}],{},EMPTY_SETUP);
   const view=tabaoRush.publicView(state) as View;
   const tile=view.level.tiles.findIndex(t=>t.kind==='station');
-  return {view:{...view,cooks:view.cooks.map(c=>({...c,targetTile:tile})),tick:0},tile,highlights:createTargetHighlights(new Container())};
+  return {view:{...view,cooks:view.cooks.map(c=>({...c,targetTile:tile})),tick:0},tile,canvases,highlights:createTargetHighlights(new Container(),levels??[view.level])};
 }
-it('places the outline on the projected front in either camera; outward lanes stay concentric (TR-021)',()=>{
+it('uses the own plaque fill rect and an inside 8 px frame in either camera (TR-021)',()=>{
   for(const versus of [false,true]){
     const rect=targetRect(12,11,6,0,versus),outer=targetRect(12,11,6,7,versus);
-    expect(rect.x).toBe(projectX(1,11)+8);
-    expect(rect.y).toBeCloseTo((versus?versusProjectY:projectY)(2,6)-0.685*TILE/2+8);
-    expect(rect.height).toBeCloseTo(41.1-16);expect(rect.width).toBe(104);expect(rect.radius).toBe(13);
-    expect(outer.x).toBe(rect.x-35);expect(outer.y).toBe(rect.y-35);
-    expect(outer.width).toBe(rect.width+70);expect(outer.height).toBe(rect.height+70);expect(outer.radius).toBe(48);
-    expect(TARGET_PAD).toBeGreaterThanOrEqual(40);expect(TILE*DEPTH).toBe(103.92);
+    expect(rect).toEqual(outer);expect(rect.x).toBe(projectX(1,11));
+    expect(rect.y).toBeCloseTo((versus?versusProjectY:projectY)(1,6)+68);
+    expect(rect.width).toBe(TILE);expect(rect.height).toBe(space[34]);expect(TARGET_FRAME).toBe(space[8]);
+    expect(TILE*DEPTH).toBe(103.92);
   }
 });
-it('assigns inner lanes by seat, uses seat colours even in versus and pools only eight sprites (TR-021, PERF-023)',()=>{
+it('assigns inner lanes by seat, uses seat colours even in versus and pools eight frames and eight glyph sprites (TR-021, PERF-023)',()=>{
   const {view,highlights}=setup();highlights.update({...view,versus:true,cooks:[required(view.cooks[1]),required(view.cooks[0])] },true);
-  expect(highlights.sprites).toHaveLength(8);expect(highlights.textures).toHaveLength(8);
+  expect(highlights.sprites).toHaveLength(8);expect(highlights.textSprites).toHaveLength(8);expect(highlights.spriteCount).toBe(16);
   expect(highlights.observations[0]).toMatchObject({visible:true,lane:1,colour:PLAYER_COLOURS[1].colour});
   expect(highlights.observations[1]).toMatchObject({visible:true,lane:0,colour:PLAYER_COLOURS[0].colour});
 });
@@ -95,12 +108,14 @@ it('keeps eight simultaneous lanes distinct and reassigns after seat or target c
 
 function assertDrawing(highlights:ReturnType<typeof createTargetHighlights>,index:number,tile:number,view:View,lane:number,versus:boolean){
   const sprite=required(highlights.sprites[index]),rect=targetRect(tile,view.level.width,view.level.height,lane,versus);
-  // The texture's stroked rectangle, transformed by the real pivot and position.
-  expect(sprite.position.x-sprite.pivot.x+TARGET_PAD+8-lane*5).toBeCloseTo(rect.x);
-  expect(sprite.position.y-sprite.pivot.y+TARGET_PAD+8-lane*5).toBeCloseTo(rect.y);
-  expect(sprite.texture).toBe(highlights.textures[lane]);
+  const plaque=targetPlaque(view.level,tile),actual=targetRect(tile,view.level.width,view.level.height,lane,versus,undefined,plaque??null);
+  expect(sprite.position.x-sprite.pivot.x).toBeCloseTo(actual.x);
+  expect(sprite.position.y-sprite.pivot.y).toBeCloseTo(actual.y);
+  const count=required(highlights.observations[index]).count;
+  expect(sprite.texture).toBe(highlights.variants[highlights.heights.indexOf(plaque?.height??0)]?.[count-1]?.[lane]);
+  expect(rect.width).toBe(TILE);
 }
-it('draws actual lane textures and seat tints above plaques and south counters, below south cooks in both cameras (TR-021)',()=>{
+it('draws seat frames above plaque fill, below prepared word ink and above south counters (rims above own counter), below south cooks in both cameras (TR-021)',()=>{
   for(const versus of [false,true]){
     const {view,tile,highlights}=setup();highlights.update({...view,versus},true);
     for(let i=0;i<2;i++){
@@ -108,8 +123,11 @@ it('draws actual lane textures and seat tints above plaques and south counters, 
       const sprite=required(highlights.sprites[i]);expect(sprite.tint).toBe(PLAYER_COLOURS[i]?.colour);
       const row=Math.floor(tile/view.level.width),height=view.level.height;
       const shift=versus?versusProjectY(0,height)-projectY(0,height):0;
-      expect(sprite.zIndex).toBe(plaqueDepth(row,height,shift)+0.01);
+      expect(sprite.zIndex).toBe(targetDepth(row,height,shift,!!targetPlaque(view.level,tile)));
+      expect(sprite.zIndex).toBeGreaterThan(plaqueDepth(row,height,shift));
       expect(sprite.zIndex).toBeGreaterThan(counterDepth(row+1,height)+shift*10);
+      expect(required(highlights.textSprites[i]).zIndex).toBe(sprite.zIndex+TARGET_TEXT_DEPTH);
+      expect(required(highlights.textSprites[i]).zIndex).toBeGreaterThan(sprite.zIndex);
       expect(sprite.zIndex).toBeLessThan(cookDepth(projectY(row+1.5,height)+shift,0));
     }
     const counter=view.level.tiles.findIndex(t=>t.kind==='counter');
@@ -117,8 +135,8 @@ it('draws actual lane textures and seat tints above plaques and south counters, 
     assertDrawing(highlights,0,counter,view,0,versus);
     const row=Math.floor(counter/view.level.width),height=view.level.height;
     const shift=versus?versusProjectY(0,height)-projectY(0,height):0;
-    expect(highlights.sprites[0]?.zIndex).toBe(plaqueDepth(row,height,shift)+0.01);
-    expect(highlights.sprites[0]?.zIndex).toBeGreaterThan(counterDepth(row+1,height)+shift*10);
+    expect(highlights.sprites[0]?.zIndex).toBe(targetDepth(row,height,shift,!!targetPlaque(view.level,counter)));
+    expect(highlights.sprites[0]?.zIndex).toBeGreaterThan(counterDepth(row+(targetPlaque(view.level,counter)?1:0),height)+shift*10);
     expect(highlights.sprites[0]?.zIndex).toBeLessThan(cookDepth(projectY(row+1.5,height)+shift,0));
   }
 });
@@ -164,3 +182,184 @@ for(const phase of ['enter','exit'] as const){
     highlights.render(1,false);expect(metrics.writes).toBe(writes);
   });
 }
+
+it('confines every shared frame pixel to its own plaque in both cameras (TR-021, TR-036)',()=>{
+  for(const level of LEVELS.map(compileLevel))for(const [tile] of level.tiles.entries()){
+    const plaque=targetPlaque(level,tile);if(!plaque)continue;
+    for(const versus of [false,true])for(let lane=0;lane<8;lane++){
+      const rect=targetRect(tile,level.width,level.height,lane,versus,undefined,plaque);
+      const points=targetPixels(lane,8,plaque);
+      expect(points.every(p=>p.x>0&&p.x<rect.width&&p.y>plaque.top&&p.y<plaque.top+rect.height)).toBe(true);
+    }
+  }
+});
+for(const count of [1,2,3,8])it(`splits perimeter equally in seat order for ${String(count)} cooks (TR-021)`,()=>{
+  for(const height of [34,55,47,48,49,94,96,98]){
+    const inset=TARGET_FRAME/2,w=TILE-2*inset,h=height-2*inset,perimeter=2*(w+h);
+    const lengths=Array.from({length:count},()=>0);
+    for(let i=0;i<perimeter;i++){
+      const x=i<w?inset+i+.5:i<w+h?TILE-inset:i<2*w+h?inset+2*w+h-i-.5:inset;
+      const y=i<w?inset:i<w+h?inset+i-w+.5:i<2*w+h?height-inset:inset+perimeter-i-.5;
+      const lane=targetSegment(x,y,height,count);expect(lane).toBe(Math.floor((i+.5)/perimeter*count));lengths[lane]=(lengths[lane]??0)+1;
+    }
+    expect(Math.max(...lengths)-Math.min(...lengths)).toBeLessThanOrEqual(1);
+    const pixels=Array.from({length:count},(_,lane)=>targetPixels(lane,count,{top:0,height}).length);
+    const mean=pixels.reduce((a,b)=>a+b,0)/count;
+    process.stdout.write('Seat pixels '+JSON.stringify({height,count,pixels,maxDeviation:Math.max(...pixels.map(n=>Math.abs(n-mean)/mean))})+'\n');
+    expect(pixels.every(n=>Math.abs(n-mean)<=mean*.1)).toBe(true);
+  }
+  const {view,tile,highlights}=setup(),base=required(view.cooks[0]);
+  const players=PLAYER_COLOURS.slice(0,count).map(p=>({...required(view.players[0]),id:String(p.seat),seat:p.seat}));
+  highlights.update({...view,players,cooks:players.map(p=>({...base,id:p.id,targetTile:tile})).reverse()},true);
+  expect(highlights.observations.slice(0,count).map(o=>o.lane)).toEqual(players.map((_,i)=>count-1-i));
+  expect(highlights.observations.slice(0,count).map(o=>o.colour)).toEqual(PLAYER_COLOURS.slice(0,count).map(p=>p.colour).reverse());
+  expect(highlights.textSprites.filter(s=>s.visible)).toHaveLength(1);
+  const plaque=targetPlaque(view.level,tile);expect(plaque).toBeDefined();
+  for(let i=0;i<count;i++){
+    const canvas=(required(highlights.sprites[i]).texture as unknown as {canvas:{pixels:number[][]}}).canvas;
+    expect(canvas.pixels).toEqual(targetPixels(count-1-i,count,plaque).map(p=>[p.x-.5,p.y-.5-(plaque?.top??0),1,1]));
+  }
+});
+it('uses only P top-surface rim on an unlabelled counter (TR-021, TR-033)',()=>{
+  const {view,highlights}=setup(),tile=view.level.tiles.findIndex((t,i)=>t.kind==='counter'&&!targetPlaque(view.level,i));
+  expect(tile).toBeGreaterThanOrEqual(0);highlights.update({...view,cooks:view.cooks.map(c=>({...c,targetTile:tile}))},true);
+  expect(highlights.observations[0]).toMatchObject({tile,plaque:false,count:2});
+  expect(highlights.textSprites.every(s=>!s.visible)).toBe(true);
+  const canvas=(required(highlights.sprites[0]).texture as unknown as {canvas:{pixels:number[][]}}).canvas;
+  expect(canvas.pixels).toEqual(targetPixels(0,2).map(p=>[p.x-.5,p.y-.5-Math.floor(-COUNTER_FRONT_HEIGHT),1,1]));
+  const points=targetPixels(0,1);expect(points.length).toBeGreaterThan(0);
+  expect(Math.min(...points.map(p=>p.y))).toBeGreaterThan(-COUNTER_FRONT_HEIGHT);
+  expect(Math.max(...points.map(p=>p.y))).toBeLessThan(-COUNTER_FRONT_HEIGHT+TILE*DEPTH);
+  expect(required(highlights.sprites[0]).zIndex).toBe(targetDepth(Math.floor(tile/view.level.width),view.level.height,0,false));
+});
+it('measures prepared texture bytes and pooled sprites before any update (PERF-024)',()=>{
+  const {highlights,canvases}=setup([...LEVELS.map(compileLevel),TUTORIAL_LEVEL,...ARENAS.map(compileLevel)]);expect(highlights.textureBytes).toBeGreaterThan(0);expect(highlights.spriteCount).toBe(16);
+  const bytes=highlights.textureBytes;highlights.render(0,true);expect(highlights.textureBytes).toBe(bytes);
+  expect(bytes).toBe(canvases.reduce((n,c)=>n+c.width*c.height*4,0));
+  if(process.env.KAKI_WRITE_EVIDENCE==='1')writeFileSync('uat/evidence/T-36/round8/costs.json',JSON.stringify({textureBytes:bytes,sprites:highlights.spriteCount,textures:canvases.length,scope:'All catalogue levels, tutorial and arenas prepared together; decoded RGBA, excludes GPU overhead'},null,2));
+  process.stdout.write(JSON.stringify({textureBytes:bytes,sprites:highlights.spriteCount})+'\n');
+});
+
+it('keeps frame and restored word above a northern cook, below southern cooks and clear of neighbours (TR-021, TR-035, TR-036)',()=>{
+  const {view,highlights}=setup(),tile=view.level.tiles.findIndex(t=>t.kind==='station'),row=Math.floor(tile/view.level.width);
+  for(const versus of [false,true]){
+    const project=versus?versusProjectY:projectY,shift=project(0,view.level.height)-projectY(0,view.level.height);
+    highlights.update({...view,versus,cooks:[{...required(view.cooks[0]),targetTile:tile}]},true);
+    const frame=required(highlights.sprites[0]),text=required(highlights.textSprites[0]);
+    const northFeet=project(row,view.level.height)-COUNTER_FRONT_HEIGHT-.01;
+    expect(frame.zIndex).toBeGreaterThan(cookDepth(northFeet,3));
+    expect(text.zIndex).toBeGreaterThan(frame.zIndex);
+    expect(text.zIndex).toBeLessThan(cookDepth(projectY(row+1.5,view.level.height)+shift,0));
+    for(let lane=0;lane<8;lane++){
+      const rect=targetRect(tile,view.level.width,view.level.height,lane,versus);
+      expect(rect.y).toBeGreaterThan(northFeet);
+      expect(rect.x).toBe(projectX(tile%view.level.width,view.level.width));
+      expect(rect.x+rect.width).toBe(projectX(tile%view.level.width+1,view.level.width));
+    }
+  }
+});
+it('preserves glyph restoration throughout an exit (TR-021, PERF-001)',()=>{
+  const {view,highlights,canvases}=setup(),text=required(highlights.textSprites[0]);
+  highlights.update(view,true);expect(text.visible).toBe(true);
+  const count=canvases.length;
+  highlights.update({...view,tick:1,cooks:view.cooks.map(c=>({...c,targetTile:null}))},false);
+  expect(text.visible).toBe(true);highlights.render(4,false);expect(text.visible).toBe(true);
+  highlights.render(8,false);expect(text.visible).toBe(false);expect(canvases).toHaveLength(count);
+});
+
+it('selects prepared pantry word and stock ink for every stock value without raster or upload work (PERF-001)',()=>{
+  const level=required(ARENAS.map(compileLevel).find(l=>l.twists?.some(t=>t.kind==='shared-pantry')));
+  const {view,highlights,canvases}=setup([level]),twist=required(level.twists?.find(t=>t.kind==='shared-pantry')),tile=required(twist.tiles?.[0]);
+  const count=canvases.length;
+  for(let stock=0;stock<=4;stock++){
+    const before=metrics.writes;
+    highlights.update({...view,level,tick:stock,pantry:{ingredient:stock,plates:stock,refillAt:0},cooks:[{...required(view.cooks[0]),targetTile:tile}]},true);
+    expect(required(highlights.textSprites[0]).visible).toBe(true);
+    expect(highlights.observations[0]).toMatchObject({plaque:true,tile});
+    expect(canvases).toHaveLength(count);expect(metrics.writes).toBeGreaterThan(before);
+  }
+});
+
+it('uses P for hawker-wok-line pass counter 37, without a phantom frame or Sabo ink (TR-021)',()=>{
+  const level=required(LEVELS.map(compileLevel).find(l=>l.id==='hawker-wok-line'));
+  expect(level.tiles[37]?.kind).toBe('counter');expect(targetPlaque(level,37)).toBeUndefined();
+  const {view,highlights}=setup([level]);
+  highlights.update({...view,level,cooks:[{...required(view.cooks[0]),targetTile:37}]},true);
+  expect(highlights.observations[0]).toMatchObject({plaque:false,tile:37});
+  expect(required(highlights.sprites[0]).texture).toBe(highlights.variants[2]?.[0]?.[0]);
+  expect(highlights.textSprites.every(s=>!s.visible)).toBe(true);
+});
+it('ties plaque rectangles and label origins to the panel layout (TR-021)',()=>{
+  for(const level of [...LEVELS,...ARENAS].map(compileLevel))for(let tile=0;tile<level.tiles.length;tile++){
+    const plaque=targetPlaque(level,tile);if(!plaque)continue;
+    const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,true));
+    {const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile)||(twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':'Sabo hatch');const rectangles:{top:number;height:number}[]=[];const ys:number[]=[];
+      const context=(fit:number)=>transformedCanvas({font:'',fillRect(_x:number,y:number,_w:number,height:number){rectangles.push({top:y,height});},fillText(_word:string,_x:number,y:number){ys.push(y);},measureText(){return {width:10};}},fit);
+      const ctx=context(kitchenFit(level.width,level.height,!!level.kitchenIds?.length).scale);
+      drawPlaque(ctx,level,tile,name,PLAQUE_Y,!!level.kitchenIds?.length);
+      expect(plaque).toEqual(rectangles[0]);
+      ys.length=0;drawPlaque(context(kitchenFit(level.width,level.height,false).scale),level,tile,'Test',0);
+      expect(ys[0]).toBe(34-13);}
+  }
+});
+it('keeps baked restoration registered at scale 1 throughout enter and exit (TR-021)',()=>{
+  expect(TARGET_RESTORE_BAND).toBeGreaterThanOrEqual(TARGET_FRAME+Math.ceil((1-PRESS_SCALE)*TILE/2));
+  expect(TARGET_RESTORE_BAND).toBe(10);
+  const {view,highlights,canvases}=setup();
+  const clips=canvases.flatMap(c=>c.clips);expect(clips.length).toBeGreaterThan(0);
+  for(const clip of clips)expect(Math.min(clip[2]??0,clip[3]??0)).toBeGreaterThanOrEqual(TARGET_RESTORE_BAND);
+  const off={...view,cooks:view.cooks.map(c=>({...c,targetTile:null}))};
+  highlights.update(off,true);highlights.update(view,false);
+  for(let tick=0;tick<9;tick++){highlights.render(tick,false);expect(highlights.textSprites[0]?.scale.x).toBe(1);expect(highlights.textSprites[0]?.position).toEqual(highlights.sprites[0]?.position);}
+  highlights.update({...off,tick:10},false);
+  for(let tick=10;tick<17;tick++){highlights.render(tick,false);expect(highlights.textSprites[0]?.scale.x).toBe(1);}
+});
+
+it('keeps frame and rim pixels out of T-07 marker, cap and HUD windows (TR-021, TR-035)',()=>{
+  const level=compileLevel(FULL_KITCHEN),tile=level.tiles.findIndex(t=>t.kind==='station'&&t.stationType==='chop');
+  expect(tile).toBeGreaterThanOrEqual(0);
+  const fit=kitchenFit(level.width,level.height),margins:Record<string,number>={},rawMargins:Record<string,number>={};
+  const raster=spawnSync('python3',['-I','tools/t36/north-cap.py'],{encoding:'utf8'});expect(raster.status).toBe(0);
+  const cap=JSON.parse(raster.stdout) as {x:number;y:number;opaque:string[]},opaque=new Set(cap.opaque);
+  const cookX=projectX(tile%level.width+.5,level.width),feet=projectY(1.2,level.height);
+  function hiddenByCap(p:{x:number;y:number}){
+    const x=Math.floor((p.x-fit.x)/fit.scale-cookX-cap.x),y=Math.floor((p.y-fit.y)/fit.scale-feet-cap.y);
+    // Four opaque source samples keep bilinear filtering inside the solid cap.
+    return [0,1].every(dx=>[0,1].every(dy=>opaque.has(String(x+dx)+','+String(y+dy))));
+  }
+  const windows=[{name:'marker',scale:2/3,x:1017,y:81,width:5,height:3},{name:'cap',scale:2/3,x:1012,y:140,width:5,height:5},{name:'HUD borders',scale:1,x:1482,y:779,width:185,height:34},{name:'HUD crop',scale:1,x:1482,y:758,width:383,height:267}];
+  for(const [kind,plaque] of [['frame',targetPlaque(level,tile)],['rim',undefined]] as const){
+    const points=targetPixels(0,1,plaque).map(p=>({x:(projectX(tile%level.width,level.width)+p.x)*fit.scale+fit.x,y:(projectY(Math.floor(tile/level.width),level.height)+p.y)*fit.scale+fit.y}));
+    const z=targetDepth(Math.floor(tile/level.width),level.height,0,!!plaque);
+    expect(z).toBeLessThan(cookDepth(feet,0));
+    const visible=points.filter(p=>!hiddenByCap(p));
+    expect(visible.length).toBeGreaterThan(0);
+    for(const w of windows){
+      const distanceTo=(p:{x:number;y:number})=>Math.hypot(Math.max(w.x-p.x*w.scale,0,p.x*w.scale-(w.x+w.width)),Math.max(w.y-p.y*w.scale,0,p.y*w.scale-(w.y+w.height)));
+      const distance=Math.min(...visible.map(distanceTo));
+      rawMargins[kind+' '+w.name]=Math.min(...points.map(distanceTo));
+      margins[kind+' '+w.name]=distance;
+    }
+  }
+  process.stdout.write('T-07 pixel-centre margins (px): '+JSON.stringify({raw:rawMargins,visibleAfterOpaqueCap: margins})+'\n');
+  for(const margin of Object.values(margins))expect(margin).toBeGreaterThan(0);
+});
+
+it('gives white restored ink AA contrast with its baked plaque-colour outline for all seats (TR-021)',()=>{
+  const luminance=(hex:string)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return (c[0]??0)*.2126+(c[1]??0)*.7152+(c[2]??0)*.0722;};
+  const contrast=(a:string,b:string)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  const results=PLAYER_COLOURS.map(p=>({seat:p.seat,raw:contrast(ON_COLOUR,p.colour),outlined:contrast(ON_COLOUR,THEMES.console.chip.fill),outlineWidth:space[5]}));
+  const before=metrics.outlines.length;setup();
+  expect(metrics.outlines.length).toBeGreaterThan(before);
+  expect(metrics.outlines.slice(before).every(s=>s.colour===THEMES.console.chip.fill&&s.width===space[5])).toBe(true);
+  for(const r of results)expect(r.outlined).toBeGreaterThanOrEqual(4.5);
+  process.stdout.write('Restored ink contrast: '+JSON.stringify(results)+'\n');
+});
+
+it('ignores fresh pantry objects when ingredient and plate counts are unchanged (PERF-001)',()=>{
+  const {view,highlights}=setup();
+  highlights.update({...view,pantry:{ingredient:2,plates:3,refillAt:0}},true);const writes=metrics.writes;
+  highlights.update({...view,tick:1,pantry:{ingredient:2,plates:3,refillAt:60}},true);
+  expect(metrics.writes).toBe(writes);
+});
+

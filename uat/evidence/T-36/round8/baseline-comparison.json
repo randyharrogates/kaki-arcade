@@ -1,0 +1,22 @@
+{
+  "cases": 28008,
+  "old": {
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 84,
+    "C5": 9456
+  },
+  "new": {
+    "C1": 0,
+    "C2": 0,
+    "C3": 0,
+    "C4": 92,
+    "C5": 9780
+  },
+  "ceilings": {
+    "C4": 92,
+    "C5": 10689
+  },
+  "reason": "Exclude reference ink dilated by the 2.5 px round outline radius from C4 visible and C5 southVisible; more frame pixels are hidden. Only C4 exceeds its old ceiling."
+}

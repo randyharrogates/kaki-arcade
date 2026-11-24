@@ -1,0 +1,18 @@
+R-32 round 1: implementation complete; validation incomplete.
+Fatal score-sum assertion: stale expectation (RZ-007 separate floors; RZ-012 once-per-team largest award). Replaced with independent per-question team scoring oracle and final accumulated check; flow.ts unchanged.
+Soft lock-out count: script fault, counts disabled mounted button. Uses host-clock h.until and zero enabled correct-answer buttons while lock persists.
+Added Node coverage for zero-score member/team penalty and locked leader rejection. Existing seeded 50-question match property test checks independent team totals after each question step.
+Initial explicit Node run: exit 1, 78 passed, existing conformance timed out at 131000 ms. Isolated retry: exit 1, same timeout (132431 ms actual). No timeout changes.
+Build tsc -b tsconfig.build.json: 0. Root tsc -b: 0. ESLint both changed code files: 0. Design lint: 0.
+Logs: uat/evidence/R-32/round1/*-final.log; initial tests preserved in tests-initial.log; importer list in importers-final.log.
+Slice note: docs/slices/R-32.md. No git, browser, DOM tests, UAT, shared trackers, contracts, lockfile or content edits.
+Claude review and batch UAT on main pending; resolve conformance validation before accepting fast checks as clean.
+
+R-32 round 2: all review should-fixes implemented.
+Phone delivery wait now observes disabled secondWrong before asserting zero enabled right buttons.
+Oracle uses script round 10 for doubling and driven leader win pattern for streak; app worth explicitly trusted.
+D-295 clause 2 is the main classification evidence. Different-team UAT tie does not cover team deduplication; Node tests do.
+Both new cases are inside the existing describe; double blank removed.
+Rules Node file: 59 passed, exit 0 (VITEST_MAX_WORKERS=2). Both tsc builds, changed-code ESLint and design lint: exit 0 each.
+Final logs: uat/evidence/R-32/round2/*-final.log. Slice note appended.
+Pre-round backup: /tmp/claude-502-r32-r2-pre/. No DOM tests, browser, UAT, commits or pushes. Claude review pending.

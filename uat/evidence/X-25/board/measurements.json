@@ -1,0 +1,213 @@
+{
+  "font": "assets/src/fonts/dm-sans/DMSans-Bold.ttf",
+  "font_note": "Bundled DM Sans Bold; conservative board measurements, not browser regular-weight metrics.",
+  "levels": [
+    {
+      "level": "arena-1",
+      "width": 15,
+      "height": 6,
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "body": 33.40933767643865
+    },
+    {
+      "level": "arena-2",
+      "width": 15,
+      "height": 6,
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "body": 33.40933767643865
+    },
+    {
+      "level": "arena-3",
+      "width": 15,
+      "height": 6,
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "body": 33.40933767643865
+    },
+    {
+      "level": "hawker-satay-supper",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "hawker-wok-line",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "kopitiam-coffee-break",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "kopitiam-first-shift",
+      "width": 11,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "pasar-laksa-lane",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "pasar-rojak-night",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "tutorial",
+      "width": 8,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "zi-char-full-house",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "zi-char-test-kitchen",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    },
+    {
+      "level": "zi-char-toast-shift",
+      "width": 15,
+      "height": 6,
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "body": 32.18483202128839
+    }
+  ],
+  "minimum_world_base": 36,
+  "worst_fit": 0.9466127065084822,
+  "words": {
+    "Extinguisher": {
+      "21": 128.62,
+      "34": 208.25,
+      "36": 220.5
+    },
+    "Cucumber": {
+      "21": 108.88,
+      "34": 176.25,
+      "36": 186.61
+    },
+    "Chicken": {
+      "21": 83.84,
+      "34": 135.75,
+      "36": 143.72
+    },
+    "Throw across": {
+      "21": 137.19,
+      "34": 222.09,
+      "36": 235.14
+    },
+    "Sabo hatch": {
+      "21": 116.23,
+      "34": 188.11,
+      "36": 199.19
+    },
+    "Gold order": {
+      "21": 109.67,
+      "34": 177.53,
+      "36": 187.97
+    }
+  },
+  "two_line_110": {
+    "Extinguisher": null,
+    "Cucumber": null,
+    "Chicken": [
+      "Chi-",
+      "cken"
+    ]
+  },
+  "two_line_134": {
+    "Extinguisher": [
+      "Extin-",
+      "guisher"
+    ],
+    "Cucumber": [
+      "Cucu-",
+      "mber"
+    ],
+    "Chicken": [
+      "Chi-",
+      "cken"
+    ]
+  },
+  "two_line_78": {
+    "Extinguisher": null,
+    "Cucumber": null,
+    "Chicken": null
+  },
+  "proposed_layouts": {
+    "cook": {
+      "card_width": 446.5,
+      "cursor_columns": 6,
+      "cursor_rows": 2,
+      "cursor_band": 123,
+      "rail_columns": 4,
+      "rail_rows": 2,
+      "rail_height": 301,
+      "rail_row_height": 144
+    },
+    "setup": {
+      "roster_columns": 4,
+      "roster_rows": 2,
+      "chip_width": 442.75,
+      "roster_height": 199,
+      "inline_badge": true
+    },
+    "choices": {
+      "line_height": 44.2,
+      "row_height": 55,
+      "visible_rows_at_377": 4,
+      "overflow": "host-focus scroll"
+    },
+    "lobby": {
+      "card_width": 214.875,
+      "status_height": 55,
+      "remove_height": 55,
+      "confirm_height": 233
+    },
+    "room": {
+      "address_width": 610,
+      "address_height": 89,
+      "fallback": "code-only compact if no collision-free address box"
+    }
+  },
+  "checks": [
+    "normalised 34px floor at 1920 and 1280",
+    "all authored level kitchen fits",
+    "8 enlarged cursors require two rows",
+    "lobby control/status words fit their proposed full-width rows"
+  ]
+}

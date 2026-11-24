@@ -1,0 +1,24 @@
+X-24 round 3 — TR-033, NFR-A11Y
+Backup: /tmp/claude-502-x24-r3-pre/ (all pre-existing changed files, plus panel-ink.test.ts before its edit).
+No commits, push, browser/UAT evidence or DOM tests. Offline board only.
+
+Explicit Node test list (VITEST_MAX_WORKERS=2): tests-list.txt.
+Importers: importers-final.log and css-importers-final.log; the latter includes textual CSS consumers.
+Excluded: apps/web/src/layout-fixtures.test.ts imports Playwright and launches browsers despite its ordinary filename. It was mistakenly included in tests-second.log; launches failed. No successful browser test/UAT run. No *.dom.test.ts was included.
+The final 27-file coverage run is tests-coverage-final.log: 640 tests passed, exit_code=0.
+After correcting only the typed bot fixture, a11y.test.ts was rerun in tests-final.log: 3 tests passed, exit_code=0.
+The earlier round-2 full-coverage run is ../round2/tests-initial-full.log (not its later narrower tests-final.log).
+
+Commands and final exit codes:
+VITEST_MAX_WORKERS=2 pnpm exec vitest run <explicit tests-list.txt> — tests-coverage-final.log, exit_code=0.
+VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/a11y.test.ts — tests-final.log, exit_code=0.
+pnpm exec tsc -b — tsc-final.log, exit_code=0.
+pnpm exec tsc -b tsconfig.build.json — tsc-build-final.log, exit_code=0.
+pnpm exec eslint <explicit eslint-list.txt> --max-warnings 0 — eslint-final.log, exit_code=0.
+pnpm lint:design — design-final.log, exit_code=0.
+Each final log includes its own exit_code.
+
+Initial/development exits: tests-initial.log=1; guard-initial.log=1; guard-second.log=0; tsc-initial.log=0; tests-first.log=1; eslint-first.log=1; tests-second.log=1; tests-coverage-final.log=0; tsc-third.log=0; tsc-build-third.log=2; eslint-third.log=0; design-third.log=0.
+Failures retained: newly widened guard findings, canvas mock method identity comparison, stale generated specimen, selector parser treating CSS comments as selectors, mistaken Playwright importer, and bot excess-property typing at the PlayerInfo load boundary. Assertions were retained. panel-ink.test.ts now strips CSS comments before identifying selectors.
+
+Board: ../board3/board.png (1440x890), built by ../board3/build_board.py using the round-2 source stills; options A/B/C show 1/2/8, adjacent, stacked and versus. Recommendation B, with costs and C1 clearance on the board and in docs/slices/X-24.md. No runtime performance claim.

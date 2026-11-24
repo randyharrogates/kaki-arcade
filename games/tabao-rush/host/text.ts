@@ -1,11 +1,14 @@
+import { TV_TEXT_MIN_WIDTH } from '../../../packages/ui/src/tv-text';
+import { plaqueTypeLayout, condensedText, nameLines, NAME_BREAKS } from './type-layout';
 import { cardLayout } from './card-layout';
 import { stationLabel, DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
 import { HUD_GOLD } from './content-bounds';
 import { ingredientName } from '../src/rules/ingredient-names';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
-import { fontStack, tvType } from '../../../packages/ui/src/type';
+import { fontStack } from '../../../packages/ui/src/type';
 import { TILE } from './model';
+import { PLAQUE_Y } from './plaque-layout';
 import { isolatedTutorialCrate } from './crate-label';
 import type { Level } from '../src/rules/state';
 import type { Rejection } from '../src/rules/recipes';
@@ -13,31 +16,58 @@ export const processing=new Set(['chop','wok','pot','grill','rice','drinks','pla
 export function displayName(value:string):string{return STATION_WORDS[value] ?? ingredientName(value);}
 const reasons:Readonly<Record<Rejection['code'],string>>={'not-ordered':'Not on the order board','wrong-container':'Needs a different dish','missing-ingredient':'Missing an ingredient','missing-step':'A step is missing','extra-step':'Cooked one step too many','extra-ingredient':'Something extra is in it',burnt:'It is burnt','unknown-combination':'That is not a dish','nothing-to-serve':'Nothing to serve','missing-return-counter':'No return counter here',dirty:'Plate is dirty'};
 export function rejectionText(reason:Rejection):string{return reason.code==='missing-ingredient'?'Missing '+(reason.ingredient==='rice'?'rice':displayName(reason.ingredient).toLowerCase()):reasons[reason.code];}
-/** D-257: station and crate names wrap at body size before using the label token.
- * Keep this entry point separate from cards, state words, rejection notes and HUD. */
-export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,maxLines=2){
-  fittedText(ctx,value,x,y,tvType.body,width,false,tvType.label,maxLines);
+/** D-489: station names retain full content and full-height compensated lettering. */
+export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,_maxLines?:number,fit=1){
+  const layout=plaqueTypeLayout(fit);
+  ctx.font=`${String(layout.size)}px ${fontStack.body}`;
+  const lines=NAME_BREAKS[value]??nameLines(value,width,word=>ctx.measureText(word).width);
+  const pitch=layout.size+space[13];
+  lines.forEach((line,index)=>{
+    const baseline=y-(lines.length-1-index)*pitch;
+    condensedText(ctx,line,x,baseline,width);
+  });
 }
-/** Whole-word wrapping; only names and recipe placeholders may shrink to the TV label floor.
- * An impossible word uses the canvas width constraint so it is never omitted. */
-export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,minimum=size,maxLines=2,weight='normal'){
-  let candidate=size;
-  while(candidate>=minimum){
-    ctx.font=`${weight==='normal'?'':weight+' '}${String(candidate)}px ${display?fontStack.display:fontStack.body}`;
-    let start=0,lines=1,valid=true;
-    while(start<value.length){let end=value.indexOf(' ',start);if(end<0)end=value.length;let best=start;
-      while(end<=value.length&&ctx.measureText(value.slice(start,end)).width<=width){best=end;if(end===value.length)break;end=value.indexOf(' ',end+1);if(end<0)end=value.length;}
-      if(best===start){valid=false;break;}start=best+1;if(start<value.length)lines++;
-    }
-    if(valid&&lines<=maxLines)break;
-    if(candidate===minimum){ctx.fillText(value,x,y,width);return;}
-    candidate=candidate>tvType.label?Math.max(minimum,tvType.label):minimum;
+/** NFR-A11Y / TR-030: local geometry shared by plaque painting and frame restoration.
+ * Two-line plaques and their target frames grow upward together.
+ * Restoration paints only ink covered by each prepared frame stencil.
+ */
+export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number) {
+  const layout=plaqueTypeLayout(fit),twoLines=!!NAME_BREAKS[name]||name.includes(' ');
+  let width=layout.width-(name==='Cucumber'?space[8]:2*layout.inset);
+  let x:number=layout.inset;
+  let baseline=space[34]-space[13];
+  const entry=level.tiles[tile];
+  if(level.insetCrateLabels||(entry?.kind==='station'&&entry.isolatedCrateLabel)){
+    const origin=labelOrigin(level,tile,entry?.kind==='counter'?'counter':entry?.kind==='station'&&entry.ingredient?'ingredient':'station');
+    x=origin.x;width=origin.width;baseline=origin.y-PLAQUE_Y;
   }
-  let start=0,line=0;
-  while(start<value.length&&line<maxLines){let end=value.indexOf(' ',start);if(end<0)end=value.length;let best=start;
-    while(end<=value.length&&ctx.measureText(value.slice(start,end)).width<=width){best=end;if(end===value.length)break;end=value.indexOf(' ',end+1);if(end<0)end=value.length;}
-    if(best===start)return;ctx.fillText(value.slice(start,best),x,y+line*candidate);start=best+1;line++;
-  }
+  const height=(!twoLines?1:2)*(layout.size+space[13]);
+  const top=baseline-layout.size-(!twoLines?0:layout.size+space[13]);
+  return {x,width,baseline,top,height,rightInset:name==='Cucumber'?0:layout.inset};
+}
+/** TR-052: stock uses the free row, or a side badge beside a two-line name. */
+export function pantryStockLayout(level:Level,tile:number,name:string,fit:number){
+  const label=plaqueNameLayout(level,tile,name,fit),size=plaqueTypeLayout(fit).size;
+  const twoLines=label.height>size+space[13],upper=PLAQUE_Y+label.baseline<=size;
+  return {x:twoLines?TILE+space[5]:space[5],y:twoLines||!upper?size:space[89],width:space[55],height:size+space[13],size};
+}
+/** Identical prepared ink for the plaque and its frame restoration. */
+export function stationPlaqueText(ctx:CanvasRenderingContext2D,level:Level,tile:number,name:string,top:number,fit:number) {
+  const layout=plaqueNameLayout(level,tile,name,fit);
+  nameText(ctx,name,layout.x,top+layout.baseline,layout.width,2,fit);
+}
+/** Whole-word wrapping with no smaller font fallback or vertical condensation. */
+export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,_minimum?:number,maxLines=Infinity,weight='normal'){
+  ctx.font=`${weight==='normal'?'':weight+' '}${String(size)}px ${display?fontStack.display:fontStack.body}`;
+  const wrapped=nameLines(value,width,word=>ctx.measureText(word).width);
+  const lines=wrapped.length<=maxLines?wrapped:[...wrapped.slice(0,maxLines-1),wrapped.slice(maxLines-1).join(' ')];
+  lines.forEach((line,index)=>{
+    condensedText(ctx,line,x,y+index*size,width);
+  });
+}
+
+export function validateNameFit(ctx:CanvasRenderingContext2D,lines:readonly string[],width:number){
+  for(const line of lines)if(ctx.measureText(line).width*TV_TEXT_MIN_WIDTH>width)throw Error('Unresolved name fit: '+line);
 }
 
 /** Insets only where another labelled tile shares the row. */
@@ -57,7 +87,11 @@ export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|
   const right=kind==='counter'?space[13]:ringAdjacent?space[13]:nameInset(level,tile,1);
   // Adjacent tutorial rings extend 8 px beyond their tile: reserve that stroke too.
   const ringInset=ringAdjacent?space[8]:0;
-  return {x:left+ringInset,y:ringAdjacent?(tutorialCrate?space[55]:space[89]):kind==='station'?100:space[34],width:TILE-left-right-2*ringInset,maxLines:kind==='station'?1:2};
+  const leftRing=ringInset&&nameInset(level,tile,-1)?ringInset:0,rightRing=ringInset&&nameInset(level,tile,1)?ringInset:0;
+  const name=stationLabel(level,tile),long=!!NAME_BREAKS[name];
+  const isolated=target?.kind==='station'&&!!target.isolatedCrateLabel;
+  if(level.insetCrateLabels&&target?.kind==='station'&&target.stationType==='dish-rack')return {x:space[5],y:-space[34],width:TILE-2*space[5],maxLines:1};
+  return {x:left+leftRing,y:long||isolated?space[89]:ringAdjacent?(tutorialCrate?space[55]:space[89]):kind==='station'?100:space[34],width:TILE-left-right-leftRing-rightRing,maxLines:long?2:kind==='station'?1:2};
 }
 
 export const CARD_INSET=space[8];

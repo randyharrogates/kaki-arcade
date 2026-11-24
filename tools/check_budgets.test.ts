@@ -430,7 +430,7 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: rabakz/other.json');
     });
   });
-  it('measures two levels separately, retains shared assets, and rejects an oversized or unowned file (D-342, PERF-023)', () => {
+  it.each(['measures', 'oversized', 'unowned'] as const)('D-342 PERF-023 two-level round assets: %s', check => {
     fixture((output, manifest) => {
       const shared = ['full.webp', 'half.webp', 'round.webm', 'round.m4a'];
       for (const file of shared) writeFileSync(join(output, file), randomBytes(100_000));
@@ -445,22 +445,37 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
         levelBackgrounds: { one: { stationAnchors: 'anchors.json' }, two: { collisionMap: 'collision.json' } },
         rounds: Object.fromEntries(['one', 'two'].map(id => [id, { atlases: ['shared', id], music: ['tune'], files: [{ file: `${id}.json` }] }])),
       });
-      const size = classifiedBundleSizes(output, manifest);
-      const game = size.games['tabao-rush'];
-      if (!game) throw new Error('Missing fixture game');
-      const sum = (files: string[]) => files.reduce((total, file) => total + gzipSync(readFileSync(join(output, file))).length, 0);
-      expect(sum(game.files)).toBeGreaterThan(8_000_000);
-      expect(game.gzip).toBe(Math.max(...Object.values(game.rounds).map(round => round.gzip)));
-      for (const [id, round] of Object.entries(game.rounds)) {
-        expect(round.gzip).toBe(sum(round.files));
-        for (const file of [...shared, 'game.js', 'renderer.js', `${id}.json`, id === 'one' ? 'anchors.json' : 'collision.json']) expect(round.files).toContain(file);
-        expect(round.files).not.toContain(id === 'one' ? 'two.webp' : 'one.webp');
+      if (check === 'measures') {
+        const size = classifiedBundleSizes(output, manifest);
+        const game = size.games['tabao-rush'];
+        if (!game) throw new Error('Missing fixture game');
+        // A deployed file has the same expected gzip size in the union and each round.
+        const gzipSizes = new Map<string, number>();
+        const sum = (files: string[]) => files.reduce((total, file) => {
+          let bytes = gzipSizes.get(file);
+          if (bytes === undefined) {
+            bytes = gzipSync(readFileSync(join(output, file))).length;
+            gzipSizes.set(file, bytes);
+          }
+          return total + bytes;
+        }, 0);
+        expect(sum(game.files)).toBeGreaterThan(8_000_000);
+        expect(game.gzip).toBe(Math.max(...Object.values(game.rounds).map(round => round.gzip)));
+        for (const [id, round] of Object.entries(game.rounds)) {
+          expect(round.gzip).toBe(sum(round.files));
+          for (const file of [...shared, 'game.js', 'renderer.js', `${id}.json`, id === 'one' ? 'anchors.json' : 'collision.json']) expect(round.files).toContain(file);
+          expect(round.files).not.toContain(id === 'one' ? 'two.webp' : 'one.webp');
+        }
+        expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
+      } else {
+        writeFileSync(join(output, 'one.webp'), randomBytes(8_000_000));
+        if (check === 'oversized') {
+          expect(() => { enforceClassifiedBudgets(classifiedBundleSizes(output, manifest)); }).toThrow('PERF-023 tabao-rush round one');
+        } else {
+          writeFileSync(join(output, 'unowned.webp'), 'unowned');
+          expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: unowned.webp');
+        }
       }
-      expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
-      writeFileSync(join(output, 'one.webp'), randomBytes(8_000_000));
-      expect(() => { enforceClassifiedBudgets(classifiedBundleSizes(output, manifest)); }).toThrow('PERF-023 tabao-rush round one');
-      writeFileSync(join(output, 'unowned.webp'), 'unowned');
-      expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: unowned.webp');
     });
   });
   it.each(['stationAnchors', 'collisionMap'])('counts deployed level %s data only when present', field => {

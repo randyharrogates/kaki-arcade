@@ -1,0 +1,1 @@
+KAKI_SOAK_MIN=30 KAKI_SOAK_GAMES=all pnpm perf -- X-08-soak --phones 8 --build development --host-browser chrome --headed --slice C-112 --out perf-round1

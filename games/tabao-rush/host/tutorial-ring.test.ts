@@ -1,3 +1,4 @@
+import { transformedCanvas } from './text-canvas.fixture';
 import { expect, it } from 'vitest';
 import { TUTORIAL_LEVEL, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { stationLabel } from '../src/rules/route';
@@ -15,15 +16,15 @@ function collision(r:Rect,l:Rect,stroke:number) {
   return overlaps&&!inside;
 }
 
-it.each([[1920,1080],[1280,720]])('TR-055 production labels clear rest and peak rings at %s × %s', (width,height)=>{
+it.each([[1920,1080,1],[1280,720,1],[1920,1080,0.9466127065084822],[1280,720,0.9466127065084822],[1920,1080,0.9826275787187839],[1280,720,0.9826275787187839]])('TR-055 production labels clear rest and peak rings at %s × %s, fit %s', (width,height,fit)=>{
   const scale=Math.min(width/1920,height/1080);
   const labels:{tile:number;name:string;rect:Rect}[]=[];
   for(const [tile,cell] of TUTORIAL_LEVEL.tiles.entries()){
     if(cell.kind!=='station')continue;
     const name=stationLabel(TUTORIAL_LEVEL,tile),origin=labelOrigin(TUTORIAL_LEVEL,tile,cell.ingredient?'ingredient':'station');
     const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>{
-      const advance=glyphWidths[String(parseFloat(this.font))]?.[c];
-      if(advance===undefined)throw Error('Unmapped glyph '+c);
+      const advance=(glyphWidths['34']?.[c]??NaN)*parseFloat(this.font)/34;
+      if(!Number.isFinite(advance))throw Error('Unmapped glyph '+c);
       return sum+advance;
     },0)};},fillText(value:string,x:number,y:number,maxWidth?:number){
       const advance=this.measureText(value).width,size=parseFloat(this.font);
@@ -31,7 +32,7 @@ it.each([[1920,1080],[1280,720]])('TR-055 production labels clear rest and peak 
       const rect={x:(projectX(tile%TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.width)-TUTORIAL_OFFSET+x)*scale,y:(projectY(Math.floor(tile/TUTORIAL_LEVEL.width),TUTORIAL_LEVEL.height)+y-size)*scale,width:Math.min(advance,maxWidth??advance)*scale,height:(size+space[13])*scale};
       labels.push({tile,name,rect});
     }};
-    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
+    nameText(transformedCanvas(ctx,fit),name,origin.x,origin.y,origin.width,origin.maxLines,fit);
   }
   expect([...new Set(labels.map(l=>l.tile))]).toEqual([9,11,12,13,14,30,41,42,43,44]);
   for(let step=0;step<TUTORIAL_TARGETS.length;step++)for(const peak of [false,true]){

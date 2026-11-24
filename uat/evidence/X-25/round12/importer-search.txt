@@ -1,0 +1,3 @@
+Search: rg import/from and dynamic import references to text, type-layout, text-canvas.fixture and changed test modules in non-DOM *.test.ts files.
+Direct importers selected: apps/web/src/tv-typography.test.ts and games/tabao-rush/host files in tests-explicit.txt.
+content/rabakz/src/build.test.ts and content/rabakz/src/text.test.ts import their own text module and are excluded.

@@ -1,0 +1,87 @@
+{
+  "finalChecks": {
+    "node-tests-final.log": {
+      "command": "VITEST_MAX_WORKERS=2 pnpm exec vitest run apps/web/src/review-r2.test.ts apps/web/src/room-code-fade.test.ts apps/web/src/room-code-layout.test.ts apps/web/src/room-code-measure.test.ts apps/web/src/room-code-p14.test.ts apps/web/src/room-code-visibility.test.ts apps/web/src/team-polish.test.ts apps/web/src/view-model.test.ts games/tabao-rush/host/card-layout.test.ts games/tabao-rush/host/content-bounds.test.ts games/tabao-rush/host/cook-picker.test.ts games/tabao-rush/host/screen.test.ts games/tabao-rush/host/station-cue.test.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/text-route.test.ts games/tabao-rush/host/text.test.ts games/tabao-rush/host/tutorial-ring.test.ts games/tabao-rush/host/tutorial.test.ts games/tabao-rush/host/type-layout.test.ts games/tabao-rush/host/type-variant.test.ts games/tabao-rush/host/versus-model.test.ts packages/ui/src/type-option.test.ts",
+      "exitCode": 0
+    },
+    "fixes-final.log": {
+      "command": "VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/type-variant.test.ts",
+      "exitCode": 0
+    },
+    "tsc-build-final.log": {
+      "command": "pnpm exec tsc -b tsconfig.build.json",
+      "exitCode": 0
+    },
+    "tsc-all-final.log": {
+      "command": "pnpm exec tsc -b",
+      "exitCode": 0
+    },
+    "eslint-final.log": {
+      "command": "pnpm exec eslint games/tabao-rush/host/text.ts games/tabao-rush/host/panels.ts games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight-constraints.test.ts tools/t36/masks.py apps/web/src/type-options.css apps/web/src/room-code.tsx apps/web/src/room-code-layout.ts apps/web/src/room-code-layout.test.ts games/tabao-rush/host/type-variant.test.ts tools/x25/capture.mjs docs/slices/X-25.md apps/web/src/room-code-p14.test.ts --no-warn-ignored --max-warnings 0",
+      "exitCode": 0
+    },
+    "design-lint-final.log": {
+      "command": "pnpm lint:design",
+      "exitCode": 0
+    },
+    "capture-check-final.log": {
+      "command": "node --check tools/x25/capture.mjs",
+      "exitCode": 0
+    },
+    "constraints-default-final.log": {
+      "command": "env -u X25_KITCHEN_TYPE VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "exitCode": 0
+    },
+    "constraints-K1-final.log": {
+      "command": "X25_KITCHEN_TYPE=K1 VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "exitCode": 0
+    },
+    "constraints-K2-final.log": {
+      "command": "X25_KITCHEN_TYPE=K2 VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "exitCode": 0
+    },
+    "constraints-K-phi-final.log": {
+      "command": "X25_KITCHEN_TYPE=K-phi VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "exitCode": 0
+    }
+  },
+  "constraints": {
+    "default": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 92,
+      "C5": 9780
+    },
+    "K1": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 84,
+      "C5": 9052
+    },
+    "K2": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 84,
+      "C5": 9128
+    },
+    "K-phi": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 84,
+      "C5": 9052
+    }
+  },
+  "earlierFindings": {
+    "node-tests-initial.log": 1,
+    "fixes-initial.log": 0,
+    "initial ESLint (corrected)": 1
+  }
+}

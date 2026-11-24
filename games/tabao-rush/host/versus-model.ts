@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Publication uses fixed storage. */
+import { twistHasPlaque } from './plaque-layout';
 import { teamHudPlacement } from './card-layout';
 import { plaqueDepth } from './plaque-depth';
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
@@ -47,7 +48,7 @@ export class VersusModel {
     this.winner=this.teams[0]?.place===this.teams[1]?.place?-1:this.teams[0]?.place===1?0:1;
     let count=0;
     for(let i=0;i<(view.level.twists?.length ?? 0);i++){
-      const twist=view.level.twists?.[i];if(!twist)continue;
+      const twist=view.level.twists?.[i];if(!twist||!twistHasPlaque(view.level,twist.kind,true))continue;
       for(let j=0;j<(twist.tiles?.length ?? 0);j++){
         const tile=twist.tiles?.[j],piece=this.pieces[count++];if(tile===undefined||!piece)continue;
         const stock=twist.kind==='shared-pantry'?(j===0?view.pantry?.ingredient:view.pantry?.plates) ?? 0:twist.kind==='gold-order'&&view.gold?.dish?1:0;

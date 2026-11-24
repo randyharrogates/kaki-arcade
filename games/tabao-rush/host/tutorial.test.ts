@@ -1,3 +1,4 @@
+import { transformedCanvas } from './text-canvas.fixture';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { tutorialOutline, TUTORIAL_OFFSET } from './tutorial';
@@ -67,7 +68,7 @@ it('TR-055 every tutorial label clears every target ring stroke and keeps descen
     }
     expect(y+space[13]).toBeLessThanOrEqual(entry.ingredient?TILE*DEPTH:100+space[13]);
    }};
-   nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
+   nameText(transformedCanvas(ctx),name,origin.x,origin.y,origin.width,origin.maxLines);
    if(entry.ingredient==='cucumber'){
     expect(name).toBe('Cucumber');
     const ordinaryLevel={...TUTORIAL_LEVEL};delete ordinaryLevel.labelInset;delete ordinaryLevel.insetCrateLabels;
