@@ -2650,3 +2650,5 @@ B keeps station words clear by 3.24 px in co-op and 3.36 px in versus. Cost: 16 
 - B, chosen: station word clearance (C1) 0.50 px (0.47 co-op, 0.49 versus); cost 35 rasters, 3.16 MiB, 9 sprites per station.
 - C, full-face adaptive grid: rejected at 77.95 MiB of textures.
 B's clearance is thin but above zero, and the geometry test holds it in both cameras against the side-by-side and stacked neighbours. If a UAT still shows the bracket touching a station word, widen the inset.
+
+**D-488 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (PLAT-034, D-298; D-355 exception) — A browser that is not seated picks "Are you one of these players?" or "I'm new" on the phone. This is an allowed exception to D-355: an unseated browser has no controller yet, so it cannot steer a TV highlight, and PLAT-034's wording and D-298 place the claim on the phone. The list shows only disconnected seats, by name and seat number, so nothing private appears.
