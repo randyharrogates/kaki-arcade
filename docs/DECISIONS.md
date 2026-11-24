@@ -2699,3 +2699,13 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - Names that fit, which covers every fixture except the all-wide worst case, show in full.
   - Chips still shrink to their content with an 89 floor and never grow past it. When the row overflows, they shrink evenly to share it.
   - The seat badge stays 55 px, like every other TV seat badge (amends the round-6 implementation; D-493 says the 89 floor holds the 55 badge).
+
+**D-495 · 2026-11-25 · Claude** (rule 10; X-28 round 7): **the picker's Who's-in seat badge is a tab on the chip's top edge.**
+- **Context:** with the 55 px badge (D-494) stacked above a name, the one-player card with a two-line blurb leaves the picture 647.8 wide against the 656 floor. The eight-player settings reserve is 498.8 against the 516.4 needed.
+- **Options:**
+  - drop the "Who's in" heading, which D-200 keeps;
+  - a smaller badge, against D-494 and every other TV seat badge;
+  - a looser picture floor, which is loosening;
+  - the badge as a tab centred on the chip's top border.
+- **Choice:** the tab. The 55 px disc's centre sits on the chip's top border line: half above the chip, half inside it, clear of the name by at least `space[5]`. The chip keeps its two-line name area. The roster row gains half a badge (27.5) of height, which covers both shortfalls. The tab rides in the 8 px gap under the heading plus space it reserves above the chips, so it never touches the heading.
+- **Board:** the final captures are added to the X-28 board (https://claude.ai/artifact/R5rr4WPYNpjfhbNvgLs9n9) once built.
