@@ -1,0 +1,14 @@
+node-tests: 0
+tsc: 0
+tsc-build: 0
+eslint: 1
+design-lint: 0
+web-build: 0
+eslint-final: 0
+regression-before: 1 (20 passed, 1 failed against original loader)
+web-build: 0 (pnpm --filter @kaki/web build)
+transfer-accounting: 0 (classifiedBundleSizes + enforceClassifiedBudgets)
+eslint-final: 0
+regression-final: 0 (21 passed after request-mode spy refinement)
+tsc-final: 0
+tsc-build-final: 0

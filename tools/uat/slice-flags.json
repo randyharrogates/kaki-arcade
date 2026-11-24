@@ -394,9 +394,9 @@
       "--phones",
       "1",
       "--timeout-min",
-      "20",
+      "30",
       "--max-mb",
-      "32"
+      "64"
     ],
     "reason": "Single-phone slice design"
   },
@@ -550,5 +550,16 @@
       "90"
     ],
     "reason": "T-33: four phones normally (solo recipe rounds add three watchers), eight live cooks for the corridor; independent live rounds and evidence"
+  },
+  "K-06-motion-parts": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "30",
+      "--max-mb",
+      "64"
+    ],
+    "reason": "Legacy iPhone emulation on the Chromium host supports the constructor permission shim and trusted CDP swipe; native iOS permission UI remains K-07"
   }
 }

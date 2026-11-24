@@ -1,0 +1,38 @@
+{
+  "requests": [
+    {
+      "url": "http://127.0.0.1:6700/assets/portrait-cap-mask.3f2688b9cd6918b4.webp",
+      "page": "host",
+      "time": "2026-11-24T02:16:47.375Z",
+      "hostTimeMs": 4883,
+      "phase": "picker",
+      "unexpected": false
+    },
+    {
+      "url": "http://127.0.0.1:6700/assets/portrait-uncle-mask.3c6174dc171bd1de.webp",
+      "page": "host",
+      "time": "2026-11-24T02:16:47.801Z",
+      "hostTimeMs": 5268,
+      "phase": "picker",
+      "unexpected": false
+    },
+    {
+      "url": "http://127.0.0.1:6700/assets/portrait-auntie-mask.8912a97c4ca75ba4.webp",
+      "page": "host",
+      "time": "2026-11-24T02:16:48.003Z",
+      "hostTimeMs": 5552,
+      "phase": "tutorial",
+      "unexpected": true
+    }
+  ],
+  "unexpected": [
+    {
+      "url": "http://127.0.0.1:6700/assets/portrait-auntie-mask.8912a97c4ca75ba4.webp",
+      "page": "host",
+      "time": "2026-11-24T02:16:48.003Z",
+      "hostTimeMs": 5552,
+      "phase": "tutorial",
+      "unexpected": true
+    }
+  ]
+}

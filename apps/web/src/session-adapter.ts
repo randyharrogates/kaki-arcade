@@ -109,15 +109,24 @@ export function createSessionAdapter(o: AdapterOptions) {
       const timing = import.meta.env.DEV ? globalThis.__kakiActionTiming : undefined;
       const soak = import.meta.env.DEV ? globalThis.__kakiSoak : undefined;
       const clock = import.meta.env.DEV ? globalThis.__kakiClock : undefined;
+      // C-112: borrowed diagnostics only; the harness copies data synchronously.
+      const live = import.meta.env.DEV ? Reflect.get(globalThis, '__kakiSoakLive') as ((event: Record<string, unknown>) => void) | undefined : undefined;
+      const observeLive = (event: Record<string, unknown>): void => { try { live?.({ game: gameId, ...event, ...(event.kind === 'private' ? { publicView: loaded.game.publicView(liveState) } : {}) }); } catch { /* Diagnostics cannot affect play. */ } };
+      let liveState: unknown;
       let stepClock: StepClock | undefined;
       const gameRevisions = new Map<string, number>();
       const wireRevisions = new Map<string, Map<number, number>>();
       const received: { player: string; control: string; value?: string | number; wireRevision: number; gameRevision: number }[] = [];
-      const diagnosticGame: LoadedGame = timing || soak ? Object.assign(Object.create(loaded.game) as LoadedGame, { controllerLayout(state: unknown, player: string) {
+      const diagnosticGame: LoadedGame = timing || soak || live ? Object.assign(Object.create(loaded.game) as LoadedGame, { init(...args: Parameters<LoadedGame['init']>) {
+        const state = loaded.game.init(...args); liveState = state;
+        observeLive({ kind: 'init', seed: args[0], players: args[1], settings: args[2], context: args[3] });
+        return state;
+      }, controllerLayout(state: unknown, player: string) {
         const layout = loaded.game.controllerLayout(state, player);
         gameRevisions.set(player, layout.revision); return layout;
       }, step(state: unknown, inputs: Parameters<LoadedGame['step']>[1], dt: number) {
-        const result = loaded.game.step(state, inputs, dt);
+        observeLive({ kind: 'input', inputs, dt });
+        const result = loaded.game.step(state, inputs, dt); liveState = result;
         try { soak?.({ kind: 'step', inputs }); } catch { /* Diagnostics cannot affect delivery. */ }
         for (const action of inputs.actions) {
           const index = received.findIndex(r => r.player === action.player && r.control === action.control && r.value === action.value && r.gameRevision === action.revision);
@@ -143,7 +152,11 @@ export function createSessionAdapter(o: AdapterOptions) {
           try { globalThis.__kakiSoakTapReceipt?.({ connectionId, seat: latestRoom?.players.find(p => p.connectionId === connectionId)?.seat ?? 0, ...action, reason, at: performance.timeOrigin + performance.now() }); } catch { /* Diagnostics cannot affect delivery. */ }
         } } : {}),
         ...(assignTeam ? { assignTeam } : {}),
-        transport: { ...o.transport, sendLayout(connection, layout) {
+        transport: { ...o.transport, sendPrivateView(connection, view) {
+          const sent = o.transport.sendPrivateView(connection, view);
+          if (live && sent) observeLive({ kind: 'private', seat: latestRoom?.players.find(p => p.connectionId === connection)?.seat, view });
+          return sent;
+        }, sendLayout(connection, layout) {
           const sent = o.transport.sendLayout(connection, layout);
           if (timing && sent) {
             const seat = latestRoom?.players.find(p => p.connectionId === connection)?.seat;
@@ -199,6 +212,7 @@ export function createSessionAdapter(o: AdapterOptions) {
           if (event.type === 'paused') { display = { ...display, paused: event.paused }; if (runner) o.display(display); }
           if (event.type === 'error') { try { soak?.({ kind: 'error', message: `${event.operation} (seed ${String(event.seed)}, step ${String(event.step)})` }); } catch { /* Diagnostics cannot affect delivery. */ } setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }
           if (event.type === 'results') {
+            observeLive({ kind: 'complete', state: liveState });
             try { soak?.({ kind: 'complete', gameId }); } catch { /* Diagnostics cannot affect delivery. */ }
             resultsEnded = true;
             stopFrames?.(); stopFrames = undefined; o.counts?.end();

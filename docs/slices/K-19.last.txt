@@ -1,0 +1,14 @@
+K-19 round 2 — fixes ready for independent review; UAT pending on main only.
+Exact serial batch command, from the main checkout after merge:
+VITEST_MAX_WORKERS=2 node tools/uat/rerun.mjs K-04-layout-engine K-06-motion-parts
+
+Both slices: 1 phone, legacy iPhone emulation on the default Chromium engine,
+30-minute runner timeout, 64 MiB evidence cap (slice-flags.json).
+K-06 uses a constructor permission shim and trusted CDP touch on that engine;
+no explicit --phone-browser flag switches the phone to Pixel 7.
+Live setup steps allow 180 seconds. K-06 has six landscape cases and one portrait
+rotate-prompt case (integrator decision D-454/D-377). Includes shipped wok-toss grant.
+Do not execute from this worktree. No browser, DOM tests or UAT run here.
+Round 2 fast-check logs and exit codes: uat/evidence/K-19/round2/*-final.log.
+Pre-edit backup: /tmp/claude-502-k19-r2-pre/.
+Native iPhone HTTPS permission UAT remains pending K-07.

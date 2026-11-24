@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {loadavg} from 'node:os';
 import {setTimeout as delay} from 'node:timers/promises';
 import {joinPhones,start,chooseLevel,view,stick} from './T-17-one-level.mjs';
 import {floorRoute,walkPoints,faceStation} from '../../tools/uat/walk';
@@ -17,13 +18,14 @@ import {labelOrigin} from '../../games/tabao-rush/host/text';
 import {tvType} from '../../packages/ui/src/type';
 import {space} from '../../packages/ui/src/scale';
 import {TILE,projectY} from '../../games/tabao-rush/host/model';
+import {coverageObstacles,roomCreationPacer} from '../../tools/uat/wok-coverage';
 import {duration} from '../../packages/ui/src/motion-tokens';
 import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
 
 /** TR-004/008/009/010/021/022/023/033/035/036/042/050/054/057, DATA-002.
  * Live rounds only: real paired inputs, no simulation replacement or fast-forward.
  * --phones 8 permits four-phone rounds and the final eight-phone corridor round.
- * Every scenario starts a fresh room; failed prerequisites cannot poison later scenarios.
+ * Reuse paired rooms through the TV picker; fresh rooms isolate crew changes and saved stars.
  * @typedef {import('../../tools/uat/harness').Harness} Harness
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model').View} View
@@ -37,7 +39,9 @@ async function observe(host) {
     if(!root)throw Error('Development renderer not mounted');
     const target=/** @type {{__trObserve?:()=>unknown}} */ (/** @type {unknown} */ (root));
     if(!target.__trObserve)throw Error('Development renderer observer unavailable');
-    return target.__trObserve();
+    const result=/** @type {Observation} */ (target.__trObserve());
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Browser-owned map is installed by the checked observer below.
+    return {...result,acks:/** @type {Record<string,number>} */ (/** @type {unknown} */ (Reflect.get(window,'t37InputAcks')))};
   }));
 }
 /** @typedef {Omit<View,'cooks'> & {cooks:(View['cooks'][number] & {targetHighlight:import('../../games/tabao-rush/host/target-highlight').TargetObservation})[]}} HighlightView */
@@ -83,7 +87,18 @@ async function walk(h,phones,tile,seat=1) {
   const options=t?.kind==='station'?[tile+x+y*w]:[tile-w,tile+w,...(tile%w>0?[tile-1]:[]),...(tile%w<w-1?[tile+1]:[])];
   const c=cook(v,seat),p=phones[seat-1];assert.ok(p);
   const goal=options.find(at=>level.tiles[at]?.kind==='floor');assert.ok(goal!==undefined,`Access to tile ${String(tile)}`);
-  const blocked=new Set(v.cooks.filter(other=>other.id!==c.id).map(other=>Math.floor(other.y)*w+Math.floor(other.x)));blocked.delete(goal);
+  for(const parked of v.cooks.filter(other=>other.id!==c.id&&Math.floor(other.y)*w+Math.floor(other.x)===goal)){
+    const parkedSeat=v.players.find(player=>player.id===parked.id)?.seat;assert.ok(parkedSeat);
+    const phone=phones[parkedSeat-1];assert.ok(phone);
+    const obstacles=coverageObstacles(v,parked.id);obstacles.add(goal);
+    /** @type {number[]|undefined} */ let route=undefined;
+    for(const [at,target] of level.tiles.entries())if(target.kind==='floor'&&!obstacles.has(at)){
+      try{route=floorRoute(level,parked,at,obstacles);if(route.length)break;}catch{/* Try another reachable parking tile. */}
+    }
+    assert.ok(route?.length,'Reachable parking tile away from station access');
+    await walkPoints(phone,async()=>cook(await view(h.host),parkedSeat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
+  }
+  const blocked=coverageObstacles(await view(h.host),c.id);assert.ok(!blocked.has(goal),'Standing tile is outside parked cooks and trolley path');
   const route=floorRoute(level,c,goal,blocked);
   await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
   const dx=tile%w-goal%w,dy=Math.floor(tile/w)-Math.floor(goal/w);
@@ -117,24 +132,47 @@ export default async function coverage(h) {
   /** @type {Error[]} */ const faults=[];const check=postconditions(h,faults);
   /** @type {Page[]} */ let phones=[];
   /** @type {Page[]} */ const pool=[];
+  let roomCrew=0,roomRefused=false;
+  const paceCreation=roomCreationPacer();
   /** @param {number} level @param {number} count @param {boolean} zeroStars */
   async function boot(level=0,count=4,zeroStars=false) {
     for(const p of [h.host,...phones])await resumeClock(p);
-    await h.newRoom();
-    for(const p of pool){if(await p.evaluate(()=>!!document.fullscreenElement))await p.evaluate(()=>document.exitFullscreen());await h.resetPhone(p);}
+    // Single-cook rounds add three next-round spectators; a new room keeps crew scaling at one.
+    let reuse=roomCrew===count&&count!==1&&!zeroStars;
+    if(reuse)try{
+      const leader=phones[0];assert.ok(leader);
+      if(await h.host.getByRole('main',{name:'Results',exact:true}).isVisible())await tvAction(h,leader,'Back to game picker');
+      else if(!await h.host.getByRole('main',{name:'Game picker',exact:true}).isVisible()){if(!await h.host.getByRole('dialog',{name:'Paused',exact:true}).isVisible())await tvAction(h,leader,'Menu');await tvAction(h,leader,'Quit to picker');}
+    }catch{h.note('Picker reuse failed; creating fresh room',1);reuse=false;}
+    if(!reuse){
+      if(roomRefused)throw Error('Room creation previously refused after paced retry');
+      let wait;while((wait=paceCreation(performance.now()))>0){h.note('DATA-005 fresh-room pacing ms',wait);await delay(wait);}
+      const failures=h.roomFailures.length;
+      try{await h.newRoom();}catch(error){if(h.roomFailures.slice(failures).some(f=>f.requests.filter(r=>r.status===429).length>=2))roomRefused=true;throw error;}
+      // createRound copies step: install the DEV observer before any game selection.
+      await h.host.evaluate(async paths=>{
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite dynamic module has the checked game-module contract.
+        const {tabaoRush}=/** @type {typeof import('../../games/tabao-rush/src/index')} */ (/** @type {unknown} */ (await import(paths.game)));
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite dynamic module has the checked observer contract.
+        const {observeCrossInputs}=/** @type {typeof import('../../games/tabao-rush/host/uat-observer')} */ (/** @type {unknown} */ (await import(paths.observer)));
+        Reflect.set(window,'t37InputAcks',observeCrossInputs(tabaoRush));
+      },{game:`/@fs${new URL('../../games/tabao-rush/src/index.ts',import.meta.url).pathname}`,observer:`/@fs${new URL('../../games/tabao-rush/host/uat-observer.ts',import.meta.url).pathname}`});
+      roomCrew=count;
+    }
+    if(!reuse){for(const p of pool){if(await p.evaluate(()=>!!document.fullscreenElement))await p.evaluate(()=>document.exitFullscreen());await h.resetPhone(p);}
     phones=await joinPhones(h,count,pool.slice(0,count));
-    for(const [i,p] of phones.entries())pool[i]=p;
+    for(const [i,p] of phones.entries())pool[i]=p;}
     await resizeViewport(h.host,{width:1920,height:1080});
-    if(zeroStars){const leader=phones[0];assert.ok(leader);await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');const card=h.host.locator('.tr-level-card').nth(level).locator('.tr-level-stars');await card.waitFor();assert.equal(await card.getAttribute('aria-label'),'0 of 3 stars','Read zero stars before earning any');await h.shot('zero-stars-before-round');await chooseLevel(h,leader,level);await readyPhones(phones,h.host);await enterLevelPlay(phones,h.host);}else await start(h,phones,level);
+    if(zeroStars){const leader=phones[0];assert.ok(leader);await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');const card=h.host.locator('.tr-level-card').nth(level).locator('.tr-level-stars');await card.waitFor();assert.equal(await card.getAttribute('aria-label'),'0 of 3 stars','Read zero stars before earning any');await h.shot('zero-stars-before-round');await chooseLevel(h,leader,level);await readyPhones(phones,h.host);await enterLevelPlay(phones,h.host);}else if(reuse){const leader=phones[0];assert.ok(leader);await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');await chooseLevel(h,leader,level);await readyPhones(phones,h.host);await enterLevelPlay(phones,h.host);}else await start(h,phones,level);
     const joined=await view(h.host);
     for(const [i] of phones.entries())assert.equal(joined.players.find(p=>p.name===`Cook ${String(i+1)}`)?.seat,i+1,'Phone join order matches cook seat');
-    if(count===1)for(let i=1;i<4;i++){const p=pool[i] ?? await h.newPhone();pool[i]=p;await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();await p.getByText('Watch until the next round',{exact:true}).waitFor({timeout:30000});}
+    if(count===1&&!reuse)for(let i=1;i<4;i++){const p=pool[i] ?? await h.newPhone();pool[i]=p;await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();await p.getByText('Watch until the next round',{exact:true}).waitFor({timeout:30000});}
     await assertClockRunning(h.host,'Live coverage round');
     await h.until(async()=>(await view(h.host)).phase==='play',{label:'Live play',timeoutMs:15000});
     if(count===4){
       const v=await view(h.host),w=v.level.width;
-      const candidates=v.level.tiles.flatMap((t,at)=>t.kind==='floor'?[at]:[]).filter(at=>[at-1,at+1,at-w,at+w].every(t=>v.level.tiles[t]?.kind==='floor'));
-      const occupied=new Set(v.cooks.map(c=>Math.floor(c.y)*w+Math.floor(c.x)));
+      const candidates=v.level.tiles.flatMap((t,at)=>t.kind==='floor'?[at]:[]).filter(at=>!coverageObstacles(v,'').has(at)).filter(at=>[at-1,at+1,at-w,at+w].every(t=>v.level.tiles[t]?.kind==='floor'));
+      const occupied=coverageObstacles(v,'');
       for(let seat=4;seat>=2;seat--){const c=cook(await view(h.host),seat),old=Math.floor(c.y)*w+Math.floor(c.x);occupied.delete(old);const at=candidates.find(t=>{if(occupied.has(t))return false;try{floorRoute(v.level,c,t,occupied);return true;}catch{return false;}});if(at===undefined)continue;const p=phones[seat-1];assert.ok(p);const route=floorRoute(v.level,c,at,occupied);await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(t=>({x:t%w+0.5,y:Math.floor(t/w)+0.5})));occupied.add(at);}
     }
   }
@@ -147,9 +185,9 @@ export default async function coverage(h) {
   }
   /** A real five-second rate sample, not a check of whether the clock was installed. */
   async function clock() {
-    await assertClockRunning(h.host,'Coverage clock');const before=await view(h.host),at=performance.now();await delay(5000);
+    await assertClockRunning(h.host,'Coverage clock');h.note('Clock sample host load average before',loadavg()[0] ?? 0);const before=await view(h.host),at=performance.now();await delay(5000);
     const after=await view(h.host),seconds=(performance.now()-at)/1000,rate=(after.tick-before.tick)/60/seconds;
-    h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
+    h.note('Clock sample host load average after',loadavg()[0] ?? 0);h.note('Clock sample ticks',after.tick-before.tick);h.note('Clock sample real seconds',seconds);h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
   }
   /** D-474: inspect actual drawn sprites after the entrance has settled.
    * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name */
@@ -301,10 +339,12 @@ export default async function coverage(h) {
     await boot();const v=await view(h.host),tile=v.level.tiles.findIndex((t,i)=>i<v.level.width&&t.kind==='station');assert.ok(tile>=0);await walk(h,phones,tile);
     const current=await view(h.host),c=cook(current),render=await observe(h.host);
     await check('Cook floor contact stays on floor',()=> { assert.equal(current.level.tiles[Math.floor(c.y)*current.level.width+Math.floor(c.x)]?.kind,'floor'); });
-    await check('Overlapping south fronts cover cook; faced north station stays behind',()=>{const parts=render.sprites.filter(s=>s.cook===c.id&&s.visible);assert.ok(parts.length>=2);const feet=projectY(c.y,current.level.height)*10;
-      const overlaps=(/** @type {SpriteObservation} */ f)=>parts.some(s=>f.x<s.x+s.width&&f.x+f.width>s.x&&f.y<s.y+s.height&&f.y+f.height>s.y);
-      const southern=render.fronts.filter(f=>f.visible&&f.row===Math.floor(c.y)+1&&overlaps(f));assert.ok(southern.length,'At least one directly south overlapping front');assert.ok(southern.every(f=>parts.every(s=>s.depth<f.depth)));
+    await check('Faced north station stays behind cook',()=>{const parts=render.sprites.filter(s=>s.cook===c.id&&s.visible);assert.ok(parts.length>=2);const feet=projectY(c.y,current.level.height)*10;
       const north=render.fronts.filter(f=>f.tile===tile&&f.visible);assert.ok(north.length);assert.ok(north.every(f=>f.depth<feet&&parts.every(s=>f.depth<s.depth)));});await evidence(h,'north-counter-depth');
+    const southTile=current.level.tiles.findIndex((t,at)=>t.kind==='station'&&Math.floor(at/current.level.width)===current.level.height-1&&t.facing===6);assert.ok(southTile>=0);
+    await walk(h,phones,southTile);const southView=await view(h.host),southCook=cook(southView),southRender=await observe(h.host);
+    await check('Overlapping south fronts cover cook',()=>{const parts=southRender.sprites.filter(s=>s.cook===southCook.id&&s.visible);assert.ok(parts.length>=2);
+      const southern=southRender.fronts.filter(f=>f.visible&&f.row===Math.floor(southCook.y)+1&&parts.some(s=>f.x<s.x+s.width&&f.x+f.width>s.x&&f.y<s.y+s.height&&f.y+f.height>s.y));assert.ok(southern.length,'At least one directly south overlapping front');assert.ok(southern.every(f=>parts.every(s=>s.depth<f.depth)));});await evidence(h,'south-counter-depth');
   });
   for(let index=0;index<6;index++)await scenario(`6.${String(index+1)} TR-036 rendered labels level ${String(index+1)}`,async()=>{
       await boot(index);const v=await view(h.host),labels=(await observe(h.host)).labels;

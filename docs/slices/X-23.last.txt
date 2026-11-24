@@ -1,0 +1,17 @@
+X-23 round 2/3 — NET-001, NET-002, CTRL-008 live assertion coverage.
+No git mutations, browser, DOM tests or UAT run. Batch UAT on main only (D-475).
+Fast-check logs: uat/evidence/X-23/round2/*-final.log and uat/evidence/X-23/round3/*-final.log (exit code at end).
+
+Run from main after integration, sequentially; reserve the logged ports first.
+export KAKI_PORT_WEB=6930 KAKI_PORT_SIGNAL=6931 KAKI_PORT_UAT=6932
+pnpm uat -- C-08-join-page --phones 8 --timeout-min 30 --max-mb 64 --out x23-8p
+pnpm uat -- T-09-cook-picker --phones 4 --timeout-min 20 --max-mb 32 --out x23-4p
+pnpm uat -- R-08-full-match --phones 1 --timeout-min 30 --max-mb 64 --out x23-1p
+R08_TEAMS=1 pnpm uat -- R-08-full-match --phones 8 --timeout-min 60 --max-mb 64 --out x23-8p
+pnpm uat -- P-07-full-match --phones 3 --timeout-min 40 --max-mb 24 --out x23-3p
+pnpm uat -- P-07-full-match --phones 8 --timeout-min 60 --max-mb 24 --out x23-8p
+pnpm uat -- C-29d-production-chip --production --phones 3 --timeout-min 60 --max-mb 32 --frames --out x23-3p
+
+Guards: C-08 needs eight phones; T-09 exactly four; R-08 one or eight,
+R08_TEAMS=1 only with eight; P-07 three or eight; C-29d exactly three and production.
+Review all stills and frame strips after the batch; these edits do not claim a live pass.

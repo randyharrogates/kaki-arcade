@@ -25,3 +25,18 @@ it('TR-010/TR-008 acknowledges applied edges and preserves simulation results',(
   game.step(state,createTick({frames:new Map([['p1',{held:1<<BUTTON.FACE_BOTTOM,pressed:0,released:0,age:0,seq:10,axes:[0,0]}]])}),STEP_MS);expect(acks.p1).toBe(1);
   game.step(state,createTick({frames:new Map([['p1',{held:1<<BUTTON.FACE_TOP,pressed:1<<BUTTON.FACE_TOP,released:0,age:0,seq:11,axes:[0,0]}]])}),STEP_MS);expect(acks['p1:triangle']).toBe(1);expect(acks.p1).toBe(1);
 });
+
+it('TR-010 observes refused Cross when installed before createRound copies step', async () => {
+  const {createRound}=await import('../src/rules/game');
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- preserve and restore the exact method under observation.
+  const original=tabaoRush.step;
+  try {
+    const read=lazyCrossInputs(tabaoRush);const acks=read();
+    const round=createRound();
+    const state=round.init(42,[{id:'p1',seat:1,name:'Cook',colour:'seat-1'}],{},EMPTY_SETUP);
+    const inputs=createTick({frames:new Map([['p1',{held:1<<BUTTON.FACE_BOTTOM,pressed:1<<BUTTON.FACE_BOTTOM,released:0,age:0,seq:9,axes:[0,0]}]])});
+    const expected=original(state,inputs,STEP_MS);
+    expect(round.step(state,inputs,STEP_MS)).toEqual(expected);
+    expect(acks.p1).toBe(1);
+  }finally{tabaoRush.step=original;}
+});

@@ -1,3 +1,4 @@
+import { installLiveSoak, sampleAgreement, saveLiveReplay } from './soak-live.mjs';
 import { openSync, writeSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -13,7 +14,7 @@ import { chooseLevel, view as cookView } from '../slices/T-17-one-level.mjs';
 const scenario = {
   name: 'X-08-soak',
   frameReason: 'D-385 development stability soak; frame budgets assessed separately in production',
-  inputReason: 'PERF-030 records every scripted press/release separately',
+  inputReason: 'NFR-REL, NET-005, PLAT-032, PERF-030 records every scripted press/release separately',
   feedbackReason: 'PERF-030 stability soak does not assess visual feedback',
   async afterCapture(h) { await h.shot('soak-host'); if (h.phones[0]) await h.shot('soak-phone', h.phones[0]); },
   async run(h, capture) {
@@ -28,7 +29,9 @@ const scenario = {
     if (!Number.isFinite(minutes) || minutes <= 0 || capture.build !== 'development' || h.maxPhones !== 8) throw Error('X-08 requires development, eight phones and positive KAKI_SOAK_MIN');
     const result = { elapsedMs: 0, warmupComplete: false, cycleBoundaries: true, allGames: process.env.KAKI_SOAK_GAMES === 'all', phones: 8, completedGames: /** @type {string[]} */ ([]), heap: /** @type {import('../../tools/perf/soak.ts').HeapSample[]} */ ([]), crashes: /** @type {string[]} */ ([]), inputs: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').InputObservation[]} */ ([])), views: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').ViewObservation[]} */ ([])) };
     capture.soak = result;
-    let step = 'initialise', currentGame = 'initialise';
+    const liveChecks = { requirements: ['NFR-REL', 'NET-005', 'PLAT-032', 'PERF-030'], agreement: /** @type {{seat:number,phase:string,matches:boolean,scoreChecked:boolean,gamePhase:string|null}[]} */ ([]), loss: /** @type {import('../../tools/perf/live-soak.ts').LossState[]} */ ([]), releases: /** @type {{seat:number,latencyMs:number|null,limitMs:number,hostSequenceAdvanced:boolean}[]} */ ([]), replay: /** @type {Awaited<ReturnType<typeof saveLiveReplay>>|null} */ (null) };
+    Object.assign(result, { liveChecks });
+    let step = 'NFR-REL / PERF-030 initialise', currentGame = 'initialise';
     const started = performance.now();
     const origin = performance.timeOrigin + started;
     // PERF-030: retain the epoch/elapsed mapping even for failed observations.
@@ -146,6 +149,7 @@ const scenario = {
         phaseObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-soak-phase'] });
       }));
     }
+    await bounded('install live soak', () => installLiveSoak(h.host, h.phones));
     await h.host.exposeFunction('__soakSessionError', (/** @type {string} */ message) => { if (watching) result.crashes.push(`host session error: ${message}`); });
     await bounded('install host DEV observer', () => h.host.evaluate(() => {
       const state = /** @type {State} */ ({ arm: null, sends: [], layouts: {}, views: {}, layoutTimes: {}, viewTimes: {}, completed: [], disconnected: false, offsetMs: 0 });
@@ -508,6 +512,10 @@ const scenario = {
         await h.host.evaluate(() => { Reflect.set(window, '__soakPressReceipts', []); });
         pending = observation;
         result.inputs[i]?.push(observation);
+        const beforeLossSeq = await bounded('read sequence before loss', () => h.host.evaluate(seat => {
+          const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLive'));
+          return /** @type {import('../../tools/perf/live-soak.ts').LiveBrowserState} */ (raw).frames[`seat-${String(seat)}`]?.seq ?? null;
+        }, i + 1));
         await target.evaluate(node => { Reflect.set(window, '__soakExpectedTarget', node); Reflect.set(window, '__soakDispatch', null); });
         const thumb = await h.thumbs(phone);
         try {
@@ -538,6 +546,15 @@ const scenario = {
         Object.assign(observation, { pressLayout: await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressLayout'))), game: currentGame, control: detail.control, target: detail.id, pressState });
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
+        if (!observed?.refusal && observed !== null && observed.appliedMs !== null && arm.continuous && currentGame === 'tabao-rush' && i < 3 && (observed.endedMs === undefined || times.up !== null && times.up + offset < observed.endedMs)) {
+          const latencyMs = observed.clearedMs === null ? null : observed.clearedMs - (times.up === null ? Infinity : times.up + offset);
+          const afterSeq = await bounded('read sequence after loss', () => h.host.evaluate(seat => {
+            const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLive'));
+            return /** @type {import('../../tools/perf/live-soak.ts').LiveBrowserState} */ (raw).frames[`seat-${String(seat)}`]?.seq ?? null;
+          }, i + 1));
+          const delta = beforeLossSeq === null || afterSeq === null ? 0 : (afterSeq - beforeLossSeq) & 65535;
+          liveChecks.releases.push({ seat: i + 1, latencyMs, limitMs: 8 * 1000 / 60, hostSequenceAdvanced: delta > 0 && delta < 32768 });
+        }
         Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, hostReleaseEvidenceMs: observed?.hostReleaseEvidenceMs, hostReleaseReceiptMs: observed?.hostReleaseReceiptMs, endedMs: observed?.endedMs, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
         if (releaseSkippedAtPhaseEnd(observation, observed?.endedMs)) {
           // Preserve the actual timings in skip evidence; never manufacture a clear receipt.
@@ -593,6 +610,7 @@ const scenario = {
     const phoneReceipts = Array.from({ length: 8 }, () => /** @type {{game:string,history:import('../../tools/perf/soak.ts').SoakPhoneRevision[]}[]} */ ([]));
     Object.assign(result, { phoneReceipts });
     async function views() {
+      liveChecks.agreement.push(...await bounded('sample agreement', () => sampleAgreement(h.host, h.phones)));
       const sends = await bounded('drain host sends', () => h.host.evaluate(() => window.__soak.sends.splice(0)));
       await Promise.all(h.phones.map(async (phone, i) => {
         const offset = await calibrate(phone, `phone-${String(i + 1)}`);
@@ -636,7 +654,11 @@ const scenario = {
         const game = games[gameIndex++ % games.length];
         if (!game) throw Error('Missing game');
         await start(game);
-        step = `${game}: gameplay`;
+        step = `NFR-REL / PERF-030 / NET-005 / PLAT-032 ${game}: gameplay`;
+        for (const [i, phone] of h.phones.entries()) await bounded('enable loss', () => phone.evaluate(active => {
+          const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLoss'));
+          const loss = /** @type {import('../../tools/perf/live-soak.ts').LossState} */ (raw); loss.active = active;
+        }, game === 'tabao-rush' && i < 3));
         enabledPhones.clear();
         const gameStart = performance.now(), counts = result.inputs.map(samples => samples.length);
         let completed = false;
@@ -647,6 +669,7 @@ const scenario = {
             if (!await inPlay()) break;
             await input(phone, i);
           }
+          liveChecks.agreement.push(...await bounded('sample agreement', () => sampleAgreement(h.host, h.phones)));
           if (!await inPlay()) {
             await h.until(async () => await bounded('wait for completion after play', () => h.host.evaluate(game => window.__soak.completed.includes(game), game)), { label: 'game completion after final screen', timeoutMs: 10000 });
             completed = true; break;
@@ -654,10 +677,12 @@ const scenario = {
           if (performance.now() >= nextViews && !await bounded('check completion before views', () => h.host.evaluate(() => window.__soak.completed.length > 0))) { await views(); nextViews = performance.now() + 10000; }
           await h.host.waitForTimeout(100);
         }
+        for (const phone of h.phones) await bounded('disable loss', () => phone.evaluate(() => { const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLoss')); /** @type {import('../../tools/perf/live-soak.ts').LossState} */ (raw).active = false; }));
         if (!completed) throw Error(`Game ${game} did not complete in 15 minutes`);
         if (enabledPhones.size !== 8) throw Error(`Game ${game}: no controller for whole play phase on phones ${h.phones.map((_, i) => enabledPhones.has(i) ? null : i + 1).filter(i => i !== null).join(', ')}`);
         if (result.inputs.some((samples, i) => samples.length === counts[i])) throw Error(`Game ${game} completed without inputs from every phone`);
         cycled.add(game); Object.assign(result, { cycleCompletedGames: [...cycled] });
+        if (game === 'peek-poker' && !liveChecks.replay) await bounded('save completed replay', () => saveLiveReplay(h.host, h.evidence)).then(replay => { liveChecks.replay = replay; }).catch((/** @type {unknown} */ e) => { diagnosticNotes.push(`PLAT-032: ${String(e)}`); });
         if (warmed) result.completedGames.push(game);
         step = `${game}: results`;
         if (!await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible()) await keyPress('Enter');
@@ -689,6 +714,7 @@ const scenario = {
       for (const [i, phone] of h.phones.entries()) await h.shot(`soak-failed-phone-${String(i + 1)}`, phone, undefined, false).catch(() => undefined);
     }
     finally {
+      if (!liveChecks.replay) await bounded('save replay', () => saveLiveReplay(h.host, h.evidence)).then(replay => { liveChecks.replay = replay; }).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`PLAT-032: ${String(error)}`); });
       clearInterval(progress);
       clearInterval(heapTimer);
       await heapPending.catch((/** @type {unknown} */ error) => { result.crashes.push(`Pending heap: ${String(error)}`); });
@@ -702,6 +728,8 @@ const scenario = {
       result.elapsedMs = performance.now() - (began || started);
       await views().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final views: ${String(error)}`); });
       await heap().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final heap: ${String(error)}`); });
+      for (const page of [h.host, ...h.phones]) await bounded('read unhandled rejections', () => page.evaluate(() => { const raw = /** @type {unknown} */ (Reflect.get(window, '__soakUnhandled')); return /** @type {string[]|undefined} */ (raw) ?? []; })).then(rows => result.crashes.push(...rows)).catch((/** @type {unknown} */ e) => { result.crashes.push(`Unhandled capture: ${String(e)}`); });
+      for (const phone of h.phones.slice(0, 3)) await bounded('read loss counters', () => phone.evaluate(() => { const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLoss')); const loss = /** @type {import('../../tools/perf/live-soak.ts').LossState|undefined} */ (raw); return loss ? [loss] : []; })).then(rows => liveChecks.loss.push(...rows)).catch((/** @type {unknown} */ e) => { result.crashes.push(`Loss capture: ${String(e)}`); });
       watching = false;
       stopLifecycle.forEach(stop => { stop(); });
       h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`CDP detach: ${String(error)}`); });

@@ -151,6 +151,12 @@ it('production frame runs explicitly leave development input budgets unassessed'
 
 it('PERF-030 is assessed and retained only for X-08-soak', async () => {
   const soak = {
+    liveChecks: {
+      agreement: Array.from({ length: 8 }, (_, i) => ({ seat: i + 1, phase: 'playing', gamePhase: 'scoreboard', scoreChecked: true, matches: true })),
+      loss: Array.from({ length: 3 }, () => ({ burstDropped: 5, frames: 12, dropped: 5, releaseDrops: 1, advances: 11, invalid: 0 })),
+      releases: [1, 2, 3].map(seat => ({ seat, latencyMs: 50, hostSequenceAdvanced: true, limitMs: 8 * 1000 / 60 })),
+      replay: { seed: 808, steps: 120, hostHash: 'same', nodeHash: 'same', file: 'PLAT-032-inputs.json.gz' },
+    },
     elapsedMs: 1800000, phones: 8, completedGames: ['tabao-rush', 'peek-poker', 'rabakz'], crashes: [],
     heap: Array.from({ length: 31 }, (_, i) => ({ elapsedMs: i * 60000, bytes: 1000 })),
     inputs: Array.from({ length: 8 }, () => [{ pressedMs: 0, appliedMs: 10, releasedMs: 100, clearedMs: 110 }]),
@@ -159,6 +165,7 @@ it('PERF-030 is assessed and retained only for X-08-soak', async () => {
   for (const name of ['test', 'X-08-soak']) {
     const report = await runScenario((_h, capture) => { capture.soak = soak; return Promise.resolve(); }, 600, false, { name, frameReason: 'stability only' }, 'development');
     expect(report?.assessments.find(a => a.id === 'PERF-030')?.status).toBe(name === 'test' ? 'not assessed' : 'pass');
+    if (name === 'X-08-soak') for (const id of ['NFR-REL', 'NET-005', 'PLAT-032']) expect(report?.assessments.find(a => a.id === id)?.status).toBe('pass');
     const stored = report?.measurements[0] as { soak: { inputs: { sidecar: string }; heap: unknown } };
     expect(stored.soak.heap).toEqual(soak.heap);
     const archived = JSON.parse(gunzipSync(readFileSync(stored.soak.inputs.sidecar)).toString()) as { soak: unknown };

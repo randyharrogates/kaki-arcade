@@ -1,10 +1,11 @@
+import { PLAYER_COLOURS } from '../../packages/ui/src/colour';
 import { postconditions } from '../../tools/uat/postconditions';
 import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel, stick } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
-/** Measure distinct header parts without treating parent/child containment as overlap.
+/** CTRL-008: measure distinct header parts without treating parent/child containment as overlap.
  * @param {Element} header
  */
 export function cookHeaderGeometry(header) {
@@ -72,7 +73,16 @@ export default async function cookPicker(h) {
       assert.deepEqual(enabled,['Back','Choose']);
     });
     }
-    await check(`D-431–434 cook-picker header ${String(size.width)}`, async () => {
+    await check(`CTRL-008 D-431–434 cook-picker header ${String(size.width)}`, async () => {
+      await check(`CTRL-008 seat, nickname and seat colour ${String(size.width)}`, async () => {
+        assert.equal(await leader.locator('.ka-controller-seat').innerText(), '1');
+        assert.equal(await leader.locator('.ka-controller-player strong').innerText(), 'Cook 1');
+        assert.equal(await leader.locator('.ka-controller-seat').evaluate((seat, colour) => {
+          const probe = document.createElement('span'); probe.style.backgroundColor = colour;
+          document.body.append(probe); const expected = getComputedStyle(probe).backgroundColor; probe.remove();
+          return getComputedStyle(seat).backgroundColor === expected;
+        }, PLAYER_COLOURS[0].colour), true);
+      });
       const geometry = await leader.locator('.ka-controller-header').evaluate(cookHeaderGeometry);
       await check(`cook header status ${String(size.width)}`, () => { assert.equal(geometry.status, 'Cap · ○ to take'); });
       await check(`cook header instructionFits ${String(size.width)}`, () => { assert.equal(geometry.instructionFits, true, JSON.stringify(geometry)); });
