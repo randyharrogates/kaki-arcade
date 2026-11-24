@@ -19,6 +19,7 @@ export interface Relation {
 }
 export interface FactSource {
   readonly url: string;
+  readonly finalUrl?: string;
   readonly quote: string;
   readonly tier: 1 | 2;
   readonly fetchedAt: string;

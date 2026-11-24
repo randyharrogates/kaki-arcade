@@ -1,0 +1,13 @@
+{
+  "exit": 0,
+  "counts": {
+    "accepted": 2,
+    "review": 12,
+    "rejected": 3,
+    "already-accepted": 0
+  },
+  "errors": [],
+  "bankFiles": 24,
+  "bankUnchanged": true,
+  "changedFiles": []
+}

@@ -1,0 +1,126 @@
+{
+  "counts": {
+    "accepted": 1,
+    "review": 0,
+    "rejected": 0,
+    "already-accepted": 0
+  },
+  "reasons": {},
+  "errors": [],
+  "candidates": [
+    {
+      "candidateId": "accepted",
+      "outcome": "accepted",
+      "faults": [],
+      "fact": {
+        "s": "kaki:amber-seed",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000001",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0006",
+        "type": "multiple-choice",
+        "prompt": "Which venue houses the amber seed exhibit?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000001",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "accepted"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:amber-seed",
+          "label": "Amber seed exhibit",
+          "aliases": [],
+          "type": "work"
+        },
+        {
+          "id": "kaki:orchid-gallery",
+          "label": "Orchid Gallery",
+          "aliases": [
+            "Orchid Hall"
+          ],
+          "type": "place"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "food-0001",
+            "prompt": "At a kopitiam, what do you get when you order kopi o?",
+            "cosine": 0,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "food-0003",
+            "prompt": "Which spice gives curry powder its yellow colour?",
+            "cosine": 0,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "food-0004",
+            "prompt": "Saffron comes from which part of the crocus flower?",
+            "cosine": 0,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "geo-0003",
+            "prompt": "What is the highest natural point in Singapore?",
+            "cosine": 0,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "geo-0004",
+            "prompt": "Counting overseas territories, which country spans the most time zones?",
+            "cosine": 0,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -18,7 +18,7 @@ it('uses local aliases without fetching, then recorded English Wikidata search',
   expect(result).toMatchObject({ entities: recorded.search.map((e) => ({ id: `wd:${e.id}`, label: e.label, description: e.description })) });
   expect(result).toHaveProperty('entities.0.id', 'wd:Q3114');
   expect(result).toMatchObject({ source: 'wikidata', entities: recorded.search.map((e) => ({ id: `wd:${e.id}` })) });
-  expect(fetch).toHaveBeenCalledWith('https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Canberra&language=en&format=json&type=item', { headers: { 'User-Agent': USER_AGENT } });
+  expect(fetch).toHaveBeenCalledWith('https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Canberra&language=en&format=json&type=item', { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
 });
 it('serialises concurrent starts at least one second apart per domain', async () => {
   let time = 0; const starts: number[] = [];
@@ -85,4 +85,11 @@ it('waits for each name to finish before resolving the next', async () => {
   const fetch = async (url: string) => { const name = new URL(url).searchParams.get('search') ?? ''; order.push(`start ${name}`); await Promise.resolve(); order.push(`end ${name}`); return { ok: true, json: () => Promise.resolve({ search: [] }) }; };
   await resolve(['first', 'second'], [], fetch, rate());
   expect(order).toEqual(['start first', 'end first', 'start second', 'end second']);
+});
+
+it('refuses Wikidata search redirects without reading the body', async () => {
+  const json = vi.fn();
+  const client = vi.fn((_url: string, init: { redirect?: string }) => { expect(init.redirect).toBe('manual'); return Promise.resolve({ ok: true, status: 302, json }); });
+  await expect(resolve('redirect', [], client, rate())).rejects.toThrow('Wikidata search failed');
+  expect(client).toHaveBeenCalledTimes(1); expect(json).not.toHaveBeenCalled();
 });

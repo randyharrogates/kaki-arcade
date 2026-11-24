@@ -2679,3 +2679,26 @@ Settled at the same time:
 - Errors charged to a candidate do not make the run exit 1.
 - An unapproved source gets only `source-domain`.
 - Under D-512's same-label rule, a candidate that names `kaki:canberra` while the bank holds `wd:Q3114` "Canberra" goes to review. Writers therefore resolve every entity with `facts:resolve` before writing a candidate, and the R-27 runbook says so.
+
+**D-514 · 2026-11-24 · Claude, integrator (D-345)** (RZ-029; R-27) — Every authoring batch runs in its own git worktree and branch (`batch/<batch-id>`), made from main. Intake writes the accepted questions on that branch. The branch merges to main only after Randy has marked the seeded sample (at least 30, or every accepted question if fewer) and the acceptance rule passes: no wrong answer in the sample. If any is wrong, the branch is not merged; the batch goes back for checking and is re-run. Batch questions are therefore never removed from main, and RZ-036's base bank is never at risk. Options: intake straight on main and remove a failed batch afterwards (removal from main, and it mixes with other work), a staging file outside src/questions (a second path for the build to understand), one branch per batch (chosen).
+
+**D-515 · 2026-11-24 · Claude, integrator (D-345; R-29/R-30 review)** (RZ-029; R-29, R-30) — The batch acceptance rule, made exact:
+- **The bound and the decision come from the seeded sample sheet only** (`review/<batch>.sample.json`). Exactly one recorded `human-review` verdict per sheet row counts. Other human-review lines (for example, on review-queue candidates) are ignored.
+- **`unsure` counts as wrong** (plan §4.6).
+- **The batch passes** when nothing sampled is wrong and either at least 30 were sampled, or the sample is a census of every accepted question (fewer than 30 accepted, all of them read). A census reports "census: all n read, none wrong" in place of the bound. This is D-514's rule, and the code follows it.
+- **Integrity:**
+  - the batch's current accepted count must equal the sheet's, or `bound` refuses;
+  - a batch with no accepted questions is refused;
+  - the sample order uses code-point sorting, so the same seed draws the same questions on any machine;
+  - sheets compare only the question, fact, sources and verdicts, not graph neighbours.
+- **The reviewer name** is trimmed and must be a plain name. It may not equal the batch's writer or any model already in that batch's verdict file, so an agent cannot mark its own sheet.
+- **Audit `--refetch`** fetches only approved domains. Like intake, it never follows a redirect off the approved list (shared fix with R-26 round 4).
+- **A real audit output goes in `content/rabakz/review/`**; development and evidence runs go in `uat/evidence/`.
+
+**D-516 · 2026-11-24 · Claude, integrator (D-345; RZ-036)** (RZ-028, RZ-036; R-28) — Base light facts are linked to their questions through `content/rabakz/facts/base-links.json` (`{questionId: factId}`). Nothing is written into the base question files, which stay byte-for-byte as they were at `0e852d47`. Rules:
+- only ids in the base manifest may appear in the file;
+- a question may not have both a link and a `factId`;
+- the build treats a link exactly like a `factId` for the repeat, conflict, variant and type checks, with D-502's base exemptions.
+Options: write `factId` into the base files (an edit to files RZ-036 protects, though it does not change the built bank), or a separate link file (chosen). Picture questions ("Which food is shown?") test recognising an image, not a fact; they are linked only when the picture names a fact-shaped thing (a dish, a species, a place) as `depicts`-style knowledge, otherwise left unlinked (a warning only, D-502).
+
+**D-517 · 2026-11-24 · Claude, integrator (D-345; amends D-515's wording)** (RZ-029; R-29) — The reviewer name may not equal the batch's writer or any model that gave a machine verdict in that batch (entailment, corroboration, distractors, blind-solve). Earlier `human-review` lines are not machine verdicts, so Randy can record review-queue verdicts and the sample under his own name. Recording a sample row is refused only when that same sheet row was already recorded (matched through `sampleQuestion`); a human-review line written earlier on the same candidate for the review queue does not block it. Every fetch the tools make (source pages, Wikidata claims, Wikidata search) uses `redirect: 'manual'`. Wikidata endpoints follow no redirect at all: a 3xx is a fault.

@@ -6,7 +6,7 @@ import { promptKey } from '../../src/text';
 import { localResolve } from './graph';
 
 export const USER_AGENT = 'KakiArcadeRabakzTools/0.1';
-export type Fetch = (url: string, init: { headers: Record<string, string> }) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
+export type Fetch = (url: string, init: { headers: Record<string, string>; redirect?: 'manual' }) => Promise<{ status?: number; headers?: { get(name: string): string | null }; ok: boolean; json(): Promise<unknown> }>;
 const defaultDir = pathResolve(import.meta.dirname, '../../.facts-cache/ratelimit');
 function releaseLock(lock: string, token: string): void {
   try { if (readFileSync(lock, 'utf8') === token) unlinkSync(lock); }
@@ -48,8 +48,8 @@ export async function resolve(name: string | readonly string[], entities: readon
   url.search = new URLSearchParams({ action: 'wbsearchentities', search: name, language: 'en', format: 'json', type: 'item' }).toString();
   let client = clients.get(fetch);
   if (!client) { client = rate ? politeFetch(fetch, rate.now, rate.wait, rate.dir) : politeFetch(fetch); clients.set(fetch, client); }
-  const response = await client(url.href, { headers: { 'User-Agent': USER_AGENT } });
-  if (!response.ok) throw new Error('Wikidata search failed');
+  const response = await client(url.href, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+  if (!response.ok || (response.status !== undefined && response.status >= 300 && response.status < 400)) throw new Error('Wikidata search failed');
   const data = await response.json() as { search?: { id: string; label?: string; description?: string; aliases?: string[]; match?: { type: string; text: string } }[] };
   if (!Array.isArray(data.search)) throw new Error('Malformed Wikidata search response');
   const candidates = data.search.map((e) => ({ id: `wd:${e.id}`, label: e.label ?? e.id, description: e.description ?? '', exactLabel: promptKey(e.label ?? '') === promptKey(name), exactAlias: [...(e.aliases ?? []), ...(e.match?.type === 'alias' ? [e.match.text] : [])].some((a) => promptKey(a) === promptKey(name)) }));

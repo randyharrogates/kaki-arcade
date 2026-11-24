@@ -21,7 +21,11 @@
     "facts:similar": "node --import ./scripts/register.ts scripts/facts.ts similar",
     "facts:explain": "node --import ./scripts/register.ts scripts/facts.ts explain",
     "facts:distractors": "node --import ./scripts/register.ts scripts/facts.ts distractors",
-    "facts:calibrate": "node --import ./scripts/register.ts scripts/facts.ts calibrate"
+    "facts:calibrate": "node --import ./scripts/register.ts scripts/facts.ts calibrate",
+    "facts:sample": "node --import ./scripts/register.ts scripts/facts/review-cli.ts sample",
+    "facts:record-review": "node --import ./scripts/register.ts scripts/facts/review-cli.ts record-review",
+    "facts:bound": "node --import ./scripts/register.ts scripts/facts/review-cli.ts bound",
+    "facts:audit": "node --import ./scripts/register.ts scripts/facts/review-cli.ts audit"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.3.2"

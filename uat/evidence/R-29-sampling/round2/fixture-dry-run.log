@@ -1,0 +1,16 @@
+19:31  5 users, load averages: 2.97 3.28 4.95
+Command: ['pnpm', '--filter', '@kaki/content-rabakz', 'facts:intake', 'fixtures/intake/candidates.json', '--batch', 'r26-fixture', '--today', '2026-11-24', '--dry-run', '--http-fixtures', 'fixtures/http', '--verdicts', 'fixtures/intake/verdicts/r26-fixture.jsonl']
+$ node --import ./scripts/register.ts scripts/facts/intake-cli.ts fixtures/intake/candidates.json --batch r26-fixture --today 2026-11-24 --dry-run --http-fixtures fixtures/http --verdicts fixtures/intake/verdicts/r26-fixture.jsonl
+{
+  "exit": 0,
+  "counts": {
+    "accepted": 2,
+    "review": 12,
+    "rejected": 3,
+    "already-accepted": 0
+  },
+  "errors": [],
+  "bankFiles": 24,
+  "bankUnchanged": true,
+  "changedFiles": []
+}

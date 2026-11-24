@@ -1,0 +1,9 @@
+{
+  "batch": "r26-fixture",
+  "sampled": 1,
+  "wrong": 0,
+  "upper95": 0.95,
+  "rule": "At least 30 sampled; any wrong means the whole batch goes back.",
+  "outcome": "insufficient sample"
+}
+Exit: 0

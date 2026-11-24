@@ -343,3 +343,40 @@ it('re-evaluates a dependent entity after its introducing candidate fails prefli
   expect(dependent?.outcome).toBe('review');
   expect(dependent?.faults).toContainEqual({ check: 'entity-unknown', reason: 'subject or object entity is undeclared', outcome: 'review' });
 });
+
+it('fails closed on Wikidata error and malformed bodies while preserving recorded claims and no-claim responses', () => {
+  const dir = copy(); const c = candidates.find((c) => c.candidateId === 'wikidata-mismatch'); if (!c) throw new Error('Missing fixture');
+  const graph = loadGraph(dir); const context = readInput(packagePaths(dir));
+  const run = (claims: unknown) => evaluate(c, graph, { ...observation(c), claims }, passes(c), context, '2026-11-24', 'new-0001', 'fact-000001', hash);
+  for (const body of [{ error: { code: 'bad' }, claims: {} }, null, [], 'bad', {}, { claims: [] }, { claims: null }, { claims: { P36: 'x' } }, { claims: { P36: {} } }, { claims: { P36: [{}] } }, { claims: { P36: [] } }]) {
+    expect(run(body).faults.some((f) => f.check === 'wikidata-fetch')).toBe(true);
+    expect(run(body).outcome).toBe('review');
+  }
+  expect(run({ claims: {} }).faults.filter((f) => f.check.startsWith('wikidata'))).toEqual([]);
+  expect(run(JSON.parse(readFileSync(join(recordings, 'wikidata-claims-Q408-P36.recorded.json'), 'utf8')) as unknown).faults.some((f) => f.check === 'wikidata-mismatch')).toBe(true);
+});
+
+it('uses the shared redirect-safe page fetch and stores the final URL in accepted evidence', async () => {
+  const dir = copy(); const c = first(); keepVerdicts(dir, [c.candidateId]); const dependencies = deps(dir);
+  const start = c.sources[0]?.url; if (!start) throw new Error('Missing source');
+  const target = new URL('/redirected-fixture', start).href; const calls: string[] = [];
+  const out = await intake([c], { bank: dir, batch: 'r26-fixture', today: '2026-11-24', dryRun: true }, { ...dependencies, fetch: (url, init) => {
+    calls.push(url); expect(init.redirect).toBe('manual');
+    if (url === start) return Promise.resolve({ ok: false, status: 302, headers: { get: () => target }, json: () => Promise.resolve('') });
+    if (url !== target) throw new Error(`Unexpected URL ${url}`);
+    return dependencies.fetch(start, init);
+  } });
+  expect(calls).toEqual([start, target]); expect(out.counts.accepted).toBe(1);
+  expect(out.candidates[0]?.fact?.sources[0]).toMatchObject({ url: start, finalUrl: target });
+});
+
+it('refuses Wikidata claims redirects as wikidata-fetch faults', async () => {
+  const dir = copy(); const c = candidates.find((c) => c.candidateId === 'wikidata-mismatch'); if (!c) throw new Error('Missing fixture');
+  const dependencies = deps(dir); let claimsCalls = 0; const json = vi.fn();
+  const out = await intake([c], { bank: dir, batch: 'r26-fixture', today: '2026-11-24', dryRun: true }, { ...dependencies, fetch: (url, init) => {
+    if (url.includes('wbgetclaims')) { claimsCalls++; expect(init.redirect).toBe('manual'); return Promise.resolve({ ok: true, status: 302, json }); }
+    return dependencies.fetch(url, init);
+  } });
+  expect(claimsCalls).toBe(1); expect(json).not.toHaveBeenCalled();
+  expect(out.candidates[0]?.faults.some((f) => f.check === 'wikidata-fetch')).toBe(true);
+});

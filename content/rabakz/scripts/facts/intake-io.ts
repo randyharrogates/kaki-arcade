@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, rea
 import { join, resolve } from 'node:path';
 import { buildBank } from '../../src/build';
 import type { SourceFile, SourceQuestion } from '../../src/schema';
+import { fetchSourcePage } from './source-page';
 import { approvedSource } from '../../src/facts';
 import type { FactQuestion } from '../../src/facts';
 import { duplicateJsonKey } from '../../src/text';
@@ -97,24 +98,23 @@ async function runIntakeSteps(input: unknown, options: IntakeOptions, dependenci
   const verdictPath = options.verdicts ?? join(paths.facts, 'verdicts', `${options.batch}.jsonl`);
   const verdictData = parseVerdicts(existsSync(verdictPath) ? readFileSync(verdictPath, 'utf8') : '', ids);
   const rawFetch: Fetch = dependencies.fetch ?? (options.fixtures ? fixtureFetch(options.fixtures) : async (url, init) => {
-    const response = await fetch(url, init); return { ok: response.ok, json: async () => response.text() };
+    const response = await fetch(url, init); return { status: response.status, headers: response.headers, ok: response.ok, json: async () => response.text() };
   });
   // Dry runs share the bank limiter; timestamps are not bank data.
   const rate = dependencies.rate;
   const cacheDir = join(options.bank, '.facts-cache');
   const client = rate ? politeFetch(rawFetch, rate.now, rate.wait, rate.dir) : politeFetch(rawFetch, undefined, undefined, join(cacheDir, 'ratelimit'));
-  const pages = new Map<string, { text?: string; error?: string }>();
+  const pages = new Map<string, { text?: string; error?: string; finalUrl?: string }>();
   const fetchData = async (url: string): Promise<unknown> => {
-    const response = await client(url, { headers: { 'User-Agent': USER_AGENT } });
-    if (!response.ok) throw new Error('HTTP fetch failed (non-2xx)');
+    const response = await client(url, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+    if (!response.ok || (response.status !== undefined && response.status >= 300 && response.status < 400)) throw new Error('HTTP fetch failed (non-2xx)');
     return response.json();
   };
   for (const c of candidates) for (const source of c.sources) {
     if (pages.has(source.url) || !approvedSource(source.url, graph.registry.sources)) continue;
     try {
-      const body = await fetchData(source.url);
-      if (typeof body !== 'string') throw new Error('Page response is not text');
-      const text = extractText(body); pages.set(source.url, { text });
+      const { body, ...metadata } = await fetchSourcePage(source.url, graph.registry.sources, client);
+      const text = extractText(body); pages.set(source.url, { text, ...metadata });
       mkdirSync(join(cacheDir, 'pages'), { recursive: true }); writeFileSync(join(cacheDir, 'pages', hash(source.url)), body);
     } catch (e) { pages.set(source.url, { error: e instanceof Error ? e.message : String(e) }); }
   }

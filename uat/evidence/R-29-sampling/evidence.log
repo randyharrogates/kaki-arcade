@@ -1,0 +1,5 @@
+19:08  5 users, load averages: 2.92 3.98 11.63
+Command: ['node', '--import', './content/rabakz/scripts/register.ts', '/tmp/r29-evidence.ts']
+Fixture intake accepted 1; sample, record-review, bound and refetch audit exited 0.
+
+Exit: 0

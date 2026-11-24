@@ -24,7 +24,7 @@ export interface Candidate {
 export interface Fault { readonly check: string; readonly reason: string; readonly outcome: 'review' | 'rejected' }
 export interface Verdict { readonly question: string; readonly check: string; readonly model: string; readonly verdict: 'pass' | 'fail' | 'unsure'; readonly reason: string; readonly at: string }
 export interface Observation {
-  readonly pages: ReadonlyMap<string, { readonly text?: string; readonly error?: string }>;
+  readonly pages: ReadonlyMap<string, { readonly text?: string; readonly error?: string; readonly finalUrl?: string }>;
   readonly claims?: unknown;
   readonly claimsError?: string;
   readonly similarity: Awaited<ReturnType<typeof similar>>;
@@ -93,7 +93,7 @@ export function extractText(html: string): string {
   }).replace(/\s+/g, ' ').trim();
 }
 export const quoteFound = (text: string, quote: string): boolean => Boolean(quote.trim()) && normaliseQuote(text).includes(normaliseQuote(quote));
-/** Undefined means no usable claims; an empty/missing property is deliberately not a fault. */
+/** Extract current values; evaluation separately rejects malformed property payloads. */
 export function currentClaimValues(data: unknown, property: string): string[] | undefined {
   if (!record(data) || !record(data.claims) || !Array.isArray(data.claims[property])) return undefined;
   const claims = data.claims[property].filter(record);
@@ -150,7 +150,7 @@ export function evaluate(c: Candidate, graph: Graph, observation: Observation, v
     if (page?.error || page?.text === undefined) fault('source-fetch', `${s.url}: ${page?.error ?? 'not fetched'}`);
     else {
       if (!quoteFound(page.text, s.quote)) fault('source-quote', `${s.url}: quote not found`);
-      sources.push({ ...s, tier: approved.tier, fetchedAt: today, sha256: hash(page.text) });
+      sources.push({ ...s, ...(page.finalUrl ? { finalUrl: page.finalUrl } : {}), tier: approved.tier, fetchedAt: today, sha256: hash(page.text) });
     }
   }
   if (!approvals.some((s) => s?.tier === 1) && new Set(approvals.filter((s) => s?.tier === 2).map((s) => s?.org)).size < 2) fault('source-tier', 'needs tier 1 or two different organisations');
@@ -175,7 +175,11 @@ export function evaluate(c: Candidate, graph: Graph, observation: Observation, v
   if (graph.questions.filter((q) => q.category === c.question.category && optionKey(q.answer) === optionKey(c.question.answer)).length >= 3) fault('answer-cap', c.question.answer);
   const property = graph.registry.relations[fact.p]?.wikidata;
   if (property && fact.s.startsWith('wd:')) {
-    if (observation.claimsError) fault('wikidata-fetch', observation.claimsError);
+    if (observation.claimsError || !record(observation.claims) || 'error' in observation.claims || !record(observation.claims.claims)) fault('wikidata-fetch', observation.claimsError ?? 'Malformed Wikidata claims response');
+    if (record(observation.claims) && record(observation.claims.claims) && property in observation.claims.claims) {
+      const entries = observation.claims.claims[property];
+      if (!Array.isArray(entries) || !entries.length || entries.some((entry: unknown) => !record(entry) || !currentClaimValues({ claims: { [property]: [{ ...entry, rank: 'preferred' }] } }, property))) fault('wikidata-fetch', 'Malformed Wikidata claim values');
+    }
     const values = currentClaimValues(observation.claims, property);
     const object = 'entity' in fact.o ? fact.o.entity : fact.o.value;
     if (values && !values.some((v) => optionKey(v) === optionKey(object))) fault('wikidata-mismatch', `current: ${values.join(', ')}; proposed: ${object}`);

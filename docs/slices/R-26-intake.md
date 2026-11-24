@@ -302,3 +302,49 @@ All five round-3 items are addressed. No new decision is requested beyond D-513.
 Integrator review remains pending; logs are left in the requested round-3 folder.
 
 Review: clean (Claude reviewer, Opus, 2026-11-24, round 2 re-review; round 3 N1–N5 checked by the integrator: real Wikipedia lead extracts with no space before punctuation; only the authorised span/em assertion changed)
+
+
+## Round 4 (security)
+
+RZ-027–029, RZ-036. Changed/deleted existing files were backed up before editing
+in `/tmp/claude-502-r2930-r2-pre/` and `/tmp/claude-502-r26-r4-pre/`.
+
+`source-page.ts` is the single redirect-safe source-page function used by intake
+and audit refetch. Requests use manual redirects; every hop passes through the
+polite limiter. Only HTTPS targets approved for the same organisation and same or
+better tier are followed, with at most three hops. Refused redirects name the target
+in a source-fetch reason. Intake persists `finalUrl` beside the original source;
+audit reports changed final URLs beside their original URLs without editing facts.
+
+The Wikidata gate fails closed for error bodies, non-objects and missing/non-object
+claims. Well-formed claims lacking the property remain no fault. Existing recorded
+Q408/P36 selection and mismatch assertions are preserved. Tests cover all five
+requested redirect cases, tier regression, hop limiting, malformed/error/no-claim
+bodies, recorded claims and intake/audit integration with final URL evidence.
+
+Logs: `content/rabakz/.r26-logs/round4/`; shared check logs are linked from checks.txt.
+Offline real-MiniLM fixture dry-run exits 0 with unchanged 2 accepted, 12 review,
+3 rejected and no report errors. All 24 source/fact hashes are unchanged; compact
+outcomes and the hash comparison are saved there. TypeScript build/full checks,
+ESLint and real-bank build exit 0. Bank: 0 errors, 35 existing warnings, no new
+warnings; aggregate hash
+`49ded74f93c6e20cdad83951ed8756046bcbb6e7b08add5c378923bcdde215dc`.
+Final explicit tests include intake and CLI tests after the last code edit; exact
+counts and exit are in `.r29-logs/round2/tests.log`. All checks start below load 8,
+with the prescribed workers/browser exclusion for Vitest.
+
+Close-out: security changes ready for independent review. No existing intake
+assertion changed. Requests: the combined R-29 empty-batch assertion conflict
+is documented in its Round 2 section. No git, install or pnpm verify commands used.
+
+Round 3 follow-up (items 3–6, D-517): manual Wikidata claims/search redirects fail
+closed; malformed present claim values are wikidata-fetch faults; Node real-fetch
+loopback coverage checks exposed 302/Location without following; unparseable source
+Locations name the raw target in source-fetch refusals. Backups and final check logs
+are in `/tmp/claude-502-r2930-r3-pre/` and `content/rabakz/.r29-logs/round3/`.
+The earlier R-29 empty-batch assertion conflict was resolved by the integrator under D-515.
+Loopback test execution is blocked here by `listen EPERM ... 127.0.0.1`; the enabled
+test is left for the integrator. All other 189 tests pass; final logs distinguish
+the full run from the passing sandbox-supported run. Bank hash matches, 0 errors.
+
+Round 4 (security) review: clean with R-29/R-30 (same reviewer, 2026-11-24).

@@ -1,0 +1,13 @@
+19:44  5 users, load averages: 5.96 4.53 4.65
+COMMAND: ['pnpm', 'exec', 'vitest', 'run', 'content/rabakz/scripts/facts/review.test.ts', 'content/rabakz/scripts/facts/source-page.test.ts', 'content/rabakz/scripts/facts/intake.test.ts', 'content/rabakz/scripts/facts/resolve.test.ts', 'content/rabakz/scripts/facts/cli.test.ts', 'content/rabakz/src/validate.test.ts', 'content/rabakz/src/build.test.ts', 'content/rabakz/scripts/build.test.ts', '--exclude', '**/*.dom.test.ts', '--testNamePattern', '^(?!.*Node fetch exposes a real 302).*']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+
+ Test Files  8 passed (8)
+      Tests  189 passed | 1 skipped (190)
+   Start at  19:44:17
+   Duration  23.54s (transform 319ms, setup 0ms, import 952ms, tests 45.12s, environment 1ms)
+
+
+EXIT CODE: 0

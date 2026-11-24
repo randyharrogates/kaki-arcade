@@ -1,0 +1,4 @@
+19:45  5 users, load averages: 5.08 4.49 4.63
+COMMAND: ['pnpm', 'exec', 'eslint', 'content/rabakz/scripts/facts/review-io.ts', 'content/rabakz/scripts/facts/review.test.ts', 'content/rabakz/scripts/facts/source-page.ts', 'content/rabakz/scripts/facts/source-page.test.ts', 'content/rabakz/scripts/facts/intake.ts', 'content/rabakz/scripts/facts/intake-io.ts', 'content/rabakz/scripts/facts/intake.test.ts', 'content/rabakz/scripts/facts/resolve.ts', 'content/rabakz/scripts/facts/resolve.test.ts']
+
+EXIT CODE: 0

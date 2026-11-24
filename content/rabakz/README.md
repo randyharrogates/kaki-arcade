@@ -351,3 +351,59 @@ extracted text. The hidden `--http-fixtures <dir>` option uses `intake-routes.js
 exact URLs to recorded status/body files and refuses unrecorded requests; it never uses
 live network. Hidden `--verdicts <file>` is allowed only beside `--http-fixtures`, for fixture evidence outside the real bank. `fixtures/intake/` includes explicitly synthetic source material and test
 verdicts; none of it is authorised as real question-bank content (D-505).
+
+## Sampling and the error bound
+
+RZ-029 review commands use the same `--bank <dir>` layout as intake. No real batch is
+added on this branch (D-505); exercise these commands against a fixture copy.
+
+- `pnpm facts:sample <batch> --n 30 --seed <seed>` samples only questions with that
+  `authoring.batch`, without replacement, using a seeded PRNG. It writes
+  `review/<batch>.sample.json` and a readable `.md`: prompt, options, keyed answer,
+  labelled fact, every quoted source and verdict. If n exceeds the accepted count,
+  all are taken and the command says so. Existing sheets are preserved; choose the
+  seed and sample size before generating the sheet.
+- Mark every JSON row's `mark` as `correct` or `wrong` and optionally fill in `note`.
+  `pnpm facts:record-review <sheet.json> --reviewer <name>` refuses unmarked rows,
+  altered sample evidence and duplicate reviews. It appends `human-review` verdicts
+  to `facts/verdicts/<batch>.jsonl`, keyed by the accepted question's candidate id
+  (question id fallback), without rewriting any existing line.
+- `pnpm facts:bound <batch>` prints sampled and wrong counts, the exact one-sided
+  95% Clopper–Pearson upper error bound, and the rule: **at least 30 sampled or every accepted question if fewer; any
+  wrong sends the whole batch back**. It records `review/<batch>.bound.json`.
+  Zero wrong out of 30, 60 and 100 gives approximately 9.503%, 4.870% and 2.951%.
+  A batch with no accepted questions is refused. A clean census below 30 passes as "census: all n read, none wrong", without a statistical bound. Counts come only from one recorded verdict per seeded sheet row; unsure counts as wrong, and a changed accepted count is refused.
+
+Review is a person's judgement; these tools do not supply marks or approve a real batch.
+The `.md` is for reading; record the marks in the JSON sheet.
+
+## Audit
+
+`pnpm facts:audit --today YYYY-MM-DD` writes `review/audit-<date>.json` with facts
+past `recheckBy`, questions on conflicting facts (including inverse conflicts), and
+base-against-base repeat/conflict warnings for Randy. It never edits questions,
+facts or verdicts (RZ-036). `--refetch` additionally checks each source URL using
+intake's polite fetch and readable-text/quote matching; HTTP failures, network
+failures and missing quotes are listed. No fetch occurs without `--refetch`.
+The hidden `--http-fixtures <dir>` uses intake's recorded URL routes and fails
+closed on an unrecorded URL. Tests use recordings, injected responses and a local HTTP redirect server.
+
+`pnpm stats --today YYYY-MM-DD` retains its existing report and appends distinct
+facts per category, questions with/without `factId`, facts with a tier-1 source,
+base/post-base questions and volatile facts due in the next 90 days (both dates
+inclusive; overdue facts appear in audit). Zero facts yields a 0/0, 0.0% share.
+Both commands accept `--bank <dir>`; only CLI wrappers default today's date, using
+Asia/Singapore. Build behaviour and generated bank formats are unchanged.
+
+All source-page, Wikidata claims and Wikidata search requests use manual redirects.
+Wikidata follows no redirects: every 3xx is a fetch/search fault. Source pages follow
+at most three HTTPS redirects, each approved for the original organisation and the
+same or better tier, with polite spacing at every hop. Missing, malformed or refused
+Locations produce a source-fetch reason. Intake preserves the original URL and stores
+`finalUrl` when a redirect changes it. Audit exposes these pairs in `fetchedSources`.
+Audit refuses unapproved URLs with `source-domain` before fetching; sources without a
+stored quote report `no quote recorded` rather than claim a successful quote match.
+Present malformed Wikidata claim properties are fetch faults; absent properties mean
+no claim. A sample recording is unique by `sampleQuestion`; queue human reviews do
+not block it. Reviewer names must differ from the writer and machine verdict models,
+but may match earlier human-review names (D-517).

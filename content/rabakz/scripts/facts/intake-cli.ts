@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { intake, readCandidates } from './intake-io';
 import type { IntakeDependencies } from './intake-io';
+import { todayDefault } from './date';
 import { SLUG_PATTERN } from '../../src/schema';
 
 export async function runIntake(args: readonly string[], dependencies: IntakeDependencies = {}): Promise<{ code: number; text: string }> {
@@ -15,7 +16,7 @@ export async function runIntake(args: readonly string[], dependencies: IntakeDep
       if (!['--batch', '--bank', '--today', '--http-fixtures', '--verdicts'].includes(key) || flags.has(key) || !value || value.startsWith('--')) return { code: 2, text: `Invalid option ${key}\n` };
       flags.set(key, value);
     }
-    const batch = flags.get('--batch'); const today = flags.get('--today') ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const batch = flags.get('--batch'); const today = flags.get('--today') ?? todayDefault();
     if (!file || file.startsWith('--') || !batch || !SLUG_PATTERN.test(batch) || !/^\d{4}-\d\d-\d\d$/.test(today) || !Number.isFinite(Date.parse(today)) || new Date(today).toISOString().slice(0, 10) !== today) return { code: 2, text: 'Usage: facts:intake candidates.json --batch ID [--dry-run] [--bank DIR] [--today YYYY-MM-DD]\n' };
     if (flags.has('--verdicts') && !flags.has('--http-fixtures')) return { code: 2, text: '--verdicts requires --http-fixtures\n' };
     const fixtures = flags.get('--http-fixtures'); const verdictFile = flags.get('--verdicts');
