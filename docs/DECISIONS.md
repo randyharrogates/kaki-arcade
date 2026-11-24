@@ -2673,7 +2673,7 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - shrink the status below 34, which D-489 forbids;
   - drop the check, which loosens it;
   - measure the same 5 px clearance on whichever axis separates the boxes.
-- **Choice:** the third. Status ink and the Remove button must be at least `space[5]` apart horizontally or vertically, and must never overlap. Every other PLAT-011 assertion is unchanged.
+- **Choice:** the third. Status ink and the Remove button must be at least `space[5]` apart horizontally or vertically, and must never overlap. Every other PLAT-011 assertion is unchanged. **Amended (X-28):** the lobby focus-ring gap against the status ink (`host-kick-layout.dom.test.ts`) uses the same two-axis separation, still including the ring's outline growth.
 
 **D-493 · 2026-11-25 · Claude** (rule 10; X-28 round 3b board https://claude.ai/artifact/R5rr4WPYNpjfhbNvgLs9n9): **the picker's Who's-in roster is a single row of stacked seat chips.**
 - **Context:** with reading text at 34 px (D-489) and the header fixed at 175.2 (D-165), the two-row roster left the stage 64.6 design px short of the ≥ 656 × 1.618 picture when eight players had joined.
@@ -2741,3 +2741,13 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - letting cooks overlap in the throat, which breaks TR-022's separation floor;
   - a sideways slide perpendicular to the stick, the usual "slide along what you bump" behaviour, at no more than walk speed and never with a component against the stick.
 - **Choice:** the sideways slide. While blocked, the cook may move only along the axis perpendicular to its stick (or along the stick when the way clears), never backwards. The reported `vx`, `vy` and facing equal the real displacement, so the walk animation matches the ground. TR-022's "at least six cross" and the 0.355 separation floor are unchanged.
+
+**D-499 · 2026-11-25 · Claude** (rule 10; X-28 round 7i review): **amends D-165 item 3. On the start screen, the heading has its own row, and the player count and controls hint wrap on a row below it.**
+- **Context:** with the in-game room chip in the header's right column (D-332, PLAT-034) and leader names up to 12 wide characters (PLAT-004; fixtures go to 14), "<name> starts with ○" at 89 px collided with the count and hint ("8 of 8 players" was drawn over the heading).
+- **Options:**
+  - shrink the heading for long names only (`fitPickerHeading`), which varies the size and still collided at 14 W;
+  - put the count under the room chip, which the chip column has no room for;
+  - give the heading its own row at 55, with the count and hint on a wrapping row below.
+- **Choice:** the third. The start heading is 55 px (the display size), and the count leads the row below, followed by the hint. The header stays D-165's 175.2 with the 21 `.incoming` inset, and every text clears the chip.
+- **Scope:** the picker list keeps D-165's layout, with the count level with the first heading line.
+- **Error line:** it may wrap but is never cut off with an ellipsis.
