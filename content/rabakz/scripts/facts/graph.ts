@@ -6,6 +6,7 @@ import { optionKey, promptKey } from '../../src/text';
 export interface Graph {
   readonly registry: FactsRegistry;
   readonly questions: readonly FactQuestion[];
+  readonly verdictBatches?: Readonly<Record<string, readonly { readonly question: string; readonly [key: string]: unknown }[]>>;
   readonly verdicts?: readonly { readonly question: string; readonly [key: string]: unknown }[];
 }
 const sorted = <T extends { readonly id: string }>(items: T[]): T[] => items.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -86,5 +87,6 @@ export function explain(graph: Graph, questionId: string) {
   if (!question) throw new Error(`Unknown question: ${questionId}`);
   const fact = graph.registry.facts.find((f) => f.id === question.factId) ?? null;
   const nodes = fact ? new Set([fact.s, ...('entity' in fact.o ? [fact.o.entity] : [])]) : new Set<string>();
-  return { question, fact, sources: fact?.sources ?? [], verdicts: (graph.verdicts ?? []).filter((v) => v.question === questionId), neighbours: sorted(graph.registry.facts.filter((f) => f.id !== fact?.id && (nodes.has(f.s) || ('entity' in f.o && nodes.has(f.o.entity))))) };
+  const batchVerdicts = fact?.verdicts ? graph.verdictBatches?.[fact.verdicts] ?? (graph.verdicts ?? []).filter((v) => v.batch === fact.verdicts) : (graph.verdicts ?? []).filter((v) => v.question === questionId);
+  return { question, fact, sources: fact?.sources ?? [], verdicts: batchVerdicts.filter((v) => v.question === questionId || v.question === question.authoring?.candidateId), neighbours: sorted(graph.registry.facts.filter((f) => f.id !== fact?.id && (nodes.has(f.s) || ('entity' in f.o && nodes.has(f.o.entity))))) };
 }

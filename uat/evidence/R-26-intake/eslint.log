@@ -1,0 +1,2 @@
+18:23  5 users, load averages: 3.89 8.43 14.48
+Command: pnpm exec eslint content/rabakz/src/schema.ts content/rabakz/src/validate.ts content/rabakz/scripts/facts/intake.ts content/rabakz/scripts/facts/intake-io.ts content/rabakz/scripts/facts/intake-cli.ts content/rabakz/scripts/facts/intake.test.ts

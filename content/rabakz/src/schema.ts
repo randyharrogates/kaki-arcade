@@ -143,7 +143,7 @@ export interface Picture {
 export interface SourceQuestion {
   readonly factId?: string;
   readonly variantOf?: string;
-  readonly authoring?: { readonly batch: string; readonly writer: string };
+  readonly authoring?: { readonly batch: string; readonly writer: string; readonly candidateId?: string };
   /** Stable and unique across the bank. Never reused or changed once shipped. */
   readonly id: string;
   readonly type: QuestionType;

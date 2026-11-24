@@ -1,0 +1,37 @@
+PLAYWRIGHT_BROWSERS_PATH=/nonexistent VITEST_MAX_WORKERS=2 pnpm exec vitest run content/rabakz/scripts/facts/intake.test.ts -t 're-evaluates a dependent' --exclude '**/*.dom.test.ts'
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+stdout | content/rabakz/scripts/facts/intake.test.ts > re-evaluates a dependent entity after its introducing candidate fails preflight, with CLI success
+{"counts":{"accepted":0,"review":2,"rejected":0,"already-accepted":0},"reasons":{"build":1,"similar":1},"errors":[],"candidates":[{"candidateId":"accepted","outcome":"review","faults":[{"check":"build","reason":"authoring: introducer fault","outcome":"review"}],"fact":{"s":"kaki:x","p":"located-in","o":{"entity":"kaki:orchid-gallery"},"id":"fact-000001","sources":[{"url":"https://www.roots.gov.sg/r26-synthetic-fixture","quote":"The amber seed exhibit is housed in Orchid Gallery.","tier":1,"fetchedAt":"2026-11-24","sha256":"571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"}],"checkedAt":"2026-11-24","verdicts":"r26-fixture"},"question":{"id":"geo-0006","type":"multiple-choice","prompt":"Which venue houses the amber seed exhibit?","options":["Orchid Gallery","Maple Gallery","Cedar Gallery","Birch Gallery"],"answer":"Orchid Gallery","region":"general","difficulty":"easy","source":{"kind":"original","note":"Synthetic intake fixture, never a real bank addition."},"factId":"fact-000001","authoring":{"batch":"r26-fixture","writer":"fixture-writer","candidateId":"accepted"}},"entities":[{"id":"kaki:x","label":"Amber seed exhibit","aliases":[],"type":"work"},{"id":"kaki:orchid-gallery","label":"Orchid Gallery","aliases":["Orchid Hall"],"type":"place"}],"similarity":{"verdict":"ok","matches":[{"id":"food-0001","prompt":"At a kopitiam, what do you get when you order kopi o?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"food-0003","prompt":"Which spice gives curry powder its yellow colour?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"food-0004","prompt":"Saffron comes from which part of the crocus flower?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"geo-0003","prompt":"What is the highest natural point in Singapore?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"geo-0004","prompt":"Counting overseas territories, which country spans the most time zones?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"}]}},{"candidateId":"dependent","outcome":"review","faults":[{"check":"similar","reason":"geo-0006: cosine 0, sameQuestion","outcome":"review"}],"fact":{"s":"kaki:x","p":"located-in","o":{"entity":"kaki:second-hall"},"id":"fact-000002","sources":[{"url":"https://www.roots.gov.sg/r26-synthetic-fixture","quote":"The amber seed exhibit is housed in Orchid Gallery.","tier":1,"fetchedAt":"2026-11-24","sha256":"571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"}],"checkedAt":"2026-11-24","verdicts":"r26-fixture"},"question":{"id":"geo-0007","type":"multiple-choice","prompt":"Which hall created the amber seed exhibit in this fixture?","options":["Orchid Gallery","Maple Gallery","Cedar Gallery","Birch Gallery"],"answer":"Orchid Gallery","region":"general","difficulty":"easy","source":{"kind":"original","note":"Synthetic intake fixture, never a real bank addition."},"factId":"fact-000002","authoring":{"batch":"r26-fixture","writer":"fixture-writer","candidateId":"dependent"}},"entities":[{"id":"kaki:second-hall","label":"Second hall","aliases":[],"type":"place"}],"similarity":{"verdict":"review","matches":[{"id":"food-0001","prompt":"At a kopitiam, what do you get when you order kopi o?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"food-0003","prompt":"Which spice gives curry powder its yellow colour?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"food-0004","prompt":"Saffron comes from which part of the crocus flower?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"geo-0003","prompt":"What is the highest natural point in Singapore?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"geo-0004","prompt":"Counting overseas territories, which country spans the most time zones?","cosine":0,"overlap":0,"answerLeak":false,"signals":[],"verdict":"ok"},{"id":"geo-0006","prompt":"Which venue houses the amber seed exhibit?","cosine":0,"overlap":0.375,"answerLeak":false,"signals":["sameQuestion"],"verdict":"review"}]}}]}
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts (26 tests | 1 failed | 25 skipped) 1443ms
+   × re-evaluates a dependent entity after its introducing candidate fails preflight, with CLI success 1442ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > re-evaluates a dependent entity after its introducing candidate fails preflight, with CLI success
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:344:108
+    342|   console.log(JSON.stringify(result));
+    343|   expect(dependent?.outcome).toBe('review');
+    344|   expect(dependent?.faults.some((f) => f.check === 'entity-unknown' &&…
+       |                                                                                                            ^
+    345| });
+    346|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 skipped (26)
+   Start at  19:00:53
+   Duration  1.73s (transform 134ms, setup 0ms, import 176ms, tests 1.44s, environment 0ms)
+

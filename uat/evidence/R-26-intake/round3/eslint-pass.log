@@ -1,0 +1,1 @@
+pnpm exec eslint content/rabakz/scripts/facts/intake.ts content/rabakz/scripts/facts/intake-io.ts content/rabakz/scripts/facts/graph.ts content/rabakz/scripts/facts/intake.test.ts content/rabakz/scripts/facts/graph.test.ts

@@ -669,3 +669,8 @@ describe('answers given away by length', () => {
     ).toBeNull();
   });
 });
+
+it('rejects an authoring candidateId that traverses paths', () => {
+  const result = validateSourceFile('geography.json', { category: 'geography', title: 'Geography', questions: [multipleChoice({ authoring: { batch: 'batch', writer: 'writer', candidateId: '../x' } })] }, context);
+  expect(result.problems.some((p) => p.severity === 'error' && p.message.includes('candidateId'))).toBe(true);
+});

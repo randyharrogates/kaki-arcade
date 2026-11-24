@@ -1,0 +1,4 @@
+content/rabakz/scripts/facts/intake.test.ts
+content/rabakz/src/validate.test.ts
+content/rabakz/src/build.test.ts
+content/rabakz/scripts/build.test.ts

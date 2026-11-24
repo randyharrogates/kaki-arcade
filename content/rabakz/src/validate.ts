@@ -427,7 +427,7 @@ function validateQuestion(
   const extra = unknownFields(raw, QUESTION_FIELDS);
   if (extra.length > 0) report('unknown-field', `unknown field ${extra.join(', ')}`);
 
-  const metadata: { factId?: string; variantOf?: string; authoring?: { batch: string; writer: string } } = {};
+  const metadata: { factId?: string; variantOf?: string; authoring?: { batch: string; writer: string; candidateId?: string } } = {};
   for (const field of ['factId', 'variantOf'] as const) {
     if (raw[field] === undefined) continue;
     if (typeof raw[field] !== 'string' || !SLUG_PATTERN.test(raw[field]) || raw[field].length > LIMITS.id) {
@@ -436,10 +436,11 @@ function validateQuestion(
   }
   if (raw.authoring !== undefined) {
     const a = raw.authoring;
-    if (!isRecord(a) || unknownFields(a, ['batch', 'writer']).length > 0 ||
-        typeof a.batch !== 'string' || !a.batch.trim() || typeof a.writer !== 'string' || !a.writer.trim()) {
-      report('authoring', 'authoring must hold non-empty batch and writer strings only');
-    } else metadata.authoring = { batch: a.batch, writer: a.writer };
+    if (!isRecord(a) || unknownFields(a, ['batch', 'writer', 'candidateId']).length > 0 ||
+        typeof a.batch !== 'string' || !a.batch.trim() || typeof a.writer !== 'string' || !a.writer.trim() ||
+        (a.candidateId !== undefined && (typeof a.candidateId !== 'string' || !SLUG_PATTERN.test(a.candidateId)))) {
+      report('authoring', 'authoring needs batch and writer strings and optional candidateId slug');
+    } else metadata.authoring = { batch: a.batch, writer: a.writer, ...(typeof a.candidateId === 'string' ? { candidateId: a.candidateId } : {}) };
   }
 
   let type: QuestionType | null = null;

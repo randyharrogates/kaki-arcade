@@ -276,3 +276,78 @@ and country. Legacy value-kind `objectType` declarations remain supported. A mis
 value still raises `fact-object-type`; no new diagnostic code is introduced.
 
 Resolve accepts several names and returns every HTTP candidate with label, description and exact-label/alias flags. Exact label matches take precedence over alias matches in `exactMatches`; no first-hit selection is made. Domain request timestamps and exclusive locks live in `.facts-cache/ratelimit/` (stale locks expire after 30 seconds). Runtime errors exit 1 without usage; argument errors exit 2 with usage.
+
+## Intake
+
+`pnpm facts:intake candidates.json --batch batch-2026-11-24-a --today 2026-11-24`
+adds independently verified originals (RZ-027–029, RZ-036). Add `--dry-run` to print the
+same decisions without writing the bank or review queue. `--bank <dir>` selects another
+content/rabakz-shaped folder, with `src/questions/`, `facts/` (including `facts/verdicts/`) and `review/`.
+The default is this package. Only the CLI reads today's date; tests supply it explicitly.
+No LLM is called. MiniLM uses the existing offline model and similarity thresholds,
+including the **0.70 cosine floor** for answer-leak (D-510).
+
+The input is an array. Each candidate has a batch-unique slug `candidateId`, a `question`
+with the SourceQuestion fields except id (and the target `category`), an `authoring`
+record, a proposed `fact`, optional new `entities`, and quoted `sources`. `asOf` and
+`recheckBy` belong inside `fact` for volatile relations. For a deliberate variant add
+`variantOf` (an existing question id on the same fact) and a non-empty `variantReason`.
+For example (illustrative only; this is not a verified submission):
+
+```json
+[{
+  "candidateId": "australian-capital",
+  "question": {
+    "category": "geography", "type": "multiple-choice",
+    "prompt": "What is the capital of Australia?",
+    "options": ["Canberra", "Sydney", "Perth", "Darwin"], "answer": "Canberra",
+    "region": "general", "difficulty": "easy",
+    "source": {"kind": "original", "note": "Check: Wikipedia and independent corroboration."}
+  },
+  "authoring": {"batch": "batch-2026-11-24-a", "writer": "writer-model"},
+  "fact": {"s": "wd:Q408", "p": "capital", "o": {"entity": "wd:Q3114"}},
+  "entities": [
+    {"id": "wd:Q408", "label": "Australia", "aliases": [], "type": "country"},
+    {"id": "wd:Q3114", "label": "Canberra", "aliases": [], "type": "city"}
+  ],
+  "sources": [{"url": "https://en.wikipedia.org/wiki/Canberra",
+    "quote": "is the capital city of Australia and the largest population centre in the Australian Capital Territory"}]
+}]
+```
+
+This example needs a second organisation and independent verdicts before acceptance;
+it may also repeat a bank question. An object can instead be `{ "value": "1965",
+"kind": "year" }` (`year`, `number` or `text`). Entity labels and aliases resolve through
+the existing graph; intake never edits an existing entity to add aliases.
+
+The gates run in order, collecting all applicable faults:
+
+1. Existing question structure, lengths, all-ages rules and picture validation.
+2. Approved domains, polite file-backed fetching, readable text and literal quote matching.
+   Scripts, styles and noscript are removed; block and break tags become spaces, inline tags disappear, HTML5 entities decode once and
+   whitespace collapsed. Only whitespace and straight/curly quotes normalise for matching.
+   Tier 2 needs another organisation; HTTP and network failures fail the gate.
+3. Canonical graph repeats/inverses, conflicts, whole-bank (including OTDB) and batch
+   similarity, entity cap and correct-answer cap (three in the category).
+4. True graph objects, including inverse subjects and aliases, cannot be wrong options.
+5. Wikidata preferred claims, or normal claims without P582 when no preferred claims exist.
+   Deprecated claims never count. A mismatch goes to review; missing claims do not fail.
+6. `facts/verdicts/<batch>.jsonl`, validated line by line. `question` names the `candidateId`.
+   Entailment, distractors and blind-solve need independent passes; all-tier-2 sources also
+   need corroboration. `unsure` fails. Each record follows plan §4.6: `question`, `check`,
+   `model`, `verdict`, `reason`, `at`. Unknown candidate ids are report errors.
+7. Append new entities, sourced/dated facts, then accepted questions; record all other
+   candidates and faults in `review/<batch>.json`. The printed JSON report gives counts,
+   reasons and per-candidate outcomes. Graph repeats/inverses and cosine rejects are
+   `rejected`; other faults are `review`. Both appear in the review file.
+
+Question ids continue the category's own numeric sequence, excluding `pic-`; categories without in-house ids use `facts/id-prefixes.json`. Ids are checked against the entire bank and base manifest; fact ids continue `fact-NNNNNN`.
+Existing question objects and JSONL records are preserved literally. Accepted questions
+carry `factId` and `authoring: {batch, writer, candidateId}`; the batch/candidate pair makes
+reruns idempotent (`already-accepted`). Metadata stays out of generated game chunks.
+Dry runs share the real `.facts-cache/ratelimit/` folder. Apart from limiter timestamps, fetched pages are the sole persistent dry-run writes, under `.facts-cache/pages/<sha256(url)>`;
+no embedding index is written. Source evidence stores the supplied date and SHA-256 of
+extracted text. The hidden `--http-fixtures <dir>` option uses `intake-routes.json` to map
+exact URLs to recorded status/body files and refuses unrecorded requests; it never uses
+live network. Hidden `--verdicts <file>` is allowed only beside `--http-fixtures`, for fixture evidence outside the real bank. `fixtures/intake/` includes explicitly synthetic source material and test
+verdicts; none of it is authorised as real question-bank content (D-505).

@@ -14,6 +14,7 @@
     "build": "node --import ./scripts/register.ts scripts/build.ts",
     "stats": "node --import ./scripts/register.ts scripts/stats.ts",
     "import:otdb": "node --import ./scripts/register.ts scripts/import-otdb.ts",
+    "facts:intake": "node --import ./scripts/register.ts scripts/facts/intake-cli.ts",
     "facts:coverage": "node --import ./scripts/register.ts scripts/facts.ts coverage",
     "facts:resolve": "node --import ./scripts/register.ts scripts/facts.ts resolve",
     "facts:check-fact": "node --import ./scripts/register.ts scripts/facts.ts check-fact",

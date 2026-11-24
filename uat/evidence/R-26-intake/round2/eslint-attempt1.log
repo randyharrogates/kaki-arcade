@@ -1,0 +1,13 @@
+pnpm exec eslint content/rabakz/scripts/facts/intake.ts content/rabakz/scripts/facts/intake-io.ts content/rabakz/scripts/facts/intake-cli.ts content/rabakz/scripts/facts/intake.test.ts content/rabakz/scripts/facts/graph.ts content/rabakz/scripts/facts/graph.test.ts content/rabakz/scripts/facts/load.ts content/rabakz/scripts/facts/embeddings.ts content/rabakz/scripts/facts/html5-entities.ts content/rabakz/src/schema.ts content/rabakz/src/validate.ts content/rabakz/src/validate.test.ts
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/intake-io.ts
+  150:164  error  Unnecessary conditional, value is always truthy  @typescript-eslint/no-unnecessary-condition
+  174:10   error  Unnecessary conditional, value is always truthy  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/intake.test.ts
+  103:46   error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+  107:162  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+  110:166  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+✖ 5 problems (5 errors, 0 warnings)
+

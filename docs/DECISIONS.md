@@ -2652,3 +2652,30 @@ The graph's check-fact (D-504) remains the exact catch for reversed facts. Base-
 - `register.ts` rewrites `.ts` specifiers only for `.ts` callers;
 - `similar` takes an explicit `--answer` and repeatable `--option`, and returns `{verdict, matches}`, with the verdict the worst over the whole bank;
 - rate-limit state is kept in `content/rabakz/.facts-cache/ratelimit/` under a `wx` lock.
+
+**D-511 · 2026-11-24 · Claude, integrator (D-345; corrects D-510)** (RZ-028; R-25) — D-510's note on carry-over B misdescribed what R-25 built. There is no parent map in `types.json`; a relation's `objectType` may be one type or a list of types (`located-in` accepts `place`, `city` and `country`), as the R-25 slice note and README say. The code is right and D-510's wording is wrong. Options: change the code to a parent map (no gain; lists are explicit per relation), or correct the log (chosen).
+
+**D-512 · 2026-11-24 · Claude, integrator (D-345; R-26 review)** (RZ-027, RZ-028, RZ-029, RZ-036; R-26) — How intake settles what the R-26 review raised:
+- **Verdicts** live in `content/rabakz/facts/verdicts/<batch>.jsonl`, as plan §4 places everything under `facts/`. Intake keys them by the candidate's `candidateId`, because a question's id does not exist until it is accepted. `explain` matches either the question id or `authoring.candidateId` within the fact's batch. This amends plan §4.6.
+- **New ids** continue the category's own prefix, never `pic-` (pictures share one sequence across the bank). A category with no in-house ids takes the prefix in `facts/id-prefixes.json`, and every new id is checked against every id in the bank and the base manifest.
+- **Within a batch,** a candidate is compared for similarity with the bank and with the candidates accepted earlier in the same run, not with rejected ones.
+- **An explicit entity id is never replaced by a different entity** that shares its label. Different explicit ids with the same label are an `entity` fault for a person to settle (Georgia the country, Georgia the US state).
+- **Writes go entities, then facts, then questions,** so an interrupted run cannot leave a question pointing at no fact.
+- **A source whose domain is not approved is never fetched.**
+- **A preflight build error is charged to its own candidate,** and the rest are preflighted again.
+- **A verdict line for an unknown candidate stops the whole batch's acceptance,** because it means the verifier and the candidates file disagree; reasons are given separately (missing, fail, unsure, same model).
+- **A dry run shares the real rate limiter** (its timestamps are not bank data) and writes nothing else but fetched pages.
+- **`--today` defaults to the date in Asia/Singapore.**
+- **`facts:intake` has its own entry point** beside `scripts/facts.ts`.
+
+**D-513 · 2026-11-24 · Claude, integrator (D-345; R-26 re-review, extends D-512)** (RZ-027, RZ-028, RZ-029; R-26, R-27) — Text extraction for quote matching:
+- **Block-level and break tags** (p, div, br, hr, li, ul, ol, tr, td, th, table, h1–h6, section, article, header, footer, blockquote, dd, dt) become a space.
+- **Inline tags** (a, b, i, em, strong, span, sup, sub, abbr, small, code and any other inline tag) are removed with nothing in their place.
+Turning every tag into a space broke whole sentences on real Wikipedia pages: "…Capital Territory." came out as "Territory .", and "Canberra's" as "Canberra 's".
+
+Settled at the same time:
+- `explain` falls back to verdict rows keyed by the question id when a fact names no batch.
+- A candidate removed at preflight makes the rest of the batch be re-evaluated without it.
+- Errors charged to a candidate do not make the run exit 1.
+- An unapproved source gets only `source-domain`.
+- Under D-512's same-label rule, a candidate that names `kaki:canberra` while the bank holds `wd:Q3114` "Canberra" goes to review. Writers therefore resolve every entity with `facts:resolve` before writing a candidate, and the R-27 runbook says so.

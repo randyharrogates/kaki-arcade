@@ -24,7 +24,7 @@ export function cosine(a: Float32Array, b: Float32Array): number {
   }
   return aa && bb ? Math.max(-1, Math.min(1, dot / Math.sqrt(aa * bb))) : 0;
 }
-export async function bankVectors(bank: readonly SourceQuestion[], embedder: Embedder, dir: string): Promise<Float32Array[]> {
+export async function bankVectors(bank: readonly SourceQuestion[], embedder: Embedder, dir: string, readOnly = false): Promise<Float32Array[]> {
   const file = join(dir, `embeddings.${encodeURIComponent(embedder.model)}.json`);
   const cache = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) as Record<string, number[]> : {};
   const texts = bank.map((q) => embeddingText(q.prompt, q.answer));
@@ -36,7 +36,7 @@ export async function bankVectors(bank: readonly SourceQuestion[], embedder: Emb
     if (vectors.length !== batch.length) throw new Error('Embedder returned wrong vector count');
     batch.forEach(([hash], i) => { const vector = vectors[i]; if (!vector?.length || !Array.from(vector).every(Number.isFinite)) throw new Error('Invalid embedding'); cache[hash] = Array.from(vector); });
   }
-  if (missing.length) {
+  if (missing.length && !readOnly) {
     mkdirSync(dir, { recursive: true });
     const temp = `${file}.${String(process.pid)}.${randomUUID()}.tmp`;
     writeFileSync(temp, JSON.stringify(cache)); renameSync(temp, file);

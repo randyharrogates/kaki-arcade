@@ -1,0 +1,12 @@
+pnpm exec tsc -b tsconfig.build.json
+content/rabakz/scripts/facts/graph.test.ts(77,63): error TS2322: Type '{ verdicts: undefined; id: string; s: string; p: string; o: { readonly entity: string; } | { readonly value: string; readonly kind: "number" | "year" | "text"; }; sources: readonly FactSource[]; checkedAt?: string | null; asOf?: string | null; recheckBy?: string | null; }[]' is not assignable to type 'readonly Fact[]'.
+  Type '{ verdicts: undefined; id: string; s: string; p: string; o: { readonly entity: string; } | { readonly value: string; readonly kind: "year" | "number" | "text"; }; sources: readonly FactSource[]; checkedAt?: string | null; asOf?: string | null; recheckBy?: string | null; }' is not assignable to type 'Fact' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'verdicts' are incompatible.
+      Type 'undefined' is not assignable to type 'string'.
+content/rabakz/scripts/facts/intake-io.ts(204,43): error TS2375: Type 'FactQuestion | { source: QuestionSource | undefined; category: string; file: string; factId?: string; variantOf?: string; authoring?: { readonly batch: string; readonly writer: string; readonly candidateId?: string; }; ... 7 more ...; picture?: Picture; }' is not assignable to type 'FactQuestion' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Type '{ source: QuestionSource | undefined; category: string; file: string; factId?: string; variantOf?: string; authoring?: { readonly batch: string; readonly writer: string; readonly candidateId?: string; }; ... 7 more ...; picture?: Picture; }' is not assignable to type 'FactQuestion' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'source' are incompatible.
+      Type 'QuestionSource | undefined' is not assignable to type 'QuestionSource'.
+        Type 'undefined' is not assignable to type 'QuestionSource'.
+content/rabakz/scripts/facts/intake-io.ts(204,86): error TS2322: Type 'QuestionSource | undefined' is not assignable to type 'QuestionSource'.
+  Type 'undefined' is not assignable to type 'QuestionSource'.

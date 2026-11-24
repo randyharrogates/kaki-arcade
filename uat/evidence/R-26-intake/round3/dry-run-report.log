@@ -1,0 +1,1982 @@
+pnpm --filter @kaki/content-rabakz facts:intake fixtures/intake/candidates.json --batch r26-fixture --today 2026-11-24 --dry-run --http-fixtures fixtures/http --verdicts fixtures/intake/verdicts/r26-fixture.jsonl
+$ node --import ./scripts/register.ts scripts/facts/intake-cli.ts fixtures/intake/candidates.json --batch r26-fixture --today 2026-11-24 --dry-run --http-fixtures fixtures/http --verdicts fixtures/intake/verdicts/r26-fixture.jsonl
+{
+  "counts": {
+    "accepted": 2,
+    "review": 12,
+    "rejected": 3,
+    "already-accepted": 0
+  },
+  "reasons": {
+    "exists": 1,
+    "inverse-exists": 1,
+    "conflict": 2,
+    "similar": 1,
+    "answer-leak": 2,
+    "source-quote": 1,
+    "source-tier": 3,
+    "fact-tier": 2,
+    "source-domain": 1,
+    "fact-unsourced": 2,
+    "source-fetch": 1,
+    "wrong-option": 1,
+    "wikidata-mismatch": 1,
+    "verdict": 3,
+    "structure": 1
+  },
+  "errors": [],
+  "candidates": [
+    {
+      "candidateId": "accepted",
+      "outcome": "accepted",
+      "faults": [],
+      "fact": {
+        "s": "kaki:amber-seed",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000001",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0006",
+        "type": "multiple-choice",
+        "prompt": "Which venue houses the amber seed exhibit?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000001",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "accepted"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:amber-seed",
+          "label": "Amber seed exhibit",
+          "aliases": [],
+          "type": "work"
+        },
+        {
+          "id": "kaki:orchid-gallery",
+          "label": "Orchid Gallery",
+          "aliases": [
+            "Orchid Hall"
+          ],
+          "type": "place"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.516079604569135,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0010",
+            "prompt": "Which Singapore landmark is shown?",
+            "cosine": 0.3706627649772709,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.3370606141307268,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0061",
+            "prompt": "Which animal, plant or space object is shown?",
+            "cosine": 0.33534819741769945,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-fb56bc0b7bdd",
+            "prompt": "What is on display in the Madame Tussaud's museum in London?",
+            "cosine": 0.3292772812932196,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "repeat",
+      "outcome": "rejected",
+      "faults": [
+        {
+          "check": "exists",
+          "reason": "same fact as geo-0006",
+          "outcome": "rejected"
+        }
+      ],
+      "fact": {
+        "s": "kaki:amber-seed",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000002",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0007",
+        "type": "multiple-choice",
+        "prompt": "Which location is listed for catalogue entry AX-17?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000002",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "repeat"
+        }
+      },
+      "entities": [],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.6351459961132603,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.4830003356149715,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0027",
+            "prompt": "Which object or place is shown?",
+            "cosine": 0.3734799408004626,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.36455244280637406,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0061",
+            "prompt": "Which animal, plant or space object is shown?",
+            "cosine": 0.3493123139119406,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "capital-seed",
+      "outcome": "accepted",
+      "faults": [],
+      "fact": {
+        "s": "kaki:arven",
+        "p": "capital",
+        "o": {
+          "entity": "kaki:elora"
+        },
+        "id": "fact-000002",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0007",
+        "type": "multiple-choice",
+        "prompt": "What place is indexed under catalogue code BR-93?",
+        "options": [
+          "Elora",
+          "Minton",
+          "Riverton",
+          "Solton"
+        ],
+        "answer": "Elora",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000002",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "capital-seed"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:arven",
+          "label": "Arven Republic",
+          "aliases": [],
+          "type": "country"
+        },
+        {
+          "id": "kaki:elora",
+          "label": "Elora",
+          "aliases": [],
+          "type": "city"
+        },
+        {
+          "id": "kaki:minton",
+          "label": "Minton",
+          "aliases": [
+            "Mintown"
+          ],
+          "type": "city"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "otdb-893982e761e7",
+            "prompt": "Which one of these chassis codes are used by BMW 3-series?",
+            "cosine": 0.30188344212900825,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-d74651852e54",
+            "prompt": "Which chemical element, number 11 in the Periodic table, has the symbol Na?",
+            "cosine": 0.2805702863867978,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0027",
+            "prompt": "Which object or place is shown?",
+            "cosine": 0.2618937461145422,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-43560aa7488f",
+            "prompt": "What was the original name of the search engine \"Google\"?",
+            "cosine": 0.26082942493727457,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-3775dbd5e501",
+            "prompt": "In Les Misérables, who is Prison Code 24601?",
+            "cosine": 0.2588733732983239,
+            "overlap": 0.09090909090909091,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "inverse-repeat",
+      "outcome": "rejected",
+      "faults": [
+        {
+          "check": "inverse-exists",
+          "reason": "same fact as geo-0007",
+          "outcome": "rejected"
+        }
+      ],
+      "fact": {
+        "s": "kaki:elora",
+        "p": "capital-of",
+        "o": {
+          "entity": "kaki:arven"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which collection uses the internal catalogue code AX-17?",
+        "options": [
+          "Arven Republic",
+          "Boreal Republic",
+          "Coastal Republic",
+          "Delta Republic"
+        ],
+        "answer": "Arven Republic",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "inverse-repeat"
+        }
+      },
+      "entities": [],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0007",
+            "prompt": "What place is indexed under catalogue code BR-93?",
+            "cosine": 0.5663588216162284,
+            "overlap": 0.16666666666666666,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-2da605e3bef2",
+            "prompt": "How many books are in Euclid's Elements of Geometry?",
+            "cosine": 0.30273713345287595,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-d74651852e54",
+            "prompt": "Which chemical element, number 11 in the Periodic table, has the symbol Na?",
+            "cosine": 0.29371513505760743,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-6ac45d24b1c2",
+            "prompt": "When was the compact disc player first released?",
+            "cosine": 0.26841768730933807,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-03d6cccd1228",
+            "prompt": "The Electron computer was released in Britain during 1983 for the home computing market, by which company?",
+            "cosine": 0.252645654533689,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "conflict",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "conflict",
+          "reason": "conflicts with fact-000002",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:arven",
+        "p": "capital",
+        "o": {
+          "entity": "kaki:minton"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which town is the seat of the fictional Arven Republic?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "conflict"
+        }
+      },
+      "entities": [],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.5670525230104588,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.5230975851647016,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.34019610333673095,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-6680fbb835f9",
+            "prompt": "The towns of Brugelette, Arlon and Ath are located in which country?",
+            "cosine": 0.33702886273247507,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-3e5109cba096",
+            "prompt": "Named after the mallow flower, mauve is a shade of what?",
+            "cosine": 0.29017438247312566,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "near-verbatim",
+      "outcome": "rejected",
+      "faults": [
+        {
+          "check": "similar",
+          "reason": "geo-0003: cosine 0.9999999999999005, sameQuestion",
+          "outcome": "rejected"
+        },
+        {
+          "check": "answer-leak",
+          "reason": "sg-nat-0014: cosine 0.7804673905329476, answer-leak",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:near-verbatim",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "What is the highest natural point in Singapore?",
+        "options": [
+          "Bukit Timah Hill",
+          "Mount Faber",
+          "Bukit Batok Hill",
+          "Fort Canning Hill"
+        ],
+        "answer": "Bukit Timah Hill",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "near-verbatim"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:near-verbatim",
+          "label": "Fixture near-verbatim",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "reject",
+        "matches": [
+          {
+            "id": "geo-0003",
+            "prompt": "What is the highest natural point in Singapore?",
+            "cosine": 0.9999999999999005,
+            "overlap": 1,
+            "answerLeak": false,
+            "signals": [
+              "sameQuestion"
+            ],
+            "verdict": "reject"
+          },
+          {
+            "id": "sg-nat-0014",
+            "prompt": "Roughly how tall is Bukit Timah Hill?",
+            "cosine": 0.7804673905329476,
+            "overlap": 0,
+            "answerLeak": true,
+            "signals": [
+              "answer-leak"
+            ],
+            "verdict": "review"
+          },
+          {
+            "id": "sg-place-0008",
+            "prompt": "What does the Malay word 'bukit' mean, as in Bukit Timah and Bukit Batok?",
+            "cosine": 0.6419500150364441,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0040",
+            "prompt": "Fort Canning Hill was once known as Bukit Larangan. What does that mean?",
+            "cosine": 0.5655881188512828,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0037",
+            "prompt": "Singapore sits at the southern tip of which peninsula?",
+            "cosine": 0.5435768670378539,
+            "overlap": 0.125,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "answer-leak",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "answer-leak",
+          "reason": "sci-0003: cosine 0.7972197438958014, answer-leak",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:answer-leak",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "The Latin word aurum gave which metal its symbol Au?",
+        "options": [
+          "Gold",
+          "Silver",
+          "Copper",
+          "Iron"
+        ],
+        "answer": "Gold",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "answer-leak"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:answer-leak",
+          "label": "Fixture answer-leak",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "review",
+        "matches": [
+          {
+            "id": "sci-0003",
+            "prompt": "What is the chemical symbol for gold?",
+            "cosine": 0.7972197438958014,
+            "overlap": 0.1111111111111111,
+            "answerLeak": true,
+            "signals": [
+              "answer-leak"
+            ],
+            "verdict": "review"
+          },
+          {
+            "id": "otdb-83fe6d21d435",
+            "prompt": "Au on the Periodic Table refers to which element?",
+            "cosine": 0.7547398222861111,
+            "overlap": 0.09090909090909091,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-fb1f86dae267",
+            "prompt": "What is the elemental symbol for mercury?",
+            "cosine": 0.43455683716239324,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-6f6525c0cc04",
+            "prompt": "What planet is not named after a Greek or Roman god?",
+            "cosine": 0.3849325617587647,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-7f078b7cbaaf",
+            "prompt": "Which of these Elements is a metalloid?",
+            "cosine": 0.37956133608462966,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "quote-not-found",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "source-quote",
+          "reason": "https://en.wikipedia.org/wiki/Canberra: quote not found",
+          "outcome": "review"
+        },
+        {
+          "check": "source-tier",
+          "reason": "needs tier 1 or two different organisations",
+          "outcome": "review"
+        },
+        {
+          "check": "fact-tier",
+          "reason": "needs one tier 1 source or tier 2 sources on two different organisations, with matching tiers",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:quote-not-found",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Canberra",
+            "quote": "Canberra is the capital city of Australia",
+            "tier": 2,
+            "fetchedAt": "2026-11-24",
+            "sha256": "8b32f7be2f5a0a41c1ab063001973a85d6513966f2478e33f33ae9f357def197"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which venue has the copper shell exhibit?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "quote-not-found"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:quote-not-found",
+          "label": "Fixture quote-not-found",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.7025242085280106,
+            "overlap": 0.2857142857142857,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.4610968200575445,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-724bf4cd3b07",
+            "prompt": "What North American tourist attraction is served by the \"Maid of the Mist\" tour company?",
+            "cosine": 0.39996629076816864,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0010",
+            "prompt": "Which Singapore landmark is shown?",
+            "cosine": 0.38089736475349006,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-fb56bc0b7bdd",
+            "prompt": "What is on display in the Madame Tussaud's museum in London?",
+            "cosine": 0.3740279629358977,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "domain-not-listed",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "source-domain",
+          "reason": "https://unapproved.example/fixture",
+          "outcome": "review"
+        },
+        {
+          "check": "source-tier",
+          "reason": "needs tier 1 or two different organisations",
+          "outcome": "review"
+        },
+        {
+          "check": "fact-unsourced",
+          "reason": "needs a quoted approved source, checkedAt, fetchedAt and page sha256",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:domain-not-listed",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which venue stores the silver leaf archive?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "domain-not-listed"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:domain-not-listed",
+          "label": "Fixture domain-not-listed",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.7132053591815642,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.5149194062448881,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.36267499897157923,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0061",
+            "prompt": "Which animal, plant or space object is shown?",
+            "cosine": 0.3163280216549102,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0042",
+            "prompt": "National Gallery Singapore is housed in the former City Hall and which other building?",
+            "cosine": 0.30407203599440624,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "single-tier-two",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "source-tier",
+          "reason": "needs tier 1 or two different organisations",
+          "outcome": "review"
+        },
+        {
+          "check": "fact-tier",
+          "reason": "needs one tier 1 source or tier 2 sources on two different organisations, with matching tiers",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:single-tier-two",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://en.wikipedia.org/wiki/Canberra",
+            "quote": "is the capital city of Australia and the largest population centre in the Australian Capital Territory",
+            "tier": 2,
+            "fetchedAt": "2026-11-24",
+            "sha256": "8b32f7be2f5a0a41c1ab063001973a85d6513966f2478e33f33ae9f357def197"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which venue displays the glass fern collection?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "single-tier-two"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:single-tier-two",
+          "label": "Fixture single-tier-two",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.7152202291756444,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.49865450531017014,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.3157751073491771,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0027",
+            "prompt": "Which object or place is shown?",
+            "cosine": 0.2965312489569591,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-20ade79a3fa2",
+            "prompt": "Which year was the album \"Floral Shoppe\" by Macintosh Plus released?",
+            "cosine": 0.29014742661011717,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "fetch-failure",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "source-fetch",
+          "reason": "https://www.britannica.com/place/Canberra: HTTP fetch failed (non-2xx)",
+          "outcome": "review"
+        },
+        {
+          "check": "fact-unsourced",
+          "reason": "needs a quoted approved source, checkedAt, fetchedAt and page sha256",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:fetch-failure",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which venue holds the cedar bark collection?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "fetch-failure"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:fetch-failure",
+          "label": "Fixture fetch-failure",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.7052092749004184,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.41658370501171743,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0005",
+            "prompt": "What are the giant tree-like structures at Gardens by the Bay called?",
+            "cosine": 0.32357681722425163,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.3006258069146001,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-126a2567551e",
+            "prompt": "Which artist’s studio was known as 'The Factory'?",
+            "cosine": 0.28194581448755884,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "wrong-option",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "conflict",
+          "reason": "conflicts with fact-000002",
+          "outcome": "review"
+        },
+        {
+          "check": "wrong-option",
+          "reason": "Elora is also true",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:arven",
+        "p": "capital",
+        "o": {
+          "entity": "kaki:minton"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which venue stores the dusk stone collection?",
+        "options": [
+          "Minton",
+          "Elora",
+          "Riverton",
+          "Solton"
+        ],
+        "answer": "Minton",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "wrong-option"
+        }
+      },
+      "entities": [],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "pic-0045",
+            "prompt": "Which landmark is shown?",
+            "cosine": 0.35671616169180526,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.35399001811478753,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0010",
+            "prompt": "Which Singapore landmark is shown?",
+            "cosine": 0.3086246223864478,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0005",
+            "prompt": "Which Singapore landmark is shown?",
+            "cosine": 0.3039316383929679,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-life-0037",
+            "prompt": "Whose portrait is on the front of Singapore's Portrait series notes, issued from 1999?",
+            "cosine": 0.28557082945947265,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "wikidata-mismatch",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "wikidata-mismatch",
+          "reason": "current: wd:Q3114; proposed: wd:Q3141",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "wd:Q408",
+        "p": "capital",
+        "o": {
+          "entity": "wd:Q3141"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which city currently serves as the Australian capital?",
+        "options": [
+          "Melbourne",
+          "Sydney",
+          "Perth",
+          "Darwin"
+        ],
+        "answer": "Melbourne",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "wikidata-mismatch"
+        }
+      },
+      "entities": [
+        {
+          "id": "wd:Q408",
+          "label": "Australia",
+          "aliases": [],
+          "type": "country"
+        },
+        {
+          "id": "wd:Q3141",
+          "label": "Melbourne",
+          "aliases": [],
+          "type": "city"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "otdb-176a046763af",
+            "prompt": "What is the capital of Australia?",
+            "cosine": 0.7978831432655353,
+            "overlap": 0.16666666666666666,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-3ee51abdfa9e",
+            "prompt": "Which of the following is NOT a capital city?",
+            "cosine": 0.6912190075205735,
+            "overlap": 0.3333333333333333,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-961b4de09a41",
+            "prompt": "The buried remains of which English explorer of Australia were found in London in January 2019?",
+            "cosine": 0.5194344621346908,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-8577050e15a1",
+            "prompt": "What year did Australia become a federation?",
+            "cosine": 0.48349728498075883,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-36deaec6ae4f",
+            "prompt": "What is the capital of Seychelles?",
+            "cosine": 0.477517707982161,
+            "overlap": 0.16666666666666666,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "missing-verdict",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "verdict",
+          "reason": "entailment: missing",
+          "outcome": "review"
+        },
+        {
+          "check": "verdict",
+          "reason": "distractors: missing",
+          "outcome": "review"
+        },
+        {
+          "check": "verdict",
+          "reason": "blind-solve: missing",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:missing-verdict",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which dial controls the violet machine's airflow?",
+        "options": [
+          "North dial",
+          "South dial",
+          "East dial",
+          "West dial"
+        ],
+        "answer": "North dial",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "missing-verdict"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:missing-verdict",
+          "label": "Fixture missing-verdict",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "sg-life-0027",
+            "prompt": "What colour is the North East Line on the MRT map?",
+            "cosine": 0.3352753755809088,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-life-0006",
+            "prompt": "What colour is the East-West Line on the MRT map?",
+            "cosine": 0.2777107734328945,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-life-0016",
+            "prompt": "Which number do you call in Singapore for an ambulance or the fire service?",
+            "cosine": 0.27275691102578126,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-9e194da236db",
+            "prompt": "What is not a wind instrument?",
+            "cosine": 0.27208729709470336,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-ae9d3435757e",
+            "prompt": "What is the name of the extra pedal on a manual or standard transmission car?",
+            "cosine": 0.2707782472917909,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "same-writer",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "verdict",
+          "reason": "entailment: same-model",
+          "outcome": "review"
+        },
+        {
+          "check": "verdict",
+          "reason": "distractors: same-model",
+          "outcome": "review"
+        },
+        {
+          "check": "verdict",
+          "reason": "blind-solve: same-model",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:same-writer",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which venue displays the violet leaf collection?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "same-writer"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:same-writer",
+          "label": "Fixture same-writer",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.7383354325975584,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.5386342222622593,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.4302532343117848,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0061",
+            "prompt": "Which animal, plant or space object is shown?",
+            "cosine": 0.3607994470887471,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-724bf4cd3b07",
+            "prompt": "What North American tourist attraction is served by the \"Maid of the Mist\" tour company?",
+            "cosine": 0.33539636554921154,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "unsure",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "verdict",
+          "reason": "entailment: unsure",
+          "outcome": "review"
+        },
+        {
+          "check": "verdict",
+          "reason": "distractors: unsure",
+          "outcome": "review"
+        },
+        {
+          "check": "verdict",
+          "reason": "blind-solve: unsure",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:unsure",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Which venue displays the ivory shell collection?",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "unsure"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:unsure",
+          "label": "Fixture unsure",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.6576501095903541,
+            "overlap": 0.1111111111111111,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.4729173825483809,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-fb56bc0b7bdd",
+            "prompt": "What is on display in the Madame Tussaud's museum in London?",
+            "cosine": 0.34139999148283673,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0010",
+            "prompt": "Which Singapore landmark is shown?",
+            "cosine": 0.3404144606753334,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0027",
+            "prompt": "Which object or place is shown?",
+            "cosine": 0.335421599423119,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "candidateId": "structure",
+      "outcome": "review",
+      "faults": [
+        {
+          "check": "structure",
+          "reason": "prompt: prompt is 3 characters; it needs at least 8",
+          "outcome": "review"
+        }
+      ],
+      "fact": {
+        "s": "kaki:structure",
+        "p": "located-in",
+        "o": {
+          "entity": "kaki:orchid-gallery"
+        },
+        "id": "fact-000003",
+        "sources": [
+          {
+            "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+            "quote": "The amber seed exhibit is housed in Orchid Gallery.",
+            "tier": 1,
+            "fetchedAt": "2026-11-24",
+            "sha256": "571d8c84babfed99e651a7ad88dcf78fe46dbb3bf4aca1faf196ed9831555ce9"
+          }
+        ],
+        "checkedAt": "2026-11-24",
+        "verdicts": "r26-fixture"
+      },
+      "question": {
+        "id": "geo-0008",
+        "type": "multiple-choice",
+        "prompt": "Bad",
+        "options": [
+          "Orchid Gallery",
+          "Maple Gallery",
+          "Cedar Gallery",
+          "Birch Gallery"
+        ],
+        "answer": "Orchid Gallery",
+        "region": "general",
+        "difficulty": "easy",
+        "source": {
+          "kind": "original",
+          "note": "Synthetic intake fixture, never a real bank addition."
+        },
+        "factId": "fact-000003",
+        "authoring": {
+          "batch": "r26-fixture",
+          "writer": "fixture-writer",
+          "candidateId": "structure"
+        }
+      },
+      "entities": [
+        {
+          "id": "kaki:structure",
+          "label": "Fixture structure",
+          "aliases": [],
+          "type": "work"
+        }
+      ],
+      "similarity": {
+        "verdict": "ok",
+        "matches": [
+          {
+            "id": "geo-0006",
+            "prompt": "Which venue houses the amber seed exhibit?",
+            "cosine": 0.641825482881528,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-place-0018",
+            "prompt": "Which garden inside the Singapore Botanic Gardens shows over 1,000 orchid species?",
+            "cosine": 0.4682598644959296,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "sg-nat-0015",
+            "prompt": "What type of flower is Vanda Miss Joaquim?",
+            "cosine": 0.358166644571579,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "pic-0061",
+            "prompt": "Which animal, plant or space object is shown?",
+            "cosine": 0.30957010853196354,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          },
+          {
+            "id": "otdb-b2b32fa61e1f",
+            "prompt": "In Animal Crossing: New Leaf, which of these paintings from Redd's Art Gallery is always genuine?",
+            "cosine": 0.29903257385325593,
+            "overlap": 0,
+            "answerLeak": false,
+            "signals": [],
+            "verdict": "ok"
+          }
+        ]
+      }
+    }
+  ]
+}

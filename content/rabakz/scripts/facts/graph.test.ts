@@ -9,9 +9,9 @@ const entities = [
   { id: 'kaki:sydney', label: 'Sydney', aliases: [], type: 'city' },
   { id: 'kaki:perth', label: 'Perth', aliases: [], type: 'city' },
 ];
-const fact: Fact = { id: 'capital', s: 'wd:Q408', p: 'capital', o: { entity: 'wd:Q3114' }, sources: [] };
+const fact: Fact = { id: 'capital', verdicts: 'batch', s: 'wd:Q408', p: 'capital', o: { entity: 'wd:Q3114' }, sources: [] };
 const question: FactQuestion = { id: 'q', factId: 'capital', category: 'geo', file: 'geo.json', type: 'multiple-choice', prompt: 'Capital of Australia?', answer: 'Canberra', options: ['Canberra', 'Sydney', 'Perth', 'Melbourne'], difficulty: 'easy', region: 'general', source: { kind: 'original', note: 'Fixture' } };
-export const graph: Graph = { registry: { ...readFacts(new URL('../../facts', import.meta.url).pathname).registry, entities, facts: [fact] }, questions: [question], verdicts: [{ question: 'q', verdict: 'pass' }] };
+export const graph: Graph = { registry: { ...readFacts(new URL('../../facts', import.meta.url).pathname).registry, entities, facts: [fact] }, questions: [question], verdicts: [{ question: 'q', verdict: 'pass', batch: 'batch' }] };
 it('canonicalises ids, labels, aliases and Unicode spacing; returns question ids', () => {
   expect(checkFact(graph, ' COMMONWEALTH   OF AUSTRALIA ', 'capital', 'Capital city')).toEqual({ status: 'exists', facts: ['capital'], questions: ['q'] });
   expect(checkFact(graph, 'wd:Q3114', 'capital-of', 'Australia').status).toBe('inverse-exists');
@@ -63,4 +63,18 @@ it('folds accents and apostrophes, lists ambiguous ids and excludes duplicate an
   expect(() => checkFact(g, 'Australia', 'capital', 'Canberra')).toThrow('kaki:duplicate');
   expect(distractors(g, 'capital').map((e) => e.id)).toEqual(['kaki:perth', 'kaki:sydney']);
   expect(() => checkFact(g, 'Australia', 'unknown', 'Perth')).toThrow('Unknown relation');
+});
+
+it('explains question and candidate verdict keys only from the fact batch', () => {
+  const rows = [{ question: 'q', batch: 'right' }, { question: 'candidate', batch: 'right' }, { question: 'candidate', batch: 'wrong' }, { question: 'q', batch: 'wrong' }];
+  const g = { ...graph, questions: [{ ...question, authoring: { batch: 'right', writer: 'writer', candidateId: 'candidate' } }], registry: { ...graph.registry, facts: [{ ...fact, verdicts: 'right' }] }, verdicts: rows };
+  expect(explain(g, 'q').verdicts).toEqual(rows.slice(0, 2));
+});
+
+it('falls back to question verdicts without a fact or verdict batch', () => {
+  const rows = [{ question: 'q', verdict: 'pass' }, { question: 'other', verdict: 'fail' }];
+  const unbatched = { ...fact }; delete unbatched.verdicts;
+  for (const facts of [[], [unbatched]]) {
+    expect(explain({ ...graph, registry: { ...graph.registry, facts }, verdicts: rows }, 'q').verdicts).toEqual([rows[0]]);
+  }
 });

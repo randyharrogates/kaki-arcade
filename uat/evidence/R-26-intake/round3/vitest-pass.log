@@ -1,0 +1,34 @@
+PLAYWRIGHT_BROWSERS_PATH=/nonexistent VITEST_MAX_WORKERS=2 pnpm exec vitest run content/rabakz/scripts/facts/intake.test.ts content/rabakz/scripts/facts/graph.test.ts content/rabakz/scripts/facts/cli.test.ts content/rabakz/scripts/facts.test.ts content/rabakz/scripts/otdb-map.test.ts content/rabakz/src/validate.test.ts content/rabakz/src/build.test.ts content/rabakz/scripts/build.test.ts --exclude '**/*.dom.test.ts'
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts (26 tests | 1 failed) 17753ms
+   × re-evaluates a dependent entity after its introducing candidate fails preflight, with CLI success 1506ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > re-evaluates a dependent entity after its introducing candidate fails preflight, with CLI success
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:344:108
+    342|   const dependent = result.candidates.find((r) => r.candidateId === b.…
+    343|   expect(dependent?.outcome).toBe('review');
+    344|   expect(dependent?.faults.some((f) => f.check === 'entity-unknown' &&…
+       |                                                                                                            ^
+    345| });
+    346|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 233 passed (234)
+   Start at  19:01:14
+   Duration  18.01s (transform 339ms, setup 0ms, import 1.58s, tests 22.72s, environment 1ms)
+

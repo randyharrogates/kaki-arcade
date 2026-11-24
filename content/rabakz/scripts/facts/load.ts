@@ -15,10 +15,15 @@ export function loadGraph(root: string): Graph {
     });
   });
   const verdictDir = join(root, 'facts/verdicts');
+  const verdictBatches: Record<string, { question: string }[]> = {};
   const verdicts = existsSync(verdictDir) ? readdirSync(verdictDir).filter((f) => f.endsWith('.jsonl')).sort().flatMap((file) => readFileSync(join(verdictDir, file), 'utf8').split(/\r?\n/).flatMap((line, i) => {
     if (!line.trim()) return [];
-    try { return [JSON.parse(line) as { question: string }]; }
+    try {
+      const row = JSON.parse(line) as { question: string };
+      (verdictBatches[file.slice(0, -6)] ??= []).push(row);
+      return [row];
+    }
     catch (error) { throw new Error(`${file}:${String(i + 1)}: malformed verdict`, { cause: error }); }
   })) : [];
-  return { registry: readFacts(join(root, 'facts')).registry, questions, verdicts };
+  return { registry: readFacts(join(root, 'facts')).registry, questions, verdicts, verdictBatches };
 }

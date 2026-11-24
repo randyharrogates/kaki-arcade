@@ -1,0 +1,2 @@
+cd /tmp/claude-502-r24/r26-round2-bank && find . -type f | sort | xargs shasum -a 256 | shasum -a 256
+49ded74f93c6e20cdad83951ed8756046bcbb6e7b08add5c378923bcdde215dc  -
