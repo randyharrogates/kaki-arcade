@@ -44,7 +44,8 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
       expect(await cards.nth(2).getByRole('button', { name: 'Remove', exact: true }).count()).toBe(0);
       for (const index of [0, 1]) expect(await cards.nth(index).locator('.name-line').count()).toBe(3);
       const iconSizes = await page.locator('.seat-content .connection .icon').evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().width / (innerWidth / 1920)));
-      for (const [index, size] of iconSizes.entries()) expect(size).toBeCloseTo(index < count && index !== 2 ? 21 : 34);
+      // D-489: connection status is required reading, with a matching body-size icon.
+      for (const size of iconSizes) expect(size).toBeCloseTo(34);
       const statuses = await page.locator('.seat-content .connection').evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().top));
       expect(statuses).toHaveLength(8);
       expect(Math.max(...statuses) - Math.min(...statuses)).toBeLessThanOrEqual(1);
@@ -60,7 +61,7 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
         const button = card.querySelector('.remove-player > button');
         const scale = innerWidth / 1920;
         return {
-          gap: button ? (button.getBoundingClientRect().left - Math.max(...ink.map(r => r.right))) / scale : null,
+          gap: button ? Math.min(...ink.map(r => { const b = button.getBoundingClientRect(); return Math.max(b.left - r.right, r.left - b.right, b.top - r.bottom, r.top - b.bottom); })) / scale : null,
           heldLocal: card.getAttribute('data-held') === 'true' && !button,
           lines: range.getClientRects().length,
           countdownGap: (leader.getBoundingClientRect().top - Math.max(...ink.map(r => r.bottom))) / scale,
@@ -109,7 +110,8 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
           // The fixed follower is in screen coordinates, outside the scaled board.
           const grow = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
           return {
-            gap: (follower.getBoundingClientRect().left - grow - Math.max(...Array.from(range.getClientRects(), r => r.right))) / scale,
+            // D-492: the ring (grown by its outline) and the status ink are separated on either axis.
+            gap: Math.min(...Array.from(range.getClientRects(), r => { const f = follower.getBoundingClientRect(); return Math.max(f.left - grow - r.right, r.left - (f.right + grow), f.top - grow - r.bottom, r.top - (f.bottom + grow)); })) / scale,
             inward: grow <= 0,
             visible: style.outlineStyle !== 'none' && style.outlineColor !== 'transparent' && !style.outlineColor.endsWith(', 0)'),
             followerVisible: !follower.hidden && style.display !== 'none' && follower.hasAttribute('data-inset'),

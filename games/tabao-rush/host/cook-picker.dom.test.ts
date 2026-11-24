@@ -56,6 +56,22 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
           const b=node.getBoundingClientRect(),scale=innerWidth/1920;
           return b.left>=55*scale-0.01 && b.top>=55*scale-0.01 && b.right<=innerWidth-55*scale+0.01 && b.bottom<=innerHeight-55*scale+0.01;
         }))).toBe(true);
+        expect(await page.locator('.tr-cook-card strong').evaluateAll(nodes => nodes.every(node => {
+          const parent = node.closest('.tr-cook-card');
+          const card = parent?.getBoundingClientRect();
+          const portrait = parent?.querySelector('.tr-cook-art')?.getBoundingClientRect();
+          const r = document.createRange(); r.selectNodeContents(node);
+          const ink = r.getBoundingClientRect(), scale = innerWidth / 1920;
+          return card && portrait && ink.left >= card.left + 13 * scale && ink.right <= card.left + (144 + 34) * scale && ink.right + 5 * scale <= portrait.left && ink.bottom <= card.top + 50 * scale && ink.bottom + 5 * scale <= card.top + 50 * scale;
+        }))).toBe(true);
+        expect(await page.locator('.tr-cook-picker h1').evaluate(node => {
+          const parent = node.parentElement;
+          if (!parent) throw Error('Missing cook header');
+          const box = node.getBoundingClientRect(), header = parent.getBoundingClientRect();
+          const column = parseFloat(getComputedStyle(parent).gridTemplateColumns.split(' ')[0] ?? '0') * innerWidth / 1920;
+          // computed gridTemplateColumns is rounded to 3 decimals; 0.01 px matches this file's other bounds (integrator, X-28).
+          return box.bottom <= header.top + 144 * innerWidth / 1920 && box.right <= header.left + column + 0.01 && node.scrollWidth <= node.clientWidth;
+        })).toBe(true);
         // PLAT-034 full room-code footprint must stay clear of every visible picker part.
         expect(await page.locator('.tr-cook-picker header, .tr-cook-card, .tr-cook-rail, .tr-cook-team').evaluateAll(nodes=>nodes.every(node=>{
           const b=node.getBoundingClientRect(),s=innerWidth/1920;
@@ -85,11 +101,14 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
           const card = await page.locator('.tr-cook-card').first().boundingBox();
           if (!portrait || !card) throw Error('Missing portrait or card box');
           expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 233 : 155);
-          expect(Math.max(...boxes.map(box=>box.y)) - Math.min(...boxes.map(box=>box.y))).toBeLessThanOrEqual(0.1);
+          for (const [index, box] of boxes.entries()) {
+            expect(box.x - (boxes[0]?.x ?? 0)).toBeCloseTo((index % 2) * (55 + 13) * width / 1920, 1);
+            expect(box.y - (boxes[0]?.y ?? 0)).toBeCloseTo(Math.floor(index / 2) * (55 + 5) * width / 1920, 1);
+          }
           for (const [i,a] of boxes.entries()) {
-            expect(a.w).toBeCloseTo(34 * width / 1920, 1);
+            expect(a.w).toBeCloseTo(55 * width / 1920, 1);
             const previous = boxes[i-1];
-            if (previous) expect(a.x - (previous.x + previous.w)).toBeCloseTo(13 * width / 1920, 1);
+            if (previous && i % 2 === 1) expect(a.x - (previous.x + previous.w)).toBeCloseTo(13 * width / 1920, 1);
             expect(a.x+a.w<=portrait.x || portrait.x+portrait.width<=a.x || a.y+a.h<=portrait.y || portrait.y+portrait.height<=a.y).toBe(true);
             expect(a.x-a.outline>=card.x && a.y-a.outline>=card.y && a.x+a.w+a.outline<=card.x+card.width && a.y+a.h+a.outline<=card.y+card.height).toBe(true);
             for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);

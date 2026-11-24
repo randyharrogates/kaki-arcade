@@ -5,8 +5,8 @@ import type { Packed } from './assets';
 import { projectX, projectY, TILE } from './model';
 import type { Level } from '../src/rules/state';
 
-/** Projected front height from the counter bake. */
-export const COUNTER_FRONT_HEIGHT = 0.685 * TILE * 0.5;
+import { COUNTER_FRONT_HEIGHT } from './counter-geometry';
+export { COUNTER_FRONT_HEIGHT } from './counter-geometry';
 
 /** TR-035: compare floor contact points, never sprite tops or head positions.
  * A counter occupies the entire tile; its north edge occludes cooks to its north. */

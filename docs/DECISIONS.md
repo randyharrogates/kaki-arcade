@@ -2673,7 +2673,7 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - shrink the status below 34, which D-489 forbids;
   - drop the check, which loosens it;
   - measure the same 5 px clearance on whichever axis separates the boxes.
-- **Choice:** the third. Status ink and the Remove button must be at least `space[5]` apart horizontally or vertically, and must never overlap. Every other PLAT-011 assertion is unchanged.
+- **Choice:** the third. Status ink and the Remove button must be at least `space[5]` apart horizontally or vertically, and must never overlap. Every other PLAT-011 assertion is unchanged. **Amended (X-28):** the lobby focus-ring gap against the status ink (`host-kick-layout.dom.test.ts`) uses the same two-axis separation, still including the ring's outline growth.
 
 **D-493 · 2026-11-25 · Claude** (rule 10; X-28 round 3b board https://claude.ai/artifact/R5rr4WPYNpjfhbNvgLs9n9): **the picker's Who's-in roster is a single row of stacked seat chips.**
 - **Context:** with reading text at 34 px (D-489) and the header fixed at 175.2 (D-165), the two-row roster left the stage 64.6 design px short of the ≥ 656 × 1.618 picture when eight players had joined.
@@ -2733,3 +2733,25 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - **Clear of stations:** a tag never overlaps a counter or station, and keeps the neighbour gap of at least `space[5]`.
 - **Unchanged:** co-op labels, the 34 px text, full names and the D-491 hyphen rule.
 - **Follow-up:** remove a, b and the `?plaques` switch.
+
+**D-498 · 2026-11-25 · Claude** (rule 10; T-39 review): **a cook blocked in a narrow passage is freed by a sideways slide, never by moving against its stick.**
+- **Context:** T-19's eight-cook corridor push (TR-022) deadlocked at the throat. T-39 round 1 freed the jam by moving held cooks backwards against their stick for up to 1 s, while their `vx`, `vy` and facing still reported the stick. That breaks DESIGN §3 (a cook's position follows the stick directly; feet match ground speed) and TR-020.
+- **Options:**
+  - a backward retreat, which breaks DESIGN §3;
+  - letting cooks overlap in the throat, which breaks TR-022's separation floor;
+  - a sideways slide perpendicular to the stick, the usual "slide along what you bump" behaviour, at no more than walk speed and never with a component against the stick.
+- **Choice:** the sideways slide. While blocked, the cook may move only along the axis perpendicular to its stick (or along the stick when the way clears), never backwards. The reported `vx`, `vy` and facing equal the real displacement, so the walk animation matches the ground. TR-022's "at least six cross" and the 0.355 separation floor are unchanged.
+
+**D-499 · 2026-11-25 · Claude** (rule 10; X-28 round 7i review): **amends D-165 item 3. On the start screen, the heading has its own row, and the player count and controls hint wrap on a row below it.**
+- **Context:** with the in-game room chip in the header's right column (D-332, PLAT-034) and leader names up to 12 wide characters (PLAT-004; fixtures go to 14), "<name> starts with ○" at 89 px collided with the count and hint ("8 of 8 players" was drawn over the heading).
+- **Options:**
+  - shrink the heading for long names only (`fitPickerHeading`), which varies the size and still collided at 14 W;
+  - put the count under the room chip, which the chip column has no room for;
+  - give the heading its own row at 55, with the count and hint on a wrapping row below.
+- **Choice:** the third. The start heading is 55 px (the display size), and the count leads the row below, followed by the hint. The header stays D-165's 175.2 with the 21 `.incoming` inset, and every text clears the chip.
+- **Scope:** the picker list keeps D-165's layout, with the count level with the first heading line.
+- **Error line:** it may wrap but is never cut off with an ellipsis.
+- **Amended (X-30, 2026-11-25):** the 55 px display face's content box is about 75 px, so a 55 px heading row with an 8 row gap let it overlap the count and hint row by 2 px (probe: heading bottom 141, count top 139).
+  - **Options:** keep the 21 inset and grow the header (21 + 76 + 8 + 2 × 44.2 = 193.4 > 175.2, which breaks D-165); shrink the row gap (no token closes 2 px); or fold the 21 inset into the heading's line box.
+  - **Choice:** the third. On the start screen the incoming layer's top padding is 0 and the heading line and first grid row are 55 + 21 = 76, so the 21 inset now lives inside the heading line. The header stays 175.2 (D-165) and the heading's content top sits at header +0.5 rather than +11.
+  - **Scope:** only the incoming (start) layer. The outgoing crossfade layer keeps its own screen's geometry so nothing jumps mid-fade.

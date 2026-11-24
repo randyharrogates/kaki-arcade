@@ -1,4 +1,5 @@
-import { keyboardLeader, fitPickerHeading } from './selection-hints';
+import { measuredPickerName, pickerRosterWidth } from './picker-name';
+import { keyboardLeader } from './selection-hints';
 import { preloadShellPictures, shellPictures, shellPicturesReady } from './shell-images';
 import { useEffect } from 'preact/hooks';
 import { GameSetupMirror } from './game-setup-route';
@@ -30,6 +31,31 @@ export function GamePicker(props: PickerProps) {
   return ready ? <ReadyGamePicker {...props}/> : <main class="screen room-status" aria-live="polite"><p>{failed ? 'Could not load game pictures.' : 'Loading game pictures…'}</p>{failed && <button onClick={() => { setAttempt(value => value + 1); }}>Try again</button>}</main>;
 }
 function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }: PickerProps) {
+  const keyboard = keyboardLeader(room, localDevice);
+  const waiting = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.some(isLocalSeat) && room.players.every(isLocalSeat);
+  const teamsHint = gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason;
+  const headerSide = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const side = headerSide.current;
+    if (!side) return;
+    let alive = true;
+    const separators = () => {
+      if (!alive) return;
+      const spans = [...side.querySelectorAll<HTMLElement>('.host-hints span')];
+      spans.forEach((span, index) => {
+        const next = spans[index + 1];
+        const box = span.getBoundingClientRect();
+        const following = next?.getBoundingClientRect();
+        span.dataset.separator = String(!!following && box.top < following.bottom && following.top < box.bottom);
+      });
+    };
+    separators();
+    const observer = new ResizeObserver(separators);
+    observer.observe(side);
+    for (const span of side.querySelectorAll('.host-hints span')) observer.observe(span);
+    void document.fonts.ready.then(separators);
+    return () => { alive = false; observer.disconnect(); };
+  }, [state.screen, localDevice, keyboard, waiting, teamsHint]);
   const tiles = useRef(new Map<string, HTMLElement>());
   const snapshots = useRef(new Map<string, HTMLElement>());
   const before = useRef(new Map<string, DOMRect>());
@@ -105,15 +131,33 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
     previous.current = state;
   }, [expanded, state.focus]);
   useLayoutEffect(() => () => { for (const clip of clips.current.values()) clip.clear(); for (const animation of animations.current) animation.cancel(); }, []);
-  const keyboard = keyboardLeader(room, localDevice);
+  useLayoutEffect(() => {
+    const rosters = [...tiles.current.values()].flatMap(tile => [...tile.querySelectorAll<HTMLOListElement>('.picker-players')]);
+    const fit = () => { for (const roster of rosters) {
+      roster.removeAttribute('data-overflow');
+      for (const chip of roster.children) (chip as HTMLElement).style.flexShrink = '0';
+      const chips = [...roster.children] as HTMLElement[];
+      // offsetWidth is the untransformed border box, in the same CSS pixels
+      // as clientWidth and the gap, including during snapshot animations.
+      const required = pickerRosterWidth(chips.map(chip => chip.offsetWidth), parseFloat(getComputedStyle(roster).columnGap));
+      if (required > roster.clientWidth) {
+        roster.dataset.overflow = 'true';
+        for (const chip of chips) chip.style.removeProperty('flex-shrink');
+      }
+    } };
+    fit();
+    const observer = new ResizeObserver(fit);
+    for (const roster of rosters) observer.observe(roster);
+    void document.fonts.ready.then(fit);
+    return () => { observer.disconnect(); };
+  }, [room.players, expanded, state.focus]);
   const leaderPlayer = room.players.find(player => player.seat === room.leader);
   const leader = leaderPlayer?.name ?? 'The leader';
-  const waiting = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.some(isLocalSeat) && room.players.every(isLocalSeat);
   const starts = waiting ? 'Waiting for a phone' : `${leader} starts with ${keyboard ? 'Enter' : '○'}`;
   const localStartProblem = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.every(isLocalSeat) ? state.error : undefined;
   const params = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
   return <main class="screen picker-screen" aria-label="Game picker" data-art={import.meta.env.DEV && params?.get('art') === '1' ? 'placeholder' : undefined}>
-    <header data-start={expanded}><Overlap fade identity={expanded ? state.screen : 'picker'}><PickerHeading expanded={expanded} text={expanded ? state.screen === 'starting' ? 'Starting…' : starts : 'Pick a game'}/>{(!expanded || (state.error && !localStartProblem)) && <p>{state.error ? <><Icon kind="weak"/>{state.error}</> : `${leader} is choosing: ${gameMetas.find(game => game.id === state.focus)?.name ?? ''}`}</p>}</Overlap><div class="picker-header-side"><span class="player-count">{room.players.length} of {MAX_PLAYERS} players</span><p class="host-hints">{keyboard ? expanded ? <>{!waiting && <><span>Up/Down: focus · Left/Right: change</span><span>Enter: select/start</span></>}<span>Esc: back</span>{gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason && <span>T: teams</span>}</> : <><span>Left and Right: choose</span><span>Enter: select</span><span>Esc: back</span></> : <><span>{expanded ? '↑ ↓ focus · ← → change' : 'Stick: choose'}</span><span>{expanded ? '○ Start · × Back' : '○ Select · × Back'}</span></>}</p></div></header>
+    <header data-start={expanded}><Overlap fade identity={expanded ? state.screen : 'picker'}><PickerHeading expanded={expanded} text={expanded ? state.screen === 'starting' ? 'Starting…' : starts : 'Pick a game'}/>{(!expanded || (state.error && !localStartProblem)) && <p data-error={state.error ? "true" : undefined}>{state.error ? <><Icon kind="weak"/>{state.error}</> : `${leader} is choosing: ${gameMetas.find(game => game.id === state.focus)?.name ?? ''}`}</p>}</Overlap><div class="picker-header-side" ref={headerSide}><span class="player-count">{room.players.length} of {MAX_PLAYERS} players</span><p class="host-hints">{keyboard ? expanded ? <>{!waiting && <><span>Up/Down: focus</span><span>Left/Right: change</span><span>Enter: select/start</span></>}<span>Esc: back</span>{gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason && <span>T: teams</span>}</> : <><span>Left and Right: choose</span><span>Enter: select</span><span>Esc: back</span></> : <><span>{expanded ? '↑ ↓ focus · ← → change' : 'Stick: choose'}</span><span>{expanded ? '○ Start · × Back' : '○ Select · × Back'}</span></>}</p></div></header>
     <div class="announcements" aria-live="polite" aria-atomic="true">{state.error ?? `${state.screen === 'starting' ? 'Starting ' + (gameMetas.find(game => game.id === state.focus)?.name ?? 'the game') : expanded ? starts : leader + ' is choosing'}${expanded ? '' : ' ' + (gameMetas.find(game => game.id === state.focus)?.name ?? '')}`}</div>
     <div class="picker-stage" role="list" aria-label="Installed games">
       {gameMetas.map(game => {
@@ -129,8 +173,13 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
           <div class="game-surface ka-panel"/>
           <div class="game-tile-content">
             <div class="game-picture-bounds"><div class="game-picture-slot">{picture && <img src={picture.src} alt={picture.alt} width="656" height="405"/>}</div></div>
-            <div class="game-copy"><div class="game-metadata" data-primary={focused}><h2>{game.name}</h2><p>{game.blurb}</p><p>{playerRange(game)}</p>{reason && <strong class="game-unavailable"><Icon kind="weak"/>{reason}</strong>}</div>{(hasSettings || (detail && watchingAlone && state.error)) && <div class="game-setup-slot" aria-label="Settings and team setup slot"><GameSetupMirror setup={setup} startProblem={watchingAlone ? state.error : undefined}/></div>}</div>
-            <div class="game-detail">{detail ? <div class="game-start-content"><h3>Who’s in</h3><ol class="picker-players">{room.players.map(player => <li class="ka-panel" key={player.seat}><span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(player.seat)})` }}>{player.seat}</span><span class="picker-player-text"><span class="picker-player-name" title={player.name}>{player.name}</span>{game.localSeat === 'watch' && isLocalSeat(player) && <span class="picker-seat-held">Watching</span>}{player.disconnectedAt !== null && <span class="picker-seat-held">Seat held</span>}</span></li>)}</ol><div class="game-setup-slot"/></div> : <span/>}</div>
+            <div class="game-copy"><div class="game-metadata" data-primary={focused}><h2>{game.name}</h2><p>{game.blurb}</p><p>{playerRange(game)}</p>{reason && <strong class="game-unavailable"><Icon kind="weak"/>{reason}</strong>}</div>{(hasSettings || (detail && watchingAlone && state.error)) && <div class="game-setup-slot" data-settings={hasSettings ? "true" : undefined} aria-label="Settings and team setup slot"><GameSetupMirror setup={setup} startProblem={watchingAlone ? state.error : undefined}/></div>}</div>
+            <div class="game-detail">{detail ? <div class="game-start-content"><h3>Who’s in</h3><ol class="picker-players" data-status-any={room.players.some(player => player.disconnectedAt !== null || (game.localSeat === 'watch' && isLocalSeat(player))) ? "true" : undefined}>{room.players.map(player => {
+              const lines = measuredPickerName(player.name);
+              const watching = game.localSeat === 'watch' && isLocalSeat(player);
+              const held = player.disconnectedAt !== null;
+              return <li class="ka-panel" key={player.seat} aria-label={player.name} data-status={watching || held ? watching && held ? 'both' : 'one' : undefined}><span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(player.seat)})` }}>{player.seat}</span><span class="picker-player-text"><span class="picker-player-name" title={player.name}>{lines.map((line, index) => <span key={index}>{index > 0 && <><span hidden aria-hidden="true">{player.name.includes(' ') ? ' ' : ''}</span><br/></>}{line}</span>)}</span></span>{(watching || held) && <span class="picker-seat-status">{watching && <Icon kind="watching" label="Watching"/>}{held && <Icon kind="held" label="Seat held"/>}</span>}</li>;
+            })}</ol><div class="game-setup-slot"/></div> : <span/>}</div>
           </div>
         </div>;
       })}
@@ -140,14 +189,12 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
 
 function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [fitted, setFitted] = useState({ text, value: text });
   useLayoutEffect(() => {
     const element = heading.current;
     if (!element) return;
     let alive = true;
     const fit = () => {
       if (!alive) return;
-      setFitted({ text, value: text });
       element.style.removeProperty('font-size');
 
       const context = document.createElement('canvas').getContext('2d');
@@ -159,14 +206,8 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
       const header = element.closest('header');
       if (!header) return;
       const column = parseFloat(getComputedStyle(header).gridTemplateColumns.split(' ')[0] ?? '0');
-      const token = width <= column ? 'var(--ka-type-89)' : 'var(--ka-type-55)';
+      const token = !expanded && width <= column ? 'var(--ka-type-89)' : 'var(--ka-type-55)';
       element.style.fontSize = token;
-      context.font = `${css.fontWeight} ${getComputedStyle(element).fontSize} ${css.fontFamily}`;
-      const value = fitPickerHeading(text, column, value => {
-        const measured = context.measureText(value);
-        return Math.max(measured.width, measured.actualBoundingBoxRight);
-      });
-      setFitted({ text, value });
       if (!element.closest('.outgoing')) header.style.setProperty('--picker-heading-size', token);
     };
     fit();
@@ -174,5 +215,5 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
     void document.fonts.ready.then(fit);
     return () => { alive = false; observer.disconnect(); };
   }, [expanded, text]);
-  return <h1 ref={heading} title={text} aria-label={text}>{fitted.text === text ? fitted.value : text}</h1>;
+  return <h1 ref={heading} data-start={expanded} title={text} aria-label={text}>{text}</h1>;
 }

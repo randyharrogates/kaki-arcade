@@ -1,0 +1,8 @@
+docs/slices/X-29.md
+games/tabao-rush/host/label-modes.test.ts
+games/tabao-rush/host/screen.test.ts
+games/tabao-rush/host/target-highlight-constraints.test.ts
+games/tabao-rush/host/target-highlight.test.ts
+games/tabao-rush/host/target-highlight.ts
+games/tabao-rush/host/x29-plaques.test.ts
+games/tabao-rush/host/x29-plaques.ts

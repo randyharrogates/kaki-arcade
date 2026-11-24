@@ -1,0 +1,13 @@
+{
+  "backup_root": "/tmp/claude-502-x28-r7g-pre",
+  "changed_pre_existing_files": [
+    "apps/web/src/style.css",
+    "apps/web/src/picker-route.tsx",
+    "apps/web/src/picker-copy-alignment.test.ts",
+    "apps/web/src/picker-copy-alignment.dom.test.ts",
+    "docs/slices/X-28.md"
+  ],
+  "new_evidence_directory": "uat/evidence/X-28/round7g",
+  "no_git": true,
+  "no_browser_dom_capture_uat": true
+}

@@ -1,3 +1,6 @@
+import { floorTagPiece, floorTags } from './floor-tags';
+import { createRound } from '../src/rules/game';
+import type { View } from './model';
 import { expect, it } from 'vitest';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { bundledMeasure } from './font-metrics.fixture';
@@ -13,17 +16,21 @@ import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { stationLabel } from '../src/rules/route';
 import { space } from '../../../packages/ui/src/scale';
 import { TILE, DEPTH } from './model';
+const roundLevels=[1,2,3].map(arena=>{const game=createRound({versus:true,levelId:'arena-'+String(arena)});return (game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true})) as View).level;});
 const measure=bundledMeasure(readFileSync('assets/src/fonts/dm-sans/DMSans-Bold.ttf'));
 interface Ink {name:string;tile:number;value:string;x:number;y:number;width:number;height:number;size:number;condense:number}
 it('NFR-A11Y TR-030 TR-055 prepared hyphen plaques retain all names, bounds and neighbours at both camera fits and viewport sizes',()=>{
  const results:unknown[]=[];
- for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL))for(const versus of [false,true])for(const viewport of [1080,720]){
+ for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL,...roundLevels))for(const versus of [false,true])for(const viewport of [1080,720]){
   const fit=kitchenFit(level.width,level.height,versus).scale,size=worldTypeSize(fit),deviceScale=fit*viewport/1080;
   const ink:Ink[]=[];
   for(let tile=0;tile<level.tiles.length;tile++){
    const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,true));
    const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile)||(twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':twist?.kind==='sabo'?'Sabo hatch':'');if(!name)continue;
-   const layout=plaqueNameLayout(level,tile,name,fit),drawn:Ink[]=[];
+   const layout=plaqueNameLayout(level,tile,name,fit);
+   const tags=floorTagPiece(level,tile)?floorTags(level,tile,size):[layout];
+   for(const tag of tags){
+   const dx=tag.x-layout.x,drawn:Ink[]=[];
    const stub={font:'',measureText(value:string){return {width:measure(value,parseFloat(this.font))};},fillText(value:string,x:number,y:number,maxWidth?:number){
     expect(maxWidth).toBeUndefined();
     const width=this.measureText(value).width;
@@ -37,18 +44,20 @@ it('NFR-A11Y TR-030 TR-055 prepared hyphen plaques retain all names, bounds and 
     expect(rect.y+rect.height,name).toBeLessThanOrEqual((level.height*TILE*DEPTH+13)*deviceScale);
     drawn.push(rect);ink.push(rect);
    }};
-   stationPlaqueText(transformedCanvas(stub,fit),level,tile,name,PLAQUE_Y,fit);
+   const ctx=transformedCanvas(stub,fit);ctx.translate(dx,0);
+   stationPlaqueText(ctx,level,tile,name,PLAQUE_Y,fit);
    expect(drawn.map(d=>d.value).join(' ').replace(/- /g,''),name).toBe(name);
    expect(drawn.length,name).toBeLessThanOrEqual(2);
-   if(NAME_BREAKS[name])expect(drawn.length,name).toBe(2);
+   if(NAME_BREAKS[name]&&!layout.singleLine)expect(drawn.length,name).toBe(2);
    if(twist?.kind==='shared-pantry'){
     const count=pantryStockLayout(level,tile,name,fit),width=Math.max(...Array.from({length:PANTRY_STOCK+1},(_,n)=>measure(String(n),size)));
-    const stock={name:name+' stock',tile,value:'stock',x:(tile%level.width*TILE+count.x)*deviceScale,y:(Math.floor(tile/level.width)*TILE*DEPTH+count.y-size)*deviceScale,width:width*deviceScale,height:(size+13)*deviceScale,size:size*deviceScale,condense:1};
+    const stock={name:name+' stock',tile,value:'stock',x:(tile%level.width*TILE+count.x+dx)*deviceScale,y:(Math.floor(tile/level.width)*TILE*DEPTH+count.y-size)*deviceScale,width:width*deviceScale,height:(size+13)*deviceScale,size:size*deviceScale,condense:1};
     expect(width).toBeLessThanOrEqual(count.width-10);expect(size*fit).toBeGreaterThanOrEqual(34);
     for(const label of drawn){const gap=Math.max(stock.x-label.x-label.width,label.x-stock.x-stock.width,stock.y-label.y-label.height,label.y-stock.y-stock.height);expect(gap,name+' own stock').toBeGreaterThanOrEqual(0);}
     ink.push(stock);
    }
    if(NAME_BREAKS[name]||name==='Chicken'||name==='Throw across')results.push({level:level.id,tile,versus,viewport,name,size,fit,region:layout,lines:drawn.map(d=>({value:d.value,width:d.width/deviceScale,size:d.size*1080/viewport,condense:d.condense})),fits:true});
+  }
   }
   for(let i=0;i<ink.length;i++)for(let j=i+1;j<ink.length;j++){
    const a=ink[i],b=ink[j];if(!a||!b||a.tile===b.tile)continue;
@@ -63,7 +72,7 @@ it('NFR-A11Y TR-030 TR-055 prepared hyphen plaques retain all names, bounds and 
 });
 it('NFR-A11Y audits every unresolved name at every authored camera fit before geometry changes',()=>{
  const rows=[];
- for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL))for(const versus of [false,true]){
+ for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL,...roundLevels))for(const versus of [false,true]){
   const fit=kitchenFit(level.width,level.height,versus).scale,size=worldTypeSize(fit);
   for(const [name,lines] of Object.entries(NAME_BREAKS)){
    const present=level.tiles.some((_,tile)=>(tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile))===name);

@@ -50,3 +50,5 @@ it.each([1920,1280])('PLAT-011 NFR-A11Y eight removal seats retain QR and split 
   expect(tvType.body*(scale*1080/(1080*scale))).toBeGreaterThanOrEqual(34);
   expect(440*scale).toBeLessThanOrEqual((seatHeight*1.618-2*space[13])*scale);
 });
+
+// D-492 status/Remove separation is measured against the real layout in host-kick-layout.dom.test.ts.
