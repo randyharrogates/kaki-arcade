@@ -1,0 +1,2 @@
+# Integrator: include in the next combined batch on main, on a quiet host; do not run on this issue branch.
+KAKI_PORT_WEB=6260 KAKI_PORT_SIGNAL=6261 KAKI_PORT_UAT=6262 pnpm uat -- T-19-wok-coverage --phones 8 --timeout-min 90 --max-mb 192 --out t37-round1-8p

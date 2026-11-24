@@ -1,0 +1,5 @@
+{
+  "scenario": "6.4 TR-036 rendered labels level 4",
+  "error": "Error: Unexpected browser errors: [{\"page\":\"host\",\"kind\":\"console\",\"text\":\"Failed to load resource: the server responded with a status of 429 ()\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false},{\"page\":\"host\",\"kind\":\"requestfailed\",\"text\":\"net::ERR_ABORTED\",\"url\":\"http://127.0.0.1:6701/rooms\",\"expected\":false}]",
+  "render": null
+}
