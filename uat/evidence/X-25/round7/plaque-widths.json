@@ -1,0 +1,129 @@
+{
+  "font": "DM Sans Bold bundled TTF advance widths (conservative; no kerning)",
+  "names": [
+    "Bin",
+    "Bowls",
+    "Bread",
+    "Broth",
+    "Chicken",
+    "Chop",
+    "Clean dishes",
+    "Cook",
+    "Cucumber",
+    "Cups",
+    "Dishes",
+    "Drink",
+    "Drinks",
+    "Extinguisher",
+    "Gold order",
+    "Grill",
+    "Kopi",
+    "Kway teow",
+    "Noodles",
+    "Pineapple",
+    "Plate",
+    "Plates",
+    "Rice",
+    "Sabo hatch",
+    "Satay",
+    "Serve",
+    "Soup",
+    "Throw across",
+    "Trolley",
+    "Turnip",
+    "Wash",
+    "Wok"
+  ],
+  "unresolved": [
+    {
+      "name": "Chicken",
+      "word": "Chicken",
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "width": 145.224,
+      "at80": 116.1792,
+      "available": 110
+    },
+    {
+      "name": "Cucumber",
+      "word": "Cucumber",
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "width": 186.624,
+      "at80": 149.2992,
+      "available": 110
+    },
+    {
+      "name": "Extinguisher",
+      "word": "Extinguisher",
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "width": 220.49999999999997,
+      "at80": 176.39999999999998,
+      "available": 110
+    },
+    {
+      "name": "Noodles",
+      "word": "Noodles",
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "width": 144.18,
+      "at80": 115.34400000000001,
+      "available": 110
+    },
+    {
+      "name": "Pineapple",
+      "word": "Pineapple",
+      "versus": false,
+      "fit": 0.9466127065084822,
+      "width": 175.392,
+      "at80": 140.3136,
+      "available": 110
+    },
+    {
+      "name": "Chicken",
+      "word": "Chicken",
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "width": 141.19,
+      "at80": 112.952,
+      "available": 110
+    },
+    {
+      "name": "Cucumber",
+      "word": "Cucumber",
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "width": 181.44,
+      "at80": 145.15200000000002,
+      "available": 110
+    },
+    {
+      "name": "Extinguisher",
+      "word": "Extinguisher",
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "width": 214.375,
+      "at80": 171.5,
+      "available": 110
+    },
+    {
+      "name": "Noodles",
+      "word": "Noodles",
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "width": 140.175,
+      "at80": 112.14000000000001,
+      "available": 110
+    },
+    {
+      "name": "Pineapple",
+      "word": "Pineapple",
+      "versus": true,
+      "fit": 0.9826275787187839,
+      "width": 170.52,
+      "at80": 136.41600000000003,
+      "available": 110
+    }
+  ]
+}

@@ -22,17 +22,17 @@ vi.mock('preact/hooks', () => ({
   useEffect: vi.fn(), useLayoutEffect: (effect: () => unknown) => { hooks.effects.push(effect); },
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
-function harness(boxes: Parameters<typeof adaptiveCorner>[0]) {
+function harness(boxes: Parameters<typeof adaptiveCorner>[0], joining = false) {
   hooks.states = []; hooks.refs = []; hooks.measure.mockReturnValue(boxes);
   let settle: () => void = () => undefined;
   vi.stubGlobal('window', { setTimeout: vi.fn((callback: () => void) => { settle = callback; return 1; }) });
-  const displays = { get: () => ({ gameId: 'tabao-rush', Screen: () => null, view: { phase: 'tutorial' } }) } as unknown as Parameters<typeof RoomCode>[0]['displays'];
+  const displays = { get: () => ({ gameId: 'tabao-rush', Screen: () => null, view: { phase: joining ? 'pick' : 'tutorial' } }) } as unknown as Parameters<typeof RoomCode>[0]['displays'];
   const render = () => {
     hooks.stateIndex = 0; hooks.refIndex = 0; hooks.effects = [];
-    return RoomCode({ displays, codeGroups: ['ABCD', 'EFGH'], joinLink: '', playing: true });
+    return RoomCode({ displays, codeGroups: ['ABCD', 'EFGH'], joinLink: joining ? 'http://localhost:6950/play' : '', playing: true });
   };
   render();
-  const chip = { style: { visibility: '' }, querySelector: () => null, removeAttribute: vi.fn() };
+  const chip = { getBoundingClientRect: () => ({width:466,height:112.2}), style: { visibility: '' }, querySelector: () => null, removeAttribute: vi.fn() };
   const live = hooks.refs[0];
   if (!live) throw Error('Missing live chip ref');
   live.current = chip;
@@ -138,4 +138,20 @@ it('PLAT-034 stale-key null hides live chip while preserving outgoing snapshot a
   expect(previous.current).toBe(snapshot);
   expect(snapshot.remove).not.toHaveBeenCalled();
   expect(stop).not.toHaveBeenCalled();
+});
+
+it('PLAT-034 join component measures its rendered height and publishes real corner/fit', () => {
+  const boxes=[{x:21,y:21,width:754,height:152},{x:21,y:194,width:1878,height:687},{x:822,y:55,width:521,height:105}];
+  const h=harness(boxes,true);
+  h.measure();
+  const tree=h.render();
+  h.reveal();
+  const aside=(tree?.props as {children:VNode}).children;
+  expect(aside.props).toMatchObject({'data-fit':'fits','data-corner':'top-right'});
+  expect(hooks.states[3]).toMatchObject({rect:{height:h.chip.getBoundingClientRect().height},compact:false});
+  expect(hooks.measure).toHaveBeenCalled();
+  hooks.measure.mockReturnValue([{x:0,y:0,width:1920,height:1080}]);
+  h.measure();h.settle();
+  const blocked=h.render();
+  expect(((blocked?.props as {children:VNode}).children).props).toMatchObject({'data-fit':'fallback'});
 });

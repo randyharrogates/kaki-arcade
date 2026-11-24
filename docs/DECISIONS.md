@@ -2666,3 +2666,70 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
 - **Options:** hyphen; stagger (labels alternating above and below the counter, up to two tiles wide). Both keep the full name at 34 px. Neither costs anything against PERFORMANCE.md: both are prepared once per round, with no per-frame text.
 - **Reason:** stagger's bands cover the station art (pans, wok, sink, bin) that players use to find stations, and in versus they hide most of the counters. Hyphen keeps every station visible.
 - **Follow-up:** remove the stagger mode and the `?labels` switch, and give hyphenated labels a neighbour gap ("cumber" currently touches "Chop").
+
+**D-492 · 2026-11-25 · Claude** (rule 10; X-28 round 2): **lobby seat-card clearance is measured in two dimensions.**
+- **Context:** D-489 raised the lobby seat status to 34 px. On an eight-seat card (208.9 design px inside), the status line ("Connected" with its icon) and Remove cannot share a row. They now sit on different rows. `host-kick-layout.dom.test.ts` checked only `button.left − statusInk.right ≥ 5`, which assumed one row.
+- **Options:**
+  - shrink the status below 34, which D-489 forbids;
+  - drop the check, which loosens it;
+  - measure the same 5 px clearance on whichever axis separates the boxes.
+- **Choice:** the third. Status ink and the Remove button must be at least `space[5]` apart horizontally or vertically, and must never overlap. Every other PLAT-011 assertion is unchanged.
+
+**D-493 · 2026-11-25 · Claude** (rule 10; X-28 round 3b board https://claude.ai/artifact/R5rr4WPYNpjfhbNvgLs9n9): **the picker's Who's-in roster is a single row of stacked seat chips.**
+- **Context:** with reading text at 34 px (D-489) and the header fixed at 175.2 (D-165), the two-row roster left the stage 64.6 design px short of the ≥ 656 × 1.618 picture when eight players had joined.
+- **Options:** both are captured on the board. Both keep the settings : details split at 1.618 : 1.
+  - **R1, stacked chip:** one row, badge above the name.
+  - **R2, inline chip:** one row, badge beside the name, held state as an icon.
+- **Choice:** R1. Each chip reads as a seat, matching the lobby seat cards. In R2 the badge touches the name and leaves each chip half empty.
+- **Fixes:**
+  - the badge sits inside the chip's padding, not over its top border;
+  - chips keep a one-eighth width with fewer players, never stretching across the stage.
+  - **Amended (X-28 round 4):** equal one-eighth tracks leave a twelve-W name 188.6 px, and it then needs three lines. Chips are instead sized to their content: at least one-eighth wide, they never grow to fill the row, and long names take the width they need for two lines. With fewer players the chips stay left-aligned at their own width.
+  - **Amended (X-28 round 5):** eight one-eighth minimums fill the row exactly, and the two twelve-W fixture names then need 42.4 px more at 1920. The minimum is therefore `space[89]`, a fixed floor that holds the 55 px badge with padding, not one-eighth of the row. Chips shrink to their content and grow only as far as a two-line name needs.
+- **Follow-up:** remove R2 and the `?roster` switch.
+
+**D-494 · 2026-11-25 · Claude** (rule 10; X-28 review): **the picker's Who's-in names are capped at two lines.**
+- **Context:** PLAT-004 allows 12-character nicknames. Eight wide 12-character names need 1,912–2,001 design px at 34 px in two lines each, against a 1,742 px row (D-493). The stage has no height for a second roster row (D-165, D-489).
+- **Options:**
+  - a second roster row, which breaks the picture floor;
+  - smaller text for long names, which D-489 forbids;
+  - two lines and then an ellipsis.
+- **Choice:** two lines and then an ellipsis (`-webkit-line-clamp: 2`), with the full name as the chip's accessible name.
+  - This is a summary row. Each full name still shows on the lobby seat card and on the player's own phone.
+  - Names that fit, which covers every fixture except the all-wide worst case, show in full.
+  - Chips still shrink to their content with an 89 floor and never grow past it. When the row overflows, they shrink evenly to share it.
+  - The seat badge stays 55 px, like every other TV seat badge (amends the round-6 implementation; D-493 says the 89 floor holds the 55 badge).
+
+**D-495 · 2026-11-25 · Claude** (rule 10; X-28 round 7): **the picker's Who's-in seat badge is a tab on the chip's top edge.**
+- **Context:** with the 55 px badge (D-494) stacked above a name, the one-player card with a two-line blurb leaves the picture 647.8 wide against the 656 floor. The eight-player settings reserve is 498.8 against the 516.4 needed.
+- **Options:**
+  - drop the "Who's in" heading, which D-200 keeps;
+  - a smaller badge, against D-494 and every other TV seat badge;
+  - a looser picture floor, which is loosening;
+  - the badge as a tab centred on the chip's top border.
+- **Choice:** the tab. The 55 px disc's centre sits on the chip's top border line: half above the chip, half inside it, clear of the name by at least `space[5]`. The chip keeps its two-line name area. The roster row gains half a badge (27.5) of height, which covers both shortfalls. The tab rides in the 8 px gap under the heading plus space it reserves above the chips, so it never touches the heading.
+- **Board:** the final captures are added to the X-28 board (https://claude.ai/artifact/R5rr4WPYNpjfhbNvgLs9n9) once built.
+
+**D-496 · 2026-11-25 · Claude** (rule 10; X-28 round 7c): **the picker's Who's-in chip shows seat state as an icon.**
+- **Context:** after D-495, the eight-player settings reserve is 511.8 against the 516.4 needed. The chip holds a 55 tab badge, two name lines and a third "Watching" / "Seat held" line (5 + 34). No token spacing is left to reclaim.
+- **Options:**
+  - shrink a floor, which is loosening;
+  - set the state line at 21, against D-489 for text that matters;
+  - drop the state, which loses information;
+  - show the state as a 34 px icon.
+- **Choice:** the icon. It sits in the chip's top inner corner, opposite the side the tab leans to, clear of the tab and the name by at least `space[5]`, and it carries the words as its accessible name. Both states can show together. The roster saves 39 px.
+- **Precedent:** the R2 option on the X-28 board drew the held state as an icon. The full status text stays on the lobby seat card (PLAT-011).
+
+**D-497 · 2026-11-25 · Claude** (rule 10; X-29 board https://claude.ai/artifact/LQobeTyWPR4ZsVpm1j4uVD): **versus middle-counter and twist plaques become tags beside the tile, mirrored for each team.**
+- **Context:** at 34 px (D-489), the plaques on versus's one-tile middle counter and on the twist props hid 50.5–91.7 % of the props both teams contest (TR-058).
+- **Options (all captured):**
+  - **a.** a wide one-line band;
+  - **b.** a golden 1/φ² band, which misses its own 61.8 % visibility goal;
+  - **c.** a tag beside the tile.
+- **Choice:** c, the only option where the contested props are clearly visible. Refinements:
+  - **Mirrored:** each team gets the tag on its own side of the middle counter.
+  - **One tag per run:** adjacent pieces with the same name share one tag.
+  - **Count inline:** the stock count joins the name ("Chicken 4").
+  - **Clear of stations:** a tag never overlaps a counter or station, and keeps the neighbour gap of at least `space[5]`.
+- **Unchanged:** co-op labels, the 34 px text, full names and the D-491 hyphen rule.
+- **Follow-up:** remove a, b and the `?plaques` switch.

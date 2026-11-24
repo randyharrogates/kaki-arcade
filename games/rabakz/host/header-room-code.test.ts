@@ -43,8 +43,13 @@ it.each([1280, 1920, 3840])('PLAT-034 other TV headers reserve the shared panel 
   expect(level).toContain('margin-right:calc(var(--ka-space-377) + var(--ka-space-89) + var(--ka-space-21))');
   expect(level).toContain('grid-template-columns:1.618fr 1fr');
   const cook = readFileSync('games/tabao-rush/host/cook-picker.css', 'utf8');
-  expect(cook).toContain('max-width:calc(var(--ka-tv-width) - 2 * var(--ka-tv-safe-margin) - var(--ka-space-377) - var(--ka-space-89) - var(--ka-space-21))');
-  const end = (tv.width - tv.safeMargin - space[377] - space[89] - space[21]) * scale;
+  const header=/\.tr-cook-picker header \{([^}]+)\}/.exec(cook)?.[1] ?? '';
+  const tokens=/max-width:\s*calc\((var\(--ka-space-\d+\)(?:\s*\+\s*var\(--ka-space-\d+\))*)\)/.exec(header);
+  expect(tokens).not.toBeNull();
+  const headerWidth=[...(tokens?.[1]??'').matchAll(/--ka-space-(\d+)/g)].reduce((sum,match)=>sum+Number(match[1]),0);
+  expect(headerWidth).toBe(space[377]+space[233]+space[144]);
+  expect(headerWidth).toBeLessThanOrEqual(tv.width-2*tv.safeMargin-space[377]-space[89]-space[21]);
+  const end = (space[21]+headerWidth)*scale;
   expect(end).toBeLessThan(panel.x * scale);
 });
 

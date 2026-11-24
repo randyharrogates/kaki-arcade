@@ -1,0 +1,8 @@
+{
+  "tests-hyphen": 0,
+  "tests-stagger": 0,
+  "tsc-build": 0,
+  "tsc-all": 0,
+  "eslint": 0,
+  "design-lint": 0
+}

@@ -22,7 +22,9 @@
 .settings-meter-track { display: block; flex: 1; min-width: 0; height: var(--ka-space-13); background: var(--ka-panel-from); outline: var(--ka-panel-edge); border-radius: var(--ka-radius-small); overflow: hidden; }
 .settings-meter-fill { display: block; height: 100%; background: var(--ka-panel-ink); box-sizing: border-box; }
 .settings-preview p { color: var(--ka-panel-secondary); }
-.settings-preview p, .settings-meter { font-size: var(--ka-type-21); }
+.settings-preview p { font-size: var(--ka-type-34); }
+/* Optional duplicated meter captions are the only small preview text. */
+.settings-meter { font-size: var(--ka-type-21); }
 
 .settings-hint { cursor: pointer; }
 .settings-hint[aria-disabled="true"] { pointer-events: none; color: var(--ka-secondary); }

@@ -1,0 +1,113 @@
+{
+  "backupRoot": "/tmp/claude-502-x25-r7-pre",
+  "files": [
+    {
+      "path": "docs/slices/X-25.md",
+      "beforeSha256": "7d14c3ba172a82a652f207579fa6e63775a8dd39cf7d9f9cb7ddc1c9c2b1d7d0",
+      "afterSha256": "81239535e2085ee50bf168fc032911aa2f7524d8a8bc093d116cf59024516560",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/font-metrics.fixture.ts",
+      "beforeSha256": null,
+      "afterSha256": "e415e90f2c66007adb311cfcf3c44d8366d6460fbebfdeeab45192667f49e751",
+      "new": true
+    },
+    {
+      "path": "games/tabao-rush/host/label-modes.test.ts",
+      "beforeSha256": null,
+      "afterSha256": "9bdd17836db010c454880383b2c738255b61ae3e662936370882817c2ad182d4",
+      "new": true
+    },
+    {
+      "path": "games/tabao-rush/host/panels.ts",
+      "beforeSha256": "7480f61803070d9eb58f697fb949e1a0f65a2e0be391252355ca5f3e051981bb",
+      "afterSha256": "f17121cfe0affab6cd47c62c6409efdaa161016b6d9059d8007b0935c4fb351a",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/screen.test.ts",
+      "beforeSha256": "a1f667dd23d8f809d6cacda2dc87e4a1d526339fa8b3884f05d7aaa3f672ef47",
+      "afterSha256": "7030e8f13aaf75b1fe9aaec7fc564a27a7607d7f02c07ff32100f82ff6000fea",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/station-cue.test.ts",
+      "beforeSha256": "61b7c42286ecd1336ea723f2ac68fc0ec939f268b938830c4bf8c529c635fb07",
+      "afterSha256": "dc93c5d8d164d08a4150df554d0fc94d246e70dba970f03eaed89c9d4d62cbda",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "beforeSha256": "c1866d6fc9d89463e36dcfb05e2e0c69ebbdea020180e259a04bffbc018862bd",
+      "afterSha256": "65436526fd58dbc04e843648e0e27095ce2c766207084117621e797c606c1af9",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/target-highlight.test.ts",
+      "beforeSha256": "807a7838d17e3ed679f974fb38565d3e930de3a9fe320601112a0d71a542f5cc",
+      "afterSha256": "78a40fac12d70ee17324d58498ab05e1df2e5022203ecc0d5d3c194eb8327579",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/target-highlight.ts",
+      "beforeSha256": "bf9f2a95bd779a98bbe71eb9cd918c3f6bc5a3e2634597e1f2db35bd44ad1991",
+      "afterSha256": "fbc7ab144bf25fba596692a9ab714d831e4d142e8534d41767a5fcf196808bda",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/text-canvas.fixture.ts",
+      "beforeSha256": null,
+      "afterSha256": "8235bf85d2ff00ea6ce0b8399730d7e5de13dffb5161cc5d4abc91e3dfa758b6",
+      "new": true
+    },
+    {
+      "path": "games/tabao-rush/host/text.test.ts",
+      "beforeSha256": "514ba1290e2585cf60611e61eeae596707ad5ac55b6c9906e8e9ac5eb9f1998e",
+      "afterSha256": "d323852af85af981142be73b1c20e38dcf07a4fac0b3b52a4666d85d4590132e",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/text.ts",
+      "beforeSha256": "11840291b547145fe6ed3d7e8e8fbbde20fcb67e7da677de1766746040f098d0",
+      "afterSha256": "f4e802134805556745393ca80668c604fa02a48d7733e6497618bd6e19a374b8",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/tutorial-ring.test.ts",
+      "beforeSha256": "1bf067ddb305200722f46f1d5c35836ecfd60f9f739379813b837525e7f583b8",
+      "afterSha256": "f2270eb2e9ad8ff591ce1544016dbf6e9c5ff67c01d72be53792418cc6a7dc6e",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/tutorial.test.ts",
+      "beforeSha256": "8c1e23b55511d7cd5fae3fece6717abe4f4b1059ee29bf91648f08af644b9286",
+      "afterSha256": "224a821b511870d82d593dc4f1c7b2e9a52901ab69d95cdf49e697633aef1235",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/type-layout.test.ts",
+      "beforeSha256": "b06e8975e31b350150f129d5172461e59748c9b58913f0019706c5dd22026d1d",
+      "afterSha256": "b8b49e9936e09059d38fef86e431e72e5561770559fd0690a3032826989700b5",
+      "new": false
+    },
+    {
+      "path": "games/tabao-rush/host/type-layout.ts",
+      "beforeSha256": "0f4e358700af7b5308b61061003985fb8a6d9bb8a827175ecf0ba85d1451e66c",
+      "afterSha256": "402854175f2fe91b8afc0d88047d19c3ac1f247925ce6f78e5df39944bf98cea",
+      "new": false
+    },
+    {
+      "path": "tools/t36/masks.py",
+      "beforeSha256": "b98aa470e5e303a80de1880409213abb32404b69aad21552e4b45f963a3049e7",
+      "afterSha256": "a95cbd4ad73ef75d5bddf40de52bbaa263677f9850bfc7d305eafd9d135125ee",
+      "new": false
+    },
+    {
+      "path": "tools/x25/capture.mjs",
+      "beforeSha256": "b597930b1333650a7ad4bfbccec77993c6ce2a8279a9d154eacf0816fb0cfaaa",
+      "afterSha256": "d52af0fa1bf7ef4c2b802ce3d3fbd4a2040dd94c4fdb1ab016b4fefbb92f2b7c",
+      "new": false
+    }
+  ]
+}
