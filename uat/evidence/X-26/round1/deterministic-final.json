@@ -1,0 +1,687 @@
+{
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/1/808/8": {
+    "score": 1705,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/1/809/8": {
+    "score": 1699,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/1/810/8": {
+    "score": 1688,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/1/811/8": {
+    "score": 1585,
+    "stars": 1,
+    "dishes": 16
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/2/808/8": {
+    "score": 773,
+    "stars": 0,
+    "dishes": 18
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/2/809/8": {
+    "score": 715,
+    "stars": 0,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/2/810/8": {
+    "score": 526,
+    "stars": 0,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/2/811/8": {
+    "score": 704,
+    "stars": 0,
+    "dishes": 16
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/3/808/8": {
+    "score": 856,
+    "stars": 0,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/3/809/8": {
+    "score": 1048,
+    "stars": 0,
+    "dishes": 16
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/3/810/8": {
+    "score": 842,
+    "stars": 0,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/3/811/8": {
+    "score": 692,
+    "stars": 0,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/4/808/8": {
+    "score": 613,
+    "stars": 0,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/4/809/8": {
+    "score": 691,
+    "stars": 0,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/4/810/8": {
+    "score": 524,
+    "stars": 0,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/4/811/8": {
+    "score": 635,
+    "stars": 0,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/5/808/8": {
+    "score": 1238,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/5/809/8": {
+    "score": 1172,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/5/810/8": {
+    "score": 1456,
+    "stars": 1,
+    "dishes": 18
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/5/811/8": {
+    "score": 1217,
+    "stars": 1,
+    "dishes": 16
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/6/808/8": {
+    "score": 999,
+    "stars": 0,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/6/809/8": {
+    "score": 1032,
+    "stars": 0,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/6/810/8": {
+    "score": 834,
+    "stars": 0,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/6/811/8": {
+    "score": 1055,
+    "stars": 0,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/7/808/8": {
+    "score": 939,
+    "stars": 0,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/7/809/8": {
+    "score": 1241,
+    "stars": 1,
+    "dishes": 15
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/7/810/8": {
+    "score": 958,
+    "stars": 0,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/7/811/8": {
+    "score": 731,
+    "stars": 0,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/8/808/8": {
+    "score": 974,
+    "stars": 0,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/8/809/8": {
+    "score": 724,
+    "stars": 0,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/8/810/8": {
+    "score": 1060,
+    "stars": 1,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__bots-every-level.test.ts/8/811/8": {
+    "score": 1129,
+    "stars": 1,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/808/1": {
+    "score": 893,
+    "stars": 3,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/808/2": {
+    "score": 1532,
+    "stars": 3,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/808/4": {
+    "score": 1407,
+    "stars": 2,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/808/8": {
+    "score": 1707,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/809/1": {
+    "score": 893,
+    "stars": 3,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/809/2": {
+    "score": 1545,
+    "stars": 3,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/809/4": {
+    "score": 1658,
+    "stars": 2,
+    "dishes": 16
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/809/8": {
+    "score": 1678,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/810/1": {
+    "score": 893,
+    "stars": 3,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/810/2": {
+    "score": 1063,
+    "stars": 3,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/810/4": {
+    "score": 1666,
+    "stars": 2,
+    "dishes": 16
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/1/810/8": {
+    "score": 1313,
+    "stars": 1,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/808/1": {
+    "score": 642,
+    "stars": 3,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/808/2": {
+    "score": 940,
+    "stars": 2,
+    "dishes": 15
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/808/4": {
+    "score": 927,
+    "stars": 1,
+    "dishes": 19
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/808/8": {
+    "score": 775,
+    "stars": 0,
+    "dishes": 19
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/809/1": {
+    "score": 707,
+    "stars": 3,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/809/2": {
+    "score": 1035,
+    "stars": 2,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/809/4": {
+    "score": 955,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/809/8": {
+    "score": 850,
+    "stars": 0,
+    "dishes": 18
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/810/1": {
+    "score": 844,
+    "stars": 3,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/810/2": {
+    "score": 1140,
+    "stars": 3,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/810/4": {
+    "score": 980,
+    "stars": 1,
+    "dishes": 16
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/2/810/8": {
+    "score": 882,
+    "stars": 0,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/808/1": {
+    "score": 761,
+    "stars": 3,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/808/2": {
+    "score": 1003,
+    "stars": 2,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/808/4": {
+    "score": 1058,
+    "stars": 1,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/808/8": {
+    "score": 997,
+    "stars": 0,
+    "dishes": 15
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/809/1": {
+    "score": 595,
+    "stars": 2,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/809/2": {
+    "score": 1020,
+    "stars": 2,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/809/4": {
+    "score": 1025,
+    "stars": 1,
+    "dishes": 15
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/809/8": {
+    "score": 929,
+    "stars": 0,
+    "dishes": 15
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/810/1": {
+    "score": 801,
+    "stars": 3,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/810/2": {
+    "score": 1117,
+    "stars": 3,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/810/4": {
+    "score": 854,
+    "stars": 1,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/3/810/8": {
+    "score": 935,
+    "stars": 0,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/808/1": {
+    "score": 556,
+    "stars": 2,
+    "dishes": 7
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/808/2": {
+    "score": 778,
+    "stars": 2,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/808/4": {
+    "score": 683,
+    "stars": 1,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/808/8": {
+    "score": 561,
+    "stars": 0,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/809/1": {
+    "score": 575,
+    "stars": 2,
+    "dishes": 6
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/809/2": {
+    "score": 827,
+    "stars": 2,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/809/4": {
+    "score": 927,
+    "stars": 1,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/809/8": {
+    "score": 645,
+    "stars": 0,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/810/1": {
+    "score": 581,
+    "stars": 2,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/810/2": {
+    "score": 779,
+    "stars": 2,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/810/4": {
+    "score": 739,
+    "stars": 1,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/4/810/8": {
+    "score": 606,
+    "stars": 0,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/808/1": {
+    "score": 510,
+    "stars": 2,
+    "dishes": 6
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/808/2": {
+    "score": 810,
+    "stars": 2,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/808/4": {
+    "score": 1531,
+    "stars": 2,
+    "dishes": 19
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/808/8": {
+    "score": 953,
+    "stars": 0,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/809/1": {
+    "score": 460,
+    "stars": 2,
+    "dishes": 6
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/809/2": {
+    "score": 897,
+    "stars": 2,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/809/4": {
+    "score": 1391,
+    "stars": 2,
+    "dishes": 18
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/809/8": {
+    "score": 1426,
+    "stars": 1,
+    "dishes": 21
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/810/1": {
+    "score": 525,
+    "stars": 2,
+    "dishes": 6
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/810/2": {
+    "score": 1018,
+    "stars": 2,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/810/4": {
+    "score": 1271,
+    "stars": 2,
+    "dishes": 15
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/5/810/8": {
+    "score": 1337,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/808/1": {
+    "score": 367,
+    "stars": 1,
+    "dishes": 4
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/808/2": {
+    "score": 842,
+    "stars": 2,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/808/4": {
+    "score": 954,
+    "stars": 1,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/808/8": {
+    "score": 787,
+    "stars": 0,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/809/1": {
+    "score": 457,
+    "stars": 2,
+    "dishes": 6
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/809/2": {
+    "score": 785,
+    "stars": 2,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/809/4": {
+    "score": 990,
+    "stars": 1,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/809/8": {
+    "score": 1065,
+    "stars": 1,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/810/1": {
+    "score": 569,
+    "stars": 2,
+    "dishes": 6
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/810/2": {
+    "score": 882,
+    "stars": 2,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/810/4": {
+    "score": 1136,
+    "stars": 1,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/6/810/8": {
+    "score": 837,
+    "stars": 0,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/808/1": {
+    "score": 427,
+    "stars": 2,
+    "dishes": 5
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/808/2": {
+    "score": 799,
+    "stars": 2,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/808/4": {
+    "score": 953,
+    "stars": 1,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/808/8": {
+    "score": 1631,
+    "stars": 1,
+    "dishes": 19
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/809/1": {
+    "score": 508,
+    "stars": 2,
+    "dishes": 5
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/809/2": {
+    "score": 863,
+    "stars": 2,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/809/4": {
+    "score": 1223,
+    "stars": 2,
+    "dishes": 13
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/809/8": {
+    "score": 1340,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/810/1": {
+    "score": 321,
+    "stars": 1,
+    "dishes": 4
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/810/2": {
+    "score": 988,
+    "stars": 2,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/810/4": {
+    "score": 1337,
+    "stars": 2,
+    "dishes": 15
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/7/810/8": {
+    "score": 1222,
+    "stars": 1,
+    "dishes": 17
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/808/1": {
+    "score": 422,
+    "stars": 2,
+    "dishes": 5
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/808/2": {
+    "score": 788,
+    "stars": 2,
+    "dishes": 8
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/808/4": {
+    "score": 852,
+    "stars": 1,
+    "dishes": 9
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/808/8": {
+    "score": 1028,
+    "stars": 0,
+    "dishes": 14
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/809/1": {
+    "score": 279,
+    "stars": 1,
+    "dishes": 3
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/809/2": {
+    "score": 653,
+    "stars": 1,
+    "dishes": 7
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/809/4": {
+    "score": 892,
+    "stars": 1,
+    "dishes": 10
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/809/8": {
+    "score": 951,
+    "stars": 0,
+    "dishes": 12
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/810/1": {
+    "score": 437,
+    "stars": 2,
+    "dishes": 5
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/810/2": {
+    "score": 678,
+    "stars": 1,
+    "dishes": 7
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/810/4": {
+    "score": 873,
+    "stars": 1,
+    "dishes": 11
+  },
+  "games__tabao-rush__src__rules__tuning.test.ts/8/810/8": {
+    "score": 1065,
+    "stars": 1,
+    "dishes": 14
+  },
+  "bots/808/2": {
+    "score": 819,
+    "stars": 2,
+    "dishes": 8
+  },
+  "bots/808/4": {
+    "score": 1558,
+    "stars": 2,
+    "dishes": 15
+  },
+  "bots/808/8": {
+    "score": 1705,
+    "stars": 1,
+    "dishes": 17
+  },
+  "bots/809/2": {
+    "score": 793,
+    "stars": 2,
+    "dishes": 8
+  },
+  "bots/809/4": {
+    "score": 1536,
+    "stars": 2,
+    "dishes": 15
+  },
+  "bots/809/8": {
+    "score": 1699,
+    "stars": 1,
+    "dishes": 17
+  },
+  "bots/810/2": {
+    "score": 788,
+    "stars": 2,
+    "dishes": 8
+  },
+  "bots/810/4": {
+    "score": 1421,
+    "stars": 2,
+    "dishes": 14
+  },
+  "bots/810/8": {
+    "score": 1688,
+    "stars": 1,
+    "dishes": 17
+  }
+}
