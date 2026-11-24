@@ -1,0 +1,22 @@
+apps/web/src/rabakz-picture.dom.test.ts:30:  const css = (await Promise.all(['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css'].map(file => readFile(path(file), 'utf8')))).join('\n');
+apps/web/src/poker-results.dom.test.ts:29:      for(const path of ['../../../packages/ui/tokens.css','../../../games/peek-poker/host/screen.css','./style.css']) await page.addStyleTag({content:await readFile(fileURLToPath(new URL(path,import.meta.url)),'utf8')});
+apps/web/src/winner-name.dom.test.ts:46:    for (const p of ['../../../packages/ui/tokens.css', './style.css', '../../../games/peek-poker/host/screen.css']) {
+apps/web/src/rabakz-scoreboard-header.dom.test.ts:33:        for (const p of ['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css', './style.css']) await page.addStyleTag({ content: await readFile(path(p), 'utf8') });
+apps/web/src/rabakz-host.dom.test.ts:26:  const css = (await Promise.all(['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css'].map(file => readFile(path(file), 'utf8')))).join('\n');
+apps/web/src/rabakz-podium.dom.test.ts:30:      for (const p of ['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css', './style.css']) await page.addStyleTag({ content: await readFile(path(p), 'utf8') });
+apps/web/src/peek-poker-best.dom.test.ts:36:      await page.addStyleTag({ content: await readFile(path('../../../games/peek-poker/host/screen.css'), 'utf8') });
+apps/web/src/final-hint.dom.test.ts:27:      for (const p of ['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css', './style.css']) await page.addStyleTag({ content: await readFile(path(p), 'utf8') });
+games/tabao-rush/host/arena-bakes.dom.test.ts:26:          import {createScreen} from '/games/tabao-rush/host/screen.ts';
+apps/web/src/room-code-p14.test.ts:18:  const css = readFileSync('games/peek-poker/host/screen.css', 'utf8');
+games/tabao-rush/host/room-code-versus.dom.test.ts:11:import { panelContentReservations } from './panels';
+games/tabao-rush/host/room-code-versus.dom.test.ts:29:      if (!id.endsWith('/games/tabao-rush/host/panels.ts')) return;
+games/tabao-rush/host/room-code-versus.dom.test.ts:37:          import {createScreen} from '/games/tabao-rush/host/screen.ts';
+apps/web/src/room-code-fade.test.ts:2:import { panelContentReservations } from '../../../games/tabao-rush/host/panels';
+apps/web/src/level-select-offset.dom.test.ts:22:      import {ConsoleScreen} from '${path('../../../games/tabao-rush/host/index.ts')}';
+games/tabao-rush/host/versus-model.test.ts:4:import { VERSUS_PLAQUE_Y } from './panels';
+apps/web/src/room-code-visibility.test.ts:7:import { panelContentReservations } from '../../../games/tabao-rush/host/panels';
+games/tabao-rush/host/card-layout.test.ts:5:import { panelContentReservations } from './panels';
+apps/web/src/PeekPoker.dom.test.ts:23:  try {const page=await browser.newPage({viewport:{width:1920,height:1080}});const output=Array.isArray(bundle) ? bundle[0] : bundle;if(!output || !('output' in output)) throw Error('bundle');const chunk=output.output.find(c=>c.type === 'chunk');if(!chunk) throw Error('chunk');await page.addStyleTag({content:await readFile(fileURLToPath(new URL('../../../packages/ui/tokens.css',import.meta.url)),'utf8')});await page.addStyleTag({content:await readFile(fileURLToPath(new URL('../../../games/peek-poker/host/screen.css',import.meta.url)),'utf8')});await page.addScriptTag({type:'module',content:chunk.code});await page.waitForFunction(()=>Reflect.has(window,'ppResult'));expect(await page.evaluate(()=>Reflect.get(window,'ppResult') as unknown)).toEqual({pulse:4,mutations:0,sameHand:true,fitted:true,reducedPulses:0,status:'Picked'});} finally {await browser.close();}
+games/tabao-rush/host/station-cue.test.ts:8:import { cookNoteObstacle, MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, panelContentReservations, screenBoxToStage } from './panels';
+games/tabao-rush/host/content-bounds.test.ts:4:import { panelContentReservations } from './panels';
+apps/web/src/host-peek-poker.dom.test.ts:49:    await page.addStyleTag({ content: await readFile(path('../../../games/peek-poker/host/screen.css'), 'utf8') });

@@ -1,0 +1,30 @@
+apps/web/src/poker-results.dom.test.ts:16:    import {PeekPokerScreen} from '${screen}';import {scenario} from '${scenarios}';import {peekPoker} from '${rules}';
+apps/web/src/level-select-offset.dom.test.ts:20:      import {HostGameScreen} from '${path('./host-game-screen.tsx')}';
+apps/web/src/room-code-fade.test.ts:2:import { panelContentReservations } from '../../../games/tabao-rush/host/panels';
+apps/web/src/room-code-visibility.test.ts:7:import { panelContentReservations } from '../../../games/tabao-rush/host/panels';
+apps/web/src/host-game-screen.test.ts:4:import { HostGameScreen } from './host-game-screen';
+apps/web/src/picker-host.test.ts:10:it.each(['picker', 'start', 'starting'] as const)('PLAT-009 restores the room to lobby after reload from %s', async screen => {
+apps/web/src/defer-screen-destroy.test.ts:2:import { deferScreenDestroy } from './defer-screen-destroy';
+apps/web/src/rejoin-panel.dom.test.ts:12:    load(id) { if (id === fixture) return `import {render} from 'preact'; import {PausePanel} from '${source('./pause-panel.tsx')}'; import {RejoinNotice} from '${source('./rejoin-notice.tsx')}'; import {hostSound} from '${source('./host-sound.ts')}'; const audio=hostSound(); let paused=true; let waiting=true; window.setWaiting = value => {waiting=value; window.showCount(null);}; window.setPaused = value => {paused=value; window.showCount(null);}; window.showCount = countdown => render(<><header class="screen"><p>Question 1 of 10</p></header><RejoinNotice notice={{id:1,text:"Randy is back on a new phone"}}/><PausePanel paused={paused} sound={audio.sound} resume={()=>{}} quit={()=>{}} codeGroups={['BCDF','2345']} joinLink="https://arcade.example/play" waiting={waiting ? {message:'Waiting for Mei and Randy to rejoin',countdown} : undefined}/></>,document.getElementById('app')); window.showCount(null);`; return undefined; },
+apps/web/src/settings-screen.test.ts:4:import { SettingsScreen } from './settings-screen';
+apps/web/src/phone-fullscreen.test.ts:4:import { installPhoneFullscreen } from './phone-fullscreen';
+apps/web/src/phone-fullscreen.dom.test.ts:11:      import {installPhoneFullscreen} from '${path('./phone-fullscreen.ts')}';
+apps/web/src/room-code-measure.test.ts:27:  old.register(() => []); // A late readiness callback from an outgoing screen.
+apps/web/src/team-setup.test.ts:166:it('PLAT-025 accepts two personal moves from the same stale view within a team-screen epoch', async () => {
+apps/web/src/tabao-cook-picker-motion.dom.test.ts:15:      import {HostGameScreen} from '${path('./host-game-screen.tsx')}';
+apps/web/src/tabao-renderer.fixture.ts:2:import { HostGameScreen } from './host-game-screen';
+apps/web/src/PeekPoker.dom.test.ts:12:    import {PeekPokerScreen} from '${screen}';import {scenario} from '${scenarios}';import {peekPoker} from '${rules}';
+apps/web/src/settings-screen.dom.test.ts:13:      import {SettingsScreen} from '${source('./settings-screen.tsx')}';
+games/tabao-rush/host/screen.ts:20:import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels } from './panels';
+games/tabao-rush/host/card-layout.test.ts:5:import { panelContentReservations } from './panels';
+games/tabao-rush/host/content-bounds.test.ts:4:import { panelContentReservations } from './panels';
+games/tabao-rush/host/target-highlight.test.ts:4:import { createTargetHighlights, targetRect, TARGET_PAD } from './target-highlight';
+games/tabao-rush/host/station-cue.test.ts:8:import { cookNoteObstacle, MARKER_RADIUS, MARKER_LINE_WIDTH, MARKER_OUTER_RADIUS, MARKER_NUMERAL_SIZE, panelContentReservations, screenBoxToStage } from './panels';
+games/tabao-rush/host/level-select.ts:3:import type { Options } from './screen';
+games/tabao-rush/host/room-code-versus.dom.test.ts:11:import { panelContentReservations } from './panels';
+games/tabao-rush/host/room-code-versus.dom.test.ts:37:          import {createScreen} from '/games/tabao-rush/host/screen.ts';
+games/tabao-rush/host/panels.ts:1:import { createTargetHighlights } from './target-highlight';
+games/tabao-rush/host/versus-model.test.ts:4:import { VERSUS_PLAQUE_Y } from './panels';
+games/tabao-rush/host/arena-bakes.dom.test.ts:26:          import {createScreen} from '/games/tabao-rush/host/screen.ts';
+games/tabao-rush/host/index.ts:2:import { createScreen } from './screen';
+games/tabao-rush/host/index.ts:3:import type { Options } from './screen';

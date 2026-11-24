@@ -414,7 +414,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
 
   }
   let pinned:number|undefined;
-  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.defineProperty(root,'__trView',{ configurable:true,get:()=>view });
+  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
+    Object.defineProperty(root,'__trView',{configurable:true,get:()=>view});
+    Object.defineProperty(root,'__trTargetHighlightView',{configurable:true,get:()=>({...view,cooks:view.cooks.map((cook,index)=>({...cook,targetHighlight:{...panels.targetHighlights.observations[index]}}))})});
+  }
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trClock(ms:number|undefined){pinned=ms;},__trDonePlaque(){
     const station=panels.stations.find(s=>s.status==='done'&&s.cue.sprite.visible);
     const packed=assets.frames.get('station-cue-done');

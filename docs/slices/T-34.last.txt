@@ -1,0 +1,11 @@
+T-34 round 5 delivered: TR-021 tick rewind reset and shared front height; no commit.
+Backup: /tmp/claude-502-t34-r5-pre/ (all prior changed/untracked files plus cook-drawing.ts).
+Tick rewind with the same level settles current rings immediately, cancelling stale transitions.
+Node regressions cover rewind during enter and exit, settled alpha/scale and no next-frame writes.
+COUNTER_FRONT_HEIGHT exported by cook-drawing.ts and used by crop/highlights; value unchanged.
+124 Node tests passed across 10 explicitly listed files, VITEST_MAX_WORKERS=2, two disjoint groups.
+Node groups, both tsc builds, ESLint on all five changed TS files and design lint: every exit 0.
+Logs, exit codes, explicit test list, importer search and browser list: uat/evidence/T-34/round5/.
+No DOM tests, browser, UAT, full verify or performance run; no visual/performance acceptance claimed.
+Prior rounds remain intact and uncommitted. Round 4 requests still apply: T-19 getter alignment,
+combined integrator browser/visual checks, and counter decision recording in D-474.
