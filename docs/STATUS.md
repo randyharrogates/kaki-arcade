@@ -139,6 +139,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Categories on the TV are two tabs (Around the world, Singapore) inside the setup panel (C-86, merged 2026-11-22, UAT pending in rerun 11 R-04; D-424). Winner headings keep a name whole (C-82, merged, UAT pending; D-419).
 
 ### Wok Kaki
+- **Batch 5 (2026-11-24):** T-33, T-34, X-21 and X-22 merged together after clean reviews (D-475); TR-021's target ring is built and awaits the batch UAT on main (C-27, C-08, T-09, T-10, P-07, R-08, T-07, T-17, C-29d, T-19). The rule guards are live: `core.hooksPath tools/git-hooks`.
 - Rules: movement, carrying and throwing, stations with burning and fire, seven recipes, orders,
   patience, scoring and stars, and two test kitchens (kopitiam, zi char) (T-01–T-06; D-091, D-093).
 - TV renderer: kitchen, stations with shape cues and a count, cooks with seat markers, rejection

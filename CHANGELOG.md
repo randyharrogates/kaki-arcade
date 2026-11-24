@@ -2,6 +2,13 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — batch 5 merged (T-33, T-34, X-21, X-22); one UAT batch on main pending
+
+- Wok Kaki draws a ring in each cook's seat colour on the station or counter their next press will act on, so a press never surprises (TR-021; T-34, D-474).
+- UAT: T-19 covers Wok Kaki end to end, including the drawn ring before a press, empty-handed and carrying (T-33).
+- UAT: live checks for the early end when everyone locks in (PP-022), a blocked name at join (PLAT-005), a lone keyboard seat (CTRL-009), no loads from tutorial to results (PERF-023) and the Rabakz tie window and lock-out (RZ-006); an aborted run now shows a failed row (X-21, D-476).
+- Process guards: `pnpm uat` and browser `pnpm perf` refuse issue worktrees without a logged reason; a commit-msg hook guards main; the trace check requires `Review: clean` for newly done rows (NN-8, NFR-TEST; X-22, D-475).
+
 ## 2026-11-24 — T-32 merged: the room code on first tutorial entry
 
 - The room code no longer appears over the kitchen when the Wok Kaki tutorial first opens: a screen only places the code using its own content, and the tutorial always keeps its kitchen clear (PLAT-034; T-32; D-473).
