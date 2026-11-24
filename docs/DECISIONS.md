@@ -2685,4 +2685,5 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - the badge sits inside the chip's padding, not over its top border;
   - chips keep a one-eighth width with fewer players, never stretching across the stage.
   - **Amended (X-28 round 4):** equal one-eighth tracks leave a twelve-W name 188.6 px, and it then needs three lines. Chips are instead sized to their content: at least one-eighth wide, they never grow to fill the row, and long names take the width they need for two lines. With fewer players the chips stay left-aligned at their own width.
+  - **Amended (X-28 round 5):** eight one-eighth minimums fill the row exactly, and the two twelve-W fixture names then need 42.4 px more at 1920. The minimum is therefore `space[89]`, a fixed floor that holds the 55 px badge with padding, not one-eighth of the row. Chips shrink to their content and grow only as far as a two-line name needs.
 - **Follow-up:** remove R2 and the `?roster` switch.
