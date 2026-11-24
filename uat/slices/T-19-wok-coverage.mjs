@@ -1,0 +1,352 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {joinPhones,start,chooseLevel,view,stick} from './T-17-one-level.mjs';
+import {floorRoute,walkPoints,faceStation} from '../../tools/uat/walk';
+import {resumeClock,assertClockRunning} from '../../tools/uat/helpers';
+import {postconditions} from '../../tools/uat/postconditions';
+import {resizeViewport} from '../../tools/uat/viewport';
+import {waitForRoundEnd} from '../../tools/uat/round-end';
+import {readyPhones,enterLevelPlay} from '../../tools/uat/cook-picker';
+import {tvAction} from '../../tools/uat/tv-select';
+import {PLAYER_COLOURS} from '../../packages/ui/src/colour';
+import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
+import {projectY} from '../../games/tabao-rush/host/model';
+import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
+
+/** TR-004/008/009/010/021/022/023/033/035/036/042/050/054/057, DATA-002.
+ * Live rounds only: real paired inputs, no simulation replacement or fast-forward.
+ * --phones 8 permits four-phone rounds and the final eight-phone corridor round.
+ * Every scenario starts a fresh room; failed prerequisites cannot poison later scenarios.
+ * @typedef {import('../../tools/uat/harness').Harness} Harness
+ * @typedef {import('playwright').Page} Page
+ * @typedef {import('../../games/tabao-rush/host/model').View} View
+ * @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} SpriteObservation
+ * @typedef {{kitchen:SpriteObservation,targetHighlight?:{tile:number,visible:boolean}[],acks:Record<string,number>,fronts:(SpriteObservation & {tile:number,row:number})[],sprites:(SpriteObservation & {item:number|null,cook:string|null,fireTile:number|null})[],glows:(SpriteObservation & {tile:number,cook:string})[],labels:(SpriteObservation & {tile:number,text:string})[]}} Observation
+ */
+/** @param {Page} host */
+async function observe(host) {
+  return /** @type {Observation} */ (await host.evaluate(()=>{
+    const root=document.querySelector('[data-tr-texture-bytes]');
+    if(!root)throw Error('Development renderer not mounted');
+    const target=/** @type {{__trObserve?:()=>unknown}} */ (/** @type {unknown} */ (root));
+    if(!target.__trObserve)throw Error('Development renderer observer unavailable');
+    return target.__trObserve();
+  }));
+}
+/** @param {View} v @param {number} seat */
+function cook(v,seat=1) {const p=v.players.find(p=>p.seat===seat);const c=v.cooks.find(c=>c.id===p?.id);assert.ok(c,`Active cook seat ${String(seat)}`);return c;}
+/** @param {View} v @param {number} seat */
+const held=(v,seat=1)=>v.items.find(i=>i.place.kind==='held'&&i.place.cook===cook(v,seat).id);
+/** @param {View} v @param {string} kind */
+function crate(v,kind) {const tile=v.level.tiles.findIndex(t=>t.kind==='station'&&t.ingredient===kind);assert.ok(tile>=0,`Authored station ${kind}`);return tile;}
+/** Independent tile adjacency, including a single connecting counter; authored fire links are level data.
+ * @param {View} v @param {number} tile */
+function fireNeighbours(v,tile){if(v.level.fireNeighbours?.[tile])return v.level.fireNeighbours[tile];const w=v.level.width;return [-w,-1,1,w].flatMap(d=>{for(let n=1;n<=2;n++){const at=tile+d*n;if(Math.abs(d)===1&&Math.floor(at/w)!==Math.floor(tile/w))break;if(v.stations.some(s=>s.tile===at))return [at];if(v.level.tiles[at]?.kind!=='counter')break;}return [];});}
+/** @param {Harness} h @param {Page[]} phones @param {number} tile @param {number} seat */
+async function walk(h,phones,tile,seat=1) {
+  const v=await view(h.host),level=v.level,w=level.width,t=level.tiles[tile];
+  const vectors=/** @type {const} */ ([[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]]);
+  const [x,y]=vectors[t?.kind==='station'?t.facing ?? 2:2];
+  const options=t?.kind==='station'?[tile+x+y*w]:[tile-w,tile+w,...(tile%w>0?[tile-1]:[]),...(tile%w<w-1?[tile+1]:[])];
+  const c=cook(v,seat),p=phones[seat-1];assert.ok(p);
+  const goal=options.find(at=>level.tiles[at]?.kind==='floor');assert.ok(goal!==undefined,`Access to tile ${String(tile)}`);
+  const blocked=new Set(v.cooks.filter(other=>other.id!==c.id).map(other=>Math.floor(other.y)*w+Math.floor(other.x)));blocked.delete(goal);
+  const route=floorRoute(level,c,goal,blocked);
+  await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
+  const dx=tile%w-goal%w,dy=Math.floor(tile/w)-Math.floor(goal/w);
+  await faceStation(h.host,p,async()=>cook(await view(h.host),seat),level,tile,{x:dx,y:dy});
+}
+/** Acknowledged edges, released before retrying; do not hold a toggling cross.
+ * @param {Harness} h @param {Page} phone @param {string} part @param {()=>Promise<boolean>} done */
+async function press(h,phone,part,done) {
+  for(let n=1;n<=5;n++) {
+    await phone.locator(`.ka-layout-engine:not(.ka-layout-ghost) [data-part="${part}"] button`).click();
+    try {await h.until(done,{label:`${part} effect acknowledged`,timeoutMs:1500});h.note(`${part} attempts`,n);return;}
+    catch(error){if(n===5)throw error;}
+  }
+}
+/** @param {Harness} h @param {Page[]} phones @param {number} seat */
+async function cross(h,phones,seat=1) {const id=held(await view(h.host),seat)?.id;const p=phones[seat-1];assert.ok(p);await press(h,p,'cross',async()=>held(await view(h.host),seat)?.id!==id);}
+/** @param {Harness} h @param {Page[]} phones @param {()=>Promise<boolean>} done @param {number} seat */
+async function work(h,phones,done,seat=1) {
+  const p=phones[seat-1];assert.ok(p);const box=await p.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button').boundingBox();assert.ok(box);
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();
+  try {await h.until(done,{label:'Held circle work acknowledged',timeoutMs:20000});}finally{await p.mouse.up();}
+}
+/** @param {Harness} h @param {string} name */
+async function evidence(h,name) {
+  await writeFile(join(h.evidence,`${name}.json`),JSON.stringify({view:await view(h.host),render:await observe(h.host)},null,2));
+  await h.shot(name,h.host,undefined,true,true);
+}
+/** @param {Harness} h */
+export default async function coverage(h) {
+  assert.equal(h.maxPhones,8,'Use --phones 8: four live cooks normally, eight for TR-022');
+  /** @type {Error[]} */ const faults=[];const check=postconditions(h,faults);
+  /** @type {Page[]} */ let phones=[];
+  /** @type {Page[]} */ const pool=[];
+  /** @param {number} level @param {number} count @param {boolean} zeroStars */
+  async function boot(level=0,count=4,zeroStars=false) {
+    for(const p of [h.host,...phones])await resumeClock(p);
+    await h.newRoom();
+    for(const p of pool){if(await p.evaluate(()=>!!document.fullscreenElement))await p.evaluate(()=>document.exitFullscreen());await h.resetPhone(p);}
+    phones=await joinPhones(h,count,pool.slice(0,count));
+    for(const [i,p] of phones.entries())pool[i]=p;
+    await resizeViewport(h.host,{width:1920,height:1080});
+    if(zeroStars){const leader=phones[0];assert.ok(leader);await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');const card=h.host.locator('.tr-level-card').nth(level).locator('.tr-level-stars');await card.waitFor();assert.equal(await card.getAttribute('aria-label'),'0 of 3 stars','Read zero stars before earning any');await h.shot('zero-stars-before-round');await chooseLevel(h,leader,level);await readyPhones(phones,h.host);await enterLevelPlay(phones,h.host);}else await start(h,phones,level);
+    if(count===1)for(let i=1;i<4;i++){const p=pool[i] ?? await h.newPhone();pool[i]=p;await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();await p.getByText('Watch until the next round',{exact:true}).waitFor({timeout:30000});}
+    await assertClockRunning(h.host,'Live coverage round');
+    await h.until(async()=>(await view(h.host)).phase==='play',{label:'Live play',timeoutMs:15000});
+    if(count===4){
+      const v=await view(h.host),w=v.level.width;
+      const candidates=v.level.tiles.flatMap((t,at)=>t.kind==='floor'?[at]:[]).filter(at=>[at-1,at+1,at-w,at+w].every(t=>v.level.tiles[t]?.kind==='floor'));
+      const occupied=new Set(v.cooks.map(c=>Math.floor(c.y)*w+Math.floor(c.x)));
+      for(let seat=4;seat>=2;seat--){const c=cook(await view(h.host),seat),old=Math.floor(c.y)*w+Math.floor(c.x);occupied.delete(old);const at=candidates.find(t=>{if(occupied.has(t))return false;try{floorRoute(v.level,c,t,occupied);return true;}catch{return false;}});if(at===undefined)continue;const p=phones[seat-1];assert.ok(p);const route=floorRoute(v.level,c,at,occupied);await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(t=>({x:t%w+0.5,y:Math.floor(t/w)+0.5})));occupied.add(at);}
+    }
+  }
+  /** @param {string} name @param {()=>Promise<void>} action @param {number} timeout */
+  async function scenario(name,action,timeout=180000) {
+    await h.step(name,async()=>{try {await action();}catch(error){
+      await writeFile(join(h.evidence,`scenario-${String(h.independentFailures.length+1)}-failure.json`),JSON.stringify({scenario:name,error:String(error),view:await view(h.host).catch(()=>null),render:await observe(h.host).catch(()=>null)},null,2));
+      throw error;
+    }finally{for(const p of [h.host,...phones])await resumeClock(p);}},timeout,{independent:true});
+  }
+  /** A real five-second rate sample, not a check of whether the clock was installed. */
+  async function clock() {
+    await assertClockRunning(h.host,'Coverage clock');const before=await view(h.host),at=performance.now();await delay(5000);
+    const after=await view(h.host),seconds=(performance.now()-at)/1000,rate=(after.tick-before.tick)/60/seconds;
+    h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
+  }
+  /** @param {string} name */
+  async function strip(name) {try{await h.frameStrip(name,h.host,{frames:8,everyMs:100});}finally{await resumeClock(h.host);}}
+  /** @param {number} tile */
+  async function visit(tile) {await walk(h,phones,tile);await cross(h,phones);}
+  async function refusedPress(part='cross') {const p=phones[0];assert.ok(p);const cookId=cook(await view(h.host)).id,id=part==='cross'?cookId:`${cookId}:triangle`,before=(await observe(h.host)).acks[id] ?? 0;
+    await press(h,p,part,async()=>((await observe(h.host)).acks[id] ?? 0)>before);
+    h.note('Refused Cross host acknowledgement',((await observe(h.host)).acks[id] ?? 0)-before);
+  }
+  /** @type {Map<string,string>} */ const itemLooks=new Map();
+  /** @param {string} kind @param {string} place @param {string} name @param {number} [tile] @param {string} [ingredient] */
+  async function stateEvidence(kind,place,name,tile,ingredient) {
+    const v=await view(h.host),r=await observe(h.host);
+    await check(`TR-042 ${name}: published state and actual drawn item`,()=>{
+      const item=v.items.find(i=>i.kind===kind&&i.place.kind===place&&(!ingredient||i.ingredient===ingredient)&&(tile===undefined||(i.place.kind==='counter'&&i.place.tile===tile)));assert.ok(item,`${kind} ${place}`);
+      const drawn=r.sprites.filter(s=>s.item===item.id&&s.visible&&s.width>0&&s.height>0);assert.ok(drawn.length,'Item has visible renderer sprites');
+      const signature=drawn.map(s=>s.texture).sort().join(','),key=`${item.ingredient ?? 'dish'}:${kind}`;for(const [state,look] of itemLooks)if(state.startsWith(`${item.ingredient ?? 'dish'}:`)&&state!==key)assert.notEqual(signature,look,`${key} must look different from ${state}`);itemLooks.set(key,signature);
+    });await evidence(h,name);
+    const item=v.items.find(i=>i.kind===kind&&i.place.kind===place&&(!ingredient||i.ingredient===ingredient)&&(tile===undefined||(i.place.kind==='counter'&&i.place.tile===tile)));const sprite=r.sprites.find(s=>s.item===item?.id&&s.visible);if(sprite){const clip={x:Math.max(0,Math.floor(sprite.x)),y:Math.max(0,Math.floor(sprite.y)),width:Math.ceil(sprite.width),height:Math.ceil(sprite.height)};const crop=await h.host.screenshot({type:'png',clip});const enlarged=await h.host.evaluate(async data=>{const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();const c=document.createElement('canvas');c.width=image.width*3;c.height=image.height*3;const ctx=c.getContext('2d');if(!ctx)throw Error('No crop context');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];},crop.toString('base64'));assert.ok(enlarged);await writeFile(join(h.evidence,`${name}-3x.png`),Buffer.from(enlarged,'base64'));}
+  }
+  /** Real chicken-rice driver; no item or score fixtures. @param {boolean} capture */
+  async function dish(capture=false) {
+    const v=await view(h.host),plate=appliance(v,'plating');
+    await visit(appliance(v,'dish-rack'));if(capture){const id=held(await view(h.host))?.id;await refusedPress('triangle');await check('TR-009 plate cannot be thrown',async()=> { assert.equal(held(await view(h.host))?.id,id); });}await visit(plate);
+    for(const ingredient of ['rice','chicken','cucumber']) {
+      await visit(crate(v,ingredient));
+      if(capture&&ingredient!=='cucumber')await stateEvidence('raw','held',`${ingredient}-raw-in-hand`,undefined,ingredient);
+      const tile=appliance(v,ingredient==='rice'?'rice':'chop');await visit(tile);
+      if(capture&&ingredient!=='cucumber')await stateEvidence('raw','counter',`${ingredient}-raw-on-station`,tile,ingredient);
+      const done=async()=>{const s=(await view(h.host)).stations.find(s=>s.tile===tile);return s?.contents?.kind===(ingredient==='rice'?'cooked':'chopped');};
+      if(ingredient==='rice')await h.until(done,{label:'Rice cooks on live clock',timeoutMs:20000});else await work(h,phones,done);
+      if(capture)await stateEvidence(ingredient==='rice'?'cooked':'chopped','counter',`${ingredient}-processed-on-station`,tile,ingredient);
+      await cross(h,phones);
+      if(capture)await stateEvidence(ingredient==='rice'?'cooked':'chopped','held',`${ingredient}-processed-in-hand`,undefined,ingredient);
+      await visit(plate);
+    }
+    if(capture)await stateEvidence('dish','counter','plated-on-station',plate);await cross(h,phones);
+    if(capture){await stateEvidence('dish','held','plated-in-hand');const id=held(await view(h.host))?.id;await refusedPress('triangle');await check('TR-009 finished dish cannot be thrown',async()=> { assert.equal(held(await view(h.host))?.id,id); });}
+    await walk(h,phones,appliance(v,'serving'));
+    const before=await view(h.host);await cross(h,phones);const after=await view(h.host);
+    return {before,after};
+  }
+
+  const seenLayouts=new Set();
+  const seenNames=new Set();
+  for(let index=1;index<=5;index++)await scenario(`1.${String(index)} TR-050/TR-057 level ${String(index+1)}: four live cooks, two viewports`,async()=>{
+    await boot(index);const v=await view(h.host),expected=LEVELS[index];assert.ok(expected);
+    await check('Authored layout ID and venue',()=>{assert.equal(v.level.id,expected.id);assert.equal(v.level.venue,expected.venue);assert.equal(v.level.name,expected.name);assert.ok(!seenNames.has(v.level.name));assert.equal(v.cooks.length,4);assert.ok(!seenLayouts.has(JSON.stringify(v.level.tiles)));});seenLayouts.add(JSON.stringify(v.level.tiles));seenNames.add(v.level.name);
+    // Venues intentionally repeat across levels; layouts, rather than venue categories, must differ.
+    for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])) {
+      await resizeViewport(h.host,{width,height});await delay(300);
+      const kitchenBefore=(await observe(h.host)).kitchen;
+      await Promise.all(phones.map((p,i)=>stick(p,i%2?1:-1,0,350)));await clock();
+      const box=(await observe(h.host)).kitchen;
+      await check('Camera stays fixed during stick stretch',()=> { assert.deepEqual(box,kitchenBefore); });
+      const canvas=await h.host.locator('canvas').boundingBox();
+      await check(`Stage fits viewport ${String(width)}`,()=>{assert.ok(canvas&&canvas.width>0&&canvas.height>0);assert.ok(canvas.x>=0&&canvas.y>=0&&canvas.x+canvas.width<=width+1&&canvas.y+canvas.height<=height+1,JSON.stringify(canvas));});
+      await check(`Kitchen inside stage ${String(width)}`,()=>{assert.ok(box.visible);assert.ok(canvas);const sx=canvas.width/1920,sy=canvas.height/1080;const drawn={x:canvas.x+box.x*sx,y:canvas.y+box.y*sy,width:box.width*sx,height:box.height*sy};assert.ok(drawn.x>=canvas.x&&drawn.y>=canvas.y&&drawn.x+drawn.width<=canvas.x+canvas.width+1&&drawn.y+drawn.height<=canvas.y+canvas.height+1,JSON.stringify({drawn,canvas}));});
+      await check(`No scroll ${String(width)}`,async()=> { assert.deepEqual(await h.host.evaluate(()=>({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,vw:innerWidth,vh:innerHeight})),{w:width,h:height,vw:width,vh:height}); });
+      await evidence(h,`level-${String(index+1)}-${String(width)}`);
+    }
+  });
+
+  await scenario('2 TR-010 scripted burn, fire spread, refusal and extinguisher',async()=>{
+    await boot(4);const v=await view(h.host),tile=appliance(v,'rice');
+    await visit(crate(v,'rice'));await visit(tile);
+    await h.until(async()=>(await view(h.host)).stations.find(s=>s.tile===tile)?.contents?.kind==='burnt',{label:'Scripted rice burn',timeoutMs:45000});
+    const burned=(await view(h.host)).tick;await evidence(h,'burnt-before-fire');
+    await h.until(async()=>!!(await view(h.host)).stations.find(s=>s.tile===tile)?.fire,{label:'Burnt food starts fire',timeoutMs:7000});
+    const ignited=await view(h.host);await check('Fire starts after five more seconds',()=> { assert.ok(ignited.tick-burned>=280&&ignited.tick-burned<=380); });
+    await check('Fire has a visible flame sprite',async()=>{assert.ok((await observe(h.host)).sprites.some(s=>s.visible&&s.fireTile===tile));});await strip('fire-start');await evidence(h,'fire-drawn');
+    const fireTiles=ignited.stations.filter(s=>s.fire).map(s=>s.tile);
+    await check('Fire spreads after six seconds',async()=>{await h.until(async()=>(await view(h.host)).stations.filter(s=>s.fire).length>fireTiles.length,{label:'Fire spreads after six seconds',timeoutMs:8000});});
+    const spread=await view(h.host),added=spread.stations.filter(s=>s.fire&&!fireTiles.includes(s.tile));
+    await check('Spread follows authored neighbouring station rule',()=>{assert.ok(spread.tick-ignited.tick>=330&&spread.tick-ignited.tick<=480);assert.ok(added.length);assert.ok(added.every(s=>fireTiles.some(t=>fireNeighbours(v,t).includes(s.tile))));});await strip('fire-spread');
+    await visit(crate(v,'rice'));await walk(h,phones,tile);const before=held(await view(h.host));assert.equal(before?.kind,'raw');
+    await refusedPress();
+    await check('Burning station refuses raw rice',async()=>{const now=await view(h.host);assert.equal(held(now)?.id,before.id);assert.equal(now.stations.find(s=>s.tile===tile)?.contents,null);});
+    await walk(h,phones,appliance(v,'bin'));await cross(h,phones);
+    const extinguisher=v.level.extinguisherTile;assert.ok(extinguisher!==undefined);await visit(extinguisher);await walk(h,phones,tile);
+    await work(h,phones,async()=>!(await view(h.host)).stations.find(s=>s.tile===tile)?.fire);await strip('extinguisher-puts-fire-out');await evidence(h,'extinguished-station');
+  },240000);
+
+  await scenario('2b TR-010 level 4 burnt food never ignites',async()=>{await boot(3);const v=await view(h.host),tile=appliance(v,'rice');await visit(crate(v,'rice'));await visit(tile);await h.until(async()=>(await view(h.host)).stations.find(s=>s.tile===tile)?.contents?.kind==='burnt',{label:'Level 4 rice burns',timeoutMs:45000});const began=(await view(h.host)).tick;await h.until(async()=>(await view(h.host)).tick-began>=420,{label:'More than five seconds burnt in level 4',timeoutMs:10000});await check('Level 4 has no fire',async()=> { assert.ok((await view(h.host)).stations.every(s=>!s.fire)); });await evidence(h,'level-4-burnt-no-fire');});
+  await scenario('3 TR-033 accepting stations glow in the holder seat colour',async()=>{
+    await boot(2);await visit(crate(await view(h.host),'chicken'));const v=await view(h.host),c=cook(v),item=held(v);assert.ok(item);
+    // docs/games/tabao-rush.md:112–113 (next step), :124 (Bin takes food). Raw chicken goes to Chop or Bin.
+    const expected=v.stations.filter(s=>['chop','bin'].includes(s.type)).map(s=>s.tile).sort((a,b)=>a-b);
+    const holder=v.cooks[v.cooks.indexOf(c)],player=v.players.find(p=>p.id===holder?.id),token=PLAYER_COLOURS.find(t=>t.token===player?.colour);assert.ok(token);
+    const glows=(await observe(h.host)).glows.filter(g=>g.cook===c.id&&g.visible&&g.alpha>0);
+    await check('Exactly accepting stations glow',()=>{assert.ok(expected.length);assert.deepEqual(glows.map(g=>g.tile).sort((a,b)=>a-b),expected);});
+    await check('Every glow uses seat colour',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===Number.parseInt(token.colour.slice(1),16))); });await evidence(h,'held-item-acceptance-glows');
+    const png=await h.host.screenshot({type:'png'});await writeFile(join(h.evidence,'glow-pixels.png'),png);
+    const counts=await h.host.evaluate(async({data,glows,colour})=>{const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,img.width,img.height).data;const rgb=[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16));return glows.map(g=>{let count=0;for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){const at=(y*img.width+x)*4;if(rgb.every((c,i)=>Math.abs((pixels[at+i] ?? -255)-c)<=2))count++;}return count;});},{data:png.toString('base64'),glows,colour:token.colour});
+    await check('Lossless still contains seat-colour bracket pixels on every glow',()=> { assert.ok(counts.length&&counts.every(n=>n>=3),JSON.stringify(counts)); });
+  });
+  await scenario('4 TR-021 pre-press target highlight and action',async()=>{
+    await boot();const tile=crate(await view(h.host),'chicken');await walk(h,phones,tile);const before=await view(h.host),render=await observe(h.host);
+    await evidence(h,'before-target-press');
+    await check('Empty-hand pre-press target highlight',()=> {assert.equal(cook(before).targetTile,tile);assert.deepEqual(render.targetHighlight?.filter(t=>t.visible),[{tile,visible:true}],'TR-021 target highlight not drawn (app gap)');});
+    await cross(h,phones);await check('Press takes from pre-press target',async()=> { assert.equal(held(await view(h.host))?.ingredient,'chicken'); });
+    const chop=appliance(before,'chop');await walk(h,phones,chop);const carrying=await view(h.host),shown=await observe(h.host);
+    await check('Held-item pre-press target highlight',()=>{assert.equal(cook(carrying).targetTile,chop);assert.deepEqual(shown.targetHighlight?.filter(t=>t.visible),[{tile:chop,visible:true}],'TR-021 target highlight not drawn (app gap)');});
+    const id=held(carrying)?.id;await cross(h,phones);await check('Held press places at highlighted target',async()=> { assert.equal((await view(h.host)).stations.find(s=>s.tile===chop)?.contents?.id,id); });await evidence(h,'after-target-press');
+  });
+  await scenario('5 TR-035 live north-counter cook depth',async()=>{
+    await boot();const v=await view(h.host),tile=v.level.tiles.findIndex((t,i)=>i<v.level.width&&t.kind==='station');assert.ok(tile>=0);await walk(h,phones,tile);
+    const current=await view(h.host),c=cook(current),render=await observe(h.host);
+    await check('Cook floor contact stays on floor',()=> { assert.equal(current.level.tiles[Math.floor(c.y)*current.level.width+Math.floor(c.x)]?.kind,'floor'); });
+    await check('Overlapping south fronts cover cook; faced north station stays behind',()=>{const parts=render.sprites.filter(s=>s.cook===c.id&&s.visible);assert.ok(parts.length>=2);const feet=projectY(c.y,current.level.height)*10;
+      const overlaps=(/** @type {SpriteObservation} */ f)=>parts.some(s=>f.x<s.x+s.width&&f.x+f.width>s.x&&f.y<s.y+s.height&&f.y+f.height>s.y);
+      const southern=render.fronts.filter(f=>f.visible&&f.row===Math.floor(c.y)+1&&overlaps(f));assert.ok(southern.length,'At least one directly south overlapping front');assert.ok(southern.every(f=>parts.every(s=>s.depth<f.depth)));
+      const north=render.fronts.filter(f=>f.tile===tile&&f.visible);assert.ok(north.length);assert.ok(north.every(f=>f.depth<feet&&parts.every(s=>f.depth<s.depth)));});await evidence(h,'north-counter-depth');
+  });
+  for(let index=0;index<6;index++)await scenario(`6.${String(index+1)} TR-036 rendered labels level ${String(index+1)}`,async()=>{
+      await boot(index);const v=await view(h.host),labels=(await observe(h.host)).labels;
+      for(const [tile,t] of v.level.tiles.entries())if(t.kind==='station'||(t.kind==='counter'&&t.label)||tile===v.level.extinguisherTile)await check(`Level ${String(index+1)} label ${String(tile)}`,()=>{
+        /** @type {Record<string,string>} */ const words={chop:'Chop',grill:'Grill',wok:'Wok',pot:'Soup',rice:'Cook',drinks:'Drinks',plating:'Plate',serving:'Serve',sink:'Wash',bin:'Bin','return-counter':'Dishes'};
+        const expected=tile===v.level.extinguisherTile?'Extinguisher':t.kind==='station'?(t.ingredient?({'laksa-broth':'Broth','kway-teow':'Kway teow'}[t.ingredient] ?? t.ingredient.charAt(0).toUpperCase()+t.ingredient.slice(1)):t.stationType==='dish-rack'?(t.container==='bowl'?'Bowls':t.container==='cup'?'Cups':'Plates'):words[t.stationType ?? '']):t.kind==='counter'?t.label:'';const plaques=labels.filter(l=>l.tile===tile);assert.ok(plaques.length);for(const label of plaques){
+        assert.ok(expected);assert.ok(expected.trim());assert.ok(label.visible,`Missing rendered ${expected}`);assert.equal(label.text,expected);if(t.kind==='station')assert.notEqual(label.text,t.stationId);assert.ok(!label.text.includes('-'));}
+      });await evidence(h,`labels-level-${String(index+1)}`);
+  });
+  await scenario('7 TR-054/DATA-002 earn a star then reload host',async()=>{
+    // One active cook avoids crew scaling; the harness remains capable of four/eight phones.
+    await boot(0,1,true);const threshold=LEVELS[0]?.soloThresholds[0];assert.ok(threshold);while(((await view(h.host)).kitchens[0]?.score ?? 0)<threshold)await dish();
+    await waitForRoundEnd(h.host,phones,()=>view(h.host),240000);
+    const earned=(await view(h.host)).kitchens[0]?.stars;assert.ok(earned&&earned>=1);await h.shot('earned-stars-results');const leader=phones[0];assert.ok(leader);await tvAction(h,leader,'Play again');
+    const stars=h.host.locator('.tr-level-card').first().locator('.tr-level-stars');await h.until(async()=>await stars.getAttribute('aria-label')===`${String(earned)} of 3 stars`,{label:'Earned Results stars appear on level card',timeoutMs:10000});const saved=await stars.getAttribute('aria-label');
+    await check('Earned at least one star in level select',()=> { assert.match(saved ?? '',/^[1-3] of 3 stars$/); });await h.shot('stars-level-select');
+    await h.host.reload();
+    // Re-enter via paired leader after host recovery, without clearing host stores.
+    await h.until(()=>leader.locator('[data-part="console-menu-choose"] button').isVisible(),{label:'Leader recovered after host reload',timeoutMs:45000});
+    await h.until(async()=>await h.host.getByRole('region',{name:'Pick a level'}).isVisible()||await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(),{label:'Host recovered UI',timeoutMs:45000});
+    if(!await h.host.getByRole('region',{name:'Pick a level'}).isVisible()){
+      await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');
+    }
+    await h.host.getByRole('region',{name:'Pick a level'}).waitFor();
+    await check('Stars persist after actual host reload',async()=> { assert.equal(await stars.getAttribute('aria-label'),saved); });await h.shot('stars-after-host-reload');
+  },480000);
+  await scenario('8 TR-008 served plate returns dirty, refuses food, washes clean',async()=>{
+    await boot(0,1);const served=await dish(),servedId=held(served.before)?.id;const v=await view(h.host),ret=appliance(v,'return-counter');
+    await h.until(async()=>!!(await view(h.host)).stations.find(s=>s.tile===ret)?.supply.length,{label:'Served plate returns after five seconds',timeoutMs:10000});
+    await visit(ret);const dirty=held(await view(h.host));await check('Returned same container is dirty',()=> { assert.equal(dirty?.kind,'dirty-plate');assert.equal(dirty.id,servedId); });await evidence(h,'dirty-return-in-hand');
+    const plate=appliance(v,'plating');await walk(h,phones,plate);
+    const p=phones[0];assert.ok(p);
+    // A dirty plate cannot be placed for assembly at all. A refused transfer
+    // must not use cross(), whose acknowledgement requires a held-ID change.
+    await refusedPress();
+    await check('Dirty plate cannot be used for plating',async()=>{const now=await view(h.host);assert.equal(held(now)?.id,dirty?.id);assert.equal(held(now)?.kind,'dirty-plate');assert.equal(now.stations.find(s=>s.tile===plate)?.contents,null);});await evidence(h,'dirty-plate-refused-at-plating');
+    const sink=appliance(v,'sink');await visit(sink);await work(h,phones,async()=>(await view(h.host)).stations.find(s=>s.tile===sink)?.contents?.kind==='plate');await cross(h,phones);
+    await check('Washed container is the same plate, clean and reusable',async()=> {const clean=held(await view(h.host));assert.equal(clean?.kind,'plate');assert.equal(clean.id,dirty?.id);});await visit(plate);await visit(crate(v,'chicken'));const chop=appliance(v,'chop');await visit(chop);await work(h,phones,async()=>(await view(h.host)).stations.find(s=>s.tile===chop)?.contents?.kind==='chopped');await cross(h,phones);await visit(plate);await check('Washed plate now accepts prepared food',async()=>{assert.equal((await view(h.host)).stations.find(s=>s.tile===plate)?.contents?.kind,'dish');});await evidence(h,'washed-plate-reused');
+  },240000);
+  for(const chopped of [false,true])await scenario(`9 TR-009 ${chopped?'chopped':'raw'} throw travels on an arc and is caught`,async()=>{
+      await boot();const v=await view(h.host);await visit(crate(v,'chicken'));
+      if(chopped){const at=appliance(v,'chop');await visit(at);await work(h,phones,async()=>(await view(h.host)).stations.find(s=>s.tile===at)?.contents?.kind==='chopped');await cross(h,phones);}
+      const current=await view(h.host),w=current.level.width;
+      // Longest uninterrupted floor row: stand 3 tiles apart, facing east.
+      let left=-1;for(let t=0;t<current.level.tiles.length;t++)if([0,1,2,3].every(dx=>Math.floor((t+dx)/w)===Math.floor(t/w)&&current.level.tiles[t+dx]?.kind==='floor')){left=t;break;}assert.ok(left>=0);
+      for(const [seat,t] of /** @type {const} */ ([[1,left],[2,left+3]])){const p=phones[seat-1];assert.ok(p);const route=floorRoute(current.level,cook(await view(h.host),seat),t);await walkPoints(p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));}
+      const p=phones[0];assert.ok(p);await stick(p,0.2,0,async()=>{await h.until(async()=>cook(await view(h.host)).facing===0,{label:'Thrower faces teammate east',timeoutMs:3000});});const id=held(await view(h.host))?.id;
+      /** @type {{tick:number,view:View,render:Observation}[]} */const frames=[];
+      const began=performance.now();
+      const sampling=(async()=>{while(performance.now()-began<1600){const snapshot=await view(h.host);const render=await observe(h.host);frames.push({tick:snapshot.tick,view:snapshot,render:{...render,sprites:render.sprites.filter(s=>s.item===id),labels:[],fronts:[],glows:[]}});await delay(32);}})().then(()=>undefined,(/** @type {unknown} */ error)=>error);
+      try{await h.frameStrip(`throw-${chopped?'chopped':'raw'}-arc-catch`,h.host,{frames:12,everyMs:50,checkFrame:async i=>{if(i===1)await press(h,p,'triangle',async()=>frames.some(f=>f.view.items.some(i=>i.id===id&&i.place.kind==='flight'))||held(await view(h.host),2)?.id===id);}});}finally{await sampling;await resumeClock(h.host);}
+      const samplingError=await sampling;if(samplingError)throw new Error('Throw observation failed',{cause:samplingError});
+      await writeFile(join(h.evidence,`throw-${chopped?'chopped':'raw'}-samples.json`),JSON.stringify(frames,null,2));
+      await check('Throw aims approximately four tiles away',()=>{const flight=frames.flatMap(f=>f.view.items).find(i=>i.id===id&&i.place.kind==='flight');assert.ok(flight?.place.kind==='flight');const distance=Math.hypot(flight.place.end.x-flight.place.start.x,flight.place.end.y-flight.place.start.y);assert.ok(distance>=3.5&&distance<=4.1,`Throw range ${String(distance)}`);});
+      await check('Actual drawn flight rises above its straight-line chord',()=>{
+        const flying=frames.filter(f=>f.view.items.some(i=>i.id===id&&i.place.kind==='flight')).flatMap(f=>{const sprite=f.render.sprites.find(s=>s.item===id&&s.visible);return sprite?[{tick:f.tick,y:sprite.y}]:[];});
+        assert.ok(flying.length>=3,'At least three live rendered flight samples');const first=flying[0],last=flying.at(-1);assert.ok(first&&last&&last.tick>first.tick);
+        assert.ok(flying.some(f=>f.y<first.y+(last.y-first.y)*(f.tick-first.tick)/(last.tick-first.tick)-5),'Rendered flight must curve above a linear path');
+      });
+      await check('Teammate catches the same raw/chopped item',async()=>{await h.until(async()=>held(await view(h.host),2)?.id===id,{label:'Teammate catches thrown ingredient',timeoutMs:3000});assert.equal(held(await view(h.host),2)?.kind,chopped?'chopped':'raw');});await evidence(h,`caught-${chopped?'chopped':'raw'}`);
+  },300000);
+  await scenario('9b TR-009 uncaught ingredient lands and can be picked up',async()=>{
+    await boot(0,1);let v=await view(h.host);await visit(crate(v,'chicken'));v=await view(h.host);const w=v.level.width;
+    const left=v.level.tiles.findIndex((t,at)=>t.kind==='floor'&&[1,2,3,4].every(dx=>Math.floor((at+dx)/w)===Math.floor(at/w)&&v.level.tiles[at+dx]?.kind==='floor'));assert.ok(left>=0,'Five-tile clear throw lane');const p=phones[0];assert.ok(p);
+    await walkPoints(p,async()=>cook(await view(h.host)),floorRoute(v.level,cook(v),left).map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));await stick(p,0.2,0,async()=>h.until(async()=>cook(await view(h.host)).facing===0,{label:'Face landing lane',timeoutMs:3000}));
+    const id=held(await view(h.host))?.id;await press(h,p,'triangle',async()=>!held(await view(h.host)));await h.until(async()=>{const i=(await view(h.host)).items.find(i=>i.id===id);return i?.place.kind==='floor'||i?.place.kind==='counter';},{label:'Uncaught item lands',timeoutMs:3000});await evidence(h,'uncaught-item-landed');
+    const landed=(await view(h.host)).items.find(i=>i.id===id);assert.ok(landed);assert.ok(landed.place.kind==='floor'||landed.place.kind==='counter');const tile=landed.place.tile;if(landed.place.kind==='floor'){const now=await view(h.host);await walkPoints(p,async()=>cook(await view(h.host)),floorRoute(now.level,cook(now),tile).map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));}else await walk(h,phones,tile);await cross(h,phones);await check('Landed ingredient picked up intact',async()=> { assert.equal(held(await view(h.host))?.id,id); });await evidence(h,'landed-item-picked-up');
+  });
+  await scenario('10 TR-023 counter handoff preserves identity',async()=>{
+    await boot();const v=await view(h.host);await visit(crate(v,'chicken'));const item=held(await view(h.host));assert.ok(item);
+    const tile=v.level.tiles.findIndex((t,at)=>t.kind==='counter'&&[at-v.level.width,at+v.level.width,...(at%v.level.width?[at-1]:[]),...(at%v.level.width<v.level.width-1?[at+1]:[])].some(n=>v.level.tiles[n]?.kind==='floor'));assert.ok(tile>=0);await visit(tile);await evidence(h,'handoff-on-counter');
+    await walk(h,phones,crate(v,'cucumber'));await walk(h,phones,tile,2);await cross(h,phones,2);
+    await check('Second cook picks up the exact counter item',async()=> { assert.equal(held(await view(h.host),2)?.id,item.id); });await evidence(h,'handoff-in-second-hand');
+  });
+  await scenario('11 TR-004 service points, speed tip and expired order loss',async()=>{
+    await boot(0,1);const {before,after}=await dish();const old=before.kitchens[0],now=after.kitchens[0];assert.ok(old&&now);
+    await check('Correct service gives base points plus positive speed tip',()=>{assert.equal(now.completed,old.completed+1);assert.ok(now.tips>old.tips);assert.equal(now.score-old.score,100+now.tips-old.tips);});await evidence(h,'service-base-plus-tip');
+    const score=now.score,expired=now.expired;
+    await h.until(async()=>((await view(h.host)).kitchens[0]?.expired ?? 0)>expired,{label:'Untouched order expires',timeoutMs:80000});
+    await check('Expired chicken-rice order loses a quarter of base points',async()=> { assert.equal((await view(h.host)).kitchens[0]?.score,Math.max(0,score-25*(((await view(h.host)).kitchens[0]?.expired ?? expired)-expired))); });await evidence(h,'expired-order-loss');
+  },300000);
+  await scenario('11b TR-004 wrong dish is refused without consuming it',async()=>{await boot(0,1);const v=await view(h.host),plate=appliance(v,'plating'),chop=appliance(v,'chop');await visit(appliance(v,'dish-rack'));await visit(plate);await visit(crate(v,'chicken'));await visit(chop);await work(h,phones,async()=>(await view(h.host)).stations.find(s=>s.tile===chop)?.contents?.kind==='chopped');await cross(h,phones);await visit(plate);await cross(h,phones);const id=held(await view(h.host))?.id,serving=appliance(v,'serving');await walk(h,phones,serving);await refusedPress();await check('Incomplete dish stays held with rejection reason',async()=>{const now=await view(h.host);assert.equal(held(now)?.id,id);assert.ok(now.stations.find(s=>s.tile===serving)?.rejection);});await evidence(h,'wrong-dish-refused');});
+  await scenario('12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand',async()=>{
+    await boot(0,1);await dish(true);
+    const v=await view(h.host),rice=appliance(v,'rice');await visit(crate(v,'rice'));await visit(rice);
+    await h.until(async()=>(await view(h.host)).stations.find(s=>s.tile===rice)?.contents?.kind==='burnt',{label:'Food becomes burnt',timeoutMs:45000});await stateEvidence('burnt','counter','burnt-on-station',rice,'rice');await cross(h,phones);
+    await check('Burnt state remains burnt when held',async()=> { assert.equal(held(await view(h.host))?.kind,'burnt'); });await stateEvidence('burnt','held','burnt-in-hand',undefined,'rice');
+  },300000);
+  await scenario('13 TR-022 eight cooks push through narrowest corridor for 20 seconds',async()=>{
+    await boot(2,8);const v=await view(h.host),w=v.level.width;
+    const floor=(/** @type {number} */ at)=>v.level.tiles[at]?.kind==='floor';
+    // A one-tile throat is the minimum possible nonzero corridor width.
+    const throat=v.level.tiles.findIndex((t,at)=>t.kind==='floor'&&floor(at-w)&&floor(at+w)&&!floor(at-1)&&!floor(at+1));
+    assert.ok(throat>=0,'Authored level has a one-tile vertical corridor');
+    const row=Math.floor(throat/w);
+    const candidates=v.level.tiles.flatMap((t,at)=>t.kind==='floor'?[at]:[]).filter(at=>at!==throat).sort((a,b)=>Math.abs(a%w-throat%w)+Math.abs(Math.floor(a/w)-row)-Math.abs(b%w-throat%w)-Math.abs(Math.floor(b/w)-row));
+    const north=candidates.filter(at=>Math.floor(at/w)<row).slice(0,4),south=candidates.filter(at=>Math.floor(at/w)>row).slice(0,4);
+    assert.equal(north.length,4);assert.equal(south.length,4);
+    for(const [i,at] of [...north,...south].entries()){const seat=i+1,p=phones[i];assert.ok(p);await walkPoints(p,async()=>cook(await view(h.host),seat),floorRoute(v.level,cook(await view(h.host),seat),at).map(t=>({x:t%w+0.5,y:Math.floor(t/w)+0.5})));}
+    await evidence(h,'corridor-eight-cooks-ready');
+    /** @type {View[]} */const samples=[];
+    /** @type {{p:Page,x:number,y:number}[]} */const sticks=[];
+    for(const p of phones){const box=await p.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);sticks.push({p,x:box.x+box.width/2,y:box.y+box.height/2});}
+    const driving=(async()=>{
+      for(const s of sticks){await s.p.mouse.move(s.x,s.y);await s.p.mouse.down();}
+      while(!samples.length||(samples.at(-1)?.tick ?? 0)-(samples[0]?.tick ?? 0)<1200){const current=await view(h.host);samples.push(current);await Promise.all(sticks.map(async(s,i)=>{
+        const c=cook(current,i+1),goal=i<4?throat+w:throat-w;
+        const route=floorRoute(current.level,c,goal),at=route.find(t=>Math.hypot(t%w+0.5-c.x,Math.floor(t/w)+0.5-c.y)>0.15) ?? goal;
+        const dx=at%w+0.5-c.x,dy=Math.floor(at/w)+0.5-c.y,len=Math.max(0.1,Math.hypot(dx,dy));await s.p.mouse.move(s.x+89*dx/len,s.y+89*dy/len);
+      }));await delay(100);}
+    })().then(()=>undefined,(/** @type {unknown} */ error)=>error);
+    try{await h.frameStrip('eight-cooks-narrowest-corridor-20s',h.host,{frames:12,everyMs:1800});const error=await driving;if(error)throw new Error('Corridor input driver failed',{cause:error});}finally{await driving;await Promise.all(sticks.map(s=>s.p.mouse.up()));await resumeClock(h.host);}
+    await check('Every cook moves, and both groups push through the one-tile throat',()=>{assert.ok((samples.at(-1)?.tick ?? 0)-(samples[0]?.tick ?? 0)>=1200,'At least 1200 simulation ticks');assert.equal(samples[0]?.cooks.length,8);for(const c of samples[0].cooks)assert.ok(samples.some(v=>{const n=v.cooks.find(n=>n.id===c.id);return n&&Math.hypot(n.x-c.x,n.y-c.y)>0.2;}),`Cook ${c.id} stuck throughout trial`);const crossed=new Set();for(let n=1;n<samples.length;n++){const previous=samples[n-1],sample=samples[n];assert.ok(previous&&sample);for(let seat=1;seat<=8;seat++){const a=cook(previous,seat),b=cook(sample,seat),line=row+0.5;const crosses=seat<=4?a.y<=line&&b.y>line:a.y>=line&&b.y<line;if(crosses){const x=a.x+(b.x-a.x)*(line-a.y)/(b.y-a.y);if(x>=throat%w&&x<=throat%w+1)crossed.add(a.id);}}}assert.ok([...crossed].filter(id=>samples.some(sample=>{const c=sample.cooks.find(c=>c.id===id);const seat=sample.players.find(p=>p.id===id)?.seat;return c&&seat&&(seat<=4?c.y>row+1:c.y<row);})).length>=6,'At least six cooks cross at throat column and reach far side');
+      const tolerance=ALLOWED_OVERLAP+0.005;for(const sample of samples)for(let i=0;i<sample.cooks.length;i++)for(let j=i+1;j<sample.cooks.length;j++){const a=sample.cooks[i],b=sample.cooks[j];assert.ok(a&&b);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=2*COOK_RADIUS-tolerance,'Cooks cannot walk through each other');}});await evidence(h,'corridor-final');
+  },300000);
+  await writeFile(join(h.evidence,'coverage-faults.json'),JSON.stringify({faults:faults.map(e=>e.message),independent:h.independentFailures},null,2));
+  if(faults.length)throw new AggregateError(faults,'T-19 Wok Kaki independent app faults');
+}
+/** @param {View} v @param {string} kind */
+function appliance(v,kind) {const tile=v.level.tiles.findIndex(t=>t.kind==='station'&&!t.ingredient&&t.stationType===kind);assert.ok(tile>=0,`Appliance ${kind}`);return tile;}

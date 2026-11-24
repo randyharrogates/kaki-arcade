@@ -1,0 +1,1 @@
+KAKI_PORT_WEB=6220 KAKI_PORT_SIGNAL=6221 pnpm uat -- T-19-wok-coverage --phones 8 --max-mb 192 --timeout-min 90 --out round2

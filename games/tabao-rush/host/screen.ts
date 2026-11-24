@@ -1,3 +1,5 @@
+import { tabaoRush } from '../src/rules/game';
+import { observeSprite, resetAnnotations, observeCrossInputs } from './uat-observer';
 import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
@@ -41,7 +43,8 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
   return bytes;
 }
 export interface Options extends ContentBoundsProps { sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
-interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
+const inputAcks=(import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV?observeCrossInputs(tabaoRush):{};
+interface Node { observedItem:number|undefined; observedCook:string|undefined; observedFire:number|undefined; depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
@@ -71,7 +74,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   // Reserve every practice board before readiness, even when mounting the picker.
   const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, selectedLevel].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
   const pool = new FixedPool<Node>(spriteCapacity(ITEM_DRAW_CAP, stationCapacity), () => {
-    const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
+    const sprite = new Sprite(); return { observedItem:undefined,observedCook:undefined,observedFire:undefined,depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
   app.stage.addChild(panels.layer);
@@ -292,6 +295,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=space[13];y-=space[34];} }
       const begin=pool.used;
       drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held',item.place.kind==='flight'?flightScale(heldScale,poseBuffer.release):1);
+      if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n)n.observedItem=item.id;}
       if(item.place.kind==='counter')for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n)setDepth(n,counterDepth(Math.floor(item.place.tile/view.level.width),view.level.height)+(view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0)*10+0.5+(i-begin)/10000);}
       if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node){const fit=flightScale(heldScale,poseBuffer.release);setDepth(node,flightKey+(i-begin)/10000);trackFlight(item,node,(node.x-x)/fit,(node.y-y)/fit,releaseHeight,false,heldScale,centre,(i-begin)/10000,fit);}}
       if(item.place.kind==='held'){
@@ -325,6 +329,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     playKitchen(next, options.sound, options.soundHistory);
     if(next.level!==view.level || next.tick<view.tick){poseActions.fill('idle');poseStart.fill(next.tick);distances.fill(0);vm.positions.fill(NaN);}
     const previousUsed=pool.used;
+    if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)for(let i=0;i<pool.used;i++){const n=pool.entries[i];if(n){resetAnnotations(n);}}
     heads=options.heads ?? next.heads; previous=view; view=next; publishedAt=performance.now(); pool.reset();
     if(viewportWidth!==options.width||viewportHeight!==options.height){
     viewportWidth=options.width;viewportHeight=options.height;
@@ -377,7 +382,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
           place(cached.masks[cook.facing],x+head[0]-origin[0],y+head[1]-origin[1],'head',1,tint,true);
         }
       }
-      for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,cookDepth(y,slot-cookBegin));}
+      for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n){setDepth(n,cookDepth(y,slot-cookBegin));if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)n.observedCook=cook.id;}}
     }
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
     for(let i=0;i<stationBodies.length;i++){
@@ -395,7 +400,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const s=view.stations[stationIndex];if(!s?.fire)continue;
       const frame=stationFrames.get(s.type)?.frame,root=frame?.anchors.root,anchor=frame?.anchors.fire;
       const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width+0.5)+(anchor?.[0] ?? 96)-(root?.[0] ?? 96),worldY(Math.floor(s.tile/view.level.width)+0.5)+(anchor?.[1] ?? 120)-(root?.[1] ?? 128),'origin',1,undefined,false,-10000-s.tile);
-      if(fire)setDepth(fire,19999.5);
+      if(fire){setDepth(fire,19999.5);if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)fire.observedFire=s.tile;}
     }
     panels.update(view,motion.matches,heldTops);
     restorePlaqueDepths(panels.labels,panels.stations,plaqueKeys,tilePlaqueKeys.get(view.level.id) ?? emptyPlaqueKeys);
@@ -415,6 +420,17 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   }
   let pinned:number|undefined;
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.defineProperty(root,'__trView',{ configurable:true,get:()=>view });
+  // TR-033/035/036: actual renderer state, allocated only when UAT requests it.
+  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trObserve(){
+    return {
+      acks:{...inputAcks},
+      kitchen: observeSprite(background),
+      fronts: occluders.filter(entry=>entry.levelId===view.level.id).map(entry=>{const row=Math.round((entry.sprite.zIndex/10-coopProjectY(0,view.level.height))/(DEPTH*TILE));const tile=view.level.tiles.findIndex((t,i)=>Math.floor(i/view.level.width)===row&&(t.kind==='counter'||t.kind==='station')&&Math.abs(projectX(i%view.level.width,view.level.width)-entry.sprite.x)<TILE/2);return {...observeSprite(entry.sprite),row,tile};}),
+      sprites: pool.entries.slice(0,pool.used).map(entry=>({...observeSprite(entry.sprite),fireTile:entry.observedFire ?? null,item:entry.observedItem ?? null,cook:entry.observedCook ?? null})),
+      glows: panels.glows.sprites.flatMap((row,si)=>row.map((sprite,ci)=>({tile:view.stations[si]?.tile ?? -1,cook:view.cooks[ci]?.id ?? '',...observeSprite(sprite)}))),
+      labels: [...panels.stations.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.drawnName,...observeSprite(entry.sprite)})),...panels.labels.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.name,...observeSprite(entry.sprite)}))],
+    };
+  }});
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trClock(ms:number|undefined){pinned=ms;},__trDonePlaque(){
     const station=panels.stations.find(s=>s.status==='done'&&s.cue.sprite.visible);
     const packed=assets.frames.get('station-cue-done');

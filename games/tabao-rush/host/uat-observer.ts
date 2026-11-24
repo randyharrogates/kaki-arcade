@@ -1,0 +1,17 @@
+import type {tabaoRush} from '../src/rules/game';
+/** Development-only, on-demand copies: observing a sprite must never mutate the scene. */
+export function observeSprite(sprite: {visible:boolean;alpha:number;zIndex:number;tint?:number;texture?:{uid:number};getBounds():{x:number;y:number;width:number;height:number}}) {
+  const {x,y,width,height}=sprite.getBounds();
+  return {visible:sprite.visible,alpha:sprite.alpha,depth:sprite.zIndex,tint:sprite.tint ?? null,texture:sprite.texture?.uid ?? null,x,y,width,height};
+}
+
+/** Annotations are fixed-shape pool fields and must not survive reuse. */
+export function resetAnnotations(node: {observedItem:number|undefined;observedCook:string|undefined;observedFire:number|undefined}) {
+  node.observedItem=undefined;node.observedCook=undefined;node.observedFire=undefined;
+}
+/** DEV-only input observation. Delegate unchanged, count only applied Cross edges. */
+export function observeCrossInputs(game: typeof tabaoRush) {
+  const acks:Record<string,number>={};const original=game.step.bind(game);
+  game.step=(state,inputs,dt)=>{const next=original(state,inputs,dt);for(const [id,pad] of inputs.frames){if(pad.pressed&16)acks[id]=(acks[id] ?? 0)+1;if(pad.pressed&128)acks[`${id}:triangle`]=(acks[`${id}:triangle`] ?? 0)+1;}return next;};
+  return acks;
+}
