@@ -134,8 +134,9 @@ export default async function tvSelection(h) {
     const name = `cook-move-failure-${String(++cookFailureSequence)}`;
     /** @type {Record<string,unknown>} */
     const diagnostic = { label, seat: seat + 1, targetTile: cookGoal, tileNumbering: 'zero-based, matching cookTarget',
-      flickCount: cookFlicks.length, flicks: cookFlicks,
-      hostReceived: 'Unavailable: no existing decoded transport-input receipt hook. __kakiSoak exposes simulation step frames, not received wire inputs.' };
+      capturedAt: Date.now(), flickCount: cookFlicks.length,
+      flicks: cookFlicks.map(flick => ({ ...flick, direction: flick.x < 0 ? 'Left' : flick.x > 0 ? 'Right' : flick.y < 0 ? 'Up' : 'Down' })),
+      hostReceived: 'Unavailable: __kakiSoakControlReceipt exposes accepted control held state, sequence and timestamp, but no axes or button mask. __kakiSoak exposes simulation step frames, not decoded transport receipts.' };
     const captureErrors = [];
     try {
       // No animation settlement: preserve the TV at the failed wait.
@@ -145,6 +146,7 @@ export default async function tvSelection(h) {
     try {
       const view = await cookView(h.host);
       diagnostic.seats = view.players.map(player => ({ seat: player.seat, player: player.id,
+        cursorTile: (() => { const pick = view.picks?.find(pick => pick.player === player.id); return pick?.cursor ?? pick?.head ?? null; })(),
         pick: view.picks?.find(pick => pick.player === player.id) ?? null }));
     } catch (error) { captureErrors.push(`Host public view: ${String(error)}`); }
     try {
@@ -156,8 +158,9 @@ export default async function tvSelection(h) {
       }).slice(-20);
     } catch (error) { captureErrors.push(`Seat 1 sent inputs: ${String(error)}`); }
     diagnostic.captureErrors = captureErrors;
+    try { await writeFile(join(h.evidence, `${name}.json`), JSON.stringify(diagnostic) + '\n'); }
+    catch (error) { captureErrors.push(`Diagnostic JSON: ${String(error)}`); }
     const detail = JSON.stringify(diagnostic);
-    await writeFile(join(h.evidence, `${name}.json`), detail + '\n');
     throw new Error(`${cause instanceof Error ? cause.message : String(cause)}; ${name}.json: ${detail}`, { cause });
   }
   /** One flick, released before polling the host: picker repeats after 12 steps.
