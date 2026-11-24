@@ -1,3 +1,4 @@
+import { assessLiveSoak } from './live-soak.js';
 import { writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -172,6 +173,7 @@ export async function browserScenario(h: Harness, scenario: Scenario, headed: bo
     evaluate('PERF-012', feedback, { minimum: 100, reason: nonempty(scenario.feedbackReason) ?? (build === 'production' ? 'Production builds assess frames only; timing hooks are development-only' : undefined) ?? (correlated.missingFeedback || manualMissingFeedback || feedback.length < inputs.length ? 'Touch without feedback: coverage unknown; not assessed rather than silently passing' : undefined) }),
     scenario.name === 'X-08-soak' ? capture.soak ? assessSoak(capture.soak) : { id: 'PERF-030', status: 'fail' as const, reason: 'Soak scenario returned no observations' } : { id: 'PERF-030', status: 'not assessed' as const, reason: 'Not a 30-minute session; no memory/stuck-input coverage' },
   ];
+  if (scenario.name === 'X-08-soak') assessments.push(...(capture.soak ? assessLiveSoak(capture.soak) : ['NFR-REL', 'NET-005', 'PLAT-032'].map(id => ({ id, status: 'fail' as const, reason: 'Soak scenario returned no observations' }))));
   const feedbackAssessment = assessments.find(a => a.id === 'PERF-012');
   if (feedbackAssessment?.status === 'pass') feedbackAssessment.reason = `pressed visual present at the next frame, ${String(feedback.length)} of ${String(inputs.length)}`;
   const contention = environment.contention.startsWith('detected') || endEnvironment.contention.startsWith('detected');

@@ -568,3 +568,16 @@ it('TR-005 clock-only counters observe the original game without enabling soak d
     expect(f.calls.filter(c => c === 'step')).toHaveLength(12);
   } finally { f.adapter.stop(); globalThis.__kakiClock = previous; }
 });
+
+it('NFR-REL PLAT-032 live observer copies init, post-validation inputs, host projection and final state', async () => {
+  const events: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakLive', (event: Record<string, unknown>) => { events.push(structuredClone(event)); });
+  const f = fixture();
+  try {
+    await f.adapter.start('test', f.room); f.frame(17); f.frame(17);
+    expect(events.find(e => e.kind === 'init')).toMatchObject({ seed: 7, game: 'test', players: [{ id: 'seat-1', seat: 1 }] });
+    expect(events.filter(e => e.kind === 'input')).toHaveLength(2);
+    expect(events.find(e => e.kind === 'private')).toMatchObject({ seat: 1, view: null, publicView: 0 });
+    expect(events.find(e => e.kind === 'complete')).toMatchObject({ state: 2 });
+  } finally { f.adapter.stop(); vi.unstubAllGlobals(); }
+});
