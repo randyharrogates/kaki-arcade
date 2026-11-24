@@ -1,0 +1,14 @@
+X-22 round 1 complete: D-475 UAT branch guard, main commit-msg guard, and trace clean-review gate implemented for NN-8.
+All requested checks exit 0: 13 targeted Node tests (VITEST_MAX_WORKERS=2), Python unittest, live trace check, tsc -b, tsc -b tsconfig.build.json, changed-file ESLint, design lint.
+Evidence: uat/evidence/X-22/round1/
+Slice note: docs/slices/X-22.md
+Baseline: 88 pre-D-475 done requirement IDs, generated from current TRACEABILITY.md; never grow or backfill.
+No git operations in this worktree; git used only by tests in temporary repositories. No browser, DOM tests or UAT. Hook not installed. No commit made.
+Requests: Claude review and integration; integrator enables core.hooksPath as documented.
+
+Round 2 complete (NN-8, NFR-TEST): hook rename/quoted-path and message bypasses fixed; UAT guards script root plus real cwd; browser perf guarded; trace requires existing notes with at least one clean review and is wired to Python discovery.
+Final checks exit 0: 27 targeted Node tests, 2 Python tests plus trace, both tsc builds, changed-file ESLint, design lint. Baseline regenerated from main: unchanged at 88 IDs.
+Evidence: uat/evidence/X-22/round2/*-final.log
+Backup: /tmp/claude-502-x22-r2-pre/
+This handoff moved from X-22.last.txt to docs/slices/X-22.last.txt.
+Independent re-review and integration pending. No git in this repository; no browser, DOM tests or UAT; no commit.

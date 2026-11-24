@@ -1,0 +1,3 @@
+The integrator enables the D-475 commit guard by running `git config core.hooksPath tools/git-hooks` from the repository root. It requires an `integrator-fix:` reason for code commits on main, while allowing merges, issue branches and documentation or asset changes.
+
+The integrator uses real two-parent merges; squash merges are refused without an `integrator-fix:` reason because they have no MERGE_HEAD. The hook cannot cover cherry-pick and revert (git does not run commit-msg for them), `--no-verify`, detached HEAD, or an amend that rewords a code commit and drops the token when no code change is staged. It is a local process guard, not a complete audit of history.

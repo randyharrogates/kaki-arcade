@@ -1,0 +1,12 @@
+#!/bin/sh
+# D-475: code changes on main are reserved for explained integrator fixes.
+[ "$(git symbolic-ref --quiet --short HEAD)" = main ] || exit 0
+[ ! -f "$(git rev-parse --git-path MERGE_HEAD)" ] || exit 0
+if ! git diff --cached --quiet --no-renames -- apps games packages tools content uat/slices; then
+  message=$(sed '/^# ------------------------ >8 ------------------------$/,$d' "$1" | git stripspace --strip-comments)
+  if ! printf '%s\n' "$message" | LC_ALL=C grep -Eq '(^|[[:space:]])integrator-fix:[[:blank:]]*[^[:space:]]'; then
+    echo 'D-475: code commits on main require integrator-fix: followed by a reason.' >&2
+    exit 1
+  fi
+fi
+exit 0

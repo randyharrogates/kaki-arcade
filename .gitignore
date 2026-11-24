@@ -29,3 +29,5 @@ uat/evidence/*/perf-controller*/
 # Partial cook renders retained for diagnosis; never packed.
 assets/src/tabao-rush/cook-body/.failed-*/
 assets/src/tabao-rush/cook-heads/**/.failed-*/
+
+uat/branch-runs.log
