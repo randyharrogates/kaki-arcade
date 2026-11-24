@@ -2742,6 +2742,15 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - a sideways slide perpendicular to the stick, the usual "slide along what you bump" behaviour, at no more than walk speed and never with a component against the stick.
 - **Choice:** the sideways slide. While blocked, the cook may move only along the axis perpendicular to its stick (or along the stick when the way clears), never backwards. The reported `vx`, `vy` and facing equal the real displacement, so the walk animation matches the ground. TR-022's "at least six cross" and the 0.355 separation floor are unchanged.
 
+- **Amended (T-39 review, 2026-11-25):** the rule binds cooks a player steers. Bots (CPU crew) have no player stick, so a bot may give way by stepping back along its route, under these bounds:
+  - only while its forward sweep is blocked by another cook;
+  - facing and reported vx/vy always equal its real displacement, so it turns and walks, never moonwalks;
+  - its speed never exceeds walk speed;
+  - the retreat ends once the way is clear.
+  - **Tests:** check these against the bot's route intent, not a rewritten stick. A bot never moves against its route in open floor.
+  - **Human cooks:** no sideways or lane bias at all unless the forward sweep is actually blocked (TR-020: the cook follows the stick directly).
+  - **Why:** versions that held bots to the human rule fell below TR-006's dish floors in T-39's parameter search, and a bot turning to make way reads as natural behaviour. The options were bots sliding sideways only (fails TR-006), or bounded retreat for bots (chosen).
+
 **D-499 · 2026-11-25 · Claude** (rule 10; X-28 round 7i review): **amends D-165 item 3. On the start screen, the heading has its own row, and the player count and controls hint wrap on a row below it.**
 - **Context:** with the in-game room chip in the header's right column (D-332, PLAT-034) and leader names up to 12 wide characters (PLAT-004; fixtures go to 14), "<name> starts with ○" at 89 px collided with the count and hint ("8 of 8 players" was drawn over the heading).
 - **Options:**
