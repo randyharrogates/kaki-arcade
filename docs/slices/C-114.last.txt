@@ -1,0 +1,1 @@
+node tools/uat/run.mjs C-29d-production-chip --production --frames --phones 3 --timeout-min 60 --max-mb 32
