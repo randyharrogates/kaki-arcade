@@ -15,13 +15,15 @@ vi.mock('./headless.js', async original => {
 });
 it('fresh checkout defaults avoid reviewed evidence; ownership refusal precedes measurement (NFR-PERF)', async () => {
   const root = await mkdtemp(join(tmpdir(), 'kaki-perf-fresh-'));
-  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+  const worktree = join(root, 'kaki-arcade-wt', 'X-22');
+  await mkdir(worktree, { recursive: true });
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(worktree);
   try {
-    const reviewed = join(root, 'uat/evidence/F-08-perf-harness/first-run');
+    const reviewed = join(worktree, 'uat/evidence/F-08-perf-harness/first-run');
     await mkdir(reviewed, { recursive: true }); await writeFile(join(reviewed, 'perf.json'), 'reviewed');
     await main([]);
-    expect(await readFile(join(root, 'uat/evidence/simulation/perf/.uat-run'), 'utf8')).toContain('kaki-uat-v1');
-    const report = JSON.parse(await readFile(join(root, 'uat/evidence/simulation/perf/perf.json'), 'utf8')) as { machine: { memoryGate: object } };
+    expect(await readFile(join(worktree, 'uat/evidence/simulation/perf/.uat-run'), 'utf8')).toContain('kaki-uat-v1');
+    const report = JSON.parse(await readFile(join(worktree, 'uat/evidence/simulation/perf/perf.json'), 'utf8')) as { machine: { memoryGate: object } };
     expect(report.machine.memoryGate).toEqual({ freePercent: 60, pressureLevel: 1, source: 'test' });
     expect(await readFile(join(reviewed, 'perf.json'), 'utf8')).toBe('reviewed');
     vi.mocked(measureGame).mockClear();
@@ -31,13 +33,34 @@ it('fresh checkout defaults avoid reviewed evidence; ownership refusal precedes 
 });
 
 it('dispatches the blocking controller scenario and propagates refusals (PERF-020)', async () => {
-  await main(['--', 'controller']);
-  expect(controllerStartup).toHaveBeenLastCalledWith({ slice: 'controller', out: 'perf-1' });
-  await main(['controller', '--slice', 'K-08-controller-budget', '--out', 'perf-controller-repeat']);
-  expect(controllerStartup).toHaveBeenLastCalledWith({ slice: 'K-08-controller-budget', out: 'perf-controller-repeat' });
-  vi.mocked(controllerStartup).mockRejectedValueOnce(new Error('PERF-020 controller start-up budget exceeded'));
-  await expect(main(['controller'])).rejects.toThrow('budget exceeded');
-  await expect(main(['controller', '--headed', '--phones', '8'])).rejects.toThrow('remove --headed, --phones');
-  vi.mocked(controllerStartup).mockRejectedValueOnce(new Error('Memory gate refused'));
-  await expect(main(['controller'])).rejects.toThrow('Memory gate refused');
+  const root = await mkdtemp(join(tmpdir(), 'x22-controller-'));
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+  try {
+    await main(['--', 'controller']);
+    expect(controllerStartup).toHaveBeenLastCalledWith({ slice: 'controller', out: 'perf-1' });
+    await main(['controller', '--slice', 'K-08-controller-budget', '--out', 'perf-controller-repeat']);
+    expect(controllerStartup).toHaveBeenLastCalledWith({ slice: 'K-08-controller-budget', out: 'perf-controller-repeat' });
+    vi.mocked(controllerStartup).mockRejectedValueOnce(new Error('PERF-020 controller start-up budget exceeded'));
+    await expect(main(['controller'])).rejects.toThrow('budget exceeded');
+    await expect(main(['controller', '--headed', '--phones', '8'])).rejects.toThrow('remove --headed, --phones');
+    vi.mocked(controllerStartup).mockRejectedValueOnce(new Error('Memory gate refused'));
+    await expect(main(['controller'])).rejects.toThrow('Memory gate refused');
+  } finally { cwd.mockRestore(); await rm(root, { recursive: true, force: true }); }
+});
+
+it('browser perf refuses a worktree and strips and logs an explicit exception (NN-8)', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'x22-perf-guard-'));
+  const root = join(temp, 'kaki-arcade-wt', 'X-22');
+  await mkdir(join(root, 'uat'), { recursive: true });
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+  vi.mocked(controllerStartup).mockClear();
+  try {
+    for (const args of [['controller'], ['lobby-8'], ['controller', '--branch-ok', '--headless']]) {
+      await expect(main(args)).rejects.toThrow('UAT on an issue worktree is off');
+    }
+    expect(controllerStartup).not.toHaveBeenCalled();
+    await main(['controller', '--branch-ok', 'diagnosis']);
+    expect(controllerStartup).toHaveBeenCalledWith({ slice: 'controller', out: 'perf-1' });
+    expect(JSON.parse(await readFile(join(root, 'uat/branch-runs.log'), 'utf8'))).toMatchObject({ slice: 'controller', worktree: 'X-22', reason: 'diagnosis' });
+  } finally { cwd.mockRestore(); await rm(temp, { recursive: true, force: true }); }
 });

@@ -20,6 +20,19 @@ def ids_in(path):
     return out
 
 
+def review_problems(rows, root, baseline):
+    problems = []
+    for rid, cells in rows.items():
+        if len(cells) < 8 or cells[4].lower() != "done" or rid in baseline:
+            continue
+        notes = re.findall(r"docs/slices/[A-Za-z0-9_-]+\.md", cells[7])
+        if (not notes or any(not (root / note).is_file() for note in notes)
+            or not any(re.search(r"^Review: clean\b", (root / note).read_text(), re.MULTILINE)
+                       for note in notes if (root / note).is_file())):
+            problems.append(f"{rid}: done without a clean review line in its slice note (D-475)")
+    return problems
+
+
 def main():
     problems = []
     required = []
@@ -49,6 +62,9 @@ def main():
         if rid not in required:
             problems.append(f"TRACEABILITY has unknown ID: {rid}")
 
+    # Frozen pre-D-475 exemptions: this baseline must never grow or be backfilled.
+    baseline = set((ROOT / "tools/trace_review_baseline.txt").read_text().splitlines())
+    problems.extend(review_problems(rows, ROOT, baseline))
     counts = {}
     for rid, cells in rows.items():
         if len(cells) < 8:

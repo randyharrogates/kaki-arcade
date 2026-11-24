@@ -1,5 +1,7 @@
+import { appendFileSync, realpathSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { branchGuard, refusal } from '../uat/branch-guard.mjs';
 import { memoryGate } from './memory.js';
-import { resolve } from 'node:path';
 import { prepareEvidence, safeName } from '../uat/core.js';
 import { assessSimulation, machine } from './metrics.js';
 import { writeReport } from './report.js';
@@ -26,8 +28,19 @@ export async function main(args: string[]) {
     const { scanProduction } = await import('./production.js');
     process.stdout.write(`Production scan: ${String(await scanProduction('apps/web/dist'))} bytes; kaki-perf-timing-v1 and __kakiPerfRecord absent.\n`); return;
   }
-  if (args.includes('--help')) { process.stdout.write('Usage: pnpm perf [-- <scenario> --phones 1|4|8 --headed|--headless --host-browser chromium|chrome --slice <name> --out <name> --build development|production]\nDefault: full installed-game simulations. Controller cold start: controller (production, headless, blocking). Browser scenarios: files in uat/perf; lobby-8 is available, picker is pending.\n'); return; }
-  const options = parse(args), root = process.cwd();
+  if (args.includes('--help')) { process.stdout.write('Usage: pnpm perf [-- <scenario> --phones 1|4|8 --headed|--headless --host-browser chromium|chrome --slice <name> --out <name> --build development|production --branch-ok "<reason>"]\nDefault: full installed-game simulations. Controller cold start: controller (production, headless, blocking). Browser scenarios: files in uat/perf; lobby-8 is available, picker is pending.\n'); return; }
+  const root = realpathSync(process.cwd());
+  // Strip the exception before parsing; only browser scenarios require it.
+  const guarded = branchGuard(root, args);
+  const first = args[0] === '--' ? args[1] : args[0];
+  if (first && !first.startsWith('--') && first !== 'simulation' && !guarded.allowed) throw new Error(refusal);
+  const options = parse(guarded.args);
+  if (options.scenario !== 'simulation') {
+    if (!guarded.allowed) throw new Error(refusal);
+    args = guarded.args;
+    if (guarded.reason) appendFileSync(join(root, 'uat/branch-runs.log'),
+      `${JSON.stringify({ time: new Date().toISOString(), slice: options.slice, worktree: basename(root), reason: guarded.reason })}\n`);
+  }
   if (options.scenario === 'controller') {
     const ignored = args.filter(v => ['--headed', '--headless', '--phones', '--build', '--host-browser'].includes(v));
     if (ignored.length) throw new Error(`pnpm perf -- controller always runs one headless production page; remove ${ignored.join(', ')}`);
