@@ -63,7 +63,15 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   for (const round of Object.values(manifest.rounds)) for (const file of round.files) {
     const match = /^portrait-([a-z]+(?:-mask)?)\./.exec(file.file);
     if (!match?.[1] || portraits.has(match[1])) continue;
-    const image = new Image(); image.src = new URL(file.file,url).href; await image.decode(); portraits.set(match[1],image.src);
+    const image = new Image();
+    let source = new URL(file.file,url).href;
+    if (match[1].endsWith('-mask')) {
+      const response = await fetch(new URL(source));
+      if (!response.ok) throw new Error('Cook portrait mask unavailable');
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      source = `data:image/webp;base64,${btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''))}`;
+    }
+    image.src = source; await image.decode(); portraits.set(match[1],source);
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok Kaki atlas');
