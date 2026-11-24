@@ -5,9 +5,7 @@ import { versusProjectY } from './versus-model';
 import { PLAQUE_Y } from './panels';
 import { THEMES } from '../../../packages/ui/src/themes';
 
-// keep equal to TARGET_PLAQUE_TOP (main target-highlight.ts).
-// TODO integrator: replace with target-highlight import at merge.
-const TARGET_PLAQUE_TOP = 68;
+import { TARGET_PLAQUE_TOP } from './target-highlight';
 
 function distance(x: number, y: number, ax: number, ay: number, bx: number, by: number) {
   const t = Math.max(0, Math.min(1, ((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2)));
