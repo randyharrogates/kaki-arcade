@@ -19,7 +19,9 @@ export function fadeChip(old: HTMLElement | null, current: HTMLElement | null) {
     (current?.parentElement ?? document.querySelector('.room-code-chip-layer'))?.append(old);
   }
   // DESIGN §3: an entrance eases out; an exit is about 20% shorter. A corner move overlaps both.
+  // reduced-motion: room-code.tsx checks reducedMotion() before calling fadeChip.
   const outgoing = old?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exitDuration('base'), easing: easing.inOut });
+  // reduced-motion: room-code.tsx checks reducedMotion() before calling fadeChip.
   const incoming = current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration.base, easing: old ? easing.inOut : easing.out });
   const remove = () => { old?.remove(); outgoing?.cancel(); incoming?.cancel(); clearTimeout(timer); };
   const timer = setTimeout(remove, duration.base + 1000 / 60);

@@ -1,3 +1,4 @@
+import { cookFrame } from './cook-motion';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
 import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
@@ -32,6 +33,7 @@ import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
 const depthOrder=(a:Container,b:Container)=>a.zIndex-b.zIndex;
+// reduced-motion: prepared easing table only; draw uses motion.matches to settle kitchen movement immediately.
 const kitchenMoveCurve = Array.from({ length: duration.slow + 1 }, (_, i) => bezierAt(bezier.inOut, i / duration.slow));
 const NEUTRAL_TINT=Number.parseInt(ON_COLOUR.slice(1),16);
 /** PERF-024: atlas frame textures share one source; count its physical RGBA pixels once. */
@@ -155,7 +157,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (!ids?.length || !anim) return undefined;
     const elapsed=Math.max(0,view.tick-(poseStart[index] ?? 0))/60;
     const sample=anim.strideTiles ? (distances[index] ?? 0)/anim.strideTiles*ids.length : elapsed*anim.fps;
-    const slot=anim.loop ? Math.floor(sample)%ids.length : Math.min(ids.length-1,Math.floor(sample));
+    // NFR-A11Y: keep the action/direction, drop its authored frame motion.
+    const slot=cookFrame(sample,ids.length,anim.loop,motion.matches);
     return assets.frames.get(ids[slot] ?? '');
   }
 
@@ -445,6 +448,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const alpha=motion.matches?1:Math.min(1,(now-publishedAt)/(1000/60));
     for(let i=0;i<pool.used;i++) {
       const n=pool.entries[i];if(!n)continue;
+      // reduced-motion: alpha above is 1 when motion.matches, settling cookPosition immediately.
       n.sprite.position.set(cookPosition(n.oldX,n.x,alpha,n.controlled),cookPosition(n.oldY,n.y,alpha,n.controlled));
     }
     for(let i=0;i<flying.used;i++){
@@ -452,17 +456,21 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const pose=flightPose(entry.item,transportTick(view.tick,now-publishedAt,motion.matches),poseBuffer);
       const height=pose.height+entry.handHeight*pose.release*pose.release;
       const factor=entry.shadow?1/(1+height/(TILE*0.5)):flightScale(entry.heldScale,pose.release);
+      // reduced-motion: flightPose uses transportTick with motion.matches above to settle transport.
       entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor-(entry.shadow?0:entry.centre*entry.heldScale*pose.release*pose.release),worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
       entry.node.sprite.zIndex=groundDepth(pose.x,pose.y)+entry.depthOffset;
       if(!entry.shadow)entry.node.sprite.scale.set(entry.node.baseScale*factor/entry.publishScale);
+      // reduced-motion: shadow factor derives from the preference-aware flightPose above.
       if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set((assets.frames.get('shadow-0')?.divisor??assets.divisor)*factor);}
     }
+    // reduced-motion: saboPose receives transportTick with motion.matches to settle transport.
     for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
     if(flying.used>0){let flightOrdered=true;for(let i=1;i<stage.children.length;i++){const a=stage.children[i-1],b=stage.children[i];if(a&&b&&a.zIndex>b.zIndex){flightOrdered=false;break;}}
     if(!flightOrdered)stage.children.sort(depthOrder);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     const ease=kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1;
+    // reduced-motion: progress above settles stage interpolation via motion.matches.
     stage.position.set(lerp(stageFrom,stageTo,ease),lerp(stageFromY,stageToY,ease));stage.scale.set(lerp(stageFromScale,stageToScale,ease));
     app.render(); frame=requestAnimationFrame(render);
   }

@@ -1,0 +1,81 @@
+--- before/games/tabao-rush/host/station-cue.test.ts
++++ after/games/tabao-rush/host/station-cue.test.ts
+@@ -97,7 +97,7 @@
+   expect([0,60,117,175,233].map(t=>cuePulse(t,true))).toEqual([1,1,1,1,1]);
+ });
+ 
+-it('sweeps every reachable cook against both pulse sizes with head socket clearance (TR-030, TR-061)',()=>{
++it.each(LEVELS)('sweeps every reachable cook against both pulse sizes with head socket clearance in $id (TR-030, TR-061)', definition=>{
+   const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as {atlases:{set:string;frames:Record<string,Frame>}[]};
+   const packed=new Map(manifest.atlases.flatMap(a=>Object.entries(a.frames)));
+   const bodies=manifest.atlases.filter(a=>a.set==='tabao-rush-cook-body').flatMap(a=>Object.values(a.frames));
+@@ -107,7 +107,7 @@
+   expect(head).toBeGreaterThan(-62);expect(Number.isFinite(hands)).toBe(true);
+   const carrySource=JSON.parse(readFileSync(new URL('../../../assets/src/tabao-rush/cook-body/carry-walk/frames.json',import.meta.url),'utf8')) as (Frame & {id:string})[];
+   const carry=carrySource.find(frame=>frame.id==='carry-walk-e-0');expect(carry?.anchors.hands?.[1]).toBeLessThan(carry?.anchors.head?.[1] ?? -Infinity);
+-  for(const definition of LEVELS){
++  {
+     const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}]).state;if(!state)throw new Error('Level');
+     const level=state.level,bounds=levelBox(level.width,level.height),safe={x:5,y:5,width:1910,height:1070};
+     const cues=level.tiles.flatMap((tile,index)=>{
+@@ -116,12 +116,26 @@
+       const worldCue=cueLayout();placeCue(worldCue,geometry,projectX(index%level.width,level.width),projectY(Math.floor(index/level.width),level.height),index<level.width?safe:bounds);
+       return [{worldCue,type:tile.stationType ?? '',tile:index}];
+     });
++    // Geometry depends only on the level and pulse size, never on the cook sample.
++    const pulseBoxes=[1,PULSE_SCALE].flatMap(scale=>cues.flatMap(({worldCue:{plaque:p,bar:b},tile})=>{
++      const cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
++      return [p,{x:b.x+2,y:b.y+3,width:b.width-4,height:b.height-6}].map(box=>({
++        x:cx+(box.x-cx)*scale,y:cy+(box.y-cy)*scale,width:box.width*scale,height:box.height*scale,tile,
++      }));
++    }));
++    const obstacles=cues.map(({worldCue:{plaque:p,bar:b}})=>{
++      const cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
++      return {x:cx-b.width*PULSE_SCALE/2,y:cy-(b.y+b.height-p.y)*PULSE_SCALE/2,width:b.width*PULSE_SCALE,height:(b.y+b.height-p.y)*PULSE_SCALE};
++    });
+     const band=markerBand(cues,level.width);
+     expect(markerPosition(projectY(1.2,level.height)-116.5,band)-(projectY(1.2,level.height)-116.5)).toBeLessThanOrEqual(5);
+     // Retain the r11b/c full-width 1 px continuity/locked-x sweep.
+-    for(let y=projectY(1.2,level.height)-116.5;y<=projectY(2.2,level.height)-116.5;y++)for(let x=bounds.x;x<=bounds.x+bounds.width;x++){
+-      const marker={x,y:markerPosition(y,band)};
+-      if(marker.x!==x||Math.abs(markerPosition(y+1,band)-marker.y)>1)throw new Error('Pixel continuity/lock');
++    for(let y=projectY(1.2,level.height)-116.5;y<=projectY(2.2,level.height)-116.5;y++){
++      const markerY=markerPosition(y,band),nextMarkerY=markerPosition(y+1,band);
++      for(let x=bounds.x;x<=bounds.x+bounds.width;x++){
++        const marker={x,y:markerY};
++        if(marker.x!==x||Math.abs(nextMarkerY-marker.y)>1)throw new Error('Pixel continuity/lock');
++      }
+     }
+     // 0.01 tile steps include y=1.2; the square collision footprint matches level.ts.
+     for(let yi=20;yi<=level.height*100-20;yi++)for(let xi=20;xi<=level.width*100-20;xi++){
+@@ -132,19 +146,11 @@
+       const mx=projectX(x,level.width),feet=projectY(y,level.height),normal=feet-116.5,my=markerPosition(normal,band);
+       if(my>feet+head||Math.abs(markerPosition(normal+1,band)-my)>1)throw new Error('Head/continuity');
+       if(xi%50===0&&yi%50===0){
+-        const obstacles=cues.map(({worldCue:{plaque:p,bar:b}})=>{
+-          const cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
+-          return {x:cx-b.width*PULSE_SCALE/2,y:cy-(b.y+b.height-p.y)*PULSE_SCALE/2,width:b.width*PULSE_SCALE,height:(b.y+b.height-p.y)*PULSE_SCALE};
+-        });
+         const pill={x:0,y:0,width:0,height:0};botMarkerBox(pill,mx,my,obstacles,obstacles.length);
+         for(const obstacle of obstacles)expect(intersects(pill,obstacle)).toBe(false);
+       }
+-      for(const scale of [1,PULSE_SCALE])for(const {worldCue:{plaque:p,bar:b},tile} of cues){
+-        const cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
+-        for(const box of [p,{x:b.x+2,y:b.y+3,width:b.width-4,height:b.height-6}]){
+-          const bx=cx+(box.x-cx)*scale,by=cy+(box.y-cy)*scale;
+-          if(Math.hypot(Math.max(bx-mx,0,mx-bx-box.width*scale),Math.max(by-my,0,my-by-box.height*scale))<MARKER_OUTER_RADIUS-1e-8)throw new Error(`Cue intersection ${definition.id} station=${String(tile)} cook=${String(x)},${String(y)}`);
+-        }
++      for(const box of pulseBoxes){
++        if(Math.hypot(Math.max(box.x-mx,0,mx-box.x-box.width),Math.max(box.y-my,0,my-box.y-box.height))<MARKER_OUTER_RADIUS-1e-8)throw new Error(`Cue intersection ${definition.id} station=${String(box.tile)} cook=${String(x)},${String(y)}`);
+       }
+     }
+     // Circular movement separation permits every diagonal, not just vertical pairs.
+@@ -177,7 +183,7 @@
+       expect(coverAngle).toBe(compressed?65.28:0);
+     }
+   }
+-},20000); // Review measured 6.05 s under contention; allow over three times that.
++},20000); // Each level retains every pixel, reachable position, pulse and angle sample.
+ 
+ it('gives the 3 px marker edge at least 3:1 contrast against caps, measured review-7 samples and floor (TR-061)',()=>{
+   const luminance=(channels:readonly number[])=>{

@@ -1,0 +1,386 @@
+{
+  "cases": [
+    {
+      "name": "lanes-1",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "lanes-2",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "lanes-8",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "lanes-8-adjacent",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        369,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "lanes-8-stacked",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        200,
+        256,
+        569
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "lanes-8-versus-adjacent",
+      "column": 5,
+      "row": 5,
+      "camera": "versus",
+      "origin": [
+        665.2117263843649,
+        706.1111834961998
+      ],
+      "scale": 0.9826275787187839,
+      "crop": [
+        630,
+        665,
+        936,
+        821
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "bracket-1",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "bracket-2",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "bracket-8",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "bracket-8-adjacent",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        369,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "bracket-8-stacked",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        200,
+        256,
+        569
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "bracket-8-versus-adjacent",
+      "column": 5,
+      "row": 5,
+      "camera": "versus",
+      "origin": [
+        665.2117263843649,
+        706.1111834961998
+      ],
+      "scale": 0.9826275787187839,
+      "crop": [
+        630,
+        665,
+        936,
+        821
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "adaptive-1",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "adaptive-2",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "adaptive-8",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        256,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "adaptive-8-adjacent",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        297,
+        369,
+        448
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "adaptive-8-stacked",
+      "column": 0,
+      "row": 2,
+      "camera": "co-op",
+      "origin": [
+        108.04856414236605,
+        337.2060649739439
+      ],
+      "scale": 0.9466127065084822,
+      "crop": [
+        74,
+        200,
+        256,
+        569
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    },
+    {
+      "name": "adaptive-8-versus-adjacent",
+      "column": 5,
+      "row": 5,
+      "camera": "versus",
+      "origin": [
+        665.2117263843649,
+        706.1111834961998
+      ],
+      "scale": 0.9826275787187839,
+      "crop": [
+        630,
+        665,
+        936,
+        821
+      ],
+      "disc": 21,
+      "depth": "plaqueDepth(row)-0.05",
+      "synthetic_acceptance": true
+    }
+  ],
+  "fits": [
+    [
+      0.9466127065084822,
+      51.251801751857116,
+      -51.20806076061649,
+      514.24
+    ],
+    [
+      0.9826275787187839,
+      16.677524429967427,
+      -36.83387622149837,
+      548.24
+    ]
+  ],
+  "wordEnvelope": [
+    0,
+    66,
+    120,
+    108
+  ],
+  "recommendation": "B whole-station bracket",
+  "limitations": "Offline compositing preserves still occluders; synthetic 1/2/8 acceptance, no runtime or physical 3m claim."
+}

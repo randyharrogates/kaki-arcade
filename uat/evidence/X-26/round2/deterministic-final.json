@@ -1,0 +1,207 @@
+{
+  "level/1/808": {
+    "score": 1705,
+    "stars": 1,
+    "dishes": 17
+  },
+  "level/1/809": {
+    "score": 1699,
+    "stars": 1,
+    "dishes": 17
+  },
+  "level/1/810": {
+    "score": 1688,
+    "stars": 1,
+    "dishes": 17
+  },
+  "level/1/811": {
+    "score": 1585,
+    "stars": 1,
+    "dishes": 16
+  },
+  "level/2/808": {
+    "score": 773,
+    "stars": 0,
+    "dishes": 18
+  },
+  "level/2/809": {
+    "score": 715,
+    "stars": 0,
+    "dishes": 17
+  },
+  "level/2/810": {
+    "score": 526,
+    "stars": 0,
+    "dishes": 13
+  },
+  "level/2/811": {
+    "score": 704,
+    "stars": 0,
+    "dishes": 16
+  },
+  "level/3/808": {
+    "score": 856,
+    "stars": 0,
+    "dishes": 14
+  },
+  "level/3/809": {
+    "score": 1048,
+    "stars": 0,
+    "dishes": 16
+  },
+  "level/3/810": {
+    "score": 842,
+    "stars": 0,
+    "dishes": 12
+  },
+  "level/3/811": {
+    "score": 692,
+    "stars": 0,
+    "dishes": 13
+  },
+  "level/4/808": {
+    "score": 613,
+    "stars": 0,
+    "dishes": 12
+  },
+  "level/4/809": {
+    "score": 691,
+    "stars": 0,
+    "dishes": 12
+  },
+  "level/4/810": {
+    "score": 524,
+    "stars": 0,
+    "dishes": 12
+  },
+  "level/4/811": {
+    "score": 635,
+    "stars": 0,
+    "dishes": 11
+  },
+  "level/5/808": {
+    "score": 1238,
+    "stars": 1,
+    "dishes": 17
+  },
+  "level/5/809": {
+    "score": 1172,
+    "stars": 1,
+    "dishes": 17
+  },
+  "level/5/810": {
+    "score": 1456,
+    "stars": 1,
+    "dishes": 18
+  },
+  "level/5/811": {
+    "score": 1217,
+    "stars": 1,
+    "dishes": 16
+  },
+  "level/6/808": {
+    "score": 999,
+    "stars": 0,
+    "dishes": 12
+  },
+  "level/6/809": {
+    "score": 1032,
+    "stars": 0,
+    "dishes": 14
+  },
+  "level/6/810": {
+    "score": 834,
+    "stars": 0,
+    "dishes": 10
+  },
+  "level/6/811": {
+    "score": 1055,
+    "stars": 0,
+    "dishes": 13
+  },
+  "level/7/808": {
+    "score": 939,
+    "stars": 0,
+    "dishes": 13
+  },
+  "level/7/809": {
+    "score": 1241,
+    "stars": 1,
+    "dishes": 15
+  },
+  "level/7/810": {
+    "score": 958,
+    "stars": 0,
+    "dishes": 13
+  },
+  "level/7/811": {
+    "score": 731,
+    "stars": 0,
+    "dishes": 9
+  },
+  "level/8/808": {
+    "score": 974,
+    "stars": 0,
+    "dishes": 13
+  },
+  "level/8/809": {
+    "score": 724,
+    "stars": 0,
+    "dishes": 10
+  },
+  "level/8/810": {
+    "score": 1060,
+    "stars": 1,
+    "dishes": 14
+  },
+  "level/8/811": {
+    "score": 1129,
+    "stars": 1,
+    "dishes": 13
+  },
+  "bots/808/2": {
+    "score": 819,
+    "stars": 2,
+    "dishes": 8
+  },
+  "bots/808/4": {
+    "score": 1558,
+    "stars": 2,
+    "dishes": 15
+  },
+  "bots/808/8": {
+    "score": 1705,
+    "stars": 1,
+    "dishes": 17
+  },
+  "bots/809/2": {
+    "score": 793,
+    "stars": 2,
+    "dishes": 8
+  },
+  "bots/809/4": {
+    "score": 1536,
+    "stars": 2,
+    "dishes": 15
+  },
+  "bots/809/8": {
+    "score": 1699,
+    "stars": 1,
+    "dishes": 17
+  },
+  "bots/810/2": {
+    "score": 788,
+    "stars": 2,
+    "dishes": 8
+  },
+  "bots/810/4": {
+    "score": 1421,
+    "stars": 2,
+    "dishes": 14
+  },
+  "bots/810/8": {
+    "score": 1688,
+    "stars": 1,
+    "dishes": 17
+  }
+}

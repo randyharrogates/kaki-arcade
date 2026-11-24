@@ -12,6 +12,7 @@
 .tr-cook-seat { min-width:var(--ka-space-55); width:var(--ka-space-55); height:var(--ka-space-55); box-sizing:border-box; border:var(--ka-panel-edge); border-radius:var(--ka-radius-pill); display:grid; place-items:center; font:var(--ka-type-34) var(--ka-font-mono); font-weight:var(--ka-weight-bold); color:var(--ka-seat-numeral); opacity:1; flex-shrink:0; }
 .tr-cook-owner { position:absolute; right:var(--ka-space-13); top:var(--ka-space-8); }
 .tr-cook-owner, .tr-cook-cursor .tr-cook-seat { min-width:var(--ka-space-55); width:var(--ka-space-55); height:var(--ka-space-55); font-size:var(--ka-type-34); }
+/* reduced-motion: packages/ui/tokens.css reduce media zeros duration tokens. */
 .tr-cook-cursor { position:absolute; inset:0; pointer-events:none; transition:transform var(--ka-duration-base) var(--ka-ease-in-out); }
 .tr-cook-cursor .tr-cook-seat { position:absolute; outline:var(--ka-space-5) solid var(--ka-panel-ink); outline-offset:0; }
 .tr-cook-cursor[data-held='true'] { transition:none; }

@@ -1,0 +1,60 @@
+--- round1/games/tabao-rush/src/rules/bots.test.ts
++++ round2/games/tabao-rush/src/rules/bots.test.ts
+@@ -27,7 +27,26 @@
+ }
+ // The TR-006 production and stars checks use identical initial states. Retain
+ // their final states so the stars check does not simulate the same nine rounds.
+-const scalingRounds = new Map<string, TabaoState>();
++const scalingRounds = new Map<string, { state: TabaoState; costs: number[]; parallel: boolean }>();
++function scalingRound(seed: number, size: number) {
++  const key = `${String(seed)}/${String(size)}`;
++  const cached = scalingRounds.get(key);
++  if (cached) return cached;
++  let s = initial(size, seed);
++  const costs: number[] = [];
++  let parallel = false;
++  for (let tick = 0; tick < s.endTick; tick++) {
++    const input = createTick(), start = performance.now(); s = tabaoRush.step(s, input, STEP_MS); costs.push(performance.now()-start);
++    if (size === 8 && tick % 60 === 0) {
++      const owners = Object.values(s.botPlans ?? {}).filter(p => p.recipeOwner);
++      expect(new Set(owners.map(p => p.order)).size).toBe(owners.length);
++      if (new Set(Object.entries(s.inventory.held).filter(([,item]) => item?.ingredient).map(([id]) => s.botPlans?.[id]?.order)).size > 1) parallel = true;
++    }
++  }
++  const round = { state: s, costs, parallel };
++  scalingRounds.set(key, round);
++  return round;
++}
+ const scalingDishes: Record<number, number> = { 2: 0, 4: 0, 8: 0 };
+ describe('TR-053 bots', () => {
+   it('defaults to no bots, restricts team choice to the leader, and admits a new phone', () => {
+@@ -99,19 +118,8 @@
+     const dishes = scalingDishes;
+     const baseline: Record<number, number> = {};
+     for (const size of [2,4,8]) {
+-      let s = initial(size, seed);
+-      const costs: number[] = [];
+-      let parallel = false;
+-      for (let tick = 0; tick < s.endTick; tick++) {
+-        const input = createTick(), start = performance.now(); s = tabaoRush.step(s, input, STEP_MS); costs.push(performance.now()-start);
+-        if (size === 8 && tick % 60 === 0) {
+-          const owners = Object.values(s.botPlans ?? {}).filter(p => p.recipeOwner);
+-          expect(new Set(owners.map(p => p.order)).size).toBe(owners.length);
+-          if (new Set(Object.entries(s.inventory.held).filter(([,item]) => item?.ingredient).map(([id]) => s.botPlans?.[id]?.order)).size > 1) parallel = true;
+-        }
+-      }
++      const { state: s, costs, parallel } = scalingRound(seed, size);
+       if (size === 8) expect(parallel).toBe(true);
+-      scalingRounds.set(`${String(seed)}/${String(size)}`, s);
+       const kitchen = required(s.kitchens?.[0]);
+       dishes[size] = (dishes[size] ?? 0) + kitchen.completed;
+       if (size !== 2) expect(kitchen.completed, `seed ${String(seed)}, team ${String(size)}`).toBeGreaterThanOrEqual(required(baseline[seed]));
+@@ -279,7 +287,7 @@
+ it.fails('TR-006 teams four and eight retain team-two stars on every seed',()=>{
+   const baseline: Record<number,number>={};
+   for(const seed of [808,809,810]) for(const size of [2,4,8]) {
+-    const s=required(scalingRounds.get(`${String(seed)}/${String(size)}`));
++    const { state: s } = scalingRound(seed, size);
+     const kitchen=required(s.kitchens?.[0]);
+     const earned=kitchen.thresholds.filter(t=>kitchen.score>=t).length;
+     if(size===2) baseline[seed]=earned;

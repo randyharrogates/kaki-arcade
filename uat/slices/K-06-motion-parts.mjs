@@ -1,3 +1,4 @@
+import { skipTutorial } from '../../tools/uat/tutorial';
 import assert from 'node:assert/strict';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
@@ -62,11 +63,7 @@ export default async function motionParts(h) {
       // The tutorial already requests shake, including swipe and portrait setup.
       if(available) await answerMotion();
       else h.note('Sensor constructors unavailable; fallback only, emulation impossible',1);
-      for(let attempt=0;attempt<5 && await tutorial.isVisible();attempt++) {
-        await h.settleAnimations(phone);
-        await phone.getByRole('button',{name:'Skip tutorial',exact:true}).click();
-        await h.host.waitForTimeout(300);
-      }
+      await skipTutorial(h,phone);
       await h.until(()=>h.host.locator('.tr-tutorial[hidden]').count(),{label:'Live play',timeoutMs:15000});
       await resizeViewport(phone,{width,height});
       if(height>width) {

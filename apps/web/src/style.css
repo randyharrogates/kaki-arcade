@@ -184,6 +184,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .pause-level-off { grid-column: 1 / -1; grid-row: 2; font-family: var(--ka-font-body); line-height: var(--ka-line-body); text-align: center; }
 .pause-level-off[hidden], .pause-level-bar[hidden] { display: none; }
 .pause-level-bar { grid-column: 1 / -1; grid-row: 2; height: var(--ka-space-8); background: var(--ka-panel-edge-colour); overflow: hidden; }
+/* reduced-motion: packages/ui/tokens.css reduce media sets --ka-duration-base to 0ms. */
 .pause-level-bar > span { display: block; height: 100%; background: var(--ka-accent); transform-origin: left; transition: transform var(--ka-duration-base) var(--ka-ease-in-out); }
 
 /* REL-002 / D-176: (1920 - 2×55 - 34) / 2.618 = 678.38 px secondary. */

@@ -23,6 +23,7 @@ export function PhoneMenuPanel({ label, available = true, initialOpen = false, c
     const box = node.getBoundingClientRect();
     if (origin) node.style.transformOrigin = `${String(origin.left + origin.width / 2 - box.left)}px ${String(origin.bottom - box.top)}px`;
     const frames = [{ opacity: 0, transform: `scale(${String(POPOVER_START_SCALE)})` }, { opacity: 1, transform: 'scale(1)' }];
+    // reduced-motion: enclosing useLayoutEffect returns on reducedMotion().
     const animation = node.animate(open ? frames : [...frames].reverse(), { duration: open ? duration.base : exitDuration('base'), easing: open ? easing.out : easing.inOut, fill: 'both' });
     void animation.finished.then(() => { if (!open) setVisible(false); }, () => undefined);
     return () => { animation.cancel(); };
