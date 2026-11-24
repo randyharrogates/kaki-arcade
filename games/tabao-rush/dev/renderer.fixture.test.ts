@@ -45,4 +45,27 @@ it.each([false,true])('TR-034/TR-035 review fixtures publish real release/serve/
   window.__trState('throw',1);
   expect(views.length).toBe(afterRelease+1); // Later samples must not restart the clip.
   expect(latest().tick).toBe(122);
+  // TR-021: these named states supply D-480's single-batch renderer stills.
+  window.__trState('target-labelled');
+  const labelled=latest().cooks[0]?.targetTile;expect(labelled).not.toBeNull();
+  expect(latest().cooks.every(c=>c.targetTile===labelled)).toBe(true);
+  expect(latest().level.tiles[labelled??-1]?.kind).toBe('station');
+
+});
+
+it.each([1,2,8])('TR-021 D-480 still fixture supplies labelled and unlabelled targets with %s cooks',async count=>{
+  vi.useFakeTimers();
+  const document={body:{append:vi.fn()},documentElement:{dataset:{}},createElement:()=>({querySelector:()=>null})};
+  const window={} as {__trState:(name:string,at?:number)=>void};
+  vi.stubGlobal('document',document);vi.stubGlobal('window',window);
+  vi.stubGlobal('location',{search:`?players=${String(count)}&targets=1`});
+  vi.stubGlobal('innerWidth',1920);vi.stubGlobal('innerHeight',1080);vi.stubGlobal('addEventListener',vi.fn());
+  const views:View[]=[];
+  await startRenderer((_root,options)=>{views.push(options.view);return {ready:Promise.resolve(),update:next=>{views.push(next.view);},destroy:vi.fn()};});
+  for(const name of ['target-labelled','target-unlabelled']){
+    window.__trState(name);const view=views.at(-1);expect(view).toBeDefined();
+    const tile=view?.cooks[0]?.targetTile;expect(tile).not.toBeNull();
+    expect(view?.cooks).toHaveLength(count);expect(view?.cooks.every(c=>c.targetTile===tile)).toBe(true);
+    expect(view?.level.tiles[tile??-1]?.kind).toBe(name==='target-labelled'?'station':'counter');
+  }
 });

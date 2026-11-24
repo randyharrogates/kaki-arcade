@@ -1,0 +1,25 @@
+{
+  "targets": 389,
+  "plaqueTargets": 290,
+  "unlabelledTargets": 99,
+  "cookBox": {
+    "x": -139.2992935180664,
+    "y": -177.35314178466797,
+    "right": 110.00444030761719,
+    "bottom": 66.99200439453125
+  },
+  "standingSamples": "3 x 3 per neighbour; contact boundaries and centres, not a continuous-space proof",
+  "visibility": "C1/C2/C4 retain round4 conservative boxes. C5 uses union atlas alpha at >=128, system regular reference ink (DM Sans bold fallback when SFNS is unavailable); not GPU font proof or continuous position proof",
+  "C5": "Per sampled foreground cook/item alpha union: visible highlight >= min(visible own word ink, 30 px squared); zero when no word is visible. Areas scaled by the actual kitchenFit at 1920; same sampled occluders for highlight and word.",
+  "C4": "At least 13 unoccluded pixel centres per seat; TV reading remains unmeasured",
+  "results": {
+    "V1-phi-fallback": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 84,
+      "C5": 9456
+    }
+  }
+}

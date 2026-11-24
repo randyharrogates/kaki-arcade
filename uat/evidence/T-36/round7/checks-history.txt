@@ -1,0 +1,35 @@
+Development check exits (logs retained; no thresholds raised):
+focused-dev.log: 1 (26 tests; new corrected C4=84 exceeds unchanged 60)
+tsc-build-dev.log: 0
+constraints-dev.log: 1 (C4; both negative controls fail C1/C2 as intended)
+tsc-test-dev.log: 0
+eslint-dev.log: 1 (two imports unused after C3 switched to geometry)
+tsc-test-dev2.log: 2 (Cook versus HighlightView field access)
+units-dev2.log: 1 (new raw T-07 cap-window overlap diagnostic)
+t07-dev.log: 1 (raw frame/cap overlap confirmed)
+eslint-dev2.log: 0
+tsc-test-dev3.log: 0
+t07-dev2.log: 1 (syntax typo in new distance calculation)
+t07-dev3.log: 0 (exact opaque north cap atlas + independent cook depth applied)
+
+Final commands and exit codes are in check-results.json and unit-result.json.
+VITEST_MAX_WORKERS=2; explicit list tests.txt; --maxWorkers 2 --no-file-parallelism.
+KAKI_WRITE_EVIDENCE=1 explicitly opts the final unit command into costs.json and
+constraints.json generation; ordinary tests do not write either file.
+No DOM/browser/UAT, pnpm verify, deployment, push, commit, merge or rebase.
+
+First explicit 11-file run: unit-first-final.log, exit 1 (139 passed, 4 failed).
+The allocation scanner found an array literal inside the shared hot predicate;
+replaced with direct comparisons, without changing the scanner. The new unlabelled
+review fixture found FULL_KITCHEN has no plain counter; added targets=1 to load the
+authored FIRST_KITCHEN before screen preparation, plus tests at 1/2/8 cooks.
+The first final build, test typecheck, ESLint and design lint all exited 0.
+After those source fixes the required final checks were repeated:
+unit-final.log: exit 1, 145 passed / 1 failed / 146 tests, 11 explicit files.
+Sole failure: corrected C4=84 exceeds the retained original C4<=60 bound.
+tsc-build-final.log: exit 0
+tsc-test-final.log: exit 0
+eslint-final.log: exit 0
+design-lint-final.log: exit 0
+No assertion or timeout was loosened. The unanswered C4 clarification is recorded
+in the slice note. Exact corrected C4=84 and C5=9456 are also asserted.

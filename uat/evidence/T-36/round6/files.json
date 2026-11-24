@@ -1,0 +1,44 @@
+[
+  {
+    "path": "games/tabao-rush/host/target-highlight.ts",
+    "backup": "/tmp/claude-502-t36-r6-pre/games/tabao-rush/host/target-highlight.ts",
+    "beforeSha256": "8d5401be484708088684def3d2431f03935ad001ffc4927ee66547705dad02c8",
+    "afterSha256": "c64d4ac15cab6b68ef0c4ec237cf9d0b75fdf986f8262d980c19cf6d9e24a069"
+  },
+  {
+    "path": "games/tabao-rush/host/target-highlight.test.ts",
+    "backup": "/tmp/claude-502-t36-r6-pre/games/tabao-rush/host/target-highlight.test.ts",
+    "beforeSha256": "9552568916303bb5af820a00d11121d4b7cac14517ea182bf6d18d6d826b4869",
+    "afterSha256": "29e72d32b309de9582c65256e186e43488adf4afd665505f9d5b005f12c7cc23"
+  },
+  {
+    "path": "games/tabao-rush/host/target-highlight-constraints.test.ts",
+    "backup": "/tmp/claude-502-t36-r6-pre/games/tabao-rush/host/target-highlight-constraints.test.ts",
+    "beforeSha256": "083ec59e48ae64be4cbb704e19d2174eb47487b51807d9465eaaa360b7147a42",
+    "afterSha256": "2fb12b259fdcb5e101c55ff9adb16da9d9e46841453ddcdfb5e25ebaa05876c4"
+  },
+  {
+    "path": "games/tabao-rush/host/panels.ts",
+    "backup": "/tmp/claude-502-t36-r6-pre/games/tabao-rush/host/panels.ts",
+    "beforeSha256": "044c61740e7816503307efbd8001253febcba4db9581a098cd0475e3de468155",
+    "afterSha256": "7746c9779602a15db91c78b398849d162bfbaa0ed8ddbe32b82e26b94eab7f4a"
+  },
+  {
+    "path": "games/tabao-rush/host/screen.ts",
+    "backup": "/tmp/claude-502-t36-r6-pre/games/tabao-rush/host/screen.ts",
+    "beforeSha256": "21c3a907568f2c625f17769606f74d5a3bfce5b8a127c0beddea53f97cb6a0da",
+    "afterSha256": "ff3fcfeef4bbef48b8bd3040e60902161245a19c19d8b7c4fb71c7f0e1b7dfdb"
+  },
+  {
+    "path": "uat/slices/T-19-wok-coverage.mjs",
+    "backup": "/tmp/claude-502-t36-r6-pre/uat/slices/T-19-wok-coverage.mjs",
+    "beforeSha256": "fa9e7f1f2fb3f91aa364c021982ee617a6abbde679b8037d7285509de9e199dc",
+    "afterSha256": "85be4578ae221d5ef98c12c62dcd19f77e5c93b675be212308def61fc3ba8f45"
+  },
+  {
+    "path": "docs/slices/T-36.md",
+    "backup": "/tmp/claude-502-t36-r6-pre/docs/slices/T-36.md",
+    "beforeSha256": "e608fa5f5da23271f3a11da3451dd98c58b506add40175edccf2655e8f302918",
+    "afterSha256": "77505df17877f1c263a5f4eb2ef7e92b42b67db1664aec8c6bb6b2808f31ca47"
+  }
+]

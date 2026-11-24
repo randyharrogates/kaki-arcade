@@ -1,0 +1,8 @@
+Final checks: VITEST_MAX_WORKERS=2; see tests.txt for the explicit importer list.
+tsc-build: exit 0 (tsc-build-final.log)
+tsc-test: exit 0 (tsc-test-final.log)
+eslint: exit 0 (eslint-final.log)
+design-lint: exit 0 (design-lint-final.log)
+unit: exit 1 (unit-final.log; 145 passed, 1 failed, 146 tests / 11 files)
+Sole failure: original C4<=60 bound; corrected C4=84. No threshold raised.
+Commands and environments: check-results.json, unit-result.json. Development exits: checks-history.txt.

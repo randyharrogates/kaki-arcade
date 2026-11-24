@@ -1,0 +1,8 @@
+NOT RUN — no DOM tests, browser or UAT, per round 6 brief and rule 11.
+Integrator's combined browser review after the last round:
+games/tabao-rush/host/arena-bakes.dom.test.ts
+games/tabao-rush/host/room-code-versus.dom.test.ts
+Discovery: screen/panels/target-highlight imports in games/tabao-rush/host/*test.ts;
+full grep output is in importers.txt. Non-DOM screen.test.ts is in the explicit unit list.
+On-main UAT stills remain required at 1, 2 and 8 targeting cooks on a labelled station
+and an unlabelled counter; verify actual text/frame ordering and fallback rim colour.
