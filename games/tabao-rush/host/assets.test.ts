@@ -5,9 +5,12 @@ import { ARENAS, LEVELS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import { preload } from './assets';
 import { matchingBake } from './bake';
+import { createCookPicker } from './cook-picker';
+import { HEADS } from '../src/rules/cook-picker';
 const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
 function stubFetch(manifestFetch: () => Promise<{ ok: boolean; json: () => Promise<AssetManifest> }>) {
   vi.stubGlobal('fetch', async (url: URL) => {
+    if (url.pathname.endsWith('.webp')) return {ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array([1, 2, 3]).buffer)};
     if (url.pathname.endsWith('manifest.json')) return manifestFetch();
     if (url.pathname.endsWith('test-anchors.json')) return {ok: true, json: () => Promise.resolve({stations: LEVELS.find(level => level.id === 'hawker-wok-line')?.stations})};
     return { ok: true, json: () => Promise.resolve(JSON.parse(readFileSync(new URL(`../../../assets/dist/${url.pathname.split('/').at(-1) ?? 'missing.json'}`, import.meta.url), 'utf8')) as unknown) };
@@ -139,7 +142,7 @@ it('TR-051 rejects a station moved with its id unchanged', async () => {
   tiles[destination] = body;
   expect(matchingBake({...original,tiles}, selected.levelBackgrounds, {[original.id]: anchors})).toBeUndefined();
   first.tile++;
-  vi.stubGlobal('fetch', (url: URL) => Promise.resolve({ok: true, json: () => Promise.resolve(url.pathname.endsWith('manifest.json') ? selected : anchors)}));
+  vi.stubGlobal('fetch', (url: URL) => Promise.resolve({ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array([1, 2, 3]).buffer), json: () => Promise.resolve(url.pathname.endsWith('manifest.json') ? selected : anchors)}));
   vi.stubGlobal('Image', class {src='';decode(){return Promise.resolve();}});
   const assets = await preload('full');
   expect(assets.levelBackgrounds).toEqual({});
@@ -167,7 +170,7 @@ for (const arena of ARENAS) it.each(['full', 'half'] as const)(`TR-052 preloads 
   vi.stubGlobal('fetch', (url: URL) => {
     fetched.push(url.pathname);
     const definition = ARENAS.find(level => url.pathname.endsWith(`${level.id}-anchors.json`));
-    return Promise.resolve({ ok: true, json: () => Promise.resolve(definition ? { stations: definition.stations } : selected) });
+    return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new Uint8Array([1, 2, 3]).buffer), json: () => Promise.resolve(definition ? { stations: definition.stations } : selected) });
   });
   vi.stubGlobal('Image', class { src=''; decode(){ decoded.push(this.src); return Promise.resolve(); } });
   const assets = await preload(detail, arena.id);
@@ -197,5 +200,60 @@ for (const arena of ARENAS) it.each(['full', 'half'] as const)(`PERF-023 PERF-02
   expect(fetched.some(url => url.endsWith(tutorial.stationAnchors))).toBe(false);
   expect(decoded.some(url => url.endsWith(atlas[detail].file))).toBe(false);
   expect(assets.frames.has(tutorial.set)).toBe(false);
+  assets.destroy();
+});
+
+
+it('PERF-023 retains data masks and waits for every byte read and decode before ready', async () => {
+  const byteReads: (() => void)[] = [], decodes: (() => void)[] = [];
+  const fetched: string[] = [], decoded: string[] = [];
+  stubFetch(() => Promise.resolve({ ok: true, json: () => Promise.resolve(manifest) }));
+  const fetchAsset = globalThis.fetch;
+  vi.stubGlobal('fetch', (url: URL) => {
+    if (!url.pathname.includes('-mask.')) return fetchAsset(url);
+    fetched.push(url.pathname);
+    return Promise.resolve({ok: true, arrayBuffer: () => new Promise<ArrayBuffer>(resolve => {
+      byteReads.push(() => { resolve(new Uint8Array([fetched.length]).buffer); });
+    })});
+  });
+  vi.stubGlobal('Image', class {
+    src = '';
+    decode() {
+      if (!this.src.startsWith('data:')) return Promise.resolve();
+      decoded.push(this.src);
+      return new Promise<void>(resolve => decodes.push(resolve));
+    }
+  });
+  let ready = false;
+  const preparation = preload('full').then(assets => { ready = true; return assets; });
+  for (let index = 0; index < HEADS.length; index++) {
+    await vi.waitFor(() => { expect(byteReads).toHaveLength(index + 1); });
+    expect(ready).toBe(false);
+    expect(decoded).toHaveLength(index);
+    byteReads[index]?.();
+    await vi.waitFor(() => { expect(decodes).toHaveLength(index + 1); });
+    expect(ready).toBe(false);
+    decodes[index]?.();
+  }
+  const assets = await preparation;
+  expect(fetched).toHaveLength(8);
+  expect([...assets.portraits.keys()].sort()).toEqual(HEADS.flatMap(head => [head, `${head}-mask`]).sort());
+  for (const head of HEADS) {
+    const mask = assets.portraits.get(`${head}-mask`);
+    expect(mask).toMatch(/^data:image\/webp;base64,/);
+    expect(decoded).toContain(mask);
+  }
+  const masks: string[] = [];
+  class Element {
+    hidden = false;
+    className = '';
+    style = { set maskImage(value: string) { masks.push(value); } };
+    setAttribute() { /* Picker accessibility metadata. */ }
+    append() { /* No layout needed to observe mask assignments. */ }
+  }
+  vi.stubGlobal('document', { createElement: () => new Element() });
+  createCookPicker(new Element() as unknown as HTMLElement, assets.portraits);
+  expect(masks).toHaveLength(8);
+  for (const mask of masks) expect(mask).toMatch(/^url\("data:image\/webp;base64,/);
   assets.destroy();
 });
