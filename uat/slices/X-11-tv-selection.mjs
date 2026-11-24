@@ -676,8 +676,8 @@ export default async function tvSelection(h) {
     await chooseLevel(h, leader());
     for (const size of [tv, { width: 1280, height: 720 }]) {
       await resizeViewport(h.host, size);
-      const chip = h.host.locator('.room-code-chip[data-fit="fits"][data-corner="top-right"]');
-      await until(() => visible(chip), 'cook picker room chip fits top-right');
+      const chip = h.host.locator('.room-code-join[data-fit="fits"][data-corner="top-right"]');
+      await until(() => visible(chip), 'cook picker join box clears content at top-right');
       await h.shot(`08-cook-picker-${String(count)}-phones-room-code-top-right-fits-tv-${String(size.width)}`);
     }
     await resizeViewport(h.host, tv);

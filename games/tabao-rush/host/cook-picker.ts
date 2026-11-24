@@ -1,3 +1,4 @@
+import { joinCookStatus } from './cook-status';
 import { colourTokenVar, crossfade, pulse, reducedMotion } from '../../../packages/ui/src/index';
 import { cookName, HEADS } from '../src/rules/cook-picker';
 import type { View } from './model';
@@ -78,18 +79,18 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
           const other = view.players[i], otherPick = view.picks?.find(p => p.player === other?.id);
           if (other && !other.bot && !other.spectating && (otherPick?.cursor ?? otherPick?.head) === focus) stack++;
         }
-        // One row of eight badges occupies the reserved band below the name, above the portrait.
+        // Cursors use two columns beside the portrait.
         const transform = `translate(calc(${String(focus%4)} * (100% + var(--ka-space-8)) / 4), calc(${String(Math.floor(focus/4))} * (100% + var(--ka-space-8)) / 2))`;
         assign(cursor.layer.dataset, 'held', String(pick?.held === true));
         assign(cursor.layer, 'hidden', !!player.bot || player.spectating || focus === 8);
         assign(cursor.layer.style, 'transform', transform);
-        assign(cursor.badge.style, 'left', `calc(var(--ka-space-13) + ${String(stack)} * (var(--ka-space-34) + var(--ka-space-13)))`);
-        assign(cursor.badge.style, 'top', 'var(--ka-space-55)');
+        assign(cursor.badge.style, 'left', `calc(var(--ka-space-13) + ${String(stack % 2)} * (var(--ka-space-55) + var(--ka-space-13)))`);
+        assign(cursor.badge.style, 'top', `calc(var(--ka-space-55) + ${String(Math.floor(stack / 2))} * (var(--ka-space-55) + var(--ka-space-5)))`);
         for (const badge of [cursor.badge,row.badge]) {
           assign(badge.style, 'backgroundColor', colourTokenVar(player.colour)); assign(badge, 'textContent', String(player.seat));
           label(badge, `Seat ${String(player.seat)}`);
         }
-        assign(row.text, 'textContent', `${player.bot ? `Bot ${String(player.seat)}` : player.name} · ${player.spectating ? 'watching' : pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing'}`);
+        assign(row.text, 'textContent', joinCookStatus(player.bot ? `Bot ${String(player.seat)}` : player.name, player.spectating ? 'watching' : pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing'));
         if (pick?.ready && !cursor.ready && !reducedMotion()) {
           const motion = pulse(); cursor.badge.animate(motion.keyframes,motion.options);
         }

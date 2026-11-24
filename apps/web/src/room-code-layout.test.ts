@@ -1,5 +1,6 @@
+import { clientRectToBoard } from '@kaki/ui';
 import { expect, it } from 'vitest';
-import { intersects, freeCorner, corners, adaptiveCorner } from './room-code-layout';
+import { intersects, freeCorner, corners, adaptiveCorner, joinCorner, codePlacement } from './room-code-layout';
 import bounds from './room-code-bounds.fixture';
 it('PLAT-034 flags positive intersections, including containment, but permits touching edges', () => {
   const box = { x: 10, y: 10, width: 20, height: 20 };
@@ -64,4 +65,24 @@ it('TR-058 PLAT-034 compact chip yields beside versus chips when all corners are
   const placement=adaptiveCorner(obstacles);
   expect(placement).toMatchObject({compact:true,fallback:false});
   for(const obstacle of obstacles)expect(intersects(placement.rect,obstacle)).toBe(false);
+});
+
+
+it.each([1920,1280])('PLAT-034 join box measures picker header, grid and team chip at %i', width => {
+  const scale=width/1920;
+  const board=[{x:21,y:21,width:754,height:152},{x:21,y:194,width:1878,height:687},{x:822,y:55,width:521,height:105}];
+  // Providers convert actual client rectangles back to board coordinates at either viewport.
+  const measured=board.map(box=>clientRectToBoard({x:box.x*scale,y:box.y*scale,width:box.width*scale,height:box.height*scale},width,1080*scale));
+  const placement=joinCorner(measured);
+  expect(placement).toMatchObject({corner:'top-right',compact:false,fallback:false});
+  expect(placement.rect).toMatchObject({x:codePlacement().x,y:codePlacement().y,width:codePlacement().width});
+  expect(placement.rect.height).toBe(113);
+  for(const box of measured)expect(intersects(placement.rect,box)).toBe(false);
+  // Plant a real header collision: it must move rather than claim the old corner fits.
+  const blocked=joinCorner([...measured,codePlacement()]);
+  expect(blocked.corner==='top-right'&&!blocked.fallback).toBe(false);
+  const tall=joinCorner(measured,144);
+  expect(tall.corner).toBe('bottom-right');
+  const covered=joinCorner([{x:0,y:0,width:1920,height:1080}]);
+  expect(covered.fallback).toBe(true);
 });

@@ -1,0 +1,234 @@
+{
+  "slice": "X-25",
+  "status": "running",
+  "command": "",
+  "commit": "",
+  "viewports": [],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 867.8177090000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 132.38237499999923,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 234.16354200000023,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 130.7063330000001,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 164.44487500000105,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 196.83974999999919,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start balanced teams",
+      "ms": 493.4658330000002,
+      "status": "completed",
+      "notes": {
+        "Start balanced teams presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 173.19395799999984,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 175.63079199999993,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 168.37204199999906,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 180.06970899999942,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 5 with own Circle",
+      "ms": 304.48295900000085,
+      "status": "completed",
+      "notes": {
+        "seat 5 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 6 with own Circle",
+      "ms": 114.01683400000184,
+      "status": "completed",
+      "notes": {
+        "seat 6 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 7 with own Circle",
+      "ms": 213.57029200000034,
+      "status": "completed",
+      "notes": {
+        "seat 7 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 8 with own Circle",
+      "ms": 148.98758299999827,
+      "status": "completed",
+      "notes": {
+        "seat 8 Circle presses": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [],
+  "files": [
+    {
+      "file": "REPORT.md",
+      "bytes": 2081
+    },
+    {
+      "file": "address-1280.png",
+      "bytes": 488263
+    },
+    {
+      "file": "address-1920.png",
+      "bytes": 876114
+    },
+    {
+      "file": "board.png",
+      "bytes": 333195
+    },
+    {
+      "file": "captures.json",
+      "bytes": 1535
+    },
+    {
+      "file": "choices-1280.png",
+      "bytes": 340953
+    },
+    {
+      "file": "choices-1920.png",
+      "bytes": 596230
+    },
+    {
+      "file": "cook-1280.png",
+      "bytes": 463438
+    },
+    {
+      "file": "cook-1920.png",
+      "bytes": 804988
+    },
+    {
+      "file": "coop-hyphen-1280.png",
+      "bytes": 488267
+    },
+    {
+      "file": "coop-hyphen-1920.png",
+      "bytes": 876337
+    },
+    {
+      "file": "coop-stagger-1280.png",
+      "bytes": 467644
+    },
+    {
+      "file": "coop-stagger-1920.png",
+      "bytes": 837522
+    },
+    {
+      "file": "refusal-1280.png",
+      "bytes": 333539
+    },
+    {
+      "file": "refusal-1920.png",
+      "bytes": 614639
+    },
+    {
+      "file": "removal-1280.png",
+      "bytes": 215411
+    },
+    {
+      "file": "removal-1920.png",
+      "bytes": 433561
+    },
+    {
+      "file": "settings-1280.png",
+      "bytes": 222116
+    },
+    {
+      "file": "settings-1920.png",
+      "bytes": 408217
+    },
+    {
+      "file": "setup-1280.png",
+      "bytes": 295304
+    },
+    {
+      "file": "setup-1920.png",
+      "bytes": 506914
+    },
+    {
+      "file": "versus-hyphen-1280.png",
+      "bytes": 599230
+    },
+    {
+      "file": "versus-hyphen-1920.png",
+      "bytes": 1075031
+    },
+    {
+      "file": "run.json",
+      "bytes": 4583
+    }
+  ],
+  "totalBytes": 11285112,
+  "maxBytes": 100663296
+}

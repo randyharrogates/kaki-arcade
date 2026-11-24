@@ -1,0 +1,121 @@
+apps/web/src/phone-page-height.dom.test.ts:29:          resultStats:screen === 'results' ? [{label:'Score',value:21}] : []});
+apps/web/src/removal-layout.dom.test.ts:139:      expect(split).toBeCloseTo(1.618, 2);
+apps/web/src/poker-results.dom.test.ts:67:        const ratio=await page.locator('.pp-results').evaluate(n=>{const c=getComputedStyle(n).gridTemplateColumns.split(' ').map(Number.parseFloat);return (c[1] ?? 0)/(c[0] ?? 1);});expect(ratio).toBeCloseTo(1.618,2);
+apps/web/src/poker-results.dom.test.ts:96:      for(const phase of ['scoreboard','over']) for(const [best,newBest,expected] of [[0,false,null],[21,false,'Best 21'],[0,true,'New best · 89']] as const) {
+apps/web/src/poker-results.dom.test.ts:104:        await page.evaluate(phase=>{(Reflect.get(window,'draw') as (phase:string,best:number)=>void)(phase,21);},phase);
+apps/web/src/game-setup.dom.test.ts:85:      return r.width >= 55 && r.height >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && parseFloat(style.fontSize) >= 21 && button.scrollWidth <= button.clientWidth + 1 && button.scrollHeight <= button.clientHeight + 1;
+apps/web/src/rejoin-panel.dom.test.ts:47:      expect((columns[0] ?? 0) / (columns[1] ?? 1)).toBeCloseTo(1.618, 2);
+apps/web/src/shell-imagery.dom.test.ts:132:          for (const image of result.images) { expect(image.ready).toBe(true); expect(image.alt.length).toBeGreaterThan(0); expect(Math.abs(image.ratio - 1.618)).toBeLessThanOrEqual(0.02); }
+apps/web/src/host-kick-layout.dom.test.ts:47:      for (const [index, size] of iconSizes.entries()) expect(size).toBeCloseTo(index < count && index !== 2 ? 21 : 34);
+games/tabao-rush/host/cook-picker.dom.test.ts:110:      expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
+games/tabao-rush/host/text.dom.test.ts:24:      const fontStack=${JSON.stringify(fontStack)},tvType=${JSON.stringify(tvType)},space={5:5,8:8,13:13,21:21,34:34,55:55},HUD_GOLD=${JSON.stringify(HUD_GOLD)},THEMES=${JSON.stringify(THEMES)};
+apps/web/src/tabao-tutorial.dom.test.ts:44:            await page.locator('.ka-layout-engine[data-fits="true"]').waitFor();
+apps/web/src/room-code.dom.test.ts:35:    await page.locator('.room-code-chip').waitFor();
+apps/web/src/room-code.dom.test.ts:47:          document.querySelector('.room-code-chip-layer')?.setAttribute('data-theme', game);
+apps/web/src/room-code.dom.test.ts:49:        const chip = page.locator('.room-code-chip:not([data-outgoing])');
+apps/web/src/room-code.dom.test.ts:66:    const active = page.locator('.room-code-chip:not([data-outgoing])');
+apps/web/src/room-code.dom.test.ts:67:    expect(await active.getAttribute('data-corner')).toBe('top-right');
+apps/web/src/room-code.dom.test.ts:70:      const box = document.querySelector('.room-code-chip:not([data-outgoing])')?.getBoundingClientRect();
+apps/web/src/room-code.dom.test.ts:77:    expect(await active.getAttribute('data-corner')).toBe('top-right'); // publication alone cannot move it
+apps/web/src/room-code.dom.test.ts:80:    expect(await active.getAttribute('data-corner')).toBe('bottom-right');
+apps/web/src/room-code.dom.test.ts:82:      Reflect.set(window, 'chipBefore', document.querySelector('.room-code-chip:not([data-outgoing])'));
+apps/web/src/room-code.dom.test.ts:93:      expect(await page.locator('.room-code-chip').count()).toBe(1);
+apps/web/src/room-code.dom.test.ts:103:    expect(await active.getAttribute('data-corner')).toBe('top-right');
+apps/web/src/room-code.dom.test.ts:127:    expect(await active.getAttribute('data-corner')).toBe('top-right');
+apps/web/src/room-code.dom.test.ts:129:    expect(await active.getAttribute('data-fit')).toBe('fallback');
+apps/web/src/room-code.dom.test.ts:131:    expect(await page.locator('.room-code-chip').count()).toBe(0);
+apps/web/src/room-code.dom.test.ts:133:    expect(await page.locator('.room-code-chip').count()).toBe(0);
+apps/web/src/room-code.dom.test.ts:139:    expect(await page.locator('.room-code-chip').count()).toBe(0);
+apps/web/src/room-code.dom.test.ts:145:    expect(await page.locator('.room-code-chip').count()).toBe(0);
+games/tabao-rush/host/room-code-versus.dom.test.ts:81:          const chip=page.locator('.room-code-chip:not([data-outgoing])');
+games/tabao-rush/host/room-code-versus.dom.test.ts:84:          expect(await chip.getAttribute('data-fit')).toBe('fits');
+games/tabao-rush/host/room-code-versus.dom.test.ts:99:            expect(code.x<slot.x+slot.width+space[21]*scale&&code.x+code.width+space[21]*scale>slot.x&&code.y<slot.y+slot.height+space[21]*scale&&code.y+code.height+space[21]*scale>slot.y).toBe(false);
+games/tabao-rush/host/room-code-versus.dom.test.ts:112:            const gap=space[21]*scale;
+apps/web/src/four-teams.dom.test.ts:115:      expect(await page.locator('.rz-results').getAttribute('data-fit')).toBe('fits');
+apps/web/src/four-teams.dom.test.ts:130:      expect(await page.locator('.rz-frame').getAttribute('data-fit')).toBe('fits');
+games/tabao-rush/host/level-select.dom.test.ts:49:      expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
+apps/web/src/rabakz-picture.dom.test.ts:7:it('RZ-002 TV renders decoded photographs with contained subject and a single 21 px credit line', async () => {
+apps/web/src/rabakz-podium.dom.test.ts:74:              return !badge || !!score && (badge.left - score.right) / scale >= 21 - 0.05;
+apps/web/src/rabakz-phone-polish.dom.test.ts:69:    await expect.poll(() => page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
+apps/web/src/room-code-tabao-rush.dom.test.ts:33:          const raster = [{ x: 360, y: 98, width: 1200, height: 728 }, { x: 55, y: 34, width: 960, height: 21 }];
+apps/web/src/rabakz-phone.dom.test.ts:91:      // The answer wraps (the shipped note tone fits the stress text in fewer lines than the 21 px body would).
+apps/web/src/rabakz-phone.dom.test.ts:144:          return [21,34].includes(parseFloat(css.fontSize)) &&
+apps/web/src/rabakz-phone.dom.test.ts:202:              .toEqual(expect.arrayContaining([21]));
+games/rabakz/host/team-chips.dom.test.ts:83:                fit: document.querySelector('.rz-frame')?.getAttribute('data-fit'),
+games/rabakz/host/team-chips.dom.test.ts:131:          await page.waitForFunction(() => document.querySelector('.rz-frame')?.getAttribute('data-fit') === 'fits');
+games/rabakz/host/team-chips.dom.test.ts:181:        await page.waitForFunction(() => document.querySelector('.rz-frame')?.getAttribute('data-fit') === 'fits');
+apps/web/src/tabao-cook-picker.dom.test.ts:37:        expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
+apps/web/src/phone-coverage.dom.test.ts:158:          fits: document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)')?.getAttribute('data-fits'),
+apps/web/src/phone-coverage.dom.test.ts:218:        await page.waitForFunction(() => document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)')?.getAttribute('data-fits') === 'true');
+apps/web/src/picker-header.dom.test.ts:73:          // at 89 * 1 + 34 * 1.3 + 21 + 21 = 175.2 board px (tokens.css line heights).
+apps/web/src/picker-header.dom.test.ts:75:          expect(geometry.hintGap).toBeCloseTo(21, 1);
+apps/web/src/picker-header.dom.test.ts:76:          expect(geometry.subtitleClearance).toBeGreaterThanOrEqual(21);
+apps/web/src/game-setup-host.dom.test.ts:114:        expect(geometry.pictureRatio).toBeCloseTo(1.618, 2);
+apps/web/src/game-setup-host.dom.test.ts:131:          expect(ratio).toBeCloseTo(1.618, 1);
+apps/web/src/phone-team-chip-fit.dom.test.ts:88:          if (name.clientWidth < 21 || name.textContent !== 'WWWWWWWWWWWW' || name.title !== name.textContent || nameStyle.textOverflow !== 'ellipsis' || nameStyle.overflowX !== 'hidden') failures.push('name disappeared or hard-cut');
+apps/web/src/phone-controller-resize.dom.test.ts:44:      await page.waitForSelector('.ka-layout-engine[data-fits="true"]');
+apps/web/src/phone-leader-header-fit.dom.test.ts:146:              if (play.right > hitLeft - 21 + 0.01 && play.left < hitRight + 21 - 0.01 && play.bottom > hitTop - 21 + 0.01 && play.top < hitBottom + 21 - 0.01) failures.push(`header clearance ${label}/${control.dataset.part ?? ''}`);
+apps/web/src/host-keyboard.dom.test.ts:118:              && hints.getBoundingClientRect().left >= chip.right + 21*scale - 0.5
+apps/web/src/host-keyboard.dom.test.ts:147:          window.__settingsKeys &&= !document.activeElement.closest('.lobby, .room-code-chip-layer');
+apps/web/src/host-keyboard.dom.test.ts:273:          headingBox.right + 21 <= Math.min(hintBox.left, countBox.left) &&
+apps/web/src/host-keyboard.dom.test.ts:336:          const margin = 55 * scale, gap = 21 * scale;
+apps/web/src/host-keyboard.dom.test.ts:349:        expect(measurements.stageTop).toBeCloseTo(264.2, 0); // Round 11: the 21 px inset now occupies real layout space.
+uat/slices/R-02-phone-layouts.mjs:60:          const ok = [34, 21].includes(size) && label.scrollWidth <= label.clientWidth + 1 && label.getBoundingClientRect().height <= 3 * parseFloat(style.lineHeight) + 1;
+uat/slices/R-02-phone-layouts.mjs:64:        assert.deepEqual(labelFaults, [], `Option text uses 34 or 21 px and at most three lines (${name}, ${String(width)})`);
+uat/slices/R-02-phone-layouts.mjs:72:          // D-127: the group shares 34 px if every option fits, otherwise 21 px.
+uat/slices/R-02-phone-layouts.mjs:73:          // bold only at the 21 px step (round 13 scoped bold labels), regular at 34 px.
+apps/web/src/winner-name.dom.test.ts:93:            // Preserve the existing 1 : 1.618 column split and 55 px gap.
+uat/slices/K-04-layout-engine.mjs:71:      const fits = await page.locator('.ka-layout-engine').getAttribute('data-fits');
+uat/slices/K-04-layout-engine.mjs:80:      assert.ok((name === 'shoulders' ? [5] : diamond ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
+uat/slices/K-04-layout-engine.mjs:89:      const ringHeight = geometry.height-(geometry.height >= floorExtent+10+21 ? 21 : 0);
+uat/slices/K-04-layout-engine.mjs:98:      const ringGap = [34,21,13].find(g => ringSpan(ringPreferred,g) <= ringAvailable) ?? 13;
+uat/slices/K-04-layout-engine.mjs:159:        assert.ok([34,21].includes(answer.labelFontSize),'long answer uses the phone type scale');
+uat/slices/P-05-scores-podium.mjs:68:            context.fillStyle='black';context.font='18px sans-serif';context.fillText(`${String(index*90)} ms`,8,y+21);
+uat/slices/T-09-cook-picker.mjs:67:    await leader.locator('.ka-layout-engine[data-fits="true"]').waitFor();
+uat/slices/R-18-tv-streak.mjs:49:        assert.equal(await h.host.locator('.rz-frame').getAttribute('data-fit'), 'fits');
+uat/slices/X-11-tv-selection.mjs:210:    } else await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
+uat/slices/X-11-tv-selection.mjs:591:          await waitFor(phone, async () => await phone.locator('.ka-layout-engine[data-fits="false"]').count() === 0, { page: phone, label: `${name}: controller fit`, timeoutMs: 15000 });
+uat/slices/X-11-tv-selection.mjs:598:      await waitFor(phone, async () => await phone.locator('.ka-layout-engine[data-fits="false"]').count() === 0, { page: phone, label: `${name}: restored controller fit`, timeoutMs: 15000 });
+uat/slices/X-11-tv-selection.mjs:705:    await until(async () => await leader().locator('.ka-layout-engine[data-fits="false"]').count() === 0, 'cook stick fits after rotation');
+uat/slices/C-12-host-keyboard.mjs:158:    await checkSafe(); await namedShot('21-host-start-8-wide-1080p');
+uat/slices/C-12-host-keyboard.mjs:255:      const gap = 21 * Math.min(innerWidth / 1920, innerHeight / 1080);
+uat/slices/C-12-host-keyboard.mjs:256:      if (stage && b.bottom + gap > stage.getBoundingClientRect().top + 0.5) return 'subtitle is within 21 scaled px of the stage';
+uat/slices/C-12-host-keyboard.mjs:278:        const margin = 55 * scale; const gap = 21 * scale;
+uat/slices/C-12-host-keyboard.mjs:289:        const why = outside ? 'outside the 55 px margin' : overlap ? 'within 21 px of a seat' : near ? `within 21 px of ${near.className || near.tagName} (hint ${String(Math.round(r.top))}–${String(Math.round(r.bottom))}, it ${String(Math.round(drawn(near).top))}–${String(Math.round(drawn(near).bottom))})` : '';
+uat/slices/A-09-shell-imagery.mjs:25:    for (const image of images) { assert.ok(image.alt && image.ready); assert.ok(Math.abs(image.ratio - 1.618) <= 0.02); }
+uat/slices/X-12-rabakz-teams.mjs:182:    if (checkLayout) await check('X-12-rabakz-teams post-condition 73', async () => { const failed = await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').evaluateAll(nodes => nodes.map(node => ({ element: node.outerHTML.slice(0, 800), visible: !!(node.getBoundingClientRect().width && node.getBoundingClientRect().height) && getComputedStyle(node).visibility !== 'hidden' }))); await writeFile(joinPath(h.evidence, `fit-markers-${String(++fitProbe)}.json`), JSON.stringify({ viewport: page.viewportSize(), selector, failed }, null, 2) + '\n'); assert.deepEqual(failed.filter(node => node.visible), [], 'Every visible layout fits (hidden portrait renderer is inactive)'); });
+uat/slices/C-29d-production-chip.mjs:42:    const settled = () => h.host.locator('.room-code-chip:not([data-outgoing])').evaluateAll(chips =>
+uat/slices/C-29d-production-chip.mjs:44:      && !document.querySelector('.room-code-chip[data-outgoing]'));
+uat/slices/C-29d-production-chip.mjs:64:      const collisions = [...document.querySelectorAll('.room-code-chip')].filter(el => {
+uat/slices/C-29d-production-chip.mjs:83:        const chip = h.host.locator('.room-code-chip:not([data-outgoing])');
+uat/slices/C-29d-production-chip.mjs:86:        if(name.startsWith('wok-kaki'))assert.equal(await chip.getAttribute('data-fit'),'fits',`${name}: chip must avoid reserved content`);
+uat/slices/C-29d-production-chip.mjs:164:            const chip=h.host.locator('.room-code-chip:not([data-outgoing])');
+uat/slices/C-29d-production-chip.mjs:205:            assert.ok(await h.host.locator('.room-code-chip:not([data-outgoing])').isVisible(), 'Chip survives chosen pause');
+uat/slices/C-29d-production-chip.mjs:207:            assert.equal(await h.host.locator('.room-code-chip:not([data-outgoing])').evaluate(el => getComputedStyle(el).opacity), '1', 'Paused chip fully opaque at capture');
+uat/slices/T-08-controller.mjs:70:    await resizeViewport(phone, size);await phone.locator('.ka-layout-engine[data-fits="true"]').waitFor();
+uat/slices/T-08-controller.mjs:103:        // D-340/D-341: keep the 21 px full-width status row whenever floors fit;
+uat/slices/T-08-controller.mjs:106:        assert.equal(statusHeight, 21, 'D-340: persistent motion status row');
+uat/slices/T-08-controller.mjs:111:        const fullRowFits = play.height >= floorExtent + 2 * 5 + 21;
+uat/slices/T-08-controller.mjs:112:        const ringHeight = play.height - (fullRowFits ? 21 : 0);
+uat/slices/T-08-controller.mjs:115:          `D-306/D-340/D-341: play ${String(play.height)}, status 21, floor ring ${String(floorExtent)}, full row ${String(fullRowFits)}`);
+uat/slices/T-08-controller.mjs:119:        const expectedGap = [34, 21, 13].find(gap => extent(preferred, gap) <= available) ?? 13;
+uat/slices/R-20-team-podium.mjs:32:    assert.equal(await h.host.locator('[data-fit="failed"]').count(), 0);
+uat/slices/R-19-rabakz-phone-polish.mjs:39:      // D-375/R-21: non-leaders keep their Place and Score on the scoreboard; only the leader gets the remote.
+uat/slices/C-16b-private-panel.mjs:56:    assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'), 'true');
+uat/slices/C-09-game-picker.mjs:457:          box: rect, required: compact && other.closest('.ka-controller-header') ? 8 : 21,
+uat/slices/T-07-tv-renderer.mjs:171:    assert.equal(dishes,JSON.stringify(['char-kway-teow','kopi-teh','kaya-toast']),'pinned drinks, T-21 widest-title case and toast dishes');
+uat/slices/K-02-left-stick.mjs:135:      const edgeX = Math.round(box.x + 21); const edgeY = Math.round(box.y + 21);
+uat/slices/R-04-setup.mjs:66:            fontSize: fontSize >= (headerAction || face ? 13 : 21),
+uat/slices/P-03-phone-pick.mjs:158:        assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'), 'true');
+uat/slices/K-05-private-panel.mjs:12:    assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'),'true');
+uat/slices/K-05-private-panel.mjs:55:          // D-175 fixes private notes at 13 px. D-383 specifies the titled-body 21 → 13 ladder and
+uat/slices/K-05-private-panel.mjs:57:          const steps = element.classList.contains('ka-private-stat-value') ? [89,55,34,21].filter(step => step <= titleSize) :
+uat/slices/K-05-private-panel.mjs:59:            element.classList.contains('ka-layout-body') && titles.length ? [21,13].filter(step => step <= titleSize) : [34,21,13];
+uat/slices/K-05-private-panel.mjs:105:        return { scale,margin:Number(engine.getAttribute('data-margin')),box:rect(engine),statLines,controlText,fits:engine.getAttribute('data-fits'),panel:panel ? rect(panel) : null,parts:[...engine.querySelectorAll(':scope > [data-part]')].map(rect),targets:[...engine.querySelectorAll('button')].map(rect),text:[...engine.querySelectorAll('.ka-private-panel .ka-layout-text')].map(n => ({ fits:n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight })),labels,privateButtons:panel?.querySelectorAll('button').length ?? 0 };
+uat/slices/K-05-private-panel.mjs:166:        const candidateFits = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits');
+uat/slices/K-05-private-panel.mjs:177:        twoLines = labels.length === 8 && labels.every(label => label.step === '21' && Math.abs(label.lines-2) < 0.01);
+uat/slices/K-05-private-panel.mjs:183:      assert.ok(twoLines,'all eight labels occupy two lines at 21 px');
+uat/slices/K-05-private-panel.mjs:185:      const fits = await engine.getAttribute('data-fits');
+uat/slices/K-05-private-panel.mjs:187:      h.note('engine data-fits (1=true, 0=false)',Number(fits === 'true'));
+uat/slices/K-05-private-panel.mjs:189:      assert.equal(await engine.getAttribute('data-fits'),fits,'settled engine fit report');
+uat/slices/K-05-private-panel.mjs:223:    assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'),'true');

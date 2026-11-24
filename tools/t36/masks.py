@@ -1,5 +1,5 @@
 """Offline reference alpha masks (Pillow system regular reference; not GPU font proof)."""
-import json,sys
+import json,sys,math
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageChops
 ROOT=Path(__file__).resolve().parents[2]
@@ -37,15 +37,29 @@ for a in man['atlases']:
 alpha={f'{x-512},{y-512}' for y in range(1024) for x in range(1024) if canvas.getpixel((x,y))>=128}
 texts=[]
 for desc in json.load(sys.stdin):
- im=Image.new('L',(120,145));d=ImageDraw.Draw(im);name=desc['name'];label=desc['label']
- if desc['twist']:name=desc['word'];label={'x':5,'y':69,'width':110}
- if name:
-  size=21 if desc['twist'] else 34
-  f=ImageFont.truetype(str(Path('/System/Library/Fonts/SFNS.ttf') if Path('/System/Library/Fonts/SFNS.ttf').exists() else ROOT/'assets/src/fonts/dm-sans/DMSans-Bold.ttf'),size)
-  if d.textlength(name,font=f)>label['width']:
-   size=21;f=ImageFont.truetype(str(Path('/System/Library/Fonts/SFNS.ttf') if Path('/System/Library/Fonts/SFNS.ttf').exists() else ROOT/'assets/src/fonts/dm-sans/DMSans-Bold.ttf'),size)
-  word=Image.new('L',(max(120,round(d.textlength(name,font=f))+2),145));ImageDraw.Draw(word).text((0,label['y']),name,font=f,fill=255,anchor='ls')
-  if word.width>120 and d.textlength(name,font=f)>label['width']:word=word.resize((label['width'],145))
-  im.paste(word,(label['x'],0))
- texts.append([{'x':x+.5,'y':y+.5,'edge':4} for y in range(145) for x in range(120) if im.getpixel((x,y))>=128])
+ # Rasterise the same prepared lines, origins and horizontal-only scaling as text.ts.
+ # A margin retains ink from two-tile labels for the visibility/depth sweep.
+ offset=120
+ layout=desc['prepared'];offset_y=max(120,math.ceil(-desc['sourceTop']-layout['top'])+13)
+ im=Image.new('L',(480,400));d=ImageDraw.Draw(im);name=desc['name']
+ f=ImageFont.truetype(str(Path('/System/Library/Fonts/SFNS.ttf') if Path('/System/Library/Fonts/SFNS.ttf').exists() else ROOT/'assets/src/fonts/dm-sans/DMSans-Bold.ttf'),round(desc['size']))
+ layout=desc['prepared'];width=layout['width'];mode=desc['mode']
+ lines=[name]
+ if mode=='hyphen' and desc.get('breaks'):lines=desc['breaks']
+ elif mode=='hyphen' and ' ' in name and d.textlength(name,font=f)>width:
+  lines=[]
+  for word in name.split():
+   if lines and d.textlength(lines[-1]+' '+word,font=f)<=width:lines[-1]+=' '+word
+   else:lines.append(word)
+ elif mode=='hyphen' and d.textlength(name,font=f)*.8>width:lines=desc.get('breaks') or [name]
+ for index,line in enumerate(lines):
+  if not line:continue
+  baseline=desc['sourceTop']+layout['baseline']-(len(lines)-1-index)*(desc['size']+13)
+  measured=d.textlength(line,font=f);scale=max(.8,min(1,width/measured))
+  word=Image.new('L',(max(1,int(measured+3)),400))
+  ImageDraw.Draw(word).text((0,baseline+offset_y),line,font=f,fill=255,anchor='ls')
+  if scale<1:word=word.resize((max(1,round(word.width*scale)),400))
+  im.paste(word,(round(layout['x'])+offset,0))
+ bounds=im.getbbox() or (0,0,0,0)
+ texts.append([{'x':x+.5-offset,'y':y+.5-offset_y,'edge':4} for y in range(bounds[1],bounds[3]) for x in range(bounds[0],bounds[2]) if im.getpixel((x,y))>=128])
 json.dump({'text':texts,'cook':sorted(alpha)},sys.stdout)

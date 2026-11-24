@@ -1,0 +1,64 @@
+# X-25 UAT evidence
+
+Status: **running**
+
+Host browser: unrecorded 
+Phone browser: unrecorded 
+
+Automated execution only. Visual review and acceptance decisions are pending.
+
+Command: ``
+Commit: ``
+Viewports: 
+
+| Timing | ms | Status |
+|---|---:|---|
+| Create room through host page | 867.8 | completed |
+| Open TV picker | 132.4 | completed |
+| TV expands game | 234.2 | completed |
+| TV Teams toggles | 130.7 | completed |
+| Focus ○ Start | 164.4 | completed |
+| Start selected game | 196.8 | completed |
+| Start balanced teams | 493.5 | completed |
+| Ready seat 1 with own Circle | 173.2 | completed |
+| Ready seat 2 with own Circle | 175.6 | completed |
+| Ready seat 3 with own Circle | 168.4 | completed |
+| Ready seat 4 with own Circle | 180.1 | completed |
+| Ready seat 5 with own Circle | 304.5 | completed |
+| Ready seat 6 with own Circle | 114.0 | completed |
+| Ready seat 7 with own Circle | 213.6 | completed |
+| Ready seat 8 with own Circle | 149.0 | completed |
+
+Attempt counts (above 1 are retries; flags also mark 0 presses and click timeouts):
+- Open TV picker: Open TV picker presses: 1
+- TV expands game: TV expands game presses: 1
+- TV Teams toggles: TV Teams toggles presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Start balanced teams: Start balanced teams presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- Ready seat 5 with own Circle: seat 5 Circle presses: 1
+- Ready seat 6 with own Circle: seat 6 Circle presses: 1
+- Ready seat 7 with own Circle: seat 7 Circle presses: 1
+- Ready seat 8 with own Circle: seat 8 Circle presses: 1
+
+Soft check failures:
+None
+
+Independent step failures:
+None
+
+Room creation failure diagnostics (console, pairing requests and WebSockets, including timing):
+None
+
+Expected errors (count):
+None
+
+
+
+| Acceptance statement | Pass / fail | Evidence |
+|---|---|---|
+| | | |

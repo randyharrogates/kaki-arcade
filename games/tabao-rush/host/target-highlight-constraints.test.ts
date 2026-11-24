@@ -1,11 +1,12 @@
 /** TR-021/TR-036 constraint sweep of the built renderer geometry and depth. */
 import { spawnSync } from 'node:child_process';
-import { twistHasPlaque } from './panels';
+import { twistHasPlaque, PLAQUE_Y, VERSUS_PLAQUE_Y } from './plaque-layout';
+import { worldTypeSize, NAME_BREAKS } from './type-layout';
 import { kitchenFit } from './content-bounds';
-import { labelOrigin, displayName } from './text';
+import { labelOrigin, displayName, plaqueNameLayout } from './text';
 import { stationLabel } from '../src/rules/route';
 import { it, expect } from 'vitest';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LEVELS, ARENAS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
@@ -65,21 +66,24 @@ const bounds=bodies.flatMap(([,body])=>{
 const cookBox=bounds.reduce((a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),right:Math.max(a.right,b.x+b.w),bottom:Math.max(a.bottom,b.y+b.h)}),{x:Infinity,y:Infinity,right:-Infinity,bottom:-Infinity});
 
 /** Offline reference glyph/atlas alpha masks; no browser or product dependency. */
-const descriptors=levels.flatMap(level=>level.tiles.map((t,tile)=>{
+const cameras=[false,true];
+const descriptors=cameras.flatMap(versus=>levels.flatMap(level=>level.tiles.map((t,tile)=>{
  const name=t.kind==='station'?stationLabel(level,tile):t.kind==='counter'&&t.label?t.label:tile===level.extinguisherTile?'Extinguisher':'';
  const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,true));
  const word=twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':'Sabo hatch';
- return {name,word,twist:!name&&!!twist,label:labelOrigin(level,tile,'station')};
-}));
-const raster=spawnSync('python3',['-I','tools/t36/masks.py'],{input:JSON.stringify(descriptors),encoding:'utf8',maxBuffer:32*1024*1024});
+ return {mode:'hyphen',breaks:NAME_BREAKS[name||(twist?word:'')],prepared:plaqueNameLayout(level,tile,name||(twist?word:''),kitchenFit(level.width,level.height,versus).scale),sourceTop:PLAQUE_Y,word,twist:!name&&!!twist,label:labelOrigin(level,tile,'station'),name:name||(twist?word:''),size:worldTypeSize(kitchenFit(level.width,level.height,versus).scale),top:name?PLAQUE_Y:VERSUS_PLAQUE_Y};
+})));
+const raster=spawnSync('python3',['-I','tools/t36/masks.py'],{input:JSON.stringify(descriptors),encoding:'utf8',maxBuffer:64*1024*1024});
 if(raster.status!==0)throw new Error(raster.stderr);
 const masks=JSON.parse(raster.stdout) as {text:Point[][];cook:string[]};
+for(const [index,descriptor] of descriptors.entries())if(descriptor.name&&!(masks.text[index]?.length))throw Error('Missing prepared name mask: '+descriptor.name);
 const cookAlpha=new Set(masks.cook);
 let descriptorIndex=0;
-const plaqueMaps=levels.map(level=>level.tiles.map((_,tile)=>{
- const text=masks.text[descriptorIndex++]??[],plaque=targetPlaque(level,tile);
+const plaqueMapsByCamera=cameras.map(versus=>levels.map(level=>level.tiles.map((_,tile)=>{
+ const text=masks.text[descriptorIndex++]??[],plaque=targetPlaque(level,tile,versus);
  return plaque?{...plaque,text}:undefined;
-}));
+})));
+const plaqueMaps=plaqueMapsByCamera[0]??[];
 /** Accepts arbitrary pixel geometry and per-pixel depth, including split edges. Counts
  * are failing target/camera/lane/count cases, not glyphs or individual stroke pixels. */
 export function checkConstraints(geometry:typeof shape,depth:(option:Option,row:number,height:number,shift:number,p:Point)=>number,option:Option,translationInvariant=false,stopOnOcclusion=false):Counts{
@@ -94,6 +98,7 @@ export function checkConstraints(geometry:typeof shape,depth:(option:Option,row:
  }
 
  for(const [levelIndex,level] of levels.entries())for(const versus of [false,true]){
+  const plaqueMaps=plaqueMapsByCamera[Number(versus)]??plaqueMapsByCamera[0]??[];
   const project=versus?versusProjectY:projectY,shift=project(0,level.height)-projectY(0,level.height);
   const areaScale=kitchenFit(level.width,level.height,versus).scale**2;
   const solids=level.tiles.flatMap((t,i)=>t.kind==='station'||t.kind==='counter'?[i]:[]);
@@ -159,7 +164,7 @@ const options=['V1-phi-fallback'] as const;
 const results:Partial<Record<Option,Counts>>={};
 it.each(options)('sweeps all levels, tutorial, arenas, cameras and seats: %s (TR-021, TR-036)',option=>{
  const counts=checkConstraints(shape,depth,option,true);results[option]=counts;
- process.stdout.write(option+': '+JSON.stringify(counts)+'\n');
+ process.stdout.write('default'+' '+option+': '+JSON.stringify(counts)+'\n');
  expect(counts.iterations).toBe(28008);
 },120000);
 it('enforces D-480 maximum failure counts on built geometry and depth (TR-021, TR-036)',()=>{
@@ -167,10 +172,11 @@ it('enforces D-480 maximum failure counts on built geometry and depth (TR-021, T
  expect(closed([{x:0,y:0,edge:0},{x:8,y:8,edge:1}])).toBe(false);
  expect(bounds.length).toBeGreaterThan(100);
  const built=results['V1-phi-fallback'];expect(built).toBeDefined();
+ if(process.env.KAKI_WRITE_EVIDENCE==='1'){mkdirSync('uat/evidence/X-25/round12',{recursive:true});writeFileSync(new URL('../../../uat/evidence/X-25/round12/constraints-hyphen.json',import.meta.url),JSON.stringify({targets:levels.reduce((n,l)=>n+l.tiles.filter(t=>t.kind==='station'||t.kind==='counter').length,0),plaqueTargets:plaqueMaps.flat().filter(Boolean).length,unlabelledTargets:levels.reduce((n,l,i)=>n+l.tiles.filter((t,j)=>(t.kind==='station'||t.kind==='counter')&&!plaqueMaps[i]?.[j]).length,0),cookBox,standingSamples:'3 x 3 per neighbour; contact boundaries and centres, not a continuous-space proof',visibility:'C1/C2/C4 retain round4 conservative boxes; C4 and C5 exclude ink dilated by the 2.5 px outline radius. C5 uses union atlas alpha at >=128, system regular reference ink (DM Sans bold fallback when SFNS is unavailable); not GPU font proof or continuous position proof',C5:'Per sampled foreground cook/item alpha union: visible highlight >= min(visible own word ink, 30 px squared); zero when no word is visible. Areas scaled by the actual kitchenFit at 1920; same sampled occluders for highlight and word.',C4:'At least 13 unoccluded pixel centres per seat outside outlined ink; TV reading remains unmeasured',results},null,2)+'\n');}
  expect(built?.C1).toBe(0);expect(built?.C2).toBe(0);expect(built?.C3).toBe(0);
- expect(built?.C4).toBe(92);expect(built?.C5).toBe(9780);
+ expect(built?.C4).toBe(84);expect(built?.C5).toBe(8873);
+ expect(built?.C4).toBeLessThanOrEqual(84);expect(built?.C5).toBeLessThanOrEqual(9261);
  expect(built?.C5).toBeLessThanOrEqual(10689);
- if(process.env.KAKI_WRITE_EVIDENCE==='1')writeFileSync(new URL('../../../uat/evidence/T-36/round8/constraints.json',import.meta.url),JSON.stringify({targets:levels.reduce((n,l)=>n+l.tiles.filter(t=>t.kind==='station'||t.kind==='counter').length,0),plaqueTargets:plaqueMaps.flat().filter(Boolean).length,unlabelledTargets:levels.reduce((n,l,i)=>n+l.tiles.filter((t,j)=>(t.kind==='station'||t.kind==='counter')&&!plaqueMaps[i]?.[j]).length,0),cookBox,standingSamples:'3 x 3 per neighbour; contact boundaries and centres, not a continuous-space proof',visibility:'C1/C2/C4 retain round4 conservative boxes; C4 and C5 exclude ink dilated by the 2.5 px outline radius. C5 uses union atlas alpha at >=128, system regular reference ink (DM Sans bold fallback when SFNS is unavailable); not GPU font proof or continuous position proof',C5:'Per sampled foreground cook/item alpha union: visible highlight >= min(visible own word ink, 30 px squared); zero when no word is visible. Areas scaled by the actual kitchenFit at 1920; same sampled occluders for highlight and word.',C4:'At least 13 unoccluded pixel centres per seat outside outlined ink; TV reading remains unmeasured',results},null,2)+'\n');
 
  // Round 8: masking by the 5 px ink outline, and excluding restored-ink pixels from C4 (C5 already did), raise C4 84→92 and C5 9,456→9,780 with unchanged frame code (D-486).
  // C5 rises from 9456 to 9780, still within its unchanged 10689 ceiling.

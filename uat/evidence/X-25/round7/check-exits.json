@@ -1,0 +1,131 @@
+{
+  "tsc-build": {
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b",
+      "tsconfig.build.json"
+    ],
+    "exit": 0,
+    "seconds": 28.278
+  },
+  "capture-check": {
+    "command": [
+      "node",
+      "--check",
+      "tools/x25/capture.mjs"
+    ],
+    "exit": 0,
+    "seconds": 0.063
+  },
+  "design-lint": {
+    "command": [
+      "pnpm",
+      "lint:design"
+    ],
+    "exit": 0,
+    "seconds": 0.761
+  },
+  "eslint": {
+    "command": [
+      "pnpm",
+      "exec",
+      "eslint",
+      "games/tabao-rush/host/type-layout.ts",
+      "games/tabao-rush/host/text.ts",
+      "games/tabao-rush/host/panels.ts",
+      "games/tabao-rush/host/target-highlight.ts",
+      "games/tabao-rush/host/font-metrics.fixture.ts",
+      "games/tabao-rush/host/text-canvas.fixture.ts",
+      "games/tabao-rush/host/label-modes.test.ts",
+      "games/tabao-rush/host/text.test.ts",
+      "games/tabao-rush/host/station-cue.test.ts",
+      "games/tabao-rush/host/tutorial.test.ts",
+      "games/tabao-rush/host/tutorial-ring.test.ts",
+      "games/tabao-rush/host/type-layout.test.ts",
+      "games/tabao-rush/host/target-highlight.test.ts",
+      "games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "games/tabao-rush/host/screen.test.ts",
+      "tools/x25/capture.mjs",
+      "--max-warnings",
+      "0"
+    ],
+    "exit": 0,
+    "seconds": 14.084
+  },
+  "tsc-all": {
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b"
+    ],
+    "exit": 0,
+    "seconds": 10.436
+  },
+  "tests-hyphen": {
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--no-file-parallelism",
+      "games/tabao-rush/host/text.test.ts",
+      "games/tabao-rush/host/tutorial.test.ts",
+      "games/tabao-rush/host/assets.test.ts",
+      "games/tabao-rush/host/tutorial-ring.test.ts",
+      "games/tabao-rush/host/versus-model.test.ts",
+      "games/tabao-rush/host/station-cue.test.ts",
+      "games/tabao-rush/host/card-layout.test.ts",
+      "games/tabao-rush/host/cook-picker.test.ts",
+      "games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "games/tabao-rush/host/content-bounds.test.ts",
+      "games/tabao-rush/host/text-route.test.ts",
+      "apps/web/src/room-code-fade.test.ts",
+      "games/tabao-rush/host/target-highlight.test.ts",
+      "apps/web/src/room-code-layout.test.ts",
+      "apps/web/src/tv-typography.test.ts",
+      "games/tabao-rush/host/screen.test.ts",
+      "games/tabao-rush/host/type-layout.test.ts",
+      "apps/web/src/room-code-p14.test.ts",
+      "apps/web/src/room-code-measure.test.ts",
+      "apps/web/src/room-code-visibility.test.ts",
+      "games/tabao-rush/host/label-modes.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 51.937
+  },
+  "tests-stagger": {
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "--no-file-parallelism",
+      "games/tabao-rush/host/text.test.ts",
+      "games/tabao-rush/host/tutorial.test.ts",
+      "games/tabao-rush/host/assets.test.ts",
+      "games/tabao-rush/host/tutorial-ring.test.ts",
+      "games/tabao-rush/host/versus-model.test.ts",
+      "games/tabao-rush/host/station-cue.test.ts",
+      "games/tabao-rush/host/card-layout.test.ts",
+      "games/tabao-rush/host/cook-picker.test.ts",
+      "games/tabao-rush/host/target-highlight-constraints.test.ts",
+      "games/tabao-rush/host/content-bounds.test.ts",
+      "games/tabao-rush/host/text-route.test.ts",
+      "apps/web/src/room-code-fade.test.ts",
+      "games/tabao-rush/host/target-highlight.test.ts",
+      "apps/web/src/room-code-layout.test.ts",
+      "apps/web/src/tv-typography.test.ts",
+      "games/tabao-rush/host/screen.test.ts",
+      "games/tabao-rush/host/type-layout.test.ts",
+      "apps/web/src/room-code-p14.test.ts",
+      "apps/web/src/room-code-measure.test.ts",
+      "apps/web/src/room-code-visibility.test.ts",
+      "games/tabao-rush/host/label-modes.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 54.805
+  }
+}

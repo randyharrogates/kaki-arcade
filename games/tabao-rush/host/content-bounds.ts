@@ -7,7 +7,7 @@ import { space, tv } from '../../../packages/ui/src/scale';
 import { clientRectToBoard } from '../../../packages/ui/src/board';
 import type { ContentBox } from '../../../packages/platform/src/game/presentation';
 /** PLAT-034: this game's visible DOM content, excluding outgoing surfaces. */
-export const contentSelectors = '.tr-level-select:not([hidden]) header, .tr-level-select:not([hidden]) .tr-level-card, .tr-level-select:not([hidden]) footer, .tr-tutorial:not([hidden]) .tr-tutorial-rail, .tr-tutorial:not([hidden]) .tr-tutorial-ring, .tr-cook-picker:not([hidden]) h1, .tr-cook-picker:not([hidden]) .tr-cook-hint, .tr-cook-picker:not([hidden]) .tr-cook-card, .tr-cook-picker:not([hidden]) .tr-cook-rail, .tr-cook-picker:not([hidden]) .tr-cook-team';
+export const contentSelectors = '.tr-level-select:not([hidden]) header, .tr-level-select:not([hidden]) .tr-level-card, .tr-level-select:not([hidden]) footer, .tr-tutorial:not([hidden]) .tr-tutorial-rail, .tr-tutorial:not([hidden]) .tr-tutorial-ring, .tr-cook-picker:not([hidden]) header, .tr-cook-picker:not([hidden]) .tr-cook-grid, .tr-cook-picker:not([hidden]) h1, .tr-cook-picker:not([hidden]) .tr-cook-hint, .tr-cook-picker:not([hidden]) .tr-cook-card, .tr-cook-picker:not([hidden]) .tr-cook-rail, .tr-cook-picker:not([hidden]) .tr-cook-team';
 export function measureContentBounds(root: ParentNode, width: number, height: number, phase?: string): ContentBox[] {
   return [...root.querySelectorAll(contentSelectors)].flatMap(element => {
     if (element.closest('[inert], [hidden]')) return [];
