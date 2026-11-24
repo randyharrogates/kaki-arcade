@@ -9,7 +9,7 @@ import type { StepInputs } from '@kaki/platform';
 import { DEFAULT_SETTINGS, QUESTION_DATA, questionData, rabakz } from '../index';
 import type { Question, Settings, State } from '../index';
 import { FINAL_STEPS, questionSteps, TIE_STEPS, worth } from './flow';
-import { privateView } from './views';
+import { controllerLayout, privateView } from './views';
 
 const bank = (length = 10): Question[] => Array.from({ length }, (_, index) => ({
   id: `q-${String(index)}`, prompt: `Question ${String(index)}`,
@@ -698,5 +698,33 @@ describe('RZ-007 falling worth and costs (D-349)', () => {
     expect(last.phase).toBe('reveal');
     expect(last.players[1]?.gained).toBeGreaterThan(0);
     expect(last.players[2]?.gained).toBeGreaterThan(0);
+  });
+  it('RZ-007 RZ-012 zero-score wrong player costs their team 50 independently of member scores', () => {
+    let state = init(8, 10, true);
+    const team = required(state.players[0]).info.team;
+    if (team === undefined) throw new Error('Missing team');
+    state = { ...state, teamScores: state.teamScores.map(() => 100) };
+    const next = tick(state, [[0, (correct(state) + 1) % 4]]);
+    expect(next.players[0]?.score).toBe(0);
+    expect(next.teamScores[team]).toBe(50);
+    expect(next.teamChanges?.[team]).toBe(-50);
+  });
+
+  it('RZ-006 rejects a locked leader answer before the final player takes a turn', () => {
+    let state = init(8, 10, true);
+    const right = correct(state);
+    const wrong = (right + 1) % 4;
+    state = tick(state, [[0, wrong]]);
+    state = tick(state, Array.from({ length: 6 }, (_, i): [number, number] => [i + 1, (right + 2) % 4]));
+    expect(rabakz.publicView(state).players[0]?.lockedOut).toBe(true);
+    const before = state.players[0];
+    const rejected = tick(state, [[0, right]]);
+    expect(rejected.players[0]).toEqual(before);
+    expect(rejected.winners).toEqual([]);
+    expect(rejected.firstCorrect).toBeNull();
+    expect(rejected.players[7]?.pick).toBeNull();
+    const options = controllerLayout(rejected, required(rejected.players[0]).info.id).controls
+      .find(control => control.kind === 'options' && control.id === 'answer');
+    expect(options?.kind === 'options' && options.options.every(option => option.state === 'disabled')).toBe(true);
   });
 });
