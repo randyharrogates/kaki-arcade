@@ -1,4 +1,3 @@
-import { kitchenType } from './type-variant';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
 import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
@@ -16,7 +15,7 @@ import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { nameText, displayName, labelOrigin } from './text';
+import { displayName } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
@@ -26,7 +25,7 @@ import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
-import { fontStack, tvType } from '../../../packages/ui/src/type';
+import { fontStack } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
 import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, transportTick, lerp, TILE, DEPTH, projectX, projectY as coopProjectY } from './model';
 import type { View } from './model';
@@ -35,7 +34,6 @@ import type { Packed, Animation } from './assets';
 const depthOrder=(a:Container,b:Container)=>a.zIndex-b.zIndex;
 const kitchenMoveCurve = Array.from({ length: duration.slow + 1 }, (_, i) => bezierAt(bezier.inOut, i / duration.slow));
 const NEUTRAL_TINT=Number.parseInt(ON_COLOUR.slice(1),16);
-const theme = THEMES['tabao-rush'];
 /** PERF-024: atlas frame textures share one source; count its physical RGBA pixels once. */
 export function uploadedTextureBytes(textures: readonly Texture[]): number {
   const sources = new Set(textures.map(texture => texture.source));
@@ -135,7 +133,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
     ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
     const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
-    ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
     root.style.backgroundImage=`url(${canvas.toDataURL()})`;
     backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
   }
@@ -148,15 +145,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
       ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
-      if(kitchenType){
-        const name=tile.kind==='counter'&&tile.label?tile.label:i===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?displayName(tile.ingredient):'';
-        if(name){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
-        continue;
-      }
-      const label=labelOrigin(level,i,tile.kind==='counter'?'counter':'ingredient');
-      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines,kitchenFit(level.width,level.height,!!(initial.view as View).versus).scale); }
-      if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines,kitchenFit(level.width,level.height,!!(initial.view as View).versus).scale); }
-      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines,kitchenFit(level.width,level.height,!!(initial.view as View).versus).scale); }
+      const name=tile.kind==='counter'&&tile.label?tile.label:i===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?tile.ingredient==='rice'?'Rice':displayName(tile.ingredient):'';
+      if(name){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
     }
     return Texture.from(canvas);
   }

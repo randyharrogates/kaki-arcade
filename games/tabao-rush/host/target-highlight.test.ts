@@ -1,8 +1,10 @@
+import { stationLabel } from '../src/rules/route';
+import { transformedCanvas } from './text-canvas.fixture';
 /* eslint-disable @typescript-eslint/no-empty-function -- Instrumented Node renderer stubs. */
 import { expect, it, vi, afterEach } from 'vitest';
+import { displayName } from './text';
 import { kitchenFit } from './content-bounds';
-import { PLAQUE_Y, VERSUS_PLAQUE_Y, drawPlaque, twistHasPlaque } from './panels';
-import { labelOrigin } from './text';
+import { PLAQUE_Y, drawPlaque, twistHasPlaque } from './panels';
 import { plaqueDepth } from './plaque-depth';
 import { Container } from 'pixi.js';
 import { createTargetHighlights, targetRect, targetPlaque, targetPixels, targetSegment, targetDepth, TARGET_FRAME, TARGET_RESTORE_BAND, TARGET_TEXT_DEPTH } from './target-highlight';
@@ -42,7 +44,7 @@ afterEach(()=>vi.unstubAllGlobals());
 function setup(levels?:readonly View['level'][]){
   const canvases:{width:number;height:number;pixels:number[][];clips:number[][]}[]=[];
   const ctx={rect(){},clip(){},fillRect(){metrics.writes++;},fillText(){},measureText(){return {width:10};},font:'',fillStyle:'',beginPath(){},roundRect(){metrics.writes++;},stroke(){},strokeText(){metrics.outlines.push({colour:this.strokeStyle,width:this.lineWidth});},strokeStyle:'',lineWidth:0};
-  vi.stubGlobal('document',{createElement:()=>{const canvas={width:0,height:0,pixels:[] as number[][],clips:[] as number[][],getContext:()=>({...ctx,rect(x:number,y:number,w:number,h:number){canvas.clips.push([x,y,w,h]);},fillRect(x:number,y:number,w:number,h:number){metrics.writes++;canvas.pixels.push([x,y,w,h]);}})};canvases.push(canvas);return canvas;}});
+  vi.stubGlobal('document',{createElement:()=>{const canvas={width:0,height:0,pixels:[] as number[][],clips:[] as number[][],getContext:()=>transformedCanvas({...ctx,rect(x:number,y:number,w:number,h:number){canvas.clips.push([x,y,w,h]);},fillRect(x:number,y:number,w:number,h:number){metrics.writes++;canvas.pixels.push([x,y,w,h]);}})};canvases.push(canvas);return canvas;}});
   const state=tabaoRush.init(1,[{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}],{},EMPTY_SETUP);
   const view=tabaoRush.publicView(state) as View;
   const tile=view.level.tiles.findIndex(t=>t.kind==='station');
@@ -110,7 +112,7 @@ function assertDrawing(highlights:ReturnType<typeof createTargetHighlights>,inde
   expect(sprite.position.x-sprite.pivot.x).toBeCloseTo(actual.x);
   expect(sprite.position.y-sprite.pivot.y).toBeCloseTo(actual.y);
   const count=required(highlights.observations[index]).count;
-  expect(sprite.texture).toBe(highlights.variants[plaque?(plaque.height===space[34]?0:1):2]?.[count-1]?.[lane]);
+  expect(sprite.texture).toBe(highlights.variants[highlights.heights.indexOf(plaque?.height??0)]?.[count-1]?.[lane]);
   expect(rect.width).toBe(TILE);
 }
 it('draws seat frames above plaque fill, below prepared word ink and above south counters (rims above own counter), below south cooks in both cameras (TR-021)',()=>{
@@ -192,7 +194,7 @@ it('confines every shared frame pixel to its own plaque in both cameras (TR-021,
   }
 });
 for(const count of [1,2,3,8])it(`splits perimeter equally in seat order for ${String(count)} cooks (TR-021)`,()=>{
-  for(const height of [34,55]){
+  for(const height of [34,55,47,48,49,94,96,98]){
     const inset=TARGET_FRAME/2,w=TILE-2*inset,h=height-2*inset,perimeter=2*(w+h);
     const lengths=Array.from({length:count},()=>0);
     for(let i=0;i<perimeter;i++){
@@ -291,11 +293,13 @@ it('ties plaque rectangles and label origins to the panel layout (TR-021)',()=>{
   for(const level of [...LEVELS,...ARENAS].map(compileLevel))for(let tile=0;tile<level.tiles.length;tile++){
     const plaque=targetPlaque(level,tile);if(!plaque)continue;
     const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,true));
-    if(twist&&plaque.height===55)expect(plaque.top).toBe(VERSUS_PLAQUE_Y);
-    else {expect(plaque.top).toBe(PLAQUE_Y);const ys:number[]=[];
-      const ctx={fillRect(){},fillText(_word:string,_x:number,y:number){ys.push(y);},measureText(){return {width:10};}} as unknown as CanvasRenderingContext2D;
-      drawPlaque(ctx,level,tile,'Test',0);
-      expect(ys[0]).toBe(labelOrigin(level,tile,'station').y-PLAQUE_Y);}
+    {const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile)||(twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':'Sabo hatch');const rectangles:{top:number;height:number}[]=[];const ys:number[]=[];
+      const context=(fit:number)=>transformedCanvas({font:'',fillRect(_x:number,y:number,_w:number,height:number){rectangles.push({top:y,height});},fillText(_word:string,_x:number,y:number){ys.push(y);},measureText(){return {width:10};}},fit);
+      const ctx=context(kitchenFit(level.width,level.height,!!level.kitchenIds?.length).scale);
+      drawPlaque(ctx,level,tile,name,PLAQUE_Y,!!level.kitchenIds?.length);
+      expect(plaque).toEqual(rectangles[0]);
+      ys.length=0;drawPlaque(context(kitchenFit(level.width,level.height,false).scale),level,tile,'Test',0);
+      expect(ys[0]).toBe(34-13);}
   }
 });
 it('keeps baked restoration registered at scale 1 throughout enter and exit (TR-021)',()=>{
@@ -358,3 +362,4 @@ it('ignores fresh pantry objects when ingredient and plate counts are unchanged 
   highlights.update({...view,tick:1,pantry:{ingredient:2,plates:3,refillAt:60}},true);
   expect(metrics.writes).toBe(writes);
 });
+

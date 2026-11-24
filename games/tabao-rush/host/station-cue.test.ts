@@ -1,3 +1,4 @@
+import { transformedCanvas } from './text-canvas.fixture';
 import { readFileSync } from 'node:fs';
 import type { Frame } from './assets';
 import { expect, it } from 'vitest';
@@ -34,8 +35,8 @@ it('keeps every D-215 cue and D-257 name inside the level, with head-height mark
     }
     const origin=labelOrigin(level,tile,entry.ingredient?'ingredient':'station'),name=stationLabel(level,tile);
     const drawn:string[]=[];const ctx={font:'',measureText(value:string){return {width:Array.from(value).reduce((sum,c)=>{const width=glyphWidths[String(parseFloat(this.font))]?.[c];if(width===undefined)throw new Error('Unmeasured label glyph');return sum+width;},0)};},fillText(value:string,dx:number,dy:number){drawn.push(value);boxes.push({x:x+dx,y:y+dy-parseFloat(this.font),width:this.measureText(value).width,height:parseFloat(this.font)});}};
-    nameText(ctx as unknown as CanvasRenderingContext2D,name,origin.x,origin.y,origin.width,origin.maxLines);
-    expect(drawn.join(' ')).toBe(name);
+    nameText(transformedCanvas(ctx),name,origin.x,origin.y,origin.width,origin.maxLines);
+    expect(drawn.join(' ').replace(/- /g,'')).toBe(name);
   }
   for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a&&b)expect(intersects(a,b)).toBe(false);}
   }

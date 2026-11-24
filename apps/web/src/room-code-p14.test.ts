@@ -65,3 +65,4 @@ it('PLAT-002 PLAT-034 permits two chips only within the bounded crossfade window
     expect(nodes.size).toBe(1);
   } finally { stop(); vi.useRealTimers(); }
 });
+

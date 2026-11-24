@@ -1,0 +1,19 @@
+{
+  "tests-initial": 1,
+  "tests-layout": 1,
+  "tests-stagger-diagnostic": 1,
+  "tests-stagger-layout": 0,
+  "tsc-build-diagnostic": 1,
+  "production-fit-diagnostic": 1,
+  "production-fit-layout": 1,
+  "width-audit": 0,
+  "production-fit-regions": 1,
+  "production-fit-clearance": 1,
+  "production-fit-bands": 1,
+  "production-fit-directional": 0,
+  "tsc-build-layout": 1,
+  "tests-sweep": 1,
+  "constraints-layout": 130,
+  "constraints-masks": 1,
+  "tests-hyphen-first-attempt": 1
+}

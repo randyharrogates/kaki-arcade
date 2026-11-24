@@ -1,0 +1,1730 @@
+[
+  {
+    "level": "kopitiam-first-shift",
+    "columns": 11,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "columns": 11,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "columns": 11,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9894607018724072,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "kopitiam-first-shift",
+    "columns": 11,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9894607018724072,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "kopitiam-coffee-break",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-wok-line",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "hawker-satay-supper",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      109.944,
+      131.292
+    ],
+    "hyphenAt80": [
+      87.9552,
+      105.0336
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 220.49999999999997,
+    "staggerAt80": 176.39999999999998,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      90.9,
+      74.016
+    ],
+    "hyphenAt80": [
+      72.72000000000001,
+      59.21280000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 144.18,
+    "staggerAt80": 115.34400000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      106.89,
+      127.64500000000001
+    ],
+    "hyphenAt80": [
+      85.512,
+      102.11600000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 214.375,
+    "staggerAt80": 171.5,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-laksa-lane",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      88.375,
+      71.96000000000001
+    ],
+    "hyphenAt80": [
+      70.7,
+      57.56800000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 140.175,
+    "staggerAt80": 112.14000000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      109.944,
+      131.292
+    ],
+    "hyphenAt80": [
+      87.9552,
+      105.0336
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 220.49999999999997,
+    "staggerAt80": 176.39999999999998,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      90.9,
+      74.016
+    ],
+    "hyphenAt80": [
+      72.72000000000001,
+      59.21280000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 144.18,
+    "staggerAt80": 115.34400000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Pineapple",
+    "lines": [
+      "Pine-",
+      "apple"
+    ],
+    "widths": [
+      96.58800000000001,
+      99.53999999999999
+    ],
+    "hyphenAt80": [
+      77.27040000000001,
+      79.632
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 175.392,
+    "staggerAt80": 140.3136,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      106.89,
+      127.64500000000001
+    ],
+    "hyphenAt80": [
+      85.512,
+      102.11600000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 214.375,
+    "staggerAt80": 171.5,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      88.375,
+      71.96000000000001
+    ],
+    "hyphenAt80": [
+      70.7,
+      57.56800000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 140.175,
+    "staggerAt80": 112.14000000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "pasar-rojak-night",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Pineapple",
+    "lines": [
+      "Pine-",
+      "apple"
+    ],
+    "widths": [
+      93.905,
+      96.775
+    ],
+    "hyphenAt80": [
+      75.12400000000001,
+      77.42000000000002
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 170.52,
+    "staggerAt80": 136.41600000000003,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      109.944,
+      131.292
+    ],
+    "hyphenAt80": [
+      87.9552,
+      105.0336
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 220.49999999999997,
+    "staggerAt80": 176.39999999999998,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      90.9,
+      74.016
+    ],
+    "hyphenAt80": [
+      72.72000000000001,
+      59.21280000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 144.18,
+    "staggerAt80": 115.34400000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Pineapple",
+    "lines": [
+      "Pine-",
+      "apple"
+    ],
+    "widths": [
+      96.58800000000001,
+      99.53999999999999
+    ],
+    "hyphenAt80": [
+      77.27040000000001,
+      79.632
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 175.392,
+    "staggerAt80": 140.3136,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      106.89,
+      127.64500000000001
+    ],
+    "hyphenAt80": [
+      85.512,
+      102.11600000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 214.375,
+    "staggerAt80": 171.5,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      88.375,
+      71.96000000000001
+    ],
+    "hyphenAt80": [
+      70.7,
+      57.56800000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 140.175,
+    "staggerAt80": 112.14000000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-toast-shift",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Pineapple",
+    "lines": [
+      "Pine-",
+      "apple"
+    ],
+    "widths": [
+      93.905,
+      96.775
+    ],
+    "hyphenAt80": [
+      75.12400000000001,
+      77.42000000000002
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 170.52,
+    "staggerAt80": 136.41600000000003,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      109.944,
+      131.292
+    ],
+    "hyphenAt80": [
+      87.9552,
+      105.0336
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 220.49999999999997,
+    "staggerAt80": 176.39999999999998,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      90.9,
+      74.016
+    ],
+    "hyphenAt80": [
+      72.72000000000001,
+      59.21280000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 144.18,
+    "staggerAt80": 115.34400000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Pineapple",
+    "lines": [
+      "Pine-",
+      "apple"
+    ],
+    "widths": [
+      96.58800000000001,
+      99.53999999999999
+    ],
+    "hyphenAt80": [
+      77.27040000000001,
+      79.632
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 175.392,
+    "staggerAt80": 140.3136,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Extinguisher",
+    "lines": [
+      "Extin-",
+      "guisher"
+    ],
+    "widths": [
+      106.89,
+      127.64500000000001
+    ],
+    "hyphenAt80": [
+      85.512,
+      102.11600000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 214.375,
+    "staggerAt80": 171.5,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Noodles",
+    "lines": [
+      "Noo-",
+      "dles"
+    ],
+    "widths": [
+      88.375,
+      71.96000000000001
+    ],
+    "hyphenAt80": [
+      70.7,
+      57.56800000000001
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 140.175,
+    "staggerAt80": 112.14000000000001,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "zi-char-full-house",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Pineapple",
+    "lines": [
+      "Pine-",
+      "apple"
+    ],
+    "widths": [
+      93.905,
+      96.775
+    ],
+    "hyphenAt80": [
+      75.12400000000001,
+      77.42000000000002
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 170.52,
+    "staggerAt80": 136.41600000000003,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-1",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-1",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-2",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      122.07600000000001,
+      43.884
+    ],
+    "hyphenAt80": [
+      97.66080000000001,
+      35.1072
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 145.224,
+    "staggerAt80": 116.1792,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-2",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-2",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Chicken",
+    "lines": [
+      "Chick-",
+      "en"
+    ],
+    "widths": [
+      118.685,
+      42.665
+    ],
+    "hyphenAt80": [
+      94.94800000000001,
+      34.132
+    ],
+    "hyphenAvailable": 110,
+    "hyphenFits": true,
+    "staggerWidth": 141.19,
+    "staggerAt80": 112.952,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-2",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-3",
+    "columns": 15,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "arena-3",
+    "columns": 15,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9826275787187839,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "tutorial",
+    "columns": 8,
+    "rows": 6,
+    "versus": false,
+    "fit": 0.9466127065084822,
+    "size": 36,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      69.48,
+      137.88
+    ],
+    "hyphenAt80": [
+      55.584,
+      110.304
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 186.624,
+    "staggerAt80": 149.2992,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  },
+  {
+    "level": "tutorial",
+    "columns": 8,
+    "rows": 6,
+    "versus": true,
+    "fit": 0.9894607018724072,
+    "size": 35,
+    "name": "Cucumber",
+    "lines": [
+      "Cu-",
+      "cumber"
+    ],
+    "widths": [
+      67.55,
+      134.05
+    ],
+    "hyphenAt80": [
+      54.04,
+      107.24000000000001
+    ],
+    "hyphenAvailable": 115,
+    "hyphenFits": true,
+    "staggerWidth": 181.44,
+    "staggerAt80": 145.15200000000002,
+    "staggerAvailable": 230,
+    "staggerFits": true
+  }
+]

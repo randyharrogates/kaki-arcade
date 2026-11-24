@@ -17,11 +17,12 @@ const paceCreation = roomCreationPacer();
 
 const base = new URL(process.argv[2] ?? '');
 assert.ok(['http:', 'https:'].includes(base.protocol), 'Usage: node tools/x25/capture.mjs <running-base-url>');
-const output = resolve('uat/evidence/X-25/board2');
+// Output folder: X25_OUT, never the committed board2 by default (it was overwritten twice).
+const output = resolve(process.env.X25_OUT ?? 'uat/evidence/X-25/capture-latest');
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const screens = ['cook','setup','refusal','choices','settings','removal','address','coop','versus'];
-/** @type {{screen:string,option:string,width:number,path:string}[]} */
+/** @type {{screen:string,width:number,path:string}[]} */
 const captures = [];
 /** @param {import('../uat/harness.js').Harness} h @param {string} screen */
 async function reach(h, screen) {
@@ -71,51 +72,50 @@ async function reach(h, screen) {
   await readyPhones(phones,h.host);
   await enterLevelPlay(phones,h.host);
   await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').waitFor();
-  if (screen === 'address') await h.host.locator('.room-code-chip[data-compact="true"]').waitFor();
+  if (screen === 'address') await h.host.locator('.room-code-chip').waitFor();
 }
 try {
   for (const screen of screens) {
-    const options = ['coop','versus'].includes(screen) ? ['K1','K2','K-phi'] : ['A','B','A-phi'];
-    for (const option of options) {
-      // Resumable: an option captured by an earlier run (a fresh signal server per screen keeps
-      // room creation under the DATA-005 limit) is reused as captured, never redrawn.
-      const done = [1920,1280].map(width => ({screen,option,width,path:`${screen}-${option}-${String(width)}.png`}));
-      if ((await Promise.all(done.map(entry => readFile(resolve(output,entry.path)).then(()=>true,()=>false)))).every(Boolean)) { captures.push(...done); continue; }
-      if (process.env.X25_SCREEN && process.env.X25_SCREEN !== screen) continue;
-      const start = browser.contexts().length;
-      const unavailable = () => Promise.reject(new Error('Capture must never start or stop services'));
-      const h = new Harness(browser,base.origin,output,'X-25',8,{startSignal:unavailable,stopSignal:unavailable,resetSignal:unavailable});
-      h.maxBytes = 96 * 1024 * 1024; // 54 full-screen PNGs plus the board, as UAT runs pass --max-mb.
-      try {
-        await h.init();
-        // Install the actual URL flag before the host entry executes. No DOM or state fixtures.
-        await h.host.addInitScript(value => {
-          const url = new URL(location.href); url.searchParams.set('type',value); history.replaceState(null,'',url);
-        },`${screen}-${option}`);
-        await reach(h,screen);
-        assert.equal(await h.host.locator('html').getAttribute('data-type'),`${screen}-${option}`,'A development build is required');
-        for (const viewport of [{width:1920,height:1080},{width:1280,height:720}]) {
-          await resizeViewport(h.host,viewport); await h.settleAnimations();
-          await h.host.evaluate(async () => {
-            await document.fonts.ready;
-            const portraits = Array.from(document.querySelectorAll('.tr-cook-art img'));
-            await Promise.all(portraits.map(async portrait => {
-              if (!(portrait instanceof HTMLImageElement)) throw Error('Invalid portrait');
-              await portrait.decode();
-              if (!portrait.complete || portrait.naturalWidth <= 0) throw Error('Portrait did not load: ' + portrait.alt);
-            }));
-          });
-          const path = `${screen}-${option}-${String(viewport.width)}.png`;
-          await h.host.screenshot({path:resolve(output,path)});
-          captures.push({screen,option,width:viewport.width,path});
-        }
-      } finally {
-        for (const context of browser.contexts().slice(start)) await context.close();
+    const key=screen;
+    // Resumable: a screen captured by an earlier run (a fresh signal server per screen keeps
+    // room creation under the DATA-005 limit) is reused as captured, never redrawn.
+    const done = [1920,1280].map(width => ({screen:key,width,path:`${key}-${String(width)}.png`}));
+    if ((await Promise.all(done.map(entry => readFile(resolve(output,entry.path)).then(()=>true,()=>false)))).every(Boolean)) { captures.push(...done); continue; }
+    if (process.env.X25_SCREEN && process.env.X25_SCREEN !== screen) continue;
+    const start = browser.contexts().length;
+    const unavailable = () => Promise.reject(new Error('Capture must never start or stop services'));
+    const h = new Harness(browser,base.origin,output,'X-25',8,{startSignal:unavailable,stopSignal:unavailable,resetSignal:unavailable});
+    h.maxBytes = 96 * 1024 * 1024; // 22 full-screen PNGs plus the board, as UAT runs pass --max-mb.
+    try {
+      await h.init();
+      /** @type {string[]} */ const pageErrors=[];
+      h.host.on('pageerror',error=>pageErrors.push(error.message));
+      h.host.on('console',message=>{if(message.type()==='error')pageErrors.push(message.text());});
+      try { await reach(h,screen); }
+      catch(error) {
+        throw new Error(`X-25 ${key}; page errors=${JSON.stringify(pageErrors)}`,{cause:error});
       }
+      for (const viewport of [{width:1920,height:1080},{width:1280,height:720}]) {
+        await resizeViewport(h.host,viewport); await h.settleAnimations();
+        await h.host.evaluate(async () => {
+          await document.fonts.ready;
+          const portraits = Array.from(document.querySelectorAll('.tr-cook-art img'));
+          await Promise.all(portraits.map(async portrait => {
+            if (!(portrait instanceof HTMLImageElement)) throw Error('Invalid portrait');
+            await portrait.decode();
+            if (!portrait.complete || portrait.naturalWidth <= 0) throw Error('Portrait did not load: ' + portrait.alt);
+          }));
+        });
+        const path = `${key}-${String(viewport.width)}.png`;
+        await h.host.screenshot({path:resolve(output,path)});
+        captures.push({screen:key,width:viewport.width,path});
+      }
+    } finally {
+      for (const context of browser.contexts().slice(start)) await context.close();
     }
   }
-  // The board consists exclusively of the captured pixels: nine rows, three options,
-  // two viewport captures per option. No stills, synthetic type, or substituted screens.
+  // The board consists exclusively of the captured pixels, including both kitchen modes:
+  // two viewport captures per screen. No stills, synthetic type, or substituted screens.
   const page = await browser.newPage({viewport:{width:1440,height:890},deviceScaleFactor:1});
   const images = await Promise.all(captures.map(async entry => ({...entry,src:`data:image/png;base64,${(await readFile(resolve(output,entry.path))).toString('base64')}`})));
   await page.setContent('<html><body style="margin:0"><canvas width="1440" height="890"></canvas></body></html>');
@@ -124,9 +124,9 @@ try {
     const ctx = canvas.getContext('2d'); if (!ctx) throw Error('Missing board context');
     for (const [index,entry] of entries.entries()) {
       const img = new Image(); img.src = entry.src; await img.decode();
-      const row=Math.floor(index/6),column=index%6;
-      const height=890/9,width=height*16/9;
-      ctx.drawImage(img,column*240+(240-width)/2,row*height,width,height);
+      const row=Math.floor(index/2),column=index%2;
+      const height=890/(entries.length/2),width=height*16/9;
+      ctx.drawImage(img,column*720+(720-width)/2,row*height,width,height);
     }
   },images);
   await page.screenshot({path:resolve(output,'board.png')});

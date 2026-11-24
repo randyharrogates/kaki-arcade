@@ -1,12 +1,13 @@
-import { tvType, tvWorldType } from '../../../packages/ui/src/type';
+import { tvType } from '../../../packages/ui/src/type';
+import { TV_TEXT_MIN_WIDTH } from '../../../packages/ui/src/tv-text';
 import { space } from '../../../packages/ui/src/scale';
-export type KitchenType = 'K1' | 'K2' | 'K-phi';
-/** Preparation-time font compensation, independent of outer viewport scaling. */
-export function worldTypeSize(option: KitchenType, fit: number): number {
+import { TILE } from './model';
+/** Preparation-time compensation, independent of outer viewport scaling. */
+export function worldTypeSize(fit: number): number {
   if (!(fit > 0 && fit <= 1)) throw new Error('Invalid kitchen fit');
-  return option === 'K2' ? tvWorldType.body : tvType.body / fit;
+  return Math.ceil(tvType.body / fit);
 }
-/** Never split or squeeze a word. The caller reserves the longest measured word. */
+/** Whole words only; an oversized word retains its own line for follow-up review. */
 export function wordLines(value: string, width: number, measure: (word: string) => number): string[] {
   const lines: string[] = [];
   for (const word of value.split(/\s+/).filter(Boolean)) {
@@ -16,27 +17,32 @@ export function wordLines(value: string, width: number, measure: (word: string) 
   }
   return lines;
 }
-export function plaqueTypeLayout(option: KitchenType, fit: number) {
-  const size = worldTypeSize(option, fit), inset = space[5], gap = option === 'K-phi' ? space[8] : space[0];
-  // Keep T-36's own-plaque envelope and adjacent-word clearance unchanged.
-  return { size, inset, gap, width: 120, height: space[34], artGap: space[0] };
+export function plaqueTypeLayout(fit: number) {
+  return { size: worldTypeSize(fit), inset: space[5], gap: space[0], width: TILE, height: space[34], artGap: space[0] };
 }
-/** Resolution-one canvas accounting; browser canvas dimensions truncate fractions. */
-export function rgbaBytes(width:number,height:number):number {
-  return 4*Math.trunc(width)*Math.trunc(height);
+export function horizontalTextScale(measured: number, width: number): number {
+  const scale=measured > width ? Math.max(TV_TEXT_MIN_WIDTH, width / measured) : 1;
+  return scale>TV_TEXT_MIN_WIDTH && measured*scale>width ? Math.max(TV_TEXT_MIN_WIDTH,scale-Number.EPSILON) : scale;
+}
+/** Full-height ink; words still too wide at 0.8 deliberately remain oversized. */
+export function condensedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number) {
+  const scale=horizontalTextScale(ctx.measureText(value).width,width);
+  if(scale===1){ctx.fillText(value,x,y);return;}
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,1);ctx.fillText(value,0,0);ctx.restore();
 }
 
-/** Comparison-only player-facing names; no mid-word breaks or neighbour borrowing. */
-export const PLAQUE_NAMES: Readonly<Record<string, string>> = {
-  Chicken:'Chick', Cucumber:'Cuke', Extinguisher:'Spray',
-  'Clean dishes':'Clean', Dishes:'Used', Drinks:'Drink',
-  'Gold order':'Gold', 'Throw across':'Throw', 'Sabo hatch':'Sabo',
-  'Kway teow':'Kway', Turnip:'Turn.', Noodles:'Nood.', Pineapple:'Pine', Trolley:'Cart',
+/** NFR-A11Y / TR-030: authored syllables, never an automatic character split. */
+export const NAME_BREAKS: Readonly<Record<string, readonly [string,string]>> = {
+  Chicken: ['Chick-', 'en'], Cucumber: ['Cu-', 'cumber'],
+  Extinguisher: ['Extin-', 'guisher'], Noodles: ['Noo-', 'dles'],
+  Pineapple: ['Pine-', 'apple'],
 };
-export function plaqueName(value:string):string { return PLAQUE_NAMES[value] ?? value; }
-/** Preparation-time assertion: unknown long content must fail instead of overlap. */
-export function plaqueWord(value:string,width:number,measure:(word:string)=>number):string {
-  const word=plaqueName(value);
-  if(measure(word)>width)throw new Error('Plaque name exceeds its own tile: '+value);
-  return word;
+export function nameLines(value:string,width:number,measure:(value:string)=>number):readonly string[] {
+  if(value.includes(' ')&&measure(value)>width)return wordLines(value,width,measure);
+  if (measure(value)*TV_TEXT_MIN_WIDTH<=width) return [value];
+  return NAME_BREAKS[value] ?? wordLines(value,width,measure);
 }
+
+/** NFR-A11Y: sizes consumed by rejection and seat paint, without hot-path allocation. */
+export function rejectionTypeSize(fit: number) { return worldTypeSize(fit); }
+export function seatTypeSize(fit: number) { return worldTypeSize(fit); }

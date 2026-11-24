@@ -55,8 +55,8 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
         expect(box.y).toBeGreaterThanOrEqual(margin - 0.5);
         expect(box.x + box.width).toBeLessThanOrEqual(width - margin + 0.5);
         expect(box.y + box.height).toBeLessThanOrEqual(height - margin + 0.5);
-        expect(await chip.locator('strong').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(34 * 1.618);
-        expect(await chip.locator('span').evaluate(el => getComputedStyle(el).whiteSpace)).toBe('nowrap');
+        expect(await chip.locator('strong').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(34);
+        expect(await chip.locator('span').count()).toBe(0);
         expect(await chip.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
       }
     }

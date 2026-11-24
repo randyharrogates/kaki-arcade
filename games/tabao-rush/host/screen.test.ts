@@ -45,7 +45,7 @@ vi.mock('pixi.js',()=>{
     removeChild(node:Container){this.children.splice(this.children.indexOf(node),1);node.parent=undefined;}
     addChild(...nodes:Container[]){for(const node of nodes){this.children.push(node);node.parent=this;}}
   }
-  class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={pixelWidth:89,pixelHeight:89,update(){metrics.uploads++;},resize(){}};update(){}constructor(){metrics.textures++;}static from(canvas:{width:number;height:number}){const t=new Texture();t.source.pixelWidth=canvas.width;t.source.pixelHeight=Math.floor(canvas.height);return t;}destroy(){}}
+  class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={pixelWidth:89,pixelHeight:89,update(){metrics.uploads++;},resize(width:number,height:number){this.pixelWidth=width;this.pixelHeight=height;}};update(){}constructor(){metrics.textures++;}static from(canvas:{width:number;height:number}){const t=new Texture();t.source.pixelWidth=canvas.width;t.source.pixelHeight=Math.floor(canvas.height);return t;}destroy(){}}
   class Sprite extends Container{override getBounds(){return {x:this.x,y:this.y,width:(this.texture?.source.pixelWidth ?? 0)*(this.scale.x||1),height:(this.texture?.source.pixelHeight ?? 0)*(this.scale.y||1)};}texture:Texture|undefined;tint=0;constructor(texture?:Texture){super();this.texture=texture;}}
   class Application{stage=new Container();canvas={style:{},setAttribute(){}};renderer={prepare:{async upload(textures:unknown[]){preparedTextures.values=textures;}}};async init(){apps.stages.push(this.stage);}stop(){}render(){}destroy(_view?:boolean,options?:{children?:boolean}){if(!options?.children)return;const clear=(node:Container)=>{for(const child of node.children)clear(child);if(node instanceof Sprite)node.texture=null as unknown as Texture;};clear(this.stage);}}
   class Rectangle { constructor(readonly x:number,readonly y:number,readonly width:number,readonly height:number){} }
@@ -304,16 +304,16 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   let provider:ContentBounds|null=null;
   const root={append(){},dataset:{},style:{},querySelectorAll:()=>[],querySelector:()=>null} as unknown as HTMLElement;
   const screen=await createScreen(root,{view,width:1920,height:1080,contentBounds:next=>{provider=next;}},()=>false);
-  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture?:Pixi.Texture;position:{x:number;y:number};visible:boolean;scale:{x:number};zIndex:number}[]};
+  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture?:Pixi.Texture;position:{x:number;y:number};pivot:{x:number;y:number};visible:boolean;scale:{x:number};zIndex:number}[]};
   const background=stage.children.find(n=>n.zIndex===-1);
   if(stale){expect(view.roundLevelId).toBeUndefined();expect(view.level.id).toBe('zi-char-test-kitchen');expect(background?.texture).not.toBe(texture);expect(background?.scale.x).toBe(1);screen?.destroy();return;}
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
   expect(background?.position).toMatchObject({x:13,y:21});
-  const labels=stage.children.filter(n=>n.texture?.source.pixelHeight===34&&n.texture.source.pixelWidth===120&&n.zIndex>0&&n.zIndex<20000);
+  const labels=stage.children.filter(n=>n.pivot.y===68&&n.zIndex>0&&n.zIndex<20000&&n.texture?.source.pixelHeight===104);
   expect(labels).toHaveLength(3);
-  expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===34)).toBe(true);
-  for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===34).some(c=>c.words.includes(word))).toBe(true);
-  const plaques=stage.children.filter(n=>n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===103&&n.zIndex<20000);
+  expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===104)).toBe(true);
+  for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===104).some(c=>c.words.join(' ').replace(/- /g,'')===word)).toBe(true);
+  const plaques=stage.children.filter(n=>n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===104&&n.zIndex<20000);
   for(const word of ['Chop','Plate'])expect(canvases.some(c=>c.height>34&&c.words.includes(word))).toBe(true);
   expect(plaques.filter(n=>n.visible).length).toBeGreaterThanOrEqual(view.stations.length);
   expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(true);
@@ -382,14 +382,19 @@ it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on r
 
 it('gates versus rasters and renders gold exit, score pulse and clear pop slots (TR-052, TR-058)',async()=>{
   const drawn:{value:string;x:number;textAlign:unknown;font:unknown;ink:unknown}[]=[];
-  const ctx=new Proxy({fillText:(value:string,x:number)=>drawn.push({value,x,textAlign:Reflect.get(ctx,'textAlign'),font:Reflect.get(ctx,'font'),ink:Reflect.get(ctx,'fillStyle')}),measureText:(value:string)=>({width:value.length*10}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
-  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const recorded=new WeakMap<object,typeof drawn>();
+  let actualAdvances=false;
+  vi.stubGlobal('document',{createElement:()=>{
+    const runs:typeof drawn=[];
+    const ctx=new Proxy({fillText:(value:string,x:number)=>{const run:(typeof drawn)[number]={value,x,textAlign:Reflect.get(ctx,'textAlign'),font:Reflect.get(ctx,'font'),ink:Reflect.get(ctx,'fillStyle')};drawn.push(run);runs.push(run);},measureText:(value:string)=>({width:actualAdvances?Array.from(value).reduce((sum,char)=>sum+(glyphWidths[/([0-9]+)px/.exec(String(Reflect.get(ctx,'font')))?.[1] ?? '34']?.[char] ?? 0),0):value.length*10}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+    const canvas={width:0,height:0,getContext:()=>ctx};recorded.set(canvas,runs);return canvas;
+  }});
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
   const game=createRound({versus:true,levelId:'arena-1'});
   const v=game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true})) as View;
   const assets={frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1];
   const coop=createPanels(new Container(),assets,0);expect(coop.gold).toBeUndefined();expect(coop.teamPanels).toHaveLength(0);
-  const panels=createPanels(new Container(),assets,v.stations.length,[],true);
+  const panels=createPanels(new Container(),assets,v.stations.length,[v.level],true);
   const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
   panels.update(active,false);
   const gold=panels.gold;if(!gold)throw new Error('Missing gold');
@@ -397,7 +402,11 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   for(const step of [100,103,106,110,120]){panels.render(step,false);const sprite=gold.sprite;const distance=Math.hypot(sprite.x-HUD_GOLD.x,sprite.y-HUD_GOLD.y);expect(distance).toBeLessThanOrEqual(previousDistance);previousDistance=distance;expect(sprite.x).toBeGreaterThanOrEqual(55);expect(sprite.y).toBeGreaterThanOrEqual(55);expect(sprite.x+HUD_GOLD.width).toBeLessThanOrEqual(1865);expect(sprite.y+HUD_GOLD.height).toBeLessThanOrEqual(1025);}
   expect(start.y).not.toBe(HUD_GOLD.y);expect(previousDistance).toBe(0);
   expect(panels.gold?.sprite.y).toBe(HUD_GOLD.y);expect(panels.gold?.canvas.height).toBe(89);
-  expect(drawn.map(d=>d.value)).toContain('Chicken');expect(drawn.map(d=>d.value)).toContain('Gold · 200');
+  const pantryIndex=panels.versus.pieces.findIndex(piece=>piece.kind==='shared-pantry'&&piece.label==='chicken');
+  expect(pantryIndex).toBeGreaterThanOrEqual(0);
+  const pantry=panels.pieces[pantryIndex];if(!pantry)throw new Error('Missing pantry plaque');
+  const pantryWords=recorded.get(pantry.canvas)?.map(run=>run.value);
+  for(const word of ['Chick-','en'])expect(pantryWords).toContain(word);expect(drawn.map(d=>d.value)).toContain('Gold · 200');
   for(const value of ['Chicken rice','Gold · 200'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
   panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeLessThan(1);
@@ -436,9 +445,9 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   panels.update(sameStep,true);
   expect(metrics.uploads).toBe(uploads);expect(drawn).toHaveLength(draws);
   // Exercise the production co-op order-card path, including its actual inset and line limit.
+  actualAdvances=true;
   for(const [dish,recipe] of RECIPE_LABELS){
     drawn.length=0;
-    Object.assign(ctx,{measureText:(value:string)=>({width:Array.from(value).reduce((sum,char)=>sum+(glyphWidths[/([0-9]+)px/.exec(String(Reflect.get(ctx,'font')))?.[1] ?? '34']?.[char] ?? 0),0)})});
     coop.update({...v,versus:false,kitchens:[{id:'coop',score:0,expired:0,tips:0,completed:0,stars:0,orders:[{id:100,dish,remaining:100,total:100,arrivalStep:0,warning:false}]}]},true);
     expect(drawn.filter(d=>String(d.font).startsWith('34px')).map(d=>d.value).join(' ')).toContain(recipe.name);
   }
@@ -718,7 +727,7 @@ it('TR-033 previews only changed cook/station pairs and reuses prepared level st
 
 it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star icons with 34px labels (%s)',async versus=>{
   const drawn:{value:string;font:string;x:number;y:number;width:number}[]=[];
-  const ctx=new Proxy({font:'',fillText:(value:string,x:number,y:number,maxWidth?:number)=>{expect(maxWidth).toBeUndefined();drawn.push({value,font:ctx.font,x,y,width:ctx.measureText(value).width});},measureText:(value:string)=>({width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[/(\d+)px/.exec(ctx.font)?.[1] ?? '34']?.[c] ?? 34),0)}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({font:'',fillText:(value:string,x:number,y:number,maxWidth?:number)=>{expect(maxWidth).toBeUndefined();drawn.push({value,font:ctx.font,x,y,width:ctx.measureText(value).width});},measureText:(value:string)=>{const size=Number(/(\d+)px/.exec(ctx.font)?.[1] ?? 34),known=glyphWidths[String(size)],advances=known??glyphWidths['34'];return {width:Array.from(value).reduce((sum,c)=>sum+(advances?.[c]??34),0)*(known?1:size/34)};},createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
   const {FIRST_KITCHEN}=await import('../src/levels/catalogue');
@@ -916,3 +925,4 @@ it('TR-030 publishes the rendered stage scale with world-space done plaque bound
   expect(plaque?.stageScaleX).toBe(0.8);expect(plaque?.stageScaleY).toBe(0.9);
   screen?.destroy();
 });
+

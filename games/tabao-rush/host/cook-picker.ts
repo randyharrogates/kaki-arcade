@@ -1,5 +1,4 @@
 import { joinCookStatus } from './cook-status';
-import { typeOption } from '../../../packages/ui/src/type-option';
 import { colourTokenVar, crossfade, pulse, reducedMotion } from '../../../packages/ui/src/index';
 import { cookName, HEADS } from '../src/rules/cook-picker';
 import type { View } from './model';
@@ -11,14 +10,10 @@ function label(target: HTMLElement, value: string) {
   if (target.getAttribute('aria-label') !== value) target.setAttribute('aria-label', value);
 }
 export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<string,string>) {
-  const variant = (import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV ? typeOption(true, () => typeof location === 'undefined' ? '' : location.search) : undefined;
-  const comparing = variant?.startsWith('cook-') === true;
-  const cut = variant === 'cook-B';
   const screen = document.createElement('section'); screen.className = 'tr-cook-picker'; screen.setAttribute('aria-label', 'Cook picker');
   const header = document.createElement('header'); screen.append(header);
   const heading = document.createElement('h1'); heading.textContent = 'Pick your cook'; header.append(heading);
   const hint = document.createElement('span'); hint.className = 'tr-cook-hint'; hint.textContent = 'Stick moves · Circle takes + readies · Cross releases'; header.append(hint);
-  if (cut) hint.textContent = 'Move · Circle ready · Cross back';
   const grid = document.createElement('div'); grid.className = 'tr-cook-grid'; screen.append(grid);
   const cells = HEADS.map((head,index) => {
     const cell = document.createElement('div'); cell.className = 'tr-cook-card';
@@ -84,18 +79,18 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
           const other = view.players[i], otherPick = view.picks?.find(p => p.player === other?.id);
           if (other && !other.bot && !other.spectating && (otherPick?.cursor ?? otherPick?.head) === focus) stack++;
         }
-        // Comparison cursors use two columns beside the portrait; defaults retain their row.
+        // Cursors use two columns beside the portrait.
         const transform = `translate(calc(${String(focus%4)} * (100% + var(--ka-space-8)) / 4), calc(${String(Math.floor(focus/4))} * (100% + var(--ka-space-8)) / 2))`;
         assign(cursor.layer.dataset, 'held', String(pick?.held === true));
         assign(cursor.layer, 'hidden', !!player.bot || player.spectating || focus === 8);
         assign(cursor.layer.style, 'transform', transform);
-        assign(cursor.badge.style, 'left', `calc(var(--ka-space-13) + ${String(comparing ? stack % 2 : stack)} * (var(--ka-space-${comparing ? '55' : '34'}) + var(--ka-space-13)))`);
-        assign(cursor.badge.style, 'top', comparing ? `calc(var(--ka-space-55) + ${String(Math.floor(stack / 2))} * (var(--ka-space-55) + var(--ka-space-5)))` : 'var(--ka-space-55)');
+        assign(cursor.badge.style, 'left', `calc(var(--ka-space-13) + ${String(stack % 2)} * (var(--ka-space-55) + var(--ka-space-13)))`);
+        assign(cursor.badge.style, 'top', `calc(var(--ka-space-55) + ${String(Math.floor(stack / 2))} * (var(--ka-space-55) + var(--ka-space-5)))`);
         for (const badge of [cursor.badge,row.badge]) {
           assign(badge.style, 'backgroundColor', colourTokenVar(player.colour)); assign(badge, 'textContent', String(player.seat));
           label(badge, `Seat ${String(player.seat)}`);
         }
-        assign(row.text, 'textContent', joinCookStatus(player.bot ? `Bot ${String(player.seat)}` : player.name, player.spectating ? 'watching' : pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : cut ? '' : 'choosing'));
+        assign(row.text, 'textContent', joinCookStatus(player.bot ? `Bot ${String(player.seat)}` : player.name, player.spectating ? 'watching' : pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing'));
         if (pick?.ready && !cursor.ready && !reducedMotion()) {
           const motion = pulse(); cursor.badge.animate(motion.keyframes,motion.options);
         }

@@ -70,5 +70,3 @@ export const lineHeight = {
   body: 1.3,
 } as const;
 
-/** NFR-A11Y: explicit K2 comparison base; not a change to the TV scale. */
-export const tvWorldType = { body: 36 } as const;

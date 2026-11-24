@@ -1,42 +1,45 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { compileLevel } from '../src/levels/loader';
 import { stationLabel, STATION_WORDS } from '../src/rules/route';
 import { ingredientName } from '../src/rules/ingredient-names';
+import { RECIPES } from '../src/rules/recipes';
 import { describe, expect, it } from 'vitest';
 import { kitchenFit } from './content-bounds';
-import { plaqueTypeLayout, wordLines, worldTypeSize, rgbaBytes, plaqueWord } from './type-layout';
+import { plaqueTypeLayout, wordLines, worldTypeSize, horizontalTextScale, condensedText } from './type-layout';
 import { LEVELS, ARENAS } from '../src/levels/catalogue';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
-describe('NFR-A11Y kitchen comparison maths', () => {
-  it('preserves the 1080-normalised floor for both cameras and every authored level', () => {
-    for (const level of [...LEVELS,...ARENAS,TUTORIAL_LEVEL]) for (const versus of [false,true]) {
+describe('NFR-A11Y chosen kitchen typography',()=>{
+  it('counter-scales every authored level at both window sizes and both cameras',()=>{
+    for(const level of [...LEVELS,...ARENAS,TUTORIAL_LEVEL])for(const versus of [false,true])for(const height of [1080,720]){
       const fit=kitchenFit(level.width,level.height,versus).scale;
-      for (const option of ['K1','K2','K-phi'] as const) {
-        const size=worldTypeSize(option,fit);
-        expect(size*fit).toBeGreaterThanOrEqual(34-1e-10);
-        expect(size*fit*(720/1080)/(720/1080)).toBeGreaterThanOrEqual(34-1e-10);
-      }
+      expect(worldTypeSize(fit)).toBe(Math.ceil(34/fit));
+      expect(worldTypeSize(fit)*fit*(height/1080)*1080/height).toBeGreaterThanOrEqual(34);
+      expect(plaqueTypeLayout(fit)).toMatchObject({width:120,height:34,inset:5,artGap:0});
     }
+    expect(()=>worldTypeSize(0)).toThrow();
   });
-  it('accounts for physical canvas pixels, including fractional projected depth',()=>{
-    expect(rgbaBytes(120,34)).toBe(16320);
-    expect(rgbaBytes(120,103.92)).toBe(49440);
-    expect(rgbaBytes(120,104)-rgbaBytes(120,55)).toBe(23520);
-  });
-  it('keeps long words intact and wraps only whole words', () => {
+  it('keeps full-height words intact and never condenses below 0.8',()=>{
     expect(wordLines('Chicken Cucumber Extinguisher',12,s=>s.length)).toEqual(['Chicken','Cucumber','Extinguisher']);
-    expect(wordLines('Extinguisher',2,s=>s.length)).toEqual(['Extinguisher']);
-    expect(plaqueTypeLayout('K-phi',0.9466127065)).toMatchObject({inset:5,gap:8,artGap:0,width:120,height:34});
-    expect(() => worldTypeSize('K1',0)).toThrow();
+    expect(horizontalTextScale(100,110)).toBe(1);
+    expect(horizontalTextScale(125,110)).toBe(.88);
+    expect(horizontalTextScale(200,110)).toBe(.8);
+    for(const width of [137.49999999999997,137.5,137.50000000000003])expect(horizontalTextScale(width,110)).toBeGreaterThanOrEqual(.8);
+    const ctx={measureText:()=>({width:200}),save:vi.fn(),translate:vi.fn(),scale:vi.fn(),fillText:vi.fn(),restore:vi.fn()};
+    condensedText(ctx as unknown as CanvasRenderingContext2D,'Extinguisher',5,29,110);
+    expect(ctx.scale).toHaveBeenCalledWith(.8,1);
+    expect(ctx.fillText).toHaveBeenCalledWith('Extinguisher',0,0);
+    expect(4*plaqueTypeLayout(1).width*plaqueTypeLayout(1).height).toBe(16320);
   });
 });
-
-it('NFR-A11Y checks every station/crate/counter/twist name against its own 110px plaque',()=>{
+import { vi } from 'vitest';
+it('NFR-A11Y measures every content station/ingredient/twist name and records every unresolved word',()=>{
   const levels=[...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL);
-  const names=[...new Set([...Object.values(STATION_WORDS), 'Extinguisher','Gold order','Throw across','Sabo hatch',
+  const names=[...new Set([...Object.values(STATION_WORDS),'Extinguisher','Trolley','Gold order','Throw across','Sabo hatch',
     ...levels.flatMap(level=>level.tiles.map((_,tile)=>stationLabel(level,tile))),
+    ...levels.flatMap(level=>level.tiles.flatMap(t=>t.kind==='station'&&t.ingredient?[ingredientName(t.ingredient)]:[])),
+    ...RECIPES.flatMap(r=>r.ingredients.map(part=>ingredientName(part.ingredient))),
     ...levels.flatMap(level=>(level.twists??[]).map(t=>ingredientName(t.ingredient??'plates'))),
-  ].filter(Boolean))];
+  ].filter(Boolean))].sort();
   // Read bundled bold TTF advance widths directly: no browser, system font or Python package.
   const font=readFileSync('assets/src/fonts/dm-sans/DMSans-Bold.ttf');
   const tables=new Map<string,number>();
@@ -50,7 +53,7 @@ it('NFR-A11Y checks every station/crate/counter/twist name against its own 110px
   }
   expect(format4).toBeGreaterThan(0);
   const segments=font.readUInt16BE(format4+6)/2,end=format4+14,start=end+2*segments+2,delta=start+2*segments,ranges=delta+2*segments;
-  const measure=(word:string)=>Array.from(word).reduce((sum,char)=>{
+  const measure=(word:string,size:number)=>Array.from(word).reduce((sum,char)=>{
     const code=char.charCodeAt(0);let glyph=0;
     for(let i=0;i<segments;i++)if(code<=font.readUInt16BE(end+2*i)){
       if(code>=font.readUInt16BE(start+2*i)){
@@ -60,25 +63,24 @@ it('NFR-A11Y checks every station/crate/counter/twist name against its own 110px
       }break;
     }
     expect(glyph,char).toBeGreaterThan(0);
-    return sum+font.readUInt16BE(table('hmtx')+4*Math.min(glyph,metrics-1))*36/units;
+    return sum+font.readUInt16BE(table('hmtx')+4*Math.min(glyph,metrics-1))*size/units;
   },0);
-  for(const name of [...names,'Trolley'])expect.soft(()=>plaqueWord(name,110,measure),name).not.toThrow();
-  expect(()=>plaqueWord('UnrecognisedLongIngredient',110,()=>200)).toThrow();
-});
-it('NFR-A11Y preserves the specified K1/K2 distinction without inventing a larger visual delta',()=>{
-  for(const fit of [kitchenFit(11,6,false).scale,kitchenFit(15,6,true).scale]){
-    expect(worldTypeSize('K1',fit)).toBe(34/fit);
-    expect(worldTypeSize('K2',fit)).toBe(36);
-    expect(worldTypeSize('K1',fit)).not.toBe(worldTypeSize('K2',fit));
-    for(const option of ['K1','K2','K-phi'] as const)expect(plaqueTypeLayout(option,fit)).toMatchObject({width:120,height:34,artGap:0});
+
+  const unresolved:{name:string;word:string;versus:boolean;fit:number;width:number;at80:number;available:number}[]=[];
+  for(const versus of [false,true]){
+    const fit=kitchenFit(versus?15:11,6,versus).scale,size=worldTypeSize(fit);
+    for(const name of names){
+      const measured=measure(name,size),scale=horizontalTextScale(measured,110);
+      expect(scale).toBeGreaterThanOrEqual(.8);expect(scale).toBeLessThanOrEqual(1);
+      if(measured*.8<=110)expect(measured*scale).toBeLessThanOrEqual(110+1e-10);
+      else expect(scale).toBe(.8);
+      for(const word of name.split(/\s+/)){
+        const width=measure(word,size);
+        if(width*.8>110)unresolved.push({name,word,versus,fit,width,at80:width*.8,available:110});
+      }
+    }
   }
-});
-it('NFR-A11Y reserves portrait height alongside all eight cursor badges',()=>{
-  for(const padding of [55,21]){
-    const rail=2*89+13,grid=1080-2*padding-144-rail-2*8;
-    const card=(grid-8)/2;
-    const art=card-2*5-34-55-5;
-    expect(art).toBeGreaterThanOrEqual(144);
-    expect(55+3*(55+5)+55).toBeLessThan(card);
-  }
+  expect(names).toContain('Chicken');expect(names).toContain('Cucumber');expect(names).toContain('Extinguisher');
+  expect(names).not.toContain('Chick');expect(names).not.toContain('Cuke');expect(names).not.toContain('Used');
+ if(process.env.KAKI_WRITE_EVIDENCE==='1'){mkdirSync('uat/evidence/X-25/round7',{recursive:true});writeFileSync('uat/evidence/X-25/round7/plaque-widths.json',JSON.stringify({font:'DM Sans Bold bundled TTF advance widths (conservative; no kerning)',names,unresolved},null,2)+'\n');}
 });

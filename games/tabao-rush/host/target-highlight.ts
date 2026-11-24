@@ -1,17 +1,17 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Fixed storage on publication and animation paths (PERF-001). */
-import { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
+import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { Sprite, Texture, type Container } from 'pixi.js';
 import { ON_COLOUR, PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
 import { bezier, bezierAt, duration, exitDuration, PRESS_SCALE } from '../../../packages/ui/src/motion-tokens';
+import { kitchenFit } from './content-bounds';
 import { TILE, projectX, projectY, type View } from './model';
 import { plaqueDepth } from './plaque-depth';
 import { counterDepth } from './cook-drawing';
 import { stationLabel } from '../src/rules/route';
-import { labelOrigin, nameText, fittedText, displayName } from './text';
+import { stationPlaqueText, plaqueNameLayout, displayName } from './text';
 import { PANTRY_STOCK } from '../src/rules/versus';
-import { TEAM_TEXT_WEIGHT } from '../../../packages/ui/src/type';
 import type { Level } from '../src/rules/state';
 import { COUNTER_FRONT_HEIGHT as FRONT_HEIGHT } from './cook-drawing';
 import { versusProjectY } from './versus-model';
@@ -31,8 +31,13 @@ export interface TargetPixel { x:number; y:number; edge:number }
 export interface TargetPlaque {top:number; height:number}
 /** The actual panels.ts fill rectangle; twists use their taller panel. */
 export function targetPlaque(level:Level,tile:number,versusPrepared=!!level.kitchenIds?.length):TargetPlaque|undefined {
-  if(stationLabel(level,tile)||tile===level.extinguisherTile)return {top:TARGET_PLAQUE_TOP,height:TARGET_PLAQUE_HEIGHT};
-  if(level.twists?.some(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,versusPrepared)))return {top:VERSUS_PLAQUE_Y,height:space[55]};
+  const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile);
+  const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,versusPrepared));
+  if(name||twist){
+    const word=name||(twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':'Sabo hatch');
+    const layout=plaqueNameLayout(level,tile,word,kitchenFit(level.width,level.height,versusPrepared).scale);
+    return {top:PLAQUE_Y+layout.top,height:layout.height};
+  }
   return undefined;
 }
 /** V1-phi perimeter coordinate, clockwise from top left; equal arc-length seat ranges. */
@@ -79,10 +84,11 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
     const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');paint(ctx);
     const texture=Texture.from(canvas);texture.source.update();textures.push(texture);textureBytes+=canvas.width*canvas.height*4;return texture;
   }
-  const variants:Texture[][][]=Array.from({length:3},()=>Array.from({length:TARGET_CAPACITY},()=>[]));
-  for(const height of [space[34],space[55],0])for(let count=1;count<=TARGET_CAPACITY;count++)for(let lane=0;lane<count;lane++){
+  const heights=[space[34],space[55],0,...new Set(levels.flatMap(level=>level.tiles.flatMap((_,tile)=>{const plaque=targetPlaque(level,tile,versusPrepared??!!level.kitchenIds?.length);return plaque?[plaque.height]:[];})))];
+  const variants:Texture[][][]=Array.from({length:heights.length},()=>Array.from({length:TARGET_CAPACITY},()=>[]));
+  for(const height of heights)for(let count=1;count<=TARGET_CAPACITY;count++)for(let lane=0;lane<count;lane++){
     const plaque=height?{top:0,height}:undefined;
-    const rows=variants[height===space[34]?0:height===space[55]?1:2]?.[count-1];
+    const rows=variants[heights.indexOf(height)]?.[count-1];
     if(!rows)throw Error('Missing prepared target row');
     rows.push(raster(TILE,height||Math.ceil(TILE*0.866),ctx=>{
       ctx.fillStyle=THEMES.console.panel.from;
@@ -99,7 +105,7 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
       const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,versusPrepared??!!level.kitchenIds?.length));
       const entry:Prepared={plaque,glyphs:[],pantry:twist?.kind==='shared-pantry'?(twist.tiles?.indexOf(tile)===0?1:2):0};entries[tile]=entry;
       for(let stock=0;stock<(!name&&twist?.kind==='shared-pantry'?PANTRY_STOCK+1:1);stock++){
-        entry.glyphs.push(raster(TILE,space[55],ctx=>{
+        entry.glyphs.push(raster(TILE,plaque.height,ctx=>{
           // Restore only ink which the frame can cover; other antialiased glyph edges
           // remain in their original plaque texture and are never drawn twice.
           const band=TARGET_RESTORE_BAND;
@@ -111,11 +117,18 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
           const fillText=ctx.fillText.bind(ctx);
           ctx.strokeStyle=THEMES.console.chip.fill;ctx.lineWidth=space[5];ctx.lineJoin='round';
           ctx.fillText=(word,x,y,maxWidth)=>{ctx.strokeText(word,x,y,maxWidth);fillText(word,x,y,maxWidth);};
-          if(name){const label=labelOrigin(level,tile,'station');nameText(ctx,name,label.x,label.y-plaque.top,label.width,label.maxLines);}
-          else if(twist){
+          const fit=kitchenFit(level.width,level.height,versusPrepared??!!level.kitchenIds?.length).scale;
+          // Restore every neighbouring name intersecting this frame's stencil.
+          for(let neighbour=Math.max(0,tile-2);neighbour<=Math.min(level.tiles.length-1,tile+2);neighbour++){
+            if(Math.floor(neighbour/level.width)!==Math.floor(tile/level.width))continue;
+            const neighbourName=neighbour===level.extinguisherTile?'Extinguisher':stationLabel(level,neighbour);
+            if(!neighbourName)continue;
+            ctx.save();ctx.translate((neighbour-tile)*TILE,PLAQUE_Y-plaque.top);
+            stationPlaqueText(ctx,level,neighbour,neighbourName,0,fit);ctx.restore();
+          }
+          if(!name&&twist){
             const word=twist.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist.kind==='gold-order'?'Gold order':twist.kind==='trade-across'?'Throw across':'Sabo hatch';
-            fittedText(ctx,word,space[5],space[21],space[21],TILE-2*space[5],false,space[21],2);
-            if(twist.kind==='shared-pantry')fittedText(ctx,String(stock),space[5],space[55],space[34],TILE-2*space[5],false,space[34],1,String(TEAM_TEXT_WEIGHT));
+            stationPlaqueText(ctx,level,tile,word,PLAQUE_Y-plaque.top,fit);
           }
         }));
       }
@@ -141,7 +154,7 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
       if(progress===1){transitions[i]=0;if(direction===-1){sprite.visible=false;const textSprite=textSprites[i];if(textSprite)textSprite.visible=false;}}else active=true;
     }
   }
-  return {sprites,textSprites,textures,variants,observations,get textureBytes(){return textureBytes;},get spriteCount(){return sprites.length+textSprites.length;},get geometryWrites(){return writes;},
+  return {sprites,textSprites,textures,variants,heights,observations,get textureBytes(){return textureBytes;},get spriteCount(){return sprites.length+textSprites.length;},get geometryWrites(){return writes;},
     update(view:View,reduced:boolean){
       const reset=level!==view.level||versus!==!!view.versus||view.tick<lastTick;let changed=reset||pantryIngredient!==view.pantry?.ingredient||pantryPlates!==view.pantry?.plates;pantryIngredient=view.pantry?.ingredient;pantryPlates=view.pantry?.plates;
       lastTick=view.tick;
@@ -162,7 +175,7 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
         let colour='';for(let p=0;p<PLAYER_COLOURS.length;p++){const player=PLAYER_COLOURS[p];if(player?.seat===seat){colour=player.colour;break;}}
         if(visible&&(observation.tile!==tile||observation.lane!==lane||observation.count!==count||observation.colour!==colour||!observation.visible||reset)){
           targetRect(tile,view.level.width,view.level.height,lane,versus,geometry,plaque??null);
-          const texture=variants[plaque?(plaque.height===space[34]?0:1):2]?.[count-1]?.[lane];if(texture)sprite.texture=texture;sprite.tint=colour;
+          const texture=variants[heights.indexOf(plaque?.height??0)]?.[count-1]?.[lane];if(texture)sprite.texture=texture;sprite.tint=colour;
           sprite.pivot.set(geometry.width/2,geometry.height/2);
           sprite.position.set(geometry.x+geometry.width/2,geometry.y+geometry.height/2);
           const shift=versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0;

@@ -111,7 +111,7 @@ export default async function teamSetup(h) {
         assert.equal(await roster.count(), h.maxPhones);
         assert.equal(await h.host.locator('.team-player[data-team="1"]').count(), h.maxPhones - 1, 'Prove the most uneven legal split');
         const fitted = await roster.locator('.team-player-name').evaluateAll(nodes => nodes.map(node => ({ text: node.textContent, name: node.getAttribute('title'), size: parseFloat(getComputedStyle(node).fontSize), fits: node.scrollWidth <= node.clientWidth + 1 })));
-        assert.ok(fitted.every(label => label.size >= 21 && label.fits));
+        assert.ok(fitted.every(label => label.size >= 34 && label.fits));
         assert.ok(fitted.every(label => label.name === 'WWWWWWWWWWWW' || label.text === label.name), 'Ordinary names remain untruncated');
         const clipped = await roster.evaluateAll(nodes => nodes.flatMap(node => {
           const r = node.getBoundingClientRect(); const el = /** @type {HTMLElement} */ (node);
