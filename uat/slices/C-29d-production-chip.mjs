@@ -1,13 +1,15 @@
 import '../../tools/uat/register.mjs';
 const { duration } = await import('../../packages/ui/src/motion-tokens');
 const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
-const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
+const { phaseWait, budgetStep, driveRoundClock } = await import('../../tools/uat/phase-budget');
+const { createRequestPhaseTracker, isUnexpectedRequest } = await import('../../tools/uat/request-phase');
 const { readyPhones } = await import('../../tools/uat/cook-picker');
 const { resizeViewport } = await import('../../tools/uat/viewport');
 const { tvAction, canContinue } = await import('../../tools/uat/tv-select');
 const { chooseLevel } = await import('./T-17-one-level.mjs');
-// PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
+// PERF-023, PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function productionChip(h) {
   assert.equal(h.maxPhones, 3, 'Use --phones 3');
@@ -113,33 +115,77 @@ export default async function productionChip(h) {
         await tvAction(h, leader, 'Start');
         if (game === 'tabao-rush') {
           await chooseLevel(h,leader);
-          const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
-          await readyPhones(phones,h.host);
-          await tutorial.waitFor();
-          await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-          await clearance('first tutorial entry before settled measure');
-          await h.host.waitForTimeout(duration.slow);
-          await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-          await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-          await capture('wok-kaki-tutorial');
-          await resizeViewport(h.host, { width: switchWidth, height: switchWidth * 1080 / 1920 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
-          const strip = h.frameStrip(`tutorial-to-kitchen-chip-clearance-${String(switchWidth)}`, h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
-            if (index === 1) await press(leader.getByRole('button', { name: 'Skip tutorial', exact: true }), async () => !await tutorial.isVisible());
-            await clearance(`switch frame ${String(index)} before clock step`);
-            await budgetStep(h, 'clock.runFor blocked (100 ms)', () => h.host.clock.runFor(100), 15000);
-            await clearance(`switch frame ${String(index)}`);
-          } });
-          await strip; await until(async () => !await tutorial.isVisible(), 'kitchen');
-          await settleChip();
-          await capture('wok-kaki-kitchen');
-          const chip=h.host.locator('.room-code-chip:not([data-outgoing])');
-          const rect=await chip.boundingBox();assert.ok(rect);
-          // D-461 places the compact code in the right HUD column.
-          const scale=1280/1920;
-          // Both sides are rounded to 1/64 px before comparing: an allowance of at most 1/64 px, as R-04 uses (-1/64).
-          // The 1280 slot edge (1243.333…) is not representable; the measured excess was 4e-5 px of float noise.
-          const lu=(/** @type {number} */ v)=>Math.round(v*64)/64;
-          assert.ok(lu(rect.x)>=lu(ROOM_SLOT.x*scale) && lu(rect.y)>=lu(ROOM_SLOT.y*scale) && lu(rect.x+rect.width)<=lu((ROOM_SLOT.x+ROOM_SLOT.width)*scale) && lu(rect.y+rect.height)<=lu((ROOM_SLOT.y+ROOM_SLOT.height)*scale),`Kitchen chip stays in the right HUD column: chip ${JSON.stringify(rect)}, slot ${JSON.stringify({x:ROOM_SLOT.x*scale,y:ROOM_SLOT.y*scale,right:(ROOM_SLOT.x+ROOM_SLOT.width)*scale,bottom:(ROOM_SLOT.y+ROOM_SLOT.height)*scale})}`);
+          // Pairing HTTP probes/creation and anonymous counts are the only non-asset endpoints.
+          // Sources: packages/netcode/src/pairing.ts, apps/web/src/browser.ts.
+          /** @type {Promise<{url:string, page:string, time:string, hostTimeMs:number, phase:string, unexpected:boolean}>[]} */
+          const pendingRequests = [];
+          const samplePhase = createRequestPhaseTracker();
+          const observeAssets = (/** @type {import('playwright').Request} */ request) => {
+            const url = new URL(request.url());
+            if (url.origin !== new URL(h.origin).origin) return;
+            const time = new Date().toISOString();
+            // Sample the host DOM on receipt, including for requests made by phones.
+            // Tutorial wins over the outgoing picker's crossfade at the boundary.
+            const snapshot = samplePhase(h.host.evaluate(() => ({
+              hostTimeMs: performance.now(),
+              phase: document.querySelector('main[aria-label="Results"]:not([inert])')?.checkVisibility() ? 'results'
+                : document.querySelector('.tr-tutorial:not([hidden])') ? 'tutorial'
+                : document.querySelector('.tr-cook-picker:not([hidden])') ? 'picker' : 'kitchen',
+            })));
+            const pairingEndpoint = /^\/rooms(?:\/[A-Z0-9]+\/(?:host|phone))?$/.test(url.pathname);
+            const countsBeacon = url.pathname === '/counts';
+            pendingRequests.push(snapshot.then(state => ({ url: request.url(), page: request.frame().page() === h.host ? 'host' : `phone-${String(phones.indexOf(request.frame().page()) + 1)}`,
+              time, ...state, unexpected: isUnexpectedRequest(state.phase, pairingEndpoint || countsBeacon) })));
+          };
+          for (const page of [h.host, ...phones]) page.on('request', observeAssets);
+          try {
+            const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
+            await readyPhones(phones,h.host);
+            await tutorial.waitFor();
+            await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            await clearance('first tutorial entry before settled measure');
+            await h.host.waitForTimeout(duration.slow);
+            await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+            await capture('wok-kaki-tutorial');
+            await resizeViewport(h.host, { width: switchWidth, height: switchWidth * 1080 / 1920 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
+            const strip = h.frameStrip(`tutorial-to-kitchen-chip-clearance-${String(switchWidth)}`, h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
+              if (index === 1) {
+                await press(leader.getByRole('button', { name: 'Skip tutorial', exact: true }), async () => !await tutorial.isVisible());
+              }
+              await clearance(`switch frame ${String(index)} before clock step`);
+              await budgetStep(h, 'clock.runFor blocked (100 ms)', () => h.host.clock.runFor(100), 15000);
+              await clearance(`switch frame ${String(index)}`);
+            } });
+            await strip; await until(async () => !await tutorial.isVisible(), 'kitchen');
+            await settleChip();
+            await capture('wok-kaki-kitchen');
+            const chip=h.host.locator('.room-code-chip:not([data-outgoing])');
+            const rect=await chip.boundingBox();assert.ok(rect);
+            // D-461 places the compact code in the right HUD column.
+            const scale=1280/1920;
+            // Both sides are rounded to 1/64 px before comparing: an allowance of at most 1/64 px, as R-04 uses (-1/64).
+            // The 1280 slot edge (1243.333…) is not representable; the measured excess was 4e-5 px of float noise.
+            const lu=(/** @type {number} */ v)=>Math.round(v*64)/64;
+            assert.ok(lu(rect.x)>=lu(ROOM_SLOT.x*scale) && lu(rect.y)>=lu(ROOM_SLOT.y*scale) && lu(rect.x+rect.width)<=lu((ROOM_SLOT.x+ROOM_SLOT.width)*scale) && lu(rect.y+rect.height)<=lu((ROOM_SLOT.y+ROOM_SLOT.height)*scale),`Kitchen chip stays in the right HUD column: chip ${JSON.stringify(rect)}, slot ${JSON.stringify({x:ROOM_SLOT.x*scale,y:ROOM_SLOT.y*scale,right:(ROOM_SLOT.x+ROOM_SLOT.width)*scale,bottom:(ROOM_SLOT.y+ROOM_SLOT.height)*scale})}`);
+            if (switchWidth === 1920) {
+              // Only the first width drives the full idle round; both retain chip checks.
+              const startedAt = Date.now();
+              const advancedMs = await driveRoundClock(h, async () => await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible(), 220000);
+              const wallMs = Date.now() - startedAt;
+              await writeFile(`${h.evidence}/perf023-round-clock.json`, JSON.stringify({ width: switchWidth, advancedMs, wallMs,
+                realMsPerSimulatedSecond: advancedMs > 0 ? wallMs / (advancedMs / 1000) : null,
+                maxAdvanceMs: 220000, wallBudgetMs: 900000, roundSeconds: 210 }, null, 2));
+            }
+          } finally {
+            for (const page of [h.host, ...phones]) page.off('request', observeAssets);
+            const requests = await Promise.all(pendingRequests);
+            const assetRequests = requests.filter(request => request.unexpected);
+            await writeFile(`${h.evidence}/perf023-requests-${String(switchWidth)}.json`, JSON.stringify({ requests, unexpected: assetRequests }, null, 2));
+            await h.check('PERF-023 zero unexpected app-origin requests from tutorial to results', () => { assert.deepEqual(assetRequests, [], `App fault PERF-023 requests: ${assetRequests.map(request => `${request.phase}: ${request.url}`).join(', ')}`); });
+          }
+          if (switchWidth === 1920) await h.shot(`production-round-end-${String(switchWidth)}`);
+
         } else {
           const first = game === 'peek-poker' ? '.pp-table[data-phase="memorise"]' : '.rz-question';
           await h.host.locator(first).waitFor();
@@ -184,7 +230,7 @@ export default async function productionChip(h) {
             await h.host.emulateMedia({ reducedMotion: 'reduce' }); await capture('rabakz-chip-reduced-motion');
           }
         }
-      }, game === 'rabakz' ? 120000 + 10 * 45000 : 240000);
+      }, game === 'rabakz' ? 120000 + 10 * 45000 : game === 'tabao-rush' ? (switchWidth === 1920 ? 1020000 : 240000) : 240000);
     }
   } catch (error) { failed = true; throw error; }
   finally { if (!failed) await budgetStep(h, 'cleanup clock.resume', () => h.host.clock.resume(), 5000); }

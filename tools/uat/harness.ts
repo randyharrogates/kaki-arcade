@@ -423,12 +423,12 @@ export class Harness {
     if (total > this.maxBytes) throw new Error(`Evidence size ${(total / 1048576).toFixed(2)} MB exceeds --max-mb ${String(this.maxBytes / 1048576)}; reduce captures or raise --max-mb`);
   }
   async save(status = 'running', error?: unknown) {
-    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures, softFailures: this.softFailures, independentFailures: this.independentFailures };
+    const meta = { status, ...(error ? { error: errorMessage(error) } : {}), engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures, softFailures: this.softFailures, independentFailures: this.independentFailures };
     await writeFile(join(this.evidence, 'REPORT.md'), reportSkeleton(this.slice, this.screenshots, meta).replace(
       'Automated execution only.',
       `Host browser: ${this.engines?.host.engine ?? 'unrecorded'} ${this.engines?.host.version ?? ''}\nPhone browser: ${this.engines?.phone.engine ?? 'unrecorded'} ${this.engines?.phone.version ?? ''}\n\n${this.coverage ? `${this.coverage}\n\n` : ''}Automated execution only.`));
     const files = await this.fileSizes();
-    const manifest = { slice: this.slice, status, ...(error ? { error: errorMessage(error) } : {}), ...meta, screenshots: this.screenshots, files, totalBytes: 0, maxBytes: this.maxBytes };
+    const manifest = { slice: this.slice, ...meta, screenshots: this.screenshots, files, totalBytes: 0, maxBytes: this.maxBytes };
     files.push({ file: 'run.json', bytes: 0 });
     for (let i = 0; i < 5; i++) {
       const own = files.at(-1); if (own) own.bytes = Buffer.byteLength(JSON.stringify(manifest, null, 2) + '\n');

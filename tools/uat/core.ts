@@ -156,6 +156,8 @@ export async function prepareEvidence(root: string, slice: string, out: string) 
   return folder;
 }
 export interface ReportMetadata {
+  status?: string;
+  error?: string;
   softFailures?: { label: string; step: string; error: string; screenshots: string[] }[];
   independentFailures?: { step: string; error: string }[];
   roomFailures?: { console: unknown[]; requests: unknown[]; websockets?: unknown[] }[];
@@ -175,6 +177,8 @@ export function reportSkeleton(slice: string, shots: string[], meta?: ReportMeta
   for (const e of meta?.errors ?? []) if (e.expected) { const key = e.page + ': ' + e.text; counts.set(key, (counts.get(key) ?? 0) + 1); }
   return `# ${safeName(slice)} UAT evidence
 
+Status: **${meta?.status ?? 'unrecorded'}**
+
 Automated execution only. Visual review and acceptance decisions are pending.
 
 Command: \`${meta?.command ?? ''}\`
@@ -183,7 +187,7 @@ Viewports: ${meta?.viewports.join(', ') ?? ''}
 
 | Timing | ms | Status |
 |---|---:|---|
-${[...(meta?.steps ?? []), ...(meta?.joins ?? []).map(j => ({ ...j, status: 'joined' }))].map(t => `| ${t.name} | ${t.ms.toFixed(1)} | ${t.status} |`).join('\n')}
+${[...(meta?.steps ?? []), ...(meta?.joins ?? []).map(j => ({ ...j, status: 'joined' })), ...(meta?.error ? [{ name: `Fatal / aborted: ${meta.error.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>')}`, ms: 0, status: 'failed' }] : [])].map(t => `| ${t.name} | ${t.ms.toFixed(1)} | ${t.status} |`).join('\n')}
 
 Attempt counts (above 1 are retries; flags also mark 0 presses and click timeouts):
 ${(meta?.steps ?? []).flatMap(step => Object.entries(step.notes ?? {}).map(([key, count]) => `- ${step.name}: ${key}: ${String(count)}${key.includes('click timeouts') ? (count >= 1 ? ' — click did not complete, retried' : '') : count === 0 && key.includes('presses') ? ' — no press needed, already in state' : count > 1 ? ' — retried' : ''}`)).join('\n') || 'None'}
@@ -192,7 +196,7 @@ Soft check failures:
 ${meta?.softFailures?.length ? meta.softFailures.map(f => `- ${f.step} — ${f.label}: ${f.error}\n  Evidence: ${f.screenshots.map(file => `[${file}](${file})`).join(', ') || 'No screenshot available'}`).join('\n') : 'None'}
 
 Independent step failures:
-${meta?.independentFailures?.length ? meta.independentFailures.map(f => `- ${f.step}: ${f.error}`).join('\n') : 'None'}
+${[...(meta?.independentFailures ?? []).map(f => `- ${f.step}: ${f.error}`), ...(meta?.error ? [`- Fatal / aborted: ${meta.error}`] : [])].join('\n') || 'None'}
 
 Room creation failure diagnostics (console, pairing requests and WebSockets, including timing):
 ${meta?.roomFailures?.length ? JSON.stringify(meta.roomFailures, null, 2) : 'None'}

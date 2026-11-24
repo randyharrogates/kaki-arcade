@@ -5,7 +5,7 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
+import { access, writeFile } from 'node:fs/promises';
 import { countUpDuration, STAGGER_MS } from '../../packages/ui/src/index';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -16,11 +16,18 @@ export default async function fullMatch(h) {
   // RZ-012 requires teams for the seven-to-eight-player match, regardless of the flag.
   const teams = h.maxPhones === 8;
   /** @typedef {{at: number, seq: number, actorSeat: number, leaderSeat: number | null, accepted: boolean, reason: 'started' | 'not-leader' | 'too-few-players' | 'settings-blocked' | 'player-count' | 'invalid-teams', teamCount: number, players: import('../../apps/web/src/team-setup').TeamSetupView['players']}} TeamReceipt */
-  await h.host.addInitScript(() => {
+  await h.host.addInitScript((multiplayer) => {
     /** @type {TeamReceipt[]} */ const receipts = [];
     Reflect.set(window, 'r08TeamReceipts', receipts);
     /** @type {unknown[]} */ const pressReceipts = [];
     Reflect.set(window, 'r08PressReceipts', pressReceipts);
+    Reflect.set(window, 'r08AnswerTimes', []);
+    if (multiplayer) Reflect.set(globalThis, '__kakiSoak', (/** @type {{kind:string,inputs:{actions:{control:string,player:string,value?:string|number,receivedAt?:number}[]}}} */ event) => {
+      if (event.kind !== 'step') return;
+      /** @type {unknown} */ const rawTimes = Reflect.get(window, 'r08AnswerTimes');
+      const times = /** @type {{player:string, at:number, value:unknown}[]} */ (rawTimes);
+      for (const action of event.inputs.actions) if (action.control === 'answer' && action.receivedAt !== undefined) times.push({ player: action.player, at: action.receivedAt, value: action.value });
+    });
     /** @type {unknown} */ const capturedPrevious = Reflect.get(globalThis, '__kakiSoakPressReceipt');
     const previous = /** @type {((receipt: unknown) => void) | undefined} */ (capturedPrevious);
     Reflect.set(globalThis, '__kakiSoakPressReceipt', (/** @type {unknown} */ receipt) => {
@@ -29,7 +36,7 @@ export default async function fullMatch(h) {
       previous?.(receipt);
     });
     Reflect.set(globalThis, '__kakiTeamStartReceipt', (/** @type {TeamReceipt} */ receipt) => { receipts.push(receipt); });
-  });
+  }, h.maxPhones === 8);
   const receipts = () => h.host.evaluate(() => {
     /** @type {unknown} */ const captured = Reflect.get(window, 'r08TeamReceipts');
     return /** @type {TeamReceipt[]} */ (captured);
@@ -265,7 +272,7 @@ export default async function fullMatch(h) {
     const wire = await Promise.all(phones.map(phone => phone.evaluate(() => ({
       sent: /** @type {unknown} */ (Reflect.get(window, 'r08Sent')), received: /** @type {unknown} */ (Reflect.get(window, 'r08Private')),
     }))));
-    const hostReceipts = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, 'r08PressReceipts')));
+    const hostReceipts = await h.host.evaluate(() => /** @type {unknown} */ (/** @type {unknown} */ (Reflect.get(window, 'r08PressReceipts'))));
     throw new Error(`R-08 Start failed: ${error instanceof Error ? error.message : String(error)}; all team-Start receipts=${JSON.stringify(await receipts())}; host press/drop receipts=${JSON.stringify(hostReceipts)}; phone wire (seat order)=${JSON.stringify(wire)}`, { cause: error });
   }
   if (teams) {
@@ -359,13 +366,77 @@ export default async function fullMatch(h) {
       await click(wrong); await until(async () => (await view()).phase === 'reveal' || (await view()).players[0]?.lockedOut === true, 'wrong acknowledgement');
       if (h.maxPhones === 8) {
         await leader.getByText('Locked out', { exact: true }).waitFor(); await secrecy(await view()); await shots('lock-out');
+        const secondWrong = q.options.find(option => option !== right && option !== wrong); assert.ok(secondWrong);
+        const remainingPhones = phones.slice(1, -1);
+        const lastPhone = phones.at(-1); assert.ok(lastPhone);
+        const lastWrong = q.options.find(option => option !== right && option !== wrong && option !== secondWrong); assert.ok(lastWrong);
+        // Queue all other turns on the paused host before one simulation frame.
+        const before = await h.host.evaluate(() => {
+          /** @type {unknown} */ const raw = Reflect.get(window, 'r08PressReceipts');
+          return (/** @type {unknown[]} */ (raw)).length;
+        });
+        await Promise.all(remainingPhones.map(phone => phone.getByRole('button', { name: secondWrong, exact: true }).click()));
+        await h.until(() => h.host.evaluate(({ before, count }) => {
+          /** @type {unknown} */ const raw = Reflect.get(window, 'r08PressReceipts');
+          const receipts = /** @type {{stage:string}[]} */ (raw);
+          return receipts.slice(before).filter(r => r.stage === 'host-forward').length >= count;
+        }, { before, count: remainingPhones.length }), { label: 'RZ-006 middle answers reach host-forward', stepMs: 1, timeoutMs: 10000 });
+        await phaseWait(h, async () => {
+          const applied = await view();
+          return applied.phase === 'question' && applied.players.slice(1, 7).every(p => p.lockedOut && p.answered) && applied.wrong.includes(q.options.indexOf(secondWrong));
+        }, 'RZ-006 middle wrong answers applied', 16, 10000);
+        await h.check('RZ-006 leader remains locked before final turn', async () => {
+          assert.equal((await view()).players[0]?.lockedOut, true, 'RZ-006 still locked while the last player has not answered');
+          assert.equal(await leader.getByRole('button', { name: right, exact: true }).count(), 0, 'Locked player cannot answer again');
+        });
+        await lastPhone.getByRole('button', { name: lastWrong, exact: true }).click();
+        await until(async () => (await view()).players.every(p => !p.lockedOut), 'RZ-006 all turns unlock players');
+        await h.check('RZ-006 all-turns unlock observed', async () => { assert.ok((await view()).players.every(p => !p.lockedOut)); });
+        await leader.getByRole('button', { name: right, exact: true }).waitFor();
+        await shots('all-turns-unlocked');
         winner = 1; const other = phones[1]; assert.ok(other); await other.getByRole('button', { name: right, exact: true }).click();
       } else { winner = -1; await shots('lock-out-solo-first-wrong'); }
     } else if (round === 4) { winner = -1; }
     else if (round === 5) { await click('Skip'); winner = -1; }
-    else await click(right);
+    else if (round === 1 && h.maxPhones === 8) {
+      await h.host.evaluate(() => Reflect.set(window, 'r08AnswerTimes', []));
+      const second = phones[2]; assert.ok(second);
+      /** @param {number} seat */
+      const forwarded = async seat => h.until(() => h.host.evaluate(seat => {
+        /** @type {unknown} */ const raw = Reflect.get(window, 'r08PressReceipts');
+        const receipts = /** @type {{stage:string,seat:number,message?:{data?:{control?:string}}}[]} */ (raw);
+        return receipts.some(r => r.stage === 'host-forward' && r.seat === seat && r.message?.data?.control === 'answer');
+      }, seat), { label: `RZ-006 seat ${String(seat)} answer host-forward`, stepMs: 1, timeoutMs: 10000 });
+      await leader.getByRole('button', { name: right, exact: true }).click();
+      await forwarded(1);
+      await h.host.clock.runFor(16);
+      await h.until(() => h.host.evaluate(() => {
+        /** @type {unknown} */ const raw = Reflect.get(window, 'r08AnswerTimes');
+        return (/** @type {{player:string}[]} */ (raw)).some(t => t.player === 'seat-1');
+      }), { label: 'RZ-006 first correct answer applied', stepMs: 1, timeoutMs: 10000 });
+      await h.host.clock.runFor(130);
+      await h.check('D-468 question remains open between correct answers', async () => { assert.equal((await view()).phase, 'question'); });
+      await second.getByRole('button', { name: right, exact: true }).click();
+      await forwarded(3);
+      await h.host.clock.runFor(16);
+    } else await click(right);
     await until(async () => (await view()).phase === 'reveal', 'reveal');
     current = await view();
+    if (round === 1 && h.maxPhones === 8) await h.check('RZ-006 / D-468 host-time tie awards both correct answers', async () => {
+      const times = await h.host.evaluate(() => {
+        /** @type {unknown} */ const raw = Reflect.get(window, 'r08AnswerTimes');
+        return /** @type {{player:string,at:number,value:unknown}[]} */ (raw);
+      });
+      const first = times.find(t => t.player === 'seat-1'); const second = times.find(t => t.player === 'seat-3');
+      assert.ok(first && second, `Missing applied host timestamps: ${JSON.stringify(times)}`);
+      const gap = Math.abs(first.at - second.at);
+      await writeFile(`${h.evidence}/rz006-host-times.json`, JSON.stringify({ times, gapMs: gap, players: current.players }, null, 2));
+      assert.ok(gap > 0 && gap <= 250, `Host receive gap ${String(gap)} ms exceeds tie window`);
+      const tied = current.players.filter(p => p.name === names[0] || p.name === names[2]);
+      assert.equal(tied.length, 2); assert.ok(tied.every(p => p.gained > 0), 'App fault RZ-006: both tied answers must score');
+      assert.equal(tied[0]?.gained, tied[1]?.gained);
+
+    });
     // D-349: awards include falling worth, wrong/skip costs, streak and final doubling.
     // Accumulate public deltas rather than assuming every correct answer earns full worth.
     for (const p of current.players) {
@@ -381,7 +452,7 @@ export default async function fullMatch(h) {
       assert.equal(await h.host.locator('.rz-block:not([inert]) .rz-double-chip').innerText(), 'Double points');
       await shot('final-question-reveal-double-points-tv');
     }
-    if (round === 1) { await strip('reveal'); await shots('reveal'); }
+    if (round === 1) { await strip('reveal'); await shots('reveal'); if (h.maxPhones === 8) { await shot('host-time-tied-correct-answers-tv'); for (const [index, phone] of phones.entries()) await shot(`host-time-tied-correct-answers-phone-${String(index + 1)}`, phone); } }
     if (round === 5) {
       await until(async () => (await view()).phase === 'scoreboard', 'five-question scoreboard');
       if (teams) assert.equal(await h.host.locator('.rz-team-panel').count(), (await view()).teamScores.length);
