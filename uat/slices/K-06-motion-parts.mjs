@@ -118,7 +118,7 @@ export default async function motionParts(h) {
         },mode);
         await h.check('CTRL-007 enabled status',async()=>{
           const want=mode==='tilt-enable'?'Tilt on.':'Shake on.';
-          await phone.locator('.ka-motion-status').filter({hasText:want}).waitFor({timeout:1000}).catch(()=>{});
+          await phone.locator('.ka-motion-status').filter({hasText:want}).waitFor({timeout:1000}).catch(()=>undefined);
           assert.equal(await phone.locator('.ka-motion-status').innerText(),mode==='tilt-enable'?'Tilt on.':'Shake on.');
         });
         await h.check('CTRL-003 emulated sensor reaches host',async()=>h.until(()=>h.host.evaluate(({tilt,angle})=>{
