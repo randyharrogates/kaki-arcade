@@ -2,6 +2,19 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — Rabakz fact graph built on its branch (not merged)
+
+- Story R3, R-24 to R-30, on `issue/R-24-fact-graph` (RZ-027, RZ-028, RZ-029, RZ-036; D-500 to D-520):
+  - a fact graph kept as plain files (`content/rabakz/facts/`), with a manifest of the 2,734 base questions that the build protects;
+  - fact build checks;
+  - search tools with local MiniLM embeddings and calibrated thresholds;
+  - question intake with source, repeat, wrong-option, Wikidata and verdict gates;
+  - seeded sampling with an exact error bound;
+  - audit and stats;
+  - the `/rabakz-write` runbook;
+  - light facts for 278 of the 392 base in-house questions.
+- The generated bank is byte-identical to main's. Waiting for Randy's check before merge (D-503).
+
 ## 2026-11-24 — batch 6 UAT on main; tracker brought up to date
 
 - Tracker: PLAT-005, PP-022, NET-002 and CTRL-008 marked done on batch 6 evidence (C-08, P-07, T-09; X-21, X-23); TR-036 is merged with T-36, UAT pending; NFR-REL is in progress (soak code and tests exist; the C-112 soak has not run); stale notes corrected for CTRL-003, CTRL-008, CTRL-009, NET-001, NET-002, NFR-A11Y, PERF-001, PERF-002, PERF-010 and TR-057; Wok Kaki rows that rely on T-19 and CTRL-001, -002, -003 and -007 await batch 7 (NN-7, NFR-DOC).
