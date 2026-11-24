@@ -290,6 +290,8 @@ export default async function fullMatch(h) {
   /** @type {string[]} */
   const questionIds = [];
   const expected = new Map(names.map(name => [name, 0]));
+  /** @type {number[]} */
+  let expectedTeams = [];
   /** @type {import('playwright').Page | undefined} */
   let joiner;
   for (let round = 1; round <= 10; round++) await h.step(`Question ${String(round)}: privacy, inputs, reveal and scores`, async () => {
@@ -387,7 +389,15 @@ export default async function fullMatch(h) {
         }, 'RZ-006 middle wrong answers applied', 16, 10000);
         await h.check('RZ-006 leader remains locked before final turn', async () => {
           assert.equal((await view()).players[0]?.lockedOut, true, 'RZ-006 still locked while the last player has not answered');
-          assert.equal(await leader.getByRole('button', { name: right, exact: true }).count(), 0, 'Locked player cannot answer again');
+          // Disabled answer controls stay mounted. The leader's view does not change
+          // until the last player's turn, so this asserts the steady locked state.
+          const enabledAnswer = leader.getByRole('button', { name: right, exact: true, disabled: false });
+          await h.until(async () => (await view()).players[0]?.lockedOut === true &&
+            await leader.getByRole('button', { name: secondWrong, exact: true, disabled: true }).count() === 1, {
+            label: 'RZ-006 locked player cannot answer before final turn', stepMs: 16, timeoutMs: 2000,
+          });
+          assert.equal((await view()).players[0]?.lockedOut, true, 'RZ-006 remains locked after phone delivery');
+          assert.equal(await enabledAnswer.count(), 0, 'Locked player cannot answer again');
         });
         await lastPhone.getByRole('button', { name: lastWrong, exact: true }).click();
         await until(async () => (await view()).players.every(p => !p.lockedOut), 'RZ-006 all turns unlock players');
@@ -448,6 +458,23 @@ export default async function fullMatch(h) {
     } else assert.ok(current.players.every(p => p.gained <= 0), 'No correct answer earns no positive award');
     assert.equal(current.correct, q.options.indexOf(right));
     for (const p of current.players) assert.equal(p.score, expected.get(p.name) ?? 0, `Score for ${p.name}, question ${String(round)}`);
+    if (teams) {
+      // RZ-007: each wrong press costs the team 50, independently floored.
+      // RZ-012: tied team-mates earn only the largest award once (rule details).
+      if (round === 1) expectedTeams = current.teamScores.map(() => 0);
+      expectedTeams = expectedTeams.map((total, team) => {
+        const members = current.players.filter(p => p.team === team);
+        const wrongCount = members.reduce((sum, p) => sum + (p.answers ?? []).filter(pick => pick !== current.correct).length, 0);
+        const award = Math.max(0, ...members.filter(p => current.winners.some(w => w.id === p.id))
+          .map(p => {
+            // The driven leader wins 1–3 and 7–10; every other winner wins once.
+            const streak = p.name === names[0] ? (round <= 3 ? round : round - 6) : 1;
+            return (current.worth + (streak >= 3 ? 50 : 0)) * (round === 10 ? 2 : 1);
+          }));
+        return Math.max(0, total - 50 * wrongCount) + award;
+      });
+      assert.deepEqual(current.teamScores, expectedTeams, `RZ-007 RZ-012 team totals, question ${String(round)}`);
+    }
     if (round === 10 && h.maxPhones === 8) {
       assert.equal(await h.host.locator('.rz-block:not([inert]) .rz-double-chip').innerText(), 'Double points');
       await shot('final-question-reveal-double-points-tv');
@@ -562,7 +589,7 @@ export default async function fullMatch(h) {
     assert.match(await h.host.locator('.rz-solo').innerText(), /(?:Best|best)/);
   } else if (teams) {
     const final = await view();
-    for (const team of final.teamScores.keys()) assert.equal(final.teamScores[team], final.players.filter(p => p.team === team).reduce((sum, p) => sum + p.score, 0));
+    assert.deepEqual(final.teamScores, expectedTeams, 'RZ-007 RZ-012 final team totals follow independent penalties and once-per-team awards');
   }
   await h.host.clock.resume();
 }
