@@ -2666,3 +2666,11 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
 - **Options:** hyphen; stagger (labels alternating above and below the counter, up to two tiles wide). Both keep the full name at 34 px. Neither costs anything against PERFORMANCE.md: both are prepared once per round, with no per-frame text.
 - **Reason:** stagger's bands cover the station art (pans, wok, sink, bin) that players use to find stations, and in versus they hide most of the counters. Hyphen keeps every station visible.
 - **Follow-up:** remove the stagger mode and the `?labels` switch, and give hyphenated labels a neighbour gap ("cumber" currently touches "Chop").
+
+**D-492 · 2026-11-25 · Claude** (rule 10; X-28 round 2): **lobby seat-card clearance is measured in two dimensions.**
+- **Context:** D-489 raised the lobby seat status to 34 px. On an eight-seat card (208.9 design px inside), the status line ("Connected" with its icon) and Remove cannot share a row. They now sit on different rows. `host-kick-layout.dom.test.ts` checked only `button.left − statusInk.right ≥ 5`, which assumed one row.
+- **Options:**
+  - shrink the status below 34, which D-489 forbids;
+  - drop the check, which loosens it;
+  - measure the same 5 px clearance on whichever axis separates the boxes.
+- **Choice:** the third. Status ink and the Remove button must be at least `space[5]` apart horizontally or vertically, and must never overlap. Every other PLAT-011 assertion is unchanged.
