@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Fixed storage on publication and animation paths (PERF-001). */
+import { floorTagPiece } from './floor-tags';
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { Sprite, Texture, type Container } from 'pixi.js';
 import { ON_COLOUR, PLAYER_COLOURS } from '../../../packages/ui/src/colour';
@@ -35,6 +36,8 @@ export function targetPlaque(level:Level,tile:number,versusPrepared=!!level.kitc
   const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,versusPrepared));
   if(name||twist){
     const word=name||(twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':'Sabo hatch');
+    // Floor names do not move the station-owned interaction frame.
+    if(floorTagPiece(level,tile))return undefined;
     const layout=plaqueNameLayout(level,tile,word,kitchenFit(level.width,level.height,versusPrepared).scale);
     return {top:PLAQUE_Y+layout.top,height:layout.height};
   }

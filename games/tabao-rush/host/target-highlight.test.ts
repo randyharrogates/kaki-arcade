@@ -1,3 +1,4 @@
+import { floorTagPiece, floorTags, floorTagLayout } from './floor-tags';
 import { stationLabel } from '../src/rules/route';
 import { transformedCanvas } from './text-canvas.fixture';
 /* eslint-disable @typescript-eslint/no-empty-function -- Instrumented Node renderer stubs. */
@@ -267,15 +268,16 @@ it('preserves glyph restoration throughout an exit (TR-021, PERF-001)',()=>{
   highlights.render(8,false);expect(text.visible).toBe(false);expect(canvases).toHaveLength(count);
 });
 
-it('selects prepared pantry word and stock ink for every stock value without raster or upload work (PERF-001)',()=>{
+it('uses the no-plaque frame and no restoration for tagged pantry at every stock value (PERF-001)',()=>{
   const level=required(ARENAS.map(compileLevel).find(l=>l.twists?.some(t=>t.kind==='shared-pantry')));
   const {view,highlights,canvases}=setup([level]),twist=required(level.twists?.find(t=>t.kind==='shared-pantry')),tile=required(twist.tiles?.[0]);
   const count=canvases.length;
   for(let stock=0;stock<=4;stock++){
     const before=metrics.writes;
     highlights.update({...view,level,tick:stock,pantry:{ingredient:stock,plates:stock,refillAt:0},cooks:[{...required(view.cooks[0]),targetTile:tile}]},true);
-    expect(required(highlights.textSprites[0]).visible).toBe(true);
-    expect(highlights.observations[0]).toMatchObject({plaque:true,tile});
+    expect(required(highlights.textSprites[0]).visible).toBe(false);
+    expect(highlights.observations[0]).toMatchObject({plaque:false,tile});
+    expect(required(highlights.sprites[0]).texture).toBe(highlights.variants[2]?.[0]?.[0]);
     expect(canvases).toHaveLength(count);expect(metrics.writes).toBeGreaterThan(before);
   }
 });
@@ -291,15 +293,21 @@ it('uses P for hawker-wok-line pass counter 37, without a phantom frame or Sabo 
 });
 it('ties plaque rectangles and label origins to the panel layout (TR-021)',()=>{
   for(const level of [...LEVELS,...ARENAS].map(compileLevel))for(let tile=0;tile<level.tiles.length;tile++){
-    const plaque=targetPlaque(level,tile);if(!plaque)continue;
+    const plaque=targetPlaque(level,tile);if(!plaque&&!floorTagPiece(level,tile))continue;
     const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,true));
     {const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile)||(twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':'Sabo hatch');const rectangles:{top:number;height:number}[]=[];const ys:number[]=[];
       const context=(fit:number)=>transformedCanvas({font:'',fillRect(_x:number,y:number,_w:number,height:number){rectangles.push({top:y,height});},fillText(_word:string,_x:number,y:number){ys.push(y);},measureText(){return {width:10};}},fit);
       const ctx=context(kitchenFit(level.width,level.height,!!level.kitchenIds?.length).scale);
       drawPlaque(ctx,level,tile,name,PLAQUE_Y,!!level.kitchenIds?.length);
-      expect(plaque).toEqual(rectangles[0]);
+      if(floorTagPiece(level,tile)){
+        const size=Math.ceil(34/kitchenFit(level.width,level.height,true).scale);
+        expect(plaque).toBeUndefined();
+        expect(rectangles).toHaveLength(floorTags(level,tile,size).length*2);
+      }else expect(plaque).toEqual(rectangles[0]);
       ys.length=0;drawPlaque(context(kitchenFit(level.width,level.height,false).scale),level,tile,'Test',0);
-      expect(ys[0]).toBe(34-13);}
+      const size=Math.ceil(34/kitchenFit(level.width,level.height,false).scale);
+      if(floorTagPiece(level,tile)){expect(ys).toHaveLength(floorTags(level,tile,size).length);if(ys.length)expect(ys[0]).toBe(floorTagLayout(level,tile,size).baseline-PLAQUE_Y);}
+      else expect(ys[0]).toBe(34-13);}
   }
 });
 it('keeps baked restoration registered at scale 1 throughout enter and exit (TR-021)',()=>{

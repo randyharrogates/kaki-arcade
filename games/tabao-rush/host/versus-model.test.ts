@@ -1,3 +1,4 @@
+import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { tvHudPlacement } from './content-bounds';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { TILE, DEPTH } from './model';
@@ -75,7 +76,7 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
     expect(row.colour).toBe(TEAM_THEMES[row.team===0?'red':'blue'].colour);
   }
   for(const piece of model.pieces.slice(0,model.count)){
-    expect(piece.depth).toBeCloseTo(versusProjectY(Math.floor(piece.tile/v.level.width)+1,v.level.height)*10+0.25);
+    expect(piece.depth).toBe(FLOOR_TAG_DEPTH);
     const plaque={x:piece.x,y:piece.y+VERSUS_PLAQUE_Y,width:TILE,height:55};
     const contentsBottom=piece.y+35,contentsGap=13;
     expect(plaque.y-contentsBottom).toBeGreaterThanOrEqual(contentsGap);

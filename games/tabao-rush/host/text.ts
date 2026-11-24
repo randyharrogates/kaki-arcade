@@ -8,6 +8,7 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
 import { fontStack } from '../../../packages/ui/src/type';
 import { TILE } from './model';
+import { floorTagPiece, floorTagLayout, floorTagStock } from './floor-tags';
 import { PLAQUE_Y } from './plaque-layout';
 import { isolatedTutorialCrate } from './crate-label';
 import type { Level } from '../src/rules/state';
@@ -32,6 +33,7 @@ export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:nu
  * Restoration paints only ink covered by each prepared frame stencil.
  */
 export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number) {
+  if(floorTagPiece(level,tile)){const l=floorTagLayout(level,tile,plaqueTypeLayout(fit).size);return {...l,baseline:l.baseline-PLAQUE_Y,top:l.top-PLAQUE_Y};}
   const layout=plaqueTypeLayout(fit),twoLines=!!NAME_BREAKS[name]||name.includes(' ');
   let width=layout.width-(name==='Cucumber'?space[8]:2*layout.inset);
   let x:number=layout.inset;
@@ -43,18 +45,20 @@ export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number)
   }
   const height=(!twoLines?1:2)*(layout.size+space[13]);
   const top=baseline-layout.size-(!twoLines?0:layout.size+space[13]);
-  return {x,width,baseline,top,height,rightInset:name==='Cucumber'?0:layout.inset};
+  return {x,width,baseline,top,height,rightInset:name==='Cucumber'?0:layout.inset,singleLine:false};
 }
 /** TR-052: stock uses the free row, or a side badge beside a two-line name. */
 export function pantryStockLayout(level:Level,tile:number,name:string,fit:number){
   const label=plaqueNameLayout(level,tile,name,fit),size=plaqueTypeLayout(fit).size;
+  if(floorTagPiece(level,tile))return {x:label.x+label.width-space[55],y:PLAQUE_Y+label.baseline,width:space[55],height:size+space[13],size};
   const twoLines=label.height>size+space[13],upper=PLAQUE_Y+label.baseline<=size;
   return {x:twoLines?TILE+space[5]:space[5],y:twoLines||!upper?size:space[89],width:space[55],height:size+space[13],size};
 }
 /** Identical prepared ink for the plaque and its frame restoration. */
 export function stationPlaqueText(ctx:CanvasRenderingContext2D,level:Level,tile:number,name:string,top:number,fit:number) {
   const layout=plaqueNameLayout(level,tile,name,fit);
-  nameText(ctx,name,layout.x,top+layout.baseline,layout.width,2,fit);
+  if(layout.singleLine){ctx.font=`${String(plaqueTypeLayout(fit).size)}px ${fontStack.body}`;condensedText(ctx,name,layout.x,top+layout.baseline,layout.width-(floorTagStock(level,tile)?space[55]:0));}
+  else nameText(ctx,name,layout.x,top+layout.baseline,layout.width,2,fit);
 }
 /** Whole-word wrapping with no smaller font fallback or vertical condensation. */
 export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,_minimum?:number,maxLines=Infinity,weight='normal'){

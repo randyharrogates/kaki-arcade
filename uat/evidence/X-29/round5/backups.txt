@@ -1,0 +1,16 @@
+docs/slices/X-29.md
+games/tabao-rush/host/label-modes.test.ts
+games/tabao-rush/host/panels.ts
+games/tabao-rush/host/target-highlight-constraints.test.ts
+games/tabao-rush/host/target-highlight.test.ts
+games/tabao-rush/host/target-highlight.ts
+games/tabao-rush/host/text.dom.test.ts
+games/tabao-rush/host/text.ts
+games/tabao-rush/host/versus-model.ts
+games/tabao-rush/host/x29-plaques.test.ts
+games/tabao-rush/host/x29-plaques.ts
+tools/assets/plaque-geometry.mjs
+tools/assets/test_arena_plaques.py
+tools/x29/capture.mjs
+games/tabao-rush/host/screen.test.ts
+games/tabao-rush/host/versus-model.test.ts
