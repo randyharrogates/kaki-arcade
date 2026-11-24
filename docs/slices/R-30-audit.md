@@ -137,3 +137,4 @@ Close-out: audit changes ready for independent review. Requests: resolve the sha
 R-29 assertion conflict. No git, install, pnpm verify or dependency changes.
 
 Review: clean (Claude reviewer, Opus, 2026-11-24, re-review of round 2; round 3 must-fixes checked by the integrator). Open: the loopback redirect test in source-page.test.ts could not run on 2026-11-24 because a long-running workerd (apps/signal wrangler dev) held ~18,000 sockets and every loopback connect failed with EADDRNOTAVAIL; a direct Node check before that showed fetch with redirect:manual returns the 302 and its Location without following. Re-run it in the final check.
+Resolved 2026-11-24 22:1x: after the stale workerd was stopped, source-page.test.ts passed 8/8 including the real loopback 302 test (uat/evidence/R-29-sampling/loopback-rerun-2026-11-24.log).
