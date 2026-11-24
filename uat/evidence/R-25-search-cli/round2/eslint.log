@@ -1,0 +1,39 @@
+17:49  5 users, load averages: 7.07 8.27 8.75
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/cli.test.ts
+  24:157  error  Unexpected empty async method 'wait'            @typescript-eslint/no-empty-function
+  25:185  error  Unsafe assignment of an `any` value             @typescript-eslint/no-unsafe-assignment
+  68:98   error  Async method 'embed' has no 'await' expression  @typescript-eslint/require-await
+  71:93   error  Async method 'embed' has no 'await' expression  @typescript-eslint/require-await
+  73:138  error  Unexpected empty async method 'wait'            @typescript-eslint/no-empty-function
+  73:144  error  Async method 'fetch' has no 'await' expression  @typescript-eslint/require-await
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/embeddings.test.ts
+  51:37   error  Async method 'embed' has no 'await' expression  @typescript-eslint/require-await
+  60:109  error  Async method 'embed' has no 'await' expression  @typescript-eslint/require-await
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/embeddings.ts
+  41:29  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/graph.ts
+  43:33  error  Unnecessary optional chain on a non-nullish value  @typescript-eslint/no-unnecessary-condition
+  43:78  error  Unnecessary optional chain on a non-nullish value  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/resolve.test.ts
+   7:137  error  Async method 'wait' has no 'await' expression           @typescript-eslint/require-await
+  20:54   error  Unsafe assignment of an `any` value                     @typescript-eslint/no-unsafe-assignment
+  27:36   error  Async arrow function 'sleep' has no 'await' expression  @typescript-eslint/require-await
+  40:59   error  Async arrow function has no 'await' expression          @typescript-eslint/require-await
+  40:75   error  Async method 'json' has no 'await' expression           @typescript-eslint/require-await
+  53:39   error  Async arrow function has no 'await' expression          @typescript-eslint/require-await
+  53:55   error  Async method 'json' has no 'await' expression           @typescript-eslint/require-await
+  53:105  error  Async arrow function has no 'await' expression          @typescript-eslint/require-await
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/resolve.ts
+  27:14  error  Returning an awaited promise is required in this context  @typescript-eslint/return-await
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/src/facts.ts
+  211:159  error  Invalid type "3" of template literal expression  @typescript-eslint/restrict-template-expressions
+
+✖ 21 problems (21 errors, 0 warnings)
+

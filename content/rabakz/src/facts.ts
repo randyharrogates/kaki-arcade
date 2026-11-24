@@ -11,7 +11,8 @@ export interface Entity {
 }
 export interface Relation {
   readonly inverse: string | null;
-  readonly objectType: string;
+  readonly objectType?: string | readonly string[];
+  readonly valueKind?: 'year' | 'number' | 'text';
   readonly wikidata: string | null;
   readonly volatile: boolean;
   readonly manyValued: boolean;
@@ -140,7 +141,7 @@ export function validateFacts(bank: readonly FactQuestion[], registry: FactsRegi
     report('base-missing', 'facts/base-manifest.json', `base question ${id} is missing (RZ-036)`, 'error', id);
   }
   const facts = new Map(registry.facts.map((f) => [f.id, f]));
-  const entities = new Set(registry.entities.map((e) => e.id));
+  const entities = new Map(registry.entities.map((e) => [e.id, e]));
   const uses = new Map<string, FactQuestion[]>();
   for (const q of bank) {
     const source = q.source;
@@ -172,8 +173,10 @@ export function validateFacts(bank: readonly FactQuestion[], registry: FactsRegi
     if (!SLUG_PATTERN.test(f.id)) report('fact-id-bad', file, 'fact id must match SLUG_PATTERN');
     const relation = registry.relations[f.p];
     const object = f.o;
-    const objectType = 'entity' in object ? registry.entities.find((e) => e.id === object.entity)?.type : object.kind;
-    if (relation && objectType !== undefined && objectType !== relation.objectType) report('fact-object-type', file, 'object type does not match relation objectType');
+    const objectType = 'entity' in object ? entities.get(object.entity)?.type : object.kind;
+    const allowed = relation ? (typeof relation.objectType === 'string' ? [relation.objectType] : relation.objectType ?? []) : [];
+    const matches = 'entity' in object ? relation?.valueKind === undefined && allowed.includes(objectType ?? '') : object.kind === (relation?.valueKind ?? (allowed.includes(object.kind) ? object.kind : undefined));
+    if (relation && (objectType !== undefined || ('entity' in object && relation.valueKind !== undefined)) && !matches) report('fact-object-type', file, 'object type does not match relation objectType');
     if (!relation) report('relation-unknown', file, `unknown relation ${f.p}`);
     const trusted = isBaseFact(f);
     if (!trusted) {
@@ -205,7 +208,7 @@ export function validateFacts(bank: readonly FactQuestion[], registry: FactsRegi
       const set = overuse.get(k) ?? new Set<string>(); set.add(q.id); overuse.set(k, set);
     }
   }
-  for (const [key, ids] of overuse) if (ids.size > 3) report('entity-overuse', 'src/questions', `${key} used by ${String(ids.size)} questions (cap 3)`, 'warning');
+  for (const [key, ids] of overuse) if (ids.size > ENTITY_CAP) report('entity-overuse', 'src/questions', `${key} used by ${String(ids.size)} questions (cap ${String(ENTITY_CAP)})`, 'warning');
   const claims = new Map<string, { fact: Fact; object: string }[]>();
   const reported = new Set<string>();
   for (const b of registry.facts) {
@@ -227,3 +230,5 @@ export function validateFacts(bank: readonly FactQuestion[], registry: FactsRegi
   }
   return problems;
 }
+
+export const ENTITY_CAP = 3;

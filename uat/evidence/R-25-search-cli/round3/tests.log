@@ -1,0 +1,13 @@
+17:58  5 users, load averages: 7.41 7.12 7.84
+COMMAND: ['pnpm', 'exec', 'vitest', 'run', 'content/rabakz/scripts/facts/similarity.test.ts', 'content/rabakz/scripts/facts/embeddings.test.ts', 'content/rabakz/scripts/facts/resolve.test.ts', 'content/rabakz/scripts/otdb-map.test.ts', 'content/rabakz/scripts/facts/cli.test.ts', 'content/rabakz/src/validate.test.ts', 'content/rabakz/src/build.test.ts', 'content/rabakz/scripts/build.test.ts', '--exclude', '**/*.dom.test.ts']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+
+ Test Files  8 passed (8)
+      Tests  197 passed (197)
+   Start at  17:58:33
+   Duration  5.18s (transform 378ms, setup 0ms, import 1.81s, tests 5.42s, environment 1ms)
+
+
+EXIT CODE: 0

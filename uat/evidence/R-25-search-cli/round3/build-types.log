@@ -1,0 +1,4 @@
+17:58  5 users, load averages: 7.38 7.12 7.84
+COMMAND: ['pnpm', 'exec', 'tsc', '-b', 'tsconfig.build.json']
+
+EXIT CODE: 0

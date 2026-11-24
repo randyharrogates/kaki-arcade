@@ -252,8 +252,9 @@ export interface RunResult {
 export function runBuild(paths: Paths, options: { readonly strict?: boolean } = {}): RunResult {
   let result: BuildResult;
   try {
-    if (realpathSync(paths.facts) === realpathSync(packagePaths().facts) && readFacts(paths.facts).manifest.count !== 2734) throw new Error('real bank base manifest count must be 2,734');
-    result = buildFromDisk(paths);
+    const input = readInput(paths);
+    if (realpathSync(paths.facts) === realpathSync(packagePaths().facts) && input.facts.manifest.count !== 2734) throw new Error('real bank base manifest count must be 2,734');
+    result = buildBank(input);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return { code: 1, text: `Rabakz bank not built: ${reason}\n` };

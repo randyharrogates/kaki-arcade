@@ -238,3 +238,41 @@ Conflicts check each relation and its inverse independently of that side's manyV
 setting. Value comparisons use the normalised value and ignore kind; object typing is
 checked separately. Whole-bank builders require facts; `buildSnippet` is for isolated
 source tests only.
+
+## Fact-graph tools
+
+Authoring tools implement RZ-028. Run from this package using `pnpm facts:<command>`;
+append `--json` for machine-readable output. They never run in the build or Vite.
+The current base bank has no graph mappings until R-28; empty coverage and an explanation
+with `fact: null` are expected for unmapped questions. Similarity searches every question,
+including OTDB, independently of graph coverage.
+
+| Command | Example | Result |
+|---|---|---|
+| coverage | `pnpm facts:coverage --category geography --entity-type city` | Used facts, entity question counts against cap 3, and unused entities. Optional `--seeds entities.json` adds a JSON array of `{id,label,aliases,type}` nodes to the gaps. |
+| resolve | `pnpm facts:resolve "Canberra"` | Local ids, labels and aliases first; otherwise English Wikidata search. Requests use `KakiArcadeRabakzTools/0.1` and start at most once a second per domain. |
+| check-fact | `pnpm facts:check-fact Australia capital Canberra` | `exists`, `inverse-exists`, `conflict` or `new`, plus fact and question ids. Labels and aliases canonicalise to entity ids; ambiguous names fail. |
+| similar | `pnpm facts:similar "Capital of Australia?" --answer "Canberra" --option "Canberra" --option "Sydney" --option "Perth" --option "Darwin" --k 5` | Overall verdict across the whole bank plus ranked matches with cosine, overlap and answer-leak. All flagged matches are included regardless of `k`. An explicit `--answer` is required with repeatable `--option` values; commas remain part of an option. Without an answer the query embeds the prompt alone. |
+| explain | `pnpm facts:explain otdb-02cf85bdbca8` | Question, mapped fact, source quotes, available batch verdicts from `facts/verdicts/*.jsonl` and neighbouring facts. Unknown ids fail. |
+| distractors | `pnpm facts:distractors fact-000123 --n 6` | Deterministically sorted entities of the answer's exact type, excluding every true object on either direction of the relation. Requires a mapped entity-valued fact. |
+| calibrate | `pnpm facts:calibrate --out .facts-cache/calibration.json` | Every unordered bank pair; every overlap/reverse or answer-leak pair with its cosine, plus prompts for scores ≥0.75 (including all ≥0.80), cosine histogram and counts of the current bank's overlap/reverse matches at 0.75, 0.80 and 0.95. Writes the report as JSON. |
+
+Starting thresholds are named constants in `scripts/facts/thresholds.ts` (D-509): cosine **≥0.95
+rejects**; **≥0.80 reviews**; a shared overlap/reverse match or answer-leak (a normalised answer of at least 3 characters in the other prompt as whole words) also reviews; other pairs are
+`ok`. The shared OTDB check retains its thresholds: same answer with Jaccard overlap ≥0.5,
+or ≥0.3 with the same option set, plus reverse-answer matching. The cosine bands and answer-leak follow the integrator’s real-bank calibration in D-509.
+
+MiniLM is loaded only on an explicit similarity or calibration command through dynamic
+`import()`. It uses `Xenova/all-MiniLM-L6-v2`, fp32 weights, mean pooling and unit normalisation, with
+remote model downloads disabled. Provision the model separately in `.facts-cache/models/`.
+Bank vectors live in `.facts-cache/embeddings.<URL-encoded-model>.json`, keyed by SHA-256 of
+`promptKey(prompt) + "\n" + optionKey(answer)`. Unchanged text reuses its vector. Unit tests
+use deterministic fake embeddings and recorded HTTP fixtures; they never download models
+or contact Wikidata. No LLM calls are made.
+
+Relations may declare `valueKind: "year" | "number" | "text"` independently of their entity
+`objectType`. `objectType` accepts a single type or a list; `located-in` accepts place, city
+and country. Legacy value-kind `objectType` declarations remain supported. A mismatched
+value still raises `fact-object-type`; no new diagnostic code is introduced.
+
+Resolve accepts several names and returns every HTTP candidate with label, description and exact-label/alias flags. Exact label matches take precedence over alias matches in `exactMatches`; no first-hit selection is made. Domain request timestamps and exclusive locks live in `.facts-cache/ratelimit/` (stale locks expire after 30 seconds). Runtime errors exit 1 without usage; argument errors exit 2 with usage.

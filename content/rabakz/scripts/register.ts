@@ -6,7 +6,7 @@ import { registerHooks } from 'node:module';
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (/^\.{1,2}\//.test(specifier) && !/\.[a-z]+$/.test(specifier)) {
+    if (context.parentURL?.endsWith('.ts') && /^\.{1,2}\//.test(specifier) && !/\.[a-z]+$/.test(specifier)) {
       return nextResolve(`${specifier}.ts`, context);
     }
     return nextResolve(specifier, context);

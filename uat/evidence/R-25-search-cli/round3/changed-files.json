@@ -1,0 +1,52 @@
+[
+  {
+    "file": "content/rabakz/scripts/facts/calibrate.ts",
+    "backupSha256": "71822bf6676d6d25b7850a3f9c896e04ced47ec6f7e36b5ef34bca1e95d5f823",
+    "currentSha256": "383d724820552019ffb6eea82a16b5b77ebbec6f2039967aa23632d7c1494a25"
+  },
+  {
+    "file": "content/rabakz/scripts/facts/cli.test.ts",
+    "backupSha256": "0c246e5d0c4577ca84ea29b7e41e731de57ec87e725f2eb9b2cc8dd93c8167da",
+    "currentSha256": "0649eaf306ee46978f0abb774a9762f3dc0fd35cbfdaaf32fb2a02534525d1a0"
+  },
+  {
+    "file": "content/rabakz/scripts/facts/embeddings.test.ts",
+    "backupSha256": "9d3e53d0ebafb54799a490a06b67d581de42701036357af5228f9f02d40274b8",
+    "currentSha256": "6af01c492a2587d9424fbf380fce0c9d4ae62ed9eb5a2962ad959a7141b853e7"
+  },
+  {
+    "file": "content/rabakz/scripts/facts/embeddings.ts",
+    "backupSha256": "0bca1f368a0bff9916662a95892b11f049216ee592ac034fbbd2f0952fddc778",
+    "currentSha256": "323f836ba7b20d4af17bb0c3cc88241739d28da5023dd5e68469a76ba64e18c5"
+  },
+  {
+    "file": "content/rabakz/scripts/facts/resolve.test.ts",
+    "backupSha256": "cc6a6d14b9420e77031fec08eae56912a30170414e45b686f4f3653c1f5ef9d1",
+    "currentSha256": "96b534ecdd078d992ee069cd9b74b2aed59000abd3e48314e4fbdaf3e836c975"
+  },
+  {
+    "file": "content/rabakz/scripts/facts/resolve.ts",
+    "backupSha256": "f3bc3c791a9f8a038abf74893e2d3739a11dc206882a48ab3d37b2d6d166a722",
+    "currentSha256": "5d4298e7cc3eef1858e31c5344f785fe8e2584132ed60fda385eeecbb1698903"
+  },
+  {
+    "file": "content/rabakz/scripts/facts/similarity.ts",
+    "backupSha256": "f32a14af8d93cab02e71d4680215d4a196fd6a8d0137cacf7c4581a89d97cd55",
+    "currentSha256": "b6f006c69491f69a76d2384f10b836cdfa5aecfde423d0acf63626cc8c40ed09"
+  },
+  {
+    "file": "content/rabakz/scripts/facts/thresholds.ts",
+    "backupSha256": "01c2d5d4ce9d2b8511ac3dcdf143a2ac60210b3a9607de7495769e0ae6b8d9dc",
+    "currentSha256": "aca68767b9bc5890f64ff3440433ba35d36eef48c6b8a829bcf139b60b7031bb"
+  },
+  {
+    "file": "content/rabakz/scripts/facts.ts",
+    "backupSha256": "53143eb51f773defeff1180547e1040357aac9c745b1318dd94d36e3109acb1e",
+    "currentSha256": "bc0f1c9ef7b28fc8d7530980c07806ee86845b900feeacc7b1db2d078d9c8cb9"
+  },
+  {
+    "file": "docs/slices/R-25-search-cli.md",
+    "backupSha256": "f1cbee5a2ea5299db54458af938cbb89913d4ea8067ad1da66a1afa0b079efaa",
+    "currentSha256": "6bf72a40f8adf32e381d07365c7e519b5cab3faf9fe19257d7f7b2f532a8d255"
+  }
+]

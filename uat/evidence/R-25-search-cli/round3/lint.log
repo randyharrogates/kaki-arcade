@@ -1,0 +1,4 @@
+17:59  5 users, load averages: 7.70 7.24 7.85
+COMMAND: ['pnpm', 'exec', 'eslint', 'content/rabakz/scripts/facts/thresholds.ts', 'content/rabakz/scripts/facts/similarity.ts', 'content/rabakz/scripts/facts/embeddings.ts', 'content/rabakz/scripts/facts/embeddings.test.ts', 'content/rabakz/scripts/facts/resolve.ts', 'content/rabakz/scripts/facts/resolve.test.ts', 'content/rabakz/scripts/facts/calibrate.ts', 'content/rabakz/scripts/facts/cli.test.ts', 'content/rabakz/scripts/facts.ts']
+
+EXIT CODE: 0

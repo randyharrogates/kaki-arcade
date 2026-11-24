@@ -13,7 +13,14 @@
   "scripts": {
     "build": "node --import ./scripts/register.ts scripts/build.ts",
     "stats": "node --import ./scripts/register.ts scripts/stats.ts",
-    "import:otdb": "node --import ./scripts/register.ts scripts/import-otdb.ts"
+    "import:otdb": "node --import ./scripts/register.ts scripts/import-otdb.ts",
+    "facts:coverage": "node --import ./scripts/register.ts scripts/facts.ts coverage",
+    "facts:resolve": "node --import ./scripts/register.ts scripts/facts.ts resolve",
+    "facts:check-fact": "node --import ./scripts/register.ts scripts/facts.ts check-fact",
+    "facts:similar": "node --import ./scripts/register.ts scripts/facts.ts similar",
+    "facts:explain": "node --import ./scripts/register.ts scripts/facts.ts explain",
+    "facts:distractors": "node --import ./scripts/register.ts scripts/facts.ts distractors",
+    "facts:calibrate": "node --import ./scripts/register.ts scripts/facts.ts calibrate"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.3.2"

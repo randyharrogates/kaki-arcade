@@ -1,0 +1,10 @@
+17:50  5 users, load averages: 5.80 7.64 8.48
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+
+ Test Files  8 passed (8)
+      Tests  172 passed (172)
+   Start at  17:50:16
+   Duration  5.45s (transform 406ms, setup 0ms, import 1.53s, tests 6.06s, environment 1ms)
+

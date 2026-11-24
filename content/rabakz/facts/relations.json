@@ -15,7 +15,7 @@
   },
   "located-in": {
     "inverse": null,
-    "objectType": "place",
+    "objectType": ["place", "city", "country"],
     "wikidata": "P131",
     "volatile": false,
     "manyValued": true

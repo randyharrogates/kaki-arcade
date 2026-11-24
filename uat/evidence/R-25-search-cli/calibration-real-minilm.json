@@ -1,0 +1,738 @@
+{
+  "total": 3736011,
+  "knownDuplicates": 1,
+  "thresholds": [
+    {
+      "threshold": 0.75,
+      "count": 0
+    },
+    {
+      "threshold": 0.8,
+      "count": 0
+    },
+    {
+      "threshold": 0.9,
+      "count": 0
+    }
+  ],
+  "histogram": [
+    {
+      "from": -1,
+      "to": -0.9,
+      "count": 0
+    },
+    {
+      "from": -0.9,
+      "to": -0.8,
+      "count": 0
+    },
+    {
+      "from": -0.8,
+      "to": -0.7,
+      "count": 0
+    },
+    {
+      "from": -0.7,
+      "to": -0.6,
+      "count": 0
+    },
+    {
+      "from": -0.6,
+      "to": -0.5,
+      "count": 0
+    },
+    {
+      "from": -0.5,
+      "to": -0.4,
+      "count": 0
+    },
+    {
+      "from": -0.4,
+      "to": -0.30000000000000004,
+      "count": 11
+    },
+    {
+      "from": -0.30000000000000004,
+      "to": -0.19999999999999996,
+      "count": 4087
+    },
+    {
+      "from": -0.19999999999999996,
+      "to": -0.09999999999999998,
+      "count": 202186
+    },
+    {
+      "from": -0.09999999999999998,
+      "to": 0,
+      "count": 1424995
+    },
+    {
+      "from": 0,
+      "to": 0.10000000000000009,
+      "count": 1537867
+    },
+    {
+      "from": 0.10000000000000009,
+      "to": 0.19999999999999996,
+      "count": 451993
+    },
+    {
+      "from": 0.19999999999999996,
+      "to": 0.30000000000000004,
+      "count": 87547
+    },
+    {
+      "from": 0.30000000000000004,
+      "to": 0.3999999999999999,
+      "count": 19392
+    },
+    {
+      "from": 0.3999999999999999,
+      "to": 0.5,
+      "count": 5700
+    },
+    {
+      "from": 0.5,
+      "to": 0.6000000000000001,
+      "count": 1568
+    },
+    {
+      "from": 0.6000000000000001,
+      "to": 0.7,
+      "count": 484
+    },
+    {
+      "from": 0.7,
+      "to": 0.8,
+      "count": 146
+    },
+    {
+      "from": 0.8,
+      "to": 0.8999999999999999,
+      "count": 32
+    },
+    {
+      "from": 0.8999999999999999,
+      "to": 1,
+      "count": 3
+    }
+  ],
+  "pairs": [
+    {
+      "a": "otdb-1e43fb80efb5",
+      "b": "otdb-d20ce04f44a6",
+      "promptA": "What is the smallest country in the world?",
+      "promptB": "Vatican City, the smallest country in the world, is fully enclosed by which country?",
+      "cosine": 0.9074276674859527
+    },
+    {
+      "a": "otdb-358e014ef7e1",
+      "b": "otdb-b1635f715d15",
+      "promptA": "What is the name the location-based augmented reality game developed by Niantic before Pokémon GO?",
+      "promptB": "Pokémon Go is a location-based augmented reality game developed and published by which company?",
+      "cosine": 0.9071276931553854
+    },
+    {
+      "a": "otdb-4150ccc9e585",
+      "b": "otdb-fecc4a724e3c",
+      "promptA": "Who painted \"The Starry Night\"?",
+      "promptB": "The painting \"The Starry Night\" by Vincent van Gogh was part of which art movement?",
+      "cosine": 0.9046192711110734
+    },
+    {
+      "a": "sg-life-0006",
+      "b": "sg-life-0027",
+      "promptA": "What colour is the East-West Line on the MRT map?",
+      "promptB": "What colour is the North East Line on the MRT map?",
+      "cosine": 0.8961707212321258
+    },
+    {
+      "a": "pic-0052",
+      "b": "pic-0051",
+      "promptA": "Which animal, plant or space object is shown?",
+      "promptB": "Which animal, plant or space object is shown?",
+      "cosine": 0.8818579375825844
+    },
+    {
+      "a": "otdb-4c34f089e3a3",
+      "b": "otdb-725e97dd2e64",
+      "promptA": "Which member of the Foo Fighters was previously the drummer for Nirvana?",
+      "promptB": "Who is the lead singer of Foo Fighters?",
+      "cosine": 0.8785107334884249
+    },
+    {
+      "a": "otdb-1604e92bf6d7",
+      "b": "otdb-d417b440f604",
+      "promptA": "In the game \"Sonic the Hedgehog (1991)\" how many chaos emeralds could you collect?",
+      "promptB": "How many Chaos Emeralds are there in the \"Sonic the Hedgehog\" universe?",
+      "cosine": 0.8746749281337073
+    },
+    {
+      "a": "otdb-1d3e794d768a",
+      "b": "otdb-b153616a8b3f",
+      "promptA": "Which country hosted the 2018 FIFA World Cup?",
+      "promptB": "Which country won the 2018 FIFA World Cup hosted in Russia?",
+      "cosine": 0.8699625800748266
+    },
+    {
+      "a": "otdb-648afafa5e0b",
+      "b": "otdb-6bc0775906f9",
+      "promptA": "Who was the original author of Frankenstein?",
+      "promptB": "In the year 1818, novelist Mary Shelley is credited with writing a fiction novel and creating this infamous character.",
+      "cosine": 0.8625960804140836
+    },
+    {
+      "a": "sg-place-0001",
+      "b": "sg-place-0017",
+      "promptA": "What is the name of Singapore's main international airport?",
+      "promptB": "Changi Airport is at which end of Singapore's main island?",
+      "cosine": 0.8621064713458926
+    },
+    {
+      "a": "otdb-591457930e7f",
+      "b": "otdb-f79bdf069ba3",
+      "promptA": "How many time zones does China have?",
+      "promptB": "What is the largest country, by area, that has only one time zone?",
+      "cosine": 0.8617992673676321
+    },
+    {
+      "a": "otdb-d99a350e9157",
+      "b": "otdb-b4edc530d31c",
+      "promptA": "What is the name of the Canadian national anthem?",
+      "promptB": "When did O, Canada officially become the national anthem?",
+      "cosine": 0.8603321511395183
+    },
+    {
+      "a": "otdb-8aab9a173e07",
+      "b": "otdb-b8ebcaecf462",
+      "promptA": "How many paint and pastel versions of \"The Scream\" is Norwegian painter Edvard Munch believed to have produced?",
+      "promptB": "Who painted \"The Scream\"?",
+      "cosine": 0.8596187078444244
+    },
+    {
+      "a": "otdb-091fe4170d08",
+      "b": "otdb-bd95518f99c1",
+      "promptA": "What team did England beat in the semi-final stage to win in the 1966 World Cup final?",
+      "promptB": "What team did England beat to win in the 1966 World Cup final?",
+      "cosine": 0.8564770990632334
+    },
+    {
+      "a": "otdb-5c58b0d9aece",
+      "b": "otdb-856f26d76f89",
+      "promptA": "What do sailors call the right side of a boat?",
+      "promptB": "What do sailors call the left side of a boat?",
+      "cosine": 0.8535467429579763
+    },
+    {
+      "a": "his-0003",
+      "b": "sg-hist-0009",
+      "promptA": "In which year did Stamford Raffles land in Singapore?",
+      "promptB": "Which British official set up a trading post in Singapore in 1819?",
+      "cosine": 0.851089339610594
+    },
+    {
+      "a": "otdb-8ed1e6bbd593",
+      "b": "otdb-c26faa3312cd",
+      "promptA": "What is the Portuguese word for \"Brazil\"?",
+      "promptB": "What is the official language of Brazil?",
+      "cosine": 0.8468707514075576
+    },
+    {
+      "a": "sg-food-0043",
+      "b": "sg-food-0044",
+      "promptA": "Hainanese chicken rice is named after an island that is part of which country?",
+      "promptB": "The rice in Hainanese chicken rice is cooked in what?",
+      "cosine": 0.8413996619488588
+    },
+    {
+      "a": "otdb-9d7a0c3c79a3",
+      "b": "otdb-d4dff78cf635",
+      "promptA": "Whose 2016 presidential campaign slogan was \"Make America Great Again\"?",
+      "promptB": "Which former US president used \"Let's Make America Great Again\" as his campaign slogan before Donald Trump's campaign?",
+      "cosine": 0.8389554193924454
+    },
+    {
+      "a": "sg-nat-0012",
+      "b": "sg-nat-0015",
+      "promptA": "What colour are the flowers of Vanda Miss Joaquim?",
+      "promptB": "What type of flower is Vanda Miss Joaquim?",
+      "cosine": 0.8369827915682027
+    },
+    {
+      "a": "sg-hist-0016",
+      "b": "sg-hist-0030",
+      "promptA": "The Japanese Occupation of Singapore began in which year?",
+      "promptB": "About how long did the Japanese Occupation of Singapore last?",
+      "cosine": 0.8328410430318591
+    },
+    {
+      "a": "sg-hist-0011",
+      "b": "sg-hist-0015",
+      "promptA": "Which country did Singapore separate from to become independent?",
+      "promptB": "In which year did Singapore become part of Malaysia?",
+      "cosine": 0.8303732599264794
+    },
+    {
+      "a": "otdb-1baf4aedb4db",
+      "b": "otdb-c963aa4b4db0",
+      "promptA": "Which team won 2014 FIFA World Cup in Brazil?",
+      "promptB": "What was the final score of the Germany vs. Brazil 2014 FIFA World Cup match?",
+      "cosine": 0.8286118963965172
+    },
+    {
+      "a": "otdb-0b69bd7493eb",
+      "b": "otdb-2388a8317d55",
+      "promptA": "Which of these blocks in \"Minecraft\" has the lowest blast resistance?",
+      "promptB": "What block in Minecraft has the highest blast resistance?",
+      "cosine": 0.8267727506516334
+    },
+    {
+      "a": "otdb-35e427e644c2",
+      "b": "otdb-e015383d338e",
+      "promptA": "On what day did Germany invade Poland?",
+      "promptB": "What event marked the start of World War II?",
+      "cosine": 0.8251984638376417
+    },
+    {
+      "a": "otdb-701e55fb5f73",
+      "b": "otdb-c38d8955e262",
+      "promptA": "What is the first Sony PlayStation console that runs on CD?",
+      "promptB": "Which gaming console is developed by Sony?",
+      "cosine": 0.8207688129673336
+    },
+    {
+      "a": "otdb-aa517f34e46b",
+      "b": "otdb-d796665ebd09",
+      "promptA": "Which two modern-day countries used to be known as the region of Rhodesia between the 1890s and 1980?",
+      "promptB": "What was the African nation of Zimbabwe formerly known as?",
+      "cosine": 0.8176372597044234
+    },
+    {
+      "a": "otdb-15a6db5cd4fa",
+      "b": "otdb-4b490be98932",
+      "promptA": "Which football manager won more trophies than any other during his tenure at English football club Manchester United?",
+      "promptB": "How many premier league trophies did Sir Alex Ferguson win during his time at Manchester United?",
+      "cosine": 0.8174575229188212
+    },
+    {
+      "a": "otdb-80e7018667ae",
+      "b": "otdb-915fb154e8f5",
+      "promptA": "Which of his six wives was Henry VIII married to the longest?",
+      "promptB": "Who was the first wife of King Henry VIII?",
+      "cosine": 0.8172873047696358
+    },
+    {
+      "a": "his-0001",
+      "b": "sg-hist-0011",
+      "promptA": "In which year did Singapore become an independent country?",
+      "promptB": "Which country did Singapore separate from to become independent?",
+      "cosine": 0.8171468773758196
+    },
+    {
+      "a": "sg-food-0005",
+      "b": "pic-0014",
+      "promptA": "What is roti prata?",
+      "promptB": "Which food is shown?",
+      "cosine": 0.8140115496146307
+    },
+    {
+      "a": "otdb-4ecb1657c023",
+      "b": "otdb-b9d4165c2170",
+      "promptA": "Who was the mascot of SEGA before \"Sonic the Hedgehog\"?",
+      "promptB": "Which of these characters is the mascot of the video game company SEGA?",
+      "cosine": 0.8104159756000701
+    },
+    {
+      "a": "sg-life-0001",
+      "b": "sg-life-0020",
+      "promptA": "How many official languages does Singapore have?",
+      "promptB": "Which of these is an official language of Singapore?",
+      "cosine": 0.8072262729074441
+    },
+    {
+      "a": "sg-life-0001",
+      "b": "sg-life-0024",
+      "promptA": "How many official languages does Singapore have?",
+      "promptB": "What is Singapore's national language?",
+      "cosine": 0.8046612941793113
+    },
+    {
+      "a": "otdb-090fa0c82834",
+      "b": "otdb-a3610328300f",
+      "promptA": "The Svalbard Archipelago is a dependency of which country?",
+      "promptB": "What is the administrative centre and largest settlement on the Norwegian archipelago of Svalbard?",
+      "cosine": 0.8001261176893406
+    },
+    {
+      "a": "otdb-1fd941724382",
+      "b": "otdb-286aa29e77e8",
+      "promptA": "In what year did the First World War end?",
+      "promptB": "In which year did the First World War begin?",
+      "cosine": 0.79965863016268
+    },
+    {
+      "a": "sg-hist-0007",
+      "b": "sg-life-0003",
+      "promptA": "What is Singapore's national anthem called?",
+      "promptB": "What does 'Majulah Singapura' mean?",
+      "cosine": 0.7993881973371387
+    },
+    {
+      "a": "his-0003",
+      "b": "sg-hist-0018",
+      "promptA": "In which year did Stamford Raffles land in Singapore?",
+      "promptB": "Which company employed Stamford Raffles when he came to Singapore?",
+      "cosine": 0.7961496323911146
+    },
+    {
+      "a": "sci-0003",
+      "b": "otdb-83fe6d21d435",
+      "promptA": "What is the chemical symbol for gold?",
+      "promptB": "Au on the Periodic Table refers to which element?",
+      "cosine": 0.7959861809141713
+    },
+    {
+      "a": "otdb-531b2046ba8f",
+      "b": "otdb-70a1cccfcaef",
+      "promptA": "What is the name of the former country that was succeeded by countries such as Serbia, Croatia and Slovenia?",
+      "promptB": "What were the first states to break away from Yugoslavia?",
+      "cosine": 0.7929608254408359
+    },
+    {
+      "a": "otdb-36cbfddf259c",
+      "b": "pic-0040",
+      "promptA": "Where is the ancient city of Petra located?",
+      "promptB": "Which landmark is shown?",
+      "cosine": 0.7918154276396696
+    },
+    {
+      "a": "otdb-3db12ab1894f",
+      "b": "otdb-953c55b3ed93",
+      "promptA": "What ingredients are required to make a cake in Minecraft?",
+      "promptB": "What ingredient is NOT used to craft a cake in Minecraft?",
+      "cosine": 0.7914826656391565
+    },
+    {
+      "a": "sg-food-0003",
+      "b": "pic-0018",
+      "promptA": "The rice in nasi lemak is cooked in what?",
+      "promptB": "Which food is shown?",
+      "cosine": 0.7896945374583675
+    },
+    {
+      "a": "otdb-225e0f64bfa5",
+      "b": "otdb-e7b78c667b86",
+      "promptA": "What year was hockey legend Wayne Gretzky born?",
+      "promptB": "Hockey player Wayne Gretzky was born in what Canadian province?",
+      "cosine": 0.7878484780205397
+    },
+    {
+      "a": "otdb-9c30b2c5932c",
+      "b": "pic-0056",
+      "promptA": "What is the largest living species of penguin?",
+      "promptB": "Which animal, plant or space object is shown?",
+      "cosine": 0.7873876901322513
+    },
+    {
+      "a": "sg-place-0015",
+      "b": "sg-place-0037",
+      "promptA": "Which country lies to the south of Singapore, across the Singapore Strait?",
+      "promptB": "Singapore sits at the southern tip of which peninsula?",
+      "cosine": 0.7869782317618198
+    },
+    {
+      "a": "otdb-1059d8218113",
+      "b": "otdb-1b0bdb350236",
+      "promptA": "Which issue of the \"Sonic the Hedgehog\" comic did Scourge the Hedgehog make his first appearance?",
+      "promptB": "Which universe crossover was introduced in the \"Sonic the Hedgehog\" comic issue #247?",
+      "cosine": 0.7868991454975733
+    },
+    {
+      "a": "sg-life-0010",
+      "b": "sg-life-0033",
+      "promptA": "In Singlish, what does 'makan' mean?",
+      "promptB": "The Singlish word 'makan' comes from which language?",
+      "cosine": 0.7865551462471513
+    },
+    {
+      "a": "sg-nat-0016",
+      "b": "pic-0021",
+      "promptA": "Which species of otter is the one commonly seen in Singapore?",
+      "promptB": "Which animal or plant is shown?",
+      "cosine": 0.7852223017660034
+    },
+    {
+      "a": "otdb-0b4d3c230bb8",
+      "b": "otdb-55685837c6e9",
+      "promptA": "Who is the protagonist of the 2002 film \"Kung Pow! Enter the Fist\"?",
+      "promptB": "In the 2002 film \"Kung Pow! Enter the Fist\", Master Pain changes his name to what?",
+      "cosine": 0.7848383143652607
+    },
+    {
+      "a": "otdb-b323786020e4",
+      "b": "otdb-e09d94c6d2b0",
+      "promptA": "When was the Declaration of Independence approved by the Second Continental Congress?",
+      "promptB": "What year was the United States Declaration of Independence signed?",
+      "cosine": 0.7836731075815868
+    },
+    {
+      "a": "otdb-3c6b45a8fb41",
+      "b": "otdb-42133d3f53a7",
+      "promptA": "The Battle of the Somme in World War I took place in which country?",
+      "promptB": "When did the Battle of the Somme begin?",
+      "cosine": 0.783036673580483
+    },
+    {
+      "a": "sg-life-0020",
+      "b": "sg-life-0024",
+      "promptA": "Which of these is an official language of Singapore?",
+      "promptB": "What is Singapore's national language?",
+      "cosine": 0.78287341528486
+    },
+    {
+      "a": "otdb-25591c7ce0fe",
+      "b": "otdb-61a28176b41f",
+      "promptA": "Who was the only god from Greece who did not get a name change in Rome?",
+      "promptB": "What mythology did the god \"Apollo\" come from?",
+      "cosine": 0.7821816530972141
+    },
+    {
+      "a": "sg-hist-0009",
+      "b": "sg-hist-0018",
+      "promptA": "Which British official set up a trading post in Singapore in 1819?",
+      "promptB": "Which company employed Stamford Raffles when he came to Singapore?",
+      "cosine": 0.7810108540501725
+    },
+    {
+      "a": "geo-0003",
+      "b": "sg-nat-0014",
+      "promptA": "What is the highest natural point in Singapore?",
+      "promptB": "Roughly how tall is Bukit Timah Hill?",
+      "cosine": 0.7804673596884344
+    },
+    {
+      "a": "otdb-036ae61fbcdd",
+      "b": "otdb-bed4ded2132e",
+      "promptA": "How many seasons did the Sci-Fi television show \"Stargate Universe\" have?",
+      "promptB": "How many seasons did the Sci-Fi television show \"Stargate Atlantis\" have?",
+      "cosine": 0.7804356873750871
+    },
+    {
+      "a": "sg-place-0013",
+      "b": "pic-0004",
+      "promptA": "What kind of attraction is the Singapore Flyer?",
+      "promptB": "Which Singapore landmark is shown?",
+      "cosine": 0.7793672714973966
+    },
+    {
+      "a": "otdb-35e427e644c2",
+      "b": "otdb-a286d5c2a953",
+      "promptA": "On what day did Germany invade Poland?",
+      "promptB": "In 1939, Britain and France declared war on Germany after it invaded which country?",
+      "cosine": 0.7769802064104208
+    },
+    {
+      "a": "otdb-37b57c179211",
+      "b": "otdb-a6611b633dfb",
+      "promptA": "Which of the following was Brazil was a former colony under?",
+      "promptB": "Which Nation did NOT have a Colony in modern-day North America?",
+      "cosine": 0.7755853475145335
+    },
+    {
+      "a": "otdb-4dc3550433fb",
+      "b": "otdb-9841db6dde90",
+      "promptA": "Who was the oldest member of The Beatles?",
+      "promptB": "Ringo Starr of The Beatles mainly played what instrument?",
+      "cosine": 0.7749830450378667
+    },
+    {
+      "a": "his-0001",
+      "b": "sg-hist-0015",
+      "promptA": "In which year did Singapore become an independent country?",
+      "promptB": "In which year did Singapore become part of Malaysia?",
+      "cosine": 0.7742764150844316
+    },
+    {
+      "a": "otdb-9f7e0264055f",
+      "b": "otdb-a65e7db3b51d",
+      "promptA": "All of the following countries have official claims to territory in Antarctica EXCEPT:",
+      "promptB": "Which nation claims ownership of Antarctica?",
+      "cosine": 0.7729789300764047
+    },
+    {
+      "a": "sg-place-0015",
+      "b": "sg-place-0022",
+      "promptA": "Which country lies to the south of Singapore, across the Singapore Strait?",
+      "promptB": "Which strait separates Singapore from Peninsular Malaysia?",
+      "cosine": 0.7715139950838803
+    },
+    {
+      "a": "sg-place-0006",
+      "b": "sg-place-0020",
+      "promptA": "The Causeway connects Singapore to which country?",
+      "promptB": "The Causeway links Woodlands in Singapore to which city?",
+      "cosine": 0.770865554808685
+    },
+    {
+      "a": "otdb-7f7014363264",
+      "b": "otdb-c962af11dc0f",
+      "promptA": "Which of the following is the longest river in Europe?",
+      "promptB": "Where is the Volga River?",
+      "cosine": 0.7699764178944054
+    },
+    {
+      "a": "otdb-036ae61fbcdd",
+      "b": "otdb-37f66c9fd6ca",
+      "promptA": "How many seasons did the Sci-Fi television show \"Stargate Universe\" have?",
+      "promptB": "How many seasons did \"Stargate SG-1\" have?",
+      "cosine": 0.7690724736501764
+    },
+    {
+      "a": "otdb-1059d8218113",
+      "b": "otdb-6805f9a88ac3",
+      "promptA": "Which issue of the \"Sonic the Hedgehog\" comic did Scourge the Hedgehog make his first appearance?",
+      "promptB": "Which game did \"Sonic The Hedgehog\" make his first appearance in?",
+      "cosine": 0.767898178826814
+    },
+    {
+      "a": "otdb-379d11d2e0e8",
+      "b": "otdb-85b88851f560",
+      "promptA": "Which noble gas has the lowest atomic number?",
+      "promptB": "Which chemical element has the lowest boiling point?",
+      "cosine": 0.7672320511165793
+    },
+    {
+      "a": "sg-nat-0001",
+      "b": "sg-nat-0012",
+      "promptA": "What is Singapore's national flower?",
+      "promptB": "What colour are the flowers of Vanda Miss Joaquim?",
+      "cosine": 0.7670818628941175
+    },
+    {
+      "a": "sg-nat-0022",
+      "b": "sg-nat-0040",
+      "promptA": "Which big cat lived wild in Singapore until the 1930s?",
+      "promptB": "Which wild cat still lives in Singapore's forests?",
+      "cosine": 0.7661654871777679
+    },
+    {
+      "a": "otdb-e5eb7067884d",
+      "b": "otdb-0c38c9ad0f9f",
+      "promptA": "Which country has the Union Jack in its flag?",
+      "promptB": "Which country inside the United Kingdom does NOT appear on its flag, the Union Jack?",
+      "cosine": 0.7650336883893085
+    },
+    {
+      "a": "otdb-8ed1e6bbd593",
+      "b": "otdb-538e6a64f09a",
+      "promptA": "What is the Portuguese word for \"Brazil\"?",
+      "promptB": "What is the capital of Brazil?",
+      "cosine": 0.7643826500037973
+    },
+    {
+      "a": "pic-0069",
+      "b": "pic-0068",
+      "promptA": "Which musical instrument is shown?",
+      "promptB": "Which musical instrument is shown?",
+      "cosine": 0.7636373607511359
+    },
+    {
+      "a": "his-0001",
+      "b": "sg-hist-0025",
+      "promptA": "In which year did Singapore become an independent country?",
+      "promptB": "Singapore was a founding member of which regional group in 1967?",
+      "cosine": 0.761732738117938
+    },
+    {
+      "a": "otdb-fcecab36bb56",
+      "b": "pic-0032",
+      "promptA": "In which Indian city can the Taj Mahal be found?",
+      "promptB": "Which landmark is shown?",
+      "cosine": 0.760849849490898
+    },
+    {
+      "a": "sg-hist-0015",
+      "b": "sg-hist-0047",
+      "promptA": "In which year did Singapore become part of Malaysia?",
+      "promptB": "In which year did television broadcasting begin in Singapore?",
+      "cosine": 0.7602748160387895
+    },
+    {
+      "a": "otdb-4150ccc9e585",
+      "b": "otdb-b911aaee6d37",
+      "promptA": "Who painted \"The Starry Night\"?",
+      "promptB": "Which Van Gogh painting depicts the view from his asylum in Saint-Rémy-de-Provence in southern France?",
+      "cosine": 0.760043320969991
+    },
+    {
+      "a": "otdb-4a17b507a651",
+      "b": "otdb-bcbcba41a4c7",
+      "promptA": "When was Minecraft first released to the public?",
+      "promptB": "When was Minecraft 1.0 released?",
+      "cosine": 0.7596950875305638
+    },
+    {
+      "a": "otdb-211e3883793f",
+      "b": "otdb-8f53207b621c",
+      "promptA": "What is the name of New Zealand's indigenous people?",
+      "promptB": "Which Oceanian nation is known in Māori as Aotearoa?",
+      "cosine": 0.7582798762261083
+    },
+    {
+      "a": "otdb-91cf98095e14",
+      "b": "otdb-ef0eabb9abf8",
+      "promptA": "What is a polygon with eight sides called?",
+      "promptB": "What is the name of a nine sided polygon?",
+      "cosine": 0.7580968621533521
+    },
+    {
+      "a": "otdb-19ccc2ef98cb",
+      "b": "otdb-44602ed529e6",
+      "promptA": "What name is the main character Chihiro given in the 2001 movie \"Spirited Away\"?",
+      "promptB": "Who wrote and directed the animated movie \"Spirited Away\" (2001)?",
+      "cosine": 0.7556439934558845
+    },
+    {
+      "a": "otdb-24c634d6d7c2",
+      "b": "otdb-cf1d92b6f8cf",
+      "promptA": "According to the International System of Units, how many bytes are in a kilobyte of RAM?",
+      "promptB": "What does the International System of Quantities refer 1024 bytes as?",
+      "cosine": 0.7534074305214985
+    },
+    {
+      "a": "otdb-930c25bf292b",
+      "b": "otdb-9acdebd82632",
+      "promptA": "Which of these is NOT considered a woodwind instrument?",
+      "promptB": "Which one of the following musical instruments is NOT a part of the Woodwind section?",
+      "cosine": 0.7528553828368754
+    },
+    {
+      "a": "sg-hist-0024",
+      "b": "sg-place-0001",
+      "promptA": "Before Changi opened, which was Singapore's main international airport?",
+      "promptB": "What is the name of Singapore's main international airport?",
+      "cosine": 0.7520104352419528
+    },
+    {
+      "a": "otdb-b911aaee6d37",
+      "b": "otdb-fecc4a724e3c",
+      "promptA": "Which Van Gogh painting depicts the view from his asylum in Saint-Rémy-de-Provence in southern France?",
+      "promptB": "The painting \"The Starry Night\" by Vincent van Gogh was part of which art movement?",
+      "cosine": 0.7515613023371333
+    },
+    {
+      "a": "sg-food-0036",
+      "b": "pic-0018",
+      "promptA": "Nasi lemak is traditionally wrapped in which leaf?",
+      "promptB": "Which food is shown?",
+      "cosine": 0.7515309765790841
+    },
+    {
+      "a": "sg-nat-0038",
+      "b": "pic-0022",
+      "promptA": "Which hornbill has made a comeback in Singapore since the 1990s?",
+      "promptB": "Which animal or plant is shown?",
+      "cosine": 0.7511630863281095
+    }
+  ]
+}

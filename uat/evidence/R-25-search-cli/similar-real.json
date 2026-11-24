@@ -1,0 +1,23 @@
+[
+  {
+    "id": "otdb-176a046763af",
+    "prompt": "What is the capital of Australia?",
+    "cosine": 0.9999999999999356,
+    "overlap": 1,
+    "verdict": "reject"
+  },
+  {
+    "id": "otdb-3ee51abdfa9e",
+    "prompt": "Which of the following is NOT a capital city?",
+    "cosine": 0.6529167520377918,
+    "overlap": 0.25,
+    "verdict": "ok"
+  },
+  {
+    "id": "otdb-7a45e6235ef6",
+    "prompt": "Broome is a town in which state of Australia?",
+    "cosine": 0.480169921629166,
+    "overlap": 0.2,
+    "verdict": "ok"
+  }
+]

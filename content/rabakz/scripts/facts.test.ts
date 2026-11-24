@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import ts from 'typescript';
@@ -239,4 +239,46 @@ it('requires facts on the whole-bank API at compile time and runtime', () => {
 
 it('rejects an entity object whose type differs from objectType', () => {
   expect(check([q('base', 'test')], ['base'], { ...registry, facts: [{ ...f, o: { entity: 'kaki:a' } }] })).toEqual([expect.objectContaining({ rule: 'fact-object-type', severity: 'error' })]);
+});
+
+it('accepts declared text value kinds and rejects mismatches', () => {
+  const r = { ...registry, relations: { ...registry.relations, caption: { inverse: null, objectType: 'other', valueKind: 'text' as const, wikidata: null, volatile: false, manyValued: false } }, facts: [{ ...f, p: 'caption', o: { value: 'Example', kind: 'text' as const } }] };
+  expect(check([q('base', 'test')], ['base'], r)).toEqual([]);
+  expect(check([q('base', 'test')], ['base'], { ...r, facts: [{ ...f, p: 'caption', o: { value: '123', kind: 'number' } }] })).toEqual([expect.objectContaining({ rule: 'fact-object-type', severity: 'error' })]);
+});
+it('accepts cities and countries as located-in objects', () => {
+  for (const id of ['kaki:a', 'kaki:b']) expect(check([q('base', 'test')], ['base'], { ...registry, facts: [{ ...f, p: 'located-in', o: { entity: id } }] })).toEqual([]);
+});
+it('reads the registry only once per disk build', () => {
+  const spy = vi.spyOn(factsIO, 'readFacts');
+  try { expect(runBuild({ ...packagePaths(), out: join(temp(), 'output') }).code).toBe(0); expect(spy).toHaveBeenCalledTimes(1); }
+  finally { spy.mockRestore(); }
+});
+it('keeps authoring, network and embeddings outside every src, build and Vite import graph', () => {
+  const seen = new Set<string>();
+  function visit(path: string): void {
+    if (seen.has(path)) return; seen.add(path);
+    expect(path).not.toContain('/scripts/facts/');
+    expect(path).not.toMatch(/\/scripts\/facts\.ts$/);
+    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
+    function walk(node: ts.Node): void {
+      let specifier: string | undefined;
+      if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) specifier = node.moduleSpecifier.text;
+      if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) specifier = node.argument.literal.text;
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) specifier = node.arguments[0].text;
+      expect(specifier ?? '').not.toContain('@huggingface/transformers');
+      if (specifier?.startsWith('.')) visit(resolve(path, '..', specifier.endsWith('.ts') ? specifier : specifier + '.ts'));
+      ts.forEachChild(node, walk);
+    }
+    walk(source);
+  }
+  for (const file of [...readdirSync(join(root, 'src')).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts')).map((f) => `src/${f}`), 'scripts/build.ts', 'scripts/vite-bank.ts']) visit(join(root, file));
+});
+
+it('rejects entity objects for a valueKind-only caption relation', () => {
+  const r = { ...registry, relations: { ...registry.relations, caption: { valueKind: 'text' as const, inverse: null, wikidata: null, volatile: false, manyValued: false } }, facts: [{ ...f, p: 'caption' }] };
+  expect(check([q('base', 'test')], ['base'], r)).toEqual([expect.objectContaining({ rule: 'fact-object-type', severity: 'error' })]);
+  const dir = temp(); cpSync(join(root, 'facts'), dir, { recursive: true });
+  writeFileSync(join(dir, 'relations.json'), JSON.stringify(r.relations));
+  expect(readFacts(dir).registry.relations.caption?.objectType).toBeUndefined();
 });

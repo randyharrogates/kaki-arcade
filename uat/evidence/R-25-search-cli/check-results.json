@@ -1,0 +1,46 @@
+{
+  "vitest-11-files": {
+    "exit": 0,
+    "tests": 207,
+    "load": 7.05
+  },
+  "vitest-graph-final": {
+    "exit": 0,
+    "tests": 122,
+    "load": 4.86
+  },
+  "vitest-cli-final": {
+    "exit": 0,
+    "tests": 119,
+    "load": 4.14
+  },
+  "tsc-build": {
+    "exit": 0,
+    "load": 4.29
+  },
+  "tsc": {
+    "exit": 0,
+    "load": 4.13
+  },
+  "eslint": {
+    "exit": 0,
+    "load": 3.96
+  },
+  "bank-build": {
+    "exit": 0,
+    "load": 5.18,
+    "errors": 0,
+    "warnings": 35
+  },
+  "bank-hash": {
+    "exit": 0,
+    "sha256": "49ded74f93c6e20cdad83951ed8756046bcbb6e7b08add5c378923bcdde215dc"
+  },
+  "offline-model-smoke": {
+    "exit": 0,
+    "dimensions": 384
+  },
+  "similar-real": {
+    "exit": 0
+  }
+}

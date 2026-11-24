@@ -20,7 +20,7 @@ function entity(v: unknown): v is Entity {
   return shape(v) && field(v, 'id', (id) => text(id) && /^(?:wd:Q[1-9]\d*|kaki:[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(id)) && field(v, 'label', text) && field(v, 'aliases', strings) && field(v, 'type', text);
 }
 function relation(v: unknown): v is Relation {
-  return shape(v) && field(v, 'inverse', nullableText) && field(v, 'objectType', text) && field(v, 'wikidata', nullableText) && field(v, 'volatile', (x) => typeof x === 'boolean') && field(v, 'manyValued', (x) => typeof x === 'boolean');
+  return shape(v) && field(v, 'inverse', nullableText) && field(v, 'objectType', (x) => (x === undefined && v.valueKind !== undefined) || text(x) || (strings(x) && x.length > 0)) && field(v, 'valueKind', (x) => x === undefined || (typeof x === 'string' && ['year', 'number', 'text'].includes(x))) && field(v, 'wikidata', nullableText) && field(v, 'volatile', (x) => typeof x === 'boolean') && field(v, 'manyValued', (x) => typeof x === 'boolean');
 }
 function source(v: unknown): v is ApprovedSource {
   return shape(v) && field(v, 'org', text) && field(v, 'domain', (x) => text(x) && /^(?:\*\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(x)) && field(v, 'tier', (x) => x === 1 || x === 2) && field(v, 'pathPrefix', (x) => x === undefined || (text(x) && x.startsWith('/')));
@@ -81,7 +81,7 @@ export function readFacts(dir: string): { registry: FactsRegistry; manifest: Bas
   const sources = json(dir, 'sources.json', (v): v is ApprovedSource[] => Array.isArray(v) && v.every(source));
   for (const e of entities) if (!types.includes(e.type)) throw new Error(`${join(dir, 'entities.jsonl')}: undeclared type ${e.type} for ${e.id}`);
   for (const [id, r] of Object.entries(relations)) {
-    if (!types.includes(r.objectType)) throw new Error(`${join(dir, 'relations.json')}: undeclared objectType for ${id}`);
+    if (!(typeof r.objectType === 'string' ? [r.objectType] : r.objectType ?? []).every((t) => types.includes(t))) throw new Error(`${join(dir, 'relations.json')}: undeclared objectType for ${id}`);
     if (r.inverse !== null && relations[r.inverse]?.inverse !== id) throw new Error(`${join(dir, 'relations.json')}: inverse for ${id} must be declared and reciprocal`);
   }
   return { registry: { datasets: json(dir, 'datasets.json', (v): v is FactsRegistry['datasets'] => Array.isArray(v) && v.every((d: unknown) => shape(d) && field(d, 'dataset', text) && field(d, 'idPrefix', text))), types, entities, relations, sources, facts: jsonl(dir, 'facts.jsonl', fact) }, manifest: json(dir, 'base-manifest.json', manifest) };

@@ -1,0 +1,65 @@
+{
+  "coverage": {
+    "args": [
+      "coverage",
+      "--category",
+      "arts-and-literature",
+      "--entity-type",
+      "city",
+      "--json"
+    ],
+    "code": 0,
+    "text": "{\n  \"category\": \"arts-and-literature\",\n  \"questionCount\": 192,\n  \"facts\": [],\n  \"entities\": [],\n  \"gaps\": []\n}\n"
+  },
+  "check-fact": {
+    "args": [
+      "check-fact",
+      "Australia",
+      "capital",
+      "Canberra",
+      "--json"
+    ],
+    "code": 0,
+    "text": "{\n  \"status\": \"new\",\n  \"facts\": [],\n  \"questions\": []\n}\n"
+  },
+  "explain": {
+    "args": [
+      "explain",
+      "otdb-02cf85bdbca8",
+      "--json"
+    ],
+    "code": 0,
+    "text": "{\n  \"question\": {\n    \"id\": \"otdb-02cf85bdbca8\",\n    \"type\": \"multiple-choice\",\n    \"prompt\": \"Who is the author of the series \\\"Malazan Book of the Fallen\\\"?\",\n    \"options\": [\n      \"Steven Erikson\",\n      \"Ian Cameron Esslemont\",\n      \"George R. R. Martin\",\n      \"J. R. R. Tolkien\"\n    ],\n    \"answer\": \"Steven Erikson\",\n    \"difficulty\": \"medium\",\n    \"region\": \"general\",\n    \"source\": {\n      \"kind\": \"dataset\",\n      \"dataset\": \"Open Trivia Database\",\n      \"licence\": \"CC BY-SA 4.0\",\n      \"licenceUrl\": \"https://creativecommons.org/licenses/by-sa/4.0/\",\n      \"url\": \"https://opentdb.com\",\n      \"notice\": \"Questions from the Open Trivia Database (opentdb.com), licensed under CC BY-SA 4.0. Adapted for Kaki Arcade: selected, screened for an all-ages audience, regrouped and tidied. The adapted questions are offered under the same licence.\"\n    },\n    \"category\": \"arts-and-literature\",\n    \"file\": \"arts-and-literature.json\"\n  },\n  \"fact\": null,\n  \"sources\": [],\n  \"verdicts\": [],\n  \"neighbours\": []\n}\n"
+  },
+  "distractors": {
+    "args": [
+      "distractors",
+      "fact-000123",
+      "--json"
+    ],
+    "code": 2,
+    "text": "Unknown fact: fact-000123\nUsage: facts <coverage --category ID [--entity-type TYPE] [--seeds FILE] | resolve NAME | check-fact S P O | similar PROMPT [--options a,b,c,d] [--k 5] | explain ID | distractors FACT [--n 6] | calibrate [--out FILE]> [--json]\n"
+  },
+  "similar": {
+    "args": [
+      "similar",
+      "What is the capital of Australia?",
+      "--options",
+      "Canberra,Sydney,Perth,Darwin",
+      "--k",
+      "3",
+      "--json"
+    ],
+    "code": 0,
+    "text": "[\n  {\n    \"id\": \"otdb-176a046763af\",\n    \"prompt\": \"What is the capital of Australia?\",\n    \"cosine\": 1,\n    \"overlap\": 1,\n    \"verdict\": \"reject\"\n  },\n  {\n    \"id\": \"otdb-234f79447890\",\n    \"prompt\": \"What is the capital of Ecuador?\",\n    \"cosine\": 0.8571428571428571,\n    \"overlap\": 0.3333333333333333,\n    \"verdict\": \"review\"\n  },\n  {\n    \"id\": \"otdb-46b4c512bccc\",\n    \"prompt\": \"What is the capital of Greenland?\",\n    \"cosine\": 0.8571428571428571,\n    \"overlap\": 0.3333333333333333,\n    \"verdict\": \"review\"\n  }\n]\n"
+  },
+  "resolve": {
+    "args": [
+      "resolve",
+      "Canberra",
+      "--json"
+    ],
+    "code": 0,
+    "text": "{\n  \"source\": \"wikidata\",\n  \"entities\": [\n    {\n      \"id\": \"wd:Q3114\",\n      \"label\": \"Canberra\",\n      \"description\": \"capital of Australia\"\n    }\n  ]\n}\n"
+  }
+}
