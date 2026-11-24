@@ -1,0 +1,11 @@
+K-20 round 1 — run serially from main after integration and review; not executed here.
+Two batch commands, each at 1 phone with legacy iPhone emulation:
+
+VITEST_MAX_WORKERS=2 node tools/uat/run.mjs K-06-motion-parts --phones 1 --timeout-min 30 --max-mb 64 --out k20-r1-1p
+VITEST_MAX_WORKERS=2 node tools/uat/run.mjs K-04-layout-engine --phones 1 --timeout-min 30 --max-mb 64 --out k20-r1-1p
+
+Use main's assigned ports when running the batch. This issue worktree's ports are
+web=5550 signal=5551 uat=5552 (/tmp/claude-502-K-20-wt.log).
+No --phone-browser flag: preserve legacy iPhone emulation.
+Backups: /tmp/claude-502-k20-r1-pre/ (ABSENT.txt records new documents).
+Fast-check output and exit codes: uat/evidence/K-20/round1/*-final.log.
