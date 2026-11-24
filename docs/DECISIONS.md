@@ -2778,6 +2778,7 @@ Options for the match rule: "unique exact, then type" (D-504's own Canberra exam
 - **Left for a person.** 342 entities stay `kaki:` and are listed in `review/base-entities.json`: 240 ambiguous or unmatched, 59 truncated searches, 43 malformed or rate-limited responses.
 - **Conclusion.** The type check alone is not enough. Every future resolve run's replacements are read by a person before commit, as was done here. Options: accept the tool's output (four wrong nodes out of 72), stricter keyword rules per type (still brittle), a human read of each run (chosen).
 - **Not needed for correctness.** Because intake reuses entities through labels and aliases, a `kaki:` node still meets a later candidate that uses the same name. The remaining entities can be resolved in later batches.
+
 **D-521 · 2026-11-25 · Claude, integrator (corrects D-520)** (RZ-028; R-28) — D-520 claimed every replacement had been read against its Wikidata description, but only 10 of 72 had been fetched at that point. All 72 have now been fetched and read. Two more were wrong or could not be confirmed and were reverted to `kaki:` ids:
 - Dick Lee, matched to an American basketball player;
 - Arab Street, matched to a "street" item with no location.
@@ -2791,3 +2792,11 @@ That makes six reverted in all, and 66 Wikidata ids kept. The record is in `revi
   - a reworded sg-life-0006 scores 0.972 and is rejected by `similar`.
 - **Known limit 1: shape.** The same fact in a different shape ("Singapore | independence-date | 1965") is `new` to the graph and is caught only by similarity and review.
 - **Known limit 2: many-valued relations.** 30 of the 35 relations are marked many-valued, which switches off conflict checks for them (colour, located-in, made-from and others). This is deliberately cautious, since a false conflict on the base would block nothing but would add noise. Narrow it when real batches show which relations are single-valued.
+
+**D-523 · 2026-11-25 · Claude, integrator (D-345; final R-28 review)** (RZ-028; R-28) — Rules from the final review of the base light facts:
+- **Abbreviations.** A question asking what an abbreviation stands for is written as "<full name> | abbreviation | <the letters as a text value>". For example: "Mass Rapid Transit | abbreviation | MRT". It is never "X | means | X".
+- **A fact must state the keyed answer itself.** If it cannot ("keep it in the air by kicking", "eastern end"), the question stays unlinked with the reason.
+- **No made-up general claims,** such as "Laundry | performed-with | bamboo poles" from an HDB-specific question.
+- **Aliases are other names for the same thing only.** Never a definition, a description from a question, or the name of a different node.
+- **The resolver** checks the entity's type against the head of the Wikidata description (the words before the first preposition or comma), not anywhere in it. It reads `review/base-entities-integrator.json` and never re-applies a rejected match. It retries rate-limit errors that arrive in a 200 body. It always rewrites its review file.
+- **Intake** reports a Wikidata `somevalue`/`novalue` claim as such, not as malformed.
