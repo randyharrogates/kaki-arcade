@@ -2733,3 +2733,11 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - **Clear of stations:** a tag never overlaps a counter or station, and keeps the neighbour gap of at least `space[5]`.
 - **Unchanged:** co-op labels, the 34 px text, full names and the D-491 hyphen rule.
 - **Follow-up:** remove a, b and the `?plaques` switch.
+
+**D-498 · 2026-11-25 · Claude** (rule 10; T-39 review): **a cook blocked in a narrow passage is freed by a sideways slide, never by moving against its stick.**
+- **Context:** T-19's eight-cook corridor push (TR-022) deadlocked at the throat. T-39 round 1 freed the jam by moving held cooks backwards against their stick for up to 1 s, while their `vx`, `vy` and facing still reported the stick. That breaks DESIGN §3 (a cook's position follows the stick directly; feet match ground speed) and TR-020.
+- **Options:**
+  - a backward retreat, which breaks DESIGN §3;
+  - letting cooks overlap in the throat, which breaks TR-022's separation floor;
+  - a sideways slide perpendicular to the stick, the usual "slide along what you bump" behaviour, at no more than walk speed and never with a component against the stick.
+- **Choice:** the sideways slide. While blocked, the cook may move only along the axis perpendicular to its stick (or along the stick when the way clears), never backwards. The reported `vx`, `vy` and facing equal the real displacement, so the walk animation matches the ground. TR-022's "at least six cross" and the 0.355 separation floor are unchanged.
