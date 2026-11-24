@@ -2757,6 +2757,10 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
     - **Decision:** do not amend D-498 to allow it, because it would break DESIGN §3 ("position follows the stick"), which only Randy changes.
     - **Instead:** judge "closing" and "stationary in the path" from the other cook's real displacement, not its stick. A blocked leader is physically stationary. This is being tried in round 7.
     - If that cannot hold 81/81, the conflict goes to OPEN-QUESTIONS for Randy.
+  - **Round 7 result and decision (2026-11-25):** judging motion from real displacement ("A") holds the corridor 81/81 and keeps a same-speed follower straight (dy = 0). Restricting it to oncoming or stationary cooks ("B") gave 57/81.
+    - A begins the contact side-step a few ticks before contact behind a **slower** cook that the follower is physically closing on. Without that, the corridor deadlocks, which TR-022 forbids.
+    - **Decision (rule 10):** adopt A. A cook physically closing on another within the contact radius (0.515 tiles) is treated as in contact for soft collisions. It never moves against its stick and never exceeds the walk step.
+    - **Logged in OPEN-QUESTIONS** for Randy, because a strict reading of DESIGN §3 ("follows the stick directly every simulation step") may bar any pre-contact side-step.
 
 **D-499 · 2026-11-25 · Claude** (rule 10; X-28 round 7i review): **amends D-165 item 3. On the start screen, the heading has its own row, and the player count and controls hint wrap on a row below it.**
 - **Context:** with the in-game room chip in the header's right column (D-332, PLAT-034) and leader names up to 12 wide characters (PLAT-004; fixtures go to 14), "<name> starts with ○" at 89 px collided with the count and hint ("8 of 8 players" was drawn over the heading).
