@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseBlocklist } from './blocklist';
-import { buildBank } from './build';
+import { buildSnippet } from './build';
 import type { BankIndex, Counts } from './schema';
 import { bankStats, formatStats } from './stats';
 
@@ -107,7 +107,7 @@ describe('formatStats', () => {
         ],
       }),
     };
-    const result = buildBank({
+    const result = buildSnippet({
       files: [file],
       blocklist: parseBlocklist(''),
       pictures: new Map(),

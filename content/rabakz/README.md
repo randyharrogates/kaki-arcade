@@ -175,3 +175,66 @@ names removal entries that an earlier rule already covers.
 question. Judgements that depend on the dataset live in the screen.
 
 Dataset categories map to ours as listed in `CATEGORY_MAP` (`scripts/otdb-map.ts`).
+
+## Fact registry
+
+`facts/types.json` controls entity types; `relations.json` declares each relation's inverse,
+object type, Wikidata property, volatility and `manyValued` flag. `entities.jsonl` holds
+`{id, label, aliases, type}` nodes (`wd:Q…` or `kaki:…`); `facts.jsonl` holds edges
+`{id, s, p, o, sources, checkedAt, asOf?, recheckBy?, verdicts?}`. An object is `{entity}` or
+`{value, kind}` (`year`, `number`, `text`). A source records `url`, `quote`, `tier`, `fetchedAt`
+and the fetched text's `sha256`. The build reads no clock and makes no network requests.
+
+`sources.json` approves HTTPS registrable domains, optionally scoped by `pathPrefix`.
+Agency pages use `*.gov.sg`; official bodies and universities are explicitly listed and can
+be extended by review. Specific rules take precedence over wildcard rules. Tier 1 suffices;
+tier 2 needs another approved source from a different organisation. Claimed tiers must
+match the approved list. Source dates are calendar dates (`YYYY-MM-DD`); volatile facts need
+ordered `asOf` and `recheckBy` dates. No build-time judgement of whether a quote supports a
+claim is attempted: that belongs to intake.
+
+Source questions may carry `factId`, `variantOf` (another question testing the same fact or
+its inverse) and `authoring: {batch, writer}`. These fields never enter generated questions,
+chunks or the index; `BANK_FORMAT` remains 1. The registry is build-only and is outside the
+runtime import graph.
+
+RZ-036 / D-502 protect the base bank through `facts/base-manifest.json`: sorted ids, count and
+SHA-256 of ids joined by `"\n"` with no final newline. To generate it from the current source
+files, run `node --import ./content/rabakz/scripts/register.ts
+content/rabakz/scripts/base-manifest.ts` from the repository root (on one line). It refuses an
+existing file unless `--force` is explicit. The real manifest's 2,734 ids and digest are pinned
+in a test: regenerating it is not approval to change the trusted base.
+
+The build checks the following codes (also exercised by `pnpm test`):
+
+- Errors: `base-missing`, `base-manifest-bad`, `fact-missing`, `fact-unknown`,
+  `fact-variant-bad`, `entity-unknown`, `relation-unknown`, `fact-unsourced`, `fact-tier`,
+  `fact-volatile`.
+- `fact-repeat` and `fact-conflict`: errors if a new question is involved; warnings if every
+  question involved is base. Conflicts are skipped for `manyValued` relations.
+- Warnings: `entity-overuse` (more than three questions per entity per category), `fact-orphan`.
+
+A base question is one whose id is in the manifest. It needs no `factId`; a new `original`
+question does. A base fact has at least one referring question and **all** its referring
+questions are base. It is entirely exempt from `fact-unsourced`, `fact-tier` and `fact-volatile`. An unused fact has no base exemption. Base ids must remain present.
+
+`build -- --facts <folder>` selects another registry and manifest; the default is this
+package's `facts/`. Fixture banks supply their own registry. Every disk build enforces these
+checks, including stats and Vite's bank build. Callers validating standalone
+source snippets use `buildSnippet`; `BuildInput.facts` is required for whole-bank callers.
+
+D-506/D-507 additions:
+
+| Code | Level | Rule |
+|---|---|---|
+| `dataset-unknown` | error | A post-base dataset question must name an approved dataset and carry its id prefix. |
+| `fact-object-type` | error | The object entity type or value kind must match the relation's objectType. |
+| `fact-id-bad` | error | The fact id must match SLUG_PATTERN. |
+
+`datasets.json` contains approved dataset names and id prefixes. Source entries carry an
+`org`; two tier-2 sources must represent different organisations (both BBC domains count
+as one). Base facts are entirely exempt from source, tier and volatile-date checks.
+Conflicts check each relation and its inverse independently of that side's manyValued
+setting. Value comparisons use the normalised value and ignore kind; object typing is
+checked separately. Whole-bank builders require facts; `buildSnippet` is for isolated
+source tests only.

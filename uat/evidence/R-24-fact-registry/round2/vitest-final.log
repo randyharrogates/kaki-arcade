@@ -1,0 +1,12 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./atlas-assets" without a file extension (apps/web/vite.config.ts:4:29). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ Test Files  8 passed (8)
+      Tests  212 passed (212)
+   Start at  17:09:18
+   Duration  8.34s (transform 237ms, setup 0ms, import 858ms, tests 14.07s, environment 0ms)
+

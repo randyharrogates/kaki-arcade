@@ -1,0 +1,249 @@
+{
+  "category": "checks",
+  "title": "Checks",
+  "defaultSource": {
+    "kind": "original",
+    "note": "Synthetic fixture claims for tests."
+  },
+  "questions": [
+    {
+      "id": "missing",
+      "type": "true-false",
+      "prompt": "Synthetic claim for missing.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general"
+    },
+    {
+      "id": "unknown",
+      "type": "true-false",
+      "prompt": "Synthetic claim for unknown.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "not-declared"
+    },
+    {
+      "id": "variant",
+      "type": "true-false",
+      "prompt": "Synthetic claim for variant.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "variantOf": "not-a-question",
+      "factId": "variant"
+    },
+    {
+      "id": "unsourced",
+      "type": "true-false",
+      "prompt": "Synthetic claim for unsourced.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "unsourced"
+    },
+    {
+      "id": "tier",
+      "type": "true-false",
+      "prompt": "Synthetic claim for tier.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "tier"
+    },
+    {
+      "id": "volatile",
+      "type": "true-false",
+      "prompt": "Synthetic claim for volatile.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "volatile"
+    },
+    {
+      "id": "entity",
+      "type": "true-false",
+      "prompt": "Synthetic claim for entity.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "entity"
+    },
+    {
+      "id": "relation",
+      "type": "true-false",
+      "prompt": "Synthetic claim for relation.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "relation"
+    },
+    {
+      "id": "repeat-a",
+      "type": "true-false",
+      "prompt": "Synthetic claim for repeat-a.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "repeat-a"
+    },
+    {
+      "id": "repeat-b",
+      "type": "true-false",
+      "prompt": "Synthetic claim for repeat-b.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "repeat-b"
+    },
+    {
+      "id": "conflict-a",
+      "type": "true-false",
+      "prompt": "Synthetic claim for conflict-a.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "conflict-a"
+    },
+    {
+      "id": "conflict-b",
+      "type": "true-false",
+      "prompt": "Synthetic claim for conflict-b.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "conflict-b"
+    },
+    {
+      "id": "overuse-0",
+      "type": "true-false",
+      "prompt": "Synthetic claim for overuse-0.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "overuse-0"
+    },
+    {
+      "id": "overuse-1",
+      "type": "true-false",
+      "prompt": "Synthetic claim for overuse-1.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "overuse-1"
+    },
+    {
+      "id": "overuse-2",
+      "type": "true-false",
+      "prompt": "Synthetic claim for overuse-2.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "overuse-2"
+    },
+    {
+      "id": "overuse-3",
+      "type": "true-false",
+      "prompt": "Synthetic claim for overuse-3.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "overuse-3"
+    },
+    {
+      "id": "object-type",
+      "type": "true-false",
+      "prompt": "Synthetic claim for object-type.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "factId": "object-type"
+    },
+    {
+      "id": "dataset",
+      "type": "true-false",
+      "prompt": "Synthetic claim for dataset.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": "True",
+      "difficulty": "easy",
+      "region": "general",
+      "source": {
+        "kind": "dataset",
+        "dataset": "Unapproved",
+        "licence": "CC BY-SA 4.0",
+        "notice": "Adapted synthetic fixture."
+      }
+    }
+  ]
+}

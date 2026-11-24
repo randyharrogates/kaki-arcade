@@ -1,0 +1,14 @@
+tsc-build: 2
+tsc-build-r2: 0
+vitest: 1
+eslint: 1
+vitest-r2: 0
+eslint-r2: 1
+tsc-build-r3: 0
+vitest-r3: 0
+tsc-build-final: 0
+eslint-final: 0
+tsc-final: 0
+real-build: 0
+bank-hash: 0
+vitest-final: 0

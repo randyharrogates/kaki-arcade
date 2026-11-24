@@ -1,0 +1,10 @@
+content/rabakz/src/schema.ts
+content/rabakz/src/validate.ts
+content/rabakz/src/build.ts
+content/rabakz/src/facts.ts
+content/rabakz/scripts/io.ts
+content/rabakz/scripts/build.test.ts
+content/rabakz/scripts/facts-io.ts
+content/rabakz/scripts/base-manifest.ts
+content/rabakz/scripts/facts.test.ts
+content/rabakz/scripts/vite-bank.ts

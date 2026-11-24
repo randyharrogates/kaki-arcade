@@ -60,13 +60,14 @@ export function rabakzBank() {
         if (context.parentURL?.startsWith(new URL('../', import.meta.url).href) && /^\.{1,2}\//.test(specifier) && !/\.[a-z]+$/.test(specifier)) return nextResolve(`${specifier}.ts`, context);
         return nextResolve(specifier, context);
       } });
-      const tools = await import('@kaki/content-rabakz/tools').finally(() => { hooks.deregister(); });
+      const [tools, { readFacts }] = await Promise.all([import('@kaki/content-rabakz/tools'), import('./facts-io')]).finally(() => { hooks.deregister(); });
       const pictures = new Map(readdirSync(`${directory}/pictures`).map(name => {
         const bytes = readFileSync(`${directory}/pictures/${name}`);
         const format = tools.imageFormat(bytes);
         return [name, { bytes: bytes.length, format }] as const;
       }));
       const result = tools.buildBank({
+        facts: readFacts(`${directory}/facts`),
         files: readdirSync(`${directory}/src/questions`).filter(name => name.endsWith('.json')).map(name => ({ name, text: readFileSync(`${directory}/src/questions/${name}`, 'utf8') })),
         blocklist: tools.parseBlocklist(readFileSync(`${directory}/blocklist.txt`, 'utf8')),
         pictures, hash: text => createHash('sha256').update(text).digest('hex'),

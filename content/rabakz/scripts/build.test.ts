@@ -7,6 +7,8 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { makeManifest } from './base-manifest';
+import { cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -67,10 +69,12 @@ function fixture(files: Record<string, unknown[]>, blocklist = ''): Paths {
   const root = tempDir();
   const paths: Paths = {
     sources: join(root, 'questions'),
+    facts: join(root, 'facts'),
     pictures: join(root, 'pictures'),
     blocklist: join(root, 'blocklist.txt'),
     out: join(root, 'generated'),
   };
+  cpSync(resolve(import.meta.dirname, '..', 'fixtures', 'build-facts'), paths.facts, { recursive: true });
   mkdirSync(paths.sources);
   for (const [category, questions] of Object.entries(files)) {
     writeFileSync(
@@ -78,6 +82,8 @@ function fixture(files: Record<string, unknown[]>, blocklist = ''): Paths {
       JSON.stringify({ category, title: category, questions }),
     );
   }
+  const ids = Object.values(files).flat().map((q) => (q as { id: string }).id);
+  writeFileSync(join(paths.facts, 'base-manifest.json'), JSON.stringify(makeManifest(ids)));
   writeFileSync(paths.blocklist, blocklist);
   return paths;
 }
@@ -159,6 +165,7 @@ describe('the build command', () => {
       'sport.#.json',
     ]);
     rmSync(join(paths.sources, 'sport.json'));
+    writeFileSync(join(paths.facts, 'base-manifest.json'), JSON.stringify(makeManifest(['food-1'])));
     expect(runBuild(paths).code).toBe(0);
     expect(unhashed(Object.keys(readAll(paths.out)))).toEqual(['food.#.json', 'index.json']);
   });
@@ -195,6 +202,7 @@ describe('the build command', () => {
         questions: [question('food-1x', 'which dish is FIRST', { id: 'sport-1' })],
       }),
     );
+    writeFileSync(join(paths.facts, 'base-manifest.json'), JSON.stringify(makeManifest(['food-1', 'sport-1'])));
     const run = runBuild(paths);
     expect(run.code).toBe(1);
     expect(run.text).toBe(
@@ -289,6 +297,7 @@ describe('the build command', () => {
       }),
     );
     rmSync(paths.pictures, { recursive: true });
+    writeFileSync(join(paths.facts, 'base-manifest.json'), JSON.stringify(makeManifest(['s-1'])));
     expect(runBuild(paths).code).toBe(0);
     expect(unhashed(Object.keys(readAll(paths.out)))).toEqual(['index.json', 'sights.#.json']);
   });
@@ -297,6 +306,7 @@ describe('the build command', () => {
     const root = tempDir();
     const run = runBuild({
       sources: join(root, 'none'),
+      facts: resolve(import.meta.dirname, '..', 'fixtures', 'build-facts'),
       pictures: join(root, 'none'),
       blocklist: join(root, 'none.txt'),
       out: join(root, 'generated'),
@@ -376,6 +386,7 @@ describe('where the build may write (--out)', () => {
     mkdirSync(join(paths.out, 'pictures'));
     writeFileSync(join(paths.out, 'pictures', 'holiday.jpg'), 'mine too');
     rmSync(join(paths.sources, 'sport.json'));
+    writeFileSync(join(paths.facts, 'base-manifest.json'), JSON.stringify(makeManifest(['food-1'])));
     expect(runBuild(paths).code).toBe(0);
     expect(unhashed(Object.keys(readAll(paths.out)))).toEqual([
       'food.#.json',
@@ -541,6 +552,8 @@ describe('the bad-bank fixture', () => {
     const run = runBuildCommand([
       '--sources',
       join(root, 'questions'),
+      '--facts',
+      resolve(import.meta.dirname, '..', 'fixtures', 'bad-bank-facts'),
       '--pictures',
       join(root, 'pictures'),
       '--blocklist',

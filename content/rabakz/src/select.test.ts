@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { parseBlocklist } from './blocklist';
-import { buildBank } from './build';
+import { buildSnippet } from './build';
 import type { BankIndex, Chunk, Difficulty, PictureFile, Question } from './schema';
 import { DIFFICULTIES } from './schema';
 import type { LoadedChunk, MatchSettings, Selection } from './select';
@@ -99,7 +99,7 @@ function makeBank(spec: BankSpec): Bank {
     }
     return { name: `${category}.json`, text: JSON.stringify({ category, title: category, questions }) };
   });
-  const result = buildBank({
+  const result = buildSnippet({
     files,
     blocklist: parseBlocklist(''),
     pictures,

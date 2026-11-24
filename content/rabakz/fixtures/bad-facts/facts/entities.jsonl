@@ -1,0 +1,14 @@
+{"id": "kaki:variant", "label": "variant", "aliases": [], "type": "other"}
+{"id": "kaki:unsourced", "label": "unsourced", "aliases": [], "type": "other"}
+{"id": "kaki:tier", "label": "tier", "aliases": [], "type": "other"}
+{"id": "kaki:volatile", "label": "volatile", "aliases": [], "type": "other"}
+{"id": "kaki:entity", "label": "entity", "aliases": [], "type": "other"}
+{"id": "kaki:relation", "label": "relation", "aliases": [], "type": "other"}
+{"id": "kaki:repeat-a", "label": "repeat-a", "aliases": [], "type": "country"}
+{"id": "kaki:repeat-b", "label": "repeat-b", "aliases": [], "type": "city"}
+{"id": "kaki:conflict", "label": "conflict", "aliases": [], "type": "other"}
+{"id": "kaki:overuse", "label": "overuse", "aliases": [], "type": "other"}
+{"id": "kaki:orphan", "label": "orphan", "aliases": [], "type": "other"}
+{"id": "kaki:volatile-place", "label": "volatile-place", "aliases": [], "type": "place"}
+{"id": "kaki:bad-id", "label": "bad-id", "aliases": [], "type": "other"}
+{"id": "kaki:object-type", "label": "object-type", "aliases": [], "type": "other"}
