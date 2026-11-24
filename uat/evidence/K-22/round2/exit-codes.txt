@@ -1,0 +1,6 @@
+syntax-k04: 0
+syntax-k06: 0
+tests: 0
+tsc: 0
+tsc-build: 0
+eslint: 0
