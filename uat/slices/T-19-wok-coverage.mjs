@@ -13,6 +13,7 @@ import {tvAction} from '../../tools/uat/tv-select';
 import {PLAYER_COLOURS} from '../../packages/ui/src/colour';
 import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
 import {projectY} from '../../games/tabao-rush/host/model';
+import {duration} from '../../packages/ui/src/motion-tokens';
 import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
 
 /** TR-004/008/009/010/021/022/023/033/035/036/042/050/054/057, DATA-002.
@@ -23,7 +24,7 @@ import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model').View} View
  * @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} SpriteObservation
- * @typedef {{kitchen:SpriteObservation,targetHighlight?:{tile:number,visible:boolean}[],acks:Record<string,number>,fronts:(SpriteObservation & {tile:number,row:number})[],sprites:(SpriteObservation & {item:number|null,cook:string|null,fireTile:number|null})[],glows:(SpriteObservation & {tile:number,cook:string})[],labels:(SpriteObservation & {tile:number,text:string})[]}} Observation
+ * @typedef {{kitchen:SpriteObservation,acks:Record<string,number>,rings:(SpriteObservation & {cook:string|null,tile:number|null})[],fronts:(SpriteObservation & {tile:number,row:number})[],sprites:(SpriteObservation & {item:number|null,cook:string|null,fireTile:number|null})[],glows:(SpriteObservation & {tile:number,cook:string})[],labels:(SpriteObservation & {tile:number,text:string})[]}} Observation
  */
 /** @param {Page} host */
 async function observe(host) {
@@ -34,6 +35,32 @@ async function observe(host) {
     if(!target.__trObserve)throw Error('Development renderer observer unavailable');
     return target.__trObserve();
   }));
+}
+/** @typedef {Omit<View,'cooks'> & {cooks:(View['cooks'][number] & {targetHighlight:import('../../games/tabao-rush/host/target-highlight').TargetObservation})[]}} HighlightView */
+/** @param {Page} host */
+async function highlightView(host) {
+  return /** @type {HighlightView} */ (await host.evaluate(()=>{
+    const root=document.querySelector('[data-tr-texture-bytes]');
+    const target=/** @type {{__trTargetHighlightView?:unknown}|null} */ (/** @type {unknown} */ (root));
+    if(!target?.__trTargetHighlightView)throw Error('Development target highlight view unavailable');
+    return target.__trTargetHighlightView;
+  }));
+}
+/** D-474 includes stations and counters as targets; other cooks may highlight other tiles.
+ * @param {HighlightView} v @param {number} tile @param {number} seat */
+function assertTargetHighlight(v,tile,seat) {
+  const acting=cook(v,seat),shown=v.cooks.find(c=>c.id===acting.id);assert.ok(shown);
+  const player=v.players.find(p=>p.id===acting.id),token=PLAYER_COLOURS.find(t=>t.seat===player?.seat);assert.ok(token);
+  assert.equal(player?.colour,token.token,'Seat colour matches the glow token mapping');
+  assert.equal(acting.targetTile,tile);
+  assert.ok(['station','counter'].includes(v.level.tiles[tile]?.kind ?? ''),'D-474 station or counter target');
+  assert.equal(shown.targetHighlight.visible,true);
+  assert.equal(shown.targetHighlight.tile,acting.targetTile);
+  assert.equal(shown.targetHighlight.colour,token.colour);
+  const others=v.cooks.filter(c=>c.id!==acting.id);
+  assert.ok(others.every(c=>c.targetTile!==tile),'Scenario has no other cook sharing the target');
+  assert.equal(shown.targetHighlight.lane,0);
+  assert.ok(others.every(c=>!c.targetHighlight.visible||c.targetHighlight.tile!==tile||c.targetHighlight.lane!==0),'No other cook uses lane zero on the acting target');
 }
 /** @param {View} v @param {number} seat */
 function cook(v,seat=1) {const p=v.players.find(p=>p.seat===seat);const c=v.cooks.find(c=>c.id===p?.id);assert.ok(c,`Active cook seat ${String(seat)}`);return c;}
@@ -77,7 +104,7 @@ async function work(h,phones,done,seat=1) {
 }
 /** @param {Harness} h @param {string} name */
 async function evidence(h,name) {
-  await writeFile(join(h.evidence,`${name}.json`),JSON.stringify({view:await view(h.host),render:await observe(h.host)},null,2));
+  await writeFile(join(h.evidence,`${name}.json`),JSON.stringify({view:await view(h.host),render:await observe(h.host),highlightView:await highlightView(h.host)},null,2));
   await h.shot(name,h.host,undefined,true,true);
 }
 /** @param {Harness} h */
@@ -95,6 +122,8 @@ export default async function coverage(h) {
     for(const [i,p] of phones.entries())pool[i]=p;
     await resizeViewport(h.host,{width:1920,height:1080});
     if(zeroStars){const leader=phones[0];assert.ok(leader);await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');const card=h.host.locator('.tr-level-card').nth(level).locator('.tr-level-stars');await card.waitFor();assert.equal(await card.getAttribute('aria-label'),'0 of 3 stars','Read zero stars before earning any');await h.shot('zero-stars-before-round');await chooseLevel(h,leader,level);await readyPhones(phones,h.host);await enterLevelPlay(phones,h.host);}else await start(h,phones,level);
+    const joined=await view(h.host);
+    for(const [i] of phones.entries())assert.equal(joined.players.find(p=>p.name===`Cook ${String(i+1)}`)?.seat,i+1,'Phone join order matches cook seat');
     if(count===1)for(let i=1;i<4;i++){const p=pool[i] ?? await h.newPhone();pool[i]=p;await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();await p.getByText('Watch until the next round',{exact:true}).waitFor({timeout:30000});}
     await assertClockRunning(h.host,'Live coverage round');
     await h.until(async()=>(await view(h.host)).phase==='play',{label:'Live play',timeoutMs:15000});
@@ -117,6 +146,30 @@ export default async function coverage(h) {
     await assertClockRunning(h.host,'Coverage clock');const before=await view(h.host),at=performance.now();await delay(5000);
     const after=await view(h.host),seconds=(performance.now()-at)/1000,rate=(after.tick-before.tick)/60/seconds;
     h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
+  }
+  /** D-474: inspect actual drawn sprites after the entrance has settled.
+   * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name */
+  async function ringEvidence(v,tile,seat,name) {
+    const r=await observe(h.host),actor=cook(v,seat),ring=r.rings.find(s=>s.cook===actor.id);
+    assert.ok(ring);assert.equal(ring.tile,tile);
+    await check(`${name}: drawn ring colour, bounds and depth`,()=>{
+      const token=PLAYER_COLOURS.find(t=>t.seat===seat);assert.ok(token);
+      assert.equal(ring.visible,true);assert.equal(ring.alpha,1,'Ring entrance settled');
+      assert.equal(ring.tint,parseInt(token.colour.slice(1),16));
+      const fronts=r.fronts.filter(f=>f.tile===tile&&f.visible);assert.ok(fronts.length,'Target front exists');
+      assert.ok(fronts.some(f=>ring.x<f.x+f.width&&ring.x+ring.width>f.x&&ring.y<f.y+f.height&&ring.y+ring.height>f.y),'Ring overlaps target front face');
+      const plaques=r.labels.filter(p=>p.tile===tile&&p.visible);assert.ok(plaques.length,'Target plaque exists');
+      assert.ok(plaques.every(p=>ring.zIndex>p.zIndex),'Ring above plaque');
+      const parts=r.sprites.filter(s=>s.cook===actor.id&&s.visible);assert.ok(parts.length);
+      assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Ring below acting cook');
+    });
+    const canvas=await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').boundingBox();assert.ok(canvas);
+    const viewport=h.host.viewportSize();assert.ok(viewport);
+    const x=Math.max(0,Math.floor(canvas.x+(ring.x-13)*canvas.width/1920)),y=Math.max(0,Math.floor(canvas.y+(ring.y-13)*canvas.height/1080));
+    const clip={x,y,width:Math.min(viewport.width-x,Math.ceil((ring.width+26)*canvas.width/1920)),height:Math.min(viewport.height-y,Math.ceil((ring.height+26)*canvas.height/1080))};
+    const png=await h.host.screenshot({type:'png',clip});
+    const enlarged=await h.host.evaluate(async data=>{const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();const c=document.createElement('canvas');c.width=image.width*3;c.height=image.height*3;const ctx=c.getContext('2d');if(!ctx)throw Error('No crop context');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];},png.toString('base64'));
+    assert.ok(enlarged);await writeFile(join(h.evidence,`${name}-3x.png`),Buffer.from(enlarged,'base64'));
   }
   /** @param {string} name */
   async function strip(name) {try{await h.frameStrip(name,h.host,{frames:8,everyMs:100});}finally{await resumeClock(h.host);}}
@@ -214,13 +267,16 @@ export default async function coverage(h) {
     await check('Lossless still contains seat-colour bracket pixels on every glow',()=> { assert.ok(counts.length&&counts.every(n=>n>=3),JSON.stringify(counts)); });
   });
   await scenario('4 TR-021 pre-press target highlight and action',async()=>{
-    await boot();const tile=crate(await view(h.host),'chicken');await walk(h,phones,tile);const before=await view(h.host),render=await observe(h.host);
+    await boot();const seat=2,tile=crate(await view(h.host),'chicken');await walk(h,phones,tile,seat);await delay(duration.fast);const before=await highlightView(h.host);
     await evidence(h,'before-target-press');
-    await check('Empty-hand pre-press target highlight',()=> {assert.equal(cook(before).targetTile,tile);assert.deepEqual(render.targetHighlight?.filter(t=>t.visible),[{tile,visible:true}],'TR-021 target highlight not drawn (app gap)');});
-    await cross(h,phones);await check('Press takes from pre-press target',async()=> { assert.equal(held(await view(h.host))?.ingredient,'chicken'); });
-    const chop=appliance(before,'chop');await walk(h,phones,chop);const carrying=await view(h.host),shown=await observe(h.host);
-    await check('Held-item pre-press target highlight',()=>{assert.equal(cook(carrying).targetTile,chop);assert.deepEqual(shown.targetHighlight?.filter(t=>t.visible),[{tile:chop,visible:true}],'TR-021 target highlight not drawn (app gap)');});
-    const id=held(carrying)?.id;await cross(h,phones);await check('Held press places at highlighted target',async()=> { assert.equal((await view(h.host)).stations.find(s=>s.tile===chop)?.contents?.id,id); });await evidence(h,'after-target-press');
+    await check('Empty-hand pre-press target highlight',()=> {assertTargetHighlight(before,tile,seat);});
+    await ringEvidence(before,tile,seat,'empty-hand-ring');
+    await cross(h,phones,seat);await check('Press takes from pre-press target',async()=> { assert.equal(held(await view(h.host),seat)?.ingredient,'chicken'); });
+    const chop=appliance(before,'chop');await walk(h,phones,chop,seat);await delay(duration.fast);const carrying=await highlightView(h.host);
+    await evidence(h,'carrying-before-target-press');
+    await check('Held-item pre-press target highlight',()=>{assertTargetHighlight(carrying,chop,seat);});
+    await ringEvidence(carrying,chop,seat,'carrying-ring');
+    const id=held(carrying,seat)?.id;await cross(h,phones,seat);await check('Held press places at highlighted target',async()=> { assert.equal((await view(h.host)).stations.find(s=>s.tile===chop)?.contents?.id,id); });await evidence(h,'after-target-press');
   });
   await scenario('5 TR-035 live north-counter cook depth',async()=>{
     await boot();const v=await view(h.host),tile=v.level.tiles.findIndex((t,i)=>i<v.level.width&&t.kind==='station');assert.ok(tile>=0);await walk(h,phones,tile);

@@ -1,5 +1,5 @@
 import { tabaoRush } from '../src/rules/game';
-import { observeSprite, resetAnnotations, observeCrossInputs } from './uat-observer';
+import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
 import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
@@ -43,7 +43,7 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
   return bytes;
 }
 export interface Options extends ContentBoundsProps { sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
-const inputAcks=(import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV?observeCrossInputs(tabaoRush):{};
+const inputAcks:()=>Record<string,number>=(import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV?lazyCrossInputs(tabaoRush):()=>({});
 interface Node { observedItem:number|undefined; observedCook:string|undefined; observedFire:number|undefined; depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
@@ -426,7 +426,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   // TR-033/035/036: actual renderer state, allocated only when UAT requests it.
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trObserve(){
     return {
-      acks:{...inputAcks},
+      acks:{...inputAcks()},
+      rings: panels.targetHighlights.sprites.map((sprite,index)=>({...observeSprite(sprite),cook:view.cooks[index]?.id ?? null,tile:panels.targetHighlights.observations[index]?.tile ?? null})),
       kitchen: observeSprite(background),
       fronts: occluders.filter(entry=>entry.levelId===view.level.id).map(entry=>{const row=Math.round((entry.sprite.zIndex/10-coopProjectY(0,view.level.height))/(DEPTH*TILE));const tile=view.level.tiles.findIndex((t,i)=>Math.floor(i/view.level.width)===row&&(t.kind==='counter'||t.kind==='station')&&Math.abs(projectX(i%view.level.width,view.level.width)-entry.sprite.x)<TILE/2);return {...observeSprite(entry.sprite),row,tile};}),
       sprites: pool.entries.slice(0,pool.used).map(entry=>({...observeSprite(entry.sprite),fireTile:entry.observedFire ?? null,item:entry.observedItem ?? null,cook:entry.observedCook ?? null})),
