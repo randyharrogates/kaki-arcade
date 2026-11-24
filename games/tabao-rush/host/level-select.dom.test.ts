@@ -1,3 +1,4 @@
+import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { levelSelectFixture } from './level-select-fixture';
 // Batch UAT only: deliberately not run in the T-13 Codex round (D-344 brief).
 import { createRequire } from 'node:module';
@@ -16,7 +17,12 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
   const bundle = await build({ configFile: false,
     resolve: { alias: [{ find: /^preact$/, replacement: requireWeb.resolve('preact') }] },
     build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] } },
-    plugins: [{ name: 'level-select-fixture', resolveId: (id: string) => id === entry ? id : undefined, load: (id: string) => id === entry ? levelSelectFixture(path) : undefined }],
+    plugins: [{ name: 'level-select-fixture', resolveId: (id: string) => id === entry ? id : undefined, load: (id: string) => id === entry ? levelSelectFixture(path).replace("screen.update(game.publicView(state), 1920, 1080);", "screen.update(game.publicView(state), innerWidth, innerHeight);") + `
+      import {roomCodeFixture} from '${path('../../../apps/web/src/room-code-test-fixture.ts')}';
+      import {measureContentBounds} from '${path('./content-bounds.ts')}';
+      const showCode=roomCodeFixture(()=>measureContentBounds(document.body,innerWidth,innerHeight));
+      window.showCode=showCode;
+ ` : undefined }],
   });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw new Error('No bundle');
@@ -37,6 +43,20 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
         const rect = card.getBoundingClientRect(); return rect.x >= 55 && rect.y >= 55 && rect.right <= 1865 && rect.bottom <= 1025 && card.scrollHeight <= card.clientHeight;
       }))).toBe(true);
       expect(await page.locator('.tr-level-focus').evaluate(node => getComputedStyle(node).transitionDuration)).toBe(reducedMotion === 'reduce' ? '0s' : '0.233s');
+      await page.close();
+    }
+    for (const [width,height] of [[1920,1080],[1280,720]] as const) {
+      const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+      for (const file of ['../../../packages/ui/tokens.css','./level-select.css','../../../apps/web/src/style.css','../../../apps/web/src/room-code.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
+      await page.addScriptTag({type:'module',content:chunk.code});
+      await page.waitForFunction(()=>Reflect.has(window,'showCode'));
+      await page.evaluate(()=>{(Reflect.get(window,'showCode') as (phase:string)=>void)('level-select');});
+      await page.waitForSelector('.room-code-chip:not([data-outgoing])');
+      await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined))));
+      const probeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+      try {
+        expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
+      } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
       await page.close();
     }
     for (const [width, height, leader] of [[844, 390, true], [844, 390, false]] as const) {

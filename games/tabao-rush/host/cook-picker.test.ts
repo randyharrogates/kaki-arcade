@@ -1,4 +1,6 @@
 /// <reference lib="dom" />
+import { clientRectToBoard } from '../../../packages/ui/src/board';
+import { joinCorner } from '../../../apps/web/src/room-code-layout';
 import { cookName, HEADS } from '../src/rules/cook-picker';
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -251,4 +253,18 @@ it('TR-064 bounds cook names above cursors and beside portraits using production
   const inkBottom = 51 - 8;
   expect(inkBottom).toBeLessThanOrEqual(50);
   expect(50 - inkBottom).toBeGreaterThanOrEqual(5);
+});
+
+
+it('PLAT-034 X-31 resize must remeasure the scaled picker before accepting join placement', () => {
+  const board=[{x:55,y:55,width:754,height:144},{x:822,y:55,width:521,height:110.4},{x:55,y:199,width:1810,height:635}];
+  const stale=board.map(box=>clientRectToBoard(box,1280,720));
+  expect(joinCorner(stale,118.2).fallback).toBe(true);
+  for(const width of [1920,1280]) {
+    const scale=width/1920;
+    const current=board.map(box=>clientRectToBoard({x:box.x*scale,y:box.y*scale,width:box.width*scale,height:box.height*scale},width,1080*scale));
+    const chip=joinCorner(current,118.2);
+    expect(chip).toMatchObject({corner:'top-right',fallback:false,rect:{x:1399,y:55,width:466}});
+    for(const box of current.slice(0,2)) expect(chip.rect.x-box.x-box.width).toBeGreaterThanOrEqual(21);
+  }
 });

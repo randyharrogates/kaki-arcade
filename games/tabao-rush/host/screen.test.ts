@@ -303,8 +303,9 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   const view={...tabaoRush.publicView(state) as View,phase:'play' as const};
   const {createScreen}=await import('./screen');
   let provider:ContentBounds|null=null;
+  const publishBounds=vi.fn((next:ContentBounds|null)=>{provider=next;});
   const root={append(){},dataset:{},style:{},querySelectorAll:()=>[],querySelector:()=>null} as unknown as HTMLElement;
-  const screen=await createScreen(root,{view,width:1920,height:1080,contentBounds:next=>{provider=next;}},()=>false);
+  const screen=await createScreen(root,{view,width:1920,height:1080,contentBounds:publishBounds},()=>false);
   const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture?:Pixi.Texture;position:{x:number;y:number};pivot:{x:number;y:number};visible:boolean;scale:{x:number};zIndex:number}[]};
   const background=stage.children.find(n=>n.zIndex===-1);
   if(stale){expect(view.roundLevelId).toBeUndefined();expect(view.level.id).toBe('zi-char-test-kitchen');expect(background?.texture).not.toBe(texture);expect(background?.scale.x).toBe(1);screen?.destroy();return;}
@@ -331,7 +332,17 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   const room=adaptiveCorner(boxes);expect('fallback' in room && room.fallback).toBe(false);
   for(const box of boxes)expect(intersects(room.rect,box)).toBe(false);
   const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
-  screen?.update({view:{...view,phase:'pick'},width:1920,height:1080});
+  // PLAT-034: even an unchanged phase/provider must invalidate bounds after resize.
+  const picking={...view,phase:'pick' as const};
+  screen?.update({view:picking,width:1920,height:1080,contentBounds:publishBounds});
+  publishBounds.mockClear();
+  screen?.update({view:picking,width:1280,height:720,contentBounds:publishBounds});
+  expect(publishBounds).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
+  publishBounds.mockClear();
+  screen?.update({view:picking,width:1280,height:720,contentBounds:publishBounds});
+  expect(publishBounds).not.toHaveBeenCalled();
+  screen?.update({view:picking,width:1920,height:1080,contentBounds:publishBounds});
+  expect(publishBounds).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
   screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
   // PLAT-034: the picker still holds the old fit; reserve the tutorial destination too.
   const { kitchenDrawnBounds } = await import('./content-bounds');

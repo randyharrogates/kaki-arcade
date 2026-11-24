@@ -188,3 +188,25 @@ it('PP-030 drawing key covers exactly the fields consumed by the current table',
   const hand = copy.hands[0]; if (!hand) throw Error('hand'); hand.cards = [];
   expect(sameTable(view, copy)).toBe(true);
 });
+
+
+it('PLAT-034 republishes bounds once per viewport change, never on unchanged ticks', async () => {
+  const {readFileSync} = await import('node:fs');
+  const {runInNewContext} = await import('node:vm');
+  const {default: ts} = await import('typescript');
+  const source = readFileSync(new URL('./Screen.tsx', import.meta.url), 'utf8');
+  const update = source.slice(source.indexOf('  function update(options:ScreenOptions)'), source.indexOf("  let currentBounds:"));
+  // Execute the production update wrapper with drawUpdate's dimension bookkeeping.
+  const script = ts.transpile(update, {target: ts.ScriptTarget.ESNext});
+  const run = runInNewContext(`(() => {let oldWidth=0,oldHeight=0,prepared=true,boundsPhase,boundsRound,currentBounds;
+    const provider=()=>[];
+    function drawUpdate(o){oldWidth=o.width;oldHeight=o.height;}
+    ${script}
+    return update;})()`) as (options: {view: {phase: string; round: number}; width: number; height: number; contentBounds: () => void}) => void;
+  let publications = 0;
+  const options = {view: {phase:'pick',round:1}, width:1920,height:1080,contentBounds:()=>{publications++;}};
+  run(options); publications=0;
+  run({...options,width:1280,height:720}); expect(publications).toBe(1);
+  run({...options,width:1280,height:720}); expect(publications).toBe(1);
+  run(options); expect(publications).toBe(2);
+});

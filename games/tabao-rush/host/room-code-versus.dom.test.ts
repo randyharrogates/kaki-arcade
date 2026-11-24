@@ -1,3 +1,4 @@
+import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 // C-71 / C-88 integrator regression; deliberately not run by Codex.
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -81,6 +82,10 @@ it.each(['full', 'half'] as const)('TR-058 PLAT-002 PLAT-034 room code reserves 
           const chip=page.locator('.room-code-chip:not([data-outgoing])');
           await chip.waitFor();
           await page.waitForTimeout(700);
+          const probeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+          try {
+            expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
+          } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
           expect(await chip.getAttribute('data-fit')).toBe('fits');
           const code=await chip.boundingBox(); if(!code) throw Error('Missing room code');
           const teams=await page.evaluate(()=>{

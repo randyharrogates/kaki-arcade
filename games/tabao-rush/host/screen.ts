@@ -330,7 +330,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const previousUsed=pool.used;
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)for(let i=0;i<pool.used;i++){const n=pool.entries[i];if(n){resetAnnotations(n);}}
     heads=options.heads ?? next.heads; previous=view; view=next; publishedAt=performance.now(); pool.reset();
+    let viewportChanged = false;
     if(viewportWidth!==options.width||viewportHeight!==options.height){
+    viewportChanged = true;
     viewportWidth=options.width;viewportHeight=options.height;
     const fit=Math.min(options.width/1920,options.height/1080);
     app.canvas.style.display="block";app.canvas.style.margin=`${String((options.height-1080*fit)/2)}px auto`;
@@ -348,7 +350,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (motion.matches) {stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale); }
     if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
-    if (boundsReady && (view.phase !== previous.phase || view.tutorial?.step !== previous.tutorial?.step || currentBounds !== options.contentBounds)) { currentBounds = options.contentBounds; currentBounds?.(measureContent); }
+    if (boundsReady && (viewportChanged || view.phase !== previous.phase || view.tutorial?.step !== previous.tutorial?.step || currentBounds !== options.contentBounds)) { currentBounds = options.contentBounds; currentBounds?.(measureContent); }
     const kitchenTexture = kitchenTextures.get(view.level.id);
     if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
     background.texture = kitchenTexture;

@@ -385,7 +385,7 @@ export function RabakzScreen({ view, width, height, reduced = reducedMotion(), s
   useLayoutEffect(() => {
     contentBounds?.(() => viewport.current ? measureContentBounds(viewport.current, innerWidth, innerHeight) : []);
     return () => { contentBounds?.(null); };
-  }, [contentBounds, view.phase, model?.questionId, boundsIdentity, fontEpoch]);
+  }, [contentBounds, view.phase, model?.questionId, boundsIdentity, fontEpoch, width, height]);
   if (!model && !results && !final) return null;
   return <div ref={viewport} class="rz-viewport" data-theme="rabakz" style={viewportStyle(width, height)}>
     <div class="rz-artboard" style={inlineStyle({ transform: `translate(-50%, -50%) scale(${String(screenScale(width, height))})` })}>
