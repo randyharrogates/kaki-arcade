@@ -187,6 +187,7 @@ const RECIPES = `/* One treatment per surface: use these instead of writing a ba
   font-family: var(--ka-font-mono);
   font-weight: var(--ka-weight-bold);
 }
+/* reduced-motion: cssTokens reduce media above zeros fast/base durations used here. */
 .ka-pressable {
   transition: transform var(--ka-duration-fast) var(--ka-ease-out);
 }

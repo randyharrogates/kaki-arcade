@@ -29,8 +29,10 @@ export function wipePickerContent(content: HTMLElement, old: HTMLElement, durati
   Object.assign(old.style, { left: '0', top: 'auto', bottom: '0' });
   const options = { ...crossfade().incoming.options, duration, delay: 0, easing: easing.out };
   const masks = [0, 1].map(progress => pickerContentMasks(content.offsetWidth || 1, old.offsetWidth || 1, progress));
+  // reduced-motion: picker-route.tsx checks its reduced media query before wipePickerContent; duration override is caller-guarded.
   const incoming = content.animate(masks.map(mask => ({ clipPath: mask.incoming })), options);
   // No opacity animation: outgoing ink remains full until the boundary passes it.
+  // reduced-motion: picker-route.tsx checks its reduced media query before wipePickerContent; duration override is caller-guarded.
   const outgoing = old.animate(masks.map(mask => ({ clipPath: mask.outgoing })), options);
   // Both are created in the same task on the same timeline, so they start together.
   // Do not copy startTime: it is null while an animation is pending, and assigning

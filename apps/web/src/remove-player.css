@@ -1,4 +1,5 @@
 .remove-player { display: grid; gap: var(--ka-space-5); }
+/* reduced-motion: local reduce media below disables remove-in/remove-out animations. */
 .remove-confirm { transform-origin: top; animation: remove-confirm-in var(--ka-duration-base) var(--ka-ease-out); }
 @keyframes remove-confirm-in { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
 
@@ -10,6 +11,7 @@
 .seat:has(.remove-player[data-confirm="true"]) { z-index: 1; }
 
 
+/* reduced-motion: local reduce media below disables remove-in/remove-out animations. */
 .remove-player .outgoing .remove-confirm { animation: remove-confirm-out var(--ka-duration-base-exit) var(--ka-ease-out); }
 @keyframes remove-confirm-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.95); } }
 @media (prefers-reduced-motion: reduce) { .remove-confirm, .remove-player .outgoing .remove-confirm { animation: none; } }

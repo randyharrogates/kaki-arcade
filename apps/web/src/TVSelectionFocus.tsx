@@ -39,6 +39,7 @@ export function TVSelectionFocus({ revision, direct = false, layout = false }: {
     const target = parent?.querySelector<HTMLElement>('.tv-setting-choices [data-focused="true"]') ?? parent?.querySelector<HTMLElement>('[data-focused="true"]');
     if (!node || !parent || !target) { if (node) node.hidden = true; return; }
     const move = () => {
+      // reduced-motion: direct layout visibility follows the target; the animated move below checks reducedMotion().
       node.style.opacity = String(focusSurfaceOpacity(target, node));
       const tile = parent.closest('.game-tile');
       if (tile && (tile.getAttribute('data-expanded') !== 'true' || !tile.contains(target))) {

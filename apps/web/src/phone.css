@@ -30,6 +30,7 @@
 @media (max-height: 390px) { .phone-join { align-items: start; } }
 
 .phone-seat-content { display: flex; flex-direction: column; align-items: center; gap: var(--ka-space-8); }
+/* reduced-motion: packages/ui/tokens.css reduce media sets --ka-duration-base to 0ms. */
 .phone-seat[data-connected="true"] .phone-badge-large { animation: phone-confirm var(--ka-duration-base) var(--ka-ease-out); }
 @keyframes phone-confirm { 0%, 100% { transform: scale(1); } 50% { transform: scale(var(--ka-pulse-scale)); } }
 

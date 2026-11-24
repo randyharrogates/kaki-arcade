@@ -38,6 +38,7 @@ export function PausePanel({ paused, resume, quit, sound, waiting, codeGroups = 
     if (reducedMotion()) { if (!paused) setVisible(false); return; }
     const small = { opacity: 0, transform: `scale(${String(POPOVER_START_SCALE)})` };
     const full = { opacity: 1, transform: 'scale(1)' };
+    // reduced-motion: enclosing useLayoutEffect returns on reducedMotion().
     const animation = element.animate(paused ? [small, full] : [full, small], { duration: paused ? duration.base : exitDuration('base'), easing: easing.out, fill: 'both' });
     animation.onfinish = () => { if (!paused) setVisible(false); };
     return () => { animation.cancel(); if (!paused) setVisible(false); };
@@ -48,6 +49,7 @@ export function PausePanel({ paused, resume, quit, sound, waiting, codeGroups = 
     const target = paused && isWaiting ? PAUSE_SCRIM_OPACITY : 0;
     if (reducedMotion()) { veilOpacity.current = target; return; }
     if (veilOpacity.current === target) return;
+    // reduced-motion: enclosing useLayoutEffect returns on reducedMotion().
     const animation = element.animate([{ opacity: veilOpacity.current }, { opacity: target }], {
       pseudoElement: '::before', duration: target ? duration.base : exitDuration('base'), easing: easing.out, fill: 'both',
     });

@@ -42,6 +42,7 @@ export function PhonePlayers({ players, ownSeat, remove, waiting = false }: { pl
     closing.current = true;
     animation.current?.cancel();
     if (reducedMotion() || !panel.current?.animate) { finish(); return; }
+    // reduced-motion: close() above calls finish and returns on reducedMotion().
     animation.current = panel.current.animate(frames().reverse(), { duration: exitDuration('base'), easing: easing.inOut });
     animation.current.onfinish = finish;
   };

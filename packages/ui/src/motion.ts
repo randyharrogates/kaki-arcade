@@ -317,6 +317,7 @@ export function arc(from: Point, to: Point, options: ArcOptions = {}): Motion {
   const height = options.height ?? arcHeight(from, to);
   const keyframes: MotionKeyframe[] = [];
   for (let i = 0; i <= segments; i += 1) {
+    // reduced-motion: arc() returns through build() below, which applies isReduced(options) and still().
     const point = arcPoint(from, to, i / segments, height);
     keyframes.push({
       offset: i / segments,

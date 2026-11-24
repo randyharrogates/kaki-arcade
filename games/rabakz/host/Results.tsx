@@ -35,9 +35,11 @@ export function PlayerRow({ player: p, index, box, reduced, slow, frozenAt, comp
   useLayoutEffect(() => {
     if (reduced || root.current?.closest('[inert]')) return;
     const motion = enter({ kind: 'row', index, reduced: false });
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion(); slow only scales guarded timing.
     const animation = root.current?.animate(motion.keyframes, { ...motion.options, duration: motion.options.duration * slow, delay: motion.options.delay * slow });
     const chip = root.current?.querySelector<HTMLElement>('[data-chip]');
     const confirmation = pulse({ reduced: false });
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion(); slow only scales guarded timing.
     const chipAnimation = chip?.animate(confirmation.keyframes, { ...confirmation.options, duration: confirmation.options.duration * slow, delay: (motion.options.delay + motion.options.duration) * slow });
     return () => { animation?.cancel(); chipAnimation?.cancel(); };
   }, [p.id, box.x, box.y, reduced, slow, index]);
@@ -51,6 +53,7 @@ function PodiumStep({ children, level, reduced, slow, surfaceHeight }: { childre
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (reduced || root.current?.closest('[inert]')) return;
+    // reduced-motion: reduced prop from Screen reducedMotion() causes the enclosing effect to return.
     const animation = root.current?.animate([
       { transform: `translateY(${String(space[34])}px)`, clipPath: 'inset(100% 0 0 0)' },
       { transform: 'translateY(0)', clipPath: 'inset(0)' },
@@ -104,6 +107,7 @@ function SoloBest({ value, fresh, reduced, slow }: { value: number; fresh: boole
     confirmed.current = true;
     if (reduced) return;
     const motion = pulse({ reduced: false });
+    // reduced-motion: enclosing effect returns on reduced prop from RabakzScreen reducedMotion(); slow only scales guarded timing.
     const animation = root.current?.animate(motion.keyframes, { ...motion.options, duration: motion.options.duration * slow, delay: duration.slow * slow });
     return () => animation?.cancel();
   }, [fresh, reduced, slow]);

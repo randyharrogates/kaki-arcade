@@ -51,6 +51,7 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
     const folded = { opacity: 0, clipPath: a.clip, transform: `translate(-50%, -50%) translate(${String(a.x)}px, ${String(a.y)}px) scale(var(--screen-scale, 1)) scale(${String(a.scale)})` };
     const expanded = { opacity: 1, clipPath: 'inset(0)', transform: 'translate(-50%, -50%) scale(var(--screen-scale, 1))' };
     if (reduced) { if (!open) setVisible(false); return; }
+    // reduced-motion: reduced above comes from prefers-reduced-motion matchMedia; branch returns before animate.
     const motion = element.animate(open ? [folded, expanded] : [expanded, folded], { duration, easing: style.getPropertyValue(open ? '--ka-ease-out' : '--ka-ease-in').trim(), fill: 'both' });
     motion.onfinish = () => { if (!open) setVisible(false); };
     return () => { motion.cancel(); };
