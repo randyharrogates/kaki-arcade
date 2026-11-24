@@ -40,6 +40,20 @@ Content work. It needs no code from other tracks and starts in Wave 0.
 | R-13 | Picture questions: at least 60, with real photographs under a free licence (licence and credit recorded per image); a Codex-generated image, checked for accuracy and logged in `DECISIONS.md`, only where no suitable photograph can be found (D-042) | RZ-002, RZ-024, RZ-025 | R-10, G-02 | 2 | merged 2026-11-20, UAT pending (D-318; D-320) |
 | R-14 | Randy spot-checks the Singapore pack and a sample of the rest | RZ-021, RZ-023 | R-11, R-12 | 3 | done: Randy found all 30 sampled Singapore questions correct; no separate check of the verified OTDB rest (D-316) |
 
+## Story R3 — Every question can be traced, and none repeats
+
+Plan: `../plans/rabakz-fact-graph.md` (as amended by D-500 to D-505). Content tooling only, in `content/rabakz/**`; no screen, so evidence is CLI output and reports. All seven issues are built stacked on one branch, `issue/R-24-fact-graph` (worktree `kaki-arcade-wt/R-24`), and are not merged until Randy has checked them (D-503).
+
+| ID | Issue | Requirements | Depends on | Wave | Status |
+|---|---|---|---|---|---|
+| R-24 | Fact registry and build checks: `facts/` files and types (plan §4); loader; `SourceQuestion` fields `factId`, `variantOf`, `authoring`; the base manifest of the 2,734 base ids (RZ-036); the build checks of plan §6.1 with base exemptions (D-502); `fixtures/bad-facts/`; README section. No network, no embeddings | RZ-027, RZ-028, RZ-036 | — | 4 | doing |
+| R-25 | Search CLI: `facts:coverage`, `resolve`, `check-fact`, `similar`, `explain`, `distractors`; shared `similarity.ts` moved out of `otdb-map.ts` with OTDB tests unchanged; local embeddings dependency (P4); threshold calibration report | RZ-028 | R-24 | 4 | todo |
+| R-26 | Intake: `facts:intake` with the seven steps of plan §5.2; `review/` output; dry run; idempotent; Wikidata cross-check; fetch cache; recorded HTTP fixtures | RZ-027, RZ-028, RZ-029, RZ-036 | R-25 | 4 | todo |
+| R-27 | Authoring runbook: `.claude/commands/rabakz-write.md` and an `AGENTS.md` note, with the four verifier briefs and the model-separation rule | RZ-029 | R-26 | 4 | todo |
+| R-28 | Light facts for the base in-house questions (reduced, D-502): subject, relation and object for each of the 392 base in-house questions, marked base and unsourced, entities resolved to Wikidata where they exist (D-504); no sources, no verdicts; collisions listed in `review/base-facts.json` | RZ-028 | R-25, R-27 | 4 | todo |
+| R-29 | Sampling and error bound: `facts:sample`, `facts:bound`, review-sheet format, batch acceptance rule (proved on fixtures; no batch is accepted on this branch, D-505) | RZ-029 | R-26 | 4 | todo |
+| R-30 | Audit and stats: `facts:audit` with `--refetch`; `stats` additions (plan §6.2) | RZ-027, RZ-036 | R-24 | 4 | todo |
+
 ## Carried from reviews
 
 - **From C-12 (2026-11-18):** with 8 players in teams, the final screen's "Enter: Continue" hint overlaps the last ranking row (`uat/evidence/C-12-host-keyboard/round11/16-host-host-before-results-enter.jpg`). Owner: the Rabakz final screen (R-05 or R-03 follow-up). — fixed by C-18 (round4 stills 13–20; untied teams 19–20).
