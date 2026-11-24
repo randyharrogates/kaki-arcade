@@ -2674,3 +2674,14 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - drop the check, which loosens it;
   - measure the same 5 px clearance on whichever axis separates the boxes.
 - **Choice:** the third. Status ink and the Remove button must be at least `space[5]` apart horizontally or vertically, and must never overlap. Every other PLAT-011 assertion is unchanged.
+
+**D-493 · 2026-11-25 · Claude** (rule 10; X-28 round 3b board https://claude.ai/artifact/R5rr4WPYNpjfhbNvgLs9n9): **the picker's Who's-in roster is a single row of stacked seat chips.**
+- **Context:** with reading text at 34 px (D-489) and the header fixed at 175.2 (D-165), the two-row roster left the stage 64.6 design px short of the ≥ 656 × 1.618 picture when eight players had joined.
+- **Options:** both are captured on the board. Both keep the settings : details split at 1.618 : 1.
+  - **R1, stacked chip:** one row, badge above the name.
+  - **R2, inline chip:** one row, badge beside the name, held state as an icon.
+- **Choice:** R1. Each chip reads as a seat, matching the lobby seat cards. In R2 the badge touches the name and leaves each chip half empty.
+- **Fixes:**
+  - the badge sits inside the chip's padding, not over its top border;
+  - chips keep a one-eighth width with fewer players, never stretching across the stage.
+- **Follow-up:** remove R2 and the `?roster` switch.
