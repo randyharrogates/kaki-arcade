@@ -1,3 +1,4 @@
+import { observePhoneWire, phoneWire, assertControllerMessages } from './X-23-wire.mjs';
 import { phaseWait } from '../../tools/uat/phase-budget';
 import { teamIdentity } from '../../games/rabakz/src/teams';
 import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
@@ -62,6 +63,7 @@ export default async function fullMatch(h) {
   const names = Array.from({ length: h.maxPhones }, (_, i) => `R08Guest${String(i + 1)}`);
   /** @param {import('playwright').Page} page */
   async function observe(page) {
+    await page.addInitScript(observePhoneWire);
     // Passive browser transport capture, installed before pairing and again on reload.
     // Retain only received private views; no bank or host state goes to a phone.
     await page.addInitScript(() => {
@@ -198,6 +200,7 @@ export default async function fullMatch(h) {
     assert.ok(current.players.every(p => p.pick === null && p.answers === null), 'TV hides individual choices before reveal');
     assert.equal(await h.host.locator('.rz-frame[data-reveal="true"]').count(), 0);
     for (const [i, phone] of phones.entries()) {
+      await h.check(`NET-001: phone ${String(i + 1)} receives controller messages only; no other nickname reaches a phone`, async () => { assertControllerMessages((await phoneWire(phone)).received); });
       const dom = await phone.locator('body').evaluate(el => el.outerHTML);
       const received = await phone.evaluate(() => JSON.stringify(Reflect.get(window, 'r08Private')));
       assert.notEqual(received, '[]', 'Private-view capture must receive real wire messages');
@@ -292,7 +295,7 @@ export default async function fullMatch(h) {
   const expected = new Map(names.map(name => [name, 0]));
   /** @type {import('playwright').Page | undefined} */
   let joiner;
-  for (let round = 1; round <= 10; round++) await h.step(`Question ${String(round)}: privacy, inputs, reveal and scores`, async () => {
+  for (let round = 1; round <= 10; round++) await h.step(`Question ${String(round)}: NET-001 no other nickname reaches a phone; privacy, inputs, reveal and scores`, async () => {
     await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, `question ${String(round)}`);
     let current = await view(); assert.equal(current.length, 10);
     const q = current.question; assert.ok(q); assert.ok(!questionIds.includes(q.id), `App fault (RZ-015): duplicate question ID ${q.id}`); questionIds.push(q.id);

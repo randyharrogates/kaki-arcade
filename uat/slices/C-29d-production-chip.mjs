@@ -182,7 +182,7 @@ export default async function productionChip(h) {
             const requests = await Promise.all(pendingRequests);
             const assetRequests = requests.filter(request => request.unexpected);
             await writeFile(`${h.evidence}/perf023-requests-${String(switchWidth)}.json`, JSON.stringify({ requests, unexpected: assetRequests }, null, 2));
-            await h.check('PERF-023 zero unexpected app-origin requests from tutorial to results', () => { assert.deepEqual(assetRequests, [], `App fault PERF-023 requests: ${assetRequests.map(request => `${request.phase}: ${request.url}`).join(', ')}`); });
+            await h.check('PERF-023 endpoint allowlist: zero unexpected app-origin requests from tutorial to results', () => { assert.deepEqual(assetRequests, [], `App fault PERF-023 requests: ${assetRequests.map(request => `${request.phase}: ${request.url}`).join(', ')}`); });
           }
           if (switchWidth === 1920) await h.shot(`production-round-end-${String(switchWidth)}`);
 

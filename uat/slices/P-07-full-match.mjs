@@ -1,3 +1,4 @@
+import { observePhoneWire, phoneWire, assertControllerMessages } from './X-23-wire.mjs';
 import { pressOnce } from '../../tools/uat/press-once';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
@@ -181,6 +182,7 @@ export default async function fullMatch(h) {
         // CSS-resolution stills avoid ninefold pixel duplication from mobile DPR 3.
         const screenshot=phone.screenshot.bind(phone);
         phone.screenshot=options=>screenshot({...options,scale:'css'});
+        await phone.addInitScript(observePhoneWire);
         await phone.addInitScript(observeDOM);
         await phone.exposeFunction('p07Received', /** @param {unknown} message @param {string} phase @param {number} round */ (message,phase,round) => {
           received.push({receivedAt:performance.now(),seat:i+1,phase,round,hostPhase:current?.phase ?? 'lobby',hostRound:current?.round ?? 0,viewCount:views.length,taps:required(taps[i], `tap count for seat ${String(i+1)}`),message});
@@ -260,7 +262,7 @@ export default async function fullMatch(h) {
         if(value>strength) {strength=value;best=[a,b];}
       }
       pairs=phones.map((_,i)=> i<2?best:[best[0],(best[0]+i+1)%16]);
-      await step(`R${String(round)} PP-005/006/021: early and late private picks; TV lock seats only`,async () => {
+      await step(`R${String(round)} NET-001 PP-005/006/021: no early pick; early and late private picks; TV lock seats only`,async () => {
         if(round===1 || round===5) await shots(`r${String(round)}-pick`);
         for(const i of [1,0,...Array.from({length:phones.length-3},(_,n)=>n+2)]) {
           const phone=required(phones[i], `phone ${String(i+1)}`);
@@ -302,7 +304,8 @@ export default async function fullMatch(h) {
           if(v.phase!=='memorise') assert.equal(v.grid,null);
         }
         });
-      await step(`R${String(round)} PP-020: every decoded control-channel message is secret before reveal`,async () => {
+      await step(`R${String(round)} NET-001 PP-020: every decoded control-channel message is secret before reveal`,async () => {
+        for (const [index, phone] of phones.entries()) await h.check(`NET-001 seat ${String(index + 1)}: raw phone messages contain only controller protocol`, async () => { assertControllerMessages((await phoneWire(phone)).received); });
         for(let seat=1;seat<=phones.length;seat++) assert.ok(received.some(r=>r.round===round && r.seat===seat && r.phase==='pick'),'Every phone received pick frames');
         const rows=received.filter(r=>(r.round===round || r.hostRound===round) && (preReveal(r.phase) || preReveal(r.hostPhase)));
         for(const row of rows) {
