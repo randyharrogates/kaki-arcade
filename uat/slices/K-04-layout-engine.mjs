@@ -1,3 +1,4 @@
+import { skipTutorial } from '../../tools/uat/tutorial';
 import { measureHitBox } from '../../tools/uat/hit-box';
 import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
@@ -376,11 +377,7 @@ async function liveTargets(h,phone) {
             await resizeViewport(phone,{width:844,height:390});
             await decline.click();
           }
-          for(let attempt=0;attempt<5 && await tutorial.isVisible();attempt++) {
-            await h.settleAnimations(phone);
-            await phone.getByRole('button',{name:'Skip tutorial',exact:true}).click();
-            await h.host.waitForTimeout(300);
-          }
+          await skipTutorial(h,phone);
           assert.equal(await h.host.locator('.tr-tutorial[hidden]').count(),1);
         }
       }
