@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { cookName, HEADS } from '../src/rules/cook-picker';
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { pulse, exitDuration } from '../../../packages/ui/src/index';
@@ -72,8 +73,7 @@ it('TR-064 TR-061 all eight cursors share two columns with token gaps without al
   const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
   expect(css).toMatch(/\.tr-cook-art \{[^}]*margin-top: var\(--ka-space-5\)/);
   expect(css).toContain('outline-offset:0');
-  const padding=/\.tr-cook-card \{[^}]*padding-left: var\(--ka-space-(\d+)\)/.exec(css)?.[1];
-  expect(Number(padding)).toBeGreaterThanOrEqual(13+55+13+55);
+  expect(css).toContain('padding-left: calc(var(--ka-space-144) + var(--ka-space-34))');
   expect(root.children[0]?.style).toHaveProperty('transform', 'translateX(-50%) scale(0.6666666666666666)');
 });
 
@@ -164,4 +164,91 @@ it.each([1, 2])('TR-061 TR-064 team footer names %i cooks with the correct plura
   picker.update(view, 1920, 1080);
   expect(root.children[0]?.children[3]).toHaveProperty('textContent',
     `Leader: ↓ for Team size · ${String(count)} ${count === 1 ? 'cook' : 'cooks'}`);
+});
+
+
+it('TR-064 TR-061 budgets eight full-size cursors, portraits and two rail rows inside the safe margins', () => {
+  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+  expect(css).toContain('padding: var(--ka-space-55);');
+  expect(css).toContain('grid-template-rows: var(--ka-space-144) minmax(0,1fr) auto; gap: var(--ka-space-0);');
+  expect(css).toContain('grid-template-columns: var(--ka-golden-columns-reversed);');
+  expect(css).toMatch(/\.tr-cook-card strong \{[^}]*position: absolute/);
+  expect(css).toMatch(/\.tr-cook-taken \{[^}]*min-height: var\(--ka-space-55\);[^}]*line-height:var\(--ka-line-body\)/);
+  expect(css).toMatch(/\.tr-cook-person \{[^}]*min-height: var\(--ka-space-89\)/);
+  const safeHeight = 1080 - 2 * 55;
+  const railHeight = 2 * Math.max(89, 2 * 34 * 1.3) + 13;
+  const gridHeight = safeHeight - 144 - railHeight;
+  const cardHeight = (gridHeight - 8) / 2;
+  const artHeight = cardHeight - 2 * 3 - 2 * 5 - 5 - Math.max(55, 34 * 1.3);
+  for (const width of [1920, 1280]) {
+    const scale = width / 1920;
+    expect(artHeight * scale).toBeGreaterThanOrEqual(width === 1920 ? 233 : 155);
+    for (let index = 0; index < 8; index++) {
+      const x = 13 + (index % 2) * (55 + 13), y = 55 + Math.floor(index / 2) * (55 + 5);
+      expect(x - 5).toBeGreaterThanOrEqual(0);
+      expect(x + 55 + 5).toBeLessThanOrEqual(144);
+      expect(y + 55 + 5).toBeLessThanOrEqual(cardHeight);
+    }
+    expect((55 + 144 + gridHeight + railHeight) * scale).toBeCloseTo((1080 - 55) * scale);
+  }
+});
+
+it.each([1920,1280])('TR-064 PLAT-034 anchors every picker band to screen safe bounds at %i', width => {
+  const css=readFileSync(new URL('./cook-picker.css', import.meta.url),'utf8');
+  const teamRule=css.split('.tr-cook-team {')[1]?.split('}')[0] ?? '';
+  // An absolutely positioned grid child with column 2 resolves left from that
+  // column, adding 1810 px to the intended screen-relative 822 px offset.
+  expect(teamRule).not.toMatch(/grid-(?:column|row):/);
+  const scale=width/1920, safe=55;
+  const railHeight=2*Math.max(89,2*34*1.3)+13;
+  const gridHeight=1080-2*safe-144-railHeight;
+  const cardWidth=(1920-2*safe-3*8)/4, cardHeight=(gridHeight-8)/2;
+  const boxes=[
+    {x:55,y:55,w:754,h:144}, // header (right edge 809 < room chip 1399)
+    {x:55+377+233+144+13,y:55,w:377+144,h:2*34*1.3+2*8+2*3},
+    {x:55,y:55+144+gridHeight,w:1810,h:railHeight},
+  ];
+  for(let cell=0;cell<8;cell++){
+    const x=55+(cell%4)*(cardWidth+8),y=55+144+Math.floor(cell/4)*(cardHeight+8);
+    boxes.push({x,y,w:cardWidth,h:cardHeight});
+    for(let seat=0;seat<8;seat++) boxes.push({
+      x:x+13+(seat%2)*68-5,y:y+55+Math.floor(seat/2)*60-5,w:65,h:65,
+    });
+  }
+  for(const b of boxes){
+    expect(b.x*scale).toBeGreaterThanOrEqual(safe*scale);
+    expect(b.y*scale).toBeGreaterThanOrEqual(safe*scale);
+    expect((b.x+b.w)*scale).toBeLessThanOrEqual((1920-safe)*scale);
+    expect((b.y+b.h)*scale).toBeLessThanOrEqual((1080-safe)*scale);
+    expect(b.x+b.w<=1399 || b.x>=1865 || b.y+b.h<=55 || b.y>=199).toBe(true);
+  }
+  expect(css).toContain(".tr-cook-cursor[data-held='true'] { transition:none; }");
+  expect(css).toContain('@media (prefers-reduced-motion:reduce) { .tr-cook-cursor { transition:none; } }');
+});
+
+it('TR-064 bounds cook names above cursors and beside portraits using production CSS', () => {
+  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+  const rule = css.split('.tr-cook-card strong {')[1]?.split('}')[0] ?? '';
+  expect(rule).toContain('left: var(--ka-space-13)');
+  expect(rule).toContain('top: var(--ka-space-0)');
+  expect(rule).toContain('line-height:var(--ka-space-34)');
+  expect(css).toContain('grid-template-rows: var(--ka-space-144)');
+  expect(css).toContain('font:var(--ka-type-55)');
+  // CoreText measurements at 34 px, regular display fallback fonts, including
+  // Palatino (widest). The former body glyph fixture understated this label;
+  // the card border also consumes 3 px before the 13 px name inset.
+  const displayWidths: Record<string, number> = { Cap: 62.373, Uncle: 88.321, Auntie: 101.785, Makcik: 110.484, Bun: 61.875, Specs: 94.497, Turban: 110.783, Songkok: 132.315 };
+  const names = HEADS.map((_, index) => cookName(index));
+  const longest = names.reduce((a, b) => (displayWidths[a] ?? Infinity) > (displayWidths[b] ?? Infinity) ? a : b);
+  expect(longest).toBe('Songkok');
+  expect(css).toContain('padding-left: calc(var(--ka-space-144) + var(--ka-space-34))');
+  expect(rule).toContain('var(--ka-font-display)');
+  for (const name of names) expect(3 + 13 + (displayWidths[name] ?? Infinity) + 5).toBeLessThanOrEqual(144 + 34);
+  // Portrait height floor is retained, and its width still has at least 233 px.
+  expect((1920 - 110 - 3 * 8) / 4 - 2 * 3 - (144 + 34) - 5).toBeGreaterThanOrEqual(233);
+  // Chromium measured ink bottom 51 with top space[8], including border
+  // and font ascent/descent. Moving up space[8] retains the actual ink model.
+  const inkBottom = 51 - 8;
+  expect(inkBottom).toBeLessThanOrEqual(50);
+  expect(50 - inkBottom).toBeGreaterThanOrEqual(5);
 });

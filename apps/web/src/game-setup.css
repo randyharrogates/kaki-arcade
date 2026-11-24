@@ -64,7 +64,7 @@ fieldset.setup-teams-row { border: 0; padding: 0; margin: 0; min-width: 0; }
 }
 /* PLAT-020 / D-359: one visible host-owned focus, reading down the settings column. */
 .game-setup-mirror[data-selecting="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; position: relative; }
-.game-setup-mirror[data-selecting="true"] .setup-mirror-row { padding: var(--ka-space-5) var(--ka-space-8); border: var(--ka-space-5) solid transparent; }
+.game-setup-mirror[data-selecting="true"] .setup-mirror-row { min-height: var(--ka-space-55); padding: 0 var(--ka-space-8); border: var(--ka-space-5) solid transparent; }
 .game-setup-mirror[data-selecting="true"] .setup-mirror-row[data-focused="true"] { border-color: var(--ka-ink); }
 .tv-setting-choices { position: absolute; inset: 0; z-index: 3; padding: var(--ka-space-13); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content minmax(0, 1fr); gap: var(--ka-space-8); font-size: var(--ka-type-34); overflow: hidden; }
 .tv-setting-tabs { display: flex; gap: var(--ka-space-21); }

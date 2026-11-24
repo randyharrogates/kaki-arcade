@@ -1,0 +1,6 @@
+{
+  "extends": "../../apps/web/tsconfig.test.json",
+  "compilerOptions": { "tsBuildInfoFile": "../../node_modules/.cache/tsc/x28-capture.tsbuildinfo" },
+  "include": ["capture-fixture.tsx"],
+  "references": [{ "path": "../../apps/web/tsconfig.lib.json" }]
+}

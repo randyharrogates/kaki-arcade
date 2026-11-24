@@ -1,0 +1,5 @@
+64b90bf99d1112eba63945ee611b7354f9fc8a511355833cdadeed9bc22937f2  apps/web/src/style.css
+09d5e729849cbf2f7030da1e2917d4bb6e9e4617d5cc66037eb209ac4253d6fd  apps/web/src/picker-route.tsx
+cfb883edbd645d881a325ffa0cfaaed8970050cf36da9b66e01970a033b24575  apps/web/src/picker-copy-alignment.test.ts
+7bf59025a7e6e0b4d43540635f560c78765510a06d85cf863921dc2e72266c3d  tools/x28/capture.mjs
+2beb6369f07a2ac85e9412d18059aaecca4b3ec65d94de85b276a2d5572d3ea2  docs/slices/X-28.md

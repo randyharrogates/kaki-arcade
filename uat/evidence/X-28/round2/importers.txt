@@ -1,0 +1,31 @@
+games/tabao-rush/host/content-bounds.test.ts:58:  for (const part of ['h1','.tr-cook-hint','.tr-cook-rail','.tr-cook-team']) expect(contentSelectors.split(', ')).toContain(`.tr-cook-picker:not([hidden]) ${part}`);
+games/tabao-rush/host/content-bounds.test.ts:156:  const picker = { closest: (selector: string) => selector === '.tr-cook-picker' ? {} : null,
+games/tabao-rush/host/screen.test.ts:31:vi.mock('./cook-picker',()=>({createCookPicker:()=>({update(){},destroy(){}})}));
+games/tabao-rush/host/assets.test.ts:8:import { createCookPicker } from './cook-picker';
+games/tabao-rush/host/assets.test.ts:9:import { HEADS } from '../src/rules/cook-picker';
+apps/web/src/phone-player-feedback.test.ts:3:import { PhonePlayers } from './remove-player';
+games/tabao-rush/host/cook-picker.test.ts:7:import { createCookPicker } from './cook-picker';
+games/tabao-rush/host/cook-picker.test.ts:47:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+games/tabao-rush/host/cook-picker.test.ts:72:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+games/tabao-rush/host/cook-picker.test.ts:136:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+games/tabao-rush/host/cook-picker.test.ts:171:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+games/tabao-rush/host/cook-picker.test.ts:197:  const css=readFileSync(new URL('./cook-picker.css', import.meta.url),'utf8');
+apps/web/src/game-final-hint.test.ts:60:    const css = await readFile(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/results.test.ts:72:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/results.test.ts:290:    const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/removal-integration.test.ts:63:    phonePeers.get(1)?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'remove-player', seat: 1 } });
+apps/web/src/lobby-removal-layout.test.ts:5:const css=readFileSync('apps/web/src/remove-player.css','utf8');
+apps/web/src/lobby-removal-layout.test.ts:6:const style=readFileSync('apps/web/src/style.css','utf8');
+apps/web/src/view-channel.test.ts:19:  const action = { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'remove-player', seat: 2 } };
+apps/web/src/picker-copy-alignment.test.ts:5:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/picker-copy-alignment.test.ts:21:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/tv-typography.test.ts:17:    cook:css('games/tabao-rush/host/cook-picker.css'),setup:css('apps/web/src/style.css'),
+apps/web/src/tv-typography.test.ts:18:    choices:css('apps/web/src/game-setup.css'),removal:css('apps/web/src/remove-player.css'),
+apps/web/src/host-keyboard-layout.test.ts:4:const css = ['./style.css', './remove-player.css'].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+apps/web/src/host-keyboard-layout.test.ts:54:  expect(rule('.lobby .seat-content:has(.remove-player) .connection')).toMatchObject({
+apps/web/src/host-keyboard-layout.test.ts:58:  expect(rule('.lobby .remove-player')['grid-area']).toBe('1 / 2');
+apps/web/src/host-keyboard-layout.test.ts:60:  expect(rule('.lobby .seat-content:has(.remove-player) .connection > span')['overflow-wrap']).toBeUndefined();
+apps/web/src/host-keyboard-layout.test.ts:62:  expect(css).not.toContain('body:has(.lobby .remove-player > button:focus-visible)');
+apps/web/src/host-keyboard-layout.test.ts:65:  expect(rule('.lobby .seat-content[data-held="true"]:not(:has(.remove-player))')['padding-inline']).toBe('var(--ka-space-5)');
+apps/web/src/host-keyboard-layout.test.ts:66:  expect(rule('.lobby .seat-content[data-held="true"]:not(:has(.remove-player)) .connection')['white-space']).toBe('nowrap');
+apps/web/src/host.test.ts:416:  f.callbacks.control('b', { v, t: 'action', rev: 0, viewRev: setup.revision, data: { control: 'remove-player', seat: 1 } });

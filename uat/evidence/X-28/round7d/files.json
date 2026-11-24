@@ -1,0 +1,30 @@
+{
+  "backup_root": "/tmp/claude-502-x28-r7d-pre",
+  "changed_pre_existing_files": [
+    "tools/x28/capture.mjs",
+    "docs/slices/X-28.md",
+    "games/tabao-rush/host/cook-picker.test.ts",
+    "games/tabao-rush/host/cook-picker.dom.test.ts",
+    "apps/web/src/game-setup.dom.test.ts",
+    "apps/web/src/lobby-removal-layout.test.ts",
+    "apps/web/src/picker-copy-alignment.test.ts",
+    "apps/web/src/local-seat.dom.test.ts",
+    "apps/web/src/picker-route.tsx",
+    "apps/web/src/style.css",
+    "apps/web/src/picker-header.dom.test.ts",
+    "apps/web/src/icons.tsx",
+    "apps/web/src/picker-copy-alignment.dom.test.ts"
+  ],
+  "new_source_files": [
+    "apps/web/src/x28-capture-fixture.tsx"
+  ],
+  "final_checks": {
+    "syntax-final.log": "exit_code=0",
+    "arena-plaques-final.log": "exit_code=0",
+    "tsc-all-final.log": "exit_code=0",
+    "tests-final.log": "exit_code=0",
+    "eslint-final.log": "exit_code=0",
+    "tsc-build-final.log": "exit_code=0",
+    "design-final.log": "exit_code=0"
+  }
+}

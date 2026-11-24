@@ -33,8 +33,8 @@ it('CTRL-009 PLAT-021 marks the TV seat Watching and draws the exact refusal in 
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, reducedMotion: 'reduce' });
     for (const path of ['../../../packages/ui/tokens.css', './style.css', './game-setup.css']) await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
     await page.addScriptTag({ type: 'module', content: chunk.code });
-    const seat = page.locator('.picker-player-text').filter({ hasText: 'Player 1' });
-    await seat.getByText('Watching', { exact: true }).waitFor();
+    const seat = page.locator('.picker-players li').filter({ hasText: 'Player 1' });
+    await seat.getByRole('img', { name: 'Watching', exact: true }).waitFor();
     const refusal = page.locator('.setup-mirror-problem [role="status"]');
     await refusal.waitFor();
     expect(await refusal.textContent()).toBe('Ali Bomb needs a phone. Go back and scan the code in the lobby to join.');
