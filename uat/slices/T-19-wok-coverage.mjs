@@ -13,11 +13,11 @@ import {readyPhones,enterLevelPlay} from '../../tools/uat/cook-picker';
 import {tvAction} from '../../tools/uat/tv-select';
 import {PLAYER_COLOURS} from '../../packages/ui/src/colour';
 import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
-import {targetRect,TARGET_PAD} from '../../games/tabao-rush/host/target-highlight';
+import {targetRect,targetPlaque,targetPixels,TARGET_FRAME} from '../../games/tabao-rush/host/target-highlight';
+import {stationLabel} from '../../games/tabao-rush/src/rules/route';
 import {labelOrigin} from '../../games/tabao-rush/host/text';
-import {tvType} from '../../packages/ui/src/type';
-import {space} from '../../packages/ui/src/scale';
-import {TILE,projectY} from '../../games/tabao-rush/host/model';
+import {COUNTER_FRONT_HEIGHT} from '../../games/tabao-rush/host/cook-drawing';
+import {projectY} from '../../games/tabao-rush/host/model';
 import {coverageObstacles,roomCreationPacer} from '../../tools/uat/wok-coverage';
 import {duration} from '../../packages/ui/src/motion-tokens';
 import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
@@ -30,7 +30,7 @@ import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model').View} View
  * @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} SpriteObservation
- * @typedef {{kitchen:SpriteObservation,acks:Record<string,number>,rings:(SpriteObservation & {cook:string|null,tile:number|null})[],fronts:(SpriteObservation & {tile:number,row:number})[],sprites:(SpriteObservation & {item:number|null,cook:string|null,fireTile:number|null})[],glows:(SpriteObservation & {tile:number,cook:string})[],labels:(SpriteObservation & {tile:number,text:string})[]}} Observation
+ * @typedef {{kitchen:SpriteObservation,acks:Record<string,number>,rings:(SpriteObservation & {cook:string|null,tile:number|null,text:SpriteObservation})[],fronts:(SpriteObservation & {tile:number,row:number})[],sprites:(SpriteObservation & {item:number|null,cook:string|null,fireTile:number|null})[],glows:(SpriteObservation & {tile:number,cook:string})[],labels:(SpriteObservation & {tile:number,text:string})[]}} Observation
  */
 /** @param {Page} host */
 async function observe(host) {
@@ -194,37 +194,81 @@ export default async function coverage(h) {
   async function ringEvidence(v,tile,seat,name) {
     const r=await observe(h.host),actor=cook(v,seat),ring=r.rings.find(s=>s.cook===actor.id);
     assert.ok(ring);assert.equal(ring.tile,tile);
-    await check(`${name}: drawn ring colour, bounds and depth`,()=>{
+    const plaque=targetPlaque(v.level,tile);
+    const shown=v.cooks.find(c=>c.id===actor.id);assert.ok(shown);
+    const rect=targetRect(tile,v.level.width,v.level.height,shown.targetHighlight.lane,!!v.versus,undefined,plaque??null);
+    const scale=ring.width/rect.width;
+    const targeting=v.cooks.filter(c=>c.targetTile===tile).sort((a,b)=>(v.players.find(p=>p.id===a.id)?.seat ?? 0)-(v.players.find(p=>p.id===b.id)?.seat ?? 0));
+    await check(`${name}: frame inside plaque, seat order and depth`,()=>{
       const token=PLAYER_COLOURS.find(t=>t.seat===seat);assert.ok(token);
-      assert.equal(ring.visible,true);assert.equal(ring.alpha,1,'Ring entrance settled');
+      assert.equal(ring.visible,true);assert.equal(ring.alpha,1,'Frame entrance settled');
       assert.equal(ring.tint,parseInt(token.colour.slice(1),16));
       const fronts=r.fronts.filter(f=>f.tile===tile&&f.visible);assert.ok(fronts.length,'Target front exists');
-      const shown=v.cooks.find(c=>c.id===actor.id);assert.ok(shown);
-      const lane=shown.targetHighlight.lane,scale=ring.width/230;
-      const rect=targetRect(tile,v.level.width,v.level.height,lane,!!v.versus);
-      const side=(TARGET_PAD-space[8]-lane*space[5]+space[5]/2)*scale;
-      const inner={x:ring.x+side,y:ring.y+(TARGET_PAD+space[5]+lane*space[5])*scale,
-        width:ring.width-2*side,height:(rect.height-space[5])*scale};
-      assert.ok(fronts.some(f=>inner.x<f.x+f.width&&inner.x+inner.width>f.x&&inner.y<f.y+f.height&&inner.y+inner.height>f.y),'Ring inner bounds overlap target front face');
-      const plaques=r.labels.filter(p=>p.tile===tile&&p.visible);assert.ok(plaques.length,'Target plaque exists');
-      const label=labelOrigin(v.level,tile,'station');
+      const plaques=r.labels.filter(p=>p.tile===tile&&p.visible);
+      if(plaque){assert.ok(plaques.length,'Target plaque exists');
       assert.ok(plaques.every(p=>{
-        const scale=p.width/TILE;
-        // Observer labels are either full station rasters or the 34 px plaque strip.
-        const strip=p.height/scale<space[55];
-        const baseline=p.y+(label.y-(strip?68:0))*scale;
-        const text={x:p.x+label.x*scale,y:baseline-tvType.body*scale,width:label.width*scale,height:(tvType.body+space[8])*scale};
-        return inner.x<text.x&&inner.y<text.y&&inner.x+inner.width>text.x+text.width&&inner.y+inner.height>text.y+text.height;
-      }),'Ring strictly encloses target plaque text box');
-      assert.ok(plaques.every(p=>ring.zIndex<p.zIndex),'Ring below plaque');
+        const strip=p.height/scale<plaque.top+plaque.height,top=p.y+(strip?0:plaque.top)*scale;
+        return ring.x>=p.x-.01&&ring.x+ring.width<=p.x+p.width+.01&&ring.y>=top-.01&&ring.y+ring.height<=top+plaque.height*scale+.01;
+      }),'Observed frame bounds inside own plaque fill');
+      }else {assert.equal(shown.targetHighlight.plaque,false);assert.equal(ring.text.visible,false);}
+      for(const [lane,c] of targeting.entries()){
+        const player=v.players.find(p=>p.id===c.id),colour=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(colour);
+        const frame=r.rings.find(p=>p.cook===c.id);assert.ok(frame);
+        assert.equal(frame.visible,true);assert.equal(frame.tint,parseInt(colour.colour.slice(1),16));
+        assert.equal(c.targetHighlight.lane,lane,'Frame segments follow targeting seats');
+        assert.equal(c.targetHighlight.count,targeting.length,'Equal perimeter split count');
+      }
+      if(plaque){assert.ok(plaques.every(p=>ring.zIndex>p.zIndex),'Frame above plaque fill');
+      assert.ok(r.rings.some(p=>p.tile===tile&&p.text.visible&&p.text.zIndex>ring.zIndex),'Prepared word ink above frame');}
       const parts=r.sprites.filter(s=>s.cook===actor.id&&s.visible);assert.ok(parts.length);
-      assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Ring below acting cook');
+      assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Frame below acting cook');
     });
     const canvas=await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').boundingBox();assert.ok(canvas);
     const viewport=h.host.viewportSize();assert.ok(viewport);
-    const x=Math.max(0,Math.floor(canvas.x+(ring.x-13)*canvas.width/1920)),y=Math.max(0,Math.floor(canvas.y+(ring.y-13)*canvas.height/1080));
-    const clip={x,y,width:Math.min(viewport.width-x,Math.ceil((ring.width+26)*canvas.width/1920)),height:Math.min(viewport.height-y,Math.ceil((ring.height+26)*canvas.height/1080))};
+    const x=Math.max(0,Math.floor(canvas.x+ring.x*canvas.width/1920)),y=Math.max(0,Math.floor(canvas.y+ring.y*canvas.height/1080));
+    const clip={x,y,width:Math.min(viewport.width-x,Math.ceil(ring.width*canvas.width/1920)),height:Math.min(viewport.height-y,Math.ceil(ring.height*canvas.height/1080))};
     const png=await h.host.screenshot({type:'png',clip});
+    const samples=targeting.map(c=>{
+      const player=v.players.find(p=>p.id===c.id),token=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(token);
+      return {colour:token.colour,points:targetPixels(c.targetHighlight.lane,targeting.length,plaque).map(p=>({x:canvas.x+(ring.x+p.x*scale)*canvas.width/1920-clip.x,y:canvas.y+(ring.y+(p.y-(plaque?.top??Math.floor(-COUNTER_FRONT_HEIGHT)))*scale)*canvas.height/1080-clip.y}))};
+    });
+    const edgeCounts=await h.host.evaluate(async({data,samples,clipWidth})=>{
+      const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();
+      const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const ctx=c.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);
+      const pixels=ctx.getImageData(0,0,c.width,c.height).data;
+      return samples.map(s=>{
+        const rgb=[1,3,5].map(i=>parseInt(s.colour.slice(i,i+2),16)),matches=new Set();
+        for(const p of s.points){const x=Math.floor(p.x*img.width/clipWidth),y=Math.floor(p.y*img.width/clipWidth),at=(y*c.width+x)*4;
+          if(x>=0&&y>=0&&x<c.width&&y<c.height&&rgb.every((v,i)=>Math.abs((pixels[at+i]??-255)-v)<=25))matches.add(y*c.width+x);
+        }return matches.size;
+      });
+    },{data:png.toString('base64'),samples,clipWidth:clip.width});
+    await check(`${name}: plaque crop contains every seat colour at its exported frame edge`,()=>{assert.ok(edgeCounts.length&&edgeCounts.every(n=>n>=13),JSON.stringify(edgeCounts));});
+    if(plaque){const ink=await h.host.evaluate(async({data,path,label,word,plaque,clipWidth,scale,offsetX,offsetY,band})=>{
+      // Raster the same original glyphs, then sample only opaque cores inside the band.
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked text API.
+      const {nameText}=/** @type {typeof import('../../games/tabao-rush/host/text')} */ (/** @type {unknown} */ (await import(path)));
+      const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
+      const pixelScale=image.width/clipWidth;
+      const reference=document.createElement('canvas');reference.width=image.width;reference.height=image.height;
+      const rc=reference.getContext('2d');if(!rc)throw Error('No glyph reader');
+      rc.setTransform(scale*pixelScale,0,0,scale*pixelScale,offsetX*pixelScale,offsetY*pixelScale);
+      rc.fillStyle='white';nameText(rc,word,label.x,label.y-plaque.top,label.width,label.maxLines);
+      const alpha=rc.getImageData(0,0,image.width,image.height).data;
+      const output=document.createElement('canvas');output.width=image.width;output.height=image.height;
+      const ctx=output.getContext('2d');if(!ctx)throw Error('No ink reader');ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,output.width,output.height).data;
+      let sampled=0,light=0;
+      for(let sy=1;sy<image.height-1;sy++)for(let sx=1;sx<image.width-1;sx++){
+        const x=((sx+.5)/pixelScale-offsetX)/scale,y=((sy+.5)/pixelScale-offsetY)/scale;
+        if(!(x<band||x>=120-band||y<band||y>=plaque.height-band))continue;
+        const at=(sy*image.width+sx)*4;
+        // Select opaque cores in the final screenshot grid, allowing the renderer's filtering at edges.
+        if(![-1,0,1].every(dx=>[-1,0,1].every(dy=>alpha[((sy+dy)*image.width+sx+dx)*4+3]===255)))continue;
+        sampled++;if([0,1,2].every(i=>(pixels[at+i]??0)>=230))light++;
+      }
+      return {sampled,light};
+    },{data:png.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,label:labelOrigin(v.level,tile,'station'),word:stationLabel(v.level,tile),plaque,band:TARGET_FRAME,clipWidth:clip.width,scale:scale*canvas.width/1920,offsetX:canvas.x+ring.x*canvas.width/1920-clip.x,offsetY:canvas.y+ring.y*canvas.height/1080-clip.y});
+    await check(`${name}: restored glyph cores stay light in the frame band`,()=>{assert.ok(ink.sampled>=13,JSON.stringify(ink));assert.equal(ink.light,ink.sampled,JSON.stringify(ink));});}
     const enlarged=await h.host.evaluate(async data=>{const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();const c=document.createElement('canvas');c.width=image.width*3;c.height=image.height*3;const ctx=c.getContext('2d');if(!ctx)throw Error('No crop context');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];},png.toString('base64'));
     assert.ok(enlarged);await writeFile(join(h.evidence,`${name}-3x.png`),Buffer.from(enlarged,'base64'));
   }
@@ -460,6 +504,28 @@ export default async function coverage(h) {
     await check('Every cook moves, and both groups push through the one-tile throat',()=>{assert.ok((samples.at(-1)?.tick ?? 0)-(samples[0]?.tick ?? 0)>=1200,'At least 1200 simulation ticks');assert.equal(samples[0]?.cooks.length,8);for(const c of samples[0].cooks)assert.ok(samples.some(v=>{const n=v.cooks.find(n=>n.id===c.id);return n&&Math.hypot(n.x-c.x,n.y-c.y)>0.2;}),`Cook ${c.id} stuck throughout trial`);const crossed=new Set();for(let n=1;n<samples.length;n++){const previous=samples[n-1],sample=samples[n];assert.ok(previous&&sample);for(let seat=1;seat<=8;seat++){const a=cook(previous,seat),b=cook(sample,seat),line=row+0.5;const crosses=seat<=4?a.y<=line&&b.y>line:a.y>=line&&b.y<line;if(crosses){const x=a.x+(b.x-a.x)*(line-a.y)/(b.y-a.y);if(x>=throat%w&&x<=throat%w+1)crossed.add(a.id);}}}assert.ok([...crossed].filter(id=>samples.some(sample=>{const c=sample.cooks.find(c=>c.id===id);const seat=sample.players.find(p=>p.id===id)?.seat;return c&&seat&&(seat<=4?c.y>row+1:c.y<row);})).length>=6,'At least six cooks cross at throat column and reach far side');
       const tolerance=ALLOWED_OVERLAP+0.005;for(const sample of samples)for(let i=0;i<sample.cooks.length;i++)for(let j=i+1;j<sample.cooks.length;j++){const a=sample.cooks[i],b=sample.cooks[j];assert.ok(a&&b);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=2*COOK_RADIUS-tolerance,'Cooks cannot walk through each other');}});await evidence(h,'corridor-final');
   },300000);
+  for(const count of [1,2,8])await scenario(`4 D-480 labelled station with ${String(count)} cooks`,async()=>{
+    await resizeViewport(h.host,{width:1920,height:1080});
+    const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
+    await h.host.goto(`${h.origin}${demo}?players=${String(count)}`);
+    await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
+    await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */ (/** @type {unknown} */ (window))).__trState('target-labelled');});
+    await h.until(async()=>{const rings=(await observe(h.host)).rings.filter(r=>r.visible);return rings.length>0&&rings.every(r=>r.alpha===1);},{label:'Target frame entrance settled',timeoutMs:2000});
+    const v=await highlightView(h.host),tile=cook(v).targetTile;assert.ok(tile!==null);
+    assert.equal(v.cooks.filter(c=>c.targetTile===tile).length,count);
+    await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`);
+    await evidence(h,`labelled-station-${String(count)}-cooks`);
+  });
+  await scenario('4 D-480 unlabelled counter with 1 cook',async()=>{
+    const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
+    await h.host.goto(`${h.origin}${demo}?players=1&targets=1`);await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
+    await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */ (/** @type {unknown} */ (window))).__trState('target-unlabelled');});
+    await h.until(async()=>{const rings=(await observe(h.host)).rings.filter(r=>r.visible);return rings.length>0&&rings.every(r=>r.alpha===1);},{label:'Target frame entrance settled',timeoutMs:2000});const v=await highlightView(h.host),tile=cook(v).targetTile;assert.ok(tile!==null);
+    assert.equal(targetPlaque(v.level,tile),undefined);assert.equal(v.cooks.find(c=>c.id===cook(v).id)?.targetHighlight.plaque,false);
+    const r=await observe(h.host);assert.ok(r.rings.some(p=>p.tile===tile&&p.visible&&!p.text.visible));
+    await ringEvidence(v,tile,1,'unlabelled-counter-1-cook');
+    await evidence(h,'unlabelled-counter-1-cook');
+  });
   await writeFile(join(h.evidence,'coverage-faults.json'),JSON.stringify({faults:faults.map(e=>e.message),independent:h.independentFailures},null,2));
   if(faults.length)throw new AggregateError(faults,'T-19 Wok Kaki independent app faults');
 }

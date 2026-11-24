@@ -1,0 +1,4 @@
+Captured initial diagnostic (full output was replaced by the final build log):
+games/tabao-rush/host/target-highlight.test.ts(256,98): error TS2353: Object literal may only specify known properties, and 'plateRefillAt' does not exist in type '{ readonly ingredient: number; readonly plates: number; readonly refillAt: number; }'.
+EXIT_CODE=2
+Fixed the fixture to use publicView pantry fields; no contract change.

@@ -2,7 +2,7 @@
 import json,sys
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageChops
-ROOT=Path(__file__).resolve().parents[4]
+ROOT=Path(__file__).resolve().parents[2]
 man=json.loads((ROOT/'assets/dist/manifest.json').read_text());pages={};frames={k:(a,f) for a in man['atlases'] for k,f in a['frames'].items()}
 canvas=Image.new('L',(1024,1024));seen=set();assets={}
 def asset(a,f):

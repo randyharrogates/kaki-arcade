@@ -427,7 +427,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trObserve(){
     return {
       acks:{...inputAcks()},
-      rings: panels.targetHighlights.sprites.map((sprite,index)=>({...observeSprite(sprite),cook:view.cooks[index]?.id ?? null,tile:panels.targetHighlights.observations[index]?.tile ?? null})),
+      rings: panels.targetHighlights.sprites.map((sprite,index)=>({...observeSprite(sprite),cook:view.cooks[index]?.id ?? null,tile:panels.targetHighlights.observations[index]?.tile ?? null,text:observeSprite(panels.targetHighlights.textSprites[index] ?? sprite)})),
       kitchen: observeSprite(background),
       fronts: occluders.filter(entry=>entry.levelId===view.level.id).map(entry=>{const row=Math.round((entry.sprite.zIndex/10-coopProjectY(0,view.level.height))/(DEPTH*TILE));const tile=view.level.tiles.findIndex((t,i)=>Math.floor(i/view.level.width)===row&&(t.kind==='counter'||t.kind==='station')&&Math.abs(projectX(i%view.level.width,view.level.width)-entry.sprite.x)<TILE/2);return {...observeSprite(entry.sprite),row,tile};}),
       sprites: pool.entries.slice(0,pool.used).map(entry=>({...observeSprite(entry.sprite),fireTile:entry.observedFire ?? null,item:entry.observedItem ?? null,cook:entry.observedCook ?? null})),
