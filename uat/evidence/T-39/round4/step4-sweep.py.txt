@@ -1,0 +1,10 @@
+from pathlib import Path
+import shutil
+p=Path('games/tabao-rush/src/rules/movement-sweep.ts');shutil.copy2('/tmp/claude-502-t39-r3-save/files/games/tabao-rush/src/rules/movement-sweep.ts',p)
+p=Path('games/tabao-rush/src/rules/movement.ts');s=p.read_text().replace("import { clearOfWalls } from './level';", "import { clearOfWalls, sweepPositions } from './movement-sweep';")
+a=s.index('/** Closest point on this short axis segment:');b=s.index('/** Move one axis',a)
+s=s[:a]+'''function clearSweep(level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number): 'wall' | 'cook' | null {
+  return sweepPositions(level, scratch.x, scratch.y, i, count, x, y, dx, dy);
+}
+
+'''+s[b:];p.write_text(s)

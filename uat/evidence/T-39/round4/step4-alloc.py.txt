@@ -1,0 +1,23 @@
+from pathlib import Path
+p=Path('games/tabao-rush/src/rules/movement.ts');s=p.read_text();a=s.index('  const laneSafe = (fraction: number)');b=s.index('  scratch.x[i] = x + dx * low;',a)
+s=s[:a]+'''  let low = 0, high = 1;
+  if (clearSweep(level, i, count, x, y, dx, dy) === null && safeLane(level, x, y, laneX, laneY, dx, dy, stickX, stickY)) low = 1;
+  else for (let n = 0; n < 16; n++) {
+    const middle = (low + high) / 2;
+    if (clearSweep(level, i, count, x, y, dx * middle, dy * middle) === null && safeLane(level, x, y, laneX, laneY, dx * middle, dy * middle, stickX, stickY)) low = middle;
+    else high = middle;
+  }
+'''+s[b:]
+pos=s.index('/** Sweep a vector');s=s[:pos]+'''/** Same lane checks without allocating a closure on every swept vector. */
+function safeLane(level: Level, x: number, y: number, laneX: number, laneY: number, dx: number, dy: number, stickX: number, stickY: number): boolean {
+  if (stickX === 0 && stickY === 0) return true;
+  for (const ahead of LANE_LOOK_AHEAD) {
+    if (clearOfWalls(level, x + laneX * ahead, y + laneY * ahead) &&
+        !clearOfWalls(level, x + laneX * ahead + dx, y + laneY * ahead + dy)) return false;
+  }
+  return true;
+}
+
+'''+s[pos:]
+s=s.replace('LANE_LOOK_AHEAD.every(ahead => !clearOfWalls(level, startX + laneX * ahead, startY + laneY * ahead) ||\n      clearOfWalls(level, startX + laneX * ahead + sideX, startY + laneY * ahead + sideY))', 'safeLane(level, startX, startY, laneX, laneY, sideX, sideY, x, y)')
+p.write_text(s)

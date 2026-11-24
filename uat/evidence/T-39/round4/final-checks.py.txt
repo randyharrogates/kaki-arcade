@@ -1,0 +1,11 @@
+from pathlib import Path
+import subprocess,time
+root=Path('uat/evidence/T-39/round4');p=root/'step4d-glow-correspondence.log'
+while not p.exists():time.sleep(2)
+# Correspondence files are written synchronously; wait for the complete record.
+while '"equal": 66' not in p.read_text():time.sleep(2)
+files=['games/tabao-rush/src/rules/movement.test.ts','games/tabao-rush/src/rules/bot-steering.test.ts','games/tabao-rush/src/rules/bots.test.ts','games/tabao-rush/src/rules/bots-every-level.test.ts','games/tabao-rush/src/rules/bots-round2-matrix.test.ts','games/tabao-rush/src/conformance.test.ts','games/tabao-rush/src/rules/stick-game.test.ts','games/tabao-rush/src/rules/tutorial.test.ts','games/tabao-rush/host/tutorial.test.ts','games/tabao-rush/src/rules/items.test.ts','games/tabao-rush/src/rules/stations.test.ts','tools/uat/wok-coverage.test.ts','games/tabao-rush/host/uat-observer.test.ts']
+(root/'tests-list-final.log').write_text('\n'.join(files)+'\n')
+checks=[('tests-final',['pnpm','exec','vitest','run',*files]),('syntax-final',['node','--check','uat/slices/T-19-wok-coverage.mjs']),('tsc-final',['pnpm','exec','tsc','-b']),('tsc-build-final',['pnpm','exec','tsc','-b','tsconfig.build.json']),('eslint-final',['pnpm','exec','eslint','games/tabao-rush/src/rules/movement.ts','games/tabao-rush/src/rules/movement-sweep.ts','games/tabao-rush/src/rules/movement.test.ts','games/tabao-rush/src/rules/bots.ts','games/tabao-rush/src/rules/bots-round2-matrix.test.ts','games/tabao-rush/src/rules/bots-every-level.test.ts','tools/uat/wok-coverage.test.ts','uat/slices/T-19-wok-coverage.mjs','--max-warnings','0']),('design-final',['pnpm','run','lint:design'])]
+for name,args in checks:subprocess.run(['python3','/tmp/t39-r4-run.py',name,*args],check=True)
+print('Final checks complete',flush=True)

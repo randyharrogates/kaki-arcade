@@ -1,0 +1,26 @@
+--- round10
++++ round11-candidate
+@@ -117,7 +117,6 @@
+   const startX = scratch.x[i] ?? 0;
+   const startY = scratch.y[i] ?? 0;
+   const previousTraffic = cook.traffic;
+-  let manualBlocked = false;
+   let nearCross = false, crossApproaching = false, pressured = false, approaching = false;
+   if (magnitude > STICK_DEAD_ZONE) for (const other of cooks) {
+     if (other.id === cook.id) continue;
+@@ -165,12 +164,13 @@
+   const laneSafe = approaching && safeLane(level, startX, startY, laneX, laneY, sideX, sideY, x, y);
+   const combined = laneSafe && !yielding && approaching && !nearCross && clearSweep(level, i, cooks.length, startX, startY, combinedX, combinedY) === null;
+   if (combined) vectorMove(level, i, cooks.length, combinedX, combinedY);
+-  const heldAtLane = nearCross;
++  // A predicted contact must release the stick as soon as its swept step clears.
++  const heldAtLane = nearCross && clearSweep(level, i, cooks.length, startX, startY, stepX, stepY) !== null;
+   const blockedX = yielded ? 'cook' : heldAtLane ? 'cook' : combined ? null : axisMove(level, i, cooks.length, stepX, 'x');
+   const blockedY = yielded ? 'cook' : heldAtLane ? 'cook' : combined ? null : axisMove(level, i, cooks.length, stepY, 'y');
+   const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
+   const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
+-  manualBlocked = dominantBlock === 'cook';
++  const manualBlocked = dominantBlock === 'cook';
+   if (dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE && forward < magnitude * magnitude * SIDESTEP * 0.25) {
+     const side = Math.max(0, SIDESTEP - Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY));
+     const beforeX = scratch.x[i] ?? 0, beforeY = scratch.y[i] ?? 0;

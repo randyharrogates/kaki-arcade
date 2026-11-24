@@ -1,0 +1,15 @@
+import json
+from pathlib import Path
+root=Path('uat/evidence/T-39/round4');records=[]
+for line in (root/'main-matrix.log').read_text().splitlines():
+ try:r=json.loads(line)
+ except:continue
+ if r.get('matrix'):records.append(r)
+assert len(records)==66
+(root/'main-records.json').write_text(json.dumps(records,indent=2)+'\n')
+p=Path('games/tabao-rush/src/rules/bots-round2-matrix.test.ts');s=p.read_text();literal='{\n'+',\n'.join('  '+json.dumps(f"{r['level']}/{r['seed']}/{r['size']}")+': '+json.dumps(r) for r in records)+'\n}' 
+s=s.replace('const human =', '// Read-only main module probe, round 4; all 66 records, with original floors retained.\nconst MAIN_RECORDS: Readonly<Record<string, unknown>> = '+literal+';\n\nconst human =',1)
+line="    process.stdout.write(JSON.stringify({matrix:true,level,seed,size,dishes:k.completed,score:k.score,stars:k.thresholds.filter(t=>k.score>=t).length,expired:k.expired,fullSeconds:longestFull/STEPS_PER_SECOND,served})+'\\n');"
+assert line in s
+s=s.replace(line, "    const record = {matrix:true,level,seed,size,dishes:k.completed,score:k.score,stars:k.thresholds.filter(t=>k.score>=t).length,expired:k.expired,fullSeconds:longestFull/STEPS_PER_SECOND,served};\n    process.stdout.write(JSON.stringify(record)+'\\n');\n    expect.soft(record, 'TR-006 exact main record').toEqual(MAIN_RECORDS[`${String(level)}/${String(seed)}/${String(size)}`]);")
+p.write_text(s)

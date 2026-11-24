@@ -1,0 +1,144 @@
+{
+  "before": [
+    {
+      "level": 1,
+      "seed": 808,
+      "dishes": 17,
+      "score": 1705,
+      "expired": 3,
+      "stars": 1,
+      "longest": 3.566666666666667,
+      "p95": 0.5186659999999392,
+      "p99": 1.247707999999875,
+      "served": [
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 3,
+      "seed": 808,
+      "dishes": 14,
+      "score": 856,
+      "expired": 9,
+      "stars": 0,
+      "longest": 2.2,
+      "p95": 0.586790999999721,
+      "p99": 1.8447089999999662,
+      "served": [
+        "kopi-teh",
+        "char-kway-teow",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 6,
+      "seed": 808,
+      "dishes": 12,
+      "score": 999,
+      "expired": 8,
+      "stars": 0,
+      "longest": 4.1,
+      "p95": 0.8372500000004948,
+      "p99": 2.422708000000057,
+      "served": [
+        "laksa",
+        "satay",
+        "char-kway-teow",
+        "chicken-rice",
+        "kopi-teh",
+        "rojak"
+      ]
+    },
+    {
+      "level": 8,
+      "seed": 808,
+      "dishes": 13,
+      "score": 974,
+      "expired": 9,
+      "stars": 0,
+      "longest": 2.45,
+      "p95": 0.8290830000005371,
+      "p99": 2.297958999999537,
+      "served": [
+        "rojak",
+        "char-kway-teow",
+        "kopi-teh",
+        "satay",
+        "kaya-toast",
+        "chicken-rice",
+        "laksa"
+      ]
+    }
+  ],
+  "after": [
+    {
+      "level": 1,
+      "seed": 808,
+      "dishes": 17,
+      "score": 1705,
+      "expired": 3,
+      "stars": 1,
+      "longest": 3.566666666666667,
+      "p95": 0.21845799999999826,
+      "p99": 0.30454199999996945,
+      "served": [
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 3,
+      "seed": 808,
+      "dishes": 14,
+      "score": 856,
+      "expired": 9,
+      "stars": 0,
+      "longest": 2.2,
+      "p95": 0.28408300000000963,
+      "p99": 0.5385830000000169,
+      "served": [
+        "kopi-teh",
+        "char-kway-teow",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 6,
+      "seed": 808,
+      "dishes": 12,
+      "score": 999,
+      "expired": 8,
+      "stars": 0,
+      "longest": 4.1,
+      "p95": 0.38291599999956816,
+      "p99": 0.4759169999997539,
+      "served": [
+        "laksa",
+        "satay",
+        "char-kway-teow",
+        "chicken-rice",
+        "kopi-teh",
+        "rojak"
+      ]
+    },
+    {
+      "level": 8,
+      "seed": 808,
+      "dishes": 13,
+      "score": 974,
+      "expired": 9,
+      "stars": 0,
+      "longest": 2.45,
+      "p95": 0.4821670000001177,
+      "p99": 0.5786250000001019,
+      "served": [
+        "rojak",
+        "char-kway-teow",
+        "kopi-teh",
+        "satay",
+        "kaya-toast",
+        "chicken-rice",
+        "laksa"
+      ]
+    }
+  ]
+}

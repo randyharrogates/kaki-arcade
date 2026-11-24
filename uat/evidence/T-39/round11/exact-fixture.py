@@ -1,0 +1,15 @@
+from pathlib import Path
+import ast,json,re
+root=Path('uat/evidence/T-39/round11')
+data=json.loads(re.search(r'AssertionError: (.*): expected',Path('uat/evidence/T-39/round10/tests-final.log').read_text()).group(1))
+tree=ast.parse((root/'diagnose.py').read_text())
+expr=next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='fixture' for t in n.targets))
+fixture=eval(compile(ast.Expression(expr),'<fixture>','eval'),{'json':json,'data':data})
+fixture=fixture.replace('console.log(JSON.stringify(','process.stdout.write(JSON.stringify(').replace('}));','}) + "\\n");')
+base=Path('/tmp/claude-502-t39-r11-pre/games/tabao-rush/src/rules')
+Path('games/tabao-rush/src/rules/movement.test.ts').write_text(base.joinpath('movement.test.ts').read_text()+fixture)
+s=(root/'bisect-round5-classification.txt').read_text()
+trace=next(l for l in (root/'baseline.txt').read_text().splitlines(True) if '"branch"' in l or '{branch:true' in l)
+s=s.replace('  if (dash) {\n',trace+'  if (dash) {\n',1)
+Path('games/tabao-rush/src/rules/movement.ts').write_text(s)
+(root/'isolated-fixture.txt').write_text(fixture)

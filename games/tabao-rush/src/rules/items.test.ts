@@ -342,7 +342,7 @@ it('TR-009/TR-020 throw probes and actions use stick aim while body facing follo
   const { previewPass } = await import('./bots');
   const base = carrying(initial()), actor = required(base.cooks[0]);
   const moving: Cook = { ...actor, facing: 2, vx: 0, vy: 3,
-    traffic: { blocked: 0, until: 0, back: 0, x: 1, y: 0, intentX: 1, intentY: 0, aim: 0 } };
+    traffic: { blocked: 0, x: 1, y: 0, intentX: 1, intentY: 0, aim: 0 } };
   const aimed = { ...base, cooks: [moving] };
   const flight = itemPress(aimed, 'p1', 'triangle').inventory.flights[0]?.place;
   const reference = itemPress({ ...base, cooks: [{ ...actor, facing: 0 }] }, 'p1', 'triangle').inventory.flights[0]?.place;

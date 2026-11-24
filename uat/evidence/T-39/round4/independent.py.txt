@@ -1,0 +1,25 @@
+from pathlib import Path
+import subprocess,time,json,shutil
+root=Path('uat/evidence/T-39/round4')
+p=root/'step3-matrix.log'
+while 'exit=' not in p.read_text():time.sleep(2)
+subprocess.run(['python3','/tmp/t39-r4-compare.py','main-matrix','step3-matrix'],stdout=(root/'step3-main-correspondence.log').open('w'))
+def records(name):
+ out=[]
+ for line in (root/(name+'.log')).read_text().splitlines():
+  try:r=json.loads(line)
+  except:continue
+  if r.get('matrix'):out.append(r)
+ return out
+if records('main-matrix')!=records('step3-matrix'):
+ print('STOP: step3 differs from main',flush=True);raise SystemExit(1)
+subprocess.run(['python3','/tmp/t39-r4-equality-gate.py'],check=True)
+for name,script in [('step4a-sweep','/tmp/t39-r4-step4-sweep.py'),('step4b-allocation','/tmp/t39-r4-step4-alloc.py'),('step4c-fixture','/tmp/t39-r4-step4-fixture.py'),('step4d-glow','/tmp/t39-r4-step4-glow.py')]:
+ subprocess.run(['python3',script],check=True)
+ print(name+' applied; measuring',flush=True)
+ subprocess.run(['python3','/tmp/t39-r4-run.py',name+'-movement','pnpm','exec','vitest','run','games/tabao-rush/src/rules/movement.test.ts','tools/uat/wok-coverage.test.ts'],check=True)
+ subprocess.run(['python3','/tmp/t39-r4-run.py',name+'-matrix','pnpm','exec','vitest','run','games/tabao-rush/src/rules/bots-round2-matrix.test.ts'],check=True)
+ subprocess.run(['python3','/tmp/t39-r4-compare.py','main-matrix',name+'-matrix'],stdout=(root/(name+'-correspondence.log')).open('w'),check=True)
+ if records('main-matrix')!=records(name+'-matrix'):raise SystemExit('STOP: '+name+' changed records')
+ shutil.copy2('games/tabao-rush/src/rules/movement.ts',root/(name+'-movement.ts.txt'))
+ print(name+' complete',flush=True)

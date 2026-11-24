@@ -1,0 +1,438 @@
+--- before/games/tabao-rush/src/rules/movement.test.ts
++++ games/tabao-rush/src/rules/movement.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest';
+-import { cloneState, createRng, deepFreeze, hashState, nextFloatBetween, nextInt } from '@kaki/sim-core';
++import { cloneState, createRng, deepFreeze, hashState, normaliseAxes, nextFloatBetween, nextInt } from '@kaki/sim-core';
+ import type { SampledInput } from '@kaki/sim-core';
+ import { BUTTON, createTick, EMPTY_SETUP, STEP_MS, STEPS_PER_SECOND } from '@kaki/platform';
+ import type { StepInputs } from '@kaki/platform';
+@@ -7,7 +7,8 @@
+ import { tabaoRush } from './playing.fixture';
+ import { clearOfWalls, TEST_LEVEL } from './level';
+ import { moveCooks } from './movement';
+-import { COOK_RADIUS, MIN_SEPARATION, SOFT_PUSH, STICK_DEAD_ZONE, WALK_SPEED } from './state';
++import { sweepPositions } from './movement-sweep';
++import { COOK_RADIUS, MIN_SEPARATION, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED } from './state';
+ import type { Cook, Level, TabaoState, Tile } from './state';
+ import { facingFor, targetTile, FACING_HYSTERESIS } from './target';
+ 
+@@ -525,7 +526,7 @@
+     .toEqual(moveCooks(state.level, cooling, held, 0));
+ });
+ 
+-it.each([false, true])('TR-020/TR-022 held cooks never move against the stick and report real displacement (self-routed=%s)', selfRouted => {
++it.each([false, true])('TR-020/TR-022 held cooks follow stick or unblocked route intent and report real displacement (self-routed=%s)', selfRouted => {
+   const level = map(['##############', '#.....##.....#', '#............#', '#.....##.....#', '##############']);
+   let cooks: readonly Cook[] = Array.from({ length: 8 }, (_, i) => cook(2 + i, 2.5, `p${String(i + 1)}`));
+   const rng = createRng(498);
+@@ -539,14 +540,24 @@
+       const before = required(previous[i]), axes = required(frames.get(before.id)).axes;
+       const axisX = required(axes[0]), axisY = required(axes[1]);
+       const dx = after.x - before.x, dy = after.y - before.y;
+-      if (Math.hypot(axisX, axisY) > STICK_DEAD_ZONE) expect(dx * axisX + dy * axisY).toBeGreaterThanOrEqual(-1e-12);
++      const [routeX, routeY] = normaliseAxes(axisX, axisY);
++      const walkStep = WALK_SPEED / STEPS_PER_SECOND;
++      // Main's contact response and soft push may oppose a blocked bot's route.
++      const unblocked = !selfRouted || (
++        sweepPositions(level, Float64Array.from(previous, c => c.x), Float64Array.from(previous, c => c.y), i, previous.length,
++          before.x, before.y, routeX * walkStep, routeY * walkStep) === null &&
++        previous.every((c, j) => j === i || Math.hypot(c.x - before.x, c.y - before.y) > SOFT_SEPARATION + 2 * walkStep));
++      if (unblocked && Math.hypot(axisX, axisY) > STICK_DEAD_ZONE) expect(dx * axisX + dy * axisY).toBeGreaterThanOrEqual(-1e-12);
+       expect(after.vx).toBeCloseTo(dx * STEPS_PER_SECOND, 12);
+       expect(after.vy).toBeCloseTo(dy * STEPS_PER_SECOND, 12);
+       if (dx !== 0 || dy !== 0) {
+         const angle = Math.atan2(dy, dx) - after.facing * Math.PI / 4;
+         expect(Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)))).toBeLessThanOrEqual(Math.PI / 8 + FACING_HYSTERESIS + 1e-12);
+       }
+-      expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
++      // D-498 (corrected after round 4): only stick-driven cooks have this cap.
++      // bots-round2-matrix.test.ts checks all 66 complete records against main's
++      // path; bots retain its existing per-step soft push without a new cap.
++      if (!selfRouted) expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
+     }
+   }
+ });
+--- before/games/tabao-rush/src/rules/stations.test.ts
++++ games/tabao-rush/src/rules/stations.test.ts
+@@ -256,7 +256,14 @@
+           expect(prior.place.kind).toBe('counter');
+           const mechanism = prior.place.kind === 'counter' ? before.stations?.[prior.place.tile] : undefined;
+           expect(mechanism).toBeDefined();
+-          if (item.kind === 'chopped') { expect(prior.kind).toBe('raw'); expect(mechanism?.type).toBe('chop'); }
++          // TR-010, docs/games/tabao-rush.md:125–126: a dish caught in fire leaves a dirty container (ignite()).
++          if (prior.kind === 'dish' && item.kind === 'dirty-plate') {
++            expect(prior.place.kind === 'counter' &&
++              (before.stations?.[prior.place.tile]?.fire === true || state.stations?.[prior.place.tile]?.fire === true)).toBe(true);
++            expect(containerOf(prior)).toBeDefined();
++            expect(containerOf(item)).toBe(containerOf(prior));
++          }
++          else if (item.kind === 'chopped') { expect(prior.kind).toBe('raw'); expect(mechanism?.type).toBe('chop'); }
+           else if (item.kind === 'plate') { expect(prior.kind).toBe('dirty-plate'); expect(mechanism?.type).toBe('sink'); }
+           else if (item.kind === 'burnt') { expect(prior.kind).toBe('cooked'); expect(mechanism?.doneAge).toBe(BURN_STEPS - 1); }
+           else { expect(item.kind).toBe('cooked'); expect(['raw', 'chopped']).toContain(prior.kind); }
+--- before/games/tabao-rush/src/rules/bot-steering.ts
++++ /dev/null
+@@ -1,257 +0,0 @@
+-/** TR-053/TR-022: collision-aware bot stick planning. This predicts a route
+- * manoeuvre, including a bot's explicit choice to give way. It never publishes
+- * or applies these positions; movement.ts alone applies the selected sticks. */
+-import { normaliseAxes, wasPressed } from '@kaki/sim-core';
+-import { BUTTON, STEPS_PER_SECOND } from '@kaki/platform';
+-import type { StepInputs } from '@kaki/platform';
+-import { clearOfWalls } from './level';
+-import {
+-  DASH_DISTANCE, DASH_COOLDOWN, MIN_SEPARATION, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED,
+-} from './state';
+-import type { Cook, Level, TabaoState, Traffic } from './state';
+-import { facingFor, targetTile } from './target';
+-import { trolleyCollision } from './trolley';
+-import { collisionLayout } from './movement';
+-
+-// Numeric scratch is overwritten on every call. Emitted paths and contexts
+-// have fresh arrays so frozen authoritative history is never mutated.
+-const scratch = {
+-  axes: [0, 0] as [number, number],
+-  x: new Float64Array(8),
+-  y: new Float64Array(8),
+-  slide: new Float64Array(8),
+-  paths: [] as { x: number; y: number }[][],
+-  obstacles: [] as { x: number; y: number }[][],
+-};
+-const MIN_SQUARED = MIN_SEPARATION * MIN_SEPARATION;
+-const SIDESTEP = WALK_SPEED / STEPS_PER_SECOND;
+-/** TR-022: serialisable jam history, private to movement and omitted from the public cook view. */
+-const TRAFFIC_STALL_STEPS = STEPS_PER_SECOND;
+-const TRAFFIC_YIELD_STEPS = STEPS_PER_SECOND;
+-
+-/** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
+-function clearSweep(
+-  level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number,
+-): 'wall' | 'cook' | null {
+-  if (!clearOfWalls(level, x + dx, y + dy)) return 'wall';
+-  const lengthSquared = dx * dx + dy * dy;
+-  if (lengthSquared === 0) return null;
+-  for (let j = 0; j < count; j += 1) {
+-    if (j === i) continue;
+-    const ox = (scratch.x[j] ?? 0) - x;
+-    const oy = (scratch.y[j] ?? 0) - y;
+-    const approach = ox * dx + oy * dy;
+-    // Separation never decreases along this segment. A rounded contact at
+-    // t=0 must allow walking away; otherwise every direction can stay blocked.
+-    if (approach <= 0) continue;
+-    const t = Math.min(1, approach / lengthSquared);
+-    const nearX = ox - dx * t;
+-    const nearY = oy - dy * t;
+-    if (nearX * nearX + nearY * nearY < MIN_SQUARED - 1e-12) return 'cook';
+-  }
+-  return null;
+-}
+-
+-/** Move one axis up to contact. Short sweeps cannot jump across a cook or wall. */
+-function axisMove(level: Level, i: number, count: number, amount: number, axis: 'x' | 'y'): 'wall' | 'cook' | null {
+-  if (amount === 0) return null;
+-  const x = scratch.x[i] ?? 0;
+-  const y = scratch.y[i] ?? 0;
+-  const dx = axis === 'x' ? amount : 0;
+-  const dy = axis === 'y' ? amount : 0;
+-  let fraction = 1;
+-  const blockedBy = clearSweep(level, i, count, x, y, dx, dy);
+-  if (blockedBy !== null) {
+-    let low = 0;
+-    let high = 1;
+-    for (let attempt = 0; attempt < 16; attempt += 1) {
+-      const middle = (low + high) / 2;
+-      if (clearSweep(level, i, count, x, y, dx * middle, dy * middle) === null) low = middle;
+-      else high = middle;
+-    }
+-    fraction = low;
+-  }
+-  scratch.x[i] = x + dx * fraction;
+-  scratch.y[i] = y + dy * fraction;
+-  if (fraction > 0) scratch.paths[i]?.push({ x: scratch.x[i] ?? x, y: scratch.y[i] ?? y });
+-  return blockedBy;
+-}
+-
+-function separate(level: Level, i: number, count: number, vx: number, vy: number): void {
+-  let pushX = 0;
+-  let pushY = 0;
+-  for (let j = 0; j < count; j += 1) {
+-    if (i === j) continue;
+-    const dx = (scratch.x[i] ?? 0) - (scratch.x[j] ?? 0);
+-    const dy = (scratch.y[i] ?? 0) - (scratch.y[j] ?? 0);
+-    const distance = Math.hypot(dx, dy);
+-    if (distance === 0 || distance >= SOFT_SEPARATION) continue;
+-    const strength = SOFT_PUSH * (1 - distance / SOFT_SEPARATION);
+-    pushX += dx / distance * strength;
+-    pushY += dy / distance * strength;
+-  }
+-  // Contact must not undo the player's forward progress into free space.
+-  const dot = pushX * vx + pushY * vy;
+-  const speedSquared = vx * vx + vy * vy;
+-  if (dot < 0 && speedSquared > 0) {
+-    pushX -= dot * vx / speedSquared;
+-    pushY -= dot * vy / speedSquared;
+-  }
+-  axisMove(level, i, count, Math.max(-SOFT_PUSH, Math.min(SOFT_PUSH, pushX)), 'x');
+-  axisMove(level, i, count, Math.max(-SOFT_PUSH, Math.min(SOFT_PUSH, pushY)), 'y');
+-}
+-
+-function moveCook(level: Level, cooks: readonly Cook[], i: number, inputs: StepInputs, tick: number): Cook {
+-  const cook = cooks[i];
+-  if (cook === undefined) throw new Error('Missing cook');
+-  const frame = inputs.frames.get(cook.id);
+-  let [x, y] = normaliseAxes(frame?.axes[0] ?? 0, frame?.axes[1] ?? 0, scratch.axes);
+-  const magnitude = Math.hypot(x, y);
+-  if (magnitude <= STICK_DEAD_ZONE) {
+-    x = 0;
+-    y = 0;
+-  }
+-  const vx = x * WALK_SPEED;
+-  const vy = y * WALK_SPEED;
+-  const dash = frame && wasPressed(frame, BUTTON.FACE_LEFT) && tick >= (cook.dashReadyAt ?? 0);
+-  const priorMoving = (cook.traffic?.intentX ?? cook.vx / WALK_SPEED) !== 0 || (cook.traffic?.intentY ?? cook.vy / WALK_SPEED) !== 0;
+-  const priorAim = cook.traffic?.aim ?? cook.facing;
+-  const facing = x === 0 && y === 0 ? priorAim : facingFor(x, y, priorMoving ? priorAim : undefined);
+-  const startX = scratch.x[i] ?? 0;
+-  const startY = scratch.y[i] ?? 0;
+-  const previousTraffic = cook.traffic;
+-  // Wait for sustained blocked progress before giving way. Followers inherit the
+-  // same deadline and retreat faster, opening room behind the front cook.
+-  let crossTraffic = false, givingWayAhead = false;
+-  let queueBack = SOFT_PUSH, queueUntil = 0;
+-  let movingCrowd = 1, movingContact = 1;
+-  if (magnitude > STICK_DEAD_ZONE) for (const other of cooks) {
+-    if (other.id === cook.id) continue;
+-    const dx = other.x - cook.x, dy = other.y - cook.y;
+-    const otherFrame = inputs.frames.get(other.id);
+-    const direction = x * (otherFrame?.axes[0] ?? 0) + y * (otherFrame?.axes[1] ?? 0);
+-    const otherSpeed = (otherFrame?.axes[0] ?? 0) ** 2 + (otherFrame?.axes[1] ?? 0) ** 2;
+-    if (dx * dx + dy * dy < 4 && otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE) movingCrowd++;
+-    if (dx * dx + dy * dy >= SOFT_SEPARATION * SOFT_SEPARATION) continue;
+-    if (otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE) movingContact++;
+-    const aligned = direction > 0 && direction * direction >= magnitude * magnitude * otherSpeed * 0.5;
+-    if (otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE && !aligned) crossTraffic = true;
+-    const otherTraffic = other.traffic;
+-    if (aligned && dx * x + dy * y > 0 && otherTraffic && otherTraffic.until > tick) {
+-      givingWayAhead = true;
+-      queueBack = Math.max(queueBack, Math.min(SIDESTEP, otherTraffic.back + SOFT_PUSH));
+-      queueUntil = Math.max(queueUntil, otherTraffic.until);
+-    }
+-  }
+-  const recovering = previousTraffic !== undefined && tick < previousTraffic.until &&
+-    (crossTraffic || givingWayAhead) && cook.targetTile === null && magnitude > STICK_DEAD_ZONE && x * previousTraffic.x + y * previousTraffic.y > 0 &&
+-    !dash;
+-  const recoveryBack = Math.max(previousTraffic?.back ?? SOFT_PUSH, queueBack);
+-  const blockedX = axisMove(level, i, cooks.length, recovering ? -previousTraffic.x * recoveryBack : vx / STEPS_PER_SECOND, 'x');
+-  const blockedY = axisMove(level, i, cooks.length, recovering ? -previousTraffic.y * recoveryBack : vy / STEPS_PER_SECOND, 'y');
+-  const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
+-  const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
+-  const slideStartX = scratch.x[i] ?? 0, slideStartY = scratch.y[i] ?? 0;
+-  if (recovering || (dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE &&
+-      forward < (x * x + y * y) * SIDESTEP * 0.25)) {
+-    // Right-hand passing: opposite sticks yield opposite lateral directions.
+-    // Cook contact on the dominant axis permits passing while leaning on a wall;
+-    // each lateral sweep still stops at walls. Solo cooks are never steered.
+-    const sideX = recovering ? previousTraffic.x : x, sideY = recovering ? previousTraffic.y : y;
+-    const side = recovering ? Math.max(0, SIDESTEP - Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY)) : SIDESTEP;
+-    const beforeSideX = scratch.x[i] ?? 0, beforeSideY = scratch.y[i] ?? 0;
+-    axisMove(level, i, cooks.length, -sideY * side, 'x');
+-    axisMove(level, i, cooks.length, sideX * side, 'y');
+-    if (recovering && givingWayAhead && Math.hypot((scratch.x[i] ?? 0) - beforeSideX, (scratch.y[i] ?? 0) - beforeSideY) < side * 0.25) {
+-      axisMove(level, i, cooks.length, sideY * side, 'x');
+-      axisMove(level, i, cooks.length, -sideX * side, 'y');
+-    }
+-  }
+-  scratch.slide[i] = Math.hypot((scratch.x[i] ?? 0) - slideStartX, (scratch.y[i] ?? 0) - slideStartY);
+-  if (dash) {
+-    // Small swept segments reuse walk collision checks, including other cooks.
+-    const angle = facing * Math.PI / 4;
+-    const length = Math.hypot(x, y);
+-    const dx = (length ? x / length : Math.cos(angle)) * DASH_DISTANCE / 20;
+-    const dy = (length ? y / length : Math.sin(angle)) * DASH_DISTANCE / 20;
+-    for (let segment = 0; segment < 20; segment++) {
+-      axisMove(level, i, cooks.length, dx, 'x');
+-      axisMove(level, i, cooks.length, dy, 'y');
+-    }
+-  }
+-  separate(level, i, cooks.length, vx, vy);
+-  const nextX = scratch.x[i] ?? 0;
+-  const nextY = scratch.y[i] ?? 0;
+-  const target = targetTile(level, nextX, nextY, facing);
+-  // Three cooks can still form a triangular jam inside a one-tile throat.
+-  // Elsewhere retain the existing passing rule until a larger queue is blocked.
+-  const narrow = magnitude > STICK_DEAD_ZONE &&
+-    !clearOfWalls(level, cook.x - y / magnitude * 0.8, cook.y + x / magnitude * 0.8) &&
+-    !clearOfWalls(level, cook.x + y / magnitude * 0.8, cook.y - x / magnitude * 0.8);
+-  let traffic: Traffic | undefined;
+-  if (recovering) traffic = recoveryBack === previousTraffic.back ? previousTraffic : { ...previousTraffic, back: recoveryBack };
+-  else if (!dash && (movingCrowd >= 4 || movingContact >= 3 && narrow) && (crossTraffic || givingWayAhead) && magnitude > STICK_DEAD_ZONE && target === null && (blockedX === 'cook' || blockedY === 'cook') &&
+-      (nextX - startX) * x + (nextY - startY) * y < magnitude * magnitude * SIDESTEP * 0.1) {
+-    const blocked = (previousTraffic?.blocked ?? 0) + 1;
+-    traffic = blocked >= TRAFFIC_STALL_STEPS || givingWayAhead
+-      ? { blocked: 0, until: givingWayAhead ? queueUntil : tick + 1 + TRAFFIC_YIELD_STEPS, x: x / magnitude, y: y / magnitude, back: queueBack }
+-      : { blocked, until: 0, x: 0, y: 0, back: 0 };
+-  }
+-  if (!dash && nextX === cook.x && nextY === cook.y && vx === cook.vx && vy === cook.vy &&
+-      facing === cook.facing && target === cook.targetTile && traffic === previousTraffic) return cook;
+-  const next: Cook & { traffic?: Traffic } = { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY, vx, vy, facing, targetTile: target };
+-  if (traffic) next.traffic = traffic;
+-  else delete next.traffic;
+-  return next;
+-}
+-
+-export function previewBotTraffic(
+-  level: Level, cooks: readonly Cook[], inputs: StepInputs, tick: number,
+-): readonly Cook[] {
+-  if (cooks.length > scratch.x.length) throw new Error('Movement supports at most 8 cooks');
+-  for (let i = 0; i < cooks.length; i += 1) {
+-    scratch.slide[i] = 0;
+-    scratch.paths[i] = [];
+-    scratch.x[i] = cooks[i]?.x ?? 0;
+-    scratch.y[i] = cooks[i]?.y ?? 0;
+-  }
+-  let changed: Cook[] | null = null;
+-  // Rotate priority each step; array/frame insertion order never decides traffic priority.
+-  for (let offset = 0; offset < cooks.length; offset += 1) {
+-    const i = (tick + offset) % cooks.length;
+-    scratch.obstacles[i] = cooks.map((_, j) => ({ x: scratch.x[j] ?? 0, y: scratch.y[j] ?? 0 }));
+-    const next = moveCook(level, cooks, i, inputs, tick);
+-    if (next !== cooks[i]) {
+-      changed ??= cooks.slice();
+-      changed[i] = next;
+-    }
+-  }
+-  return changed ?? cooks;
+-}
+-
+-/** Keep collision steering in the AI input producer. Authoritative movement
+- * consumes these sticks and reports its real displacement, for bots and humans. */
+-export function steerBots(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
+-  if (!state.players.some(p => p.bot)) return { state, inputs };
+-  const level = trolleyCollision(state), collision = collisionLayout(level);
+-  const planned = previewBotTraffic(level, state.cooks, inputs, state.tick);
+-  const frames = new Map(inputs.frames);
+-  const cooks = state.cooks.map((cook, i) => {
+-    if (!state.players.find(p => p.id === cook.id)?.bot) return cook;
+-    const next = planned[i], frame = inputs.frames.get(cook.id);
+-    if (!next || !frame) return cook;
+-    const [x, y] = normaliseAxes(frame.axes[0] ?? 0, frame.axes[1] ?? 0);
+-    const path = scratch.paths[i] ?? [];
+-    const end = path.at(-1) ?? cook, dx = end.x - cook.x, dy = end.y - cook.y, length = Math.hypot(dx, dy);
+-    if (length > 0 && Math.hypot(x, y) > STICK_DEAD_ZONE) {
+-      const magnitude = Math.max(STICK_DEAD_ZONE + 0.01, Math.min(1, length / SIDESTEP));
+-      frames.set(cook.id, { ...frame, axes: [dx / length * magnitude, dy / length * magnitude, frame.axes[2] ?? 0, frame.axes[3] ?? 0] });
+-    }
+-    const selected = frames.get(cook.id) ?? frame;
+-    let [stickX, stickY] = normaliseAxes(selected.axes[0] ?? 0, selected.axes[1] ?? 0);
+-    if (Math.hypot(stickX, stickY) <= STICK_DEAD_ZONE) { stickX = 0; stickY = 0; }
+-    const dash = wasPressed(selected, BUTTON.FACE_LEFT) && state.tick >= (cook.dashReadyAt ?? 0);
+-    return { ...cook, traffic: { ...(next.traffic ?? { blocked: 0, until: 0, back: 0, x, y }), aim: next.facing, intentX: Math.hypot(x, y) > STICK_DEAD_ZONE ? x : 0, intentY: Math.hypot(x, y) > STICK_DEAD_ZONE ? y : 0, path, slide: scratch.slide[i] ?? 0, obstacles: scratch.obstacles[i] ?? [], preparedAt: state.tick, collision, stick: [stickX, stickY] as const, dash } };
+-  });
+-  return { state: { ...state, cooks }, inputs: { ...inputs, frames } };
+-}
+--- before/games/tabao-rush/src/rules/bot-steering.test.ts
++++ /dev/null
+@@ -1,63 +0,0 @@
+-import { expect, it } from 'vitest';
+-import { cloneState, deepFreeze, hashState } from '@kaki/sim-core';
+-import { createTick, EMPTY_SETUP, STEPS_PER_SECOND } from '@kaki/platform';
+-import { steerBots } from './bot-steering';
+-import { moveCooks, collisionLayout } from './movement';
+-import { tabaoRush } from './playing.fixture';
+-import { WALK_SPEED, type Level, type TabaoState } from './state';
+-
+-function fixture(): TabaoState {
+-  const players = Array.from({ length: 3 }, (_, i) => ({ id: `p${String(i + 1)}`, seat: i + 1, name: `P${String(i + 1)}`, colour: 'seat-1' as const }));
+-  const state = tabaoRush.init(498, players, {}, EMPTY_SETUP);
+-  const level: Level = { id: 'bot-steering', width: 14, height: 6, spawns: [],
+-    tiles: Array.from({ length: 84 }, (_, at) => ({ kind: at < 14 || at >= 70 || at % 14 === 0 || at % 14 === 13 ? 'wall' : 'floor' })),
+-  };
+-  return { ...state, level, tick: 0, phase: 'play', stations: {}, players: state.players.map((p, i) => ({ ...p, bot: i > 0 })),
+-    cooks: state.cooks.map((c, i) => i === 0 ? { ...c, x: 1.5, y: 1.5 } : { ...c, x: i === 1 ? 5.5 : 5.9, y: 2.5, targetTile: null,
+-      traffic: { blocked: 0, until: 60, back: 0.008, x: i === 1 ? 1 : -1, y: 0, intentX: i === 1 ? 1 : -1, intentY: 0, aim: i === 1 ? 0 : 4 } }),
+-  };
+-}
+-function held() {
+-  return createTick({ frames: new Map(['p2', 'p3'].map((id, i) => [id, { axes: [i === 0 ? 1 : -1, 0, 0, 0], held: 0, pressed: 0, released: 0, age: 0, seq: 0 }])) });
+-}
+-it('TR-022/TR-053 chooses explicit bot escape sticks, preserves frozen state and reports real movement', () => {
+-  let state = fixture();
+-  for (let tick = 0; tick < 120; tick++) {
+-    const frozen = deepFreeze(state), before = hashState(frozen), input = held();
+-    const steered = steerBots(frozen, input), cloned = steerBots(cloneState(frozen), input);
+-    expect(hashState(steered.state)).toBe(hashState(cloned.state));
+-    expect(steered.inputs).toEqual(cloned.inputs);
+-    expect(hashState(frozen)).toBe(before);
+-    expect(steered.state.cooks.map(c => [c.x, c.y])).toEqual(frozen.cooks.map(c => [c.x, c.y]));
+-    if (tick === 0) { expect(steered.inputs.frames.get('p2')?.axes[0]).toBeLessThan(0); expect(input.frames.get('p2')?.axes[0]).toBe(1); }
+-    const moved = moveCooks(state.level, steered.state.cooks, steered.inputs, tick, state.players);
+-    for (const [i, c] of moved.entries()) {
+-      const previous = state.cooks[i]; if (!previous) throw Error('Cook');
+-      expect(c).not.toHaveProperty('traffic.path');
+-      expect(c).not.toHaveProperty('traffic.obstacles');
+-      const axes = steered.inputs.frames.get(c.id)?.axes;
+-      const dx = c.x - previous.x, dy = c.y - previous.y;
+-      if (axes) expect(dx * (axes[0] ?? 0) + dy * (axes[1] ?? 0)).toBeGreaterThanOrEqual(-1e-12);
+-      expect(c.vx).toBeCloseTo(dx * STEPS_PER_SECOND, 12);
+-      expect(c.vy).toBeCloseTo(dy * STEPS_PER_SECOND, 12);
+-      // The unchanged soft-separation impulse is additional passive movement.
+-      // D-498 caps the sideways steering itself at walk speed.
+-      expect(c.traffic?.slide ?? 0).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
+-      for (const other of moved) if (other.id !== c.id) expect(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(0.355);
+-    }
+-    state = { ...steered.state, tick: tick + 1, cooks: moved };
+-  }
+-  const published = tabaoRush.publicView(state);
+-  for (const [i] of state.cooks.entries()) expect(published).not.toHaveProperty(`cooks.${String(i)}.traffic`);
+-});
+-it('TR-020 invalidates prepared movement when the selected stick changes', () => {
+-  const state = fixture(), steered = steerBots(state, held());
+-  const frames = new Map(steered.inputs.frames), frame = frames.get('p2'); if (!frame) throw Error('Bot frame');
+-  frames.set('p2', { ...frame, axes: [-1, 0, 0, 0] });
+-  const moved = moveCooks(state.level, steered.state.cooks, { ...steered.inputs, frames }, 0, state.players);
+-  expect(moved[1]?.y).toBe(state.cooks[1]?.y);
+-  expect(moved[1]?.vx).toBe(-WALK_SPEED);
+-  const changed = { ...state.level, tiles: state.level.tiles.map((t, at) => at === 20 ? { kind: 'counter' as const } : t) };
+-  expect(collisionLayout(changed)).not.toBe(collisionLayout(state.level));
+-  expect(collisionLayout(cloneState(state).level)).toBe(collisionLayout(state.level));
+-});
+--- before/docs/slices/T-39.md
++++ docs/slices/T-39.md
+@@ -261,3 +261,36 @@
+ Independent measurements and bounded checks are recorded, with unresolved failures kept visible. Do not treat the full Node run as passing if its exit is nonzero. Integrator: review the restored main bot path and the three retained assertion failures, and apply the corrected D-498 draft. The unchanged `it.fails` marker still represents an expected failure at this final state. The existing native seat-7/D-486 hold and the round-2 DOM/UAT caller list remain for the integrator's combined main-branch batch. No review-clean or visual-acceptance claim is made. All original floors, seeds, sample rules and gates remain binding.
+ 
+ `backups-final.log` records original/final source hashes and confirms the diagnostic station test was restored. `changes-final.diff` is generated without git; `changed-files-final.log` inventories the nine changed files. `assertion-audit-final.log` shows all original movement, bot-floor, every-level and UAT assertion lines retained. The only changed fixture assertion line removes its redundant crew-size diagnostic message while retaining `toBeGreaterThanOrEqual(0)`; every geometry predicate and floor remains. `check-exits-final.log` inventories all measured command exits.
++
++
++## Round 5 — corrected D-498 test scope and fire conservation
++
++Read main's **Amended (T-39 review, 2026-11-25; corrected after T-39 round 4 measured it)** bullet before editing. No production movement, corridor fixture, bot planner, performance diagnostic, floor or sample rule changed in this round. Every edited/deleted file was backed up with its repository-relative path under `/tmp/claude-502-t39-r5-pre/`; `round5/backups-final.log` lists them. No git commands were run.
++
++- **TR-020/TR-022:** the seeded movement test keeps the human no-negative-dot, walk-step cap, facing and actual vx/vy assertions. For bots it checks no movement against route intent when the complete step is clear of walls/cooks and outside soft-separation influence (including room for another cook's step). Facing and vx/vy still describe every real displacement, including blocked steps. The test explicitly references the 66 exact main-record assertions in `bots-round2-matrix.test.ts` for main's unchanged bot path; it introduces no bot cap. Main's existing contact response and soft push remain accepted under corrected D-498.
++- Deleted unused `bot-steering.ts` and `bot-steering.test.ts`. A source search found no other imports or exports to remove.
++- **TR-007/TR-008/TR-010/TR-030:** admit only the additional `dish → dirty-plate` representation of a dirty container, requiring the prior dish's counter tile to be burning before or after this tick and the same container kind before/after. The comment cites `docs/games/tabao-rush.md:125–126` and `stations.ts`'s `ignite()`. All other transition assertions and `current.length + removed === nextItemId` remain unchanged. Nested food IDs lost in the fire continue through the existing fire-loss removal branch; the retained container is not counted as lost.
++
++Validation results follow below; all logs are under `uat/evidence/T-39/round5/`. Only the explicit round-4 Node file list minus bot-steering is selected (12 files, `VITEST_MAX_WORKERS=2`); no DOM tests, browser or UAT.
++
++
++| Final check | Result | Round 5 evidence |
++|---|---|---|
++| Explicit 12-file Node list | exit 0; 401 passed, 1 expected fail (402 total) | `tests-list-final.log`, `tests-final.log` |
++| Corridor matrix | 81/81; unchanged ≥6 crossings, 0.355 separation, 1,200 steps | `tests-final.log`, `corridor-probes-final.log` |
++| Non-contact probes | all four dy exactly 0 | `corridor-probes-final.log` |
++| Bot floors and main correspondence | 66/66 floors; all 66 complete records equal main | `tests-final.log`, `matrix-correspondence-final.log` |
++| Every-level performance diagnostics | all eight first passes pass; 37,800 samples per level; max p99 0.449875 ms | `whole-pass-perf-final.json` |
++| `node --check uat/slices/T-19-wok-coverage.mjs` | exit 0 | `syntax-final.log` |
++| `pnpm exec tsc -b` | exit 0 | `tsc-final.log` |
++| `pnpm exec tsc -b tsconfig.build.json` | exit 0 | `tsc-build-final.log` |
++| ESLint on both changed test files, zero warnings | exit 0 | `eslint-final.log` |
++| Design lint | exit 0 | `design-final.log` |
++
++Main correspondence uses round 4's independently measured `main-matrix.log`; fresh SHA-256 fingerprints of main's movement/bots/game modules exactly match round 4's fingerprints (`main-modules-final.log`). No main source was modified. The existing `bots.test.ts` expected-failure marker remains unchanged and its body still fails as expected.
++
++The eight whole-pass p95/p99 pairs in level order (ms) are: 1: 0.185625/0.248666; 2: 0.248208/0.306500; 3: 0.240833/0.283834; 4: 0.263667/0.318084; 5: 0.296416/0.329125; 6: 0.332250/0.374500; 7: 0.369625/0.421333; 8: 0.389833/0.449875. The unchanged performance diagnostics remain diagnostics; the integrator owns formal PERF-040 measurement.
++
++### Round 5 Close-out and Requests
++
++All three round-4 unexpected failures are resolved in the authorized Node checks. Production movement is unchanged, all human assertions remain, and bot records still equal main. The obsolete steering module and test are removed. Review and integration remain with Claude; no git, browser, UAT or full-workspace test command was run. Requests: none.

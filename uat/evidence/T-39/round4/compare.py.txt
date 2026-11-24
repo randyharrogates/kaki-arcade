@@ -1,0 +1,13 @@
+import json,sys
+from pathlib import Path
+root=Path('uat/evidence/T-39/round4')
+def records(name):
+ out=[]
+ for line in (root/(name+'.log')).read_text().splitlines():
+  try:r=json.loads(line)
+  except:continue
+  if r.get('matrix'):out.append(r)
+ return out
+x=records(sys.argv[1]);y=records(sys.argv[2]);assert len(x)==len(y)==66,(len(x),len(y))
+changed=[(a,b) for a,b in zip(x,y) if a!=b]
+print(json.dumps({'left':sys.argv[1],'right':sys.argv[2],'records':66,'equal':66-len(changed),'changed':changed},indent=2))

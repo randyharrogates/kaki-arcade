@@ -148,16 +148,16 @@ it('TR-001 rejects an old neutral snapshot while a walking release is still in f
   expect(Math.hypot(after.x - goal.x, after.y - goal.y)).toBeLessThanOrEqual(0.2);
 });
 
-it('TR-021 fixture reference geometry equals production for every fixture target and crew size', async () => {
+it('TR-021 fixture reference geometry equals production for every fixture target in both kitchens and fits', async () => {
   const { fixturePlaqueReference } = await import('./wok-coverage');
   const { targetPlaque } = await import('../../games/tabao-rush/host/target-highlight');
   const { stationLabel } = await import('../../games/tabao-rush/src/rules/route');
   const { PLAQUE_Y } = await import('../../games/tabao-rush/host/plaque-layout');
   const { FULL_KITCHEN, FIRST_KITCHEN } = await import('../../games/tabao-rush/src/levels/catalogue');
-  for (const count of [1, 2, 8]) for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {
+  for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {
     const level = compileLevel(definition);
     const tile = level.tiles.findIndex((t, at) => t.kind === 'station' && !!targetPlaque(level, at, false));
-    expect(tile, `fixture crew ${String(count)}`).toBeGreaterThanOrEqual(0);
+    expect(tile).toBeGreaterThanOrEqual(0);
     for (const [at] of level.tiles.entries()) {
       const word = stationLabel(level, at); if (!word) continue;
       for (const versus of [false, true]) {

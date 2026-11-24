@@ -1,0 +1,8 @@
+Lasting changes:
+docs/slices/T-39.md (Round 7 appended)
+uat/evidence/T-39/round7/ (new evidence)
+
+Temporarily changed then restored byte-for-byte:
+games/tabao-rush/src/rules/movement.ts
+games/tabao-rush/src/rules/movement.test.ts
+tools/uat/wok-coverage.test.ts

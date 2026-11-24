@@ -1,0 +1,11 @@
+--- pre-round9/state.ts
++++ candidate/state.ts
+@@ -56,6 +56,8 @@
+ /** Private, serialisable movement intent and contact history (TR-020/TR-022).
+  * Actual velocity/facing are published; stick aim remains authoritative only. */
+ export interface Traffic {
++  /** Last held step ended clearly shorter than its attempted walk displacement. */
++  readonly lastStepBlocked?: boolean;
+   readonly until: number;
+   readonly back: number;
+   readonly blocked: number;

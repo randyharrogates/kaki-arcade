@@ -1,0 +1,68 @@
+--- /tmp/claude-502-t39-r7-pre/games/tabao-rush/src/rules/movement.test.ts
++++ games/tabao-rush/src/rules/movement.test.ts
+@@ -570,9 +570,60 @@
+   {name:'stationary off path', dx:1, dy:0.7, ox:0, oy:0},
+ ])('TR-020 round4 non-contact probe $name', ({name,dx,dy,ox,oy}) => {
+   const level = map(Array<string>(10).fill('....................'));
+-  const cooks = [cook(4,4), cook(4+dx,4+dy,'p2')];
++  let cooks: readonly Cook[] = [cook(4,4), {...cook(4+dx,4+dy,'p2'),vx:ox*WALK_SPEED,vy:oy*WALK_SPEED}];
+   const frames = new Map([['p1',frame(1,0)],['p2',frame(ox,oy)]]);
+-  const moved = required(moveCooks(level,cooks,createTick({frames}),0)[0]);
+-  process.stdout.write(JSON.stringify({probe:name,dx:moved.x-4,dy:moved.y-4})+'\n');
+-  expect(moved.y-4).toBe(0);
+-});
++  for (let tick=0;tick<20;tick++) {
++    const before=required(cooks[0]);
++    cooks=moveCooks(level,cooks,createTick({frames}),tick);
++    const moved=required(cooks[0]);
++    process.stdout.write(JSON.stringify({probe:name,tick,forward:moved.x-before.x,dy:moved.y-before.y})+'\n');
++    expect.soft(moved.y-before.y).toBe(0);
++    expect.soft(moved.x-before.x).toBeCloseTo(0.05,12);
++  }
++});
++
++
++it.each([0.45,0.40])('TR-020 round7 equal-speed follower gap %s', (gap) => {
++  const level=map(Array<string>(10).fill('....................'));
++  // Already walking: published velocity is the displacement of the preceding step.
++  let cooks: readonly Cook[]=[{...cook(4,4),vx:WALK_SPEED},{...cook(4+gap,4,'p2'),vx:WALK_SPEED}];
++  const inputs=createTick({frames:new Map([['p1',frame(1,0)],['p2',frame(1,0)]])});
++  for(let tick=0;tick<20;tick++) {
++    const before=required(cooks[0]);cooks=moveCooks(level,cooks,inputs,tick);
++    const after=required(cooks[0]);
++    process.stdout.write(JSON.stringify({probe:'equal-speed',gap,tick,forward:after.x-before.x,dy:after.y-before.y})+'\n');
++    expect.soft(after.y-before.y).toBe(0);
++    expect.soft(after.x-before.x).toBeCloseTo(0.05,12);
++  }
++});
++
++it('TR-020 round7 slower leader matches main over 20 ticks', async () => {
++  const {moveCooks:mainMove}=await import('/Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement');
++  const level=map(Array<string>(10).fill('....................'));
++  let cooks: readonly Cook[]=[{...cook(4,4),vx:WALK_SPEED},{...cook(4.6,4,'p2'),vx:WALK_SPEED*0.5}];
++  let main=cooks;
++  const inputs=createTick({frames:new Map([['p1',frame(1,0)],['p2',frame(0.5,0)]])});
++  for(let tick=0;tick<20;tick++) {
++    const before=required(cooks[0]);
++    cooks=moveCooks(level,cooks,inputs,tick);main=mainMove(level,main,inputs,tick);
++    const after=required(cooks[0]),reference=required(main[0]);
++    process.stdout.write(JSON.stringify({probe:'slower-leader',tick,forward:after.x-before.x,dy:after.y-before.y,local:[after.x,after.y],main:[reference.x,reference.y]})+'\n');
++    expect.soft(after.x).toBeCloseTo(reference.x,12);
++    expect.soft(after.y).toBeCloseTo(reference.y,12);
++  }
++});
++
++it('TR-020/TR-022 round7 wall-blocked leader may permit follower side-step', () => {
++  const level=map(Array<string>(10).fill('......#.............'));
++  let cooks: readonly Cook[]=[{...cook(5.35,4),vx:WALK_SPEED},cook(5.8,4,'p2')];
++  const inputs=createTick({frames:new Map([['p1',frame(1,0)],['p2',frame(1,0)]])});
++  let sideways=false;
++  for(let tick=0;tick<20;tick++) {
++    const before=required(cooks[0]);cooks=moveCooks(level,cooks,inputs,tick);
++    const after=required(cooks[0]);sideways ||= after.y!==before.y;
++    process.stdout.write(JSON.stringify({probe:'wall-blocked-leader',tick,forward:after.x-before.x,dy:after.y-before.y,leader:required(cooks[1])})+'\n');
++    expect.soft(after.x-before.x).toBeGreaterThanOrEqual(-1e-12);
++    expect.soft(Math.hypot(after.x-before.x,after.y-before.y)).toBeLessThanOrEqual(0.05+1e-12);
++  }
++  expect(sideways).toBe(true);
++});

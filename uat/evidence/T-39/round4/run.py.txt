@@ -1,0 +1,9 @@
+import subprocess,sys,os
+from pathlib import Path
+name,*args=sys.argv[1:]
+p=Path('uat/evidence/T-39/round4')/(name+'.log')
+with p.open('w') as f:
+ f.write('command: '+' '.join(args)+'\n');f.flush()
+ r=subprocess.run(args,stdout=f,stderr=subprocess.STDOUT,env={**os.environ,'VITEST_MAX_WORKERS':'2'})
+ f.write('\nexit='+str(r.returncode)+'\n')
+print(name+': exit='+str(r.returncode))

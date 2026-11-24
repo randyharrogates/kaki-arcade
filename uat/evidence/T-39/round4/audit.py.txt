@@ -1,0 +1,26 @@
+from pathlib import Path
+import re,hashlib,difflib,json
+root=Path('uat/evidence/T-39/round4');back=Path('/tmp/claude-502-t39-r4-pre')
+changes=[];hashes=[];audit=[]
+for old in sorted(back.rglob('*')):
+ if not old.is_file() or old.name.endswith('.absent'):continue
+ path=old.relative_to(back);now=Path(path)
+ a=old.read_text();b=now.read_text()
+ hashes.append({'path':str(path),'before':hashlib.sha256(old.read_bytes()).hexdigest(),'after':hashlib.sha256(now.read_bytes()).hexdigest(),'changed':a!=b})
+ if a==b:continue
+ changes.extend(difflib.unified_diff(a.splitlines(True),b.splitlines(True),fromfile=str(old),tofile=str(now)))
+ if path.suffix in ['.ts','.mjs']:
+  assertions=[x.strip() for x in a.splitlines() if 'expect(' in x or 'expect.soft(' in x or 'assert.' in x]
+  missing=[x for x in assertions if x not in b]
+  audit.append({'path':str(path),'originalAssertionLines':len(assertions),'changedOriginalLines':missing})
+new=Path('games/tabao-rush/src/rules/movement-sweep.ts')
+if new.exists():
+ changes.extend(difflib.unified_diff([],new.read_text().splitlines(True),fromfile='/dev/null',tofile=str(new)))
+ hashes.append({'path':str(new),'before':None,'after':hashlib.sha256(new.read_bytes()).hexdigest(),'changed':True})
+(root/'changes-final.diff').write_text(''.join(changes));(root/'backups-final.log').write_text(json.dumps(hashes,indent=2)+'\n');(root/'assertion-audit-final.log').write_text(json.dumps(audit,indent=2)+'\n')
+(root/'changed-files-final.log').write_text('\n'.join(x['path'] for x in hashes if x['changed'])+'\n')
+exits=[]
+for p in sorted(root.glob('*.log')):
+ m=re.findall(r'^exit=(-?\d+)$',p.read_text(),re.M)
+ if m:exits.append(p.name+': '+m[-1])
+(root/'check-exits-final.log').write_text('\n'.join(exits)+'\n')

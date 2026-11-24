@@ -56,20 +56,14 @@ export type Facing = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 /** Private, serialisable movement intent and contact history (TR-020/TR-022).
  * Actual velocity/facing are published; stick aim remains authoritative only. */
 export interface Traffic {
-  readonly until: number;
-  readonly back: number;
+  /** Last held step ended clearly shorter than its attempted walk displacement. */
+  readonly lastStepBlocked?: boolean;
   readonly blocked: number;
   readonly x: number;
   readonly y: number;
   readonly aim?: Facing;
   readonly intentX?: number;
   readonly intentY?: number;
-  readonly path?: readonly Point[];
-  readonly slide?: number;
-  readonly obstacles?: readonly Point[];
-  readonly preparedAt?: number;
-  readonly collision?: string;
-  readonly stick?: readonly [number, number];
   readonly dash?: boolean;
 }
 

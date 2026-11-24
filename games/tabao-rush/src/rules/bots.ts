@@ -5,7 +5,7 @@ import { assemblyAction, checkRecipe, containerOf, food, RECIPES, readyForContai
 import { itemPress, THROW_STEPS } from './items';
 import { FACING_X, FACING_Y, facingFor, targetTile } from './target';
 import { clearOfWalls } from './level';
-import { steerBots, previewBotTraffic } from './bot-steering';
+import { previewMainMovement } from './movement';
 import { COOK_RADIUS, DASH_DISTANCE, SOFT_SEPARATION, WALK_SPEED, items } from './state';
 import type { Cook, Facing, Station, TabaoState } from './state';
 
@@ -800,7 +800,7 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     if((x || y) && nearbyIdle.length) {
       const previewFrames=new Map(frames);
       previewFrames.set(cook.id,{axes:[x,y,0,0],held:mask,pressed:mask & ~(previous?.pressed ?? 0),released:0,age:0,seq:state.tick});
-      const moved=previewBotTraffic(state.level,state.cooks,{...inputs,frames:previewFrames},state.tick);
+      const moved=previewMainMovement(state.level,state.cooks,{...inputs,frames:previewFrames},state.tick);
       if(nearbyIdle.some(h=>{const next=moved.find(c=>c.id===h.id);return next && Math.hypot(next.x-h.x,next.y-h.y)>1e-9;})) {x=0;y=0;mask &= ~(1<<BUTTON.FACE_LEFT);}
     }
     frames.set(cook.id, { axes: [x,y,0,0], held: mask, pressed: mask & ~(state.botPlans?.[cook.id]?.pressed ?? 0), released: 0, age: 0, seq: state.tick });
@@ -856,9 +856,9 @@ function chooseBotInputs(state: TabaoState, inputs: StepInputs): { state: TabaoS
   return { state: next, inputs: driven };
 }
 
-/** TR-053 / D-498: route planning reads stick intent, while the published cook
- * velocity and facing describe real movement. The planner chooses bot sticks;
- * authoritative movement applies them without moving against those sticks. */
+/** TR-053 / D-498: route planning reads requested intent, while published cook
+ * velocity and facing describe real movement. Bot collision movement follows
+ * main's established path, including its existing soft-separation impulse. */
 export function botInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
   if (!state.players.some(p => p.bot)) return chooseBotInputs(state, inputs);
   const intent = { ...state, cooks: state.cooks.map(cook => ({ ...cook,
@@ -867,9 +867,5 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     facing: cook.traffic?.aim ?? cook.facing,
   })) };
   const driven = chooseBotInputs(intent, inputs);
-  const steered = steerBots(driven.state, driven.inputs);
-  return { state: { ...steered.state, cooks: steered.state.cooks.map((cook, i) => {
-    const physical = state.cooks[i]; if (!physical) throw Error('Missing physical cook');
-    return state.players.find(p => p.id === cook.id)?.bot && cook.traffic ? { ...physical, traffic: cook.traffic } : physical;
-  }) }, inputs: steered.inputs };
+  return { state: { ...driven.state, cooks: state.cooks }, inputs: driven.inputs };
 }

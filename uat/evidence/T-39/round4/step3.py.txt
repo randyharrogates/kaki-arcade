@@ -1,0 +1,35 @@
+from pathlib import Path
+main=Path('/Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement.ts').read_text()
+f=main[main.index('function moveCook('):main.index('\nexport function moveCooks(')]
+f=f.replace('function moveCook(', 'function moveBotCook(').replace('tick: number): Cook', 'tick: number, publishReal = true): Cook')
+f=f.replace('  const facing = x === 0 && y === 0 ? cook.facing : facingFor(x, y, cook.vx !== 0 || cook.vy !== 0 ? cook.facing : undefined);', '''  const aim = cook.traffic?.aim ?? cook.facing;
+  const priorVx = (cook.traffic?.intentX ?? cook.vx / WALK_SPEED) * WALK_SPEED;
+  const priorVy = (cook.traffic?.intentY ?? cook.vy / WALK_SPEED) * WALK_SPEED;
+  const facing = x === 0 && y === 0 ? aim : facingFor(x, y, priorVx !== 0 || priorVy !== 0 ? aim : undefined);''')
+a=f.index('  if (!dash && nextX === cook.x');f=f[:a]+'''  const actualVx = nextX === startX + vx / STEPS_PER_SECOND ? vx : (nextX - startX) * STEPS_PER_SECOND;
+  const actualVy = nextY === startY + vy / STEPS_PER_SECOND ? vy : (nextY - startY) * STEPS_PER_SECOND;
+  const actualFacing = actualVx === 0 && actualVy === 0 ? facing : facingFor(actualVx, actualVy, cook.vx !== 0 || cook.vy !== 0 ? cook.facing : undefined);
+  return { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY,
+    vx: publishReal ? actualVx : vx, vy: publishReal ? actualVy : vy,
+    facing: publishReal ? actualFacing : facing, targetTile: target,
+    ...(publishReal ? { traffic: { blocked: 0, until: 0, back: 0, x, y, intentX: x, intentY: y, aim: facing } } : {}) };
+}
+'''
+p=Path('games/tabao-rush/src/rules/movement.ts');s=p.read_text();pos=s.index('\nexport function moveCooks(');s=s[:pos]+'\n/** TR-006: main\'s bot collision path, including its existing soft push. */\n'+f+s[pos:]
+s=s.replace('const next = moveCook(level, cooks, i, inputs, tick, !participants?.find(p => p.id === cooks[i]?.id)?.bot);', "const next = participants?.find(p => p.id === cooks[i]?.id)?.bot\n      ? moveBotCook(level, cooks, i, inputs, tick)\n      : moveCook(level, cooks, i, inputs, tick, true);")
+s+='''
+/** Bot forecasts retain main's path for every cook, before human-only recovery. */
+export function previewMainMovement(level: Level, cooks: readonly Cook[], inputs: StepInputs, tick: number): readonly Cook[] {
+  for (let i = 0; i < cooks.length; i++) { scratch.x[i] = cooks[i]?.x ?? 0; scratch.y[i] = cooks[i]?.y ?? 0; }
+  const moved = cooks.slice();
+  for (let offset = 0; offset < cooks.length; offset++) {
+    const i = (tick + offset) % cooks.length;
+    moved[i] = moveBotCook(level, cooks, i, inputs, tick, false);
+  }
+  return moved;
+}
+''';p.write_text(s)
+p=Path('games/tabao-rush/src/rules/bots.ts');s=p.read_text().replace("import { steerBots, previewBotTraffic } from './bot-steering';", "import { previewMainMovement } from './movement';").replace('previewBotTraffic(state.level','previewMainMovement(state.level')
+a=s.index('  const steered = steerBots(driven.state, driven.inputs);');s=s[:a]+'''  return { state: { ...driven.state, cooks: state.cooks }, inputs: driven.inputs };
+}
+''';p.write_text(s)

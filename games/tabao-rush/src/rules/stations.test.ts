@@ -256,7 +256,14 @@ for (let count = 1; count <= 8; count++) {
           expect(prior.place.kind).toBe('counter');
           const mechanism = prior.place.kind === 'counter' ? before.stations?.[prior.place.tile] : undefined;
           expect(mechanism).toBeDefined();
-          if (item.kind === 'chopped') { expect(prior.kind).toBe('raw'); expect(mechanism?.type).toBe('chop'); }
+          // TR-010, docs/games/tabao-rush.md:125–126: a dish caught in fire leaves a dirty container (ignite()).
+          if (prior.kind === 'dish' && item.kind === 'dirty-plate') {
+            expect(prior.place.kind === 'counter' &&
+              (before.stations?.[prior.place.tile]?.fire === true || state.stations?.[prior.place.tile]?.fire === true)).toBe(true);
+            expect(containerOf(prior)).toBeDefined();
+            expect(containerOf(item)).toBe(containerOf(prior));
+          }
+          else if (item.kind === 'chopped') { expect(prior.kind).toBe('raw'); expect(mechanism?.type).toBe('chop'); }
           else if (item.kind === 'plate') { expect(prior.kind).toBe('dirty-plate'); expect(mechanism?.type).toBe('sink'); }
           else if (item.kind === 'burnt') { expect(prior.kind).toBe('cooked'); expect(mechanism?.doneAge).toBe(BURN_STEPS - 1); }
           else { expect(item.kind).toBe('cooked'); expect(['raw', 'chopped']).toContain(prior.kind); }

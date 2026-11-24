@@ -17,10 +17,10 @@ import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/stat
 import {targetRect,targetPlaque,targetPixels,TARGET_RESTORE_BAND} from '../../games/tabao-rush/host/target-highlight';
 import {stationLabel} from '../../games/tabao-rush/src/rules/route';
 import {COUNTER_FRONT_HEIGHT} from '../../games/tabao-rush/host/cook-drawing';
-import {projectY} from '../../games/tabao-rush/host/model';
+import {projectY,TILE} from '../../games/tabao-rush/host/model';
 import {coverageObstacles,roomCreationPacer,corridorWaypoint,fixturePlaqueReference,nativeFramePixels} from '../../tools/uat/wok-coverage';
 import {duration} from '../../packages/ui/src/motion-tokens';
-import {EDGE_WIDTH} from '../../packages/ui/src/scale';
+import {EDGE_WIDTH,space} from '../../packages/ui/src/scale';
 import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
 
 /** TR-004/008/009/010/021/022/023/033/035/036/042/050/054/057, DATA-002.
@@ -433,14 +433,14 @@ export default async function coverage(h) {
     await check('Exactly accepting stations glow',()=>{assert.ok(expected.length);assert.deepEqual(glows.map(g=>g.tile).sort((a,b)=>a-b),expected);});
     await check('Numbered acceptance discs preserve their prepainted colours',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===0xffffff)); });await evidence(h,'held-item-acceptance-glows');
     const png=await h.host.screenshot({type:'png'});await writeFile(join(h.evidence,'glow-pixels.png'),png);
-    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,lanes,laneInset,bracket})=>{
+    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,lanes,laneInset,bracket,rasterWidth})=>{
       const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();
       const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
       const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);
       const pixels=ctx.getImageData(0,0,img.width,img.height).data;
       const rgb=(/** @type {string} */ value)=>[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
       return glows.map(g=>{
-        let disc=0,numeral=0;const arms=[0,0,0,0];const scale=g.width/162;
+        let disc=0,numeral=0;const arms=[0,0,0,0];const scale=g.width/rasterWidth;
         for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){
           const sx=(x+.5-g.x)/scale,sy=(y+.5-g.y)/scale,at=(y*img.width+x)*4;
           const matches=(/** @type {number[]} */ value)=>value.every((c,i)=>Math.abs((pixels[at+i]??-255)-c)<=2);
@@ -455,7 +455,7 @@ export default async function coverage(h) {
           }
         }return {disc,numeral,arms};
       });
-    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),lanes:Array.from({length:8},(_,i)=>acceptanceLane(i)),laneInset:(EDGE_WIDTH-1)/2,bracket:acceptanceBracket});
+    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),lanes:Array.from({length:8},(_,i)=>acceptanceLane(i)),laneInset:(EDGE_WIDTH-1)/2,bracket:acceptanceBracket,rasterWidth:TILE+2*space[21]});
     await check('Every accepting station has seat-coloured disc, contrasting numeral and whole-station bracket pixels',()=> { assert.ok(counts.length&&counts.every(n=>n.disc>=3&&n.numeral>=3&&n.arms.every(corner=>corner>=3)),JSON.stringify(counts)); });
   });
   await scenario('4 TR-021 pre-press target highlight and action',async()=>{

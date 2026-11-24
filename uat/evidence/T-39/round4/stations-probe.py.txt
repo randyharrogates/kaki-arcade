@@ -1,0 +1,7 @@
+from pathlib import Path
+import subprocess,shutil
+p=Path('games/tabao-rush/src/rules/stations.test.ts');b=Path('/tmp/claude-502-t39-r4-pre')/p;b.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,b);s=p.read_text()
+try:
+ p.write_text(s.replace("        if (prior && prior.kind !== item.kind && item.kind !== 'dish') {", "        if (prior && prior.kind !== item.kind && item.kind !== 'dish') {\n          if (item.kind === 'dirty-plate') process.stdout.write(JSON.stringify({stationTransition:true,tick,prior,item,station:prior.place.kind==='counter'?before.stations?.[prior.place.tile]:undefined,events:state.serviceEvents})+'\\n');"))
+ subprocess.run(['python3','/tmp/t39-r4-run.py','stations-transition-diagnostic','pnpm','exec','vitest','run',str(p),'-t','seeded 210-second.*8 cooks'],check=True)
+finally:p.write_text(s)

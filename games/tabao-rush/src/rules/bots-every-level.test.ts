@@ -82,7 +82,7 @@ for (const ordinal of [1, 2, 3, 4, 5, 6, 7, 8]) {
     if (seed !== 808) measured.push(...costs);
     process.stdout.write(JSON.stringify({ level: ordinal, seed, dishes: k.completed, score: k.score,
       expired: k.expired, stars: k.thresholds.filter(t => k.score >= t).length, longest: longest / 60,
-      p95: costs[Math.floor(costs.length * 0.95)], served: [...served] }) + '\n');
+      p95: costs[Math.floor(costs.length * 0.95)], p99: costs[Math.floor(costs.length * 0.99)], served: [...served] }) + '\n');
     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(seed)}`).toBeGreaterThanOrEqual(8);
     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed)}`).toBeLessThanOrEqual(600);
   }, 120000);

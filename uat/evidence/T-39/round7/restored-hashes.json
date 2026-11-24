@@ -1,0 +1,20 @@
+[
+  {
+    "file": "games/tabao-rush/src/rules/movement.ts",
+    "backup": "a4fb4ec8c74e54b3fd9cb50a113cc31940553bacc16458626c8a883c3c8df8ed",
+    "final": "a4fb4ec8c74e54b3fd9cb50a113cc31940553bacc16458626c8a883c3c8df8ed",
+    "restored": true
+  },
+  {
+    "file": "games/tabao-rush/src/rules/movement.test.ts",
+    "backup": "fd68aad931a7e548e20241ac5643e2dad404ba10ae04c27e902266bf402b7e95",
+    "final": "fd68aad931a7e548e20241ac5643e2dad404ba10ae04c27e902266bf402b7e95",
+    "restored": true
+  },
+  {
+    "file": "tools/uat/wok-coverage.test.ts",
+    "backup": "42b8c3f15ddb373695916669f7b70d3e3a8aea817cf63b4965ac0c4a85027c78",
+    "final": "42b8c3f15ddb373695916669f7b70d3e3a8aea817cf63b4965ac0c4a85027c78",
+    "restored": true
+  }
+]

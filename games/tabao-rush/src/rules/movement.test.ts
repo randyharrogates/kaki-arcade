@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cloneState, createRng, deepFreeze, hashState, nextFloatBetween, nextInt } from '@kaki/sim-core';
+import { cloneState, createRng, deepFreeze, hashState, normaliseAxes, nextFloatBetween, nextInt } from '@kaki/sim-core';
 import type { SampledInput } from '@kaki/sim-core';
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS, STEPS_PER_SECOND } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
@@ -7,7 +7,8 @@ import { ROUND_STEPS } from './game';
 import { tabaoRush } from './playing.fixture';
 import { clearOfWalls, TEST_LEVEL } from './level';
 import { moveCooks } from './movement';
-import { COOK_RADIUS, MIN_SEPARATION, SOFT_PUSH, STICK_DEAD_ZONE, WALK_SPEED } from './state';
+import { sweepPositions } from './movement-sweep';
+import { COOK_RADIUS, MIN_SEPARATION, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED } from './state';
 import type { Cook, Level, TabaoState, Tile } from './state';
 import { facingFor, targetTile, FACING_HYSTERESIS } from './target';
 
@@ -502,9 +503,9 @@ it('TR-022 serialises recovery deterministically, keeps it off the public view a
   const base = initial(2), first = required(base.cooks[0]), second = required(base.cooks[1]);
   const withHistory = [
     { ...first, x: 1.5, y: 2.5, vx: 0, vy: 3, facing: 2 as const, targetTile: null,
-      traffic: { blocked: 0, until: 60, x: 0, y: 1, back: SOFT_PUSH } },
+      traffic: { blocked: 0, x: 0, y: 1 } },
     { ...second, x: 1.5, y: 2.9, vx: 0, vy: -3, facing: 6 as const, targetTile: null,
-      traffic: { blocked: 0, until: 60, x: 0, y: -1, back: SOFT_PUSH } },
+      traffic: { blocked: 0, x: 0, y: -1 } },
   ];
   const state: TabaoState = { ...base, phase: 'play', tick: 0, cooks: withHistory };
   const held = createTick({ frames: new Map(withHistory.map((c, i) => [c.id, frame(0, i === 0 ? 1 : -1)])) });
@@ -525,7 +526,7 @@ it('TR-022 serialises recovery deterministically, keeps it off the public view a
     .toEqual(moveCooks(state.level, cooling, held, 0));
 });
 
-it.each([false, true])('TR-020/TR-022 held cooks never move against the stick and report real displacement (self-routed=%s)', selfRouted => {
+it.each([false, true])('TR-020/TR-022 held cooks follow stick or unblocked route intent and report real displacement (self-routed=%s)', selfRouted => {
   const level = map(['##############', '#.....##.....#', '#............#', '#.....##.....#', '##############']);
   let cooks: readonly Cook[] = Array.from({ length: 8 }, (_, i) => cook(2 + i, 2.5, `p${String(i + 1)}`));
   const rng = createRng(498);
@@ -539,14 +540,110 @@ it.each([false, true])('TR-020/TR-022 held cooks never move against the stick an
       const before = required(previous[i]), axes = required(frames.get(before.id)).axes;
       const axisX = required(axes[0]), axisY = required(axes[1]);
       const dx = after.x - before.x, dy = after.y - before.y;
-      if (Math.hypot(axisX, axisY) > STICK_DEAD_ZONE) expect(dx * axisX + dy * axisY).toBeGreaterThanOrEqual(-1e-12);
+      const [routeX, routeY] = normaliseAxes(axisX, axisY);
+      const walkStep = WALK_SPEED / STEPS_PER_SECOND;
+      // Main's contact response and soft push may oppose a blocked bot's route.
+      const unblocked = !selfRouted || (
+        sweepPositions(level, Float64Array.from(previous, c => c.x), Float64Array.from(previous, c => c.y), i, previous.length,
+          before.x, before.y, routeX * walkStep, routeY * walkStep) === null &&
+        previous.every((c, j) => j === i || Math.hypot(c.x - before.x, c.y - before.y) > SOFT_SEPARATION + 2 * walkStep));
+      if (unblocked && Math.hypot(axisX, axisY) > STICK_DEAD_ZONE) expect(dx * axisX + dy * axisY).toBeGreaterThanOrEqual(-1e-12);
       expect(after.vx).toBeCloseTo(dx * STEPS_PER_SECOND, 12);
       expect(after.vy).toBeCloseTo(dy * STEPS_PER_SECOND, 12);
       if (dx !== 0 || dy !== 0) {
         const angle = Math.atan2(dy, dx) - after.facing * Math.PI / 4;
         expect(Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)))).toBeLessThanOrEqual(Math.PI / 8 + FACING_HYSTERESIS + 1e-12);
       }
-      expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
+      // D-498 (corrected after round 4): only stick-driven cooks have this cap.
+      // bots-round2-matrix.test.ts checks all 66 complete records against main's
+      // path; bots retain its existing per-step soft push without a new cap.
+      if (!selfRouted) expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
     }
   }
 });
+
+// TR-020/TR-022: round-8 integrator probes, both rotating priority phases.
+for (const phase of [0, 1]) {
+  const open = map(Array<string>(10).fill('....................'));
+  const walkStep = WALK_SPEED / STEPS_PER_SECOND;
+  const held = (leader: number) => createTick({ frames: new Map([
+    ['p1', frame(1, 0)], ['p2', frame(leader, 0)],
+  ]) });
+  const trace = (probe: string, tick: number, before: Cook, after: Cook) => {
+    process.stdout.write(JSON.stringify({ probe, phase, tick,
+      forward: after.x - before.x, dy: after.y - before.y }) + '\n');
+  };
+  it.each([
+    { name: 'same direction ahead', dx: 3, dy: 0.7, ox: 1, oy: 0 },
+    { name: 'beside', dx: 0, dy: 0.7, ox: 1, oy: 0 },
+    { name: 'crossing far ahead', dx: 3, dy: 0.7, ox: 0, oy: -1 },
+    { name: 'stationary off path', dx: 1, dy: 0.7, ox: 0, oy: 0 },
+  ])(`TR-020 round8 off-path $name phase ${String(phase)}`, ({ name, dx, dy, ox, oy }) => {
+    let cooks: readonly Cook[] = [cook(4, 4), {
+      ...cook(4 + dx, 4 + dy, 'p2'), vx: ox * WALK_SPEED, vy: oy * WALK_SPEED,
+    }];
+    const inputs = createTick({ frames: new Map([
+      ['p1', frame(1, 0)], ['p2', frame(ox, oy)],
+    ]) });
+    for (let tick = 0; tick < 20; tick++) {
+      const before = required(cooks[0]);
+      cooks = moveCooks(open, cooks, inputs, tick + phase);
+      const after = required(cooks[0]);
+      trace(name, tick, before, after);
+      expect.soft(after.y - before.y).toBe(0);
+      expect.soft(after.x - before.x).toBeCloseTo(walkStep, 12);
+    }
+  });
+  for (const resting of [false, true]) {
+    it.each([0.45, 0.40])(`TR-020 round8 same-speed from-rest=${String(resting)} gap %s phase ${String(phase)}`, (gap) => {
+      let cooks: readonly Cook[] = [
+        { ...cook(4, 4), vx: resting ? 0 : WALK_SPEED },
+        { ...cook(4 + gap, 4, 'p2'), vx: resting ? 0 : WALK_SPEED },
+      ];
+      for (let tick = 0; tick < 20; tick++) {
+        const before = required(cooks[0]);
+        const leader = required(cooks[1]);
+        const centreGap = Math.hypot(leader.x - before.x, leader.y - before.y);
+        const followerMovesFirst = (tick + phase) % cooks.length === 0;
+        cooks = moveCooks(open, cooks, held(1), tick + phase);
+        const after = required(cooks[0]);
+        trace(`same-speed resting=${String(resting)} gap=${String(gap)}`, tick, before, after);
+        expect.soft(after.y - before.y).toBe(0);
+        {
+          if (centreGap <= 0.40 + 1e-9 && followerMovesFirst) {
+            expect.soft(after.x - before.x).toBeGreaterThanOrEqual(0.039);
+            expect.soft(after.x - before.x).toBeLessThanOrEqual(walkStep + 1e-12);
+          } else expect.soft(after.x - before.x).toBeCloseTo(walkStep, 12);
+        }
+      }
+    });
+  }
+  it(`TR-020 round8 slower leader phase ${String(phase)}`, () => {
+    let cooks: readonly Cook[] = [
+      { ...cook(4, 4), vx: WALK_SPEED },
+      { ...cook(4.6, 4, 'p2'), vx: WALK_SPEED * 0.5 },
+    ];
+    for (let tick = 0; tick < 20; tick++) {
+      const before = required(cooks[0]);
+      const gap = Math.hypot(required(cooks[1]).x - before.x, required(cooks[1]).y - before.y);
+      cooks = moveCooks(open, cooks, held(0.5), tick + phase);
+      const after = required(cooks[0]);
+      trace('slower leader', tick, before, after);
+      if (gap - WALK_SPEED * 0.5 / STEPS_PER_SECOND > 0.515) expect.soft(after.y - before.y).toBe(0);
+      expect.soft(after.x - before.x).toBeGreaterThanOrEqual(-1e-12);
+      expect.soft(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThanOrEqual(walkStep + 1e-12);
+    }
+  });
+  it(`TR-020/TR-022 round8 wall-blocked leader phase ${String(phase)}`, () => {
+    const level = map(Array<string>(10).fill('......#.............'));
+    let cooks: readonly Cook[] = [{ ...cook(5.35, 4), vx: WALK_SPEED }, cook(5.8, 4, 'p2')];
+    for (let tick = 0; tick < 20; tick++) {
+      const before = required(cooks[0]);
+      cooks = moveCooks(level, cooks, held(1), tick + phase);
+      const after = required(cooks[0]);
+      trace('wall-blocked leader', tick, before, after);
+      expect.soft(after.x - before.x).toBeGreaterThanOrEqual(-1e-12);
+      expect.soft(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThanOrEqual(walkStep + 1e-12);
+    }
+  });
+}
