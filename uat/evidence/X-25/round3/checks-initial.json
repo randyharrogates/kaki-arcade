@@ -1,0 +1,8 @@
+{
+  "node-tests": 1,
+  "tsc-build": 2,
+  "tsc-all": 0,
+  "eslint": 0,
+  "design-lint": 0,
+  "capture-check": 0
+}

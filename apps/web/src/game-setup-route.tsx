@@ -1,3 +1,4 @@
+import { typeOption } from '../../../packages/ui/src/type-option';
 import { TVSelectionFocus } from './TVSelectionFocus';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fieldSummary, groupSelection, multiRows } from './game-setup';
@@ -123,6 +124,7 @@ function MirrorValue({ value, direct = false }: { value: string; direct?: boolea
 
 /** Keep the live region mounted; only the decorative exit copy retains old text. */
 function MirrorProblem({ text, warning }: { text: string; warning: boolean }) {
+  if(import.meta.env.DEV && typeOption(true,()=>location.search)==='refusal-B' && text==='Ali Bomb needs a phone. Go back and scan the code in the lobby to join.') text='Ali Bomb needs a phone. Scan the lobby code.';
   const node = useRef<HTMLParagraphElement>(null);
   const previous = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {

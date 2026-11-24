@@ -1,0 +1,53 @@
+/* NFR-A11Y / D-483. This sheet is imported through the DEV-only entry. */
+:root[data-type^="cook-"] :is(.tr-cook-hint,.tr-cook-taken,.tr-cook-person,.tr-cook-team) { font-size:var(--ka-type-34); line-height:var(--ka-line-body); }
+:root[data-type^="cook-"] :is(.tr-cook-owner,.tr-cook-cursor .tr-cook-seat,.tr-cook-person .tr-cook-seat) { min-width:var(--ka-space-55); width:var(--ka-space-55); height:var(--ka-space-55); font-size:var(--ka-type-34); }
+:root[data-type^="cook-"] .tr-cook-person > span:last-child { white-space:normal; overflow:visible; overflow-wrap:break-word; text-overflow:clip; }
+:root[data-type^="cook-"] .tr-cook-person { min-height:var(--ka-space-89); align-items:start; }
+:root[data-type^="cook-"] .tr-cook-art { margin-top:var(--ka-space-5); }
+:root[data-type^="cook-"] .tr-cook-taken { min-height:var(--ka-space-55); }
+:root[data-type="cook-B"] .tr-cook-card[data-taken="false"] .tr-cook-taken { visibility:hidden; }
+:root[data-type="cook-A-phi"] .tr-cook-picker { padding:var(--ka-space-21); gap:var(--ka-space-8); }
+:root[data-type="cook-A-phi"] .tr-cook-rail { gap:var(--ka-space-13); }
+:root:root:root[data-type^="setup-"] .game-tile[data-expanded="true"] :is(.game-metadata p,.picker-players li,.picker-players .seat-number) { font-size:var(--ka-type-34); }
+:root:root:root[data-type^="setup-"] .game-tile[data-expanded="true"] .picker-players { grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--ka-space-13); }
+:root:root:root[data-type^="setup-"] .game-tile[data-expanded="true"] .picker-players li { display:flex; min-height:var(--ka-space-89); gap:var(--ka-space-13); }
+:root:root:root[data-type^="setup-"] .game-tile[data-expanded="true"] .picker-players .seat-number { width:var(--ka-space-55); height:var(--ka-space-55); flex-shrink:0; }
+:root:root:root[data-type^="setup-"] .picker-players .nickname { white-space:normal; overflow:visible; text-overflow:clip; }
+:root[data-type="setup-B"] .game-tile[data-expanded="true"] .game-metadata p { display:none; }
+:root[data-type="setup-A-phi"] .game-tile[data-expanded="true"] .game-tile-content { gap:var(--ka-space-21); }
+:root:is([data-type^="refusal-"],[data-type^="choices-"]) .setup-mirror-problem { font-size:var(--ka-type-34); min-height:calc(2 * var(--ka-type-34) * var(--ka-line-body)); }
+:root[data-type^="choices-"] .tv-setting-choices { font-size:var(--ka-type-34); }
+:root[data-type^="choices-"] .tv-setting-option { min-height:var(--ka-space-55); line-height:var(--ka-line-body); }
+:root[data-type="choices-B"] .tv-setting-choices > strong { display:none; }
+:root[data-type="choices-A-phi"] .tv-setting-choices { padding:var(--ka-space-13); gap:var(--ka-space-8); }
+:root[data-type="refusal-A-phi"] .setup-mirror-problem { margin-top:var(--ka-space-13); }
+:root:is([data-type="settings-A"],[data-type="settings-A-phi"]) :is(.settings-preview p,.settings-meter) { font-size:var(--ka-type-34); }
+:root:is([data-type="settings-A"],[data-type="settings-A-phi"]) .settings-meter { flex-wrap:wrap; }
+:root:is([data-type="settings-A"],[data-type="settings-A-phi"]) .settings-table { height:var(--ka-space-144); }
+:root[data-type="settings-A-phi"] .settings-preview { padding:var(--ka-space-13); gap:var(--ka-space-21); }
+:root[data-type="settings-B"] .settings-meter { display:none; }
+:root[data-type^="removal-"] .lobby .seat-content { grid-template-columns:minmax(0,1fr); grid-template-rows:var(--ka-space-55) minmax(0,1fr) var(--ka-space-55) var(--ka-space-55) var(--ka-space-55); }
+:root[data-type^="removal-"] .lobby .seat-content .connection { grid-area:3 / 1; font-size:var(--ka-type-34); }
+:root[data-type^="removal-"] .lobby .remove-player { grid-area:4 / 1; }
+:root[data-type^="removal-"] .lobby .leader { grid-area:5 / 1; }
+:root[data-type^="removal-"] .lobby :is(.remove-player button,.remove-confirm) { font-size:var(--ka-type-34); }
+:root[data-type^="removal-"] .lobby .remove-confirm { grid-template-columns:minmax(0,1fr); grid-template-rows:auto var(--ka-space-55) var(--ka-space-55); }
+:root[data-type^="removal-"] .lobby .remove-player > .overlap { top:var(--ka-space-55); bottom:var(--ka-space-55); }
+:root[data-type^="removal-"] .lobby .remove-confirm p { overflow-wrap:normal; }
+:root[data-type="removal-A-phi"] .remove-confirm { gap:var(--ka-space-8); padding-inline:var(--ka-space-5); }
+:root[data-type^="address-"] .room-code-chip[data-small-address="true"] span { font-size:var(--ka-type-34); white-space:normal; overflow-wrap:break-word; }
+:root:is([data-type="address-A"],[data-type="address-A-phi"]) .room-code-chip[data-small-address="true"] { width:calc(var(--ka-space-377) + var(--ka-space-233)); }
+:root[data-type="address-B"] .room-code-chip[data-small-address="true"] span { display:none; }
+:root[data-type="address-A-phi"] .room-code-chip { padding:var(--ka-space-13); gap:var(--ka-space-8); }
+
+:root:root:root[data-type^="setup-"] .game-tile[data-expanded="true"] .picker-player-name { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:break-word; }
+
+:root[data-type="removal-B"] .lobby .connection[data-healthy="true"] { visibility:hidden; }
+:root[data-type^="removal-"] .lobby { grid-template-rows:auto minmax(0,1fr) var(--ka-space-377); }
+:root[data-type^="removal-"] .lobby .qr { width:var(--ka-space-377); height:var(--ka-space-377); }
+:root[data-type="choices-B"] .tv-setting-choices { grid-template-rows:max-content minmax(0,1fr); }
+
+/* NFR-A11Y: cursors occupy their own two-column lane beside the portrait. */
+:root[data-type^="cook-"] .tr-cook-card { padding-left:calc(var(--ka-space-55) + var(--ka-space-13) + var(--ka-space-55) + var(--ka-space-13)); }
+:root[data-type^="cook-"] .tr-cook-rail { grid-column:1 / -1; }
+:root[data-type^="cook-"] .tr-cook-team { grid-column:2; grid-row:1; max-width:calc(var(--ka-space-377) + var(--ka-space-233)); }

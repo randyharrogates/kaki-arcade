@@ -67,7 +67,7 @@ export function Seat({ seat, index, remove, localSeat }: { seat: LobbyView['seat
         <span class="seat-number" style={{ backgroundColor: seat.held ? 'var(--ka-panel-to)' : seat.colour, borderColor: seat.colour }}>{seat.number}</span>
         <Nickname value={seat.name}/>
         {seat.occupied && seat.number !== localSeat && remove && <RemovePlayer name={seat.name} remove={remove}/>}
-        <span class="connection">{seat.connection && <>{seat.icon && <Icon kind={seat.icon}/>}<span>{seat.connection}</span></>}</span>
+        <span class="connection" data-healthy={seat.connection === 'Good' || seat.connection === 'Connected'}>{seat.connection && <>{seat.icon && <Icon kind={seat.icon}/>}<span>{seat.connection}</span></>}</span>
         <span class="leader">{seat.held ? countdownLabel(seat.holdSeconds) : seat.leader ? <><Icon kind="leader"/> Leader</> : '\u00a0'}</span>
       </div>
     </Overlap>

@@ -1,3 +1,4 @@
+import { kitchenType } from './type-variant';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
 import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
@@ -19,7 +20,7 @@ import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels } from './panels';
+import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels, drawPlaque } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
@@ -147,10 +148,15 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
       ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
+      if(kitchenType){
+        const name=tile.kind==='counter'&&tile.label?tile.label:i===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?displayName(tile.ingredient):'';
+        if(name){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
+        continue;
+      }
       const label=labelOrigin(level,i,tile.kind==='counter'?'counter':'ingredient');
-      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines); }
-      if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines); }
-      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines); }
+      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines,kitchenFit(level.width,level.height,!!(initial.view as View).versus).scale); }
+      if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines,kitchenFit(level.width,level.height,!!(initial.view as View).versus).scale); }
+      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines,kitchenFit(level.width,level.height,!!(initial.view as View).versus).scale); }
     }
     return Texture.from(canvas);
   }

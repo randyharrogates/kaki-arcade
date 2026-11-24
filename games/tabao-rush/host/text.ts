@@ -1,3 +1,5 @@
+import { kitchenType } from './type-variant';
+import { plaqueTypeLayout, plaqueWord, wordLines } from './type-layout';
 import { cardLayout } from './card-layout';
 import { stationLabel, DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
 import { HUD_GOLD } from './content-bounds';
@@ -15,12 +17,28 @@ const reasons:Readonly<Record<Rejection['code'],string>>={'not-ordered':'Not on 
 export function rejectionText(reason:Rejection):string{return reason.code==='missing-ingredient'?'Missing '+(reason.ingredient==='rice'?'rice':displayName(reason.ingredient).toLowerCase()):reasons[reason.code];}
 /** D-257: station and crate names wrap at body size before using the label token.
  * Keep this entry point separate from cards, state words, rejection notes and HUD. */
-export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,maxLines=2){
+export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,maxLines=2,fit=1){
+  if (kitchenType) {
+    const layout=plaqueTypeLayout(kitchenType,fit);
+    ctx.font=`${String(layout.size)}px ${fontStack.body}`;
+    const lines=[plaqueWord(value,width,word=>ctx.measureText(word).width)];
+    const ink=ctx.measureText(lines[0] ?? '');
+    // Plaque callers supply top+29. Centre real ink, including descenders, in 34px.
+    const baseline=Number.isFinite(ink.actualBoundingBoxAscent)&&Number.isFinite(ink.actualBoundingBoxDescent)
+      ? y-(space[34]-space[5])+(space[34]+ink.actualBoundingBoxAscent-ink.actualBoundingBoxDescent)/2 : y;
+    lines.forEach((line,index)=>{ctx.fillText(line,x,baseline+index*(layout.size+layout.gap));});
+    return;
+  }
   fittedText(ctx,value,x,y,tvType.body,width,false,tvType.label,maxLines);
 }
 /** Whole-word wrapping; only names and recipe placeholders may shrink to the TV label floor.
  * An impossible word uses the canvas width constraint so it is never omitted. */
 export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,minimum=size,maxLines=2,weight='normal'){
+  if(kitchenType){
+    ctx.font=`${weight==='normal'?'':weight+' '}${String(size)}px ${display?fontStack.display:fontStack.body}`;
+    wordLines(value,width,word=>ctx.measureText(word).width).forEach((line,index)=>{ctx.fillText(line,x,y+index*size);});
+    return;
+  }
   let candidate=size;
   while(candidate>=minimum){
     ctx.font=`${weight==='normal'?'':weight+' '}${String(candidate)}px ${display?fontStack.display:fontStack.body}`;

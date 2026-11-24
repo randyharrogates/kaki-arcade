@@ -1,0 +1,26 @@
+{
+  "node-tests": {
+    "log": "node-tests-final.log",
+    "exit": 0
+  },
+  "tsc-build": {
+    "log": "tsc-build-final.log",
+    "exit": 0
+  },
+  "tsc-all": {
+    "log": "tsc-all-final.log",
+    "exit": 0
+  },
+  "eslint": {
+    "log": "eslint-final.log",
+    "exit": 0
+  },
+  "design-lint": {
+    "log": "design-lint-final.log",
+    "exit": 0
+  },
+  "capture-check": {
+    "log": "capture-check-final.log",
+    "exit": 0
+  }
+}

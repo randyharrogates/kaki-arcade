@@ -1,6 +1,8 @@
 /** PLAT-034: first free corner, with compact fallback (D-315). */
 import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'preact/hooks';
-import { adaptiveCorner } from './room-code-layout';
+import { adaptiveCorner, freeCorner } from './room-code-layout';
+import { typeOption } from '../../../packages/ui/src/type-option';
+import { space } from '@kaki/ui';
 import { duration, reducedMotion } from '@kaki/ui';
 import { measureContent, subscribeContentBounds } from './room-code-measure';
 import { selectRoomCode, subscribeRoomCode } from './room-code-state';
@@ -8,6 +10,8 @@ import type { sessionDisplayStore } from './session-display';
 import './room-code.css';
 import { fadeChip, discardUnsafeChip, chipClearsContent, reconcileChipPlacement, chipPlacementVisible } from './room-code-fade';
 export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays: ReturnType<typeof sessionDisplayStore>; codeGroups: string[]; joinLink: string; playing: boolean }) {
+  const option=import.meta.env.DEV?typeOption(true,()=>typeof location==='undefined'?'':location.search):undefined;
+  const wideAddress=option==='address-A'||option==='address-A-phi';
   const [display, setDisplay] = useState(() => selectRoomCode(displays.get()));
   const [fallback, setFallback] = useState(false);
   const [size, setSize] = useState(0);
@@ -47,7 +51,8 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
       const live = measured.current ?? placement;
       // Hide the live old footprint before Preact commits its replacement.
       if (chip.current && live && !chipClearsContent(live.rect, boxes)) chip.current.style.visibility = 'hidden';
-      const next = adaptiveCorner(boxes);
+      const wide=wideAddress?freeCorner(boxes,{x:0,y:0,width:space[377]+space[233],height:space[144]}):null;
+      const next:ReturnType<typeof adaptiveCorner> = wide?{...wide,compact:false}:adaptiveCorner(boxes);
       const visible = settled || !('fallback' in next && next.fallback) && chipPlacementVisible(next, boxes);
       measuredVisible.current = visible;
       if (!visible) {
@@ -56,7 +61,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
       }
       const resolved = reconcileChipPlacement(live, next);
       measured.current = resolved;
-      setFallback('fallback' in next && next.fallback);
+      setFallback('fallback' in next && next.fallback === true);
       setPlacement(resolved);
       // Equivalent placements do not trigger an effect: restore them here too.
       if (chip.current && resolved === live) chip.current.style.visibility = '';
@@ -65,7 +70,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
     // Reconcile once the game's own outgoing surface has completed its move.
     const timer = window.setTimeout(() => { measure(true); }, duration.slow);
     return () => { clearTimeout(timer); };
-  }, [screenKey, size, playing, display.gameId, display.hasScreen, displays]);
+  }, [screenKey, size, playing, display.gameId, display.hasScreen, displays, wideAddress]);
   useLayoutEffect(() => {
     const el = chip.current;
     if (!el) return;
