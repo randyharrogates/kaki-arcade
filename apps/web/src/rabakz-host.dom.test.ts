@@ -1,3 +1,4 @@
+import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -14,16 +15,23 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
       import { RabakzScreen } from '${path('../../../games/rabakz/host/Screen.tsx')}';
       import { scenario } from '${path('../../../games/rabakz/host/scenarios.ts')}';
       import { rabakz } from '${path('../../../games/rabakz/src/index.ts')}';
-      window.draw = (length, phase, finalRound) => render(h(RabakzScreen, {
+      import {roomCodeScreenFixture} from '${path('./room-code-test-fixture.ts')}';
+      
+      const code=roomCodeScreenFixture('rabakz');window.showCode=code.show;
+      code.show('question');await code.ready;
+      const root=document.createElement('div');document.body.append(root);
+      let current;
+      window.addEventListener('resize',()=>{if(current)window.draw(...current);});
+      window.draw = (length, phase, finalRound) => {current=[length,phase,finalRound];code.show(phase);render(h(RabakzScreen, {
         view: {...rabakz.publicView(scenario('open')), length, phase, finalRound, soloBest: 999999, question: {...rabakz.publicView(scenario('open')).question, category:'singapore-arts-and-sport'}},
-        width:innerWidth, height:innerHeight, reduced:${String(reduced)}
-      }), document.body);` : undefined,
+        contentBounds:code.contentBounds,width:innerWidth, height:innerHeight, reduced:${String(reduced)}
+      }), root);};` : undefined,
   }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw new Error('Missing output');
   const chunk = output.output.find(item => item.type === 'chunk');
   if (!chunk) throw new Error('Missing fixture');
-  const css = (await Promise.all(['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css'].map(file => readFile(path(file), 'utf8')))).join('\n');
+  const css = (await Promise.all(['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css','./style.css','./room-code.css'].map(file => readFile(path(file), 'utf8')))).join('\n');
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
@@ -113,6 +121,39 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
           return !!chip && !!category && !!best && chip.left >= box.left && chip.top >= box.top && chip.right <= box.right && chip.bottom <= box.bottom && chip.right <= category.left && chip.right <= best.left && best.right <= box.right + 0.5;
         })).toBe(true);
       }
+      for (const phase of ['question','final','over']) {
+        await page.evaluate(phase=>{
+          (Reflect.get(window,'draw') as (length:number,phase:string,final:boolean)=>void)(10,phase,true);
+          (Reflect.get(window,'showCode') as (phase:string)=>void)(phase);
+        },phase);
+        await page.waitForSelector('.room-code-chip:not([data-outgoing])');
+        await page.waitForFunction(()=>{
+          const chip=document.querySelector('.room-code-chip:not([data-outgoing])');
+          return chip && getComputedStyle(chip).visibility==='visible' && getComputedStyle(chip).opacity==='1';
+        });
+        const probeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+        try {
+          expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
+        } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
+      }
+    }
+    // Question fit republishes on resize; this checks visibility, not the viewport dependency fix.
+    await page.evaluate(() => {
+      (Reflect.get(window, 'draw') as (length:number, phase:string, final:boolean)=>void)(10, 'question', true);
+    });
+    await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => !(a.effect instanceof KeyframeEffect &&
+      a.effect.target instanceof Element && a.effect.target.hasAttribute('data-question-timer-bar'))).map(a => a.finished.catch(() => undefined))); });
+    for (const size of [{width:1920,height:1080}, {width:1280,height:720}]) {
+      const resizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+      try {
+        await page.evaluate(armRoomCodeResizeFrames);
+        await page.setViewportSize(size);
+        const sampled = await page.evaluate(roomCodeResizeFrames);
+        expect(sampled.frames).toBeGreaterThan(2);
+        expect(sampled.passed).toBe(true);
+        expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
+        expect(sampled.failures).toEqual([]);
+      } finally { await resizeProbeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
     }
   } finally { await browser.close(); }
 }, 30000);

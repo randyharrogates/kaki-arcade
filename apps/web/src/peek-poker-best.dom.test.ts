@@ -1,3 +1,4 @@
+import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
@@ -15,11 +16,21 @@ it('PP-033 PP-012 Steady best labels fit the Rising slots at both TV sizes', asy
         import {PeekPokerScreen} from '${path('../../../games/peek-poker/host/Screen.tsx')}';
         import {peekPoker} from '${path('../../../games/peek-poker/src/index.ts')}';
         import {makePlayers} from '@kaki/platform/kit';
-        const screen=PeekPokerScreen(document.body,{frames:new Map(),faces:new Map()});
-        window.draw=(difficulty,phase,newBest)=>{
+
+      import {roomCodeScreenFixture} from '${path('./room-code-test-fixture.ts')}';
+      
+      const code=roomCodeScreenFixture('peek-poker');
+      window.showCode=code.show;
+      let prepared=false;
+      code.show('memorise');await code.ready;
+      const root=document.createElement('div');document.body.append(root);
+      const screen=PeekPokerScreen(root,{frames:new Map(),faces:new Map()});
+        window.draw=async(difficulty,phase,newBest)=>{
+          code.show(phase);
           const state=peekPoker.init(42,makePlayers(1,false),{rounds:3,difficulty},{data:{},saved:{bests:{rising:999,steady:999}},teams:false});
           state.phase=phase;state.players[0].score=999;
-          screen.update({view:{...peekPoker.publicView(state),newBest},width:innerWidth,height:innerHeight,reduced:true});
+          const options={view:{...peekPoker.publicView(state),newBest},width:innerWidth,height:innerHeight,reduced:true,contentBounds:code.contentBounds};
+          if(!prepared){await screen.ready(options);prepared=true;}else screen.update(options);
         };
       `;
     },
@@ -34,14 +45,22 @@ it('PP-033 PP-012 Steady best labels fit the Rising slots at both TV sizes', asy
       const page = await browser.newPage({ viewport: size });
       await page.addStyleTag({ content: await readFile(path('../../../packages/ui/tokens.css'), 'utf8') });
       await page.addStyleTag({ content: await readFile(path('../../../games/peek-poker/host/screen.css'), 'utf8') });
+      for (const file of ['./style.css','./room-code.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
       await page.addScriptTag({ type: 'module', content: chunk.code });
       await page.waitForFunction(() => Reflect.has(window, 'draw'));
       for (const phase of ['memorise', 'scoreboard', 'over']) for (const newBest of [false, true]) {
         let risingHeight = 0;
         for (const difficulty of ['rising', 'steady']) {
           await page.evaluate(({ difficulty, phase, newBest }) => {
-            (Reflect.get(window, 'draw') as (difficulty: string, phase: string, newBest: boolean) => void)(difficulty, phase, newBest);
+            return (Reflect.get(window, 'draw') as (difficulty: string, phase: string, newBest: boolean) => Promise<void>)(difficulty, phase, newBest);
           }, { difficulty, phase, newBest });
+          await page.evaluate(phase=>{(Reflect.get(window,'showCode') as (phase:string)=>void)(phase);}, phase);
+          await page.waitForSelector('.room-code-chip:not([data-outgoing])');
+          await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined))));
+          const probeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+          try {
+            expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
+          } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
           const label = page.locator(phase === 'memorise' ? '.pp-best' : '.pp-result-best');
           const prefix = difficulty === 'steady' ? 'Steady best' : 'Best';
           expect(await label.textContent()).toBe(phase !== 'memorise' && newBest ?
@@ -66,6 +85,28 @@ it('PP-033 PP-012 Steady best labels fit the Rising slots at both TV sizes', asy
           else expect(fit.height).toBeCloseTo(risingHeight);
         }
       }
+      for (const phase of ['swap','pick','reveal']) {
+        await page.evaluate(async phase=>{
+          await (Reflect.get(window,'draw') as (difficulty:string,phase:string,newBest:boolean)=>Promise<void>)('steady',phase,false);
+          (Reflect.get(window,'showCode') as (phase:string)=>void)(phase);
+        },phase);
+        await page.waitForSelector('.room-code-chip:not([data-outgoing])');
+        await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined))));
+        const probeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+        try {
+          expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
+        } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
+      }
+      const resizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+      try {
+        await page.evaluate(armRoomCodeResizeFrames);
+        await page.setViewportSize(await page.evaluate(() => innerWidth === 1920 ? {width:1280,height:720} : {width:1920,height:1080}));
+        const sampled = await page.evaluate(roomCodeResizeFrames);
+        expect(sampled.frames).toBeGreaterThan(2);
+        expect(sampled.passed).toBe(true);
+        expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
+        expect(sampled.failures).toEqual([]);
+      } finally { await resizeProbeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
       await page.close();
     }
   } finally { await browser.close(); }

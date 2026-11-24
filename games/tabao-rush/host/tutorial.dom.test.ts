@@ -1,3 +1,4 @@
+import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { expect, it } from 'vitest';
@@ -20,7 +21,12 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
     load: (id: string) => id === entry ? `
       import {createTutorial} from '${path('./tutorial.ts')}';
       import {TUTORIAL_LEVEL} from '${path('../src/rules/tutorial.ts')}';
-      const tutorial=createTutorial(document.body);
+
+      import {roomCodeFixture} from '${path('../../../apps/web/src/room-code-test-fixture.ts')}';
+      import {measureContentBounds} from '${path('./content-bounds.ts')}';
+      const showCode=roomCodeFixture(()=>measureContentBounds(document.body,innerWidth,innerHeight));
+      window.showCode=showCode;
+       const tutorial=createTutorial(document.body);
       window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step,done:[]},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
     ` : undefined,
   }] });
@@ -32,7 +38,7 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
   try {
     for (const [width, height] of [[1280, 720], [1920, 1080]] as const) {
       const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
-      for (const url of ['../../../packages/ui/tokens.css', './tutorial.css']) await page.addStyleTag({ content: readFileSync(new URL(url, import.meta.url), 'utf8') });
+      for (const url of ['../../../packages/ui/tokens.css', './tutorial.css','../../../apps/web/src/style.css','../../../apps/web/src/room-code.css']) await page.addStyleTag({ content: readFileSync(new URL(url, import.meta.url), 'utf8') });
       await page.addStyleTag({ content: 'body { margin:0; }' });
       await page.addScriptTag({ type: 'module', content: chunk.code });
       await page.waitForFunction(() => Reflect.has(window, 'draw'));
@@ -52,6 +58,13 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
               return range.getBoundingClientRect().left;
             }), hint: node.textContent };
           }, { step, localLeader });
+          await page.evaluate(phase=>{(Reflect.get(window,'showCode') as (phase:string)=>void)(phase);}, 'tutorial');
+          await page.waitForSelector('.room-code-chip:not([data-outgoing])');
+          await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined))));
+          const probeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+          try {
+            expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
+          } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
           expect(result.hint).toBe(localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip at the top of your phone');
           // DESIGN §6: the visible TV step counter is required in-play text.
           expect(result.size).toBe('34px'); expect(result.count).toBe('34px');

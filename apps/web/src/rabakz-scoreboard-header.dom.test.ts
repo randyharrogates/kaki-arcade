@@ -1,3 +1,4 @@
+import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,12 @@ it('RZ-012 RZ-016 RZ-032 scoreboard headers contain their hint at both TV sizes'
     import {scenario} from '${path('../../../games/rabakz/host/scenarios.ts')}';
     import {rabakz} from '${path('../../../games/rabakz/src/index.ts')}';
     import {detectOverflow} from '${path('../../../games/rabakz/host/overflow.ts')}';
-    window.overflow=detectOverflow;
+
+      import {roomCodeFixture} from '${path('./room-code-test-fixture.ts')}';
+      import {measureContentBounds} from '${path('../../../games/rabakz/host/content-bounds.ts')}';
+      const showCode=roomCodeFixture(()=>measureContentBounds(document.body,innerWidth,innerHeight),'rabakz');
+      window.showCode=showCode;
+     window.overflow=detectOverflow;
     window.draw=(teams)=>{
       const view=rabakz.publicView(scenario(teams?'scoreboard-teams':'scoreboard',8));
       document.documentElement.style.setProperty('--screen-scale',String(Math.min(innerWidth/1920,innerHeight/1080)));
@@ -30,11 +36,18 @@ it('RZ-012 RZ-016 RZ-032 scoreboard headers contain their hint at both TV sizes'
     for (const width of [1920, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: width * 1080 / 1920 } });
       try {
-        for (const p of ['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css', './style.css']) await page.addStyleTag({ content: await readFile(path(p), 'utf8') });
+        for (const p of ['../../../packages/ui/tokens.css', '../../../games/rabakz/host/screen.css', './style.css','./room-code.css']) await page.addStyleTag({ content: await readFile(path(p), 'utf8') });
         await page.addScriptTag({ type: 'module', content: chunk.code });
         await page.waitForFunction(() => Reflect.has(window, 'draw'));
         for (const teams of [true, false]) {
           await page.evaluate(teams => { (Reflect.get(window, 'draw') as (teams: boolean) => void)(teams); }, teams);
+          await page.evaluate(phase=>{(Reflect.get(window,'showCode') as (phase:string)=>void)(phase);}, 'scoreboard');
+          await page.waitForSelector('.room-code-chip:not([data-outgoing])');
+          await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined))));
+          const probeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+          try {
+            expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
+          } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
           // Wait after rendering so the fonts used by the header have been requested.
           await page.evaluate(() => document.fonts.ready);
           const header = page.locator('.rz-results:not([data-final]) .rz-header');

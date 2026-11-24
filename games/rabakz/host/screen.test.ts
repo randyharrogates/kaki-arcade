@@ -842,3 +842,22 @@ it('RZ-004 records paused corrections without applying them', () => {
   applyClockCorrection(clock, { droppedMs: 700, sequence: 2 }, false, 800);
   expect(clock).toEqual({ offset: -42, sequence: 2 });
 });
+
+
+it('PLAT-034 invalidates the real bounds layout effect for width and height, including result phases', () => {
+  const source = ts.createSourceFile('Screen.tsx', readFileSync(new URL('./Screen.tsx', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let dependencies: string[] | undefined;
+  const visit = (node: ts.Node) => {
+    if (ts.isCallExpression(node) && node.expression.getText(source) === 'useLayoutEffect' && node.arguments[0]?.getText(source).includes('measureContentBounds(viewport.current')) {
+      const deps = node.arguments[1];
+      if (deps && ts.isArrayLiteralExpression(deps)) dependencies = deps.elements.map(element => element.getText(source));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  expect(dependencies).toContain('width'); expect(dependencies).toContain('height');
+  // Preact compares dependencies with Object.is: unchanged ticks do not rerun this effect.
+  const deps = (width: number, height: number) => dependencies?.map(key => key === 'width' ? width : key === 'height' ? height : key);
+  expect(deps(1920,1080)).not.toEqual(deps(1280,720));
+  expect(deps(1280,720)).toEqual(deps(1280,720));
+});

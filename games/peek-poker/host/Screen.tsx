@@ -158,8 +158,9 @@ export function PeekPokerScreen(root: HTMLElement, deck: CardDeck) {
   let boundsPhase: PokerPublicView['phase'] | undefined, boundsRound: number | undefined;
   const provider = () => measureContentBounds(root, innerWidth, innerHeight);
   function update(options:ScreenOptions) {
+    const viewportChanged = oldWidth !== options.width || oldHeight !== options.height;
     drawUpdate(options);
-    if (prepared && (options.view.phase !== boundsPhase || options.view.round !== boundsRound || options.contentBounds !== currentBounds)) {
+    if (prepared && (viewportChanged || options.view.phase !== boundsPhase || options.view.round !== boundsRound || options.contentBounds !== currentBounds)) {
       boundsPhase = options.view.phase; boundsRound = options.view.round; currentBounds = options.contentBounds; currentBounds?.(provider);
     }
   }

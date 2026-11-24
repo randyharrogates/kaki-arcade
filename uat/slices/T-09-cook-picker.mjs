@@ -1,3 +1,4 @@
+import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from '../../tools/uat/room-code-visibility';
 import { PLAYER_COLOURS } from '../../packages/ui/src/colour';
 import { postconditions } from '../../tools/uat/postconditions';
 import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
@@ -95,7 +96,23 @@ export default async function cookPicker(h) {
   }
   await resizeViewport(leader, {width:844,height:390});
   for(const size of [{width:1920,height:1080},{width:1280,height:720}]) {
-    await resizeViewport(h.host, size);await h.shot(`tv-picker-${String(size.width)}`);
+    const changed = await h.host.evaluate(size => innerWidth !== size.width || innerHeight !== size.height, size);
+    const probeStyle = await h.host.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+    if (changed) await h.host.evaluate(armRoomCodeResizeFrames);
+    await resizeViewport(h.host, size);
+    await check(`PLAT-034 room code visible and uncovered ${String(size.width)}`, async () => {
+      if (changed) {
+        const sampled = await h.host.evaluate(roomCodeResizeFrames);
+        assert.ok(sampled.frames > 2, JSON.stringify(sampled));
+        assert.ok(sampled.passed, JSON.stringify(sampled));
+        assert.ok(sampled.elapsed >= 377, JSON.stringify(sampled));
+        assert.deepEqual(sampled.failures, []);
+      }
+      assert.deepEqual(await h.host.evaluate(roomCodeVisibility), {present:true,visible:true,uncovered:true,readable:true});
+      assert.equal((await h.host.locator('.room-code-chip:not([data-outgoing]) strong').innerText()).replace(/\s/g,''), h.code);
+    });
+    await probeStyle.evaluate(node => node.parentNode?.removeChild(node));
+    await h.shot(`tv-picker-${String(size.width)}`);
   }
   // Seat 2 starts on Uncle. Move left to Cap, taken by Seat 1, to inspect refusal.
   await leader.locator('[data-part="circle"] button').click();
