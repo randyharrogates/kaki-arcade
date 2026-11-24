@@ -90,20 +90,20 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .game-tile[data-hidden="true"] { visibility: hidden; }
 .game-tile[data-expanded="true"] { position: absolute; inset: 0; z-index: 2; }
 /* Expanded picture/copy rows size to their taller content; hero centring must not carry into this grid. */
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: minmax(0, calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-34) + var(--ka-space-13))) minmax(0, 1fr); grid-template-rows: max-content max-content; align-content: start; column-gap: var(--ka-space-21); row-gap: var(--ka-space-21); padding: var(--ka-space-13) var(--ka-space-34); }
+.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: minmax(0, calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-34) + var(--ka-space-13))) minmax(0, 1fr); grid-template-rows: max-content max-content; align-content: start; column-gap: var(--ka-space-21); row-gap: var(--ka-space-13); padding: var(--ka-space-13) var(--ka-space-34); }
 .game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="true"] .game-picture-slot { margin: 0; min-height: 0; width: 100%; align-self: start; }
 .game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-copy, .game-tile-content[data-snapshot="true"] .game-copy { align-self: stretch; display: grid; align-content: start; padding: 0; }
 .game-metadata p { font-size:var(--ka-type-34); }
 .game-metadata { min-width: 0; display: grid; gap: var(--ka-space-8); }
-.game-detail { position: relative; }
+.game-detail { position: relative; min-width: 0; }
 .game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-detail, .game-tile-content[data-snapshot="true"] .game-detail { grid-column: 1 / -1; }
 .game-detail .outgoing { position: absolute; inset: 0; }
 .game-tile[data-expanded="false"] > .game-tile-content:not([data-snapshot]) .game-detail, .game-tile-content[data-snapshot="false"] .game-detail { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .game-setup-slot { min-height: 0; }
 .game-start-content { display: grid; gap: var(--ka-space-13); }
 .game-start-content h3 { font-size: var(--ka-type-34); }
-.picker-players { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ka-space-13); list-style: none; padding: 0; }
-.picker-players li { display: flex; flex-direction: column; gap: var(--ka-space-13); padding: var(--ka-space-13); align-items: center; min-width: 0; font-size: var(--ka-type-34); text-align: center; min-height:var(--ka-space-89); }
+.picker-players { min-width: 0; display: flex; justify-content: flex-start; flex-wrap: nowrap; gap: var(--ka-space-13); list-style: none; padding: 0; }
+.picker-players li { display: flex; flex-direction: column; gap: var(--ka-space-5); padding: calc(var(--ka-space-55) / 2 + var(--ka-space-5)) var(--ka-space-5) var(--ka-space-5); align-items: center; flex: 0 1 auto; width: max-content; min-width: var(--ka-space-89); font-size: var(--ka-type-34); text-align: start; min-height:var(--ka-space-89); }
 .picker-players .nickname { white-space:normal; overflow:visible; text-overflow:clip; }
 .picker-players .seat-number { flex:none; width:var(--ka-space-55); height:var(--ka-space-55); font-size:var(--ka-type-34); }
 
@@ -210,29 +210,30 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .game-tile[data-focused="false"] > .game-tile-content:not([data-snapshot]) .game-copy, .game-tile-content[data-snapshot="false"][data-snapshot-focused="false"] .game-copy { flex: 1; min-width: 0; padding-left: 0; }
 .game-picture-bounds { display: contents; }
 /* PLAT-020 / D-359: identity stays in the smaller column; settings own φ.
+   Only real settings activate this layout; error-only copy keeps C-89.
    Explicit placement also applies to frozen expansion snapshots. */
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) {
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) {
   grid-template-columns: var(--ka-golden-columns-reversed);
   grid-template-rows: minmax(0, 1fr) max-content max-content;
   align-content: start;
-  padding-block: var(--ka-space-13);
+  padding-block: var(--ka-space-8);
   gap: var(--ka-space-13);
 }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy { display: contents; }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-picture-bounds {
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-copy { display: contents; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-picture-bounds {
   display: block; grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; container-type: size;
 }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-picture-slot {
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-picture-slot {
   width: min(100cqw, calc(100cqh * var(--ka-phi))); height: auto; max-width: none; max-height: none; aspect-ratio: var(--ka-golden-aspect); align-self: start; justify-self: start;
 }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata { grid-column: 1; grid-row: 2; gap: var(--ka-space-5); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata h2 { font-size: var(--ka-type-55); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata p { font-size: var(--ka-type-34); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy > .game-setup-slot { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-detail { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
-.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ka-space-13); }
-.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players li, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players li { font-size: var(--ka-type-34); padding: var(--ka-space-8); gap: var(--ka-space-13); display: flex; min-height: var(--ka-space-89); }
-.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number { width: var(--ka-space-55); height: var(--ka-space-55); font-size: var(--ka-type-34); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-metadata { grid-column: 1; grid-row: 2; gap: var(--ka-space-5); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-metadata h2 { font-size: var(--ka-type-55); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-metadata p { font-size: var(--ka-type-34); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-copy > .game-setup-slot[data-settings="true"] { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-detail { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players { display: flex; justify-content: flex-start; flex-wrap: nowrap; gap: var(--ka-space-13); }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players li, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players li { font-size: var(--ka-type-34); padding: calc(var(--ka-space-55) / 2 + var(--ka-space-5)) var(--ka-space-5) var(--ka-space-5); gap: var(--ka-space-5); display: flex; min-height: var(--ka-space-89); }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players .seat-number, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players .seat-number { width: var(--ka-space-55); height: var(--ka-space-55); font-size: var(--ka-type-34); }
 .game-tile-content .game-start-content { gap: var(--ka-space-8); }
 .game-tile-content .game-start-content > .game-setup-slot:empty { display: none; }
 .legal-footer { position: absolute; bottom: var(--ka-space-55); left: var(--ka-space-55); display: flex; gap: var(--ka-space-34); padding-inline: var(--ka-space-21); font-size: var(--ka-type-34); }
@@ -254,7 +255,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 }
 
 .picker-player-text { display: block; width: 100%; min-width: 0; line-height: var(--ka-line-body); }
-.picker-player-name, .picker-seat-held { display: block; white-space: nowrap; }
+.picker-player-name { display: inline; white-space: normal; }
+
 .picker-player-name { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:break-word; }
 /* Bound each frozen column while the tile-local wipe passes over it. */
 .game-tile-content[data-snapshot] > .game-copy, .game-tile-content[data-snapshot] > .game-picture-slot { clip-path: inset(0); min-width: 0; }
@@ -279,3 +281,72 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .console-menu-focus[data-inset] { outline-offset: calc(-1 * var(--ka-space-5)); }
 .console-menu-focus[hidden] { display: none; }
 body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .settings-screen) :focus-visible { outline-color: transparent; }
+
+/* PLAT-006/025: D-165 retains the complete header band and stage gap. */
+.picker-screen > header[data-start="true"] .picker-header-side { gap: var(--ka-space-8); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]):has(.game-copy > .game-setup-slot[data-settings="true"]) .game-metadata { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]):has(.game-copy > .game-setup-slot[data-settings="true"]) .game-metadata > p:first-of-type { grid-column: 1 / -1; grid-row: 2; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]):has(.game-copy > .game-setup-slot[data-settings="true"]) .game-metadata > p:nth-of-type(2) { grid-column: 2; grid-row: 1; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]):has(.game-copy > .game-setup-slot[data-settings="true"]) .game-unavailable { grid-column: 1 / -1; }
+
+/* PLAT-006/025 D-493: content-sized chips share one roster row. */
+.picker-players li { line-height: var(--ka-line-display); }
+.picker-players .picker-player-text { width: auto; max-width: 100%; line-height: var(--ka-line-display); }
+
+
+/* PLAT-006/025 D-495: reserve the protruding half-disc above each chip. */
+.picker-players { padding-top: calc(var(--ka-space-55) / 2); }
+.picker-players li { position: relative; }
+.picker-players .seat-number { position: absolute; top: calc(-1 * var(--ka-target-ring-edge-width)); transform: translateY(-50%); }
+
+/* PLAT-006/025 D-494/D-496: full accessible names; summary ink stops at two lines.
+   Status tabs lean left, leaving the opposite inner corner for both icons. */
+/* Integrator (X-28): a 34 + 5 line box holds the 34 px glyphs (ascent + descent ≈ 35.5) without padding, so two lines stay within 2 × line-height (D-494). */
+.picker-players .picker-player-text, .picker-players .picker-player-name { line-height: calc(var(--ka-type-34) + var(--ka-space-5)); }
+.picker-players .picker-player-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis; max-height: calc((var(--ka-type-34) + var(--ka-space-5)) * 2); }
+.picker-players li[data-status] { padding-top: calc(var(--ka-space-34) + var(--ka-space-5) * 2); min-width: calc(var(--ka-space-55) + var(--ka-space-34) + var(--ka-space-5) * 3 + var(--ka-target-ring-edge-width) * 2); }
+.picker-players li[data-status="both"] { min-width: calc(var(--ka-space-55) + var(--ka-space-34) * 2 + var(--ka-space-5) * 4 + var(--ka-target-ring-edge-width) * 2); }
+.picker-players li[data-status] .seat-number { left: var(--ka-space-5); }
+/* Integrator (X-28): the expanded-tile chip rule above outranks li[data-status]; status chips keep room for the D-496 icon there too. */
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players li[data-status], .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players li[data-status] { padding-top: calc(var(--ka-space-34) + var(--ka-space-5) * 2); }
+.picker-seat-status { position: absolute; top: var(--ka-space-5); right: var(--ka-space-5); display: flex; gap: var(--ka-space-5); }
+.picker-seat-status .icon { width: var(--ka-space-34); height: var(--ka-space-34); flex: none; }
+/* PLAT-034: reserve the real join chip width plus a 21 px text clearance.
+   The 8 px start gap keeps count + two hint lines inside D-165's 175.2 band. */
+.picker-screen > header .picker-header-side { margin-right: calc(var(--ka-space-377) + var(--ka-space-89) + var(--ka-space-21)); }
+.picker-screen > header .host-hints { white-space: normal; flex-wrap: wrap; }
+
+.picker-players[data-overflow="true"] li { flex: 1 1 0; }
+
+.picker-screen > header .picker-header-side { max-width: calc(var(--ka-space-377) * 2 + var(--ka-space-89)); }
+.picker-screen > header > .overlap p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.picker-screen > header > .overlap p[data-error="true"] { overflow: visible; white-space: normal; text-overflow: clip; }
+
+.picker-screen > header[data-start="true"] .host-hints { row-gap: var(--ka-space-8); }
+
+/* PLAT-020/034: the start heading owns its row; count and controls share
+   up to two body lines below it, before the reserved join-chip column. */
+.picker-screen > header[data-start="true"] { grid-template-columns: minmax(0, 1fr); }
+.picker-screen > header[data-start="true"] .picker-header-side { grid-column: auto; grid-row: auto; position: absolute; top: calc(var(--ka-space-21) + var(--ka-type-55) + var(--ka-space-8)); left: var(--ka-space-0); right: var(--ka-space-0); padding-top: var(--ka-space-0); max-width: none; display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--ka-space-21); row-gap: var(--ka-space-0); }
+.picker-screen > header[data-start="true"] .player-count { line-height: var(--ka-line-body); }
+.picker-screen > header[data-start="true"] .host-hints { display: contents; }
+.picker-screen > header[data-start="true"] .host-hints span { white-space: nowrap; }
+
+/* PLAT-020/034 D-499: error uses the chip-clear width; controls follow below the chip. */
+.picker-screen > header[data-start="true"]:has(.incoming > p) .incoming,
+.picker-screen > header[data-start="true"]:has(.incoming > p) .outgoing { grid-template-rows: var(--ka-type-55) auto; row-gap: var(--ka-space-8); }
+.picker-screen > header[data-start="true"]:has(.incoming > p) .incoming > p,
+.picker-screen > header[data-start="true"]:has(.incoming > p) .outgoing > p { width: calc(100% - var(--ka-space-377) - var(--ka-space-89) - var(--ka-space-21)); line-height: var(--ka-line-body); align-items: start; }
+.picker-screen > header[data-start="true"]:has(.incoming > p) .picker-header-side { top: calc(var(--ka-space-21) + var(--ka-type-55) + var(--ka-space-8) + var(--ka-type-34) * var(--ka-line-body)); left: var(--ka-space-0); margin-right: var(--ka-space-0); }
+/* A separator travels after its whole item, including when that item wraps. */
+.picker-screen > header .host-hints span { position: relative; }
+.picker-screen > header .host-hints span + span::before { content: none; }
+.picker-screen > header .host-hints span:not(:last-child)::after { content: '·'; position: absolute; left: 100%; width: var(--ka-space-21); text-align: center; }
+/* PLAT-006/025 D-496: all names in a status row reserve identical top space. */
+.picker-players[data-status-any="true"] li,
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players[data-status-any="true"] li,
+.game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players[data-status-any="true"] li { padding-top: calc(var(--ka-space-34) + var(--ka-space-5) * 2); }
+
+/* PLAT-020/034: keep the icon inside the error text lines, clear of display ink. */
+.picker-screen > header[data-start="true"] .incoming > p[data-error="true"] > .icon,
+.picker-screen > header[data-start="true"] .outgoing > p[data-error="true"] > .icon { align-self: center; }

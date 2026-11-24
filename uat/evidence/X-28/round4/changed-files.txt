@@ -1,0 +1,5 @@
+apps/web/src/style.css
+apps/web/src/picker-route.tsx
+apps/web/src/picker-copy-alignment.test.ts
+tools/x28/capture.mjs
+docs/slices/X-28.md

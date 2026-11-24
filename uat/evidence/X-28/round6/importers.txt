@@ -1,0 +1,10 @@
+apps/web/src/results.test.ts:72:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/results.test.ts:290:    const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/game-final-hint.test.ts:60:    const css = await readFile(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/host-keyboard-layout.test.ts:4:const css = ['./style.css', './remove-player.css'].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+apps/web/src/lobby-removal-layout.test.ts:6:const style=readFileSync('apps/web/src/style.css','utf8');
+apps/web/src/picker-copy-alignment.test.ts:6:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/picker-copy-alignment.test.ts:22:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/picker-copy-alignment.test.ts:102:  expect(readFileSync(new URL('./style.css', import.meta.url), 'utf8')).toContain('padding-block: var(--ka-space-8);');
+apps/web/src/picker-copy-alignment.test.ts:140:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/tv-typography.test.ts:17:    cook:css('games/tabao-rush/host/cook-picker.css'),setup:css('apps/web/src/style.css'),

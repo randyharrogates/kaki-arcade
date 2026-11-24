@@ -209,7 +209,7 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
             return box.left >= card.left && box.right <= card.right && box.top >= card.top && box.bottom <= card.bottom && label.getBoundingClientRect().height <= 2 * parseFloat(css.lineHeight) * scale + 1 && name.getAttribute('title') === name.textContent;
           });
         })).toBe(true);
-        expect(await page.locator('.game-tile[data-expanded="true"] .picker-seat-held').count()).toBe(1);
+        expect(await page.locator('.game-tile[data-expanded="true"]').getByRole('img', { name: 'Seat held', exact: true }).count()).toBe(1);
         expect(await page.locator('.setup-mirror-row dd').evaluateAll(nodes => nodes.every(el => getComputedStyle(el).visibility === 'visible'))).toBe(true);
         expect(await notice.evaluate(el => el.getBoundingClientRect().top >= Math.max(...Array.from(document.querySelectorAll('.setup-mirror-row')).map(row => row.getBoundingClientRect().bottom)))).toBe(true);
       }

@@ -1,0 +1,36 @@
+packages/controller-kit/src/layout-label.test.ts:105:    expect(style.cssText).toBe(original);
+games/tabao-rush/src/rules/bots.test.ts:7:import { pickStep } from './cook-picker';
+apps/web/src/results.test.ts:72:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/results.test.ts:290:    const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+games/tabao-rush/src/rules/cook-picker.test.ts:7:import { HEADS, moveCursor, pickLayout, pickStep } from './cook-picker';
+tools/uat/cook-picker.test.ts:6:import { enterLevelPlay, readyPhones, readyKeyboardCook } from './cook-picker';
+tools/check_budgets.test.ts:15:      const files = ['index.html', 'assets/entry.js', 'assets/style.css', 'assets/shared.js', 'assets/icon.svg'];
+tools/check_budgets.test.ts:18:        'index.html': { file: 'assets/entry.js', css: ['assets/style.css'], imports: ['shared'], dynamicImports: ['shared'] },
+tools/check_budgets.test.ts:37:    writeFileSync(join(output, 'index.html'), '<link href="style.css">');
+tools/check_budgets.test.ts:39:    writeFileSync(join(output, 'style.css'), 'body { background: url(/large.bin) }');
+tools/check_budgets.test.ts:41:    const manifest = { 'index.html': { file: 'entry.js', css: ['style.css'] } };
+tools/check_budgets.test.ts:77:    writeFileSync(join(output, 'style.css'), 'body{background:url(/public.bin)}');
+tools/check_budgets.test.ts:78:    expect(withinControllerBudget(controllerBundleSize(output, { 'index.html': { file: 'entry.js', css: ['style.css'] } }).gzip)).toBe(false);
+tools/check_budgets.test.ts:84:    writeFileSync(join(output, 'style.css'), `body{${property}:none}`);
+tools/check_budgets.test.ts:97:    writeFileSync(join(output, 'style.css'), ':root{--ka-panel-edge-colour:red}body{color:var(--ka-panel-edge-colour)}');
+tools/check_budgets.test.ts:98:    expect(deployBundleSize(output).files).toEqual(['style.css']);
+tools/check_budgets.test.ts:110:  const files = ['index.html', 'entry.js', 'shared.js', 'style.css', 'font.woff2'];
+tools/check_budgets.test.ts:114:      'index.html': { file: 'entry.js', imports: ['shared'], css: ['style.css'], assets: ['font.woff2'] },
+tools/check_budgets.test.ts:115:      shared: { file: 'shared.js', css: ['style.css'], assets: ['font.woff2'] },
+tools/check_budgets.test.ts:130:    const files = ['index.html', 'assets/entry.js', 'assets/shared.js', 'assets/phone.js', 'assets/phone-control.js', 'assets/style.css', 'assets/icon.svg', 'font.woff2'];
+tools/check_budgets.test.ts:134:      shared: { file: 'assets/shared.js', imports: ['index.html'], css: ['assets/style.css'], assets: ['assets/icon.svg'] },
+apps/web/src/game-final-hint.test.ts:60:    const css = await readFile(new URL('./style.css', import.meta.url), 'utf8');
+games/tabao-rush/host/assets.test.ts:8:import { createCookPicker } from './cook-picker';
+apps/web/src/tv-typography.test.ts:17:    cook:css('games/tabao-rush/host/cook-picker.css'),setup:css('apps/web/src/style.css'),
+apps/web/src/tv-typography.test.ts:18:    choices:css('apps/web/src/game-setup.css'),removal:css('apps/web/src/remove-player.css'),
+games/tabao-rush/host/cook-picker.test.ts:7:import { createCookPicker } from './cook-picker';
+games/tabao-rush/host/cook-picker.test.ts:47:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+games/tabao-rush/host/cook-picker.test.ts:72:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+games/tabao-rush/host/cook-picker.test.ts:136:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+games/tabao-rush/host/cook-picker.test.ts:171:  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+apps/web/src/host-keyboard-layout.test.ts:4:const css = ['./style.css', './remove-player.css'].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+apps/web/src/picker-copy-alignment.test.ts:5:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/picker-copy-alignment.test.ts:21:  const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
+apps/web/src/picker-copy-alignment.test.ts:45:      const choices = readFileSync(new URL('./game-setup.css', import.meta.url), 'utf8');
+apps/web/src/lobby-removal-layout.test.ts:6:const style=readFileSync('apps/web/src/style.css','utf8');
+games/rabakz/host/header-room-code.test.ts:45:  const cook = readFileSync('games/tabao-rush/host/cook-picker.css', 'utf8');

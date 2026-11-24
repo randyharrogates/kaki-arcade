@@ -23,7 +23,21 @@ class ArenaPlaqueTests(unittest.TestCase):
         # T-36 moved the plaque constants into plaque-layout.ts; panels re-exports them.
         layout = (ROOT/'games/tabao-rush/host/plaque-layout.ts').read_text()
         plaque_y = int(re.search(r'export const VERSUS_PLAQUE_Y=(\d+)', layout)[1])
-        self.assertIn('raster(TILE,55)', panels)
+        # D-489/D-491 retain at least the former 120 x 55 raster, then grow it
+        # for full-height wrapped ink. Check the allocation and resize path,
+        # rather than pinning the removed literal allocation.
+        self.assertIn('const STATION_WIDTH=TILE;', panels)
+        self.assertIn('raster(STATION_WIDTH,Math.ceil(TILE*DEPTH))', panels)
+        self.assertIn('sizePlaqueRaster(r,candidate,tile,label,true', panels)
+        self.assertIn('const right=Math.max(TILE,', panels)
+        self.assertIn('const bottom=Math.max(TILE*DEPTH,', panels)
+        self.assertIn('r.canvas.width=Math.ceil(right-left);r.canvas.height=Math.ceil(bottom-top);', panels)
+        self.assertIn('r.texture.source.resize(r.canvas.width,r.canvas.height);', panels)
+        model = (ROOT/'games/tabao-rush/host/model.ts').read_text()
+        tile = int(re.search(r'export const TILE\s*=\s*(\d+)', model)[1])
+        depth = float(re.search(r'export const DEPTH\s*=\s*(0?\.\d+)', model)[1])
+        self.assertGreaterEqual(tile, 120)
+        self.assertGreaterEqual(math.ceil(tile*depth), 55)
         for arena in range(1, 4):
             level = json.loads((A.SOURCE/f'tabao-rush/levels/arena-{arena}.json').read_text())
             w, h = level['width'], level['height']
