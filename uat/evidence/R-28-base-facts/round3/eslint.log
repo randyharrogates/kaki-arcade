@@ -1,0 +1,16 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/base-links.test.ts
+  104:98  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/intake.test.ts
+  402:98  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/resolve-entities.test.ts
+  100:16  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  100:70  error  Forbidden non-null assertion                                                                                        @typescript-eslint/no-non-null-assertion
+  101:16  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  101:70  error  Forbidden non-null assertion                                                                                        @typescript-eslint/no-non-null-assertion
+
+✖ 6 problems (6 errors, 0 warnings)
+  2 errors and 0 warnings potentially fixable with the `--fix` option.
+

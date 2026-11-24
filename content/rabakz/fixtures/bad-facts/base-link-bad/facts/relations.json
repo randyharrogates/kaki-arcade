@@ -1,0 +1,51 @@
+{
+  "capital": {
+    "inverse": "capital-of",
+    "objectType": "city",
+    "wikidata": "P36",
+    "volatile": false,
+    "manyValued": false
+  },
+  "capital-of": {
+    "inverse": "capital",
+    "objectType": "country",
+    "wikidata": "P1376",
+    "volatile": false,
+    "manyValued": false
+  },
+  "located-in": {
+    "inverse": null,
+    "objectType": "place",
+    "wikidata": "P131",
+    "volatile": false,
+    "manyValued": true
+  },
+  "creator": {
+    "inverse": null,
+    "objectType": "person",
+    "wikidata": "P170",
+    "volatile": false,
+    "manyValued": true
+  },
+  "independence-date": {
+    "inverse": null,
+    "objectType": "year",
+    "wikidata": "P571",
+    "volatile": false,
+    "manyValued": false
+  },
+  "tallest-building": {
+    "inverse": "tallest-building-in",
+    "objectType": "place",
+    "wikidata": null,
+    "volatile": true,
+    "manyValued": false
+  },
+  "tallest-building-in": {
+    "inverse": "tallest-building",
+    "objectType": "country",
+    "wikidata": null,
+    "volatile": true,
+    "manyValued": false
+  }
+}

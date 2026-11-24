@@ -4,8 +4,11 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { runFacts } from '../facts';
 import { loadGraph } from './load';
-const graph = loadGraph(new URL('../..', import.meta.url).pathname);
-it('renders real-bank coverage and explain in JSON and readable form', async () => {
+import { readFacts } from '../facts-io';
+const bankGraph = loadGraph(new URL('../..', import.meta.url).pathname);
+// Keep the original unmapped-bank CLI scenario independent of real back-fill.
+const graph = { ...bankGraph, registry: { ...bankGraph.registry, facts: [], entities: [], baseLinks: {}, relations: { ...readFacts(new URL('../../fixtures/build-facts', import.meta.url).pathname).registry.relations, ...bankGraph.registry.relations } } };
+it('renders unmapped-bank coverage and explain in JSON and readable form', async () => {
   const coverage = await runFacts(['coverage', '--category', 'geography', '--json'], { graph });
   expect(coverage.code).toBe(0); expect(JSON.parse(coverage.text)).toMatchObject({ category: 'geography', facts: [] });
   const id = graph.questions[0]?.id ?? '';

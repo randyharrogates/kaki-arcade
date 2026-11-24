@@ -1,0 +1,483 @@
+22:18  5 users, load averages: 2.68 3.02 3.11
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/review.test.ts (18 tests | 6 failed) 11078ms
+   × reports overdue, both conflict questions and base warnings without editing any bank data 714ms
+   × adds distinct category facts, mapping, tier-1 share, base counts and inclusive 90-day volatility counts 648ms
+   × prints stats additions after the unchanged existing report 562ms
+   × audit refetch refuses unapproved sources without fetching and distinguishes missing quotes 613ms
+   × runs audit CLI with refetch, today and HTTP fixtures, and stats with an explicit bank and date 946ms
+   × uses the shared redirect-safe fetch during audit and records its final URL 616ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > reports overdue, both conflict questions and base warnings without editing any bank data
+Error: Missing question
+ ❯ content/rabakz/scripts/facts/review.test.ts:91:75
+     89| it('reports overdue, both conflict questions and base warnings without…
+     90|   const dir = await accepted(); const graph = loadGraph(dir); const f …
+     91|   const q = graph.questions.find((q) => q.factId === f.id); if (!q) th…
+       |                                                                           ^
+     92|   const facts = [{ ...f, recheckBy: '2026-11-23' }, { ...f, id: 'fact-…
+     93|   const relation = graph.registry.relations[f.p]; if (!relation) throw…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > adds distinct category facts, mapping, tier-1 share, base counts and inclusive 90-day volatility counts
+AssertionError: expected '\nFact registry (RZ-027, RZ-036)\nFac…' to contain 'Facts in geography: 1'
+
+- Expected
++ Received
+
+- Facts in geography: 1
++
++ Fact registry (RZ-027, RZ-036)
++ Facts in arts-and-literature: 0
++ Facts in film-and-tv: 0
++ Facts in games-comics-and-anime: 0
++ Facts in general-knowledge: 2
++ Facts in geography: 23
++ Facts in history: 4
++ Facts in music: 0
++ Facts in science-and-nature: 16
++ Facts in singapore-arts-and-sport: 41
++ Facts in singapore-food: 66
++ Facts in singapore-history: 41
++ Facts in singapore-life: 43
++ Facts in singapore-nature: 38
++ Facts in singapore-places: 56
++ Facts in sport: 0
++ Facts in technology: 0
++ Questions with factId: 330; without factId: 2405
++ Facts with tier-1 source: 1/330 (0.3%)
++ Base questions: 2734; post-base questions: 1
++ Volatile facts due in next 90 days (2026-11-24 to 2027-02-22, inclusive): 0
++
+
+ ❯ content/rabakz/scripts/facts/review.test.ts:110:16
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > prints stats additions after the unchanged existing report
+AssertionError: expected 'Rabakz question bank\n\nCategory     …' to contain 'Questions with factId: 0; without fac…'
+
+- Expected
++ Received
+
+- Questions with factId: 0; without factId: 2734
++ Rabakz question bank
++
++ Category                         easy     medium       hard    general  singapore    picture      total
++ arts-and-literature                56         85         51        192          0          0        192
++ film-and-tv                       107         79         54        240          0          0        240
++ games-comics-and-anime            106         54         77        237          0          0        237
++ general-knowledge                 134         99         40        272          1          0        273
++ geography                          88        126         61        273          2         20        275
++ history                            74        148         83        302          3          0        305
++ music                              92         94         63        249          0          9        249
++ science-and-nature                101        136         88        325          0         15        325
++ singapore-arts-and-sport            9         23         15          0         47          0         47
++ singapore-food                     22         27         18          0         67         10         67
++ singapore-history                  10         17         23          0         50          0         50
++ singapore-life                     25         23          8          0         56          5         56
++ singapore-nature                   12         20         19          0         51          5         51
++ singapore-places                   22         24         18          0         64         10         64
++ sport                              42         44         17        103          0          0        103
++ technology                         60         85         55        200          0          0        200
++ All                               960       1084        690       2393        341         74       2734
++
++ By type: multiple choice 2660, true or false 0, picture 74
++ Written for Kaki Arcade: 392. From datasets: 2342.
++   Open Trivia Database (CC BY-SA 4.0): 2342
++   Diego Delso (CC BY-SA 4.0): 1
++   Basile Morin (CC BY-SA 4.0): 1
++   Inkwina (CC BY-SA 3.0): 1
++   Uwe Aranas (CC BY-SA 3.0): 1
++   Mike Peel (CC BY-SA 4.0): 1
++   Johan Jönsson (Julle) (CC BY-SA 4.0): 1
++   Mustang Joe (CC0 1.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   Basile Morin (CC BY-SA 4.0): 1
++   Takeaway (CC BY-SA 3.0): 1
++   JaventheAlderick (CC BY-SA 4.0): 1
++   PattayaPatrol (CC BY-SA 4.0): 1
++   Jpatokal (CC BY-SA 3.0): 1
++   Deoma12 (CC BY-SA 4.0): 1
++   Dekcuf (CC BY-SA 2.0): 1
++   Orderinchaos (CC BY-SA 4.0): 1
++   Exdintary (CC BY-SA 4.0): 1
++   ProjectManhattan (CC0 1.0): 1
++   ProjectManhattan (CC BY-SA 3.0): 1
++   Timothy A. Gonsalves (CC BY-SA 4.0): 1
++   Rohitjahnavi (CC BY-SA 4.0): 1
++   Andrew Thomas (CC BY-SA 2.0): 1
++   Carlos Delgado (CC BY-SA 4.0): 1
++   Lip Kee (CC BY-SA 2.0): 1
++   ProjectManhattan (CC BY-SA 3.0): 1
++   Basile Morin (CC BY-SA 4.0): 1
++   Terence Ong (CC BY 2.5): 1
++   Yuqiao (CC BY 4.0): 1
++   Getfunky Paris (CC BY 2.0): 1
++   Matthew T Rader (CC BY-SA 4.0): 1
++   Velatrix (CC0 1.0): 1
++   BennyG3255 (CC BY-SA 4.0): 1
++   Ank Kumar (CC BY-SA 4.0): 1
++   MHoser (CC BY-SA 4.0): 1
++   William Warby (CC BY 2.0): 1
++   Morhaf Kamal Aljanee (CC BY-SA 3.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   Dosseman (CC BY-SA 4.0): 1
++   Jakub Hałun (CC BY-SA 4.0): 1
++   Romain Guy (CC0 1.0): 1
++   Dietmar Rabich (CC BY-SA 4.0): 1
++   Tuxyso (CC BY-SA 3.0): 1
++   Sumit Surai (CC BY-SA 4.0): 1
++   Diliff (CC BY-SA 3.0): 1
++   Frank Schulenburg (CC BY-SA 4.0): 1
++   Donatas Dabravolskas (CC BY-SA 4.0): 1
++   Giles Laurent (CC BY-SA 4.0): 1
++   Sergei Gussev (CC BY 2.0): 1
++   Gzen92 (CC BY-SA 4.0): 1
++   Mathias Appel (CC0 1.0): 1
++   Byrdyak (CC BY-SA 4.0): 1
++   Dietmar Rabich (CC BY-SA 4.0): 1
++   Timothy Akolamazima (CC BY-SA 4.0): 1
++   Christopher Michel (CC BY 2.0): 1
++   Giles Laurent (CC BY-SA 4.0): 1
++   M.S Dulan De Silva (CC BY-SA 4.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   George Chernilevsky (CC BY 4.0): 1
++   Isiwal (CC BY-SA 4.0): 1
++   geoff mckay (CC BY 2.0): 1
++   NASA / JPL-Caltech / SSI / Cornell (Public domain): 1
++   NASA, ESA, J. Nichols (Public domain): 1
++   NASA (Public domain): 1
++   Unknown author; released by Smithsonian (CC0 1.0): 1
++   Yamaha Corporation (CC BY-SA 4.0): 1
++   Jonathanischoice (CC BY 4.0): 1
++   Uberprutser (CC BY-SA 3.0): 1
++   TR001 (CC BY-SA 3.0): 1
++   Photo: © Copyright Steinway & Sons (CC BY-SA 3.0): 1
++   William Murphy (CC BY-SA 2.0): 1
++   Naveed.yzi (CC BY-SA 4.0): 1
++   Glenn Francis (CC BY-SA 4.0): 1
++   Terence (CC BY 2.5): 1
++
++ True-or-false answers: True 0, False 0 (shown in the fixed order True, False)
++ Four-option answers by source position: 2494 / 77 / 90 / 73 (not a fault: the game shuffles these)
++ Pictures: 74 file(s), 6450257 bytes, largest 149709
++
++ Launch sizes (RZ-024)
++   Questions in total     2734 of 1500  met
++   Singapore pack          341 of 200   met
++   Picture questions        74 of 60    met
++
++ All chunks together: 755921 bytes uncompressed, 38% of the 2 MB match budget (RZ-020) before pictures.
++ Every launch size is met.
++
++ Warnings: 36
++   warning  arts-and-literature.json otdb-4b981424556e  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-25ec80ba080a; check it is not the same question reworded
++   warning  games-comics-and-anime.json otdb-3402c52b38cd  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-25ec80ba080a; check it is not the same question reworded
++   warning  games-comics-and-anime.json otdb-de37e2d83a82  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-aace7fa2b904; check it is not the same question reworded
++   warning  general-knowledge.json otdb-7110fa7818c1  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-f0776808f631; check it is not the same question reworded
++   warning  general-knowledge.json otdb-73fd72d9361b  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-3968167a7754; check it is not the same question reworded
++   warning  general-knowledge.json otdb-808724a5320e  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-8456f5396c1b; check it is not the same question reworded
++   warning  general-knowledge.json otdb-a20af116451e  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-a10c008955b0; check it is not the same question reworded
++   warning  geography.json otdb-0aafdc12f389  [same-options] has the same options and the same correct answer as geography.json otdb-071336e6887d; check it is not the same question reworded
++   warning  geography.json otdb-3ae1b722585a  [same-options] has the same options and the same correct answer as geography.json otdb-071336e6887d; check it is not the same question reworded
++   warning  geography.json otdb-4f7c5caf2481  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-3968167a7754; check it is not the same question reworded
++   warning  geography.json otdb-aef1275d0747  [same-options] has the same options and the same correct answer as geography.json otdb-550b26b4b24c; check it is not the same question reworded
++   warning  geography.json pic-0031  [picture] Attribution may identify the answer; keep this credit hidden until reveal. Full attribution remains on /credits.
++   warning  history.json otdb-9ef8297eeb04  [same-options] has the same options and the same correct answer as geography.json otdb-c97f0aef161b; check it is not the same question reworded
++   warning  music.json otdb-4b83689b6dbb  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-968421a9a705; check it is not the same question reworded
++   warning  music.json otdb-4dc3550433fb  [same-options] has the same options and the same correct answer as music.json otdb-31b4c750e825; check it is not the same question reworded
++   warning  science-and-nature.json otdb-1c2dac989d1d  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-3b22d0538f9d; check it is not the same question reworded
++   warning  science-and-nature.json otdb-38fa74ce0106  [same-options] has the same options and the same correct answer as geography.json otdb-c97f0aef161b; check it is not the same question reworded
++   warning  science-and-nature.json otdb-66b9fa45831e  [same-options] has the same options and the same correct answer as science-and-nature.json otdb-19d71d76e1d0; check it is not the same question reworded
++   warning  science-and-nature.json otdb-731f5cfae88e  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-48e5af9c4f7b; check it is not the same question reworded
++   warning  science-and-nature.json otdb-99cc3f74629e  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-0a7518653276; check it is not the same question reworded
++   warning  science-and-nature.json otdb-9cf07e6fb174  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-b20dba5cdb44; check it is not the same question reworded
++   warning  science-and-nature.json otdb-ae1fe4190fb8  [same-options] has the same options and the same correct answer as geography.json otdb-591457930e7f; check it is not the same question reworded
++   warning  science-and-nature.json otdb-b95547150702  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-f0776808f631; check it is not the same question reworded
++   warning  science-and-nature.json otdb-bbccccd620de  [same-options] has the same options and the same correct answer as geography.json otdb-9a09628ac696; check it is not the same question reworded
++   warning  science-and-nature.json otdb-d03a22bf8e23  [same-options] has the same options and the same correct answer as geography.json otdb-591457930e7f; check it is not the same question reworded
++   warning  science-and-nature.json otdb-d1e17706b546  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-d225422d07ec; check it is not the same question reworded
++   warning  science-and-nature.json otdb-fbafe7453487  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-f0776808f631; check it is not the same question reworded
++   warning  science-and-nature.json otdb-fbba0b62029c  [same-options] has the same options and the same correct answer as geography.json otdb-886c2570a23f; check it is not the same question reworded
++   warning  singapore-life.json sg-life-0001  [same-options] has the same options and the same correct answer as science-and-nature.json otdb-8eb6b812f677; check it is not the same question reworded
++   warning  singapore-life.json sg-life-0006  [same-options] has the same options and the same correct answer as film-and-tv.json otdb-99ebbe939811; check it is not the same question reworded
++   warning  singapore-places.json sg-place-0010  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-303267241af0; check it is not the same question reworded
++   warning  sport.json otdb-ac465ff63a87  [same-options] has the same options and the same correct answer as geography.json otdb-591457930e7f; check it is not the same question reworded
++   warning  sport.json otdb-de1fd215c2fb  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-8aab9a173e07; check it is not the same question reworded
++   warning  technology.json otdb-3e0f9b37a617  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-8456f5396c1b; check it is not the same question reworded
++   warning  technology.json otdb-62b37fbcb4ba  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-7804b095251f; check it is not the same question reworded
++   warning  src/questions  [entity-overuse] ["singapore-places","kaki:sentosa"] used by 4 questions (cap 3)
++
++ Fact registry (RZ-027, RZ-036)
++ Facts in arts-and-literature: 0
++ Facts in film-and-tv: 0
++ Facts in games-comics-and-anime: 0
++ Facts in general-knowledge: 2
++ Facts in geography: 22
++ Facts in history: 4
++ Facts in music: 0
++ Facts in science-and-nature: 16
++ Facts in singapore-arts-and-sport: 41
++ Facts in singapore-food: 66
++ Facts in singapore-history: 41
++ Facts in singapore-life: 43
++ Facts in singapore-nature: 38
++ Facts in singapore-places: 56
++ Facts in sport: 0
++ Facts in technology: 0
++ Questions with factId: 329; without factId: 2405
++ Facts with tier-1 source: 0/329 (0.0%)
++ Base questions: 2734; post-base questions: 0
++ Volatile facts due in next 90 days (2026-11-24 to 2027-02-22, inclusive): 0
++
+
+ ❯ content/rabakz/scripts/facts/review.test.ts:122:22
+    120|   const cli = spawnSync(process.execPath, ['--import', join(root, 'scr…
+    121|   expect(cli.status).toBe(0); expect(cli.stdout.startsWith(formatStats…
+    122|   expect(cli.stdout).toContain('Questions with factId: 0; without fact…
+       |                      ^
+    123|   expect(cli.stdout).toContain('Base questions: 2734; post-base questi…
+    124| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > audit refetch refuses unapproved sources without fetching and distinguishes missing quotes
+Error: /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/r29-VERpE8/facts/facts.jsonl:1: invalid shape: fetchedAt
+ ❯ guarded content/rabakz/scripts/facts-io.ts:47:27
+     45|     if (!guard(value)) throw new Error('invalid shape: collection');
+     46|     return value;
+     47|   } catch (error) { throw new Error(`${where}: ${error instanceof Erro…
+       |                           ^
+     48| }
+     49| function parse(text: string, where: string): unknown {
+ ❯ content/rabakz/scripts/facts-io.ts:71:19
+ ❯ jsonl content/rabakz/scripts/facts-io.ts:68:45
+ ❯ readFacts content/rabakz/scripts/facts-io.ts:87:356
+ ❯ loadGraph content/rabakz/scripts/facts/load.ts:28:22
+ ❯ writeAudit content/rabakz/scripts/facts/audit.ts:38:17
+ ❯ content/rabakz/scripts/facts/review.test.ts:187:24
+
+Caused by: Error: invalid shape: fetchedAt
+ ❯ field content/rabakz/scripts/facts-io.ts:12:29
+ ❯ content/rabakz/scripts/facts-io.ts:34:64
+ ❯ content/rabakz/scripts/facts-io.ts:32:52
+ ❯ field content/rabakz/scripts/facts-io.ts:12:8
+ ❯ fact content/rabakz/scripts/facts-io.ts:32:3
+ ❯ guarded content/rabakz/scripts/facts-io.ts:45:10
+ ❯ content/rabakz/scripts/facts-io.ts:71:19
+ ❯ jsonl content/rabakz/scripts/facts-io.ts:68:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > runs audit CLI with refetch, today and HTTP fixtures, and stats with an explicit bank and date
+AssertionError: expected 'Rabakz question bank\n\nCategory     …' to contain 'Questions with factId: 1; without fac…'
+
+- Expected
++ Received
+
+- Questions with factId: 1; without factId: 2734
++ Rabakz question bank
++
++ Category                         easy     medium       hard    general  singapore    picture      total
++ arts-and-literature                56         85         51        192          0          0        192
++ film-and-tv                       107         79         54        240          0          0        240
++ games-comics-and-anime            106         54         77        237          0          0        237
++ general-knowledge                 134         99         40        272          1          0        273
++ geography                          89        126         61        274          2         20        276
++ history                            74        148         83        302          3          0        305
++ music                              92         94         63        249          0          9        249
++ science-and-nature                101        136         88        325          0         15        325
++ singapore-arts-and-sport            9         23         15          0         47          0         47
++ singapore-food                     22         27         18          0         67         10         67
++ singapore-history                  10         17         23          0         50          0         50
++ singapore-life                     25         23          8          0         56          5         56
++ singapore-nature                   12         20         19          0         51          5         51
++ singapore-places                   22         24         18          0         64         10         64
++ sport                              42         44         17        103          0          0        103
++ technology                         60         85         55        200          0          0        200
++ All                               961       1084        690       2394        341         74       2735
++
++ By type: multiple choice 2661, true or false 0, picture 74
++ Written for Kaki Arcade: 393. From datasets: 2342.
++   Open Trivia Database (CC BY-SA 4.0): 2342
++   Diego Delso (CC BY-SA 4.0): 1
++   Basile Morin (CC BY-SA 4.0): 1
++   Inkwina (CC BY-SA 3.0): 1
++   Uwe Aranas (CC BY-SA 3.0): 1
++   Mike Peel (CC BY-SA 4.0): 1
++   Johan Jönsson (Julle) (CC BY-SA 4.0): 1
++   Mustang Joe (CC0 1.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   Basile Morin (CC BY-SA 4.0): 1
++   Takeaway (CC BY-SA 3.0): 1
++   JaventheAlderick (CC BY-SA 4.0): 1
++   PattayaPatrol (CC BY-SA 4.0): 1
++   Jpatokal (CC BY-SA 3.0): 1
++   Deoma12 (CC BY-SA 4.0): 1
++   Dekcuf (CC BY-SA 2.0): 1
++   Orderinchaos (CC BY-SA 4.0): 1
++   Exdintary (CC BY-SA 4.0): 1
++   ProjectManhattan (CC0 1.0): 1
++   ProjectManhattan (CC BY-SA 3.0): 1
++   Timothy A. Gonsalves (CC BY-SA 4.0): 1
++   Rohitjahnavi (CC BY-SA 4.0): 1
++   Andrew Thomas (CC BY-SA 2.0): 1
++   Carlos Delgado (CC BY-SA 4.0): 1
++   Lip Kee (CC BY-SA 2.0): 1
++   ProjectManhattan (CC BY-SA 3.0): 1
++   Basile Morin (CC BY-SA 4.0): 1
++   Terence Ong (CC BY 2.5): 1
++   Yuqiao (CC BY 4.0): 1
++   Getfunky Paris (CC BY 2.0): 1
++   Matthew T Rader (CC BY-SA 4.0): 1
++   Velatrix (CC0 1.0): 1
++   BennyG3255 (CC BY-SA 4.0): 1
++   Ank Kumar (CC BY-SA 4.0): 1
++   MHoser (CC BY-SA 4.0): 1
++   William Warby (CC BY 2.0): 1
++   Morhaf Kamal Aljanee (CC BY-SA 3.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   Dosseman (CC BY-SA 4.0): 1
++   Jakub Hałun (CC BY-SA 4.0): 1
++   Romain Guy (CC0 1.0): 1
++   Dietmar Rabich (CC BY-SA 4.0): 1
++   Tuxyso (CC BY-SA 3.0): 1
++   Sumit Surai (CC BY-SA 4.0): 1
++   Diliff (CC BY-SA 3.0): 1
++   Frank Schulenburg (CC BY-SA 4.0): 1
++   Donatas Dabravolskas (CC BY-SA 4.0): 1
++   Giles Laurent (CC BY-SA 4.0): 1
++   Sergei Gussev (CC BY 2.0): 1
++   Gzen92 (CC BY-SA 4.0): 1
++   Mathias Appel (CC0 1.0): 1
++   Byrdyak (CC BY-SA 4.0): 1
++   Dietmar Rabich (CC BY-SA 4.0): 1
++   Timothy Akolamazima (CC BY-SA 4.0): 1
++   Christopher Michel (CC BY 2.0): 1
++   Giles Laurent (CC BY-SA 4.0): 1
++   M.S Dulan De Silva (CC BY-SA 4.0): 1
++   Diego Delso (CC BY-SA 4.0): 1
++   George Chernilevsky (CC BY 4.0): 1
++   Isiwal (CC BY-SA 4.0): 1
++   geoff mckay (CC BY 2.0): 1
++   NASA / JPL-Caltech / SSI / Cornell (Public domain): 1
++   NASA, ESA, J. Nichols (Public domain): 1
++   NASA (Public domain): 1
++   Unknown author; released by Smithsonian (CC0 1.0): 1
++   Yamaha Corporation (CC BY-SA 4.0): 1
++   Jonathanischoice (CC BY 4.0): 1
++   Uberprutser (CC BY-SA 3.0): 1
++   TR001 (CC BY-SA 3.0): 1
++   Photo: © Copyright Steinway & Sons (CC BY-SA 3.0): 1
++   William Murphy (CC BY-SA 2.0): 1
++   Naveed.yzi (CC BY-SA 4.0): 1
++   Glenn Francis (CC BY-SA 4.0): 1
++   Terence (CC BY 2.5): 1
++
++ True-or-false answers: True 0, False 0 (shown in the fixed order True, False)
++ Four-option answers by source position: 2495 / 77 / 90 / 73 (not a fault: the game shuffles these)
++ Pictures: 74 file(s), 6450257 bytes, largest 149709
++
++ Launch sizes (RZ-024)
++   Questions in total     2735 of 1500  met
++   Singapore pack          341 of 200   met
++   Picture questions        74 of 60    met
++
++ All chunks together: 756169 bytes uncompressed, 38% of the 2 MB match budget (RZ-020) before pictures.
++ Every launch size is met.
++
++ Warnings: 36
++   warning  arts-and-literature.json otdb-4b981424556e  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-25ec80ba080a; check it is not the same question reworded
++   warning  games-comics-and-anime.json otdb-3402c52b38cd  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-25ec80ba080a; check it is not the same question reworded
++   warning  games-comics-and-anime.json otdb-de37e2d83a82  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-aace7fa2b904; check it is not the same question reworded
++   warning  general-knowledge.json otdb-7110fa7818c1  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-f0776808f631; check it is not the same question reworded
++   warning  general-knowledge.json otdb-73fd72d9361b  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-3968167a7754; check it is not the same question reworded
++   warning  general-knowledge.json otdb-808724a5320e  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-8456f5396c1b; check it is not the same question reworded
++   warning  general-knowledge.json otdb-a20af116451e  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-a10c008955b0; check it is not the same question reworded
++   warning  geography.json otdb-0aafdc12f389  [same-options] has the same options and the same correct answer as geography.json otdb-071336e6887d; check it is not the same question reworded
++   warning  geography.json otdb-3ae1b722585a  [same-options] has the same options and the same correct answer as geography.json otdb-071336e6887d; check it is not the same question reworded
++   warning  geography.json otdb-4f7c5caf2481  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-3968167a7754; check it is not the same question reworded
++   warning  geography.json otdb-aef1275d0747  [same-options] has the same options and the same correct answer as geography.json otdb-550b26b4b24c; check it is not the same question reworded
++   warning  geography.json pic-0031  [picture] Attribution may identify the answer; keep this credit hidden until reveal. Full attribution remains on /credits.
++   warning  history.json otdb-9ef8297eeb04  [same-options] has the same options and the same correct answer as geography.json otdb-c97f0aef161b; check it is not the same question reworded
++   warning  music.json otdb-4b83689b6dbb  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-968421a9a705; check it is not the same question reworded
++   warning  music.json otdb-4dc3550433fb  [same-options] has the same options and the same correct answer as music.json otdb-31b4c750e825; check it is not the same question reworded
++   warning  science-and-nature.json otdb-1c2dac989d1d  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-3b22d0538f9d; check it is not the same question reworded
++   warning  science-and-nature.json otdb-38fa74ce0106  [same-options] has the same options and the same correct answer as geography.json otdb-c97f0aef161b; check it is not the same question reworded
++   warning  science-and-nature.json otdb-66b9fa45831e  [same-options] has the same options and the same correct answer as science-and-nature.json otdb-19d71d76e1d0; check it is not the same question reworded
++   warning  science-and-nature.json otdb-731f5cfae88e  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-48e5af9c4f7b; check it is not the same question reworded
++   warning  science-and-nature.json otdb-99cc3f74629e  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-0a7518653276; check it is not the same question reworded
++   warning  science-and-nature.json otdb-9cf07e6fb174  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-b20dba5cdb44; check it is not the same question reworded
++   warning  science-and-nature.json otdb-ae1fe4190fb8  [same-options] has the same options and the same correct answer as geography.json otdb-591457930e7f; check it is not the same question reworded
++   warning  science-and-nature.json otdb-b95547150702  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-f0776808f631; check it is not the same question reworded
++   warning  science-and-nature.json otdb-bbccccd620de  [same-options] has the same options and the same correct answer as geography.json otdb-9a09628ac696; check it is not the same question reworded
++   warning  science-and-nature.json otdb-d03a22bf8e23  [same-options] has the same options and the same correct answer as geography.json otdb-591457930e7f; check it is not the same question reworded
++   warning  science-and-nature.json otdb-d1e17706b546  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-d225422d07ec; check it is not the same question reworded
++   warning  science-and-nature.json otdb-fbafe7453487  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-f0776808f631; check it is not the same question reworded
++   warning  science-and-nature.json otdb-fbba0b62029c  [same-options] has the same options and the same correct answer as geography.json otdb-886c2570a23f; check it is not the same question reworded
++   warning  singapore-life.json sg-life-0001  [same-options] has the same options and the same correct answer as science-and-nature.json otdb-8eb6b812f677; check it is not the same question reworded
++   warning  singapore-life.json sg-life-0006  [same-options] has the same options and the same correct answer as film-and-tv.json otdb-99ebbe939811; check it is not the same question reworded
++   warning  singapore-places.json sg-place-0010  [same-options] has the same options and the same correct answer as general-knowledge.json otdb-303267241af0; check it is not the same question reworded
++   warning  sport.json otdb-ac465ff63a87  [same-options] has the same options and the same correct answer as geography.json otdb-591457930e7f; check it is not the same question reworded
++   warning  sport.json otdb-de1fd215c2fb  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-8aab9a173e07; check it is not the same question reworded
++   warning  technology.json otdb-3e0f9b37a617  [same-options] has the same options and the same correct answer as arts-and-literature.json otdb-8456f5396c1b; check it is not the same question reworded
++   warning  technology.json otdb-62b37fbcb4ba  [same-options] has the same options and the same correct answer as games-comics-and-anime.json otdb-7804b095251f; check it is not the same question reworded
++   warning  src/questions  [entity-overuse] ["singapore-places","kaki:sentosa"] used by 4 questions (cap 3)
++
++ Fact registry (RZ-027, RZ-036)
++ Facts in arts-and-literature: 0
++ Facts in film-and-tv: 0
++ Facts in games-comics-and-anime: 0
++ Facts in general-knowledge: 2
++ Facts in geography: 23
++ Facts in history: 4
++ Facts in music: 0
++ Facts in science-and-nature: 16
++ Facts in singapore-arts-and-sport: 41
++ Facts in singapore-food: 66
++ Facts in singapore-history: 41
++ Facts in singapore-life: 43
++ Facts in singapore-nature: 38
++ Facts in singapore-places: 56
++ Facts in sport: 0
++ Facts in technology: 0
++ Questions with factId: 330; without factId: 2405
++ Facts with tier-1 source: 1/330 (0.3%)
++ Base questions: 2734; post-base questions: 1
++ Volatile facts due in next 90 days (2026-11-23 to 2027-02-21, inclusive): 0
++
+
+ ❯ content/rabakz/scripts/facts/review.test.ts:197:50
+    195|   expect(existsSync(join(dir, 'review/audit-2026-11-23.json'))).toBe(t…
+    196|   const cli = spawnSync(process.execPath, ['--import', join(root, 'scr…
+    197|   expect(cli.status).toBe(0); expect(cli.stdout).toContain('Questions …
+       |                                                  ^
+    198| });
+    199|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > uses the shared redirect-safe fetch during audit and records its final URL
+Error: Missing source
+ ❯ content/rabakz/scripts/facts/review.test.ts:214:113
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  6 failed | 180 passed (186)
+   Start at  22:18:31
+   Duration  11.31s (transform 261ms, setup 0ms, import 827ms, tests 14.46s, environment 0ms)
+
+
+EXIT_CODE=1

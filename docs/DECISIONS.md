@@ -2702,3 +2702,33 @@ Settled at the same time:
 Options: write `factId` into the base files (an edit to files RZ-036 protects, though it does not change the built bank), or a separate link file (chosen). Picture questions ("Which food is shown?") test recognising an image, not a fact; they are linked only when the picture names a fact-shaped thing (a dish, a species, a place) as `depicts`-style knowledge, otherwise left unlinked (a warning only, D-502).
 
 **D-517 · 2026-11-24 · Claude, integrator (D-345; amends D-515's wording)** (RZ-029; R-29) — The reviewer name may not equal the batch's writer or any model that gave a machine verdict in that batch (entailment, corroboration, distractors, blind-solve). Earlier `human-review` lines are not machine verdicts, so Randy can record review-queue verdicts and the sample under his own name. Recording a sample row is refused only when that same sheet row was already recorded (matched through `sampleQuestion`); a human-review line written earlier on the same candidate for the review queue does not block it. Every fetch the tools make (source pages, Wikidata claims, Wikidata search) uses `redirect: 'manual'`. Wikidata endpoints follow no redirect at all: a 3xx is a fault.
+
+**D-518 · 2026-11-24 · Claude, integrator (D-345; R-28 round 1 read)** (RZ-028; R-28) — Light facts must use real-world nodes. In R-28 round 1, 287 of the 327 facts had a subject made up for that one question ("Stamford Raffles landing in Singapore", "East-West Line map colour", "Second Link Singapore end"), and 472 of the 507 entities were used once. Such nodes never meet a later candidate's resolved entities, so the graph check cannot catch a repeat. Rules:
+- **Subject and object are things that exist on their own:** a person, place, dish, species, organisation, line, building, work, named event, or a year or number value.
+- **The meaning goes in the relation.** "East-West Line | colour | Green", "Ang Peng Siong | sport | Swimming", "Second Link | connects-to | Tuas".
+- **A named event may be a node** when it has its own name (for example "Founding of modern Singapore").
+- **A question that cannot be put as one such triple stays unlinked,** with the reason (D-502).
+- **Picture questions keep `depicts` from a photograph node** (D-516); that records the object's use for caps and coverage only.
+Options: accept round 1 (graph useless against the base), n-ary facts with qualifiers (a schema change for little gain at this size), real nodes with a meaning-bearing relation (chosen).
+
+**D-519 · 2026-11-24 · Claude, integrator (D-345; R-28 code review)** (RZ-028; R-28) — `facts:resolve-entities` rules:
+- **Searches** ask for up to 50 results. A truncated result (`search-continue`) goes to review.
+- **The rule** is "exactly one exact label or alias match whose description fits the entity's type", so Canberra resolves to Q3114 (the capital), and an electoral division or an aircraft of the same name does not block it.
+- **Never accepted, for any type:** a description naming a Wikimedia meta item (disambiguation page, list, category, template, family name, given name). Type `other` always goes to review.
+- **Merges:** a replacement that lands on a QID already used by another entity, or by another replacement, is a merge. It goes to review and is never applied silently.
+- **The rewritten registry is checked with the build's fact validation before it is written.** Any new error or self-loop refuses the write.
+- **The rewrite touches entity ids only.** Fact ids and links never change, and question files are never written.
+- **A run that changes nothing writes nothing.** A run whose every fetch failed exits non-zero.
+Options for the match rule: "unique exact, then type" (D-504's own Canberra example never resolves), or "unique exact that fits the type" (chosen).
+
+**D-520 · 2026-11-24 · Claude, integrator (D-345; R-28 live resolve)** (RZ-028; R-28) — Results of the live `facts:resolve-entities` runs:
+- **Back-off fix.** Wikidata answered 429 (too many requests) to most calls at 1 request a second. The integrator added back-off at merge (`resolve.ts`): it honours Retry-After, otherwise waits 5, 10 and 15 s, and gives up after four attempts. Two new tests cover it.
+- **What resolved.** Two runs resolved 72 of the 414 base entities to Wikidata ids. The integrator read every replacement against its Wikidata description and found four wrong matches:
+  - Christ the Redeemer, matched to a bust in the Met;
+  - Clownfish, matched to a fictional Minecraft species;
+  - Uluru, matched to the national park;
+  - William Farquhar, matched to an unrelated peerage entry.
+  These four were reverted to `kaki:` ids, as recorded in `review/base-entities-integrator.json`, which leaves 68 accepted.
+- **Left for a person.** 342 entities stay `kaki:` and are listed in `review/base-entities.json`: 240 ambiguous or unmatched, 59 truncated searches, 43 malformed or rate-limited responses.
+- **Conclusion.** The type check alone is not enough. Every future resolve run's replacements are read by a person before commit, as was done here. Options: accept the tool's output (four wrong nodes out of 72), stricter keyword rules per type (still brittle), a human read of each run (chosen).
+- **Not needed for correctness.** Because intake reuses entities through labels and aliases, a `kaki:` node still meets a later candidate that uses the same name. The remaining entities can be resolved in later batches.

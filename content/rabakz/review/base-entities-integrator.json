@@ -1,0 +1,9 @@
+{
+  "note": "Integrator review of the live facts:resolve-entities runs, 2026-11-24 (D-520). Four automatic matches were wrong and were reverted to kaki: ids; every other replacement was read and kept.",
+  "rejected": [
+    {"entity": "kaki:christ-the-redeemer", "rejectedMatch": "wd:Q116373866", "reason": "a bust at the Metropolitan Museum of Art, not the Rio statue"},
+    {"entity": "kaki:clownfish", "rejectedMatch": "wd:Q114353585", "reason": "'Tropical Fish', a fictional Minecraft species"},
+    {"entity": "kaki:uluru", "rejectedMatch": "wd:Q21935946", "reason": "the national park, not the rock"},
+    {"entity": "kaki:william-farquhar", "rejectedMatch": "wd:Q76008302", "reason": "an unrelated Peerage entry, not the Resident of Singapore"}
+  ]
+}

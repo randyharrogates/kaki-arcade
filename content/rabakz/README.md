@@ -243,8 +243,8 @@ source tests only.
 
 Authoring tools implement RZ-028. Run from this package using `pnpm facts:<command>`;
 append `--json` for machine-readable output. They never run in the build or Vite.
-The current base bank has no graph mappings until R-28; empty coverage and an explanation
-with `fact: null` are expected for unmapped questions. Similarity searches every question,
+Base originals have light graph mappings through `base-links.json`; explanations return
+`fact: null` for questions listed as unlinked in `review/base-facts.json`. Similarity searches every question,
 including OTDB, independently of graph coverage.
 
 | Command | Example | Result |
@@ -407,3 +407,34 @@ Present malformed Wikidata claim properties are fetch faults; absent properties 
 no claim. A sample recording is unique by `sampleQuestion`; queue human reviews do
 not block it. Reviewer names must differ from the writer and machine verdict models,
 but may match earlier human-review names (D-517).
+
+## Base light facts (R-28; D-502, D-504, D-516)
+
+`facts/base-links.json` is an optional object mapping a manifest question id to an existing
+fact id. An absent file, blank file or `{}` means no links. `base-link-bad` is an error for an id outside
+the manifest or a non-string/unknown fact; `base-link-double` is an error when a linked
+question also declares `factId`. Build checks and graph reports use a link exactly as they
+use `factId`, including base exemptions and inverse/variant checks. Links and facts never
+enter chunks. Base question files remain byte-for-byte unchanged.
+
+Base originals have unsourced light triples transcribed from their keyed assertions. They
+are not new verification verdicts. Each linked fact is `base-<questionId>`. Relations added
+for this back-fill require at least two base questions; singleton relations and generic
+picture recognition remain unlinked. Named dishes, taxa, places and astronomical bodies
+in pictures use a photograph node with `depicts`. `review/base-facts.json` records coverage,
+unlinked reasons and every base repeat/conflict with both prompts and answers for Randy.
+
+`pnpm facts:resolve-entities [--dry-run]` searches Wikidata for every `kaki:` node using the
+committed resolver and shared polite fetch. It deliberately bypasses local name matches.
+Only one exact label-or-alias candidate with a compatible description is accepted; label
+matches do not override another exact alias. Unknown descriptions or specific types without a safe description match require
+review; `other` accepts any non-empty description. Ambiguous, unmatched, conflicting-type and failed searches retain their local ids;
+`review/base-entities.json` records every candidate and the reason. Existing canonical
+nodes merge compatible aliases. The pure rewrite updates entity references in facts and
+links, and matching post-base question factIds; a file containing base questions is never
+rewritten. All replacements are staged first, then atomically renamed per file, with
+rollback on a write failure. This is not a crash-safe multi-file database transaction.
+A dry run prints the same decisions without bank/review writes (the shared rate limiter
+still records request starts). This command uses the network only when explicitly run;
+tests use committed search recordings. The R-28 content stays `kaki:` until the integrator
+runs resolution; builds remain offline and deterministic.

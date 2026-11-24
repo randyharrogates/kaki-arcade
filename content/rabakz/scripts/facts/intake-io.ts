@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { buildBank } from '../../src/build';
 import type { SourceFile, SourceQuestion } from '../../src/schema';
 import { fetchSourcePage } from './source-page';
-import { approvedSource } from '../../src/facts';
+import { approvedSource, effectiveFactId } from '../../src/facts';
 import type { FactQuestion } from '../../src/facts';
 import { duplicateJsonKey } from '../../src/text';
 import { readInput, packagePaths } from '../io';
@@ -148,7 +148,7 @@ async function runIntakeSteps(input: unknown, options: IntakeOptions, dependenci
         const data = await fetchData(url); claims = typeof data === 'string' ? JSON.parse(data) as unknown : data;
       }
     } catch (e) { claimsError = String(e); }
-    const priorFact = proposed && working.registry.facts.find((f) => f.verdicts === options.batch && JSON.stringify({ s: f.s, p: f.p, o: f.o }) === JSON.stringify({ s: proposed.s, p: proposed.p, o: proposed.o }) && !working.questions.some((q) => q.factId === f.id));
+    const priorFact = proposed && working.registry.facts.find((f) => f.verdicts === options.batch && JSON.stringify({ s: f.s, p: f.p, o: f.o }) === JSON.stringify({ s: proposed.s, p: proposed.p, o: proposed.o }) && !working.questions.some((q) => effectiveFactId(q, working.registry) === f.id));
     const evaluationGraph = priorFact ? { ...working, registry: { ...working.registry, facts: working.registry.facts.filter((f) => f !== priorFact) } } : working;
     const observation = { pages, claims, ...(claimsError ? { claimsError } : {}), similarity };
     observations.set(c.candidateId, observation);

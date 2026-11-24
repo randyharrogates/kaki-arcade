@@ -1,0 +1,492 @@
+22:37  5 users, load averages: 4.83 6.82 6.52
+Command: ['pnpm', 'exec', 'vitest', 'run', 'content/rabakz/scripts/facts/base-links.test.ts', 'content/rabakz/scripts/facts.test.ts', 'content/rabakz/scripts/facts/graph.test.ts', 'content/rabakz/src/validate.test.ts', 'content/rabakz/src/build.test.ts', 'content/rabakz/scripts/build.test.ts', '--exclude', '**/*.dom.test.ts']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/base-links.test.ts (6 tests | 3 failed) 413ms
+   × uses links for base exemptions, variants, object typing, repeats and conflicts 5ms
+   × makes every graph report equivalent to an explicit factId, without mutating the question 1ms
+   × partitions all 392 originals and keeps every new relation shared by at least two questions 11ms
+ ❯ content/rabakz/scripts/facts/graph.test.ts (10 tests | 3 failed) 12ms
+   × canonicalises ids, labels, aliases and Unicode spacing; returns question ids 6ms
+   × returns all question ids on direct and inverse records of an existing fact 0ms
+   × folds accents and apostrophes, lists ambiguous ids and excludes duplicate answer nodes 1ms
+ ❯ content/rabakz/scripts/facts.test.ts (29 tests | 12 failed) 693ms
+     × allows an unsourced base fact and base questions without a fact 5ms
+     × exempts base facts from volatile dates but enforces valid dates for new facts 1ms
+     × warns for base-vs-base repeats and errors for base-vs-new repeats 1ms
+     × checks fact conflicts by manifest membership and skips many-valued relations 1ms
+     × does not exempt an unused fact, even when every bank question is base 1ms
+     × permits deliberate inverse variants, but rejects unknown, self and different-fact targets 1ms
+     × accepts independent tier 2 domains, rejects subdomains as corroboration and forged tiers 1ms
+     × exempts base facts entirely, and revokes exemption with one new reference 1ms
+     × counts BBC domains as one organisation 0ms
+     × finds Australia capital Canberra versus Sydney capital-of Australia in either order 0ms
+     × compares normalised values ignoring kind for repeats and conflicts 0ms
+   × rejects an entity object whose type differs from objectType 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > base protection (D-502, RZ-036) > allows an unsourced base fact and base questions without a fact
+AssertionError: expected [ { rule: 'relation-unknown', …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++ ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:33:77
+     31|   });
+     32|   it('allows an unsourced base fact and base questions without a fact'…
+     33|     expect(check([q('base', 'test'), q('unmapped')], ['base', 'unmappe…
+       |                                                                             ^
+     34|     expect(check([q('base', 'test')], [])).toContainEqual(expect.objec…
+     35|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > base protection (D-502, RZ-036) > exempts base facts from volatile dates but enforces valid dates for new facts
+AssertionError: expected [ { rule: 'relation-unknown', …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation tallest-building",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++ ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:38:60
+     36|   it('exempts base facts from volatile dates but enforces valid dates …
+     37|     const volatile = { ...registry, facts: [{ ...f, p: 'tallest-buildi…
+     38|     expect(check([q('base', 'test')], ['base'], volatile)).toEqual([]);
+       |                                                            ^
+     39|     expect(check([q('new', 'test')], [], volatile).map((p) => p.rule))…
+     40|     const sourced = readFacts(join(root, 'fixtures', 'bad-facts', 'fac…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > base protection (D-502, RZ-036) > warns for base-vs-base repeats and errors for base-vs-new repeats
+AssertionError: expected [ …(2) ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+    {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++   {
++     "file": "tests.json",
++     "message": "same fact as a without variantOf",
+      "question": "b",
+      "rule": "fact-repeat",
+      "severity": "warning",
+    },
+  ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:48:37
+     46|   it('warns for base-vs-base repeats and errors for base-vs-new repeat…
+     47|     const bank = [q('a', 'test'), q('b', 'test')];
+     48|     expect(check(bank, ['a', 'b'])).toEqual([expect.objectContaining({…
+       |                                     ^
+     49|     expect(check(bank, ['a'])).toContainEqual(expect.objectContaining(…
+     50|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > base protection (D-502, RZ-036) > checks fact conflicts by manifest membership and skips many-valued relations
+AssertionError: expected [ …(3) ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+    {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++   {
++     "file": "facts/facts.jsonl other",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++   {
++     "file": "facts/facts.jsonl other",
++     "message": "different object from test for the same subject and relation",
+      "rule": "fact-conflict",
+      "severity": "warning",
+    },
+  ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:55:40
+     53|     const r = { ...registry, facts: [f, other] };
+     54|     const bank = [q('a', 'test'), q('b', 'other')];
+     55|     expect(check(bank, ['a', 'b'], r)).toEqual([expect.objectContainin…
+       |                                        ^
+     56|     expect(check(bank, ['a'], r)).toContainEqual(expect.objectContaini…
+     57|     const capital = r.relations.capital;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > base protection (D-502, RZ-036) > does not exempt an unused fact, even when every bank question is base
+AssertionError: expected [ { rule: 'fact-orphan', …(3) }, …(2) ] to deeply equal [ ObjectContaining{…}, …(1) ]
+
+- Expected
++ Received
+
+@@ -4,9 +4,17 @@
+      "message": "no question uses this fact",
+      "rule": "fact-orphan",
+      "severity": "warning",
+    },
+    {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++   {
++     "file": "facts/facts.jsonl test",
++     "message": "needs a quoted approved source, checkedAt, fetchedAt and page sha256",
+      "rule": "fact-unsourced",
+      "severity": "error",
+    },
+  ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:68:42
+     66|   });
+     67|   it('does not exempt an unused fact, even when every bank question is…
+     68|     expect(check([q('base')], ['base'])).toEqual([
+       |                                          ^
+     69|       expect.objectContaining({ rule: 'fact-orphan', severity: 'warnin…
+     70|       expect.objectContaining({ rule: 'fact-unsourced', severity: 'err…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > base protection (D-502, RZ-036) > permits deliberate inverse variants, but rejects unknown, self and different-fact targets
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "tests.json",
++     "message": "variantOf must name another question on the same fact or its inverse",
++     "question": "b",
++     "rule": "fact-variant-bad",
++     "severity": "error",
++   },
++   {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++   {
++     "file": "facts/facts.jsonl inverse",
++     "message": "unknown relation capital-of",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++ ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:76:94
+     74|     const inverse: Fact = { ...f, id: 'inverse', s: 'kaki:b', p: 'capi…
+     75|     const r = { ...registry, facts: [f, inverse] };
+     76|     expect(check([q('a', 'test'), { ...q('b', 'inverse'), variantOf: '…
+       |                                                                                              ^
+     77|     for (const variantOf of ['missing', 'a']) {
+     78|       expect(check([{ ...q('a', 'test'), variantOf }], ['a'])).toConta…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > source approval > accepts independent tier 2 domains, rejects subdomains as corroboration and forged tiers
+AssertionError: expected [ { rule: 'relation-unknown', …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++ ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:95:77
+     93|     const source = { url: 'https://en.wikipedia.org/wiki/Test', quote:…
+     94|     const run = (sources: Fact['sources']) => check([q('new', 'test')]…
+     95|     expect(run([source, { ...source, url: 'https://www.bbc.co.uk/test'…
+       |                                                                             ^
+     96|     expect(run([source, { ...source, url: 'https://fr.wikipedia.org/wi…
+     97|     expect(run([{ ...source, tier: 1 }]).map((p) => p.rule)).toEqual([…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > round 2 registry rules (D-506, D-507) > exempts base facts entirely, and revokes exemption with one new reference
+AssertionError: expected [ { rule: 'relation-unknown', …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++ ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:184:55
+    182|     for (const sources of [[source], [{ ...source, quote: '' }]]) {
+    183|       const r = { ...registry, facts: [{ ...f, checkedAt: '2026-11-24'…
+    184|       expect(check([q('base', 'test')], ['base'], r)).toEqual([]);
+       |                                                       ^
+    185|       const errors = check([q('base', 'test'), q('new', 'test')], ['ba…
+    186|       expect(errors).toContainEqual(expect.objectContaining({ rule: 'f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > round 2 registry rules (D-506, D-507) > counts BBC domains as one organisation
+AssertionError: expected [ 'relation-unknown', 'fact-tier' ] to deeply equal [ 'fact-tier' ]
+
+- Expected
++ Received
+
+  [
++   "relation-unknown",
+    "fact-tier",
+  ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:192:132
+    190|   it('counts BBC domains as one organisation', () => {
+    191|     const sources = ['https://bbc.com/test', 'https://bbc.co.uk/test']…
+    192|     expect(check([q('new', 'test')], [], { ...registry, facts: [{ ...f…
+       |                                                                                                                                    ^
+    193|   });
+    194|   it('finds Australia capital Canberra versus Sydney capital-of Austra…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > round 2 registry rules (D-506, D-507) > finds Australia capital Canberra versus Sydney capital-of Australia in either order
+AssertionError: expected [ …(3) ] to deep equally contain ObjectContaining{…}
+
+- Expected:
+ObjectContaining {
+  "rule": "fact-conflict",
+  "severity": "error",
+}
+
++ Received:
+[
+  {
+    "file": "facts/facts.jsonl test",
+    "message": "unknown relation capital",
+    "rule": "relation-unknown",
+    "severity": "error",
+  },
+  {
+    "file": "facts/facts.jsonl sydney",
+    "message": "unknown relation capital-of",
+    "rule": "relation-unknown",
+    "severity": "error",
+  },
+  {
+    "file": "facts/facts.jsonl sydney",
+    "message": "needs a quoted approved source, checkedAt, fetchedAt and page sha256",
+    "rule": "fact-unsourced",
+    "severity": "error",
+  },
+]
+
+ ❯ content/rabakz/scripts/facts.test.ts:197:96
+    195|     const sydney: Fact = { ...f, id: 'sydney', s: 'kaki:c', p: 'capita…
+    196|     for (const facts of [[f, sydney], [sydney, f]]) {
+    197|       expect(check([q('base', 'test'), q('new', 'sydney')], ['base'], …
+       |                                                                                                ^
+    198|     }
+    199|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > round 2 registry rules (D-506, D-507) > compares normalised values ignoring kind for repeats and conflicts
+AssertionError: expected [ 'relation-unknown', …(2) ] to deeply equal [ 'fact-object-type', 'fact-repeat' ]
+
+- Expected
++ Received
+
+  [
+-   "fact-object-type",
++   "relation-unknown",
++   "relation-unknown",
+    "fact-repeat",
+  ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:204:39
+    202|     const b: Fact = { ...a, id: 'other', o: { value: ' １９６５ ', kind: '…
+    203|     const errors = check([q('a', 'test'), q('b', 'other')], ['a', 'b']…
+    204|     expect(errors.map((p) => p.rule)).toEqual(['fact-object-type', 'fa…
+       |                                       ^
+    205|     expect(errors[1]?.severity).toBe('warning');
+    206|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/18]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > rejects an entity object whose type differs from objectType
+AssertionError: expected [ { rule: 'relation-unknown', …(3) } ] to deeply equal [ ObjectContaining{…} ]
+
+- Expected
++ Received
+
+  [
+    {
+-     "rule": "fact-object-type",
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
+      "severity": "error",
+    },
+  ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:241:109
+    239|
+    240| it('rejects an entity object whose type differs from objectType', () =…
+    241|   expect(check([q('base', 'test')], ['base'], { ...registry, facts: [{…
+       |                                                                                                             ^
+    242| });
+    243|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/18]⎯
+
+ FAIL  content/rabakz/scripts/facts/base-links.test.ts > uses links for base exemptions, variants, object typing, repeats and conflicts
+AssertionError: expected [ { rule: 'relation-unknown', …(3) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "file": "facts/facts.jsonl test",
++     "message": "unknown relation capital",
++     "rule": "relation-unknown",
++     "severity": "error",
++   },
++ ]
+
+ ❯ content/rabakz/scripts/facts/base-links.test.ts:35:65
+     33| });
+     34| it('uses links for base exemptions, variants, object typing, repeats a…
+     35|   expect(validateFacts([question], registry, manifest, sha256)).toEqua…
+       |                                                                 ^
+     36|   const bank = [question, { ...question, id: 'other', variantOf: 'base…
+     37|   const r = { ...registry, baseLinks: { base: 'test', other: 'test' } …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/18]⎯
+
+ FAIL  content/rabakz/scripts/facts/base-links.test.ts > makes every graph report equivalent to an explicit factId, without mutating the question
+Error: Unknown relation: capital
+ ❯ checkFact content/rabakz/scripts/facts/graph.ts:44:24
+     42|   const s = canonical(subject, graph);
+     43|   const declared = graph.registry.relations[relation];
+     44|   if (!declared) throw new Error(`Unknown relation: ${relation}`);
+       |                        ^
+     45|   const valueRelation = declared.valueKind !== undefined || (typeof de…
+     46|   const o = valueRelation ? optionKey(object) : canonical(object, grap…
+ ❯ content/rabakz/scripts/facts/base-links.test.ts:48:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/18]⎯
+
+ FAIL  content/rabakz/scripts/facts/base-links.test.ts > partitions all 392 originals and keeps every new relation shared by at least two questions
+AssertionError: expected [ …(278) ] to have a length of 327 but got 278
+
+- Expected
++ Received
+
+- 327
++ 278
+
+ ❯ content/rabakz/scripts/facts/base-links.test.ts:79:54
+     77|   const report = JSON.parse(readFileSync(join(root, 'review/base-facts…
+     78|   const links = Object.entries(r.baseLinks ?? {});
+     79|   expect(originals).toHaveLength(392); expect(links).toHaveLength(327);
+       |                                                      ^
+     80|   expect(report.unlinked).toHaveLength(65);
+     81|   expect([...links.map(([q]) => q), ...report.unlinked.map((u) => u.qu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/18]⎯
+
+ FAIL  content/rabakz/scripts/facts/graph.test.ts > canonicalises ids, labels, aliases and Unicode spacing; returns question ids
+Error: Unknown relation: capital
+ ❯ checkFact content/rabakz/scripts/facts/graph.ts:44:24
+     42|   const s = canonical(subject, graph);
+     43|   const declared = graph.registry.relations[relation];
+     44|   if (!declared) throw new Error(`Unknown relation: ${relation}`);
+       |                        ^
+     45|   const valueRelation = declared.valueKind !== undefined || (typeof de…
+     46|   const o = valueRelation ? optionKey(object) : canonical(object, grap…
+ ❯ content/rabakz/scripts/facts/graph.test.ts:16:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/18]⎯
+
+ FAIL  content/rabakz/scripts/facts/graph.test.ts > returns all question ids on direct and inverse records of an existing fact
+Error: Unknown relation: capital
+ ❯ checkFact content/rabakz/scripts/facts/graph.ts:44:24
+     42|   const s = canonical(subject, graph);
+     43|   const declared = graph.registry.relations[relation];
+     44|   if (!declared) throw new Error(`Unknown relation: ${relation}`);
+       |                        ^
+     45|   const valueRelation = declared.valueKind !== undefined || (typeof de…
+     46|   const o = valueRelation ? optionKey(object) : canonical(object, grap…
+ ❯ content/rabakz/scripts/facts/graph.test.ts:51:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/18]⎯
+
+ FAIL  content/rabakz/scripts/facts/graph.test.ts > folds accents and apostrophes, lists ambiguous ids and excludes duplicate answer nodes
+Error: Unknown relation: capital
+ ❯ checkFact content/rabakz/scripts/facts/graph.ts:44:24
+     42|   const s = canonical(subject, graph);
+     43|   const declared = graph.registry.relations[relation];
+     44|   if (!declared) throw new Error(`Unknown relation: ${relation}`);
+       |                        ^
+     45|   const valueRelation = declared.valueKind !== undefined || (typeof de…
+     46|   const o = valueRelation ? optionKey(object) : canonical(object, grap…
+ ❯ content/rabakz/scripts/facts/graph.test.ts:61:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/18]⎯
+
+
+ Test Files  3 failed | 3 passed (6)
+      Tests  18 failed | 143 passed (161)
+   Start at  22:37:41
+   Duration  4.32s (transform 346ms, setup 0ms, import 1.11s, tests 4.36s, environment 0ms)
+
+
+Exit code: 1

@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchSourcePage } from './source-page';
 import { optionKey } from '../../src/text';
-import { approvedSource, validateFacts } from '../../src/facts';
+import { approvedSource, validateFacts, effectiveFactId } from '../../src/facts';
 import type { BaseManifest } from '../../src/facts';
 import { readFacts } from '../facts-io';
 import { hash, fixtureFetch } from './intake-io';
@@ -30,7 +30,7 @@ export function audit(graph: Graph, manifest: BaseManifest, today: string) {
     }
   }
   return { today, overdue: graph.registry.facts.filter((f) => f.recheckBy && f.recheckBy < today).map((f) => ({ fact: f.id, recheckBy: f.recheckBy })),
-    conflicts, questions: graph.questions.filter((q) => q.factId && conflictFacts.has(q.factId)).map((q) => ({ question: q.id, fact: q.factId })),
+    conflicts, questions: graph.questions.flatMap((q) => { const fact = effectiveFactId(q, graph.registry); return fact && conflictFacts.has(fact) ? [{ question: q.id, fact }] : []; }),
     baseWarnings: diagnostics.filter((p) => p.severity === 'warning' && ['fact-repeat', 'fact-conflict'].includes(p.rule)) };
 }
 export async function writeAudit(bank: string, today: string, refetch: boolean, fixtures?: string, dependencies: { fetch?: Fetch; rate?: RateLimit } = {}) {
@@ -64,7 +64,7 @@ export function factStats(graph: Graph, manifest: BaseManifest, today: string): 
   const base = new Set(manifest.ids); const facts = graph.registry.facts;
   const end = new Date(today + 'T00:00:00Z'); end.setUTCDate(end.getUTCDate() + 90); const until = end.toISOString().slice(0, 10);
   const tier1 = facts.filter((f) => f.sources.some((s) => approvedSource(s.url, graph.registry.sources)?.tier === 1)).length;
-  const mapped = graph.questions.filter((q) => q.factId).length;
-  return '\nFact registry (RZ-027, RZ-036)\n' + [...new Set(graph.questions.map((q) => q.category))].sort().map((category) => `Facts in ${category}: ${String(new Set(graph.questions.filter((q) => q.category === category && q.factId).map((q) => q.factId)).size)}\n`).join('') +
+  const mapped = graph.questions.filter((q) => effectiveFactId(q, graph.registry)).length;
+  return '\nFact registry (RZ-027, RZ-036)\n' + [...new Set(graph.questions.map((q) => q.category))].sort().map((category) => `Facts in ${category}: ${String(new Set(graph.questions.filter((q) => q.category === category && effectiveFactId(q, graph.registry)).map((q) => effectiveFactId(q, graph.registry))).size)}\n`).join('') +
     `Questions with factId: ${String(mapped)}; without factId: ${String(graph.questions.length - mapped)}\nFacts with tier-1 source: ${String(tier1)}/${String(facts.length)} (${(facts.length ? tier1 / facts.length * 100 : 0).toFixed(1)}%)\nBase questions: ${String(graph.questions.filter((q) => base.has(q.id)).length)}; post-base questions: ${String(graph.questions.filter((q) => !base.has(q.id)).length)}\nVolatile facts due in next 90 days (${today} to ${until}, inclusive): ${String(facts.filter((f) => graph.registry.relations[f.p]?.volatile && f.recheckBy && f.recheckBy >= today && f.recheckBy <= until).length)}\n`;
 }

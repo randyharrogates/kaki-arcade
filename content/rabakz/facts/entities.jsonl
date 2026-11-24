@@ -1,0 +1,414 @@
+{"id":"kaki:2010-summer-youth-olympics","label":"2010 Summer Youth Olympics","aliases":[],"type":"event"}
+{"id":"kaki:african-elephant","label":"African elephant","aliases":[],"type":"species"}
+{"id":"kaki:ah-meng","label":"Ah Meng","aliases":[],"type":"other"}
+{"id":"kaki:ang-bao","label":"Ang bao","aliases":[],"type":"other"}
+{"id":"wd:Q4761866","label":"Ang Peng Siong","aliases":[],"type":"person"}
+{"id":"kaki:angklung","label":"Angklung","aliases":[],"type":"other"}
+{"id":"wd:Q43473","label":"Angkor Wat","aliases":[],"type":"place"}
+{"id":"wd:Q979014","label":"Angsana","aliases":[],"type":"species"}
+{"id":"wd:Q16122151","label":"Arab Street","aliases":[],"type":"place"}
+{"id":"wd:Q2744014","label":"ArtScience Museum","aliases":[],"type":"place"}
+{"id":"kaki:asean","label":"ASEAN","aliases":[],"type":"organisation"}
+{"id":"kaki:atas-singlish","label":"Atas (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:ayam-malay","label":"Ayam (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:badminton","label":"Badminton","aliases":[],"type":"other"}
+{"id":"wd:Q713466","label":"Bak chang","aliases":[],"type":"dish"}
+{"id":"wd:Q983160","label":"Bak kut teh","aliases":[],"type":"dish"}
+{"id":"kaki:bamboo","label":"Bamboo","aliases":[],"type":"species"}
+{"id":"kaki:bamboo-poles","label":"Bamboo poles","aliases":[],"type":"other"}
+{"id":"kaki:banana-leaf","label":"Banana leaf","aliases":[],"type":"other"}
+{"id":"kaki:bandung","label":"Bandung","aliases":[],"type":"dish"}
+{"id":"wd:Q517283","label":"Bangkuang","aliases":[],"type":"species"}
+{"id":"kaki:basic-military-training","label":"Basic Military Training","aliases":["BMT"],"type":"event"}
+{"id":"kaki:belacan","label":"Belacan","aliases":[],"type":"dish"}
+{"id":"kaki:bharatanatyam","label":"Bharatanatyam","aliases":[],"type":"other"}
+{"id":"kaki:black-coffee-with-sugar","label":"Black coffee with sugar","aliases":[],"type":"other"}
+{"id":"wd:Q74092","label":"Black-naped oriole","aliases":[],"type":"species"}
+{"id":"kaki:bo-jio-singlish","label":"Bo jio (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:british-resident-of-singapore","label":"British Resident of Singapore","aliases":[],"type":"other"}
+{"id":"kaki:buah-keluak","label":"Buah keluak","aliases":[],"type":"dish"}
+{"id":"kaki:bukit-larangan","label":"Bukit Larangan","aliases":[],"type":"other"}
+{"id":"kaki:bukit-malay","label":"Bukit (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:buloh-malay","label":"Buloh (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:burj-khalifa","label":"Burj Khalifa","aliases":[],"type":"place"}
+{"id":"kaki:causeway","label":"Causeway","aliases":[],"type":"place"}
+{"id":"kaki:central-catchment-nature-reserve","label":"Central Catchment Nature Reserve","aliases":["Central Catchment"],"type":"place"}
+{"id":"wd:Q1053963","label":"Central Provident Fund","aliases":["CPF"],"type":"organisation"}
+{"id":"kaki:certificate-of-entitlement","label":"Certificate of Entitlement","aliases":["COE"],"type":"other"}
+{"id":"kaki:chai-tow-kway","label":"Chai tow kway","aliases":["Carrot cake"],"type":"dish"}
+{"id":"kaki:changi","label":"Changi","aliases":[],"type":"place"}
+{"id":"wd:Q32159","label":"Changi Airport","aliases":["Jewel Changi Airport airport"],"type":"place"}
+{"id":"kaki:chapteh","label":"Chapteh","aliases":[],"type":"other"}
+{"id":"kaki:chek-jawa","label":"Chek Jawa","aliases":[],"type":"place"}
+{"id":"wd:Q96362076","label":"Chicken stock","aliases":[],"type":"dish"}
+{"id":"kaki:chief-minister-of-singapore","label":"Chief Minister of Singapore","aliases":[],"type":"other"}
+{"id":"wd:Q841908","label":"Chilli crab","aliases":[],"type":"dish"}
+{"id":"kaki:chillies","label":"Chillies","aliases":[],"type":"species"}
+{"id":"kaki:china","label":"China","aliases":[],"type":"country"}
+{"id":"kaki:chinese-new-year","label":"Chinese New Year","aliases":[],"type":"event"}
+{"id":"kaki:chingay-parade","label":"Chingay Parade","aliases":[],"type":"event"}
+{"id":"kaki:chope","label":"Chope","aliases":[],"type":"event"}
+{"id":"kaki:christ-the-redeemer","label":"Christ the Redeemer","aliases":[],"type":"place"}
+{"id":"kaki:classical-dance","label":"Classical dance","aliases":[],"type":"other"}
+{"id":"kaki:cloth-bags","label":"Cloth bags","aliases":[],"type":"other"}
+{"id":"kaki:clownfish","label":"Clownfish","aliases":[],"type":"species"}
+{"id":"kaki:co-curricular-activity","label":"Co-Curricular Activity","aliases":["CCA"],"type":"other"}
+{"id":"kaki:coconut-leaves","label":"Coconut leaves","aliases":[],"type":"other"}
+{"id":"kaki:coconut-milk","label":"Coconut milk","aliases":[],"type":"dish"}
+{"id":"kaki:colosseum","label":"Colosseum","aliases":[],"type":"place"}
+{"id":"wd:Q116667","label":"Common myna","aliases":["Common mynah"],"type":"species"}
+{"id":"kaki:compressed-rice-cakes","label":"Compressed rice cakes","aliases":[],"type":"other"}
+{"id":"kaki:congkak","label":"Congkak","aliases":[],"type":"other"}
+{"id":"kaki:congkak-board","label":"Congkak board","aliases":[],"type":"other"}
+{"id":"kaki:crocus-flower-stigma","label":"Crocus flower stigma","aliases":[],"type":"other"}
+{"id":"kaki:curried-potato","label":"Curried potato","aliases":[],"type":"dish"}
+{"id":"kaki:curry-puff","label":"Curry puff","aliases":[],"type":"dish"}
+{"id":"kaki:david-marshall","label":"David Marshall","aliases":[],"type":"person"}
+{"id":"wd:Q10244","label":"Deepavali","aliases":[],"type":"event"}
+{"id":"kaki:dhobi","label":"Dhobi","aliases":["People washing clothes"],"type":"other"}
+{"id":"kaki:dhoby-ghaut","label":"Dhoby Ghaut","aliases":[],"type":"place"}
+{"id":"kaki:di-tanjong-katong","label":"Di Tanjong Katong","aliases":[],"type":"work"}
+{"id":"wd:Q5273132","label":"Dick Lee","aliases":[],"type":"person"}
+{"id":"kaki:dikir-barat","label":"Dikir barat","aliases":[],"type":"other"}
+{"id":"kaki:dragon-boat-festival","label":"Dragon Boat Festival","aliases":[],"type":"event"}
+{"id":"kaki:dried-anchovies","label":"Dried anchovies","aliases":[],"type":"other"}
+{"id":"kaki:dugong","label":"Dugong","aliases":[],"type":"species"}
+{"id":"kaki:durian","label":"Durian","aliases":[],"type":"species"}
+{"id":"kaki:east-coast","label":"East Coast","aliases":[],"type":"place"}
+{"id":"wd:Q3521764","label":"East Coast Park","aliases":[],"type":"place"}
+{"id":"kaki:east-west-line","label":"East-West Line","aliases":["East West Line","East West MRT line"],"type":"place"}
+{"id":"wd:Q3048818","label":"Edwin Thumboo","aliases":[],"type":"person"}
+{"id":"kaki:eiffel-tower","label":"Eiffel Tower","aliases":[],"type":"place"}
+{"id":"kaki:electronic-road-pricing","label":"Electronic Road Pricing","aliases":["ERP"],"type":"other"}
+{"id":"wd:Q107639321","label":"Emily of Emerald Hill","aliases":[],"type":"work"}
+{"id":"kaki:emperor-penguin","label":"Emperor penguin","aliases":[],"type":"species"}
+{"id":"kaki:esplanade","label":"Esplanade","aliases":["Esplanade theatres"],"type":"place"}
+{"id":"wd:Q182599","label":"Estuarine crocodile","aliases":[],"type":"species"}
+{"id":"kaki:evaporated-milk","label":"Evaporated milk","aliases":[],"type":"dish"}
+{"id":"kaki:ez-link","label":"EZ-Link","type":"other","aliases":[]}
+{"id":"kaki:fandi-ahmad","label":"Fandi Ahmad","aliases":[],"type":"person"}
+{"id":"kaki:feathered-shuttlecock","label":"Feathered shuttlecock","aliases":[],"type":"other"}
+{"id":"kaki:fermented-shrimp","label":"Fermented shrimp","aliases":[],"type":"dish"}
+{"id":"wd:Q5454639","label":"Fish head curry","aliases":[],"type":"dish"}
+{"id":"kaki:five-stones","label":"Five stones","aliases":[],"type":"other"}
+{"id":"kaki:flag-of-singapore","label":"Flag of Singapore","aliases":["Singapore flag"],"type":"work"}
+{"id":"kaki:flamingo","label":"Flamingo","aliases":[],"type":"species"}
+{"id":"kaki:football","label":"Football","aliases":[],"type":"other"}
+{"id":"kaki:former-supreme-court-building","label":"Former Supreme Court building","aliases":[],"type":"place"}
+{"id":"kaki:founding-of-modern-singapore","label":"Founding of modern Singapore","aliases":[],"type":"event"}
+{"id":"kaki:fresh-spring-roll","label":"Fresh spring roll","aliases":[],"type":"other"}
+{"id":"kaki:fried-flatbread","label":"Fried flatbread","aliases":[],"type":"other"}
+{"id":"kaki:fullerton-building","label":"Fullerton Building","aliases":[],"type":"place"}
+{"id":"kaki:gao-drinks-order","label":"Gao (drinks order)","aliases":[],"type":"other"}
+{"id":"kaki:gasing","label":"Gasing","aliases":[],"type":"other"}
+{"id":"kaki:general-post-office","label":"General Post Office","aliases":[],"type":"other"}
+{"id":"kaki:giant-observation-wheel","label":"Giant observation wheel","aliases":[],"type":"other"}
+{"id":"kaki:giant-panda","label":"Giant panda","aliases":[],"type":"species"}
+{"id":"kaki:giraffe","label":"Giraffe","aliases":[],"type":"species"}
+{"id":"wd:Q44440","label":"Golden Gate Bridge","aliases":[],"type":"place"}
+{"id":"kaki:goreng-malay","label":"Goreng (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:gostan-singlish","label":"Gostan (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:grand-canyon","label":"Grand Canyon","aliases":[],"type":"place"}
+{"id":"kaki:granite","label":"Granite","aliases":[],"type":"other"}
+{"id":"kaki:great-wall-of-china","label":"Great Wall of China","aliases":[],"type":"place"}
+{"id":"kaki:gula-melaka","label":"Gula melaka","aliases":[],"type":"dish"}
+{"id":"kaki:hainan","label":"Hainan","aliases":[],"type":"place"}
+{"id":"wd:Q3239751","label":"Hainanese chicken rice","aliases":["Chicken rice"],"type":"dish"}
+{"id":"kaki:hand-drum","label":"Hand drum","aliases":[],"type":"other"}
+{"id":"wd:Q1018484","label":"Haw Par Villa","aliases":[],"type":"place"}
+{"id":"kaki:helix-bridge","label":"Helix Bridge","aliases":[],"type":"place"}
+{"id":"wd:Q61356513","label":"Henderson Waves","aliases":[],"type":"place"}
+{"id":"kaki:hokkien","label":"Hokkien","aliases":[],"type":"other"}
+{"id":"kaki:home","label":"Home","aliases":[],"type":"work"}
+{"id":"wd:Q1934365","label":"Housing and Development Board","aliases":["HDB"],"type":"organisation"}
+{"id":"kaki:ice-kachang","label":"Ice kachang","aliases":["Ice kacang"],"type":"dish"}
+{"id":"kaki:ikan-bilis","label":"Ikan bilis","aliases":[],"type":"dish"}
+{"id":"kaki:independence-of-singapore","label":"Independence of Singapore","type":"event","aliases":["Proclamation of Singapore"]}
+{"id":"kaki:insects","label":"Insects","aliases":[],"type":"species"}
+{"id":"kaki:inuka","label":"Inuka","aliases":[],"type":"other"}
+{"id":"kaki:jackson-plan","label":"Jackson Plan","aliases":["Raffles Town Plan"],"type":"work"}
+{"id":"kaki:japanese-occupation-of-singapore","label":"Japanese Occupation of Singapore","aliases":[],"type":"event"}
+{"id":"wd:Q28419359","label":"Jewel Changi Airport","aliases":["Jewel Changi"],"type":"place"}
+{"id":"wd:Q231318","label":"Johor Bahru","aliases":[],"type":"city"}
+{"id":"kaki:jupiter","label":"Jupiter","aliases":[],"type":"other"}
+{"id":"kaki:kachang-malay","label":"Kachang (Malay)","aliases":[],"type":"other"}
+{"id":"wd:Q6353550","label":"Kallang Airport","aliases":[],"type":"place"}
+{"id":"kaki:kampong-glam","label":"Kampong Glam","aliases":[],"type":"place"}
+{"id":"kaki:katong-laksa","label":"Katong laksa","aliases":[],"type":"dish"}
+{"id":"kaki:kaya-toast","label":"Kaya toast","aliases":[],"type":"dish"}
+{"id":"kaki:kaya-toast-set","label":"Kaya toast set","aliases":[],"type":"dish"}
+{"id":"kaki:kaypoh-singlish","label":"Kaypoh (Singlish)","aliases":[],"type":"other"}
+{"id":"wd:Q1520778","label":"Ketupat","aliases":[],"type":"dish"}
+{"id":"kaki:kiasu-singlish","label":"Kiasu (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:kompang","label":"Kompang","aliases":[],"type":"other"}
+{"id":"kaki:kopi-c","label":"Kopi C","aliases":[],"type":"dish"}
+{"id":"wd:Q6431091","label":"Kopi o","aliases":[],"type":"dish"}
+{"id":"kaki:kosong-drinks-order","label":"Kosong (drinks order)","aliases":[],"type":"other"}
+{"id":"kaki:kueh-tutu","label":"Kueh tutu","aliases":[],"type":"dish"}
+{"id":"kaki:kusu-island","label":"Kusu Island","aliases":[],"type":"place"}
+{"id":"wd:Q877957","label":"Kway teow","aliases":[],"type":"dish"}
+{"id":"kaki:laksa","label":"Laksa","aliases":[],"type":"dish"}
+{"id":"wd:Q7697795","label":"Lau Pa Sat","aliases":[],"type":"place"}
+{"id":"kaki:laundry","label":"Laundry","aliases":[],"type":"other"}
+{"id":"kaki:leaning-tower-of-pisa","label":"Leaning Tower of Pisa","aliases":[],"type":"place"}
+{"id":"wd:Q131248","label":"Lee Kuan Yew","aliases":[],"type":"person"}
+{"id":"kaki:lentils","label":"Lentils","aliases":[],"type":"dish"}
+{"id":"wd:Q42627","label":"Leopard cat","aliases":[],"type":"species"}
+{"id":"kaki:lighthouse-of-alexandria","label":"Lighthouse of Alexandria","aliases":[],"type":"place"}
+{"id":"kaki:lim-nee-soon","label":"Lim Nee Soon","aliases":[],"type":"person"}
+{"id":"kaki:lion-dance","label":"Lion dance","aliases":[],"type":"other"}
+{"id":"kaki:little-india","label":"Little India","aliases":[],"type":"place"}
+{"id":"kaki:lo-hei","label":"Lo hei","aliases":[],"type":"event"}
+{"id":"wd:Q20687848","label":"Loh Kean Yew","aliases":[],"type":"person"}
+{"id":"kaki:long-french-style-loaf","label":"Long French-style loaf","aliases":[],"type":"dish"}
+{"id":"wd:Q301676","label":"Long-tailed macaque","aliases":[],"type":"species"}
+{"id":"wd:Q1683716","label":"Lontong","aliases":[],"type":"dish"}
+{"id":"kaki:machu-picchu","label":"Machu Picchu","aliases":[],"type":"place"}
+{"id":"wd:Q209973","label":"Majulah Singapura","aliases":[],"type":"work"}
+{"id":"kaki:makan-singlish","label":"Makan (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:malacca","label":"Malacca","aliases":[],"type":"place"}
+{"id":"kaki:malay","label":"Malay","aliases":[],"type":"other"}
+{"id":"kaki:malay-choral-singing-form","label":"Malay choral singing form","aliases":[],"type":"other"}
+{"id":"kaki:malayan-colugo","label":"Malayan colugo","aliases":[],"type":"species"}
+{"id":"kaki:malaysia","label":"Malaysia","aliases":[],"type":"country"}
+{"id":"kaki:malaysia-singapore-second-link","label":"Malaysia–Singapore Second Link","aliases":["Second Link","Tuas Second Link"],"type":"place"}
+{"id":"wd:Q170662","label":"Mangosteen","aliases":[],"type":"species"}
+{"id":"kaki:mangrove-forest","label":"Mangrove forest","aliases":[],"type":"other"}
+{"id":"kaki:mantou-buns","label":"Mantou buns","aliases":[],"type":"dish"}
+{"id":"kaki:marina-bay-sands","label":"Marina Bay Sands","aliases":[],"type":"place"}
+{"id":"kaki:marina-bay-street-circuit","label":"Marina Bay Street Circuit","aliases":[],"type":"place"}
+{"id":"kaki:mars","label":"Mars","aliases":[],"type":"other"}
+{"id":"kaki:mass-rapid-transit","label":"Mass Rapid Transit","aliases":["MRT","Singapore MRT"],"type":"other"}
+{"id":"wd:Q1886310","label":"Mee siam","aliases":[],"type":"dish"}
+{"id":"kaki:merlion","label":"Merlion","aliases":[],"type":"place"}
+{"id":"kaki:mid-autumn-festival","label":"Mid-Autumn Festival","aliases":[],"type":"event"}
+{"id":"kaki:migratory-birds","label":"Migratory birds","aliases":[],"type":"species"}
+{"id":"kaki:milo-beverage","label":"Milo beverage","aliases":["Iced Milo topped with Milo powder"],"type":"other"}
+{"id":"wd:Q16242695","label":"Milo dinosaur","aliases":[],"type":"dish"}
+{"id":"kaki:moon","label":"Moon","aliases":[],"type":"other"}
+{"id":"kaki:mooncakes","label":"Mooncakes","aliases":[],"type":"dish"}
+{"id":"kaki:mount-faber","label":"Mount Faber","aliases":[],"type":"place"}
+{"id":"kaki:mount-fuji","label":"Mount Fuji","aliases":[],"type":"place"}
+{"id":"kaki:mudskipper","label":"Mudskipper","aliases":[],"type":"species"}
+{"id":"kaki:mung-bean-paste","label":"Mung bean paste","aliases":[],"type":"dish"}
+{"id":"kaki:munnaeru-vaalibaa","label":"Munnaeru Vaalibaa","aliases":[],"type":"work"}
+{"id":"wd:Q1587123","label":"Murtabak","aliases":[],"type":"dish"}
+{"id":"wd:Q1420553","label":"Nasi lemak","aliases":[],"type":"dish"}
+{"id":"kaki:nasi-malay","label":"Nasi (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:national-gallery-singapore","label":"National Gallery Singapore","aliases":[],"type":"place"}
+{"id":"wd:Q6974666","label":"National Orchid Garden","aliases":[],"type":"place"}
+{"id":"kaki:national-service-in-singapore","label":"National Service in Singapore","aliases":[],"type":"other"}
+{"id":"kaki:newater","label":"NEWater","aliases":[],"type":"other"}
+{"id":"kaki:night-safari","label":"Night Safari","aliases":[],"type":"place"}
+{"id":"kaki:nocturnal-zoo","label":"Nocturnal zoo","aliases":["Mandai wildlife park showing nocturnal animals after dark"],"type":"other"}
+{"id":"kaki:north-east-line","label":"North East Line","aliases":["North East MRT line"],"type":"place"}
+{"id":"kaki:ondeh-ondeh","label":"Ondeh-ondeh","aliases":["Ondeh ondeh"],"type":"dish"}
+{"id":"kaki:open-ground-floor","label":"Open ground floor","aliases":[],"type":"other"}
+{"id":"kaki:orang-utan","label":"Orang utan","aliases":["Orang utan (Malay)"],"type":"species"}
+{"id":"kaki:orchid","label":"Orchid","aliases":[],"type":"species"}
+{"id":"kaki:oriental-pied-hornbill","label":"Oriental pied hornbill","aliases":[],"type":"species"}
+{"id":"kaki:otah","label":"Otah","aliases":["Otak-otak"],"type":"dish"}
+{"id":"kaki:otters","label":"Otters","aliases":[],"type":"species"}
+{"id":"kaki:packet-of-tissues","label":"Packet of tissues","aliases":[],"type":"other"}
+{"id":"kaki:padang-malay","label":"Padang (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:paiseh-singlish","label":"Paiseh (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:palm-tree-sap","label":"Palm tree sap","aliases":[],"type":"other"}
+{"id":"kaki:pandan-chiffon-cake","label":"Pandan chiffon cake","aliases":[],"type":"dish"}
+{"id":"kaki:parameswara","label":"Parameswara","aliases":[],"type":"person"}
+{"id":"kaki:pasir-malay","label":"Pasir (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:pasir-panjang","label":"Pasir Panjang","aliases":[],"type":"place"}
+{"id":"kaki:peacock","label":"Peacock","aliases":[],"type":"species"}
+{"id":"kaki:peanut-sauce","label":"Peanut sauce","aliases":[],"type":"dish"}
+{"id":"kaki:penang","label":"Penang","aliases":[],"type":"place"}
+{"id":"kaki:peng-drinks-order","label":"Peng (drinks order)","aliases":[],"type":"other"}
+{"id":"kaki:penyet-malay","label":"Penyet (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:petra","label":"Petra","aliases":[],"type":"place"}
+{"id":"kaki:pharos","label":"Pharos","aliases":[],"type":"place"}
+{"id":"kaki:philip-jackson","label":"Philip Jackson","aliases":[],"type":"person"}
+{"id":"kaki:photograph-view-0001-jpg","label":"Photograph view-0001.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0002-jpg","label":"Photograph view-0002.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0003-jpg","label":"Photograph view-0003.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0004-jpg","label":"Photograph view-0004.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0005-jpg","label":"Photograph view-0005.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0006-jpg","label":"Photograph view-0006.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0007-jpg","label":"Photograph view-0007.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0008-jpg","label":"Photograph view-0008.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0009-jpg","label":"Photograph view-0009.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0010-jpg","label":"Photograph view-0010.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0011-jpg","label":"Photograph view-0011.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0012-jpg","label":"Photograph view-0012.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0013-jpg","label":"Photograph view-0013.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0014-jpg","label":"Photograph view-0014.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0015-jpg","label":"Photograph view-0015.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0016-jpg","label":"Photograph view-0016.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0017-jpg","label":"Photograph view-0017.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0018-jpg","label":"Photograph view-0018.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0019-jpg","label":"Photograph view-0019.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0020-jpg","label":"Photograph view-0020.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0021-jpg","label":"Photograph view-0021.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0022-jpg","label":"Photograph view-0022.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0023-jpg","label":"Photograph view-0023.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0024-jpg","label":"Photograph view-0024.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0025-jpg","label":"Photograph view-0025.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0031-jpg","label":"Photograph view-0031.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0032-jpg","label":"Photograph view-0032.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0033-jpg","label":"Photograph view-0033.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0034-jpg","label":"Photograph view-0034.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0035-jpg","label":"Photograph view-0035.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0036-jpg","label":"Photograph view-0036.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0037-jpg","label":"Photograph view-0037.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0038-jpg","label":"Photograph view-0038.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0039-jpg","label":"Photograph view-0039.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0040-jpg","label":"Photograph view-0040.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0041-jpg","label":"Photograph view-0041.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0042-jpg","label":"Photograph view-0042.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0043-jpg","label":"Photograph view-0043.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0044-jpg","label":"Photograph view-0044.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0045-jpg","label":"Photograph view-0045.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0046-jpg","label":"Photograph view-0046.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0047-jpg","label":"Photograph view-0047.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0048-jpg","label":"Photograph view-0048.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0049-jpg","label":"Photograph view-0049.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0050-jpg","label":"Photograph view-0050.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0051-jpg","label":"Photograph view-0051.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0052-jpg","label":"Photograph view-0052.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0053-jpg","label":"Photograph view-0053.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0054-jpg","label":"Photograph view-0054.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0055-jpg","label":"Photograph view-0055.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0056-jpg","label":"Photograph view-0056.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0057-jpg","label":"Photograph view-0057.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0058-jpg","label":"Photograph view-0058.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0059-jpg","label":"Photograph view-0059.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0060-jpg","label":"Photograph view-0060.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0061-jpg","label":"Photograph view-0061.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0062-jpg","label":"Photograph view-0062.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0063-jpg","label":"Photograph view-0063.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0064-jpg","label":"Photograph view-0064.jpg","aliases":[],"type":"work"}
+{"id":"kaki:photograph-view-0065-jpg","label":"Photograph view-0065.jpg","aliases":[],"type":"work"}
+{"id":"kaki:pierre-balmain","label":"Pierre Balmain","aliases":[],"type":"person"}
+{"id":"kaki:pitcher-plant","label":"Pitcher plant","aliases":[],"type":"species"}
+{"id":"kaki:polar-bear","label":"Polar bear","aliases":[],"type":"species"}
+{"id":"wd:Q3092677","label":"Popiah","aliases":[],"type":"dish"}
+{"id":"kaki:pork-ribs","label":"Pork ribs","aliases":[],"type":"dish"}
+{"id":"kaki:portrait-series-banknotes","label":"Portrait Series banknotes","aliases":[],"type":"work"}
+{"id":"kaki:prawns","label":"Prawns","aliases":[],"type":"dish"}
+{"id":"kaki:president-of-singapore","label":"President of Singapore","aliases":[],"type":"other"}
+{"id":"kaki:primary-school-leaving-examination","label":"Primary School Leaving Examination","aliases":["PSLE"],"type":"event"}
+{"id":"kaki:prime-minister-of-singapore","label":"Prime Minister of Singapore","aliases":[],"type":"other"}
+{"id":"kaki:pulau-malay","label":"Pulau (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:pulau-satumu","label":"Pulau Satumu","aliases":[],"type":"place"}
+{"id":"kaki:pulau-tekong","label":"Pulau Tekong","aliases":[],"type":"place"}
+{"id":"wd:Q1928550","label":"Pulau Ubin","aliases":[],"type":"place"}
+{"id":"kaki:purified-recycled-water","label":"Purified recycled water","aliases":[],"type":"other"}
+{"id":"kaki:pyramids-of-giza","label":"Pyramids of Giza","aliases":[],"type":"place"}
+{"id":"kaki:quarantine-station","label":"Quarantine station","aliases":[],"type":"other"}
+{"id":"wd:Q868398","label":"Racial Harmony Day","aliases":[],"type":"event"}
+{"id":"kaki:raffles-banded-langur","label":"Raffles' banded langur","aliases":[],"type":"species"}
+{"id":"kaki:raffles-hotel","label":"Raffles Hotel","aliases":[],"type":"place"}
+{"id":"wd:Q3244528","label":"Raffles Institution","type":"organisation","aliases":[]}
+{"id":"kaki:raffles-lighthouse","label":"Raffles Lighthouse","aliases":[],"type":"place"}
+{"id":"kaki:rafflesia","label":"Rafflesia","aliases":[],"type":"species"}
+{"id":"kaki:rain-vortex","label":"Rain Vortex","aliases":[],"type":"place"}
+{"id":"kaki:rambut-malay","label":"Rambut (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:rattan-ball","label":"Rattan ball","aliases":[],"type":"other"}
+{"id":"wd:Q184774","label":"Red junglefowl","aliases":[],"type":"species"}
+{"id":"kaki:red-packet-of-money","label":"Red packet of money","aliases":[],"type":"other"}
+{"id":"wd:Q41960","label":"Red panda","aliases":[],"type":"species"}
+{"id":"kaki:red-snapper","label":"Red snapper","aliases":[],"type":"species"}
+{"id":"kaki:rice","label":"Rice","aliases":[],"type":"dish"}
+{"id":"kaki:rojak","label":"Rojak","aliases":[],"type":"dish"}
+{"id":"kaki:rose-syrup","label":"Rose syrup","aliases":[],"type":"dish"}
+{"id":"wd:Q7370537","label":"Roti john","aliases":[],"type":"dish"}
+{"id":"wd:Q2039365","label":"Roti prata","aliases":[],"type":"dish"}
+{"id":"wd:Q337799","label":"S. Rajaratnam","aliases":[],"type":"person"}
+{"id":"kaki:saffron","label":"Saffron","aliases":[],"type":"dish"}
+{"id":"kaki:sambal","label":"Sambal","aliases":[],"type":"dish"}
+{"id":"kaki:santorini","label":"Santorini","aliases":[],"type":"place"}
+{"id":"kaki:sarkies-brothers","label":"Sarkies brothers","aliases":[],"type":"other"}
+{"id":"kaki:sarong-kebaya-singapore-airlines-uniform","label":"Sarong kebaya (Singapore Airlines uniform)","aliases":[],"type":"work"}
+{"id":"wd:Q209253","label":"Satay","aliases":[],"type":"dish"}
+{"id":"kaki:saturn","label":"Saturn","aliases":[],"type":"other"}
+{"id":"kaki:seagrass","label":"Seagrass","aliases":[],"type":"species"}
+{"id":"kaki:seed","label":"Seed","aliases":["Seed of a tree"],"type":"other"}
+{"id":"kaki:sentosa","label":"Sentosa","aliases":[],"type":"place"}
+{"id":"kaki:sepak-takraw","label":"Sepak takraw","aliases":[],"type":"other"}
+{"id":"wd:Q7452693","label":"Serangoon Road","aliases":[],"type":"place"}
+{"id":"kaki:shadow-puppets","label":"Shadow puppets","aliases":[],"type":"other"}
+{"id":"kaki:shaved-ice","label":"Shaved ice","aliases":[],"type":"other"}
+{"id":"kaki:shiok-singlish","label":"Shiok (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:singapore","label":"Singapore","aliases":[],"type":"country"}
+{"id":"wd:Q3046409","label":"Singapore Botanic Gardens","aliases":[],"type":"place"}
+{"id":"kaki:singapore-cable-car","label":"Singapore Cable Car","aliases":[],"type":"other"}
+{"id":"kaki:singapore-five-dollar-note","label":"Singapore five-dollar note","aliases":[],"type":"work"}
+{"id":"kaki:singapore-flyer","label":"Singapore Flyer","aliases":[],"type":"place"}
+{"id":"kaki:singapore-hokkien-mee","label":"Singapore Hokkien mee","aliases":["Fried Hokkien mee"],"type":"dish"}
+{"id":"kaki:singapore-national-day","label":"Singapore National Day","aliases":[],"type":"event"}
+{"id":"wd:Q239528","label":"Singapore national football team","aliases":[],"type":"organisation"}
+{"id":"kaki:singapore-national-pledge","label":"Singapore National Pledge","aliases":[],"type":"work"}
+{"id":"kaki:singapore-two-dollar-note","label":"Singapore two-dollar note","aliases":[],"type":"work"}
+{"id":"kaki:singapura","label":"Singapura","aliases":[],"type":"other"}
+{"id":"kaki:sitcom","label":"Sitcom","aliases":[],"type":"other"}
+{"id":"wd:Q754737","label":"Smooth-coated otter","aliases":[],"type":"species"}
+{"id":"kaki:soft-boiled-eggs","label":"Soft-boiled eggs","aliases":[],"type":"dish"}
+{"id":"kaki:soy-sauce","label":"Soy sauce","aliases":[],"type":"dish"}
+{"id":"kaki:spiced-fish-paste","label":"Spiced fish paste","aliases":[],"type":"dish"}
+{"id":"kaki:spinning-top","label":"Spinning top","aliases":[],"type":"other"}
+{"id":"kaki:st-john-s-island","label":"St John's Island","aliases":[],"type":"place"}
+{"id":"kaki:stamford-raffles","label":"Stamford Raffles","aliases":["Sir Stamford Raffles"],"type":"person"}
+{"id":"kaki:statue-of-liberty","label":"Statue of Liberty","aliases":[],"type":"place"}
+{"id":"kaki:stella-kon","label":"Stella Kon","aliases":[],"type":"person"}
+{"id":"kaki:stonehenge","label":"Stonehenge","aliases":[],"type":"place"}
+{"id":"kaki:straits-settlements","label":"Straits Settlements","aliases":[],"type":"organisation"}
+{"id":"kaki:street-circuit","label":"Street circuit","aliases":[],"type":"other"}
+{"id":"kaki:stuffed-pan-fried-flatbread","label":"Stuffed pan-fried flatbread","aliases":[],"type":"other"}
+{"id":"wd:Q269728","label":"Sunda pangolin","aliases":[],"type":"species"}
+{"id":"kaki:sunflower","label":"Sunflower","aliases":[],"type":"species"}
+{"id":"kaki:sungei-buloh-wetland-reserve","label":"Sungei Buloh Wetland Reserve","aliases":[],"type":"place"}
+{"id":"kaki:supertree-grove","label":"Supertree Grove","aliases":[],"type":"place"}
+{"id":"kaki:swimming","label":"Swimming","aliases":[],"type":"other"}
+{"id":"kaki:sydney-opera-house","label":"Sydney Opera House","aliases":[],"type":"place"}
+{"id":"kaki:syonan-to","label":"Syonan-to","aliases":[],"type":"other"}
+{"id":"kaki:tabao-singlish","label":"Tabao (Singlish)","aliases":[],"type":"other"}
+{"id":"kaki:taj-mahal","label":"Taj Mahal","aliases":[],"type":"place"}
+{"id":"kaki:tamil","label":"Tamil","aliases":[],"type":"other"}
+{"id":"kaki:tan-howe-liang","label":"Tan Howe Liang","aliases":[],"type":"person"}
+{"id":"kaki:tan-kah-kee","label":"Tan Kah Kee","aliases":[],"type":"person"}
+{"id":"kaki:tanjong-malay","label":"Tanjong (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:tarik-malay","label":"Tarik (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:tau-sar-piah","label":"Tau sar piah","aliases":[],"type":"dish"}
+{"id":"kaki:television-in-singapore","label":"Television in Singapore","aliases":[],"type":"other"}
+{"id":"kaki:telok-malay","label":"Telok (Malay)","aliases":[],"type":"other"}
+{"id":"kaki:temasek","label":"Temasek","aliases":[],"type":"other"}
+{"id":"kaki:tembusu","label":"Tembusu","aliases":[],"type":"species"}
+{"id":"wd:Q17244180","label":"Tempinis","aliases":[],"type":"species"}
+{"id":"wd:Q27965162","label":"The Chinese High School","aliases":[],"type":"organisation"}
+{"id":"kaki:the-straits-times","label":"The Straits Times","type":"work","aliases":[]}
+{"id":"kaki:thick-rice-vermicelli","label":"Thick rice vermicelli","aliases":[],"type":"dish"}
+{"id":"kaki:thin-rice-vermicelli","label":"Thin rice vermicelli","aliases":[],"type":"dish"}
+{"id":"kaki:thosai","label":"Thosai","aliases":["Dosa"],"type":"dish"}
+{"id":"kaki:tiam-hokkien-in-kopitiam","label":"Tiam (Hokkien in kopitiam)","aliases":[],"type":"other"}
+{"id":"kaki:timber-tree","label":"Timber tree","aliases":[],"type":"other"}
+{"id":"wd:Q2734905","label":"Toa Payoh","aliases":[],"type":"place"}
+{"id":"kaki:total-defence-day","label":"Total Defence Day","aliases":[],"type":"event"}
+{"id":"kaki:tower-bridge","label":"Tower Bridge","aliases":[],"type":"place"}
+{"id":"kaki:treetop-walk","label":"TreeTop Walk","aliases":[],"type":"place"}
+{"id":"kaki:tuas","label":"Tuas","aliases":[],"type":"place"}
+{"id":"kaki:uluru","label":"Uluru","aliases":[],"type":"place"}
+{"id":"kaki:ulysses-by-the-merlion","label":"Ulysses by the Merlion","aliases":[],"type":"work"}
+{"id":"kaki:under-one-roof","label":"Under One Roof","aliases":[],"type":"work"}
+{"id":"wd:Q1186714","label":"Universal Studios Singapore","aliases":[],"type":"place"}
+{"id":"kaki:vanda-miss-joaquim","label":"Vanda Miss Joaquim","aliases":[],"type":"species"}
+{"id":"kaki:venus-flytrap","label":"Venus flytrap","aliases":[],"type":"species"}
+{"id":"kaki:void-deck","label":"Void deck","aliases":[],"type":"place"}
+{"id":"wd:Q655616","label":"Water monitor","aliases":[],"type":"species"}
+{"id":"kaki:wayang-kulit","label":"Wayang kulit","aliases":[],"type":"other"}
+{"id":"kaki:weightlifting","label":"Weightlifting","aliases":[],"type":"other"}
+{"id":"wd:Q7224757","label":"White radish","aliases":[],"type":"species"}
+{"id":"kaki:william-farquhar","label":"William Farquhar","aliases":[],"type":"person"}
+{"id":"kaki:wong-peng-soon","label":"Wong Peng Soon","aliases":[],"type":"person"}
+{"id":"kaki:yam-bean","label":"Yam bean","aliases":["Crunchy white yam bean"],"type":"species"}
+{"id":"kaki:yip-pin-xiu","label":"Yip Pin Xiu","aliases":[],"type":"person"}
+{"id":"wd:Q8053845","label":"Yishun","aliases":[],"type":"place"}
+{"id":"kaki:yusof-ishak","label":"Yusof Ishak","aliases":[],"type":"person"}
+{"id":"kaki:zebra","label":"Zebra","aliases":[],"type":"species"}
+{"id":"wd:Q2838542","label":"Zubir Said","aliases":[],"type":"person"}

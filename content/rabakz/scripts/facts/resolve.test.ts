@@ -18,7 +18,7 @@ it('uses local aliases without fetching, then recorded English Wikidata search',
   expect(result).toMatchObject({ entities: recorded.search.map((e) => ({ id: `wd:${e.id}`, label: e.label, description: e.description })) });
   expect(result).toHaveProperty('entities.0.id', 'wd:Q3114');
   expect(result).toMatchObject({ source: 'wikidata', entities: recorded.search.map((e) => ({ id: `wd:${e.id}` })) });
-  expect(fetch).toHaveBeenCalledWith('https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Canberra&language=en&format=json&type=item', { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+  expect(fetch).toHaveBeenCalledWith('https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Canberra&language=en&format=json&type=item&limit=50', { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
 });
 it('serialises concurrent starts at least one second apart per domain', async () => {
   let time = 0; const starts: number[] = [];
@@ -92,4 +92,25 @@ it('refuses Wikidata search redirects without reading the body', async () => {
   const client = vi.fn((_url: string, init: { redirect?: string }) => { expect(init.redirect).toBe('manual'); return Promise.resolve({ ok: true, status: 302, json }); });
   await expect(resolve('redirect', [], client, rate())).rejects.toThrow('Wikidata search failed');
   expect(client).toHaveBeenCalledTimes(1); expect(json).not.toHaveBeenCalled();
+});
+
+it('reports search-continue as truncated, including zero', async () => {
+  for (const continuation of [0, 7]) expect(await resolve('x', [], () => Promise.resolve({ ok: true, json: () => Promise.resolve({ search: [], 'search-continue': continuation }) }), rate())).toMatchObject({ truncated: true });
+  expect(await resolve('x', [], () => Promise.resolve({ ok: true, json: () => Promise.resolve({ search: [] }) }), rate())).toMatchObject({ truncated: false });
+});
+it('backs off on 429, honouring Retry-After, then succeeds (integrator fix, live run 2026-11-24)', async () => {
+  const fixture: unknown = JSON.parse(readFileSync(new URL('../../fixtures/http/wikidata-search-canberra.recorded.json', import.meta.url), 'utf8'));
+  const limited = { ok: false, status: 429, headers: { get: (h: string) => (h === 'retry-after' ? '7' : null) }, json: () => Promise.resolve({}) };
+  const fetch = vi.fn().mockResolvedValueOnce(limited).mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve(fixture) });
+  const r = rate(); const waits: number[] = []; const wait = (ms: number) => { waits.push(ms); return r.wait(ms); };
+  const result = await resolve('Canberra', [], fetch, { ...r, wait });
+  expect(result).toHaveProperty('entities.0.id', 'wd:Q3114');
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(waits).toContain(7000);
+});
+it('gives up after four 429 answers', async () => {
+  const limited = { ok: false, status: 429, headers: { get: () => null }, json: () => Promise.resolve({}) };
+  const fetch = vi.fn(() => Promise.resolve(limited));
+  await expect(resolve('Canberra', [], fetch, rate())).rejects.toThrow('Wikidata search failed');
+  expect(fetch).toHaveBeenCalledTimes(4);
 });

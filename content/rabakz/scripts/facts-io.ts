@@ -1,5 +1,5 @@
 // The only file-system boundary for the build-only registry (RZ-027, RZ-036).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ApprovedSource, BaseManifest, Entity, Fact, FactsRegistry, Relation } from '../src/facts';
 import { duplicateJsonKey } from '../src/text';
@@ -74,6 +74,12 @@ function jsonl<T extends { readonly id: string }>(dir: string, name: string, gua
   });
   return result;
 }
+function baseLinks(dir: string): Record<string, unknown> {
+  const file = join(dir, 'base-links.json');
+  if (!existsSync(file)) return {};
+  const contents = readFileSync(file, 'utf8');
+  return contents.trim() ? guarded(parse(contents, file), file, record) : {};
+}
 export function readFacts(dir: string): { registry: FactsRegistry; manifest: BaseManifest } {
   const types = json(dir, 'types.json', strings);
   const entities = jsonl(dir, 'entities.jsonl', entity);
@@ -84,5 +90,5 @@ export function readFacts(dir: string): { registry: FactsRegistry; manifest: Bas
     if (!(typeof r.objectType === 'string' ? [r.objectType] : r.objectType ?? []).every((t) => types.includes(t))) throw new Error(`${join(dir, 'relations.json')}: undeclared objectType for ${id}`);
     if (r.inverse !== null && relations[r.inverse]?.inverse !== id) throw new Error(`${join(dir, 'relations.json')}: inverse for ${id} must be declared and reciprocal`);
   }
-  return { registry: { datasets: json(dir, 'datasets.json', (v): v is FactsRegistry['datasets'] => Array.isArray(v) && v.every((d: unknown) => shape(d) && field(d, 'dataset', text) && field(d, 'idPrefix', text))), types, entities, relations, sources, facts: jsonl(dir, 'facts.jsonl', fact) }, manifest: json(dir, 'base-manifest.json', manifest) };
+  return { registry: { baseLinks: baseLinks(dir), datasets: json(dir, 'datasets.json', (v): v is FactsRegistry['datasets'] => Array.isArray(v) && v.every((d: unknown) => shape(d) && field(d, 'dataset', text) && field(d, 'idPrefix', text))), types, entities, relations, sources, facts: jsonl(dir, 'facts.jsonl', fact) }, manifest: json(dir, 'base-manifest.json', manifest) };
 }

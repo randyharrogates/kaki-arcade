@@ -20,7 +20,12 @@ afterEach(() => { for (const dir of temporary.splice(0)) rmSync(dir, { recursive
 const loaded = readFacts(join(root, 'facts'));
 const q = (id: string, factId?: string): FactQuestion => ({ id, type: 'true-false', prompt: 'Synthetic test claim.', options: ['True', 'False'], answer: 'True', difficulty: 'easy', region: 'general', source: { kind: 'original', note: 'Synthetic fixture claims only.' }, category: 'tests', file: 'tests.json', ...(factId ? { factId } : {}) });
 const f: Fact = { id: 'test', s: 'kaki:a', p: 'capital', o: { entity: 'kaki:b' }, sources: [] };
-const registry: FactsRegistry = { ...loaded.registry, entities: [ { id: 'kaki:a', label: 'A', aliases: [], type: 'country' }, { id: 'kaki:b', label: 'B', aliases: [], type: 'city' }, { id: 'kaki:place', label: 'Place', aliases: [], type: 'place' }, { id: 'kaki:c', label: 'C', aliases: [], type: 'city' } ], facts: [f] };
+// Synthetic claims use fixture relations independently of the live content vocabulary.
+const fixtureRelations = readFacts(join(root, 'fixtures', 'build-facts')).registry.relations;
+const fixtureLocation = fixtureRelations['located-in'];
+if (!fixtureLocation) throw new Error('missing located-in fixture relation');
+const syntheticRelations = { ...fixtureRelations, 'located-in': { ...fixtureLocation, objectType: ['place', 'city', 'country'] } };
+const registry: FactsRegistry = { ...loaded.registry, relations: syntheticRelations, baseLinks: {}, entities: [ { id: 'kaki:a', label: 'A', aliases: [], type: 'country' }, { id: 'kaki:b', label: 'B', aliases: [], type: 'city' }, { id: 'kaki:place', label: 'Place', aliases: [], type: 'place' }, { id: 'kaki:c', label: 'C', aliases: [], type: 'city' } ], facts: [f] };
 const check = (bank: FactQuestion[], ids: string[], r = registry) => validateFacts(bank, r, makeManifest(ids), sha256);
 
 describe('base protection (D-502, RZ-036)', () => {

@@ -20,6 +20,10 @@ const dirs: string[] = [];
 function copy() {
   const dir = mkdtempSync(join(tmpdir(), 'r29-')); dirs.push(dir);
   for (const path of ['src/questions', 'facts', 'pictures', 'blocklist.txt']) if (existsSync(join(root, path))) cpSync(join(root, path), join(dir, path), { recursive: true });
+  // Preserve the original empty-registry intake scenario as real base facts grow.
+  writeFileSync(join(dir, 'facts/entities.jsonl'), '');
+  writeFileSync(join(dir, 'facts/facts.jsonl'), '');
+  writeFileSync(join(dir, 'facts/base-links.json'), '{}\n');
   return dir;
 }
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -112,12 +116,13 @@ it('adds distinct category facts, mapping, tier-1 share, base counts and inclusi
   const relation = graph.registry.relations[f.p]; if (!relation) throw new Error('Missing relation');
   const g = { ...graph, registry: { ...graph.registry, relations: { ...graph.registry.relations, [f.p]: { ...relation, volatile: true } }, facts: ['2026-11-23', '2026-11-24', '2027-02-22', '2027-02-23'].map((recheckBy, i) => ({ ...f, id: `fact-${String(i)}`, recheckBy })) } };
   expect(factStats(g, manifest, '2026-11-24')).toContain('inclusive): 2');
-  expect(factStats(loadGraph(root), readFacts(join(root, 'facts')).manifest, '2026-11-24')).toContain('Facts with tier-1 source: 0/0 (0.0%)');
+  expect(factStats({ ...loadGraph(root), registry: { ...loadGraph(root).registry, facts: [], entities: [], baseLinks: {} } }, readFacts(join(root, 'facts')).manifest, '2026-11-24')).toContain('Facts with tier-1 source: 0/0 (0.0%)');
 });
 
 it('prints stats additions after the unchanged existing report', () => {
-  const result = buildFromDisk(packagePaths(root)); if (!result.output) throw new Error('Invalid real bank');
-  const cli = spawnSync(process.execPath, ['--import', join(root, 'scripts/register.ts'), join(root, 'scripts/stats.ts'), '--today', '2026-11-24'], { encoding: 'utf8' });
+  const dir = copy(); // Retain the original empty-registry stats assertions.
+  const result = buildFromDisk(packagePaths(dir)); if (!result.output) throw new Error('Invalid fixture bank');
+  const cli = spawnSync(process.execPath, ['--import', join(root, 'scripts/register.ts'), join(root, 'scripts/stats.ts'), '--bank', dir, '--today', '2026-11-24'], { encoding: 'utf8' });
   expect(cli.status).toBe(0); expect(cli.stdout.startsWith(formatStats(result.output.index))).toBe(true);
   expect(cli.stdout).toContain('Questions with factId: 0; without factId: 2734');
   expect(cli.stdout).toContain('Base questions: 2734; post-base questions: 0');

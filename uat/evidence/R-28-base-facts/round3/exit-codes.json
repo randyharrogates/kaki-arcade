@@ -1,0 +1,32 @@
+[
+  {
+    "check": "tests-final",
+    "load": 7.13,
+    "exit": 0
+  },
+  {
+    "check": "tsc-build-final",
+    "load": 7.04,
+    "exit": 0
+  },
+  {
+    "check": "tsc-final",
+    "load": 6.66,
+    "exit": 0
+  },
+  {
+    "check": "eslint-final",
+    "load": 6.36,
+    "exit": 0
+  },
+  {
+    "check": "build-final",
+    "load": 6.36,
+    "exit": 0
+  },
+  {
+    "check": "bank-hash",
+    "load": 5.93,
+    "exit": 0
+  }
+]

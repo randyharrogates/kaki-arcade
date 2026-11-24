@@ -11,7 +11,7 @@ const entities = [
 ];
 const fact: Fact = { id: 'capital', verdicts: 'batch', s: 'wd:Q408', p: 'capital', o: { entity: 'wd:Q3114' }, sources: [] };
 const question: FactQuestion = { id: 'q', factId: 'capital', category: 'geo', file: 'geo.json', type: 'multiple-choice', prompt: 'Capital of Australia?', answer: 'Canberra', options: ['Canberra', 'Sydney', 'Perth', 'Melbourne'], difficulty: 'easy', region: 'general', source: { kind: 'original', note: 'Fixture' } };
-export const graph: Graph = { registry: { ...readFacts(new URL('../../facts', import.meta.url).pathname).registry, entities, facts: [fact] }, questions: [question], verdicts: [{ question: 'q', verdict: 'pass', batch: 'batch' }] };
+export const graph: Graph = { registry: { ...readFacts(new URL('../../fixtures/build-facts', import.meta.url).pathname).registry, baseLinks: {}, entities, facts: [fact] }, questions: [question], verdicts: [{ question: 'q', verdict: 'pass', batch: 'batch' }] };
 it('canonicalises ids, labels, aliases and Unicode spacing; returns question ids', () => {
   expect(checkFact(graph, ' COMMONWEALTH   OF AUSTRALIA ', 'capital', 'Capital city')).toEqual({ status: 'exists', facts: ['capital'], questions: ['q'] });
   expect(checkFact(graph, 'wd:Q3114', 'capital-of', 'Australia').status).toBe('inverse-exists');

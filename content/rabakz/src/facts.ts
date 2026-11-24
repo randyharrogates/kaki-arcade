@@ -48,6 +48,7 @@ export interface BaseManifest {
   readonly sha256: string;
 }
 export interface FactsRegistry {
+  readonly baseLinks?: Readonly<Record<string, unknown>>;
   readonly datasets: readonly { readonly dataset: string; readonly idPrefix: string }[];
   readonly types: readonly string[];
   readonly entities: readonly Entity[];
@@ -59,7 +60,12 @@ export interface FactQuestion extends ValidQuestion {
   readonly category: string;
   readonly file: string;
 }
-export type FactRule = 'dataset-unknown' | 'fact-object-type' | 'fact-id-bad' | 'base-missing' | 'base-manifest-bad' | 'fact-missing' | 'fact-unknown' |
+export function effectiveFactId(q: Pick<FactQuestion, 'id' | 'factId'>, registry: FactsRegistry): string | undefined {
+  const link = registry.baseLinks?.[q.id];
+  return q.factId ?? (typeof link === 'string' ? link : undefined);
+}
+
+export type FactRule = 'base-link-bad' | 'base-link-double' | 'dataset-unknown' | 'fact-object-type' | 'fact-id-bad' | 'base-missing' | 'base-manifest-bad' | 'fact-missing' | 'fact-unknown' |
   'fact-variant-bad' | 'entity-unknown' | 'relation-unknown' | 'fact-unsourced' | 'fact-tier' |
   'fact-volatile' | 'fact-repeat' | 'fact-conflict' | 'entity-overuse' | 'fact-orphan';
 
@@ -137,6 +143,13 @@ export function validateFacts(bank: readonly FactQuestion[], registry: FactsRegi
       manifest.sha256 !== hash(manifest.ids.join('\n'))) {
     report('base-manifest-bad', 'facts/base-manifest.json', 'count, sorted unique ids or sha256 does not match');
   }
+  const rawQuestions = new Map(bank.map((q) => [q.id, q]));
+  const factIds = new Set(registry.facts.map((f) => f.id));
+  for (const [id, link] of Object.entries(registry.baseLinks ?? {})) {
+    if (!base.has(id) || typeof link !== 'string' || !factIds.has(link)) report('base-link-bad', 'facts/base-links.json', `invalid base link ${id}`, 'error', id);
+    if (rawQuestions.get(id)?.factId !== undefined) report('base-link-double', 'facts/base-links.json', `question ${id} has both a link and factId`, 'error', id);
+  }
+  bank = bank.map((q) => { const factId = effectiveFactId(q, registry); return factId === undefined ? q : { ...q, factId }; });
   const questions = new Map(bank.map((q) => [q.id, q]));
   for (const id of manifest.ids) if (!questions.has(id)) {
     report('base-missing', 'facts/base-manifest.json', `base question ${id} is missing (RZ-036)`, 'error', id);

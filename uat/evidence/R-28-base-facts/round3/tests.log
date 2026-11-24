@@ -1,0 +1,298 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts (30 tests | 8 failed) 18661ms
+   × proves all fixture outcomes, cumulative faults, append-only preservation, manifest/build and idempotence 1395ms
+   × dry run writes only fetched pages and prints the same acceptance decisions 1182ms
+   × rejects a distractor resolved through an alias to the subject of an inverse fact 47ms
+   × evaluates missing Wikidata claims as no fault and reports fetch failure separately 52ms
+   × charges a preflight error by question to its candidate and preflights the rest again 1189ms
+   × charges a preflight error by fact to its candidate and preflights the rest again 1235ms
+   × fails closed on Wikidata error and malformed bodies while preserving recorded claims and no-claim responses 56ms
+   × refuses Wikidata claims redirects as wikidata-fetch faults 911ms
+ ❯ content/rabakz/scripts/facts/base-links.test.ts (10 tests | 1 failed) 470ms
+   × fails the build for on-disk base-link-double links 10ms
+ ❯ content/rabakz/scripts/facts/resolve-entities.test.ts (18 tests | 2 failed) 90ms
+   × rewrites both fact endpoints and links simultaneously, merges aliases and preserves input 7ms
+   × applies an unambiguous recorded candidate atomically, leaves base bytes intact, and is idempotent 16ms
+ ❯ content/rabakz/scripts/facts/cli.test.ts (6 tests | 1 failed) 31ms
+   × renders unmapped-bank coverage and explain in JSON and readable form 6ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/base-links.test.ts > fails the build for on-disk base-link-double links
+AssertionError: expected [] to deeply equal [ [ 'base-link-double', …(2) ] ]
+
+- Expected
++ Received
+
+- [
+-   [
+-     "base-link-double",
+-     "error",
+-     "base",
+-   ],
+- ]
++ []
+
+ ❯ content/rabakz/scripts/facts/base-links.test.ts:110:118
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/cli.test.ts > renders unmapped-bank coverage and explain in JSON and readable form
+AssertionError: expected 'Unknown relation: capital\n' to contain '"new"'
+
+- Expected
++ Received
+
+- "new"
++ Unknown relation: capital
++
+
+ ❯ content/rabakz/scripts/facts/cli.test.ts:16:106
+     14|   const explanation = await runFacts(['explain', id], { graph });
+     15|   expect(explanation.code).toBe(0); expect(explanation.text).toContain…
+     16|   expect((await runFacts(['check-fact', 'Australia', 'capital', 'Canbe…
+       |                                                                                                          ^
+     17| });
+     18| it('returns 2 on missing, unexpected or invalid arguments', async () =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > proves all fixture outcomes, cumulative faults, append-only preservation, manifest/build and idempotence
+AssertionError: expected 'review' to be 'accepted' // Object.is equality
+
+Expected: "accepted"
+Received: "review"
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:88:93
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > dry run writes only fetched pages and prints the same acceptance decisions
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:136:31
+    134|   const out = await intake(candidates, { bank: dir, batch: 'r26-fixtur…
+    135|   expect(bankHashes(dir)).toEqual(snapshot);
+    136|   expect(out.counts.accepted).toBe(2); expect(readFileSync(join(dir, '…
+       |                               ^
+    137|   expect(existsSync(join(dir, 'review'))).toBe(false); expect(readdirS…
+    138|   expect(readFileSync(join(dir, 'facts/facts.jsonl'), 'utf8')).toBe(''…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > rejects a distractor resolved through an alias to the subject of an inverse fact
+AssertionError: expected [ …(10) ] to deep equally contain { check: 'wrong-option', …(2) }
+
+- Expected:
+{
+  "check": "wrong-option",
+  "outcome": "review",
+  "reason": "Seat City is also true",
+}
+
++ Received:
+[
+  {
+    "check": "source-fetch",
+    "outcome": "review",
+    "reason": "https://www.roots.gov.sg/r26-synthetic-fixture: not fetched",
+  },
+  {
+    "check": "graph",
+    "outcome": "review",
+    "reason": "Error: Unknown relation: capital",
+  },
+  {
+    "check": "wrong-option",
+    "outcome": "review",
+    "reason": "Seat City: Error: Unknown relation: capital",
+  },
+  {
+    "check": "wrong-option",
+    "outcome": "review",
+    "reason": "Riverton: Error: Unknown relation: capital",
+  },
+  {
+    "check": "wrong-option",
+    "outcome": "review",
+    "reason": "Solton: Error: Unknown relation: capital",
+  },
+  {
+    "check": "verdict",
+    "outcome": "review",
+    "reason": "entailment: missing",
+  },
+  {
+    "check": "verdict",
+    "outcome": "review",
+    "reason": "distractors: missing",
+  },
+  {
+    "check": "verdict",
+    "outcome": "review",
+    "reason": "blind-solve: missing",
+  },
+  {
+    "check": "relation-unknown",
+    "outcome": "review",
+    "reason": "unknown relation capital",
+  },
+  {
+    "check": "fact-unsourced",
+    "outcome": "review",
+    "reason": "needs a quoted approved source, checkedAt, fetchedAt and page sha256",
+  },
+]
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:184:22
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > evaluates missing Wikidata claims as no fault and reports fetch failure separately
+AssertionError: expected [ { check: 'graph', …(2) }, …(4) ] to deep equally contain { check: 'wikidata-fetch', …(2) }
+
+- Expected:
+{
+  "check": "wikidata-fetch",
+  "outcome": "review",
+  "reason": "offline",
+}
+
++ Received:
+[
+  {
+    "check": "graph",
+    "outcome": "review",
+    "reason": "Error: Unknown relation: capital",
+  },
+  {
+    "check": "wrong-option",
+    "outcome": "review",
+    "reason": "Sydney: Error: Unknown relation: capital",
+  },
+  {
+    "check": "wrong-option",
+    "outcome": "review",
+    "reason": "Perth: Error: Unknown relation: capital",
+  },
+  {
+    "check": "wrong-option",
+    "outcome": "review",
+    "reason": "Darwin: Error: Unknown relation: capital",
+  },
+  {
+    "check": "relation-unknown",
+    "outcome": "review",
+    "reason": "unknown relation capital",
+  },
+]
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:241:33
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > charges a preflight error by question to its candidate and preflights the rest again
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > charges a preflight error by fact to its candidate and preflights the rest again
+AssertionError: expected 'review' to be 'accepted' // Object.is equality
+
+Expected: "accepted"
+Received: "review"
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:284:81
+    282|   expect(spy).toHaveBeenCalledTimes(2);
+    283|   expect(out.candidates.find((c) => c.candidateId === 'accepted')?.out…
+    284|   expect(out.candidates.find((c) => c.candidateId === 'capital-seed')?…
+       |                                                                                 ^
+    285|   expect(buildFromDisk(packagePaths(dir)).problems.filter((p) => p.sev…
+    286| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > fails closed on Wikidata error and malformed bodies while preserving recorded claims and no-claim responses
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:356:72
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > refuses Wikidata claims redirects as wikidata-fetch faults
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:384:23
+    382|     return dependencies.fetch(url, init);
+    383|   } });
+    384|   expect(claimsCalls).toBe(1); expect(json).not.toHaveBeenCalled();
+       |                       ^
+    385|   expect(out.candidates[0]?.faults.some((f) => f.check === 'wikidata-f…
+    386| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/resolve-entities.test.ts > rewrites both fact endpoints and links simultaneously, merges aliases and preserves input
+AssertionError: expected { base: 'base-capital' } to deeply equal { base: 'test' }
+
+- Expected
++ Received
+
+  {
+-   "base": "test",
++   "base": "base-capital",
+  }
+
+ ❯ content/rabakz/scripts/facts/resolve-entities.test.ts:44:28
+     42|   expect(result.entities).toEqual([{ ...city, id: 'wd:Q3114' }]);
+     43|   expect(result.facts[0]).toMatchObject({ id: 'base-capital', s: 'wd:Q…
+     44|   expect(result.baseLinks).toEqual({ base: 'test' });
+       |                            ^
+     45|   expect(rewriteEntities(registry, { [city.id]: 'wd:Q3114' }).baseLink…
+     46|   expect(JSON.stringify(registry)).toBe(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  content/rabakz/scripts/facts/resolve-entities.test.ts > applies an unambiguous recorded candidate atomically, leaves base bytes intact, and is idempotent
+AssertionError: expected 'wd:Q408' to be 'wd:Q3114' // Object.is equality
+
+Expected: "wd:Q3114"
+Received: "wd:Q408"
+
+ ❯ content/rabakz/scripts/facts/resolve-entities.test.ts:75:66
+     73|   expect(readdirSync(dir)).not.toContain('review');
+     74|   await resolveEntities(dir, false, fetch, config);
+     75|   expect(readFacts(join(dir, 'facts')).registry.entities[0]?.id).toBe(…
+       |                                                                  ^
+     76|   expect(readFileSync(join(dir, 'src/questions/new.json'), 'utf8')).to…
+     77|   expect(readFileSync(join(dir, 'facts/base-links.json'), 'utf8')).toB…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+
+ Test Files  4 failed | 7 passed (11)
+      Tests  12 failed | 239 passed (251)
+   Start at  22:44:59
+   Duration  21.24s (transform 420ms, setup 0ms, import 1.33s, tests 39.88s, environment 1ms)
+

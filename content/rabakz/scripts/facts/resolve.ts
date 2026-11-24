@@ -45,14 +45,22 @@ export async function resolve(name: string | readonly string[], entities: readon
   const local = localResolve(name, entities);
   if (local.length) return { source: 'local', entities: local };
   const url = new URL('https://www.wikidata.org/w/api.php');
-  url.search = new URLSearchParams({ action: 'wbsearchentities', search: name, language: 'en', format: 'json', type: 'item' }).toString();
+  url.search = new URLSearchParams({ action: 'wbsearchentities', search: name, language: 'en', format: 'json', type: 'item', limit: '50' }).toString();
   let client = clients.get(fetch);
   if (!client) { client = rate ? politeFetch(fetch, rate.now, rate.wait, rate.dir) : politeFetch(fetch); clients.set(fetch, client); }
-  const response = await client(url.href, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+  // Wikidata answers 429 (or 503) when it wants clients to slow down: honour Retry-After
+  // (seconds), else back off 5 s, 10 s, 15 s, and give up after four attempts.
+  const pause = rate?.wait ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+  let response = await client(url.href, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+  for (let attempt = 1; attempt < 4 && (response.status === 429 || response.status === 503); attempt++) {
+    const after = Number(response.headers?.get('retry-after'));
+    await pause(Math.min(60_000, Number.isFinite(after) && after > 0 ? after * 1000 : 5000 * attempt));
+    response = await client(url.href, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+  }
   if (!response.ok || (response.status !== undefined && response.status >= 300 && response.status < 400)) throw new Error('Wikidata search failed');
-  const data = await response.json() as { search?: { id: string; label?: string; description?: string; aliases?: string[]; match?: { type: string; text: string } }[] };
+  const data = await response.json() as { 'search-continue'?: unknown; search?: { id: string; label?: string; description?: string; aliases?: string[]; match?: { type: string; text: string } }[] };
   if (!Array.isArray(data.search)) throw new Error('Malformed Wikidata search response');
   const candidates = data.search.map((e) => ({ id: `wd:${e.id}`, label: e.label ?? e.id, description: e.description ?? '', exactLabel: promptKey(e.label ?? '') === promptKey(name), exactAlias: [...(e.aliases ?? []), ...(e.match?.type === 'alias' ? [e.match.text] : [])].some((a) => promptKey(a) === promptKey(name)) }));
   const labels = candidates.filter((e) => e.exactLabel); const matches = labels.length ? labels : candidates.filter((e) => e.exactAlias);
-  return { source: 'wikidata', entities: candidates, exactMatches: matches.map((e) => e.id) };
+  return { source: 'wikidata', truncated: data['search-continue'] !== undefined, entities: candidates, exactMatches: matches.map((e) => e.id) };
 }

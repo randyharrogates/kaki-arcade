@@ -22,6 +22,14 @@ const dirs: string[] = [];
 function copy(): string {
   const dir = mkdtempSync(join(tmpdir(), 'r26-')); dirs.push(dir);
   for (const path of ['src/questions', 'facts', 'pictures', 'blocklist.txt']) if (existsSync(join(root, path))) cpSync(join(root, path), join(dir, path), { recursive: true });
+  // Preserve the original empty-registry intake scenario as real base facts grow.
+  // Capital relations belong to these synthetic fixtures, not the round 2 registry.
+  const synthetic = JSON.parse(readFileSync(join(root, 'fixtures/build-facts/relations.json'), 'utf8')) as Record<string, unknown>;
+  const real = JSON.parse(readFileSync(join(dir, 'facts/relations.json'), 'utf8')) as Record<string, unknown>;
+  writeFileSync(join(dir, 'facts/relations.json'), JSON.stringify({ ...synthetic, ...real }));
+  writeFileSync(join(dir, 'facts/entities.jsonl'), '');
+  writeFileSync(join(dir, 'facts/facts.jsonl'), '');
+  writeFileSync(join(dir, 'facts/base-links.json'), '{}\n');
   mkdirSync(join(dir, 'facts/verdicts')); writeFileSync(join(dir, 'facts/verdicts/r26-fixture.jsonl'), verdicts); return dir;
 }
 function deps(dir: string) {
@@ -379,4 +387,18 @@ it('refuses Wikidata claims redirects as wikidata-fetch faults', async () => {
   } });
   expect(claimsCalls).toBe(1); expect(json).not.toHaveBeenCalled();
   expect(out.candidates[0]?.faults.some((f) => f.check === 'wikidata-fetch')).toBe(true);
+});
+
+it('rejects a repeated base-linked fact on a copy retaining the real registry and links', async () => {
+  const dir = copy();
+  for (const name of ['entities.jsonl', 'facts.jsonl', 'base-links.json', 'relations.json']) cpSync(join(root, 'facts', name), join(dir, 'facts', name));
+  const graph = loadGraph(dir);
+  const fact = graph.registry.facts.find((f) => f.id === 'base-food-0001');
+  if (!fact) throw new Error('Missing real kopi-o fact');
+  const c: Candidate = { ...first(), fact: { s: fact.s, p: fact.p, o: fact.o }, entities: [] };
+  const before = bankHashes(dir);
+  const result = await intake([c], { bank: dir, batch: 'r26-fixture', today: '2026-11-24', dryRun: true }, deps(dir));
+  expect(result.candidates[0]?.outcome).toBe('rejected');
+  expect(result.candidates[0]?.faults).toContainEqual(expect.objectContaining({ check: 'exists', reason: expect.stringContaining('food-0001') as string }));
+  expect(bankHashes(dir)).toEqual(before);
 });

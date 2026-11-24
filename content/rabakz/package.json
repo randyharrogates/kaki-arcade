@@ -25,7 +25,8 @@
     "facts:sample": "node --import ./scripts/register.ts scripts/facts/review-cli.ts sample",
     "facts:record-review": "node --import ./scripts/register.ts scripts/facts/review-cli.ts record-review",
     "facts:bound": "node --import ./scripts/register.ts scripts/facts/review-cli.ts bound",
-    "facts:audit": "node --import ./scripts/register.ts scripts/facts/review-cli.ts audit"
+    "facts:audit": "node --import ./scripts/register.ts scripts/facts/review-cli.ts audit",
+    "facts:resolve-entities": "node --import ./scripts/register.ts scripts/facts/resolve-entities-cli.ts"
   },
   "devDependencies": {
     "@huggingface/transformers": "4.3.2"

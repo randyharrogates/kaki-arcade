@@ -1,6 +1,6 @@
 // Pure graph queries for authoring (RZ-028). I/O is injected by the CLI.
 import type { Entity, Fact, FactQuestion, FactsRegistry } from '../../src/facts';
-import { ENTITY_CAP } from '../../src/facts';
+import { ENTITY_CAP, effectiveFactId } from '../../src/facts';
 import { optionKey, promptKey } from '../../src/text';
 
 export interface Graph {
@@ -56,15 +56,15 @@ export function checkFact(graph: Graph, subject: string, relation: string, objec
   const status = exact.length ? 'exists' : reverse.length ? 'inverse-exists' : conflicts.length ? 'conflict' : 'new';
   const facts = sorted([...new Map((exact.length || reverse.length ? [...exact, ...reverse] : conflicts).map((f) => [f.id, f])).values()]);
   const ids = new Set(facts.map((f) => f.id));
-  return { status, facts: facts.map((f) => f.id), questions: graph.questions.filter((q) => ids.has(q.factId ?? '')).map((q) => q.id).sort() };
+  return { status, facts: facts.map((f) => f.id), questions: graph.questions.filter((q) => ids.has(effectiveFactId(q, graph.registry) ?? '')).map((q) => q.id).sort() };
 }
 export function coverage(graph: Graph, category: string, entityType?: string, seeds: readonly Entity[] = []) {
   const questions = graph.questions.filter((q) => q.category === category);
-  const ids = new Set(questions.map((q) => q.factId));
+  const ids = new Set(questions.map((q) => effectiveFactId(q, graph.registry)));
   const facts = sorted(graph.registry.facts.filter((f) => ids.has(f.id)));
   const uses = new Map<string, Set<string>>();
   for (const q of questions) {
-    const f = facts.find((f) => f.id === q.factId); if (!f) continue;
+    const f = facts.find((f) => f.id === effectiveFactId(q, graph.registry)); if (!f) continue;
     for (const id of new Set([f.s, ...('entity' in f.o ? [f.o.entity] : [])])) {
       const set = uses.get(id) ?? new Set<string>(); set.add(q.id); uses.set(id, set);
     }
@@ -85,7 +85,7 @@ export function distractors(graph: Graph, factId: string, n = 6): Entity[] {
 export function explain(graph: Graph, questionId: string) {
   const question = graph.questions.find((q) => q.id === questionId);
   if (!question) throw new Error(`Unknown question: ${questionId}`);
-  const fact = graph.registry.facts.find((f) => f.id === question.factId) ?? null;
+  const fact = graph.registry.facts.find((f) => f.id === effectiveFactId(question, graph.registry)) ?? null;
   const nodes = fact ? new Set([fact.s, ...('entity' in fact.o ? [fact.o.entity] : [])]) : new Set<string>();
   const batchVerdicts = fact?.verdicts ? graph.verdictBatches?.[fact.verdicts] ?? (graph.verdicts ?? []).filter((v) => v.batch === fact.verdicts) : (graph.verdicts ?? []).filter((v) => v.question === questionId);
   return { question, fact, sources: fact?.sources ?? [], verdicts: batchVerdicts.filter((v) => v.question === questionId || v.question === question.authoring?.candidateId), neighbours: sorted(graph.registry.facts.filter((f) => f.id !== fact?.id && (nodes.has(f.s) || ('entity' in f.o && nodes.has(f.o.entity))))) };
