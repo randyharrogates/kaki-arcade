@@ -2709,3 +2709,13 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - the badge as a tab centred on the chip's top border.
 - **Choice:** the tab. The 55 px disc's centre sits on the chip's top border line: half above the chip, half inside it, clear of the name by at least `space[5]`. The chip keeps its two-line name area. The roster row gains half a badge (27.5) of height, which covers both shortfalls. The tab rides in the 8 px gap under the heading plus space it reserves above the chips, so it never touches the heading.
 - **Board:** the final captures are added to the X-28 board (https://claude.ai/artifact/R5rr4WPYNpjfhbNvgLs9n9) once built.
+
+**D-496 · 2026-11-25 · Claude** (rule 10; X-28 round 7c): **the picker's Who's-in chip shows seat state as an icon.**
+- **Context:** after D-495, the eight-player settings reserve is 511.8 against the 516.4 needed. The chip holds a 55 tab badge, two name lines and a third "Watching" / "Seat held" line (5 + 34). No token spacing is left to reclaim.
+- **Options:**
+  - shrink a floor, which is loosening;
+  - set the state line at 21, against D-489 for text that matters;
+  - drop the state, which loses information;
+  - show the state as a 34 px icon.
+- **Choice:** the icon. It sits in the chip's top inner corner, opposite the side the tab leans to, clear of the tab and the name by at least `space[5]`, and it carries the words as its accessible name. Both states can show together. The roster saves 39 px.
+- **Precedent:** the R2 option on the X-28 board drew the held state as an icon. The full status text stays on the lobby seat card (PLAT-011).
