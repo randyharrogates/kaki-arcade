@@ -20,7 +20,9 @@ class ArenaPlaqueTests(unittest.TestCase):
         self.assertIn('return 881-8-13-height*DEPTH*TILE/2', versus)
         self.assertIn('piece.y=versusProjectY(Math.floor(tile/view.level.width),view.level.height)', versus)
         panels = (ROOT/'games/tabao-rush/host/panels.ts').read_text()
-        plaque_y = int(re.search(r'VERSUS_PLAQUE_Y=(\d+)', panels)[1])
+        # T-36 moved the plaque constants into plaque-layout.ts; panels re-exports them.
+        layout = (ROOT/'games/tabao-rush/host/plaque-layout.ts').read_text()
+        plaque_y = int(re.search(r'export const VERSUS_PLAQUE_Y=(\d+)', layout)[1])
         self.assertIn('raster(TILE,55)', panels)
         for arena in range(1, 4):
             level = json.loads((A.SOURCE/f'tabao-rush/levels/arena-{arena}.json').read_text())
