@@ -131,7 +131,7 @@ is an issue. Step 5 (close) is split:
    IDs with code paths, test names and evidence links, plus any Requests), and the evidence
    folder. Three review rounds without converging: stop and report.
 2. **Integrator merges:** rebase on `main`, run `pnpm verify` on the result, open the evidence
-   and look, squash-merge with a Conventional Commit naming the issue and requirement IDs, then
+   and look, merge (a real two-parent merge; D-475 guards main) with a Conventional Commit naming the issue and requirement IDs, then
    update `TRACEABILITY.md`, `STATUS.md`, `CHANGELOG.md` and the backlog status in the same
    commit. Merge in dependency order.
 3. **After each batch of merges:** an integration UAT across tracks on `main` (a full room
