@@ -1,0 +1,245 @@
+{
+  "trafficLimit": "Send counts only; no decoded axes, receive acknowledgements, or host picks. Cannot infer what host did from binary counts.",
+  "failureTraffic": {
+    "capturedAt": "2026-11-24T21:01:07.652Z",
+    "phone1": {
+      "phone": 1,
+      "url": "http://127.0.0.1:6700/play?code=3WBJKWJT",
+      "second": 40,
+      "counts": [
+        {
+          "second": 11,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 12,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 13,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 14,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 15,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 16,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 17,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 18,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 19,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 20,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 21,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 22,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 23,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 24,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 25,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 17
+        },
+        {
+          "second": 26,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 27,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 28,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 29,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 30,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 31,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 32,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 33,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 34,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 35,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 36,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 37,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 38,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        },
+        {
+          "second": 39,
+          "channel": "kaki-input",
+          "t": "binary",
+          "control": null,
+          "count": 1
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "name": "08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with 1 phones",
+      "ms": 11639.058375000022,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 65.61108300002525,
+        "Solo Cross release unavailable: Circle immediately starts": 1
+      }
+    },
+    {
+      "name": "08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with 4 phones",
+      "ms": 17198.191957999952,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 133.58037500001956
+      }
+    },
+    {
+      "name": "08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with 8 phones",
+      "ms": 42416.082250000036,
+      "status": "failed",
+      "error": "Error: reach cook tile 4: seat 1 after flick: phase wait timed out; real 15001 ms (budgeted 15001 ms), simulated 0 ms; last predicate value: false (host)\n    at bounded (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:68:111)\n    at async until (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:72:12)\n    at async cookMove (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:118:5)\n    at async cookTarget (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:132:7)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:715:5\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:68:11)\n    at async tvSelection (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:672:34)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 126.32041599997319
+      }
+    }
+  ],
+  "softFailures": []
+}
