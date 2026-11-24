@@ -174,11 +174,23 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         // local-leader room, using the real mounted picker's state and setup.
         const keyboardRoot = document.createElement('div');
         const keyboardRoom = () => ({ ...window.mountedHost.room, leader: window.mountedHost.room.players.find(isLocalSeat)?.seat });
+        const hintSeparators = [];
         const keyboardHint = async () => {
+          document.body.append(keyboardRoot);
           render(<GamePicker state={window.mountedHost.picker} room={keyboardRoom()} setup={window.mountedHost.teamSetup} localDevice="keyboard"/>, keyboardRoot);
           await settle();
+          const spans = [...keyboardRoot.querySelectorAll('.host-hints span')];
+          hintSeparators.push(spans.length > 1 && (window.mountedHost.picker.screen !== 'picker' ||
+            spans.filter(span => getComputedStyle(span, '::after').content.includes('·')).length === 2) && spans.every((span, index) => {
+            const content = getComputedStyle(span, '::after').content;
+            const next = spans[index + 1];
+            const box = span.getBoundingClientRect(), following = next?.getBoundingClientRect();
+            const sameRow = !!following && box.top < following.bottom && following.top < box.bottom;
+            return sameRow ? content.includes('·') : ['none', 'normal', '""'].includes(content);
+          }));
           const hint = keyboardRoot.querySelector('.host-hints')?.textContent;
           render(null, keyboardRoot);
+          keyboardRoot.remove();
           return hint;
         };
         const pickerHint = await keyboardHint();
@@ -267,15 +279,16 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         const longHeading = root.querySelector('header .incoming h1');
         const headingRange = document.createRange(); headingRange.selectNodeContents(longHeading);
         const headingBox = headingRange.getBoundingClientRect();
-        const hintBox = root.querySelector('.host-hints').getBoundingClientRect();
-        const countBox = root.querySelector('.player-count').getBoundingClientRect();
         const longHeadingSafe = longHeading.title === 'Abcdefghijkl starts with ○' &&
-          headingBox.right + 21 <= Math.min(hintBox.left, countBox.left) &&
+          [...root.querySelectorAll('.host-hints span'), root.querySelector('.player-count')].every(node => {
+            const box = node.getBoundingClientRect();
+            return headingBox.bottom <= box.top && !(headingBox.left < box.right && headingBox.right > box.left && headingBox.top < box.bottom && headingBox.bottom > box.top);
+          }) &&
           headingBox.left >= 55 && headingBox.right <= innerWidth - 55;
         // Expose real picker renders for the viewport safety matrix below.
         window.renderSafetyScreen = screen => render(<GamePicker state={{ ...resultsHost.picker, screen }} room={{ ...longRoom, players: longRoom.players.map(player => ({ ...player, name: 'WWWWWWWWWWWW', connectionId: 'phone-leader' })) }}/>, root);
         resultsHost.stop();
-        window.hostKeyboardResult = { localKeyboardHeading, closedHintsHidden, equalHeaderBands, integratedResults, longHeadingSafe, emptyHint, padHint, pickerHint, startHint, teamsHint, teamStatus, teamHint, stable, localHeading, phoneHeading, zeroStaysLobby, hintJoined, sharedSeat, padHeading, focusedBack, focusedAgain, unfocusedAgain };
+        window.hostKeyboardResult = { hintSeparators, localKeyboardHeading, closedHintsHidden, equalHeaderBands, integratedResults, longHeadingSafe, emptyHint, padHint, pickerHint, startHint, teamsHint, teamStatus, teamHint, stable, localHeading, phoneHeading, zeroStaysLobby, hintJoined, sharedSeat, padHeading, focusedBack, focusedAgain, unfocusedAgain };
       `;
     },
   }] });
@@ -305,7 +318,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
       throw new Error(`Fixture did not finish (${state}): ${errors.join('; ') || String(error)}`);
     });
     expect(await page.evaluate(() => Reflect.get(window, 'hostKeyboardResult') as unknown)).toEqual({
-      localKeyboardHeading: true, closedHintsHidden: true, equalHeaderBands: true, integratedResults: true, longHeadingSafe: true, emptyHint: true, padHint: 'Start on a game pad: join', pickerHint: 'Left and Right: chooseEnter: selectEsc: back', startHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: back', teamsHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: backT: teams', teamStatus: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back', teamHint: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back',
+      hintSeparators: [true, true, true], localKeyboardHeading: true, closedHintsHidden: true, equalHeaderBands: true, integratedResults: true, longHeadingSafe: true, emptyHint: true, padHint: 'Start on a game pad: join', pickerHint: 'Left and Right: chooseEnter: selectEsc: back', startHint: 'Up/Down: focusLeft/Right: changeEnter: select/startEsc: back', teamsHint: 'Up/Down: focusLeft/Right: changeEnter: select/startEsc: backT: teams', teamStatus: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back', teamHint: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back',
       stable: true, focusedBack: true, focusedAgain: true, unfocusedAgain: true, zeroStaysLobby: true, hintJoined: true, sharedSeat: true, padHeading: 'Phone One starts with ○',
       localHeading: 'Phone One starts with ○', phoneHeading: 'Phone One starts with ○',
     });
@@ -326,7 +339,8 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           const count = header?.querySelector('.player-count');
           const hint = header?.querySelector('.host-hints');
           const stage = document.querySelector('.picker-stage');
-          if (!heading || !count || !hint || !stage) throw new Error('Missing picker safety elements');
+          const side = header?.querySelector('.picker-header-side');
+          if (!heading || !count || !hint || !stage || !side) throw new Error('Missing picker safety elements');
           const drawn = (node: Element) => {
             const range = document.createRange(); range.selectNodeContents(node);
             return range.getBoundingClientRect();
@@ -335,12 +349,13 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
           const margin = 55 * scale, gap = 21 * scale;
           const inside = (r: DOMRect) => r.left >= margin - 0.5 && r.top >= margin - 0.5 && r.right <= innerWidth - margin + 0.5 && r.bottom <= innerHeight - margin + 0.5;
+          const start = header?.getAttribute('data-start') === 'true';
           const spans = [...hint.querySelectorAll('span')].map(node => node.getBoundingClientRect());
           return {
             headingSafe: inside(h), countSafe: inside(c), hintsSafe: spans.every(inside),
-            countGap: k.top - c.bottom >= gap - 0.5,
-            headingGap: [c, k].every(r => h.right + gap <= r.left + 0.5),
-            rightAligned: Math.abs(k.right - c.right) <= 0.5,
+            countGap: start ? spans.every(r => c.right + gap <= r.left + 0.5 || c.bottom <= r.top) : k.top - c.bottom >= gap - 0.5,
+            headingGap: start ? [c, ...spans].every(r => h.bottom <= r.top) : [c, k].every(r => h.right + gap <= r.left + 0.5),
+            rightAligned: start ? Math.abs(Math.max(c.right, ...spans.map(r => r.right)) - side.getBoundingClientRect().right) <= 0.5 : Math.abs(k.right - c.right) <= 0.5,
             subtitleGap: (() => { const sub = header?.querySelector('.incoming p'); return !sub || drawn(sub).bottom + gap <= stage.getBoundingClientRect().top + 0.5; })(),
             stageTop: stage.getBoundingClientRect().top / scale,
           };

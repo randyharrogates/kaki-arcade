@@ -1,3 +1,6 @@
+import { versusProjectY } from './versus-model';
+import { targetPlaque, targetRect, type TargetRect, type TargetPlaque } from './target-geometry';
+export { targetPlaque, targetRect, TARGET_PLAQUE_TOP, TARGET_PLAQUE_HEIGHT, type TargetRect, type TargetPlaque } from './target-geometry';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Fixed storage on publication and animation paths (PERF-001). */
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { Sprite, Texture, type Container } from 'pixi.js';
@@ -6,40 +9,24 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { space } from '../../../packages/ui/src/scale';
 import { bezier, bezierAt, duration, exitDuration, PRESS_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { kitchenFit } from './content-bounds';
-import { TILE, projectX, projectY, type View } from './model';
+import { TILE, projectY, type View } from './model';
 import { plaqueDepth } from './plaque-depth';
 import { counterDepth } from './cook-drawing';
 import { stationLabel } from '../src/rules/route';
-import { stationPlaqueText, plaqueNameLayout, displayName } from './text';
+import { stationPlaqueText, displayName } from './text';
 import { PANTRY_STOCK } from '../src/rules/versus';
 import type { Level } from '../src/rules/state';
 import { COUNTER_FRONT_HEIGHT as FRONT_HEIGHT } from './cook-drawing';
-import { versusProjectY } from './versus-model';
 
 export const TARGET_CAPACITY = 8;
 export const TARGET_PAD = space[8];
 export const TARGET_FRAME = space[8];
 export const TARGET_RESTORE_BAND = TARGET_FRAME + Math.ceil((1-PRESS_SCALE)*TILE/2);
-export const TARGET_PLAQUE_TOP = PLAQUE_Y;
-export const TARGET_PLAQUE_HEIGHT = space[34];
 export const TARGET_TEXT_DEPTH = 0.002;
 const enterCurve=Array.from({length:duration.fast+1},(_,i)=>bezierAt(bezier.out,i/duration.fast));
 const leaveDuration=exitDuration('fast');
 const leaveCurve=Array.from({length:leaveDuration+1},(_,i)=>bezierAt(bezier.in,i/leaveDuration));
-export interface TargetRect { x:number; y:number; width:number; height:number; radius:number }
 export interface TargetPixel { x:number; y:number; edge:number }
-export interface TargetPlaque {top:number; height:number}
-/** The actual panels.ts fill rectangle; twists use their taller panel. */
-export function targetPlaque(level:Level,tile:number,versusPrepared=!!level.kitchenIds?.length):TargetPlaque|undefined {
-  const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile);
-  const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,versusPrepared));
-  if(name||twist){
-    const word=name||(twist?.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist?.kind==='gold-order'?'Gold order':twist?.kind==='trade-across'?'Throw across':'Sabo hatch');
-    const layout=plaqueNameLayout(level,tile,word,kitchenFit(level.width,level.height,versusPrepared).scale);
-    return {top:PLAQUE_Y+layout.top,height:layout.height};
-  }
-  return undefined;
-}
 /** V1-phi perimeter coordinate, clockwise from top left; equal arc-length seat ranges. */
 export function targetSegment(x:number,y:number,height:number,count:number):number {
   const inset=TARGET_FRAME/2,w=TILE-2*inset,h=height-2*inset;
@@ -68,11 +55,6 @@ export function targetPixels(lane:number,count:number,plaque?:TargetPlaque):Targ
 }
 export function targetDepth(row:number,height:number,shift:number,plaque:boolean):number {
   return plaque?plaqueDepth(row,height,shift)+0.001:counterDepth(row,height)+shift*10+0.01;
-}
-/** Observed sprite bounds, including the rim's transparent preparation margin. */
-export function targetRect(tile:number,width:number,height:number,_lane:number,versus=false,out:TargetRect={x:0,y:0,width:0,height:0,radius:0},plaque:TargetPlaque|null={top:TARGET_PLAQUE_TOP,height:TARGET_PLAQUE_HEIGHT}):TargetRect {
-  out.x=projectX(tile%width,width);out.y=(versus?versusProjectY:projectY)(Math.floor(tile/width),height)+(plaque?.top??Math.floor(-FRONT_HEIGHT));
-  out.width=TILE;out.height=plaque?.height??Math.ceil(TILE*0.866);out.radius=plaque?0:space[8];return out;
 }
 export interface TargetObservation { tile:number|null; visible:boolean; lane:number; colour:string; count:number; plaque:boolean }
 /** Eight frame/rim sprites plus eight prepared glyph restoration sprites. */

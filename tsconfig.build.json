@@ -14,6 +14,7 @@
     { "path": "games/peek-poker" },
     { "path": "games/tabao-rush" },
     { "path": "games/tabao-rush/perf/tsconfig.json" },
-    { "path": "content/rabakz" }
+    { "path": "content/rabakz" },
+    { "path": "tools/x28" }
   ]
 }

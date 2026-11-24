@@ -1,0 +1,210 @@
+--- before/tools/assets/test_arena_plaques.py
++++ after/tools/assets/test_arena_plaques.py
+@@ -5,6 +5,7 @@
+ from pathlib import Path
+ import re
+ import sys
++import subprocess
+ import unittest
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+@@ -22,8 +23,24 @@
+         panels = (ROOT/'games/tabao-rush/host/panels.ts').read_text()
+         # T-36 moved the plaque constants into plaque-layout.ts; panels re-exports them.
+         layout = (ROOT/'games/tabao-rush/host/plaque-layout.ts').read_text()
+-        plaque_y = int(re.search(r'export const VERSUS_PLAQUE_Y=(\d+)', layout)[1])
+-        self.assertIn('raster(TILE,55)', panels)
++        self.assertIn('export const PLAQUE_Y=', layout)
++        geometry = json.loads(subprocess.check_output(
++            ['node', 'tools/assets/plaque-geometry.mjs'], cwd=ROOT, text=True))
++        # D-489/D-491 retain at least the former 120 x 55 raster, then grow it
++        # for full-height wrapped ink. Check the allocation and resize path,
++        # rather than pinning the removed literal allocation.
++        self.assertIn('const STATION_WIDTH=TILE;', panels)
++        self.assertIn('raster(STATION_WIDTH,Math.ceil(TILE*DEPTH))', panels)
++        self.assertIn('sizePlaqueRaster(r,candidate,tile,label,true', panels)
++        self.assertIn('const right=Math.max(TILE,', panels)
++        self.assertIn('const bottom=Math.max(TILE*DEPTH,', panels)
++        self.assertIn('r.canvas.width=Math.ceil(right-left);r.canvas.height=Math.ceil(bottom-top);', panels)
++        self.assertIn('r.texture.source.resize(r.canvas.width,r.canvas.height);', panels)
++        model = (ROOT/'games/tabao-rush/host/model.ts').read_text()
++        tile = int(re.search(r'export const TILE\s*=\s*(\d+)', model)[1])
++        depth = float(re.search(r'export const DEPTH\s*=\s*(0?\.\d+)', model)[1])
++        self.assertGreaterEqual(tile, 120)
++        self.assertGreaterEqual(math.ceil(tile*depth), 55)
+         for arena in range(1, 4):
+             level = json.loads((A.SOURCE/f'tabao-rush/levels/arena-{arena}.json').read_text())
+             w, h = level['width'], level['height']
+@@ -36,10 +53,15 @@
+ 
+             props = A.twist_props(level)
+             plaques = []
+-            for prop in props:
+-                x, y = project(prop['tile'] % w+.5, prop['tile']//w)
+-                # Piece sprite uses its top-left at the tile's left edge.
+-                plaques.append((x-60, y+plaque_y, x+60, y+plaque_y+55))
++            self.assertEqual({p['tile'] for p in props},
++                             {p['tile'] for p in geometry[str(arena)]})
++            for plaque in geometry[str(arena)]:
++                x, y = project(plaque['tile'] % w+.5, plaque['tile']//w)
++                # Production piece origin is the tile's left edge. Include both
++                # the painted name band and the separate pantry stock band.
++                for box in plaque['boxes']:
++                    left, top = x-60+box['x'], y+box['y']
++                    plaques.append((left, top, left+box['width'], top+box['height']))
+             for prop in props:
+                 points = []
+                 for part in A.twist_geometry(prop['kind']):
+@@ -55,4 +77,5 @@
+                         total += 1
+                         covered += any(p[0] <= px+.5 < p[2] and p[1] <= py+.5 < p[3] for p in plaques)
+                 with self.subTest(arena=arena, prop=prop):
++                    print(f'arena={arena} tile={prop["tile"]} covered={covered}/{total} ({100*covered/total:.6f}%)', flush=True)
+                     self.assertLessEqual(covered, total/2)
+--- before/games/tabao-rush/host/panels.ts
++++ after/games/tabao-rush/host/panels.ts
+@@ -1,3 +1,4 @@
++import { x29Leader } from './x29-plaques';
+ import { condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
+ import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
+ export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
+@@ -53,6 +54,8 @@
+   const fit=kitchenFit(level.width,level.height,versusPrepared).scale;
+   const layout=plaqueNameLayout(level,tile,name,fit);
+   const top=y+layout.top;
++  const leader=x29Leader(level,tile,layout.x,top);
++  if(leader){ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(leader.x,leader.y,leader.width,leader.height);}
+   ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(layout.x-space[5],top,layout.width+space[5]+layout.rightInset,layout.height);
+   ctx.fillStyle=ON_COLOUR;stationPlaqueText(ctx,level,tile,name,y,fit);
+ }
+@@ -106,7 +109,7 @@
+     const prepared=new Map<number,ReturnType<typeof raster>>();
+     for(const twist of candidate.twists??[])if(twistHasPlaque(candidate,twist.kind,true))for(const [index,tile] of (twist.tiles??[]).entries()){
+       const label=twist.kind==='shared-pantry'?displayName(index===0?twist.ingredient??'':'plates'):twist.kind==='gold-order'?'Gold order':twist.kind==='trade-across'?'Throw across':'Sabo hatch';
+-      const r=raster(STATION_WIDTH,Math.ceil(TILE*DEPTH));sizePlaqueRaster(r,candidate,tile,label,true,twist.kind==='shared-pantry');r.sprite.visible=false;stage.addChild(r.sprite);prepared.set(tile,r);pieceRasters.add(r);
++      const r=raster(STATION_WIDTH,Math.ceil(TILE*DEPTH));sizePlaqueRaster(r,candidate,tile,label,true,twist.kind==='shared-pantry');drawPlaque(r.ctx,candidate,tile,label,PLAQUE_Y,true);r.texture.source.update();r.sprite.visible=false;stage.addChild(r.sprite);prepared.set(tile,r);pieceRasters.add(r);
+     }
+     preparedPieces.set(candidate,prepared);
+   }
+@@ -137,8 +140,7 @@
+       r.sprite.visible=versus.visible&&i<versus.count&&twistHasPlaque(view.level,piece.kind,versusPrepared);r.sprite.position.set(piece.x,piece.y);r.sprite.zIndex=piece.depth;
+       if(versus.visible&&i<versus.count&&piece.dirty){
+         const label=piece.kind==='shared-pantry'?displayName(piece.label):piece.kind==='gold-order'?'Gold order':piece.kind==='trade-across'?'Throw across':'Sabo hatch';
+-        r.ctx.clearRect(-r.sprite.pivot.x,-r.sprite.pivot.y,r.canvas.width,r.canvas.height);
+-        drawPlaque(r.ctx,view.level,piece.tile,label,PLAQUE_Y,true);
++        if(!prepared){r.ctx.clearRect(-r.sprite.pivot.x,-r.sprite.pivot.y,r.canvas.width,r.canvas.height);drawPlaque(r.ctx,view.level,piece.tile,label,PLAQUE_Y,true);}
+         if(piece.kind==='shared-pantry'){const count=pantryStockLayout(view.level,piece.tile,label,kitchenFit(view.level.width,view.level.height,true).scale);r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(count.x-space[5],count.y-count.size,count.width,count.height);r.ctx.fillStyle=ON_COLOUR;fittedText(r.ctx,String(piece.stock),count.x,count.y,count.size,count.width-2*space[5],false,34,1,String(TEAM_TEXT_WEIGHT));}
+         r.texture.source.update();
+       }
+--- before/games/tabao-rush/host/label-modes.test.ts
++++ after/games/tabao-rush/host/label-modes.test.ts
+@@ -1,3 +1,5 @@
++import { createRound } from '../src/rules/game';
++import type { View } from './model';
+ import { expect, it } from 'vitest';
+ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+ import { bundledMeasure } from './font-metrics.fixture';
+@@ -13,11 +15,12 @@
+ import { stationLabel } from '../src/rules/route';
+ import { space } from '../../../packages/ui/src/scale';
+ import { TILE, DEPTH } from './model';
++const roundLevels=[1,2,3].map(arena=>{const game=createRound({versus:true,levelId:'arena-'+String(arena)});return (game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true})) as View).level;});
+ const measure=bundledMeasure(readFileSync('assets/src/fonts/dm-sans/DMSans-Bold.ttf'));
+ interface Ink {name:string;tile:number;value:string;x:number;y:number;width:number;height:number;size:number;condense:number}
+ it('NFR-A11Y TR-030 TR-055 prepared hyphen plaques retain all names, bounds and neighbours at both camera fits and viewport sizes',()=>{
+  const results:unknown[]=[];
+- for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL))for(const versus of [false,true])for(const viewport of [1080,720]){
++ for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL,...roundLevels))for(const versus of [false,true])for(const viewport of [1080,720]){
+   const fit=kitchenFit(level.width,level.height,versus).scale,size=worldTypeSize(fit),deviceScale=fit*viewport/1080;
+   const ink:Ink[]=[];
+   for(let tile=0;tile<level.tiles.length;tile++){
+@@ -40,7 +43,7 @@
+    stationPlaqueText(transformedCanvas(stub,fit),level,tile,name,PLAQUE_Y,fit);
+    expect(drawn.map(d=>d.value).join(' ').replace(/- /g,''),name).toBe(name);
+    expect(drawn.length,name).toBeLessThanOrEqual(2);
+-   if(NAME_BREAKS[name])expect(drawn.length,name).toBe(2);
++   if(NAME_BREAKS[name]&&!layout.singleLine)expect(drawn.length,name).toBe(2);
+    if(twist?.kind==='shared-pantry'){
+     const count=pantryStockLayout(level,tile,name,fit),width=Math.max(...Array.from({length:PANTRY_STOCK+1},(_,n)=>measure(String(n),size)));
+     const stock={name:name+' stock',tile,value:'stock',x:(tile%level.width*TILE+count.x)*deviceScale,y:(Math.floor(tile/level.width)*TILE*DEPTH+count.y-size)*deviceScale,width:width*deviceScale,height:(size+13)*deviceScale,size:size*deviceScale,condense:1};
+@@ -63,7 +66,7 @@
+ });
+ it('NFR-A11Y audits every unresolved name at every authored camera fit before geometry changes',()=>{
+  const rows=[];
+- for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL))for(const versus of [false,true]){
++ for(const level of [...LEVELS,...ARENAS].map(compileLevel).concat(TUTORIAL_LEVEL,...roundLevels))for(const versus of [false,true]){
+   const fit=kitchenFit(level.width,level.height,versus).scale,size=worldTypeSize(fit);
+   for(const [name,lines] of Object.entries(NAME_BREAKS)){
+    const present=level.tiles.some((_,tile)=>(tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile))===name);
+--- before/games/tabao-rush/host/target-highlight.test.ts
++++ after/games/tabao-rush/host/target-highlight.test.ts
+@@ -1,3 +1,4 @@
++import { X29_PLAQUES, x29Piece } from './x29-plaques';
+ import { stationLabel } from '../src/rules/route';
+ import { transformedCanvas } from './text-canvas.fixture';
+ /* eslint-disable @typescript-eslint/no-empty-function -- Instrumented Node renderer stubs. */
+@@ -297,9 +298,10 @@
+       const context=(fit:number)=>transformedCanvas({font:'',fillRect(_x:number,y:number,_w:number,height:number){rectangles.push({top:y,height});},fillText(_word:string,_x:number,y:number){ys.push(y);},measureText(){return {width:10};}},fit);
+       const ctx=context(kitchenFit(level.width,level.height,!!level.kitchenIds?.length).scale);
+       drawPlaque(ctx,level,tile,name,PLAQUE_Y,!!level.kitchenIds?.length);
+-      expect(plaque).toEqual(rectangles[0]);
++      expect(plaque).toEqual(rectangles[X29_PLAQUES==='c'&&x29Piece(level,tile)?1:0]);
+       ys.length=0;drawPlaque(context(kitchenFit(level.width,level.height,false).scale),level,tile,'Test',0);
+-      expect(ys[0]).toBe(34-13);}
++      const size=Math.ceil(34/kitchenFit(level.width,level.height,false).scale);
++      expect(ys[0]).toBe(x29Piece(level,tile)?X29_PLAQUES==='c'?5+size-PLAQUE_Y:TILE*DEPTH-(X29_PLAQUES==='b'?TILE*.382:size+13)+size-PLAQUE_Y:34-13);}
+   }
+ });
+ it('keeps baked restoration registered at scale 1 throughout enter and exit (TR-021)',()=>{
+--- before/games/tabao-rush/host/text.ts
++++ after/games/tabao-rush/host/text.ts
+@@ -8,6 +8,7 @@
+ import { space } from '../../../packages/ui/src/scale';
+ import { fontStack } from '../../../packages/ui/src/type';
+ import { TILE } from './model';
++import { x29Piece, x29Layout } from './x29-plaques';
+ import { PLAQUE_Y } from './plaque-layout';
+ import { isolatedTutorialCrate } from './crate-label';
+ import type { Level } from '../src/rules/state';
+@@ -32,6 +33,7 @@
+  * Restoration paints only ink covered by each prepared frame stencil.
+  */
+ export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number) {
++  if(x29Piece(level,tile)){const l=x29Layout(level,tile,plaqueTypeLayout(fit).size);return {...l,baseline:l.baseline-PLAQUE_Y,top:l.top-PLAQUE_Y};}
+   const layout=plaqueTypeLayout(fit),twoLines=!!NAME_BREAKS[name]||name.includes(' ');
+   let width=layout.width-(name==='Cucumber'?space[8]:2*layout.inset);
+   let x:number=layout.inset;
+@@ -43,18 +45,20 @@
+   }
+   const height=(!twoLines?1:2)*(layout.size+space[13]);
+   const top=baseline-layout.size-(!twoLines?0:layout.size+space[13]);
+-  return {x,width,baseline,top,height,rightInset:name==='Cucumber'?0:layout.inset};
++  return {x,width,baseline,top,height,rightInset:name==='Cucumber'?0:layout.inset,singleLine:false};
+ }
+ /** TR-052: stock uses the free row, or a side badge beside a two-line name. */
+ export function pantryStockLayout(level:Level,tile:number,name:string,fit:number){
+   const label=plaqueNameLayout(level,tile,name,fit),size=plaqueTypeLayout(fit).size;
++  if(x29Piece(level,tile))return {x:label.x,y:PLAQUE_Y+label.top+label.height+space[5]+size,width:space[55],height:size+space[13],size};
+   const twoLines=label.height>size+space[13],upper=PLAQUE_Y+label.baseline<=size;
+   return {x:twoLines?TILE+space[5]:space[5],y:twoLines||!upper?size:space[89],width:space[55],height:size+space[13],size};
+ }
+ /** Identical prepared ink for the plaque and its frame restoration. */
+ export function stationPlaqueText(ctx:CanvasRenderingContext2D,level:Level,tile:number,name:string,top:number,fit:number) {
+   const layout=plaqueNameLayout(level,tile,name,fit);
+-  nameText(ctx,name,layout.x,top+layout.baseline,layout.width,2,fit);
++  if(layout.singleLine){ctx.font=`${String(plaqueTypeLayout(fit).size)}px ${fontStack.body}`;condensedText(ctx,name,layout.x,top+layout.baseline,layout.width);}
++  else nameText(ctx,name,layout.x,top+layout.baseline,layout.width,2,fit);
+ }
+ /** Whole-word wrapping with no smaller font fallback or vertical condensation. */
+ export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,_minimum?:number,maxLines=Infinity,weight='normal'){
+--- before/games/tabao-rush/host/screen.test.ts
++++ after/games/tabao-rush/host/screen.test.ts
+@@ -406,7 +406,7 @@
+   expect(pantryIndex).toBeGreaterThanOrEqual(0);
+   const pantry=panels.pieces[pantryIndex];if(!pantry)throw new Error('Missing pantry plaque');
+   const pantryWords=recorded.get(pantry.canvas)?.map(run=>run.value);
+-  for(const word of ['Chick-','en'])expect(pantryWords).toContain(word);expect(drawn.map(d=>d.value)).toContain('Gold · 200');
++  expect(pantryWords).toEqual(['Chicken','0']);expect(drawn.map(d=>d.value)).toContain('Gold · 200');
+   for(const value of ['Chicken rice','Gold · 200'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
+   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
+   panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeLessThan(1);

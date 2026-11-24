@@ -1,3 +1,4 @@
+import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { HUD_GOLD } from './content-bounds';
 import { cardPosition, scorePopPlacement } from './card-layout';
 import { cardLayout } from './card-layout';
@@ -406,7 +407,7 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   expect(pantryIndex).toBeGreaterThanOrEqual(0);
   const pantry=panels.pieces[pantryIndex];if(!pantry)throw new Error('Missing pantry plaque');
   const pantryWords=recorded.get(pantry.canvas)?.map(run=>run.value);
-  for(const word of ['Chick-','en'])expect(pantryWords).toContain(word);expect(drawn.map(d=>d.value)).toContain('Gold · 200');
+  expect(pantryWords).toEqual(['Chicken','Chicken','Chicken','Chicken','0','0']);expect(drawn.map(d=>d.value)).toContain('Gold · 200');
   for(const value of ['Chicken rice','Gold · 200'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
   panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeLessThan(1);
@@ -809,7 +810,14 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
   const {createScreen}=await import('./screen');
   const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
   const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
-  const expected=view.level.tiles.filter((t,i)=>(t.kind==='counter'&&!!t.label)||i===view.level.extinguisherTile||(t.kind==='station'&&!!t.ingredient)).length+view.stations.length+(view.level.twists?.reduce((n,t)=>n+(t.tiles?.length ?? 0),0) ?? 0);
+  const tagCount=view.level.twists?.reduce((n,t)=>n+(t.tiles?.length ?? 0),0) ?? 0;
+  const expected=view.level.tiles.filter((t,i)=>(t.kind==='counter'&&!!t.label)||i===view.level.extinguisherTile||(t.kind==='station'&&!!t.ingredient)).length+view.stations.length;
+  const floorLayer=stage.children.find(s=>s.zIndex===FLOOR_TAG_DEPTH);
+  expect(floorLayer).toBeDefined();
+  const decals=(floorLayer as unknown as Pixi.Container).children.filter(s=>s.visible);
+  expect(decals).toHaveLength(tagCount);
+  expect(floorLayer?.zIndex).toBeGreaterThan(-1);
+  for(const actor of stage.children.filter(s=>s.visible&&s.zIndex>=0))expect(stage.children.indexOf(required(floorLayer))).toBeLessThan(stage.children.indexOf(actor));
   const camera=versus?(await import('./versus-model')).versusProjectY:projectY;
   const keys=Array.from({length:view.level.height},(_,row)=>camera(row+1,view.level.height)*10+0.25);
   const plaques=stage.children.filter(s=>s.visible&&keys.some(key=>Math.abs(key-s.zIndex)<.001));

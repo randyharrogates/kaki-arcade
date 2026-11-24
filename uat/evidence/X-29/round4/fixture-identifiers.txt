@@ -1,0 +1,11 @@
+games/tabao-rush/host/text.dom.test.ts:9:import { routeChips, plaqueNameLayout } from './text';
+games/tabao-rush/host/text.dom.test.ts:22:      import {plaqueNameLayout,nameText,fittedText,routeChipLayout,paintOrderRoute} from './text';
+games/tabao-rush/host/text.dom.test.ts:25:      import {TV_TEXT_MIN_WIDTH} from '../../../packages/ui/src/tv-text';
+games/tabao-rush/host/text.dom.test.ts:28:      window.checkCards=async()=>{
+games/tabao-rush/host/text.dom.test.ts:63:    const metrics=await page.evaluate(async ({fontStack,breaks,widths})=>{
+games/tabao-rush/host/text.dom.test.ts:76:    const results=await page.evaluate(async()=>await (Reflect.get(window,'checkCards') as ()=>Promise<{name:string;title:string;route:string[];dish:string}[]>)());
+uat/evidence/X-29/round4/text-cards.bundle.js:19128:		if (x29Piece(level, tile)) return {
+uat/evidence/X-29/round4/text-cards.bundle.js:19196:function x29Piece(level, tile) {
+uat/evidence/X-29/round4/text-cards.bundle.js:19200:function x29Layout(level, tile, size) {
+uat/evidence/X-29/round4/text-cards.bundle.js:19915:	if (x29Piece(level, tile)) {
+uat/evidence/X-29/round4/text-cards.bundle.js:20171:window.checkCards = async () => {
