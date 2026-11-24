@@ -2757,10 +2757,20 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
     - **Decision:** do not amend D-498 to allow it, because it would break DESIGN §3 ("position follows the stick"), which only Randy changes.
     - **Instead:** judge "closing" and "stationary in the path" from the other cook's real displacement, not its stick. A blocked leader is physically stationary. This is being tried in round 7.
     - If that cannot hold 81/81, the conflict goes to OPEN-QUESTIONS for Randy.
-  - **Round 7 result and decision (2026-11-25):** judging motion from real displacement ("A") holds the corridor 81/81 and keeps a same-speed follower straight (dy = 0). Restricting it to oncoming or stationary cooks ("B") gave 57/81.
-    - A begins the contact side-step a few ticks before contact behind a **slower** cook that the follower is physically closing on. Without that, the corridor deadlocks, which TR-022 forbids.
-    - **Decision (rule 10):** adopt A. A cook physically closing on another within the contact radius (0.515 tiles) is treated as in contact for soft collisions. It never moves against its stick and never exceeds the walk step.
-    - **Logged in OPEN-QUESTIONS** for Randy, because a strict reading of DESIGN §3 ("follows the stick directly every simulation step") may bar any pre-contact side-step.
+  - **Round 12 result and decision (2026-11-25; supersedes the round 7 "adopt A" text, which failed the seeded cramped test, as round 11's bisect showed):**
+    - **How motion is judged.** For a stick-driven cook, another cook's motion is read from its selected stick, except for a cook whose last held step ended shorter than its walk step (`lastStepBlocked`). For that cook its real displacement is used, so a blocked cook counts as stationary. A cook just starting from rest is not counted as blocked.
+    - **Contact zone.** Within 0.515 tiles, a cook treats another as in contact only when all of these hold:
+      - the other is holding its stick (round 5's eligibility; an idle cook never triggers it);
+      - it is ahead and in line;
+      - this cook is physically closing on it: the other is slower, oncoming or blocked.
+
+      The cook then makes the swept sideways contact slide early, by up to about 0.16 tiles.
+    - **Same-speed follower.** A cook following a team-mate at the same speed is never affected (probes: dy = 0 at gaps 0.45 and 0.40, from rest and moving, both priority phases).
+    - **Small lane bias.** It is at most 0.14 of a walk step, with the total step capped at a walk step, and applies only when an oncoming or stationary cook is predicted to make contact within 1.5 tiles.
+    - **Give-way step.** When a cook within 0.515 tiles presses on one side and a crossing or oncoming cook roughly in line is on a predicted collision course, the cook may take one walk-step sideways before contact. This has been in place since round 2.
+    - **Limits on every path.** No path moves a held cook against its stick or beyond a walk step, and reported vx, vy and facing equal the real displacement. Bots keep main's movement exactly (66/66 records).
+    - **Measured (round 12):** corridor 81/81; probes 20/20; movement 47/47; stations 22/22; 417 Node tests plus 1 existing expected failure.
+    - **Open question.** The three pre-contact cases (lane bias, early contact slide, give-way step) are in OQ-077 for Randy to rule on against DESIGN §3.
 
 **D-499 · 2026-11-25 · Claude** (rule 10; X-28 round 7i review): **amends D-165 item 3. On the start screen, the heading has its own row, and the player count and controls hint wrap on a row below it.**
 - **Context:** with the in-game room chip in the header's right column (D-332, PLAT-034) and leader names up to 12 wide characters (PLAT-004; fixtures go to 14), "<name> starts with ○" at 89 px collided with the count and hint ("8 of 8 players" was drawn over the heading).
