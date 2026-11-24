@@ -1,0 +1,45 @@
+{
+  "source": "batch6/run.json",
+  "steps": 253,
+  "passed": 230,
+  "failed": 23,
+  "quitAttempts": 17,
+  "quitFailed": 16,
+  "quitPassed": 1,
+  "softFailures": [
+    [
+      "1.1 TR-050/TR-057 level 2: four live cooks, two viewports",
+      "Live clock >= 0.95 game s / real s"
+    ],
+    [
+      "1.2 TR-050/TR-057 level 3: four live cooks, two viewports",
+      "Live clock >= 0.95 game s / real s"
+    ],
+    [
+      "9 TR-009 raw throw travels on an arc and is caught",
+      "Throw aims approximately four tiles away"
+    ],
+    [
+      "9 TR-009 raw throw travels on an arc and is caught",
+      "Actual drawn flight rises above its straight-line chord"
+    ],
+    [
+      "13 TR-022 eight cooks push through narrowest corridor for 20 seconds",
+      "Every cook moves, and both groups push through the one-tile throat"
+    ]
+  ],
+  "independentFailures": [
+    [
+      "2b TR-010 level 4 burnt food never ignites",
+      "AssertionError [ERR_ASSERTION]: No floor route from 18 to 63"
+    ],
+    [
+      "7 TR-054/DATA-002 earn a star then reload host",
+      "Error: app fault: held direction did not target station; cook tile 19, position (8.692528242931884, 1.2000002805270709), facing 6, targetTile 8, station tile 9 (9, 0), direction (0, -1)"
+    ],
+    [
+      "9 TR-009 chopped throw travels on an arc and is caught",
+      "Error: triangle effect acknowledged: phase wait timed out; real 1506 ms (budgeted 1506 ms), simulated 0 ms; last predicate value: false (host)"
+    ]
+  ]
+}
