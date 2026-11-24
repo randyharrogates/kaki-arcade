@@ -74,6 +74,16 @@ or art work: `docs/DESIGN.md`. This file is the short binding version; the docs 
    - **Classify, don't dig.** A failure gets one look at its log and stills by the integrator,
      then goes to a Codex round to classify (script fault, stale expectation, or app fault) and
      fix; the integrator does not hand-trace code.
+13. **Batch UAT on main, enforced (Randy, 2026-11-24, D-475 — important).** For the rest of v1,
+   D-318 overrides rules 3 and 12 wherever they differ: no UAT on issue branches; an issue
+   merges after its fast checks, its browser tests and a clean review; reviewed issues merge
+   **together**, then **one** UAT batch runs on main per merge batch, and fix rounds from it
+   follow the same path. Tools enforce it: `pnpm uat` refuses an issue worktree without
+   `--branch-ok "<reason>"` (logged); a commit-msg hook (`tools/git-hooks`) refuses a
+   non-merge code commit on main without `integrator-fix: <reason>`; `trace_check.py` fails a
+   newly done row whose slice note lacks `Review: clean`. A check-in with a batch pending
+   reports what it is holding for and does not fill the gap with a run. After a context
+   compaction, re-read rules 1–13 and D-318/D-475 before the first decision.
 
 ## Design rules (Randy's standing rules — binding for interface and gameplay)
 
