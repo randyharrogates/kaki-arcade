@@ -1,0 +1,1805 @@
+{
+  "slice": "X-11-tv-selection",
+  "status": "failed",
+  "error": "AggregateError: X-11-tv-selection: App faults found; independent post-conditions completed\n    at tvSelection (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:813:31)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs X-11-tv-selection --phones 8 --timeout-min 25 --max-mb 64 --out batch10-8p-1125",
+  "commit": "6ed5fc614a5e9db8d033c18623b162d2b0c8e331",
+  "viewports": [
+    "1920×1080",
+    "844×390",
+    "390×844",
+    "667×375",
+    "932×430",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 888.7521670000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "leader moves highlight",
+      "ms": 251.66862499999843,
+      "status": "completed",
+      "notes": {
+        "leader moves highlight presses": 1
+      }
+    },
+    {
+      "name": "Circle selects highlighted game",
+      "ms": 282.6485840000005,
+      "status": "completed",
+      "notes": {
+        "Circle selects highlighted game presses": 1
+      }
+    },
+    {
+      "name": "01 PLAT-020 picker: leader Stick/Circle; follower cannot change it",
+      "ms": 8902.172625000001,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 728.2188749999998
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 874.5369580000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 320.81579200000124,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 237.96408299999894,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 350.8842079999995,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "focus Time per question",
+      "ms": 191.71783399999913,
+      "status": "completed",
+      "notes": {
+        "focus Time per question presses": 1
+      }
+    },
+    {
+      "name": "focus Time per question",
+      "ms": 218.30941699999676,
+      "status": "completed",
+      "notes": {
+        "focus Time per question presses": 1
+      }
+    },
+    {
+      "name": "Right changes question time",
+      "ms": 208.21337499999936,
+      "status": "completed",
+      "notes": {
+        "Right changes question time presses": 1
+      }
+    },
+    {
+      "name": "Left restores question time",
+      "ms": 414.38416700000016,
+      "status": "completed",
+      "notes": {
+        "Left restores question time presses": 1
+      }
+    },
+    {
+      "name": "focus Categories",
+      "ms": 180.92154200000004,
+      "status": "completed",
+      "notes": {
+        "focus Categories presses": 1
+      }
+    },
+    {
+      "name": "open categories overlay",
+      "ms": 197.28929100000096,
+      "status": "completed",
+      "notes": {
+        "open categories overlay presses": 1
+      }
+    },
+    {
+      "name": "focus a category below Mixed",
+      "ms": 226.73849999999948,
+      "status": "completed",
+      "notes": {
+        "focus a category below Mixed presses": 1
+      }
+    },
+    {
+      "name": "Circle toggles category",
+      "ms": 169.8720420000027,
+      "status": "completed",
+      "notes": {
+        "Circle toggles category presses": 1
+      }
+    },
+    {
+      "name": "Down moves overlay focus",
+      "ms": 193.67204200000197,
+      "status": "completed",
+      "notes": {
+        "Down moves overlay focus presses": 1
+      }
+    },
+    {
+      "name": "Up restores overlay focus",
+      "ms": 194.2998329999973,
+      "status": "completed",
+      "notes": {
+        "Up restores overlay focus presses": 1
+      }
+    },
+    {
+      "name": "uncheck category and restore Mixed categories",
+      "ms": 193.41462500000125,
+      "status": "completed",
+      "notes": {
+        "uncheck category and restore Mixed categories presses": 1
+      }
+    },
+    {
+      "name": "Cross closes overlay",
+      "ms": 203.99787500000093,
+      "status": "completed",
+      "notes": {
+        "Cross closes overlay presses": 1
+      }
+    },
+    {
+      "name": "focus Teams",
+      "ms": 226.67229200000293,
+      "status": "completed",
+      "notes": {
+        "focus Teams presses": 1
+      }
+    },
+    {
+      "name": "focus Teams",
+      "ms": 206.63887500000055,
+      "status": "completed",
+      "notes": {
+        "focus Teams presses": 1
+      }
+    },
+    {
+      "name": "focus Teams",
+      "ms": 222.50545799999963,
+      "status": "completed",
+      "notes": {
+        "focus Teams presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 205.60866700000042,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Circle starts team setup",
+      "ms": 330.9707500000004,
+      "status": "completed",
+      "notes": {
+        "Circle starts team setup presses": 1
+      }
+    },
+    {
+      "name": "02 PLAT-020/025 Rabakz settings rows, one-column multi overlay, refusal and Circle Start",
+      "ms": 12253.977625,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 59.56891700000051
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 889.8917919999985,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 315.55354100000113,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 287.2380830000002,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 322.2196670000012,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 190.21287500000108,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 223.30474999999933,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 213.86583299999984,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 202.55154200000106,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 224.31304199999795,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Circle starts team setup",
+      "ms": 333.15187499999956,
+      "status": "completed",
+      "notes": {
+        "Circle starts team setup presses": 1
+      }
+    },
+    {
+      "name": "Stick focuses player",
+      "ms": 210.64758299999812,
+      "status": "completed",
+      "notes": {
+        "Stick focuses player presses": 1
+      }
+    },
+    {
+      "name": "Circle picks up marker",
+      "ms": 190.40699999999924,
+      "status": "completed",
+      "notes": {
+        "Circle picks up marker presses": 1
+      }
+    },
+    {
+      "name": "Circle drops marker",
+      "ms": 172.1867080000011,
+      "status": "completed",
+      "notes": {
+        "Circle drops marker presses": 1
+      }
+    },
+    {
+      "name": "pick up for Cross test",
+      "ms": 192.60704200000328,
+      "status": "completed",
+      "notes": {
+        "pick up for Cross test presses": 1
+      }
+    },
+    {
+      "name": "Cross drops before backing out",
+      "ms": 187.09812500000407,
+      "status": "completed",
+      "notes": {
+        "Cross drops before backing out presses": 1
+      }
+    },
+    {
+      "name": "second Cross returns to picker",
+      "ms": 227.54616700000042,
+      "status": "completed",
+      "notes": {
+        "second Cross returns to picker presses": 1
+      }
+    },
+    {
+      "name": "03 PLAT-025 own marker, simultaneous moves, leader focus/pick/move/drop/Cross",
+      "ms": 15010.752208999995,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 105.20691699999952
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 969.0917079999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 1070.335208000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 375.13295800000196,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 489.64758399999846,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 431.5121670000008,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 257.19924999999785,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 248.01941599999554,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 213.88816699999734,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 221.22275000000081,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 206.19583300000522,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Circle starts team setup",
+      "ms": 357.14483299999847,
+      "status": "completed",
+      "notes": {
+        "Circle starts team setup presses": 1
+      }
+    },
+    {
+      "name": "04 PLAT-024/CTRL-009 keyboard leader hints; phone hints and elided heading",
+      "ms": 15539.893666999997,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 142.56258300000627,
+        "newRoom load event ms (bound 15000) #2": 120.7563749999972
+      }
+    },
+    {
+      "name": "04b PLAT-024/025 keyboard Teams hints (explicit local-leader presentation fixture)",
+      "ms": 513.7054579999967,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 1020.5422499999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 363.9012500000026,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 475.479416999995,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 381.54770799999824,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 203.19249999999738,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 215.97558299999946,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 202.90008300000045,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 213.27083299999504,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 211.8920419999995,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Circle starts team setup",
+      "ms": 331.5210420000003,
+      "status": "completed",
+      "notes": {
+        "Circle starts team setup presses": 1
+      }
+    },
+    {
+      "name": "start Rabakz question",
+      "ms": 905.4210840000014,
+      "status": "completed",
+      "notes": {
+        "start Rabakz question presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 216.79445800000394,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 353.9959999999992,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "pause focus moves up",
+      "ms": 304.90499999999884,
+      "status": "completed",
+      "notes": {
+        "pause focus moves up presses": 1
+      }
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 294.3569160000043,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "pause focus moves up",
+      "ms": 309.27649999999267,
+      "status": "completed",
+      "notes": {
+        "pause focus moves up presses": 1
+      }
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 300.95233400000143,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "pause focus moves up",
+      "ms": 376.8724999999977,
+      "status": "completed",
+      "notes": {
+        "pause focus moves up presses": 1
+      }
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 308.4527500000113,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "pause focus moves up",
+      "ms": 342.17533399999957,
+      "status": "completed",
+      "notes": {
+        "pause focus moves up presses": 1
+      }
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 274.8642499999987,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "pause focus moves up",
+      "ms": 273.8936660000036,
+      "status": "completed",
+      "notes": {
+        "pause focus moves up presses": 1
+      }
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 259.6224169999914,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "pause focus moves up",
+      "ms": 278.33004100000835,
+      "status": "completed",
+      "notes": {
+        "pause focus moves up presses": 1
+      }
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 263.3067909999954,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "pause focus moves up",
+      "ms": 323.8863330000022,
+      "status": "completed",
+      "notes": {
+        "pause focus moves up presses": 1
+      }
+    },
+    {
+      "name": "every phone drives pause focus",
+      "ms": 313.1860830000078,
+      "status": "completed",
+      "notes": {
+        "every phone drives pause focus presses": 1
+      }
+    },
+    {
+      "name": "focus Quit on TV",
+      "ms": 262.66170799999963,
+      "status": "completed",
+      "notes": {
+        "focus Quit on TV presses": 1
+      }
+    },
+    {
+      "name": "focus Quit on TV",
+      "ms": 288.4230830000015,
+      "status": "completed",
+      "notes": {
+        "focus Quit on TV presses": 1
+      }
+    },
+    {
+      "name": "leader Circle quits to picker",
+      "ms": 399.4943329999951,
+      "status": "completed",
+      "notes": {
+        "leader Circle quits to picker presses": 1
+      }
+    },
+    {
+      "name": "05 PLAT-023 non-leader pauses question; all eight remotes drive TV; leader-only Quit",
+      "ms": 18942.858084,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 121.49958300000435
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 917.7120409999916,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 273.554833999995,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "picker highlight moves",
+      "ms": 291.42979199999536,
+      "status": "completed",
+      "notes": {
+        "picker highlight moves presses": 1
+      }
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 479.62733400000434,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 272.43770900000527,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 316.7846669999999,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 277.73929200001294,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 220.08479200000875,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "focus ○ Start",
+      "ms": 259.29929099998844,
+      "status": "completed",
+      "notes": {
+        "focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Circle starts team setup",
+      "ms": 407.3648749999993,
+      "status": "completed",
+      "notes": {
+        "Circle starts team setup presses": 1
+      }
+    },
+    {
+      "name": "start Rabakz question",
+      "ms": 749.0609169999952,
+      "status": "completed",
+      "notes": {
+        "start Rabakz question presses": 1
+      }
+    },
+    {
+      "name": "leader Circle continues scoreboard",
+      "ms": 406.09029100000043,
+      "status": "completed",
+      "notes": {
+        "leader Circle continues scoreboard presses": 1
+      }
+    },
+    {
+      "name": "06 RZ-032 scoreboard leader Choose=Continue; follower Place/Team score/Your points",
+      "ms": 119467.41220899999,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 102.14075000000594
+      }
+    },
+    {
+      "name": "Circle continues final standings to Results",
+      "ms": 540.2374169999966,
+      "status": "completed",
+      "notes": {
+        "Circle continues final standings to Results presses": 1
+      }
+    },
+    {
+      "name": "07 PLAT-022 Results phones: single-bar header, separate stats and portrait rotation prompt",
+      "ms": 112170.98025,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 867.3402499999502,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 580.2313750000321,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 223.1071670000092,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 214.0183749999851,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with 1 phones",
+      "ms": 11639.058375000022,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 65.61108300002525,
+        "Solo Cross release unavailable: Circle immediately starts": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 865.3264590000035,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 585.7992920000106,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 243.95733300002757,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 227.2047920000041,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with 4 phones",
+      "ms": 17198.191957999952,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 133.58037500001956
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 915.1132079999661,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Circle selects game",
+      "ms": 480.0529589999933,
+      "status": "completed",
+      "notes": {
+        "Circle selects game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 251.59074999997392,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 364.906707999995,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with 8 phones",
+      "ms": 42416.082250000036,
+      "status": "failed",
+      "error": "Error: reach cook tile 4: seat 1 after flick: phase wait timed out; real 15001 ms (budgeted 15001 ms), simulated 0 ms; last predicate value: false (host)\n    at bounded (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:68:111)\n    at async until (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:72:12)\n    at async cookMove (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:118:5)\n    at async cookTarget (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:132:7)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:715:5\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:68:11)\n    at async tvSelection (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/X-11-tv-selection.mjs:672:34)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 126.32041599997319
+      }
+    },
+    {
+      "name": "08b TR-064 watcher rail display (real renderer, explicit presentation fixture)",
+      "ms": 433.3862499999814,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "09 PLAT-025 C-38 room team mutation mid-match — covered by unit tests, not a browser step",
+      "ms": 1.9173339999979362,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 1064.8138749999925,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "remote selects next TV setting after rotation",
+      "ms": 325.95854099997086,
+      "status": "completed",
+      "notes": {
+        "remote selects next TV setting after rotation presses": 1
+      }
+    },
+    {
+      "name": "phone changes TV setting",
+      "ms": 266.41545899998164,
+      "status": "completed",
+      "notes": {
+        "phone changes TV setting presses": 1
+      }
+    },
+    {
+      "name": "remote selects next TV setting after rotation",
+      "ms": 260.8447499999893,
+      "status": "completed",
+      "notes": {
+        "remote selects next TV setting after rotation presses": 1
+      }
+    },
+    {
+      "name": "phone changes TV setting",
+      "ms": 190.7973340000026,
+      "status": "completed",
+      "notes": {
+        "phone changes TV setting presses": 1
+      }
+    },
+    {
+      "name": "remote selects next TV setting after rotation",
+      "ms": 278.3185419999645,
+      "status": "completed",
+      "notes": {
+        "remote selects next TV setting after rotation presses": 1
+      }
+    },
+    {
+      "name": "phone changes TV setting",
+      "ms": 246.20283299998846,
+      "status": "completed",
+      "notes": {
+        "phone changes TV setting presses": 1
+      }
+    },
+    {
+      "name": "Settings Cross returns to lobby",
+      "ms": 373.1732089999714,
+      "status": "completed",
+      "notes": {
+        "Settings Cross returns to lobby presses": 1
+      }
+    },
+    {
+      "name": "10 C-13b DATA-002/PLAT-006 TV Settings remote portrait-landscape-portrait",
+      "ms": 6295.33941700001,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 101.90554099995643
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-01-picker-leader-moved-highlight-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-01-picker-leader-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-01-picker-leader-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone2-01-picker-non-leader-inert-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-01-picker-circle-selected-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-02-settings-time-row-focus-ring-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone1-02-start-leader-remote-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-02-settings-categories-one-column-circle-toggle-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-02-settings-refused-teams-off-required-reason-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-02-circle-start-opens-four-team-setup-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-03-team-focused-marker-ring-outside-seat-border-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-03-team-held-dashed-border-inside-ring-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-03-team-held-reduced-motion-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-03-team-leader-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-phone1-03-team-leader-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone2-03-team-non-leader-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone2-03-team-non-leader-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-04-keyboard-leader-picker-enter-esc-hints-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-04-keyboard-leader-start-enter-hints-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-04-phone-leader-long-name-elided-starts-with-circle-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-04-phone-only-teams-circle-cross-hints-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-04b-keyboard-leader-team-hints-presentation-fixture-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-05-paused-question-all-phones-drive-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone1-05-paused-leader-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-phone1-05-paused-leader-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-phone1-05-paused-leader-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-phone2-05-paused-non-leader-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-phone2-05-paused-non-leader-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-phone2-05-paused-non-leader-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-host-05-non-leader-circle-cannot-quit-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-host-06-rabakz-scoreboard-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-phone1-06-scoreboard-leader-choose-continues-menu-beside-leave-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-phone1-06-scoreboard-leader-choose-continues-menu-beside-leave-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-phone2-06-scoreboard-non-leader-watch-tv-menu-chip-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-phone2-06-scoreboard-non-leader-watch-tv-menu-chip-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-host-06-circle-continued-next-question-tv-1920.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "46-phone1-07-results-leader-667x375-single-bar-and-stats.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-phone1-07-results-leader-844x390-single-bar-and-stats.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-phone1-07-results-leader-932x430-single-bar-and-stats.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-phone1-07-results-leader-390x844-rotate-only.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-phone2-07-results-non-leader-667x375-single-bar-and-stats.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-phone2-07-results-non-leader-844x390-single-bar-and-stats.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-phone2-07-results-non-leader-932x430-single-bar-and-stats.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-phone2-07-results-non-leader-390x844-rotate-only.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-host-08-cook-picker-1-phones-room-code-top-right-fits-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-08-cook-picker-1-phones-room-code-top-right-fits-tv-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-phone1-08-cook-picker-1-phones-status-remote-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-phone1-08-cook-picker-1-phones-status-remote-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-phone1-08-cook-picker-1-phones-status-remote-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-host-08-cook-picker-1-phones-team-size-rail-focus-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "60-host-08-cook-picker-1-phones-circle-all-ready-started-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-phone1-08-cook-gameplay-1-phones-portrait-rotation-prompt.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-host-08-cook-picker-4-phones-room-code-top-right-fits-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-host-08-cook-picker-4-phones-room-code-top-right-fits-tv-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-phone1-08-cook-picker-4-phones-status-remote-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-phone1-08-cook-picker-4-phones-status-remote-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "66-phone1-08-cook-picker-4-phones-status-remote-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-host-08-cook-picker-4-phones-team-size-rail-focus-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "68-host-08-cook-picker-4-phones-cross-released-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "69-host-08-cook-picker-4-phones-circle-all-ready-started-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "70-phone1-08-cook-gameplay-4-phones-portrait-rotation-prompt.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "71-host-08-cook-picker-8-phones-room-code-top-right-fits-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "72-host-08-cook-picker-8-phones-room-code-top-right-fits-tv-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "73-phone1-08-cook-picker-8-phones-status-remote-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "74-phone1-08-cook-picker-8-phones-status-remote-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "75-phone1-08-cook-picker-8-phones-status-remote-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "85-host-tab10-08b-cook-picker-watcher-watching-rail-presentation-fixture-tv-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "86-host-tab10-10-settings-tv-after-rotation-1-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "87-phone1-10-settings-phone-rotation-1-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "88-host-tab10-10-settings-tv-after-rotation-2-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "89-phone1-10-settings-phone-rotation-2-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "90-host-tab10-10-settings-tv-after-rotation-3-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "91-phone1-10-settings-phone-rotation-3-390x844.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-01-picker-leader-moved-highlight-tv-1920.jpg",
+    "02-phone1-01-picker-leader-844x390.jpg",
+    "03-phone1-01-picker-leader-390x844.jpg",
+    "04-phone2-01-picker-non-leader-inert-844x390.jpg",
+    "05-host-01-picker-circle-selected-tv-1920.jpg",
+    "06-host-02-settings-time-row-focus-ring-tv-1920.jpg",
+    "07-phone1-02-start-leader-remote-390x844.jpg",
+    "08-host-02-settings-categories-one-column-circle-toggle-tv-1920.jpg",
+    "09-host-02-settings-refused-teams-off-required-reason-tv-1920.jpg",
+    "10-host-02-circle-start-opens-four-team-setup-tv-1920.jpg",
+    "11-host-03-team-focused-marker-ring-outside-seat-border-tv-1920.jpg",
+    "12-host-03-team-held-dashed-border-inside-ring-tv-1920.jpg",
+    "13-host-03-team-held-reduced-motion-tv-1920.jpg",
+    "22-strip-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920.jpg",
+    "23-phone1-03-team-leader-844x390.jpg",
+    "24-phone1-03-team-leader-390x844.jpg",
+    "25-phone2-03-team-non-leader-844x390.jpg",
+    "26-phone2-03-team-non-leader-390x844.jpg",
+    "27-host-04-keyboard-leader-picker-enter-esc-hints-tv-1920.jpg",
+    "28-host-04-keyboard-leader-start-enter-hints-tv-1920.jpg",
+    "29-host-04-phone-leader-long-name-elided-starts-with-circle-tv-1920.jpg",
+    "30-host-04-phone-only-teams-circle-cross-hints-tv-1920.jpg",
+    "31-host-04b-keyboard-leader-team-hints-presentation-fixture-tv-1920.jpg",
+    "32-host-05-paused-question-all-phones-drive-tv-1920.jpg",
+    "33-phone1-05-paused-leader-844x390.jpg",
+    "34-phone1-05-paused-leader-667x375.jpg",
+    "35-phone1-05-paused-leader-390x844.jpg",
+    "36-phone2-05-paused-non-leader-844x390.jpg",
+    "37-phone2-05-paused-non-leader-667x375.jpg",
+    "38-phone2-05-paused-non-leader-390x844.jpg",
+    "39-host-05-non-leader-circle-cannot-quit-tv-1920.jpg",
+    "40-host-06-rabakz-scoreboard-tv-1920.jpg",
+    "41-phone1-06-scoreboard-leader-choose-continues-menu-beside-leave-844x390.jpg",
+    "42-phone1-06-scoreboard-leader-choose-continues-menu-beside-leave-390x844.jpg",
+    "43-phone2-06-scoreboard-non-leader-watch-tv-menu-chip-844x390.jpg",
+    "44-phone2-06-scoreboard-non-leader-watch-tv-menu-chip-390x844.jpg",
+    "45-host-06-circle-continued-next-question-tv-1920.jpg",
+    "46-phone1-07-results-leader-667x375-single-bar-and-stats.jpg",
+    "47-phone1-07-results-leader-844x390-single-bar-and-stats.jpg",
+    "48-phone1-07-results-leader-932x430-single-bar-and-stats.jpg",
+    "49-phone1-07-results-leader-390x844-rotate-only.jpg",
+    "50-phone2-07-results-non-leader-667x375-single-bar-and-stats.jpg",
+    "51-phone2-07-results-non-leader-844x390-single-bar-and-stats.jpg",
+    "52-phone2-07-results-non-leader-932x430-single-bar-and-stats.jpg",
+    "53-phone2-07-results-non-leader-390x844-rotate-only.jpg",
+    "54-host-08-cook-picker-1-phones-room-code-top-right-fits-tv-1920.jpg",
+    "55-host-08-cook-picker-1-phones-room-code-top-right-fits-tv-1280.jpg",
+    "56-phone1-08-cook-picker-1-phones-status-remote-667x375.jpg",
+    "57-phone1-08-cook-picker-1-phones-status-remote-844x390.jpg",
+    "58-phone1-08-cook-picker-1-phones-status-remote-390x844.jpg",
+    "59-host-08-cook-picker-1-phones-team-size-rail-focus-tv-1920.jpg",
+    "60-host-08-cook-picker-1-phones-circle-all-ready-started-tv-1920.jpg",
+    "61-phone1-08-cook-gameplay-1-phones-portrait-rotation-prompt.jpg",
+    "62-host-08-cook-picker-4-phones-room-code-top-right-fits-tv-1920.jpg",
+    "63-host-08-cook-picker-4-phones-room-code-top-right-fits-tv-1280.jpg",
+    "64-phone1-08-cook-picker-4-phones-status-remote-667x375.jpg",
+    "65-phone1-08-cook-picker-4-phones-status-remote-844x390.jpg",
+    "66-phone1-08-cook-picker-4-phones-status-remote-390x844.jpg",
+    "67-host-08-cook-picker-4-phones-team-size-rail-focus-tv-1920.jpg",
+    "68-host-08-cook-picker-4-phones-cross-released-tv-1920.jpg",
+    "69-host-08-cook-picker-4-phones-circle-all-ready-started-tv-1920.jpg",
+    "70-phone1-08-cook-gameplay-4-phones-portrait-rotation-prompt.jpg",
+    "71-host-08-cook-picker-8-phones-room-code-top-right-fits-tv-1920.jpg",
+    "72-host-08-cook-picker-8-phones-room-code-top-right-fits-tv-1280.jpg",
+    "73-phone1-08-cook-picker-8-phones-status-remote-667x375.jpg",
+    "74-phone1-08-cook-picker-8-phones-status-remote-844x390.jpg",
+    "75-phone1-08-cook-picker-8-phones-status-remote-390x844.jpg",
+    "79-phone3-failure.png",
+    "83-phone7-failure.png",
+    "84-phone8-failure.png",
+    "77-phone1-failure.png",
+    "82-phone6-failure.png",
+    "78-phone2-failure.png",
+    "81-phone5-failure.png",
+    "80-phone4-failure.png",
+    "76-host-failure.png",
+    "85-host-tab10-08b-cook-picker-watcher-watching-rail-presentation-fixture-tv-1920.jpg",
+    "86-host-tab10-10-settings-tv-after-rotation-1-390x844.jpg",
+    "87-phone1-10-settings-phone-rotation-1-390x844.jpg",
+    "88-host-tab10-10-settings-tv-after-rotation-2-844x390.jpg",
+    "89-phone1-10-settings-phone-rotation-2-844x390.jpg",
+    "90-host-tab10-10-settings-tv-after-rotation-3-390x844.jpg",
+    "91-phone1-10-settings-phone-rotation-3-390x844.jpg",
+    "92-host-tab10-failure.png",
+    "93-phone1-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-01-picker-leader-moved-highlight-tv-1920.jpg",
+      "bytes": 256640
+    },
+    {
+      "file": "02-phone1-01-picker-leader-844x390.jpg",
+      "bytes": 154506
+    },
+    {
+      "file": "03-phone1-01-picker-leader-390x844.jpg",
+      "bytes": 144940
+    },
+    {
+      "file": "04-phone2-01-picker-non-leader-inert-844x390.jpg",
+      "bytes": 146561
+    },
+    {
+      "file": "05-host-01-picker-circle-selected-tv-1920.jpg",
+      "bytes": 242715
+    },
+    {
+      "file": "06-host-02-settings-time-row-focus-ring-tv-1920.jpg",
+      "bytes": 250462
+    },
+    {
+      "file": "07-phone1-02-start-leader-remote-390x844.jpg",
+      "bytes": 144313
+    },
+    {
+      "file": "08-host-02-settings-categories-one-column-circle-toggle-tv-1920.jpg",
+      "bytes": 261296
+    },
+    {
+      "file": "09-host-02-settings-refused-teams-off-required-reason-tv-1920.jpg",
+      "bytes": 252256
+    },
+    {
+      "file": "10-host-02-circle-start-opens-four-team-setup-tv-1920.jpg",
+      "bytes": 204724
+    },
+    {
+      "file": "11-host-03-team-focused-marker-ring-outside-seat-border-tv-1920.jpg",
+      "bytes": 205532
+    },
+    {
+      "file": "12-host-03-team-held-dashed-border-inside-ring-tv-1920.jpg",
+      "bytes": 207565
+    },
+    {
+      "file": "13-host-03-team-held-reduced-motion-tv-1920.jpg",
+      "bytes": 207557
+    },
+    {
+      "file": "22-strip-03-held-marker-stick-move-interrupted-by-other-phone-tv-1920.jpg",
+      "bytes": 1685172
+    },
+    {
+      "file": "23-phone1-03-team-leader-844x390.jpg",
+      "bytes": 162055
+    },
+    {
+      "file": "24-phone1-03-team-leader-390x844.jpg",
+      "bytes": 144074
+    },
+    {
+      "file": "25-phone2-03-team-non-leader-844x390.jpg",
+      "bytes": 146862
+    },
+    {
+      "file": "26-phone2-03-team-non-leader-390x844.jpg",
+      "bytes": 141151
+    },
+    {
+      "file": "27-host-04-keyboard-leader-picker-enter-esc-hints-tv-1920.jpg",
+      "bytes": 259047
+    },
+    {
+      "file": "28-host-04-keyboard-leader-start-enter-hints-tv-1920.jpg",
+      "bytes": 210592
+    },
+    {
+      "file": "29-host-04-phone-leader-long-name-elided-starts-with-circle-tv-1920.jpg",
+      "bytes": 250328
+    },
+    {
+      "file": "30-host-04-phone-only-teams-circle-cross-hints-tv-1920.jpg",
+      "bytes": 204529
+    },
+    {
+      "file": "31-host-04b-keyboard-leader-team-hints-presentation-fixture-tv-1920.jpg",
+      "bytes": 195772
+    },
+    {
+      "file": "32-host-05-paused-question-all-phones-drive-tv-1920.jpg",
+      "bytes": 274169
+    },
+    {
+      "file": "33-phone1-05-paused-leader-844x390.jpg",
+      "bytes": 172208
+    },
+    {
+      "file": "34-phone1-05-paused-leader-667x375.jpg",
+      "bytes": 141644
+    },
+    {
+      "file": "35-phone1-05-paused-leader-390x844.jpg",
+      "bytes": 151354
+    },
+    {
+      "file": "36-phone2-05-paused-non-leader-844x390.jpg",
+      "bytes": 160462
+    },
+    {
+      "file": "37-phone2-05-paused-non-leader-667x375.jpg",
+      "bytes": 129786
+    },
+    {
+      "file": "38-phone2-05-paused-non-leader-390x844.jpg",
+      "bytes": 149657
+    },
+    {
+      "file": "39-host-05-non-leader-circle-cannot-quit-tv-1920.jpg",
+      "bytes": 273151
+    },
+    {
+      "file": "40-host-06-rabakz-scoreboard-tv-1920.jpg",
+      "bytes": 270840
+    },
+    {
+      "file": "41-phone1-06-scoreboard-leader-choose-continues-menu-beside-leave-844x390.jpg",
+      "bytes": 173258
+    },
+    {
+      "file": "42-phone1-06-scoreboard-leader-choose-continues-menu-beside-leave-390x844.jpg",
+      "bytes": 106420
+    },
+    {
+      "file": "43-phone2-06-scoreboard-non-leader-watch-tv-menu-chip-844x390.jpg",
+      "bytes": 172123
+    },
+    {
+      "file": "44-phone2-06-scoreboard-non-leader-watch-tv-menu-chip-390x844.jpg",
+      "bytes": 106382
+    },
+    {
+      "file": "45-host-06-circle-continued-next-question-tv-1920.jpg",
+      "bytes": 280430
+    },
+    {
+      "file": "46-phone1-07-results-leader-667x375-single-bar-and-stats.jpg",
+      "bytes": 133717
+    },
+    {
+      "file": "47-phone1-07-results-leader-844x390-single-bar-and-stats.jpg",
+      "bytes": 159778
+    },
+    {
+      "file": "48-phone1-07-results-leader-932x430-single-bar-and-stats.jpg",
+      "bytes": 174393
+    },
+    {
+      "file": "49-phone1-07-results-leader-390x844-rotate-only.jpg",
+      "bytes": 101043
+    },
+    {
+      "file": "50-phone2-07-results-non-leader-667x375-single-bar-and-stats.jpg",
+      "bytes": 122099
+    },
+    {
+      "file": "51-phone2-07-results-non-leader-844x390-single-bar-and-stats.jpg",
+      "bytes": 146561
+    },
+    {
+      "file": "52-phone2-07-results-non-leader-932x430-single-bar-and-stats.jpg",
+      "bytes": 161897
+    },
+    {
+      "file": "53-phone2-07-results-non-leader-390x844-rotate-only.jpg",
+      "bytes": 101773
+    },
+    {
+      "file": "54-host-08-cook-picker-1-phones-room-code-top-right-fits-tv-1920.jpg",
+      "bytes": 195192
+    },
+    {
+      "file": "55-host-08-cook-picker-1-phones-room-code-top-right-fits-tv-1280.jpg",
+      "bytes": 107358
+    },
+    {
+      "file": "56-phone1-08-cook-picker-1-phones-status-remote-667x375.jpg",
+      "bytes": 137331
+    },
+    {
+      "file": "57-phone1-08-cook-picker-1-phones-status-remote-844x390.jpg",
+      "bytes": 159577
+    },
+    {
+      "file": "58-phone1-08-cook-picker-1-phones-status-remote-390x844.jpg",
+      "bytes": 96919
+    },
+    {
+      "file": "59-host-08-cook-picker-1-phones-team-size-rail-focus-tv-1920.jpg",
+      "bytes": 202391
+    },
+    {
+      "file": "60-host-08-cook-picker-1-phones-circle-all-ready-started-tv-1920.jpg",
+      "bytes": 229305
+    },
+    {
+      "file": "61-phone1-08-cook-gameplay-1-phones-portrait-rotation-prompt.jpg",
+      "bytes": 96652
+    },
+    {
+      "file": "62-host-08-cook-picker-4-phones-room-code-top-right-fits-tv-1920.jpg",
+      "bytes": 218706
+    },
+    {
+      "file": "63-host-08-cook-picker-4-phones-room-code-top-right-fits-tv-1280.jpg",
+      "bytes": 121129
+    },
+    {
+      "file": "64-phone1-08-cook-picker-4-phones-status-remote-667x375.jpg",
+      "bytes": 137331
+    },
+    {
+      "file": "65-phone1-08-cook-picker-4-phones-status-remote-844x390.jpg",
+      "bytes": 159577
+    },
+    {
+      "file": "66-phone1-08-cook-picker-4-phones-status-remote-390x844.jpg",
+      "bytes": 96919
+    },
+    {
+      "file": "67-host-08-cook-picker-4-phones-team-size-rail-focus-tv-1920.jpg",
+      "bytes": 225512
+    },
+    {
+      "file": "68-host-08-cook-picker-4-phones-cross-released-tv-1920.jpg",
+      "bytes": 218702
+    },
+    {
+      "file": "69-host-08-cook-picker-4-phones-circle-all-ready-started-tv-1920.jpg",
+      "bytes": 234565
+    },
+    {
+      "file": "70-phone1-08-cook-gameplay-4-phones-portrait-rotation-prompt.jpg",
+      "bytes": 96652
+    },
+    {
+      "file": "71-host-08-cook-picker-8-phones-room-code-top-right-fits-tv-1920.jpg",
+      "bytes": 240940
+    },
+    {
+      "file": "72-host-08-cook-picker-8-phones-room-code-top-right-fits-tv-1280.jpg",
+      "bytes": 132450
+    },
+    {
+      "file": "73-phone1-08-cook-picker-8-phones-status-remote-667x375.jpg",
+      "bytes": 137331
+    },
+    {
+      "file": "74-phone1-08-cook-picker-8-phones-status-remote-844x390.jpg",
+      "bytes": 159577
+    },
+    {
+      "file": "75-phone1-08-cook-picker-8-phones-status-remote-390x844.jpg",
+      "bytes": 96919
+    },
+    {
+      "file": "76-host-failure.png",
+      "bytes": 817717
+    },
+    {
+      "file": "77-phone1-failure.png",
+      "bytes": 219823
+    },
+    {
+      "file": "78-phone2-failure.png",
+      "bytes": 211622
+    },
+    {
+      "file": "79-phone3-failure.png",
+      "bytes": 211706
+    },
+    {
+      "file": "80-phone4-failure.png",
+      "bytes": 211448
+    },
+    {
+      "file": "81-phone5-failure.png",
+      "bytes": 210353
+    },
+    {
+      "file": "82-phone6-failure.png",
+      "bytes": 213870
+    },
+    {
+      "file": "83-phone7-failure.png",
+      "bytes": 210653
+    },
+    {
+      "file": "84-phone8-failure.png",
+      "bytes": 214396
+    },
+    {
+      "file": "85-host-tab10-08b-cook-picker-watcher-watching-rail-presentation-fixture-tv-1920.jpg",
+      "bytes": 226544
+    },
+    {
+      "file": "86-host-tab10-10-settings-tv-after-rotation-1-390x844.jpg",
+      "bytes": 171428
+    },
+    {
+      "file": "87-phone1-10-settings-phone-rotation-1-390x844.jpg",
+      "bytes": 143724
+    },
+    {
+      "file": "88-host-tab10-10-settings-tv-after-rotation-2-844x390.jpg",
+      "bytes": 171648
+    },
+    {
+      "file": "89-phone1-10-settings-phone-rotation-2-844x390.jpg",
+      "bytes": 163587
+    },
+    {
+      "file": "90-host-tab10-10-settings-tv-after-rotation-3-390x844.jpg",
+      "bytes": 167171
+    },
+    {
+      "file": "91-phone1-10-settings-phone-rotation-3-390x844.jpg",
+      "bytes": 143724
+    },
+    {
+      "file": "92-host-tab10-failure.png",
+      "bytes": 435526
+    },
+    {
+      "file": "93-phone1-failure.png",
+      "bytes": 246966
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 26928
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 57430
+    },
+    {
+      "file": "menu-press-receipts.json",
+      "bytes": 1361
+    },
+    {
+      "file": "run.json",
+      "bytes": 50117
+    }
+  ],
+  "totalBytes": 17770608,
+  "maxBytes": 67108864
+}

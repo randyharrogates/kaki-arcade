@@ -148,3 +148,24 @@ it('TR-064 TR-061 disconnect starts the tutorial with a new tappable-layout revi
   expect(tabaoRush.controllerLayout(state,'p1').revision).toBeGreaterThan(revision);
   expect(tabaoRush.controllerLayout(state,'p1').controls.some(c=>c.id==='header-action')).toBe(true);
 });
+
+// X-11 cookTarget(leader, 0, 4): one Down flick (80 ms), then neutral;
+// row reaches 4 immediately, so all three column legs send zero flicks.
+it.each([1,4,8])('TR-064 TR-061 X-11 80 ms tile-4 flick with %i seats retains the exact target', n => {
+  for (const offset of [0, STEP_MS / 2, STEP_MS - 0.001]) {
+    let state = init(n);
+    expect(state.picks?.map(p => p.cursor ?? p.head)).toEqual(Array.from({length:n}, (_, i) => i));
+    const others = state.picks?.slice(1);
+    // Real picker dead-zone: sub-threshold input must not arm movement.
+    state = drive(state, 'p1', 0, 0.49);
+    expect(state.picks?.[0]?.cursor ?? state.picks?.[0]?.head).toBe(0);
+    for (let elapsed = offset; elapsed < 80; elapsed += STEP_MS) state = drive(state, 'p1', 0, 1);
+    expect(state.picks?.[0]).toMatchObject({cursor:4,direction:4,held:true,ready:false});
+    state = drive(state, 'p1');
+    expect(state.picks?.[0]).toMatchObject({cursor:4,direction:0,held:false,ready:false});
+    // The unchanged 15 s acknowledgement wait must not cause a neutral repeat.
+    for (let elapsed = 0; elapsed < 15000; elapsed += STEP_MS) state = drive(state, 'p1');
+    expect(state.picks?.[0]?.cursor).toBe(4);
+    expect(state.picks?.slice(1)).toEqual(others);
+  }
+});

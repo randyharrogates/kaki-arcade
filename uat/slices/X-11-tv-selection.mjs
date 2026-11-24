@@ -10,6 +10,9 @@ import { joinKeyboard } from '../../tools/uat/keyboard';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { decodePhoneFrame } from '../../packages/protocol/src/wire';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
 
@@ -101,27 +104,92 @@ export default async function tvSelection(h) {
     }
     assert.ok(await done(), label);
   }
+  /** Bounded wire buffer only: no host frame observer or passing-path evidence writes.
+   * Installed before the first cook flick; original send/throw semantics are preserved.
+   * @param {Page} phone */
+  async function watchCookSends(phone) {
+    await phone.evaluate(() => {
+      if (Reflect.has(window, '__x32CookSends')) return;
+      /** @type {{at:number,bytes:number[]}[]} */ const entries = [];
+      Reflect.set(window, '__x32CookSends', entries);
+      const now = performance.now.bind(performance), epoch = performance.timeOrigin;
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const send = RTCDataChannel.prototype.send;
+      RTCDataChannel.prototype.send = /** @param {string | Blob | ArrayBuffer | ArrayBufferView} data */ function(data) {
+        const at = epoch + now();
+        Reflect.apply(send, this, [data]);
+        if (data instanceof ArrayBuffer || ArrayBuffer.isView(data)) {
+          const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+          entries.push({ at, bytes: Array.from(bytes) });
+          if (entries.length > 200) entries.shift();
+        }
+      };
+    });
+  }
+  /** @type {{x:number,y:number,at:number,releasedAt?:number}[]} */ let cookFlicks = [];
+  let cookGoal = -1, cookFailureSequence = 0;
+  /** Failure only: snapshot before the outer step closes pages. Retain the wait's error.
+   * @param {unknown} cause @param {number} seat @param {string} label */
+  async function cookFailure(cause, seat, label) {
+    const name = `cook-move-failure-${String(++cookFailureSequence)}`;
+    /** @type {Record<string,unknown>} */
+    const diagnostic = { label, seat: seat + 1, targetTile: cookGoal, tileNumbering: 'zero-based, matching cookTarget',
+      capturedAt: Date.now(), flickCount: cookFlicks.length,
+      flicks: cookFlicks.map(flick => ({ ...flick, direction: flick.x < 0 ? 'Left' : flick.x > 0 ? 'Right' : flick.y < 0 ? 'Up' : 'Down' })),
+      hostReceived: 'Unavailable: __kakiSoakControlReceipt exposes accepted control held state, sequence and timestamp, but no axes or button mask. __kakiSoak exposes simulation step frames, not decoded transport receipts.' };
+    const captureErrors = [];
+    try {
+      // No animation settlement: preserve the TV at the failed wait.
+      await h.shot(name, h.host, undefined, false);
+      diagnostic.tvStill = h.screenshots.at(-1);
+    } catch (error) { captureErrors.push(`TV still: ${String(error)}`); }
+    try {
+      const view = await cookView(h.host);
+      diagnostic.seats = view.players.map(player => ({ seat: player.seat, player: player.id,
+        cursorTile: (() => { const pick = view.picks?.find(pick => pick.player === player.id); return pick?.cursor ?? pick?.head ?? null; })(),
+        pick: view.picks?.find(pick => pick.player === player.id) ?? null }));
+    } catch (error) { captureErrors.push(`Host public view: ${String(error)}`); }
+    try {
+      const phone = phones[0]; assert.ok(phone);
+      const entries = await phone.evaluate(() => { const sent = /** @type {unknown} */ (Reflect.get(window, '__x32CookSends')); return /** @type {{at:number,bytes:number[]}[]} */ (sent ?? []); });
+      diagnostic.seat1Sent = entries.flatMap(entry => {
+        const decoded = decodePhoneFrame(Uint8Array.from(entry.bytes));
+        return decoded.ok && decoded.value.kind === 'input' ? [{ at: entry.at, ...decoded.value.input }] : [];
+      }).slice(-20);
+    } catch (error) { captureErrors.push(`Seat 1 sent inputs: ${String(error)}`); }
+    diagnostic.captureErrors = captureErrors;
+    try { await writeFile(join(h.evidence, `${name}.json`), JSON.stringify(diagnostic) + '\n'); }
+    catch (error) { captureErrors.push(`Diagnostic JSON: ${String(error)}`); }
+    const detail = JSON.stringify(diagnostic);
+    throw new Error(`${cause instanceof Error ? cause.message : String(cause)}; ${name}.json: ${detail}`, { cause });
+  }
   /** One flick, released before polling the host: picker repeats after 12 steps.
    * Never hold through an until poll (which can advance the TV by 100 ms).
    * @param {Page} phone @param {number} seat @param {number} x @param {number} y
    * @param {() => Promise<boolean>} done @param {string} label */
   async function cookMove(phone, seat, x, y, done, label) {
+    await watchCookSends(leader());
     const part = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="move"] .ka-stick');
     await until(() => visible(part), `${label}: live move stick`);
     const box = await part.boundingBox(); assert.ok(box);
     const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     await phone.mouse.move(cx, cy); await phone.mouse.down();
+    const flick = { x, y, at: Date.now(), releasedAt: 0 }; cookFlicks.push(flick);
     try {
       await phone.mouse.move(cx + x * 89, cy + y * 89);
       await delay(80);
-    } finally { await phone.mouse.up(); }
-    await until(done, `${label}: seat ${String(seat + 1)} after flick`);
-    await until(async () => (await cookView(h.host)).picks?.[seat]?.direction === 0, `${label}: neutral acknowledged`);
+    } finally { await phone.mouse.up(); flick.releasedAt = Date.now(); }
+    try {
+      await until(done, `${label}: seat ${String(seat + 1)} after flick`);
+      await until(async () => (await cookView(h.host)).picks?.[seat]?.direction === 0, `${label}: neutral acknowledged`);
+    } catch (cause) { await cookFailure(cause, seat, label); }
   }
   /** Reach a specific grid tile, releasing and checking each cardinal leg.
    * @param {Page} phone @param {number} seat @param {number} target */
   async function cookTarget(phone, seat, target) {
     assert.ok(Number.isInteger(target) && target >= 0 && target < 8, 'cook grid target');
+    cookGoal = target; cookFlicks = [];
+    await watchCookSends(leader());
     for (const axis of ['row', 'column', 'column', 'column']) {
       const cursor = (await cookView(h.host)).picks?.[seat]?.cursor;
       assert.ok(cursor !== undefined && cursor < 8, 'seat starts on cook grid');
@@ -474,8 +542,8 @@ export default async function tvSelection(h) {
     await room(8); await openGame('rabakz');
     await check('X-11-tv-selection post-condition 338', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s); });
     const heading = await h.one(h.host.locator('.picker-screen header h1'), { label: 'start heading' });
-    // The TV fitter shrinks first, then elides only if necessary (D-397).
-    await until(async () => /^(WWWWWWWWWWWW|W*…) starts with ○$/.test(await heading.innerText()), 'leader heading preserves Circle suffix');
+    // D-499: the start heading has its own row and preserves the full leader name.
+    await until(async () => await heading.innerText() === 'WWWWWWWWWWWW starts with ○', 'leader heading preserves full name and Circle suffix');
     const headingFit = await heading.evaluate(async (node, path) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source import; helper contract is type-checked.
       const helpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (/** @type {unknown} */ (await import(path)));
@@ -678,6 +746,29 @@ export default async function tvSelection(h) {
       await resizeViewport(h.host, size);
       const chip = h.host.locator('.room-code-join[data-fit="fits"][data-corner="top-right"]');
       await until(() => visible(chip), 'cook picker join box clears content at top-right');
+      await check(`PLAT-034 cook picker ${String(count)} phones room-code-top-right-fits ${String(size.width)}`, async () => {
+        assert.ok(await chip.evaluate(node => {
+          const rect = node.getBoundingClientRect();
+          if (!rect.width || !rect.height || rect.left < 0 || rect.top < 0 || rect.right > innerWidth || rect.bottom > innerHeight) return false;
+          for (let ancestor = /** @type {Element | null} */ (node); ancestor; ancestor = ancestor.parentElement) {
+            const css = getComputedStyle(ancestor);
+            if (css.display === 'none' || css.visibility !== 'visible' || Number(css.opacity) !== 1) return false;
+          }
+          // The chip layer ignores pointer input. Enable this box only while
+          // sampling paint order, then restore its original inline style.
+          const style = node.getAttribute('style');
+          try {
+            if (!(node instanceof HTMLElement)) return false;
+            node.style.pointerEvents = 'auto';
+            return [0.05, 0.5, 0.95].every(x => [0.05, 0.5, 0.95].every(y => {
+              const top = document.elementFromPoint(rect.left + rect.width * x, rect.top + rect.height * y);
+              return !!top && node.contains(top);
+            }));
+          } finally {
+            if (style === null) node.removeAttribute('style'); else node.setAttribute('style', style);
+          }
+        }), 'join box must be fully visible in the viewport and uncovered');
+      });
       await h.shot(`08-cook-picker-${String(count)}-phones-room-code-top-right-fits-tv-${String(size.width)}`);
     }
     await resizeViewport(h.host, tv);

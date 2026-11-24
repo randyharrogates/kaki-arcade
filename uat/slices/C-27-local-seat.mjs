@@ -64,7 +64,7 @@ export default async function localSeat(h) {
   // Joining mid-setup goes straight to the setup controls, not the lobby's "You're in"; the TV heading names the seated phone.
   await h.host.getByRole('heading', { name: 'Fern starts with ○', exact: true }).waitFor();
   await phone.locator('[data-part="console-menu-choose"] button').waitFor();
-  await h.host.locator('.picker-player-text').filter({ hasText: 'Player 1' }).getByText('Watching', { exact: true }).waitFor();
+  await h.host.locator('.game-tile[data-expanded="true"] .picker-players').getByRole('listitem', { name: 'Player 1', exact: true }).getByRole('img', { name: 'Watching', exact: true }).waitFor();
   await h.shot('02-phone-leads-tv-watching');
   await tvAction(h, phone, 'Start');
   await h.host.locator('.pp-table[data-phase="pick"]').waitFor({ timeout: 60000 });

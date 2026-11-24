@@ -535,10 +535,10 @@ async function singleLineHeading(page) {
     const right = Math.max(...rects.map(r => r.right));
     return count && new Set(rects.map(r => r.top)).size === 1 &&
       (heading.closest('header')?.dataset.start === 'true'
-        ? rects.every(r => r.bottom <= count.top)
+        ? rects.every(r => r.bottom <= count.top) && getComputedStyle(heading).fontSize === '55px' && getComputedStyle(heading).lineHeight === '76px'
         : right <= count.left - 34 + 1) && right <= innerWidth - 55 + 1 &&
       ['89px', '55px'].includes(getComputedStyle(heading).fontSize);
-  }), true, 'TV start heading fits one line at the 55px minimum');
+  }), true, 'D-499 TV start heading fits one line at 55px with a 76px line box');
 }
 
 /** Inspect painted text rectangles after ancestor masks, including each tile's own clip.

@@ -1,0 +1,59 @@
+[
+  {
+    "phone": "http://127.0.0.1:6700/play?code=HJ64GHDG",
+    "attempt": 1,
+    "startedAt": "2026-11-24T20:55:56.269Z",
+    "endedAt": "2026-11-24T20:55:56.443Z",
+    "context": {
+      "layoutRevision": "0",
+      "phase": "playing",
+      "age": 416
+    },
+    "acknowledged": true,
+    "phoneStart": 1,
+    "phoneEnd": 2,
+    "hostStart": 0,
+    "hostEnd": 0,
+    "phoneSent": [
+      {
+        "sequence": 2,
+        "raw": "{\"v\":1,\"t\":\"action\",\"rev\":0,\"viewRev\":17,\"data\":{\"control\":\"console-pause\"}}",
+        "sent": true
+      }
+    ],
+    "hostReceipts": [],
+    "hostLatestViewRevision": null,
+    "hostLatestViewRevisionStatus": "not exposed by existing development observers",
+    "phoneTruncated": false,
+    "hostTruncated": false,
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  }
+]

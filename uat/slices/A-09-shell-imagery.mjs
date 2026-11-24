@@ -100,8 +100,8 @@ export default async function imagery(h) {
       await clearing;
       assert.equal(await notice.textContent(), '');
       await heldPhone.close();
-      const held = h.host.locator('.game-tile[data-expanded="true"] .picker-players li').filter({ hasText: 'WWWWWWWWWWWW' });
-      await held.getByText('Seat held', { exact: true }).waitFor();
+      const held = h.host.locator('.game-tile[data-expanded="true"] .picker-players').getByRole('listitem', { name: 'WWWWWWWWWWWW', exact: true });
+      await held.getByRole('img', { name: 'Seat held', exact: true }).waitFor();
       for (const size of sizes.slice(0, 2)) {
         await resizeViewport(h.host, size);
         await capture(`rabakz-held-long-name-start-${String(size.width)}`);
