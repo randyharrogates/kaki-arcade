@@ -29,6 +29,7 @@ function MaskOverlap({ identity, children, row, index = 0, fade = false }: {
     oldMotion.options.duration = oldMotion.options.duration * slow;
     motion.options.delay *= slow;
     oldMotion.options.delay *= slow;
+    // reduced-motion: lobbyMotion and enter/exit build zero-duration options for the preference.
     const animation = element.animate(motion.keyframes, motion.options);
     const oldAnimation = outgoing.current?.animate(oldMotion.keyframes, oldMotion.options);
     animation.onfinish = () => { animating.current = false; setFrames(f => ({ ...f, old: null })); };

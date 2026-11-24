@@ -23,6 +23,7 @@ export function MenuFocus() {
         return;
       }
       lastTarget = target;
+      // reduced-motion: direct layout visibility follows the target; the animated move below checks reducedMotion().
       element.style.opacity = String(focusSurfaceOpacity(target, element));
       element.toggleAttribute('data-inset', target.hasAttribute('data-focus-inset'));
       let entering = followingEntrance;

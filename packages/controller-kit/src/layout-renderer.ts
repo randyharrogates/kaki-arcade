@@ -348,7 +348,9 @@ export function LayoutEngine(props: LayoutEngineProps) {
         }).join(',') });
       }
       outgoing.style.zIndex = '0';
+      // reduced-motion: enclosing private-panel effect checks reducedMotion(); motion is shared crossfade().
       const animation = incoming.animate(motion.incoming.keyframes,motion.incoming.options);
+      // reduced-motion: enclosing private-panel effect checks reducedMotion(); motion is shared crossfade().
       const leaving = outgoing.animate(motion.outgoing.keyframes,motion.outgoing.options);
       let active = true;
       const finish = () => {
@@ -443,9 +445,12 @@ export function LayoutEngine(props: LayoutEngineProps) {
         // Only entering controls fade; surviving held controls stay fully opaque and track 1:1.
         const animations: Animation[] = [];
         const ids = new Set(priorControls.current.map(c => c.id));
+        // reduced-motion: motion is shared crossfade() above; incoming duration must be nonzero.
         node.querySelectorAll<HTMLElement>('[data-part]').forEach(el => { if (!ids.has(el.dataset.part ?? '')) animations.push(el.animate(motion.incoming.keyframes,motion.incoming.options)); });
+        // reduced-motion: motion is shared crossfade() above; incoming duration must be nonzero.
         const cover = surface?.animate(motion.incoming.keyframes,motion.incoming.options);
         if (cover) animations.push(cover);
+        // reduced-motion: motion is shared crossfade() above; incoming duration must be nonzero.
         animations.push(old.animate(motion.outgoing.keyframes,motion.outgoing.options));
         // Keep the outgoing snapshot until the incoming surface is fully opaque.
         let active = true;

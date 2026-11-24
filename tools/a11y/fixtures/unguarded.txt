@@ -1,0 +1,4 @@
+export function planted(node) {
+  node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 233 });
+}
+.planted { animation: planted 233ms; transition: transform 1s; }

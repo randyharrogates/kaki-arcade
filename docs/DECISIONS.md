@@ -2650,3 +2650,12 @@ B keeps station words clear by 3.24 px in co-op and 3.36 px in versus. Cost: 16 
 - B, chosen: station word clearance (C1) 0.50 px (0.47 co-op, 0.49 versus); cost 35 rasters, 3.16 MiB, 9 sprites per station.
 - C, full-face adaptive grid: rejected at 77.95 MiB of textures.
 B's clearance is thin but above zero, and the geometry test holds it in both cameras against the side-by-side and stacked neighbours. If a UAT still shows the bracket touching a station word, widen the inset.
+
+**D-488 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (PLAT-034, D-298; D-355 exception) — A browser that is not seated picks "Are you one of these players?" or "I'm new" on the phone. This is an allowed exception to D-355: an unseated browser has no controller yet, so it cannot steer a TV highlight, and PLAT-034's wording and D-298 place the claim on the phone. The list shows only disconnected seats, by name and seat number, so nothing private appears.
+
+**D-489 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (NFR-A11Y; D-483; X-25) — TV typography at 3 m. Board: https://claude.ai/artifact/Vm86gJMVsyZEUEZ6TRxYNq (real development-build captures at 1920, options A, B and A-φ per screen, and kitchen K1, K2 and K-φ).
+- **One rule:** text players must read uses tvType.body (34) or larger, per 1080 lines. Captions nobody needs stay at tvType.label (21).
+- **Layout:** A-φ wherever the options differ. Copy is kept, the layout reflows, and spacing follows 5/8/13/21/34/55. Settings uses B: optional captions stay 21, everything else is 34.
+- **Room code:** no full-width address bar. Round 4 added one and it duplicated the chip. D-332 stands: in play the chip shows the four-and-four code only, at ≥ 34, inside its existing 301 × 89 reservation. The join address shows at ≥ 34 in the lobby and the picker screens. (Corrected 2026-11-24: X-25 round 5 found that the address cannot fit the reservation at 34.)
+- **Kitchen:** K1, which counter-scales world text so it renders at 34 px per 1080 in both cameras, using the game's full names (docs/games/tabao-rush.md). Round 3 invented short names ("Chick", "Cuke", "Used"), which contradict the order cards; they are rejected. A word that does not fit is condensed horizontally to no less than 80% width at full height. Any word still too wide gets its own board. K2 rendered identically to K1, and K-φ adds nothing visible.
+- **Choices overlay:** the tagline, player count and Who's-in chips rise to 34.

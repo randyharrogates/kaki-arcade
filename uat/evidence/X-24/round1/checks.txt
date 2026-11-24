@@ -1,0 +1,13 @@
+Explicit Node test list (VITEST_MAX_WORKERS=2):
+games/tabao-rush/host/a11y.test.ts
+games/tabao-rush/host/screen.test.ts
+games/tabao-rush/host/station-glow.test.ts
+tools/a11y/reduced-motion.test.ts
+Importers: importers-exact-final.log (broad search also retained in importers-final.log). Direct screen and glow test importers are included above; panels.ts is exercised by screen.test.ts. DOM importers intentionally excluded by brief.
+Commands:
+VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/a11y.test.ts games/tabao-rush/host/screen.test.ts games/tabao-rush/host/station-glow.test.ts tools/a11y/reduced-motion.test.ts
+pnpm exec tsc -b
+pnpm exec tsc -b tsconfig.build.json
+pnpm exec eslint games/tabao-rush/host/screen.ts games/tabao-rush/host/screen.test.ts games/tabao-rush/host/station-glow.ts games/tabao-rush/host/cook-motion.ts games/tabao-rush/host/a11y.test.ts tools/a11y/reduced-motion.test.ts --max-warnings 0
+pnpm lint:design
+Every final log contains exit_code. Initial failures are preserved, not hidden.

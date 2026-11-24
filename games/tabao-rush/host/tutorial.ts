@@ -58,6 +58,7 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
   media.addEventListener('change', stopMotion);
   function animate(node: HTMLElement, motion: ReturnType<typeof pulse>, finish?: () => void) {
     if (!motion.options.duration) { finish?.(); return; }
+    // reduced-motion: callers arrival/heading use shared pulse/enter/exit builders with the local media preference.
     const animation = node.animate(motion.keyframes, motion.options); animations.set(animation, node);
     void animation.finished.then(() => { animations.delete(animation); finish?.(); animation.cancel(); }, () => { animations.delete(animation); });
   }

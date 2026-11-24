@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-24 — batch 6 UAT on main; tracker brought up to date
+
+- Tracker: PLAT-005, PP-022, NET-002 and CTRL-008 marked done on batch 6 evidence (C-08, P-07, T-09; X-21, X-23); TR-036 is merged with T-36, UAT pending; NFR-REL is in progress (soak code and tests exist; the C-112 soak has not run); stale notes corrected for CTRL-003, CTRL-008, CTRL-009, NET-001, NET-002, NFR-A11Y, PERF-001, PERF-002, PERF-010 and TR-057; Wok Kaki rows that rely on T-19 and CTRL-001, -002, -003 and -007 await batch 7 (NN-7, NFR-DOC).
+
 ## 2026-11-24 — batch 6 merged (K-19, T-35, C-112, R-32, X-23, T-37); one UAT batch on main pending
 
 - Wok Kaki preloads every cook's portrait mask before the round, so nothing loads once the tutorial starts (PERF-023; T-35, D-477).
