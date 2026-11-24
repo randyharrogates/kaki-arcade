@@ -15,14 +15,16 @@ const enterCurve=Array.from({length:duration.fast+1},(_,i)=>bezierAt(bezier.out,
 const leaveDuration=exitDuration('fast');
 const leaveCurve=Array.from({length:leaveDuration+1},(_,i)=>bezierAt(bezier.in,i/leaveDuration));
 const WIDTH = TILE + 2 * TARGET_PAD;
-const HEIGHT = Math.ceil(FRONT_HEIGHT + 2 * TARGET_PAD);
+// D-478 option A: include the full plaque text envelope (baseline 100 + space[8]).
+const FOOTPRINT_HEIGHT = FRONT_HEIGHT + 100 + space[8];
+const HEIGHT = Math.ceil(FOOTPRINT_HEIGHT + 2 * TARGET_PAD);
 export interface TargetRect { x:number; y:number; width:number; height:number; radius:number }
-/** Stroke centreline; outward lanes share the same centre and grow one stroke per side. */
+/** Stroke centreline; lanes expand sideways and down, with tops stacked inside the face. */
 export function targetRect(tile:number, width:number, height:number, lane:number, versus=false, out:TargetRect={x:0,y:0,width:0,height:0,radius:0}):TargetRect {
-  const inset=space[8]-lane*space[5];
+  const inset=-space[8]-lane*space[5];
   out.x=projectX(tile%width,width)+inset;
-  out.y=(versus?versusProjectY:projectY)(Math.floor(tile/width)+1,height)-FRONT_HEIGHT+inset;
-  out.width=TILE-2*inset;out.height=FRONT_HEIGHT-2*inset;out.radius=space[13]+lane*space[5];
+  out.y=(versus?versusProjectY:projectY)(Math.floor(tile/width),height)-FRONT_HEIGHT+space[5]/2+lane*space[5];
+  out.width=TILE-2*inset;out.height=FOOTPRINT_HEIGHT+space[8]-space[5]/2;out.radius=space[8]+lane*space[5];
   return out;
 }
 export interface TargetObservation { tile:number|null; visible:boolean; lane:number; colour:string }
@@ -32,9 +34,9 @@ export function createTargetHighlights(stage:Container) {
   const textures=Array.from({length:TARGET_CAPACITY},(_,lane)=>{
     const canvas=document.createElement('canvas');canvas.width=WIDTH;canvas.height=HEIGHT;
     const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
-    const inset=space[8]-lane*space[5];
+    const inset=-space[8]-lane*space[5];
     ctx.strokeStyle=THEMES.console.panel.from;ctx.lineWidth=space[5];ctx.beginPath();
-    ctx.roundRect(TARGET_PAD+inset,TARGET_PAD+inset,TILE-2*inset,FRONT_HEIGHT-2*inset,space[13]+lane*space[5]);ctx.stroke();
+    ctx.roundRect(TARGET_PAD+inset,TARGET_PAD+space[5]/2+lane*space[5],TILE-2*inset,FOOTPRINT_HEIGHT+space[8]-space[5]/2,space[8]+lane*space[5]);ctx.stroke();
     const texture=Texture.from(canvas);texture.source.update();return texture;
   });
   const sprites=Array.from({length:TARGET_CAPACITY},()=>{const sprite=new Sprite(textures[0]);sprite.visible=false;sprite.pivot.set(WIDTH/2,HEIGHT/2);stage.addChild(sprite);return sprite;});
@@ -76,9 +78,9 @@ export function createTargetHighlights(stage:Container) {
         if(visible&&(observation.tile!==tile||observation.lane!==lane||observation.colour!==colour||!observation.visible||reset)){
           targetRect(tile,view.level.width,view.level.height,lane,versus,geometry);
           const texture=textures[lane];if(texture)sprite.texture=texture;sprite.tint=colour;
-          sprite.position.set(geometry.x+geometry.width/2,geometry.y+geometry.height/2+(HEIGHT-FRONT_HEIGHT)/2-TARGET_PAD);
+          sprite.position.set(projectX(tile%view.level.width,view.level.width)+WIDTH/2-TARGET_PAD,(versus?versusProjectY:projectY)(Math.floor(tile/view.level.width),view.level.height)-FRONT_HEIGHT+HEIGHT/2-TARGET_PAD);
           const shift=versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0;
-          sprite.zIndex=plaqueDepth(Math.floor(tile/view.level.width),view.level.height,shift)+0.01;writes++;
+          sprite.zIndex=plaqueDepth(Math.floor(tile/view.level.width),view.level.height,shift)-0.01;writes++;
         }
         if(visible!==observation.visible){starts[i]=view.tick;fromAlpha[i]=sprite.visible?sprite.alpha:0;fromScale[i]=sprite.visible?sprite.scale.x:PRESS_SCALE;transitions[i]=visible?1:-1;active=true;if(visible)sprite.visible=true;}
         observation.tile=tile<0?null:tile;observation.visible=visible;observation.lane=lane;observation.colour=colour;

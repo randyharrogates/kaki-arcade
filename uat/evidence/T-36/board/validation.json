@@ -1,0 +1,155 @@
+{
+  "board": [
+    1440,
+    890
+  ],
+  "images": [
+    {
+      "option": "A",
+      "case": "empty",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "A",
+      "case": "holding",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "A",
+      "case": "shared",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "A",
+      "case": "versus",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "B",
+      "case": "empty",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "B",
+      "case": "holding",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "B",
+      "case": "shared",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "B",
+      "case": "versus",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "C",
+      "case": "empty",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "C",
+      "case": "holding",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "C",
+      "case": "shared",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "C",
+      "case": "versus",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "Dp",
+      "case": "empty",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "Dp",
+      "case": "holding",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "Dp",
+      "case": "shared",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    },
+    {
+      "option": "Dp",
+      "case": "versus",
+      "full": [
+        1920,
+        1080
+      ],
+      "exact2x": true
+    }
+  ],
+  "closedShapeEnvelopeClearAtRestAndEntrance": true,
+  "physical3m": "not measured",
+  "runtimePerformance": "not measured"
+}

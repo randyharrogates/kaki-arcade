@@ -12,7 +12,11 @@ import {readyPhones,enterLevelPlay} from '../../tools/uat/cook-picker';
 import {tvAction} from '../../tools/uat/tv-select';
 import {PLAYER_COLOURS} from '../../packages/ui/src/colour';
 import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
-import {projectY} from '../../games/tabao-rush/host/model';
+import {targetRect,TARGET_PAD} from '../../games/tabao-rush/host/target-highlight';
+import {labelOrigin} from '../../games/tabao-rush/host/text';
+import {tvType} from '../../packages/ui/src/type';
+import {space} from '../../packages/ui/src/scale';
+import {TILE,projectY} from '../../games/tabao-rush/host/model';
 import {duration} from '../../packages/ui/src/motion-tokens';
 import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
 
@@ -157,9 +161,24 @@ export default async function coverage(h) {
       assert.equal(ring.visible,true);assert.equal(ring.alpha,1,'Ring entrance settled');
       assert.equal(ring.tint,parseInt(token.colour.slice(1),16));
       const fronts=r.fronts.filter(f=>f.tile===tile&&f.visible);assert.ok(fronts.length,'Target front exists');
-      assert.ok(fronts.some(f=>ring.x<f.x+f.width&&ring.x+ring.width>f.x&&ring.y<f.y+f.height&&ring.y+ring.height>f.y),'Ring overlaps target front face');
+      const shown=v.cooks.find(c=>c.id===actor.id);assert.ok(shown);
+      const lane=shown.targetHighlight.lane,scale=ring.width/230;
+      const rect=targetRect(tile,v.level.width,v.level.height,lane,!!v.versus);
+      const side=(TARGET_PAD-space[8]-lane*space[5]+space[5]/2)*scale;
+      const inner={x:ring.x+side,y:ring.y+(TARGET_PAD+space[5]+lane*space[5])*scale,
+        width:ring.width-2*side,height:(rect.height-space[5])*scale};
+      assert.ok(fronts.some(f=>inner.x<f.x+f.width&&inner.x+inner.width>f.x&&inner.y<f.y+f.height&&inner.y+inner.height>f.y),'Ring inner bounds overlap target front face');
       const plaques=r.labels.filter(p=>p.tile===tile&&p.visible);assert.ok(plaques.length,'Target plaque exists');
-      assert.ok(plaques.every(p=>ring.zIndex>p.zIndex),'Ring above plaque');
+      const label=labelOrigin(v.level,tile,'station');
+      assert.ok(plaques.every(p=>{
+        const scale=p.width/TILE;
+        // Observer labels are either full station rasters or the 34 px plaque strip.
+        const strip=p.height/scale<space[55];
+        const baseline=p.y+(label.y-(strip?68:0))*scale;
+        const text={x:p.x+label.x*scale,y:baseline-tvType.body*scale,width:label.width*scale,height:(tvType.body+space[8])*scale};
+        return inner.x<text.x&&inner.y<text.y&&inner.x+inner.width>text.x+text.width&&inner.y+inner.height>text.y+text.height;
+      }),'Ring strictly encloses target plaque text box');
+      assert.ok(plaques.every(p=>ring.zIndex<p.zIndex),'Ring below plaque');
       const parts=r.sprites.filter(s=>s.cook===actor.id&&s.visible);assert.ok(parts.length);
       assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Ring below acting cook');
     });

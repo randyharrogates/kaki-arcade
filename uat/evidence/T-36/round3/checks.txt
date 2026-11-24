@@ -1,0 +1,17 @@
+Backup before edits: /tmp/claude-502-t36-r3-pre/changed.tar (all modified and untracked files, relative paths).
+Importer discovery: rg "from './(panels|target-highlight)'" games/tabao-rush/host/*test.ts
+Explicit unit command, VITEST_MAX_WORKERS=2 pnpm exec vitest run:
+ games/tabao-rush/host/target-highlight.test.ts
+ games/tabao-rush/host/content-bounds.test.ts
+ games/tabao-rush/host/card-layout.test.ts
+ games/tabao-rush/host/station-cue.test.ts
+ games/tabao-rush/host/versus-model.test.ts
+unit-initial.log: exit 1 (two new fixture failures); first corrected run: exit 0, 65 tests;
+unit-final.log: exit 0, 66 tests after adding separate full twist-envelope assertion.
+pnpm exec tsc -b: tsc-initial.log exit 1 (cook helper erased observer subtype); tsc-final.log exit 0.
+pnpm exec tsc -b tsconfig.build.json: tsc-build-final.log exit 0.
+pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0:
+ eslint-initial.log exit 1 (same subtype error); eslint-final.log exit 0.
+pnpm run lint:design: design-final.log exit 0.
+python3 -I uat/evidence/T-36/board/build_board.py: exit 0. Pillow offline composites only.
+No DOM tests, browser, UAT or full verify. No git mutations or commit (round 2 brief prohibits git).

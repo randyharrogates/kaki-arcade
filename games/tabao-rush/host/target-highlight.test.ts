@@ -3,8 +3,14 @@ import { expect, it, vi, afterEach } from 'vitest';
 import { Container } from 'pixi.js';
 import { createTargetHighlights, targetRect, TARGET_PAD } from './target-highlight';
 import { TILE, DEPTH, projectX, projectY, type View } from './model';
-import { counterDepth, cookDepth, plaqueDepth } from './cook-drawing';
+import { COUNTER_FRONT_HEIGHT, counterDepth, cookDepth, plaqueDepth } from './cook-drawing';
 import { versusProjectY } from './versus-model';
+import { LEVELS } from '../src/levels/catalogue';
+import { compileLevel } from '../src/levels/loader';
+import { VERSUS_PLAQUE_Y } from './panels';
+import { labelOrigin } from './text';
+import { tvType } from '../../../packages/ui/src/type';
+import { space } from '../../../packages/ui/src/scale';
 import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { required } from '../src/levels/journey.fixture';
 import { EMPTY_SETUP } from '../../../packages/platform/src/game/settings';
@@ -35,14 +41,14 @@ function setup(){
   const tile=view.level.tiles.findIndex(t=>t.kind==='station');
   return {view:{...view,cooks:view.cooks.map(c=>({...c,targetTile:tile})),tick:0},tile,highlights:createTargetHighlights(new Container())};
 }
-it('places the outline on the projected front in either camera; outward lanes stay concentric (TR-021)',()=>{
+it('places the outline around the whole projected footprint in either camera; outward lanes stack inside the face (TR-021)',()=>{
   for(const versus of [false,true]){
     const rect=targetRect(12,11,6,0,versus),outer=targetRect(12,11,6,7,versus);
-    expect(rect.x).toBe(projectX(1,11)+8);
-    expect(rect.y).toBeCloseTo((versus?versusProjectY:projectY)(2,6)-0.685*TILE/2+8);
-    expect(rect.height).toBeCloseTo(41.1-16);expect(rect.width).toBe(104);expect(rect.radius).toBe(13);
-    expect(outer.x).toBe(rect.x-35);expect(outer.y).toBe(rect.y-35);
-    expect(outer.width).toBe(rect.width+70);expect(outer.height).toBe(rect.height+70);expect(outer.radius).toBe(48);
+    expect(rect.x).toBe(projectX(1,11)-8);
+    expect(rect.y).toBeCloseTo((versus?versusProjectY:projectY)(1,6)-COUNTER_FRONT_HEIGHT+space[5]/2);
+    expect(rect.height).toBeCloseTo(COUNTER_FRONT_HEIGHT+108+8-2.5);expect(rect.width).toBe(136);expect(rect.radius).toBe(8);
+    expect(outer.x).toBe(rect.x-35);expect(outer.y).toBe(rect.y+35);
+    expect(outer.width).toBe(rect.width+70);expect(outer.height).toBe(rect.height);expect(outer.radius).toBe(43);
     expect(TARGET_PAD).toBeGreaterThanOrEqual(40);expect(TILE*DEPTH).toBe(103.92);
   }
 });
@@ -96,11 +102,11 @@ it('keeps eight simultaneous lanes distinct and reassigns after seat or target c
 function assertDrawing(highlights:ReturnType<typeof createTargetHighlights>,index:number,tile:number,view:View,lane:number,versus:boolean){
   const sprite=required(highlights.sprites[index]),rect=targetRect(tile,view.level.width,view.level.height,lane,versus);
   // The texture's stroked rectangle, transformed by the real pivot and position.
-  expect(sprite.position.x-sprite.pivot.x+TARGET_PAD+8-lane*5).toBeCloseTo(rect.x);
-  expect(sprite.position.y-sprite.pivot.y+TARGET_PAD+8-lane*5).toBeCloseTo(rect.y);
+  expect(sprite.position.x-sprite.pivot.x+TARGET_PAD-8-lane*5).toBeCloseTo(rect.x);
+  expect(sprite.position.y-sprite.pivot.y+TARGET_PAD+space[5]/2+lane*space[5]).toBeCloseTo(rect.y);
   expect(sprite.texture).toBe(highlights.textures[lane]);
 }
-it('draws actual lane textures and seat tints above plaques and south counters, below south cooks in both cameras (TR-021)',()=>{
+it('draws actual lane textures and seat tints below plaques and above south counters, below south cooks in both cameras (TR-021)',()=>{
   for(const versus of [false,true]){
     const {view,tile,highlights}=setup();highlights.update({...view,versus},true);
     for(let i=0;i<2;i++){
@@ -108,7 +114,7 @@ it('draws actual lane textures and seat tints above plaques and south counters, 
       const sprite=required(highlights.sprites[i]);expect(sprite.tint).toBe(PLAYER_COLOURS[i]?.colour);
       const row=Math.floor(tile/view.level.width),height=view.level.height;
       const shift=versus?versusProjectY(0,height)-projectY(0,height):0;
-      expect(sprite.zIndex).toBe(plaqueDepth(row,height,shift)+0.01);
+      expect(sprite.zIndex).toBe(plaqueDepth(row,height,shift)-0.01);
       expect(sprite.zIndex).toBeGreaterThan(counterDepth(row+1,height)+shift*10);
       expect(sprite.zIndex).toBeLessThan(cookDepth(projectY(row+1.5,height)+shift,0));
     }
@@ -117,7 +123,7 @@ it('draws actual lane textures and seat tints above plaques and south counters, 
     assertDrawing(highlights,0,counter,view,0,versus);
     const row=Math.floor(counter/view.level.width),height=view.level.height;
     const shift=versus?versusProjectY(0,height)-projectY(0,height):0;
-    expect(highlights.sprites[0]?.zIndex).toBe(plaqueDepth(row,height,shift)+0.01);
+    expect(highlights.sprites[0]?.zIndex).toBe(plaqueDepth(row,height,shift)-0.01);
     expect(highlights.sprites[0]?.zIndex).toBeGreaterThan(counterDepth(row+1,height)+shift*10);
     expect(highlights.sprites[0]?.zIndex).toBeLessThan(cookDepth(projectY(row+1.5,height)+shift,0));
   }
@@ -164,3 +170,106 @@ for(const phase of ['enter','exit'] as const){
     highlights.render(1,false);expect(metrics.writes).toBe(writes);
   });
 }
+
+it('keeps every inner stroke edge clear of labelled station and counter plaque text in both cameras (TR-021, TR-036)',()=>{
+  const {view}=setup();
+  const counter=view.level.tiles.findIndex(t=>t.kind==='counter');
+  view.level={...view.level,tiles:view.level.tiles.map((t,i)=>i===counter?{...t,label:'Pass'}:t)};
+  for(const level of [view.level,...LEVELS.map(compileLevel)])for(const [tile,target] of level.tiles.entries()){
+    if(target.kind!=='station'&&!(target.kind==='counter'&&target.label))continue;
+    view.level=level;
+    // panels.drawPlaque uses the station origin for both station and counter plaques.
+    const label=labelOrigin(view.level,tile,'station');
+    for(const versus of [false,true])for(let lane=0;lane<8;lane++){
+      const rect=targetRect(tile,view.level.width,view.level.height,lane,versus);
+      const x=projectX(tile%view.level.width,view.level.width);
+      const y=(versus?versusProjectY:projectY)(Math.floor(tile/view.level.width),view.level.height);
+      const top=y+label.y-tvType.body;
+      const bottom=y+label.y+space[8];
+      const halfStroke=space[5]/2;
+      // The text box clears each inner edge; its corners also clear the rounded arcs.
+      expect(rect.x+halfStroke).toBeLessThan(x+label.x);
+      expect(rect.x+rect.width-halfStroke).toBeGreaterThan(x+label.x+label.width);
+      expect(rect.y+halfStroke).toBeLessThan(top);
+      expect(rect.y+rect.height-halfStroke).toBeGreaterThan(bottom);
+      const radius=rect.radius-halfStroke;
+      for(const px of [x+label.x,x+label.x+label.width])for(const py of [top,bottom]){
+        const cx=Math.max(rect.x+rect.radius,Math.min(px,rect.x+rect.width-rect.radius));
+        const cy=Math.max(rect.y+rect.radius,Math.min(py,rect.y+rect.height-rect.radius));
+        expect(Math.hypot(px-cx,py-cy)).toBeLessThan(radius);
+      }
+    }
+  }
+});
+
+it('ties the conservative footprint baseline to station labelOrigin (TR-036)',()=>{
+  const {view,tile}=setup(),label=labelOrigin(view.level,tile,'station');
+  const rect=targetRect(tile,view.level.width,view.level.height,0);
+  expect(rect.y+rect.height).toBeCloseTo(projectY(Math.floor(tile/view.level.width),view.level.height)+label.y+2*space[8]);
+});
+it('keeps all eight top strokes inside the face above a north cook at the counter (TR-021, TR-035)',()=>{
+  for(const versus of [false,true]){
+    const {view,highlights}=setup(),row=view.level.height-1,tile=row*view.level.width+2;
+    const face=(versus?versusProjectY:projectY)(row,view.level.height)-COUNTER_FRONT_HEIGHT;
+    const feet=face-0.01;
+    const northCook={...required(view.cooks[0]),y:row-(COUNTER_FRONT_HEIGHT+0.01)/(TILE*DEPTH),targetTile:null};
+    expect(Math.floor(northCook.y)).toBe(row-1);
+    expect((versus?versusProjectY:projectY)(northCook.y,view.level.height)).toBeCloseTo(feet);
+    view.level={...view.level,tiles:view.level.tiles.map((t,i)=>i===tile?required(view.level.tiles.find(t=>t.kind==='station')):t)};
+    // Counter clips this cook at the face: all surviving pixels have y < face.
+    expect(feet).toBeLessThan(face);
+    for(let lane=0;lane<8;lane++){
+      const rect=targetRect(tile,view.level.width,view.level.height,lane,versus);
+      expect(rect.y-space[5]/2).toBeGreaterThanOrEqual(face);
+      expect(rect.y-space[5]/2).toBeGreaterThan(feet);
+    }
+    highlights.update({...view,versus,cooks:[{...northCook,targetTile:tile}]},true);
+    expect(required(highlights.sprites[0]).zIndex).toBeGreaterThan(cookDepth(feet,3));
+  }
+});
+it('puts every lane 7 stroke overlapping either neighbouring word below its plaque (TR-021, TR-036)',()=>{
+  const {view,highlights}=setup();
+  view.level=required(LEVELS.map(compileLevel).find(l=>l.tiles.some((t,i)=>t.kind==='station'&&l.tiles[i-1]?.kind==='station'&&l.tiles[i+1]?.kind==='station')));
+  for(const versus of [false,true]){
+    const tile=view.level.tiles.findIndex((t,i)=>t.kind==='station'&&view.level.tiles[i-1]?.kind==='station'&&view.level.tiles[i+1]?.kind==='station');
+    expect(tile).toBeGreaterThanOrEqual(0);
+    const players=PLAYER_COLOURS.map(p=>({...required(view.players[0]),id:String(p.seat),seat:p.seat}));
+    const cooks=players.map(p=>({...required(view.cooks[0]),id:p.id,targetTile:tile}));
+    highlights.update({...view,versus,players,cooks},true);
+    const rect=targetRect(tile,view.level.width,view.level.height,7,versus),row=Math.floor(tile/view.level.width);
+    const shift=versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0;
+    for(const neighbour of [tile-1,tile+1]){
+      const label=labelOrigin(view.level,neighbour,'station'),x=projectX(neighbour%view.level.width,view.level.width),y=(versus?versusProjectY:projectY)(row,view.level.height);
+      let overlaps=0;
+      // Signed distance to the actual rounded centreline, including all stroke pixels.
+      for(let py=y+label.y-tvType.body;py<=y+label.y+space[8];py+=0.5)for(let px=x+label.x;px<=x+label.x+label.width;px+=0.5){
+        const qx=Math.abs(px-(rect.x+rect.width/2))-(rect.width/2-rect.radius);
+        const qy=Math.abs(py-(rect.y+rect.height/2))-(rect.height/2-rect.radius);
+        const distance=Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-rect.radius;
+        if(Math.abs(distance)<=space[5]/2){overlaps++;expect(required(highlights.sprites[7]).zIndex).toBeLessThan(plaqueDepth(row,view.level.height,shift));}
+      }
+      expect(overlaps).toBeGreaterThan(0);
+    }
+    // panels.ts pieces use local x 5..115 and baselines 21/42 (stock: 55).
+    expect(rect.x+space[5]/2).toBeLessThan(projectX(tile%view.level.width,view.level.width)+space[5]);
+    expect(rect.y+rect.height-space[5]/2).toBeGreaterThan((versus?versusProjectY:projectY)(row,view.level.height)+VERSUS_PLAQUE_Y+55+space[8]);
+  }
+});
+
+it('encloses the versus twist pieces own text envelope separately from station labels (TR-021, TR-036)',()=>{
+  const {view,tile}=setup(),row=Math.floor(tile/view.level.width);
+  const x=projectX(tile%view.level.width,view.level.width),y=versusProjectY(row,view.level.height);
+  for(let lane=0;lane<8;lane++){
+    const rect=targetRect(tile,view.level.width,view.level.height,lane,true),half=space[5]/2;
+    // panels.ts: fittedText at x=5, width=110, baselines 21/42 and stock 55.
+    const left=x+space[5],right=x+TILE-space[5];
+    const top=y+VERSUS_PLAQUE_Y,bottom=y+VERSUS_PLAQUE_Y+space[55]+space[8];
+    expect(rect.x+half).toBeLessThan(left);expect(rect.x+rect.width-half).toBeGreaterThan(right);
+    expect(rect.y+half).toBeLessThan(top);expect(rect.y+rect.height-half).toBeGreaterThan(bottom);
+    for(const px of [left,right])for(const py of [top,bottom]){
+      const cx=Math.max(rect.x+rect.radius,Math.min(px,rect.x+rect.width-rect.radius));
+      const cy=Math.max(rect.y+rect.radius,Math.min(py,rect.y+rect.height-rect.radius));
+      expect(Math.hypot(px-cx,py-cy)).toBeLessThan(rect.radius-half);
+    }
+  }
+});
