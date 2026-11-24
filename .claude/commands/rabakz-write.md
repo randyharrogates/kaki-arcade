@@ -19,9 +19,9 @@ R-24 implementation branch (D-505). No play-time generation (RZ-021).
 
    Do not reuse a worktree with another batch or silently use an issue branch. If main
    lacks the reviewed fact tools, stop for integration. Do not add dependencies or
-   alter the lockfile. Ensure the existing offline MiniLM cache is provisioned in this
-   worktree as described in the README; a missing model is a blocker, not a reason to
-   skip similarity. All following shell examples run from the **batch repository root**.
+   alter the lockfile. Provision the offline MiniLM model once in this worktree with
+   `pnpm --filter @kaki/content-rabakz facts:fetch-model` (D-524); if it fails, that is a
+   blocker, not a reason to skip similarity. All following shell examples run from the **batch repository root**.
    Set `category` to the requested category. Package-relative paths below the commands
    are under `content/rabakz/`; pnpm runs the scripts in that package.
 

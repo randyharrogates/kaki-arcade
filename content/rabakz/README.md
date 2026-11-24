@@ -264,7 +264,7 @@ or ≥0.3 with the same option set, plus reverse-answer matching. The cosine ban
 
 MiniLM is loaded only on an explicit similarity or calibration command through dynamic
 `import()`. It uses `Xenova/all-MiniLM-L6-v2`, fp32 weights, mean pooling and unit normalisation, with
-remote model downloads disabled. Provision the model separately in `.facts-cache/models/`.
+remote model downloads disabled. Provision it once per worktree with `pnpm facts:fetch-model`, the only command allowed to download (D-524); it fills `.facts-cache/models/` and checks an offline load.
 Bank vectors live in `.facts-cache/embeddings.<URL-encoded-model>.json`, keyed by SHA-256 of
 `promptKey(prompt) + "\n" + optionKey(answer)`. Unchanged text reuses its vector. Unit tests
 use deterministic fake embeddings and recorded HTTP fixtures; they never download models

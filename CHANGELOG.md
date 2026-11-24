@@ -12,7 +12,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
   - seeded sampling with an exact error bound;
   - audit and stats;
   - the `/rabakz-write` runbook;
-  - light facts for 278 of the 392 base in-house questions.
+  - light facts for 270 of the 392 base in-house questions (65 entities resolved to Wikidata).
 - The generated bank is byte-identical to main's. Waiting for Randy's check before merge (D-503).
 
 ## 2026-11-24 — batch 6 UAT on main; tracker brought up to date

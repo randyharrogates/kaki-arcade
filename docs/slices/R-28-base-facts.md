@@ -681,6 +681,7 @@ conflicting test can pass under an agreed rule. No clean-review claim is made.
   - 134 tests pass in resolve-entities, resolve, base-links, facts, graph, intake and cli (`uat/evidence/R-28-base-facts/round4/integrator-final-tests.log`);
   - `tsc -b tsconfig.build.json` and ESLint are clean;
   - the real build has 0 errors and 37 warnings, and the bank hash is unchanged;
-  - linked base questions: 270 of 392.
+  - linked base questions: 270 of 392; 402 entities, 65 of them Wikidata ids (66 kept by D-521, less the unused Milo dinosaur node).
+  - `review/base-entities.json` is the resolver's review list as of run 2 (2026-11-25, before round 4). The next real resolver run rewrites it.
 
 Review: clean (Claude reviewer, Opus, 2026-11-25, final re-review of round 4; its must-fix (this note) and should-fixes 2 to 5 were applied by the integrator above).
