@@ -1,22 +1,4 @@
 {
-  "located-in": {
-    "inverse": null,
-    "objectType": [
-      "place",
-      "city",
-      "country"
-    ],
-    "wikidata": "P131",
-    "volatile": false,
-    "manyValued": true
-  },
-  "creator": {
-    "inverse": null,
-    "objectType": "person",
-    "wikidata": "P170",
-    "volatile": false,
-    "manyValued": true
-  },
   "associated-festival": {
     "inverse": null,
     "wikidata": null,
@@ -38,6 +20,27 @@
     "manyValued": true,
     "valueKind": "text"
   },
+  "capital": {
+    "inverse": "capital-of",
+    "objectType": "city",
+    "wikidata": "P36",
+    "volatile": false,
+    "manyValued": false
+  },
+  "capital-of": {
+    "inverse": "capital",
+    "objectType": "country",
+    "wikidata": "P1376",
+    "volatile": false,
+    "manyValued": false
+  },
+  "colour": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
   "connects-to": {
     "inverse": null,
     "wikidata": null,
@@ -49,12 +52,26 @@
       "place"
     ]
   },
+  "cooked-in": {
+    "inverse": null,
+    "objectType": "dish",
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true
+  },
   "cooking-method": {
     "inverse": null,
     "wikidata": null,
     "volatile": false,
     "manyValued": true,
     "valueKind": "text"
+  },
+  "creator": {
+    "inverse": null,
+    "objectType": "person",
+    "wikidata": "P170",
+    "volatile": false,
+    "manyValued": true
   },
   "depicts": {
     "inverse": null,
@@ -89,6 +106,13 @@
     "volatile": true,
     "manyValued": false,
     "objectType": "person"
+  },
+  "flower-colour": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
   },
   "former-use": {
     "inverse": null,
@@ -131,6 +155,20 @@
       "species"
     ]
   },
+  "inception-year": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": false,
+    "valueKind": "year"
+  },
+  "independence-date": {
+    "inverse": null,
+    "objectType": "year",
+    "wikidata": "P571",
+    "volatile": false,
+    "manyValued": false
+  },
   "instance-of": {
     "inverse": null,
     "wikidata": null,
@@ -154,6 +192,17 @@
     "volatile": false,
     "manyValued": true,
     "objectType": "other"
+  },
+  "located-in": {
+    "inverse": null,
+    "objectType": [
+      "place",
+      "city",
+      "country"
+    ],
+    "wikidata": "P131",
+    "volatile": false,
+    "manyValued": true
   },
   "made-from": {
     "inverse": null,
@@ -242,39 +291,25 @@
     "manyValued": true,
     "objectType": "other"
   },
+  "tallest-building": {
+    "inverse": "tallest-building-in",
+    "objectType": "place",
+    "wikidata": null,
+    "volatile": true,
+    "manyValued": false
+  },
+  "tallest-building-in": {
+    "inverse": "tallest-building",
+    "objectType": "country",
+    "wikidata": null,
+    "volatile": true,
+    "manyValued": false
+  },
   "wrapped-in": {
     "inverse": null,
     "wikidata": null,
     "volatile": false,
     "manyValued": true,
     "objectType": "other"
-  },
-  "colour": {
-    "inverse": null,
-    "wikidata": null,
-    "volatile": false,
-    "manyValued": true,
-    "valueKind": "text"
-  },
-  "cooked-in": {
-    "inverse": null,
-    "objectType": "dish",
-    "wikidata": null,
-    "volatile": false,
-    "manyValued": true
-  },
-  "inception-year": {
-    "inverse": null,
-    "wikidata": null,
-    "volatile": false,
-    "manyValued": false,
-    "valueKind": "year"
-  },
-  "flower-colour": {
-    "inverse": null,
-    "wikidata": null,
-    "volatile": false,
-    "manyValued": true,
-    "valueKind": "text"
   }
 }

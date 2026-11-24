@@ -1,6 +1,8 @@
 # Plan — Rabakz fact graph and verified question intake
 
-**Status:** proposed, 2026-11-23. Written by Claude (Jarvis session) at Randy's request, to be
+**Status (2026-11-25):** built as R-24 to R-30 on branch `issue/R-24-fact-graph`, not merged (D-503). Approved by Randy with amendments: D-500 (RZ-027 limited to questions added after 2026-11-23, new RZ-036). Decisions D-501 to D-522 change several details below: thresholds (D-509, D-510), verdict path and ids (D-512), extraction (D-513), one branch per batch (D-514), census rule (D-515), base links (D-516), real-node light facts (D-518), resolve rules (D-519 to D-521). Where this plan and those decisions differ, the decisions win.
+
+**Original status:** proposed, 2026-11-23. Written by Claude (Jarvis session) at Randy's request, to be
 picked up by the Kaki Arcade integrator. Nothing here is built yet, and no tracker has been
 changed. The integrator turns it into backlog issues and slice notes under `docs/WORKFLOW.md`.
 

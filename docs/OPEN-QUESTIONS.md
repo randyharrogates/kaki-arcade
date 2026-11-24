@@ -134,6 +134,8 @@ DMSerifDisplay-Regular.ttf, about 75 KB), along with fontTools to subset to woff
 need Randy's yes. Claude's recommendation: yes — ship all three in one issue, then one sweep of
 the screens they reflow. Needed by: v1.
 
+**OQ-077 · 2026-11-25 · Rabakz: a player "report this question" control (raised from the fact-graph plan §3; RZ-029).** The fact graph lets one wrong question be pulled from its fact, but nothing lets a player flag a question during a match. A control on the phone or TV would change both screens, so it needs the design gate and the phone-as-controller rule (D-355). Waiting on: whether you want it in v1. It is not part of R-24 to R-30.
+
 ## Assumptions Claude is working to (say if wrong)
 
 Confirmed 2026-11-18: D-244.

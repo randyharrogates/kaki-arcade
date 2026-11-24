@@ -6,7 +6,7 @@
 {"id":"kaki:angklung","label":"Angklung","aliases":[],"type":"other"}
 {"id":"wd:Q43473","label":"Angkor Wat","aliases":[],"type":"place"}
 {"id":"wd:Q979014","label":"Angsana","aliases":[],"type":"species"}
-{"id":"wd:Q16122151","label":"Arab Street","aliases":[],"type":"place"}
+{"id":"kaki:arab-street","label":"Arab Street","aliases":[],"type":"place"}
 {"id":"wd:Q2744014","label":"ArtScience Museum","aliases":[],"type":"place"}
 {"id":"kaki:asean","label":"ASEAN","aliases":[],"type":"organisation"}
 {"id":"kaki:atas-singlish","label":"Atas (Singlish)","aliases":[],"type":"other"}
@@ -68,7 +68,7 @@
 {"id":"kaki:dhobi","label":"Dhobi","aliases":["People washing clothes"],"type":"other"}
 {"id":"kaki:dhoby-ghaut","label":"Dhoby Ghaut","aliases":[],"type":"place"}
 {"id":"kaki:di-tanjong-katong","label":"Di Tanjong Katong","aliases":[],"type":"work"}
-{"id":"wd:Q5273132","label":"Dick Lee","aliases":[],"type":"person"}
+{"id":"kaki:dick-lee","label":"Dick Lee","aliases":[],"type":"person"}
 {"id":"kaki:dikir-barat","label":"Dikir barat","aliases":[],"type":"other"}
 {"id":"kaki:dragon-boat-festival","label":"Dragon Boat Festival","aliases":[],"type":"event"}
 {"id":"kaki:dried-anchovies","label":"Dried anchovies","aliases":[],"type":"other"}

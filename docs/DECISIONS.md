@@ -2778,3 +2778,16 @@ Options for the match rule: "unique exact, then type" (D-504's own Canberra exam
 - **Left for a person.** 342 entities stay `kaki:` and are listed in `review/base-entities.json`: 240 ambiguous or unmatched, 59 truncated searches, 43 malformed or rate-limited responses.
 - **Conclusion.** The type check alone is not enough. Every future resolve run's replacements are read by a person before commit, as was done here. Options: accept the tool's output (four wrong nodes out of 72), stricter keyword rules per type (still brittle), a human read of each run (chosen).
 - **Not needed for correctness.** Because intake reuses entities through labels and aliases, a `kaki:` node still meets a later candidate that uses the same name. The remaining entities can be resolved in later batches.
+**D-521 · 2026-11-25 · Claude, integrator (corrects D-520)** (RZ-028; R-28) — D-520 claimed every replacement had been read against its Wikidata description, but only 10 of 72 had been fetched at that point. All 72 have now been fetched and read. Two more were wrong or could not be confirmed and were reverted to `kaki:` ids:
+- Dick Lee, matched to an American basketball player;
+- Arab Street, matched to a "street" item with no location.
+That makes six reverted in all, and 66 Wikidata ids kept. The record is in `review/base-entities-integrator.json`. The other 66 descriptions match the bank's meaning (for example "Singaporean swimmer" for Ang Peng Siong and "national anthem of Singapore" for Majulah Singapura).
+
+**D-522 · 2026-11-25 · Claude, integrator (D-345; final checks)** (RZ-028; R-28) — Corrections from the final checks before hand-over:
+- **Seed relations restored.** R-28 round 2 deleted the plan's seed relations (capital, capital-of, independence-date, tallest-building, tallest-building-in), because no base fact used them. They are the relations new geography questions will need, and the intake fixtures depend on them, so they are restored. The "at least two users" rule (D-502) applies to relations added for base facts, not to the seed list. With them back, the intake fixture dry run against the real bank (now holding 278 base facts) again gives 2 accepted, 12 review and 3 rejected, and leaves every bank file unchanged (`uat/evidence/R-26-intake/dry-run-final-graph.log`).
+- **Shown on the final graph** (`uat/evidence/R-28-base-facts/graph-demo.log`):
+  - check-fact returns `exists` for "East-West Line | colour | Green" and for "Independence of Singapore | occurred-in-year | 1965";
+  - it returns `conflict` for 1963;
+  - a reworded sg-life-0006 scores 0.972 and is rejected by `similar`.
+- **Known limit 1: shape.** The same fact in a different shape ("Singapore | independence-date | 1965") is `new` to the graph and is caught only by similarity and review.
+- **Known limit 2: many-valued relations.** 30 of the 35 relations are marked many-valued, which switches off conflict checks for them (colour, located-in, made-from and others). This is deliberately cautious, since a false conflict on the base would block nothing but would add noise. Narrow it when real batches show which relations are single-valued.

@@ -1996,7 +1996,7 @@
     },
     {
       "fact": "base-sg-place-0030",
-      "entity": "wd:Q16122151",
+      "entity": "kaki:arab-street",
       "label": "Arab Street",
       "reason": "An independently named place, building or transport line."
     },

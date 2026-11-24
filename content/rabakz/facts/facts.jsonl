@@ -78,7 +78,7 @@
 {"id":"base-sg-arts-0023","s":"kaki:gasing","p":"instance-of","o":{"entity":"kaki:spinning-top"},"sources":[]}
 {"id":"base-sg-arts-0024","s":"kaki:congkak","p":"played-with","o":{"entity":"kaki:congkak-board"},"sources":[]}
 {"id":"base-sg-arts-0025","s":"kaki:2010-summer-youth-olympics","p":"occurred-in-year","o":{"value":"2010","kind":"year"},"sources":[]}
-{"id":"base-sg-arts-0026","s":"kaki:home","p":"creator","o":{"entity":"wd:Q5273132"},"sources":[]}
+{"id":"base-sg-arts-0026","s":"kaki:home","p":"creator","o":{"entity":"kaki:dick-lee"},"sources":[]}
 {"id":"base-sg-arts-0028","s":"kaki:under-one-roof","p":"instance-of","o":{"entity":"kaki:sitcom"},"sources":[]}
 {"id":"base-sg-arts-0030","s":"kaki:kompang","p":"instance-of","o":{"entity":"kaki:hand-drum"},"sources":[]}
 {"id":"base-sg-arts-0031","s":"kaki:angklung","p":"made-from","o":{"entity":"kaki:bamboo"},"sources":[]}
@@ -259,7 +259,7 @@
 {"id":"base-sg-place-0025","s":"kaki:sentosa","p":"means","o":{"value":"Peace and tranquillity","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0026","s":"kaki:chek-jawa","p":"located-in","o":{"entity":"wd:Q1928550"},"sources":[]}
 {"id":"base-sg-place-0029","s":"wd:Q7452693","p":"located-in","o":{"entity":"kaki:little-india"},"sources":[]}
-{"id":"base-sg-place-0030","s":"wd:Q16122151","p":"located-in","o":{"entity":"kaki:kampong-glam"},"sources":[]}
+{"id":"base-sg-place-0030","s":"kaki:arab-street","p":"located-in","o":{"entity":"kaki:kampong-glam"},"sources":[]}
 {"id":"base-sg-place-0031","s":"kaki:fullerton-building","p":"former-use","o":{"entity":"kaki:general-post-office"},"sources":[]}
 {"id":"base-sg-place-0033","s":"wd:Q7697795","p":"means","o":{"value":"Old market","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0034","s":"kaki:padang-malay","p":"means","o":{"value":"Field","kind":"text"},"sources":[]}
