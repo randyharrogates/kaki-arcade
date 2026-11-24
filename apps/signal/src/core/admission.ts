@@ -54,7 +54,10 @@ export class Admission {
     private fullAt = -Infinity;
     private readonly full = new Set<string>();
     private readonly clients: Map<string, ClientCounter>;
-    constructor(private readonly clock: () => number, saved: Snapshot = []) {
+    // An explicit field, not a parameter property: UAT loads this file through Node's type stripping (T-19 pacing).
+    private readonly clock: () => number;
+    constructor(clock: () => number, saved: Snapshot = []) {
+        this.clock = clock;
         this.clients = new Map(saved);
     }
     sweep(): void {
