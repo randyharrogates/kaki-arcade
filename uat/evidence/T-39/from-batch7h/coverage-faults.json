@@ -1,0 +1,25 @@
+{
+  "faults": [
+    "Every glow uses seat colour: The expression evaluated to a falsy value:\n\n  assert.ok(glows.length&&glows.every(g=>g.tint===Number.parseInt(token.colour.slice(1),16)))\n",
+    "empty-hand-ring: restored glyph cores stay light in the frame band: {\"sampled\":0,\"light\":0}",
+    "carrying-ring: restored glyph cores stay light in the frame band: {\"sampled\":2,\"light\":0}",
+    "Actual drawn flight rises above its straight-line chord: At least three live rendered flight samples",
+    "Actual drawn flight rises above its straight-line chord: At least three live rendered flight samples",
+    "Every cook moves, and both groups push through the one-tile throat: At least six cooks cross at throat column and reach far side",
+    "labelled-station-8-cooks: plaque crop contains every seat colour at its exported frame edge: [193,224,224,225,223,125,12,34]"
+  ],
+  "independent": [
+    {
+      "step": "2 TR-010 scripted burn, fire spread, refusal and extinguisher",
+      "error": "AssertionError [ERR_ASSERTION]: Cook stays at waypoint after release\n    at settledWalk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:31)\n    at async walk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:124:3)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:399:111\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:383:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)"
+    },
+    {
+      "step": "5 TR-035 live north-counter cook depth",
+      "error": "AssertionError [ERR_ASSERTION]: Cook stays at waypoint after release\n    at settledWalk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:31)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:221:378)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:429:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:428:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)"
+    },
+    {
+      "step": "7 TR-054/DATA-002 earn a star then reload host",
+      "error": "Error: Host recovered UI: phase wait timed out; real 45001 ms (budgeted 45001 ms), simulated 0 ms; last predicate value: false (host)\n    at until (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:63:31)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:457:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:447:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    }
+  ]
+}

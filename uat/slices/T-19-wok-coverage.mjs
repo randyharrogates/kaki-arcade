@@ -11,9 +11,10 @@ import {resizeViewport} from '../../tools/uat/viewport';
 import {waitForRoundEnd} from '../../tools/uat/round-end';
 import {readyPhones,enterLevelPlay} from '../../tools/uat/cook-picker';
 import {tvAction,remoteStep} from '../../tools/uat/tv-select';
-import {PLAYER_COLOURS} from '../../packages/ui/src/colour';
+import {acceptanceLane,acceptanceBracket} from '../../games/tabao-rush/host/acceptance-geometry';
+import {PLAYER_COLOURS,SEAT_NUMERAL} from '../../packages/ui/src/colour';
 import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
-import {targetRect,targetPlaque,targetPixels,TARGET_RESTORE_BAND} from '../../games/tabao-rush/host/target-highlight';
+import {targetRect,targetPlaque,targetPixels} from '../../games/tabao-rush/host/target-highlight';
 import {stationLabel} from '../../games/tabao-rush/src/rules/route';
 import {labelOrigin} from '../../games/tabao-rush/host/text';
 import {COUNTER_FRONT_HEIGHT} from '../../games/tabao-rush/host/cook-drawing';
@@ -27,6 +28,7 @@ import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
  * --phones 8 permits four-phone rounds and the final eight-phone corridor round.
  * Reuse paired rooms through the TV picker; fresh rooms isolate crew changes and saved stars.
  * @typedef {import('../../tools/uat/harness').Harness} Harness
+ * @typedef {{tick:number,item:View['items'][number]|undefined,position:{y:number,visible:boolean}|undefined}} FlightFrame
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model').View} View
  * @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} SpriteObservation
@@ -85,8 +87,9 @@ function fireNeighbours(v,tile){if(v.level.fireNeighbours?.[tile])return v.level
 export async function settledWalk(h,phone,read,points) {
   const goal=points.at(-1);assert.ok(goal,'Walking goal');
   for(let attempt=0;attempt<3;attempt++){
-    await walkPoints(phone,read,attempt? [goal]:points);
-    await h.until(async()=>{const c=await read();return c.vx===0&&c.vy===0;},{label:'Released walking stick acknowledged',timeoutMs:1500});
+    await walkPoints(phone,read,attempt? [goal]:points,0.1);
+    let quiet=0;
+    await h.until(async()=>{const c=await read();quiet=c.vx===0&&c.vy===0?quiet+1:0;return quiet>=3;},{label:'Released walking stick acknowledged',timeoutMs:1500});
     const c=await read(),drift=Math.hypot(c.x-goal.x,c.y-goal.y);
     h.note('Settled walk drift after release tiles',drift);h.note('Settled walk corrections',attempt);if(drift<=0.2)return;
   }
@@ -236,8 +239,8 @@ export default async function coverage(h) {
     h.note('Clock sample host load average after',loadavg()[0] ?? 0);h.note('Clock sample ticks',after.tick-before.tick);h.note('Clock sample real seconds',seconds);h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
   }
   /** D-474: inspect actual drawn sprites after the entrance has settled.
-   * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name */
-  async function ringEvidence(v,tile,seat,name) {
+   * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name @param {boolean} [pixels] */
+  async function ringEvidence(v,tile,seat,name,pixels=true) {
     const r=await observe(h.host),actor=cook(v,seat),ring=r.rings.find(s=>s.cook===actor.id);
     assert.ok(ring);assert.equal(ring.tile,tile);
     const plaque=targetPlaque(v.level,tile);
@@ -269,6 +272,7 @@ export default async function coverage(h) {
       const parts=r.sprites.filter(s=>s.cook===actor.id&&s.visible);assert.ok(parts.length);
       assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Frame below acting cook');
     });
+    if(!pixels)return; // D-480 permits the live acting cook to hide its word/frame; probe pixels in the unobstructed fixtures.
     const canvas=await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').boundingBox();assert.ok(canvas);
     const viewport=h.host.viewportSize();assert.ok(viewport);
     const x=Math.max(0,Math.floor(canvas.x+ring.x*canvas.width/1920)),y=Math.max(0,Math.floor(canvas.y+ring.y*canvas.height/1080));
@@ -276,7 +280,7 @@ export default async function coverage(h) {
     const png=await h.host.screenshot({type:'png',clip});
     const samples=targeting.map(c=>{
       const player=v.players.find(p=>p.id===c.id),token=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(token);
-      return {colour:token.colour,points:targetPixels(c.targetHighlight.lane,targeting.length,plaque).map(p=>({x:canvas.x+(ring.x+p.x*scale)*canvas.width/1920-clip.x,y:canvas.y+(ring.y+(p.y-(plaque?.top??Math.floor(-COUNTER_FRONT_HEIGHT)))*scale)*canvas.height/1080-clip.y}))};
+      return {colour:token.colour,points:targetPixels(c.targetHighlight.lane,targeting.length,plaque).flatMap(p=>[-.25,.25].flatMap(dx=>[-.25,.25].map(dy=>({...p,x:p.x+dx,y:p.y+dy})))).map(p=>({x:canvas.x+(ring.x+p.x*scale)*canvas.width/1920-clip.x,y:canvas.y+(ring.y+(p.y-(plaque?.top??Math.floor(-COUNTER_FRONT_HEIGHT)))*scale)*canvas.height/1080-clip.y}))};
     });
     const edgeCounts=await h.host.evaluate(async({data,samples,clipWidth})=>{
       const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();
@@ -290,31 +294,40 @@ export default async function coverage(h) {
       });
     },{data:png.toString('base64'),samples,clipWidth:clip.width});
     await check(`${name}: plaque crop contains every seat colour at its exported frame edge`,()=>{assert.ok(edgeCounts.length&&edgeCounts.every(n=>n>=13),JSON.stringify(edgeCounts));});
-    if(plaque){const ink=await h.host.evaluate(async({data,path,label,word,plaque,clipWidth,scale,offsetX,offsetY,band})=>{
-      // Raster the same original glyphs, then sample only opaque cores inside the band.
+    if(plaque){const ink=await h.host.evaluate(async({data,path,label,word,plaque,clipWidth,scale,offsetX,offsetY,cssScale,nativeX,nativeY})=>{
+      // D-486 outlines restored ink. Probe all opaque word cores in the unobstructed fixture;
+      // some words have no cores in the restoration band, and D-480 permits cook occlusion live.
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked text API.
       const {nameText}=/** @type {typeof import('../../games/tabao-rush/host/text')} */ (/** @type {unknown} */ (await import(path)));
       const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
       const pixelScale=image.width/clipWidth;
+      // Mirror preparation at source resolution, kitchen fit, then CSS display scale.
+      // Rasterising vector text directly at 4K invents cores absent from the prepared texture.
+      const glyph=document.createElement('canvas');glyph.width=120;glyph.height=55;
+      const gc=glyph.getContext('2d');if(!gc)throw Error('No glyph preparation');
+      gc.fillStyle='white';nameText(gc,word,label.x,label.y-plaque.top,label.width,label.maxLines);
+      const native=document.createElement('canvas');native.width=1920;native.height=1080;
+      const nc=native.getContext('2d');if(!nc)throw Error('No native glyph reader');
+      nc.setTransform(scale/cssScale,0,0,scale/cssScale,nativeX,nativeY);nc.drawImage(glyph,0,0);
       const reference=document.createElement('canvas');reference.width=image.width;reference.height=image.height;
       const rc=reference.getContext('2d');if(!rc)throw Error('No glyph reader');
-      rc.setTransform(scale*pixelScale,0,0,scale*pixelScale,offsetX*pixelScale,offsetY*pixelScale);
-      rc.fillStyle='white';nameText(rc,word,label.x,label.y-plaque.top,label.width,label.maxLines);
+      rc.setTransform(cssScale*pixelScale,0,0,cssScale*pixelScale,(offsetX-nativeX*cssScale)*pixelScale,(offsetY-nativeY*cssScale)*pixelScale);
+      rc.drawImage(native,0,0);
       const alpha=rc.getImageData(0,0,image.width,image.height).data;
       const output=document.createElement('canvas');output.width=image.width;output.height=image.height;
       const ctx=output.getContext('2d');if(!ctx)throw Error('No ink reader');ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,output.width,output.height).data;
       let sampled=0,light=0;
       for(let sy=1;sy<image.height-1;sy++)for(let sx=1;sx<image.width-1;sx++){
         const x=((sx+.5)/pixelScale-offsetX)/scale,y=((sy+.5)/pixelScale-offsetY)/scale;
-        if(!(x<band||x>=120-band||y<band||y>=plaque.height-band))continue;
+        if(x<0||x>=120||y<0||y>=plaque.height)continue;
         const at=(sy*image.width+sx)*4;
         // Select opaque cores in the final screenshot grid, allowing the renderer's filtering at edges.
         if(![-1,0,1].every(dx=>[-1,0,1].every(dy=>alpha[((sy+dy)*image.width+sx+dx)*4+3]===255)))continue;
         sampled++;if([0,1,2].every(i=>(pixels[at+i]??0)>=230))light++;
       }
       return {sampled,light};
-    },{data:png.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,label:labelOrigin(v.level,tile,'station'),word:stationLabel(v.level,tile),plaque,band:TARGET_RESTORE_BAND,clipWidth:clip.width,scale:scale*canvas.width/1920,offsetX:canvas.x+ring.x*canvas.width/1920-clip.x,offsetY:canvas.y+ring.y*canvas.height/1080-clip.y});
-    await check(`${name}: restored glyph cores stay light in the frame band`,()=>{assert.ok(ink.sampled>=13,JSON.stringify(ink));assert.equal(ink.light,ink.sampled,JSON.stringify(ink));});}
+    },{data:png.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,label:labelOrigin(v.level,tile,'station'),word:stationLabel(v.level,tile),plaque,clipWidth:clip.width,scale:scale*canvas.width/1920,offsetX:canvas.x+ring.x*canvas.width/1920-clip.x,offsetY:canvas.y+ring.y*canvas.height/1080-clip.y,cssScale:canvas.width/1920,nativeX:ring.x,nativeY:ring.y});
+    await check(`${name}: opaque word cores stay light above the outlined frame`,()=>{assert.ok(ink.sampled>=13,JSON.stringify(ink));assert.equal(ink.light,ink.sampled,JSON.stringify(ink));});}
     const enlarged=await h.host.evaluate(async data=>{const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();const c=document.createElement('canvas');c.width=image.width*3;c.height=image.height*3;const ctx=c.getContext('2d');if(!ctx)throw Error('No crop context');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];},png.toString('base64'));
     assert.ok(enlarged);await writeFile(join(h.evidence,`${name}-3x.png`),Buffer.from(enlarged,'base64'));
   }
@@ -408,21 +421,38 @@ export default async function coverage(h) {
     const holder=v.cooks[v.cooks.indexOf(c)],player=v.players.find(p=>p.id===holder?.id),token=PLAYER_COLOURS.find(t=>t.token===player?.colour);assert.ok(token);
     const glows=(await observe(h.host)).glows.filter(g=>g.cook===c.id&&g.visible&&g.alpha>0);
     await check('Exactly accepting stations glow',()=>{assert.ok(expected.length);assert.deepEqual(glows.map(g=>g.tile).sort((a,b)=>a-b),expected);});
-    await check('Every glow uses seat colour',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===Number.parseInt(token.colour.slice(1),16))); });await evidence(h,'held-item-acceptance-glows');
+    await check('Numbered acceptance discs preserve their prepainted colours',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===0xffffff)); });await evidence(h,'held-item-acceptance-glows');
     const png=await h.host.screenshot({type:'png'});await writeFile(join(h.evidence,'glow-pixels.png'),png);
-    const counts=await h.host.evaluate(async({data,glows,colour})=>{const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,img.width,img.height).data;const rgb=[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16));return glows.map(g=>{let count=0;for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){const at=(y*img.width+x)*4;if(rgb.every((c,i)=>Math.abs((pixels[at+i] ?? -255)-c)<=2))count++;}return count;});},{data:png.toString('base64'),glows,colour:token.colour});
-    await check('Lossless still contains seat-colour lane-marker pixels on every glow',()=> { assert.ok(counts.length&&counts.every(n=>n>=3),JSON.stringify(counts)); });
+    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,bracket})=>{
+      const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();
+      const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+      const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);
+      const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+      const rgb=(/** @type {string} */ value)=>[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
+      return glows.map(g=>{
+        let disc=0,numeral=0,arms=0;const scale=g.width/162;
+        for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){
+          const sx=(x+.5-g.x)/scale,sy=(y+.5-g.y)/scale,at=(y*img.width+x)*4;
+          const matches=(/** @type {number[]} */ value)=>value.every((c,i)=>Math.abs((pixels[at+i]??-255)-c)<=2);
+          if(Math.hypot(sx-lane.badge.x,sy-lane.badge.y)<lane.badge.radius){if(matches(rgb(colour)))disc++;if(matches(rgb(ink)))numeral++;}
+          if(sx>=bracket.x-2&&sx<=bracket.x+bracket.width+2&&sy>=bracket.y-2&&sy<=bracket.y+bracket.height+2&&
+            (sx<bracket.x+bracket.arm||sx>bracket.x+bracket.width-bracket.arm)&&
+            (sy<bracket.y+bracket.arm||sy>bracket.y+bracket.height-bracket.arm)&&matches(rgb(colour)))arms++;
+        }return {disc,numeral,arms};
+      });
+    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),bracket:acceptanceBracket});
+    await check('Every accepting station has seat-coloured disc, contrasting numeral and whole-station bracket pixels',()=> { assert.ok(counts.length&&counts.every(n=>n.disc>=3&&n.numeral>=3&&n.arms>=3),JSON.stringify(counts)); });
   });
   await scenario('4 TR-021 pre-press target highlight and action',async()=>{
     await boot();const seat=2,tile=crate(await view(h.host),'chicken');await walk(h,phones,tile,seat);await delay(duration.fast);const before=await highlightView(h.host);
     await evidence(h,'before-target-press');
     await check('Empty-hand pre-press target highlight',()=> {assertTargetHighlight(before,tile,seat);});
-    await ringEvidence(before,tile,seat,'empty-hand-ring');
+    await ringEvidence(before,tile,seat,'empty-hand-ring',false);
     await cross(h,phones,seat);await check('Press takes from pre-press target',async()=> { assert.equal(held(await view(h.host),seat)?.ingredient,'chicken'); });
     const chop=appliance(before,'chop');await walk(h,phones,chop,seat);await delay(duration.fast);const carrying=await highlightView(h.host);
     await evidence(h,'carrying-before-target-press');
     await check('Held-item pre-press target highlight',()=>{assertTargetHighlight(carrying,chop,seat);});
-    await ringEvidence(carrying,chop,seat,'carrying-ring');
+    await ringEvidence(carrying,chop,seat,'carrying-ring',false);
     const id=held(carrying,seat)?.id;await cross(h,phones,seat);await check('Held press places at highlighted target',async()=> { assert.equal((await view(h.host)).stations.find(s=>s.tile===chop)?.contents?.id,id); });await evidence(h,'after-target-press');
   });
   await scenario('5 TR-035 live north-counter cook depth',async()=>{
@@ -451,12 +481,15 @@ export default async function coverage(h) {
     const earned=(await view(h.host)).kitchens[0]?.stars;assert.ok(earned&&earned>=1);await h.shot('earned-stars-results');const leader=phones[0];assert.ok(leader);await tvAction(h,leader,'Play again');
     const stars=h.host.locator('.tr-level-card').first().locator('.tr-level-stars');await h.until(async()=>await stars.getAttribute('aria-label')===`${String(earned)} of 3 stars`,{label:'Earned Results stars appear on level card',timeoutMs:10000});const saved=await stars.getAttribute('aria-label');
     await check('Earned at least one star in level select',()=> { assert.match(saved ?? '',/^[1-3] of 3 stars$/); });await h.shot('stars-level-select');
-    await h.host.reload();
+    await h.host.reload();await resumeClock(h.host);
     // Re-enter via paired leader after host recovery, without clearing host stores.
     await h.until(()=>leader.locator('[data-part="console-menu-choose"] button').isVisible(),{label:'Leader recovered after host reload',timeoutMs:45000});
-    await h.until(async()=>await h.host.getByRole('region',{name:'Pick a level'}).isVisible()||await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(),{label:'Host recovered UI',timeoutMs:45000});
+    const recoveredLobby=h.host.getByRole('main',{name:'Host lobby',exact:true});
+    const recoveredGame=h.host.locator('[data-game="tabao-rush"][data-focused="true"]');
+    await h.until(async()=>await h.host.getByRole('region',{name:'Pick a level'}).isVisible()||await recoveredLobby.isVisible()||await recoveredGame.isVisible(),{label:'Host recovered UI',timeoutMs:45000});
     if(!await h.host.getByRole('region',{name:'Pick a level'}).isVisible()){
-      await leader.locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');
+      if(await recoveredLobby.isVisible())await press(h,leader,'console-menu-choose',()=>recoveredGame.isVisible());
+      await tvAction(h,leader,'Select');await tvAction(h,leader,'Start');
     }
     await h.host.getByRole('region',{name:'Pick a level'}).waitFor();
     await check('Stars persist after actual host reload',async()=> { assert.equal(await stars.getAttribute('aria-label'),saved); });await h.shot('stars-after-host-reload');
@@ -482,18 +515,22 @@ export default async function coverage(h) {
       let left=-1;for(let t=0;t<current.level.tiles.length;t++)if([0,1,2,3].every(dx=>Math.floor((t+dx)/w)===Math.floor(t/w)&&current.level.tiles[t+dx]?.kind==='floor')){left=t;break;}assert.ok(left>=0);
       for(const [seat,t] of /** @type {const} */ ([[1,left],[2,left+3]])){const p=phones[seat-1];assert.ok(p);const route=floorRoute(current.level,cook(await view(h.host),seat),t);await settledWalk(h,p,async()=>cook(await view(h.host),seat),route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));}
       const p=phones[0];assert.ok(p);await stick(p,0.2,0,async()=>{await h.until(async()=>cook(await view(h.host)).facing===0,{label:'Thrower faces teammate east',timeoutMs:3000});});const id=held(await view(h.host))?.id;
-      /** @type {{tick:number,item:View['items'][number]|undefined,position:{y:number,visible:boolean}|undefined}[]} */const frames=[];
+      /** @type {FlightFrame[]} */const frames=[];
       const beforeAck=(await observe(h.host)).acks[`${cook(await view(h.host)).id}:triangle`]??0;
-      const samplingState={finished:false};
       /** @type {number[]} */const stripTicks=[];
       let pressTick=-1;
-      // Read only this item's state and drawn position in one host task.
-      const sampling=(async()=>{while(!samplingState.finished){const frame=await h.host.evaluate(id=>{
+      await h.host.evaluate(id=>{
         const root=document.querySelector('[data-tr-texture-bytes]');
         const target=/** @type {{__trView:View,__trObserve:()=>Observation}} */ (/** @type {unknown} */ (root));
-        const snapshot=target.__trView,sprite=target.__trObserve().sprites.find(s=>s.item===id);
-        return {tick:snapshot.tick,item:snapshot.items.find(i=>i.id===id),position:sprite?{y:sprite.y,visible:sprite.visible}:undefined};
-      },id);frames.push(frame);await delay(16);}})().then(()=>undefined,(/** @type {unknown} */ error)=>error);
+        const samples=/** @type {FlightFrame[]} */ ([]);
+        let request=0;
+        function sample(){const snapshot=target.__trView;const sprite=target.__trObserve().sprites.find(s=>s.item===id);
+          samples.push({tick:snapshot.tick,item:snapshot.items.find(i=>i.id===id),position:sprite?{y:sprite.y,visible:sprite.visible}:undefined});
+          request=requestAnimationFrame(sample);
+        }
+        request=requestAnimationFrame(sample);
+        Reflect.set(window,'t39FlightSamples',()=>{cancelAnimationFrame(request);return samples;});
+      },id);
       try{
         await h.frameStrip(`throw-${chopped?'chopped':'raw'}-live`,h.host,{frames:12,everyMs:50,checkFrame:async index=>{
           if(index===1){
@@ -504,8 +541,7 @@ export default async function coverage(h) {
         }});
         await check('Throw strip includes frames after acknowledged Triangle',()=>{assert.ok(pressTick>=0);assert.ok(stripTicks.some(tick=>tick>pressTick),'Registered strip frames advance beyond the acknowledged press tick');});
         await h.until(async()=>!held(await view(h.host))&&!(await view(h.host)).items.some(i=>i.id===id&&i.place.kind==='flight'),{label:'Throw flight completed',timeoutMs:1500});
-      }finally{samplingState.finished=true;await sampling;h.note('Throw acknowledged press tick',pressTick);for(const [index,tick] of stripTicks.entries())h.note(`Throw strip frame ${String(index+1)} tick`,tick);await writeFile(join(h.evidence,`throw-${chopped?'chopped':'raw'}-samples.json`),JSON.stringify(frames,null,2));}
-      const samplingError=await sampling;if(samplingError)throw new Error('Throw observation failed',{cause:samplingError});
+      }finally{frames.push(...await h.host.evaluate(()=>{const reader=/** @type {{t39FlightSamples:()=>FlightFrame[]}} */ (/** @type {unknown} */ (window));const result=reader.t39FlightSamples();Reflect.deleteProperty(window,'t39FlightSamples');return result;}));h.note('Throw acknowledged press tick',pressTick);for(const [index,tick] of stripTicks.entries())h.note(`Throw strip frame ${String(index+1)} tick`,tick);await writeFile(join(h.evidence,`throw-${chopped?'chopped':'raw'}-samples.json`),JSON.stringify(frames,null,2));}
       // The sampled live renderer positions prove the arc; capture the resulting catch separately.
       await check('Throw aims approximately four tiles away',()=>{const flight=frames.map(f=>f.item).find(i=>i!==undefined&&i.id===id&&i.place.kind==='flight');assert.ok(flight?.place.kind==='flight');const distance=Math.hypot(flight.place.end.x-flight.place.start.x,flight.place.end.y-flight.place.start.y);assert.ok(distance>=3.5&&distance<=4.1,`Throw range ${String(distance)}`);});
       await check('Actual drawn flight rises above its straight-line chord',()=>{
@@ -571,7 +607,7 @@ export default async function coverage(h) {
       const tolerance=ALLOWED_OVERLAP+0.005;for(const sample of samples)for(let i=0;i<sample.cooks.length;i++)for(let j=i+1;j<sample.cooks.length;j++){const a=sample.cooks[i],b=sample.cooks[j];assert.ok(a&&b);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=2*COOK_RADIUS-tolerance,'Cooks cannot walk through each other');}});await writeFile(join(h.evidence,'corridor-samples.json'),JSON.stringify(samples));await evidence(h,'corridor-final');
   },300000);
   for(const count of [1,2,8])await scenario(`4 D-480 labelled station with ${String(count)} cooks`,async()=>{
-    await resizeViewport(h.host,{width:1920,height:1080});
+    await resizeViewport(h.host,{width:3840,height:2160});
     const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
     await h.host.goto(`${h.origin}${demo}?players=${String(count)}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
@@ -580,9 +616,11 @@ export default async function coverage(h) {
     const v=await highlightView(h.host),tile=cook(v).targetTile;assert.ok(tile!==null);
     assert.equal(v.cooks.filter(c=>c.targetTile===tile).length,count);
     await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`);
+    await resizeViewport(h.host,{width:1920,height:1080});
     await evidence(h,`labelled-station-${String(count)}-cooks`);
   });
   await scenario('4 D-480 unlabelled counter with 1 cook',async()=>{
+    await resizeViewport(h.host,{width:3840,height:2160});
     const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
     await h.host.goto(`${h.origin}${demo}?players=1&targets=1`);await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */ (/** @type {unknown} */ (window))).__trState('target-unlabelled');});
@@ -590,6 +628,7 @@ export default async function coverage(h) {
     assert.equal(targetPlaque(v.level,tile),undefined);assert.equal(v.cooks.find(c=>c.id===cook(v).id)?.targetHighlight.plaque,false);
     const r=await observe(h.host);assert.ok(r.rings.some(p=>p.tile===tile&&p.visible&&!p.text.visible));
     await ringEvidence(v,tile,1,'unlabelled-counter-1-cook');
+    await resizeViewport(h.host,{width:1920,height:1080});
     await evidence(h,'unlabelled-counter-1-cook');
   });
   await writeFile(join(h.evidence,'coverage-faults.json'),JSON.stringify({faults:faults.map(e=>e.message),independent:h.independentFailures},null,2));

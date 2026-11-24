@@ -1,0 +1,4247 @@
+{
+  "slice": "T-19-wok-coverage",
+  "status": "failed",
+  "error": "AggregateError: T-19 Wok Kaki independent app faults\n    at coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:596:26)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs T-19-wok-coverage --phones 8 --timeout-min 90 --max-mb 192 --out batch7h-8p-1124",
+  "commit": "a07d2037dbb64b61481755344751405d08736b9e",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 909.5822090000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 425.62054100000023,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 166.67075000000023,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 167.93529200000012,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 216.04004200000054,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 152.8824169999998,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 150.17662500000006,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 185.69783300000017,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.1 TR-050/TR-057 level 2: four live cooks, two viewports",
+      "ms": 26141.308999999997,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 119.18787500000008,
+        "Settled walk drift after release tiles": 0.07460483746209495,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.04753296617278813,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.015599695083588149,
+        "Settled walk corrections #3": 0,
+        "Clock sample host load average before": 2.8740234375,
+        "Clock midpoint real seconds": 5.022785874999998,
+        "Clock endpoint uncertainty ms": 17.731707999999344,
+        "Clock sample host load average after": 2.8837890625,
+        "Clock sample ticks": 297,
+        "Clock sample real seconds": 5.040517582999997,
+        "game seconds per real second": 0.9820420063000509,
+        "Clock sample host load average before #2": 2.8837890625,
+        "Clock midpoint real seconds #2": 5.044023583500002,
+        "Clock endpoint uncertainty ms #2": 42.529333500000575,
+        "Clock sample host load average after #2": 3.13330078125,
+        "Clock sample ticks #2": 305,
+        "Clock sample real seconds #2": 5.086552917000001,
+        "game seconds per real second #2": 0.9993670401705825
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 338.426792000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 496.8640000000014,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 451.38900000000285,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 464.08258399999977,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 413.6392500000002,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 172.7672910000001,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 164.434874999999,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 222.33291699999972,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 159.19229199999972,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 196.9807920000021,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 236.34070800000336,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.2 TR-050/TR-057 level 3: four live cooks, two viewports",
+      "ms": 19941.555375,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.02822845977263701,
+        "Settled walk corrections": 0,
+        "Clock sample host load average before": 4.34228515625,
+        "Clock midpoint real seconds": 5.009824479000002,
+        "Clock endpoint uncertainty ms": 7.89360399999714,
+        "Clock sample host load average after": 4.154296875,
+        "Clock sample ticks": 300,
+        "Clock sample real seconds": 5.017718083,
+        "game seconds per real second": 0.9964688962777664,
+        "Clock sample host load average before #2": 4.154296875,
+        "Clock midpoint real seconds #2": 5.019875791499995,
+        "Clock endpoint uncertainty ms #2": 16.491166499999963,
+        "Clock sample host load average after #2": 4.7822265625,
+        "Clock sample ticks #2": 298,
+        "Clock sample real seconds #2": 5.036366957999999,
+        "game seconds per real second #2": 0.9861606011010344
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 147.5636250000025,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 555.0325420000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 413.19704099999944,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 498.22699999999895,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 323.01354100000026,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 163.94549999999435,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 175.4169170000023,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 183.4147079999966,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 150.75870799999393,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 151.33979199999885,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 229.42891599999712,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.3 TR-050/TR-057 level 4: four live cooks, two viewports",
+      "ms": 20272.11587500001,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.10421046738717157,
+        "Settled walk corrections": 0,
+        "Clock sample host load average before": 5.55810546875,
+        "Clock midpoint real seconds": 5.010869353999995,
+        "Clock endpoint uncertainty ms": 8.32085399999778,
+        "Clock sample host load average after": 5.83349609375,
+        "Clock sample ticks": 298,
+        "Clock sample real seconds": 5.019190208,
+        "game seconds per real second": 0.9895354550920152,
+        "Clock sample host load average before #2": 5.83349609375,
+        "Clock midpoint real seconds #2": 5.020699229499995,
+        "Clock endpoint uncertainty ms #2": 18.578645499997947,
+        "Clock sample host load average after #2": 6.1669921875,
+        "Clock sample ticks #2": 297,
+        "Clock sample real seconds #2": 5.039277874999993,
+        "game seconds per real second #2": 0.9822835975283477
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 121.65695899999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 517.5992920000135,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 468.10929100000067,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 388.6504169999971,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 297.66291600000113,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 174.78429100000358,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 171.0760830000072,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 186.520417000007,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 149.10941699999967,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 197.21983299999556,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 263.3183330000029,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.4 TR-050/TR-057 level 5: four live cooks, two viewports",
+      "ms": 23953.604290999996,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.06085886804412392,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.06624708277686879,
+        "Settled walk corrections #2": 0,
+        "Clock sample host load average before": 6.55322265625,
+        "Clock midpoint real seconds": 5.028271667000008,
+        "Clock endpoint uncertainty ms": 25.84729199999856,
+        "Clock sample host load average after": 6.8291015625,
+        "Clock sample ticks": 298,
+        "Clock sample real seconds": 5.054118958999999,
+        "game seconds per real second": 0.9826968274702748,
+        "Clock sample host load average before #2": 6.8291015625,
+        "Clock midpoint real seconds #2": 5.0126327915,
+        "Clock endpoint uncertainty ms #2": 11.555083500003093,
+        "Clock sample host load average after #2": 7.3232421875,
+        "Clock sample ticks #2": 298,
+        "Clock sample real seconds #2": 5.0241878750000035,
+        "game seconds per real second #2": 0.9885511430375528
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 166.1839170000021,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 451.74708299999475,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 496.87949999999546,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 451.15400000000955,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 274.7694579999952,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 156.92258399999992,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 243.31554100000358,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 183.33845799999835,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 155.92570800000976,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 186.78545799999847,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 153.98683300000266,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "1.5 TR-050/TR-057 level 6: four live cooks, two viewports",
+      "ms": 23472.751458,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.0860922070189343,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.05231145978801796,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.15817676843998396,
+        "Settled walk corrections #3": 0,
+        "Clock sample host load average before": 7.81396484375,
+        "Clock midpoint real seconds": 5.039635416500008,
+        "Clock endpoint uncertainty ms": 37.20116650000273,
+        "Clock sample host load average after": 8.06884765625,
+        "Clock sample ticks": 299,
+        "Clock sample real seconds": 5.076836583000011,
+        "game seconds per real second": 0.9815823794723318,
+        "Clock sample host load average before #2": 8.22314453125,
+        "Clock midpoint real seconds #2": 5.0247988544999975,
+        "Clock endpoint uncertainty ms #2": 21.98281250000582,
+        "Clock sample host load average after #2": 8.60546875,
+        "Clock sample ticks #2": 298,
+        "Clock sample real seconds #2": 5.046781667000003,
+        "game seconds per real second #2": 0.9841255267971678
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 150.89012500000536,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 520.1548749999929,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 539.3132500000065,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 420.1785840000084,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 327.53337499999907,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 175.47350000000733,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 237.06079200000386,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 250.11033399999724,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 181.09187499999825,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 244.28837500000373,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 184.5448330000072,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "2 TR-010 scripted burn, fire spread, refusal and extinguisher",
+      "ms": 69759.38975,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: Cook stays at waypoint after release\n    at settledWalk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:31)\n    at async walk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:124:3)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:399:111\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:383:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)",
+      "notes": {
+        "Settled walk drift after release tiles": 0.196541590844944,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.0572327937508918,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.09214698633376815,
+        "Settled walk corrections #3": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #4": 0.12425683288139909,
+        "Settled walk corrections #4": 0,
+        "cross attempts #2": 1,
+        "Settled walk drift after release tiles #5": 0.07596829131579208,
+        "Settled walk corrections #5": 0,
+        "cross attempts #3": 1,
+        "Settled walk drift after release tiles #6": 0.28116386512786307,
+        "Settled walk corrections #6": 0,
+        "Settled walk drift after release tiles #7": 0.00516695283074314,
+        "Settled walk corrections #7": 1,
+        "cross attempts #4": 1,
+        "Refused Cross host acknowledgement": 1,
+        "Settled walk drift after release tiles #8": 0.30022371318880886,
+        "Settled walk corrections #8": 0,
+        "Settled walk drift after release tiles #9": 0.036614944287485476,
+        "Settled walk corrections #9": 1,
+        "cross attempts #5": 1,
+        "Settled walk drift after release tiles #10": 0.3264350622912617,
+        "Settled walk corrections #10": 0,
+        "Settled walk drift after release tiles #11": 0.26169742847834865,
+        "Settled walk corrections #11": 1,
+        "Settled walk drift after release tiles #12": 0.08729215183869747,
+        "Settled walk corrections #12": 2,
+        "cross attempts #6": 1,
+        "Settled walk drift after release tiles #13": 0.44314753766548304,
+        "Settled walk corrections #13": 0,
+        "Settled walk drift after release tiles #14": 0.35078312937668293,
+        "Settled walk corrections #14": 1,
+        "Settled walk drift after release tiles #15": 0.2825714160195072,
+        "Settled walk corrections #15": 2
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 748.0067920000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 605.7928339999926,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 614.8071249999921,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 721.1132079999952,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 443.6248749999795,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 197.55420899999444,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 359.71054200001527,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 539.8122080000176,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 573.6770419999957,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 379.2192919999943,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 523.498041999992,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "2b TR-010 level 4 burnt food never ignites",
+      "ms": 51186.73641700001,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.5564386411771628,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.36444688467048364,
+        "Settled walk corrections #2": 1,
+        "Settled walk drift after release tiles #3": 0.07430559543737583,
+        "Settled walk corrections #3": 2,
+        "Settled walk drift after release tiles #4": 0.15114090424347476,
+        "Settled walk corrections #4": 0,
+        "Settled walk drift after release tiles #5": 0.29999975970410375,
+        "Settled walk corrections #5": 0,
+        "Settled walk drift after release tiles #6": 0.17126008281557858,
+        "Settled walk corrections #6": 1,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #7": 0.30693194402060525,
+        "Settled walk corrections #7": 0,
+        "Settled walk drift after release tiles #8": 0.10587726804058663,
+        "Settled walk corrections #8": 1,
+        "Settled walk drift after release tiles #9": 0.11209395439132801,
+        "Settled walk corrections #9": 0,
+        "Settled walk drift after release tiles #10": 0.41141732283464627,
+        "Settled walk corrections #10": 0,
+        "Settled walk drift after release tiles #11": 0.11062992125983495,
+        "Settled walk corrections #11": 1,
+        "Settled walk drift after release tiles #12": 0.3762340476866052,
+        "Settled walk corrections #12": 0,
+        "Settled walk drift after release tiles #13": 0.21547691654226372,
+        "Settled walk corrections #13": 1,
+        "Settled walk drift after release tiles #14": 0.093528033465105,
+        "Settled walk corrections #14": 2,
+        "cross attempts #2": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 198.7947920000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 511.2237910000258,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 508.560415999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 486.0464579999971,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 321.98287499998696,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 175.4322080000129,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 172.33474999997998,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 183.26158399999258,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 191.81191699998453,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 187.90416599999298,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 256.9065839999821,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "3 TR-033 accepting stations glow in the holder seat colour",
+      "ms": 12320.263541999971,
+      "status": "failed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.03213321414597764,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.14841214474610429,
+        "Settled walk corrections #2": 0,
+        "cross attempts": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 85.71216600001208,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 435.6661250000179,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 494.82362499999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 518.0440000000235,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 302.503166999988,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 177.97895799999242,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 186.03804099999252,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 169.48241699999198,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 152.333083000005,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 184.19629200000782,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 180.54974999997648,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "4 TR-021 pre-press target highlight and action",
+      "ms": 21332.696999999986,
+      "status": "failed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.17046443609202644,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.034251968503927976,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.13688753031067105,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.10923219772154141,
+        "Settled walk corrections #4": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #5": 0.2493645442947562,
+        "Settled walk corrections #5": 0,
+        "Settled walk drift after release tiles #6": 0.04577584749458519,
+        "Settled walk corrections #6": 1,
+        "cross attempts #2": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 158.09808299998986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 471.6260830000392,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 513.7359999999753,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 500.0309169999673,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 677.8155410000472,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 166.32929200003855,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 320.2098330000299,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 192.64554199995473,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 240.43000000005122,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 186.92091700003948,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 353.12591699999757,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "5 TR-035 live north-counter cook depth",
+      "ms": 19597.31816700002,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: Cook stays at waypoint after release\n    at settledWalk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:31)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:221:378)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:429:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:428:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)",
+      "notes": {
+        "Settled walk drift after release tiles": 0.2895597582388924,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.013140636633753425,
+        "Settled walk corrections #2": 1,
+        "Settled walk drift after release tiles #3": 0.3381889763779524,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.11535433070865775,
+        "Settled walk corrections #4": 1,
+        "Settled walk drift after release tiles #5": 0.5483734038074752,
+        "Settled walk corrections #5": 0,
+        "Settled walk drift after release tiles #6": 0.4352573019799607,
+        "Settled walk corrections #6": 1,
+        "Settled walk drift after release tiles #7": 0.34905219045994423,
+        "Settled walk corrections #7": 2
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 206.9393749999581,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 549.8767499999958,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 626.7022500000312,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 589.8456250000163,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 213.07024999998976,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 193.57100000005448,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 313.37020800000755,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 736.2502499999828,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 483.0112499999814,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 412.64979199995287,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 307.7335000000312,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.1 TR-036 rendered labels level 1",
+      "ms": 18709.342790999974,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.28507484090906,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.09821466950757583,
+        "Settled walk corrections #2": 1,
+        "Settled walk drift after release tiles #3": 0.07362204724409427,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.07272012043676351,
+        "Settled walk corrections #4": 0
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 181.7137920000241,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 482.0414580000215,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 557.3832919999841,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 659.0032080000383,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 768.8713749999879,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 164.15787500003353,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 281.61591699998826,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 259.4575000000186,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 452.450084000011,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 307.01216600002954,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 341.2606669999659,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.2 TR-036 rendered labels level 2",
+      "ms": 17701.12470799999,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.18488074040591349,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.22854485442209213,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.04891783710769229,
+        "Settled walk corrections #3": 1,
+        "Settled walk drift after release tiles #4": 0.08746893906771229,
+        "Settled walk corrections #4": 0
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 182.36329200002365,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 617.5576659999788,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 540.5826249999809,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 565.9940829999978,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 392.242499999993,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 186.11020799999824,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 212.2331669999985,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 148.05300000001444,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 190.17058400000678,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 232.5989169999957,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 189.82541600003606,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.3 TR-036 rendered labels level 3",
+      "ms": 8560.300208,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.039802359782267545,
+        "Settled walk corrections": 0
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 163.04304199997569,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 430.5596249999944,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 489.5352079999866,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 448.724916999985,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 358.6800419999636,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 181.68170899996767,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 172.6811250000028,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 193.27712499996414,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 196.99374999996508,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 198.22691600001417,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 195.77666700002737,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.4 TR-036 rendered labels level 4",
+      "ms": 8476.305041999964,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.12702357783599047,
+        "Settled walk corrections": 0
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 118.50370800000383,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 556.6350420000381,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 459.7281250000233,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 602.9433749999735,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 314.1113750000368,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 181.2646250000107,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 240.19354200002272,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 234.82079099997645,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 214.98245900002075,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 200.31295799999498,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 214.73600000003353,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.5 TR-036 rendered labels level 5",
+      "ms": 14797.430458999996,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.23728617867434468,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.09385062389372596,
+        "Settled walk corrections #2": 1,
+        "Settled walk drift after release tiles #3": 0.1563437382974224,
+        "Settled walk corrections #3": 0
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 162.22879200003808,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 582.7500839999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 644.2370409999858,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 488.60162500001024,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 469.45920799998567,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 205.00983300001826,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 204.4935000000405,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 281.94241700001294,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 240.82516599999508,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 373.68004100001417,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 276.1734160000342,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "6.6 TR-036 rendered labels level 6",
+      "ms": 15491.801875000005,
+      "status": "completed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.2956269647648232,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.06165870186171903,
+        "Settled walk corrections #2": 1,
+        "Settled walk drift after release tiles #3": 0.21649703445273494,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.010760756561645797,
+        "Settled walk corrections #4": 1,
+        "Settled walk drift after release tiles #5": 0.10683025497097935,
+        "Settled walk corrections #5": 0
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 898.7289159999928,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 571.1150420000195,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 234.8853329999838,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 185.06591599999228,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 268.2331670000567,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Results play again",
+      "ms": 287.4141669999808,
+      "status": "completed",
+      "notes": {
+        "Results play again presses": 1
+      }
+    },
+    {
+      "name": "7 TR-054/DATA-002 earn a star then reload host",
+      "ms": 263803.84079099994,
+      "status": "failed",
+      "error": "Error: Host recovered UI: phase wait timed out; real 45001 ms (budgeted 45001 ms), simulated 0 ms; last predicate value: false (host)\n    at until (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:63:31)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:457:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:447:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 297.65104199998314,
+        "Settled walk drift after release tiles": 0.13376266501989295,
+        "Settled walk corrections": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #2": 0.06851419057757714,
+        "Settled walk corrections #2": 0,
+        "cross attempts #2": 1,
+        "Settled walk drift after release tiles #3": 0.0037848316220106277,
+        "Settled walk corrections #3": 0,
+        "cross attempts #3": 1,
+        "Settled walk drift after release tiles #4": 0.0025469967024901933,
+        "Settled walk corrections #4": 0,
+        "cross attempts #4": 1,
+        "cross attempts #5": 1,
+        "Settled walk drift after release tiles #5": 0.23056448277704533,
+        "Settled walk corrections #5": 0,
+        "Settled walk drift after release tiles #6": 0.01199290357236834,
+        "Settled walk corrections #6": 1,
+        "cross attempts #6": 1,
+        "Settled walk drift after release tiles #7": 0.11948749210922165,
+        "Settled walk corrections #7": 0,
+        "cross attempts #7": 1,
+        "Settled walk drift after release tiles #8": 0.02105080400767996,
+        "Settled walk corrections #8": 0,
+        "cross attempts #8": 1,
+        "cross attempts #9": 1,
+        "Settled walk drift after release tiles #9": 0.230941679756844,
+        "Settled walk corrections #9": 0,
+        "Settled walk drift after release tiles #10": 0.11552931045411924,
+        "Settled walk corrections #10": 1,
+        "cross attempts #10": 1,
+        "Settled walk drift after release tiles #11": 0.19012873646274656,
+        "Settled walk corrections #11": 0,
+        "cross attempts #11": 1,
+        "Settled walk drift after release tiles #12": 0.1489121681946201,
+        "Settled walk corrections #12": 0,
+        "cross attempts #12": 1,
+        "cross attempts #13": 1,
+        "Settled walk drift after release tiles #13": 0.06677392454584902,
+        "Settled walk corrections #13": 0,
+        "cross attempts #14": 1,
+        "cross attempts #15": 1,
+        "Settled walk drift after release tiles #14": 0.21615171236156455,
+        "Settled walk corrections #14": 0,
+        "Settled walk drift after release tiles #15": 0.026064587464479008,
+        "Settled walk corrections #15": 1,
+        "cross attempts #16": 1,
+        "Settled walk drift after release tiles #16": 0.028301507012673848,
+        "Settled walk corrections #16": 0,
+        "cross attempts #17": 1,
+        "Settled walk drift after release tiles #17": 0.011136618813583672,
+        "Settled walk corrections #17": 0,
+        "cross attempts #18": 1,
+        "Settled walk drift after release tiles #18": 0.2702441906610863,
+        "Settled walk corrections #18": 0,
+        "Settled walk drift after release tiles #19": 0.01096513030799777,
+        "Settled walk corrections #19": 1,
+        "cross attempts #19": 1,
+        "Settled walk drift after release tiles #20": 0.21983731855978036,
+        "Settled walk corrections #20": 0,
+        "Settled walk drift after release tiles #21": 0.028384133417836074,
+        "Settled walk corrections #21": 1,
+        "cross attempts #20": 1,
+        "cross attempts #21": 1,
+        "Settled walk drift after release tiles #22": 0.04061728335485649,
+        "Settled walk corrections #22": 0,
+        "cross attempts #22": 1,
+        "Settled walk drift after release tiles #23": 0.04788569605211325,
+        "Settled walk corrections #23": 0,
+        "cross attempts #23": 1,
+        "Settled walk drift after release tiles #24": 0.0019177344289716218,
+        "Settled walk corrections #24": 0,
+        "cross attempts #24": 1,
+        "cross attempts #25": 1,
+        "Settled walk drift after release tiles #25": 0.12742127579318713,
+        "Settled walk corrections #25": 0,
+        "cross attempts #26": 1,
+        "Settled walk drift after release tiles #26": 0.007658769820176179,
+        "Settled walk corrections #26": 0,
+        "cross attempts #27": 1,
+        "Settled walk drift after release tiles #27": 0.17916507770194912,
+        "Settled walk corrections #27": 0,
+        "cross attempts #28": 1,
+        "cross attempts #29": 1,
+        "Settled walk drift after release tiles #28": 0.034621100200024846,
+        "Settled walk corrections #28": 0,
+        "cross attempts #30": 1,
+        "cross attempts #31": 1,
+        "Settled walk drift after release tiles #29": 0.038847744223370444,
+        "Settled walk corrections #29": 0,
+        "cross attempts #32": 1,
+        "Settled walk drift after release tiles #30": 0.18198383371610735,
+        "Settled walk corrections #30": 0,
+        "cross attempts #33": 1,
+        "Settled walk drift after release tiles #31": 0.17697323723142094,
+        "Settled walk corrections #31": 0,
+        "cross attempts #34": 1,
+        "Settled walk drift after release tiles #32": 0.16711646336160443,
+        "Settled walk corrections #32": 0,
+        "cross attempts #35": 1,
+        "Settled walk drift after release tiles #33": 0.14210134846430142,
+        "Settled walk corrections #33": 0,
+        "cross attempts #36": 1,
+        "cross attempts #37": 1,
+        "Settled walk drift after release tiles #34": 0.3833106454144771,
+        "Settled walk corrections #34": 0,
+        "Settled walk drift after release tiles #35": 0.1005569191035511,
+        "Settled walk corrections #35": 1,
+        "cross attempts #38": 1,
+        "Settled walk drift after release tiles #36": 0.010470420822815315,
+        "Settled walk corrections #36": 0,
+        "cross attempts #39": 1,
+        "Settled walk drift after release tiles #37": 0.28178522951501234,
+        "Settled walk corrections #37": 0,
+        "Settled walk drift after release tiles #38": 0.08370958275833593,
+        "Settled walk corrections #38": 1,
+        "cross attempts #40": 1,
+        "cross attempts #41": 1,
+        "Settled walk drift after release tiles #39": 0.04897681000742388,
+        "Settled walk corrections #39": 0,
+        "cross attempts #42": 1,
+        "Settled walk drift after release tiles #40": 0.1777952795548441,
+        "Settled walk corrections #40": 0,
+        "cross attempts #43": 1,
+        "Settled walk drift after release tiles #41": 0.12390374958855918,
+        "Settled walk corrections #41": 0,
+        "cross attempts #44": 1,
+        "cross attempts #45": 1,
+        "Settled walk drift after release tiles #42": 0.022328344114650452,
+        "Settled walk corrections #42": 0,
+        "cross attempts #46": 1,
+        "cross attempts #47": 1,
+        "Settled walk drift after release tiles #43": 0.17156046718922888,
+        "Settled walk corrections #43": 0,
+        "cross attempts #48": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 888.3988329999847,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 615.7344580000499,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 190.32270800007973,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 220.42137500003446,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 252.52187499997672,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "8 TR-008 served plate returns dirty, refuses food, washes clean",
+      "ms": 90956.11158300005,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 95.24741700000595,
+        "Settled walk drift after release tiles": 0.04569188630006005,
+        "Settled walk corrections": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #2": 0.08231353603749193,
+        "Settled walk corrections #2": 0,
+        "cross attempts #2": 1,
+        "Settled walk drift after release tiles #3": 0.17311886526696674,
+        "Settled walk corrections #3": 0,
+        "cross attempts #3": 1,
+        "Settled walk drift after release tiles #4": 0.18827946359565498,
+        "Settled walk corrections #4": 0,
+        "cross attempts #4": 1,
+        "cross attempts #5": 1,
+        "Settled walk drift after release tiles #5": 0.14143235600385187,
+        "Settled walk corrections #5": 0,
+        "cross attempts #6": 1,
+        "Settled walk drift after release tiles #6": 0.013515298610122038,
+        "Settled walk corrections #6": 0,
+        "cross attempts #7": 1,
+        "Settled walk drift after release tiles #7": 0.046355477993274,
+        "Settled walk corrections #7": 0,
+        "cross attempts #8": 1,
+        "cross attempts #9": 1,
+        "Settled walk drift after release tiles #8": 0.17541165995150967,
+        "Settled walk corrections #8": 0,
+        "cross attempts #10": 1,
+        "Settled walk drift after release tiles #9": 0.17587470181327008,
+        "Settled walk corrections #9": 0,
+        "cross attempts #11": 1,
+        "Settled walk drift after release tiles #10": 0.1950086878846971,
+        "Settled walk corrections #10": 0,
+        "cross attempts #12": 1,
+        "cross attempts #13": 1,
+        "Settled walk drift after release tiles #11": 0.1715962876445639,
+        "Settled walk corrections #11": 0,
+        "cross attempts #14": 1,
+        "cross attempts #15": 1,
+        "Settled walk drift after release tiles #12": 0.02069730801438321,
+        "Settled walk corrections #12": 0,
+        "cross attempts #16": 1,
+        "Settled walk drift after release tiles #13": 0.08152727002241295,
+        "Settled walk corrections #13": 0,
+        "cross attempts #17": 1,
+        "Settled walk drift after release tiles #14": 0.10268644409574587,
+        "Settled walk corrections #14": 0,
+        "cross attempts #18": 1,
+        "Refused Cross host acknowledgement": 1,
+        "Settled walk drift after release tiles #15": 0.21759699273591868,
+        "Settled walk corrections #15": 0,
+        "Settled walk drift after release tiles #16": 0.008423745526359161,
+        "Settled walk corrections #16": 1,
+        "cross attempts #19": 1,
+        "cross attempts #20": 1,
+        "Settled walk drift after release tiles #17": 0.2006330873017819,
+        "Settled walk corrections #17": 0,
+        "Settled walk drift after release tiles #18": 0.0809491545663069,
+        "Settled walk corrections #18": 1,
+        "cross attempts #21": 1,
+        "Settled walk drift after release tiles #19": 0.18594175261199308,
+        "Settled walk corrections #19": 0,
+        "cross attempts #22": 1,
+        "Settled walk drift after release tiles #20": 0.2247099947805247,
+        "Settled walk corrections #20": 0,
+        "Settled walk drift after release tiles #21": 0.12311400319726754,
+        "Settled walk corrections #21": 1,
+        "cross attempts #23": 1,
+        "cross attempts #24": 1,
+        "Settled walk drift after release tiles #22": 0.00384438413057137,
+        "Settled walk corrections #22": 0,
+        "cross attempts #25": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 870.0883750000503,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 569.9234160000924,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 243.36354200006463,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 259.6728329999605,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 131.1379579999484,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 201.5909999998985,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 301.360250000027,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 191.07874999998603,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "9 TR-009 raw throw travels on an arc and is caught",
+      "ms": 28101.666125000105,
+      "status": "failed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 200.03637499990873,
+        "Settled walk drift after release tiles": 0.12490970131415208,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.03937007874014764,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.007684675794364447,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.1845216726272172,
+        "Settled walk corrections #4": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #5": 0.17524631796620016,
+        "Settled walk corrections #5": 0,
+        "Settled walk drift after release tiles #6": 0.22020790642136698,
+        "Settled walk corrections #6": 0,
+        "Settled walk drift after release tiles #7": 0.04289733158681244,
+        "Settled walk corrections #7": 1,
+        "triangle attempts": 1,
+        "Throw acknowledged press tick": 851,
+        "Throw strip frame 1 tick": 807,
+        "Throw strip frame 2 tick": 852,
+        "Throw strip frame 3 tick": 866,
+        "Throw strip frame 4 tick": 886,
+        "Throw strip frame 5 tick": 904,
+        "Throw strip frame 6 tick": 926,
+        "Throw strip frame 7 tick": 953,
+        "Throw strip frame 8 tick": 990,
+        "Throw strip frame 9 tick": 1012,
+        "Throw strip frame 10 tick": 1031,
+        "Throw strip frame 11 tick": 1052,
+        "Throw strip frame 12 tick": 1093
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 211.50674999994226,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 650.3950839999598,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 545.5756249999395,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 582.7841669999762,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 445.57258400006685,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 235.24820899998304,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 307.82133299997076,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 167.28358299995307,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 205.27337499998976,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 245.8983340000268,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 145.43291699991096,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "9 TR-009 chopped throw travels on an arc and is caught",
+      "ms": 31995.020790999988,
+      "status": "failed",
+      "notes": {
+        "Settled walk drift after release tiles": 0.17163822351607744,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.06692913385827914,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.08859698256434016,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.008740336721264584,
+        "Settled walk corrections #4": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #5": 0.05964001495219248,
+        "Settled walk corrections #5": 0,
+        "cross attempts #2": 1,
+        "cross attempts #3": 1,
+        "Settled walk drift after release tiles #6": 0.1506965120169835,
+        "Settled walk corrections #6": 0,
+        "Settled walk drift after release tiles #7": 0.09863666019455988,
+        "Settled walk corrections #7": 0,
+        "triangle attempts": 1,
+        "Throw acknowledged press tick": 1123,
+        "Throw strip frame 1 tick": 1084,
+        "Throw strip frame 2 tick": 1127,
+        "Throw strip frame 3 tick": 1142,
+        "Throw strip frame 4 tick": 1161,
+        "Throw strip frame 5 tick": 1181,
+        "Throw strip frame 6 tick": 1218,
+        "Throw strip frame 7 tick": 1237,
+        "Throw strip frame 8 tick": 1256,
+        "Throw strip frame 9 tick": 1278,
+        "Throw strip frame 10 tick": 1312,
+        "Throw strip frame 11 tick": 1328,
+        "Throw strip frame 12 tick": 1343
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 862.1028749999823,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 580.6225410000188,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 205.21533400006592,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 257.79491599998437,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 221.5717500000028,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "9b TR-009 uncaught ingredient lands and can be picked up",
+      "ms": 12480.175999999978,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 224.44666700006928,
+        "Settled walk drift after release tiles": 0.1260725947780331,
+        "Settled walk corrections": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #2": 0.14834875132068745,
+        "Settled walk corrections #2": 0,
+        "triangle attempts": 1,
+        "Settled walk drift after release tiles #3": 0.00849717995386176,
+        "Settled walk corrections #3": 0,
+        "cross attempts #2": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 853.8362920000218,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 544.3827499999898,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 262.5682079999242,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 243.93391600006726,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 256.32233299990185,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 183.26158300007228,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 239.54154200002085,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 150.37754100002348,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "10 TR-023 counter handoff preserves identity",
+      "ms": 22499.899084000033,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 242.52679099992383,
+        "Settled walk drift after release tiles": 0.06054579145043259,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.02519685039369257,
+        "Settled walk corrections #2": 0,
+        "Settled walk drift after release tiles #3": 0.09615120821538758,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.09706936449544963,
+        "Settled walk corrections #4": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #5": 0.1181865799866104,
+        "Settled walk corrections #5": 0,
+        "cross attempts #2": 1,
+        "Settled walk drift after release tiles #6": 0.12532571910766377,
+        "Settled walk corrections #6": 0,
+        "Settled walk drift after release tiles #7": 0.08316666819004678,
+        "Settled walk corrections #7": 0,
+        "cross attempts #3": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 848.1570840000641,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 525.5694999999832,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 217.56199999991804,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 235.63745899999049,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 226.3009590000147,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "11 TR-004 service points, speed tip and expired order loss",
+      "ms": 89705.67033400002,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 166.7087499999907,
+        "Settled walk drift after release tiles": 0.04882048511515508,
+        "Settled walk corrections": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #2": 0.10521320479765148,
+        "Settled walk corrections #2": 0,
+        "cross attempts #2": 1,
+        "Settled walk drift after release tiles #3": 0.06731286728533901,
+        "Settled walk corrections #3": 0,
+        "cross attempts #3": 1,
+        "Settled walk drift after release tiles #4": 0.1211571697714334,
+        "Settled walk corrections #4": 0,
+        "cross attempts #4": 1,
+        "cross attempts #5": 1,
+        "Settled walk drift after release tiles #5": 0.04437685042980775,
+        "Settled walk corrections #5": 0,
+        "cross attempts #6": 1,
+        "Settled walk drift after release tiles #6": 0.046075141035237896,
+        "Settled walk corrections #6": 0,
+        "cross attempts #7": 1,
+        "Settled walk drift after release tiles #7": 0.07476357423311608,
+        "Settled walk corrections #7": 0,
+        "cross attempts #8": 1,
+        "cross attempts #9": 1,
+        "Settled walk drift after release tiles #8": 0.05062849668980464,
+        "Settled walk corrections #8": 0,
+        "cross attempts #10": 1,
+        "Settled walk drift after release tiles #9": 0.0004190465550793173,
+        "Settled walk corrections #9": 0,
+        "cross attempts #11": 1,
+        "Settled walk drift after release tiles #10": 0.02831473219634704,
+        "Settled walk corrections #10": 0,
+        "cross attempts #12": 1,
+        "cross attempts #13": 1,
+        "Settled walk drift after release tiles #11": 0.07527444112835611,
+        "Settled walk corrections #11": 0,
+        "cross attempts #14": 1,
+        "cross attempts #15": 1,
+        "Settled walk drift after release tiles #12": 0.09352005781630442,
+        "Settled walk corrections #12": 0,
+        "cross attempts #16": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 846.973333000089,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 514.0935000000754,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 229.23870799993165,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 227.02087500004563,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 258.7771669999929,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "11b TR-004 wrong dish is refused without consuming it",
+      "ms": 28464.634332999936,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 163.88554100005422,
+        "Settled walk drift after release tiles": 0.052145964418921886,
+        "Settled walk corrections": 0,
+        "cross attempts": 1,
+        "Settled walk drift after release tiles #2": 0.07441420316323627,
+        "Settled walk corrections #2": 0,
+        "cross attempts #2": 1,
+        "Settled walk drift after release tiles #3": 0.1415957464959699,
+        "Settled walk corrections #3": 0,
+        "cross attempts #3": 1,
+        "Settled walk drift after release tiles #4": 0.10446368409347098,
+        "Settled walk corrections #4": 0,
+        "cross attempts #4": 1,
+        "cross attempts #5": 1,
+        "Settled walk drift after release tiles #5": 0.14511902555720238,
+        "Settled walk corrections #5": 0,
+        "cross attempts #6": 1,
+        "cross attempts #7": 1,
+        "Settled walk drift after release tiles #6": 0.04541426360595983,
+        "Settled walk corrections #6": 0,
+        "cross attempts #8": 1,
+        "Refused Cross host acknowledgement": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 849.045124999946,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 500.9024170000339,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 223.0120829999214,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 243.58050000004005,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 195.29395899991505,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand",
+      "ms": 76010.072666,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 153.782790999976,
+        "Settled walk drift after release tiles": 0.07383460852510729,
+        "Settled walk corrections": 0,
+        "cross attempts": 1,
+        "triangle attempts": 1,
+        "Refused Cross host acknowledgement": 1,
+        "Settled walk drift after release tiles #2": 0.033505034334412515,
+        "Settled walk corrections #2": 0,
+        "cross attempts #2": 1,
+        "Settled walk drift after release tiles #3": 0.13450405795017495,
+        "Settled walk corrections #3": 0,
+        "cross attempts #3": 1,
+        "Settled walk drift after release tiles #4": 0.17972547433347824,
+        "Settled walk corrections #4": 0,
+        "cross attempts #4": 1,
+        "cross attempts #5": 1,
+        "Settled walk drift after release tiles #5": 0.055683339014515804,
+        "Settled walk corrections #5": 0,
+        "cross attempts #6": 1,
+        "Settled walk drift after release tiles #6": 0.03593629237165438,
+        "Settled walk corrections #6": 0,
+        "cross attempts #7": 1,
+        "Settled walk drift after release tiles #7": 0.09203615199217943,
+        "Settled walk corrections #7": 0,
+        "cross attempts #8": 1,
+        "cross attempts #9": 1,
+        "Settled walk drift after release tiles #8": 0.0823236855212629,
+        "Settled walk corrections #8": 0,
+        "cross attempts #10": 1,
+        "Settled walk drift after release tiles #9": 0.06367709372717456,
+        "Settled walk corrections #9": 0,
+        "cross attempts #11": 1,
+        "Settled walk drift after release tiles #10": 0.11490006433906425,
+        "Settled walk corrections #10": 0,
+        "cross attempts #12": 1,
+        "cross attempts #13": 1,
+        "Settled walk drift after release tiles #11": 0.1796639639123857,
+        "Settled walk corrections #11": 0,
+        "cross attempts #14": 1,
+        "cross attempts #15": 1,
+        "triangle attempts #2": 1,
+        "Refused Cross host acknowledgement #2": 1,
+        "Settled walk drift after release tiles #12": 0.07048299359093561,
+        "Settled walk corrections #12": 0,
+        "cross attempts #16": 1,
+        "Settled walk drift after release tiles #13": 0.11102332148587961,
+        "Settled walk corrections #13": 0,
+        "cross attempts #17": 1,
+        "Settled walk drift after release tiles #14": 0.0660140204761917,
+        "Settled walk corrections #14": 0,
+        "cross attempts #18": 1,
+        "cross attempts #19": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 851.8968329998897,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 580.1395000000484,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 214.07191599998623,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 309.72295799991116,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 199.63095799996518,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 33.84833299997263,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 146.19062500004657,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 220.45887500001118,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 5 with own Circle",
+      "ms": 219.98312500002794,
+      "status": "completed",
+      "notes": {
+        "seat 5 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 6 with own Circle",
+      "ms": 239.99433300003875,
+      "status": "completed",
+      "notes": {
+        "seat 6 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 7 with own Circle",
+      "ms": 199.76604100002442,
+      "status": "completed",
+      "notes": {
+        "seat 7 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 8 with own Circle",
+      "ms": 254.34391600009985,
+      "status": "completed",
+      "notes": {
+        "seat 8 Circle presses": 1
+      }
+    },
+    {
+      "name": "13 TR-022 eight cooks push through narrowest corridor for 20 seconds",
+      "ms": 54951.046875,
+      "status": "failed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 120.2976670000935,
+        "Settled walk drift after release tiles": 0.2413385826771668,
+        "Settled walk corrections": 0,
+        "Settled walk drift after release tiles #2": 0.15078740157480386,
+        "Settled walk corrections #2": 1,
+        "Settled walk drift after release tiles #3": 0.148818897637794,
+        "Settled walk corrections #3": 0,
+        "Settled walk drift after release tiles #4": 0.1983895615816325,
+        "Settled walk corrections #4": 0,
+        "Settled walk drift after release tiles #5": 0.06785019110479644,
+        "Settled walk corrections #5": 0,
+        "Settled walk drift after release tiles #6": 0.028419437915587233,
+        "Settled walk corrections #6": 0,
+        "Settled walk drift after release tiles #7": 0.12630835683300912,
+        "Settled walk corrections #7": 0,
+        "Settled walk drift after release tiles #8": 0.290000743023226,
+        "Settled walk corrections #8": 0,
+        "Settled walk drift after release tiles #9": 0.05648084479752537,
+        "Settled walk corrections #9": 1,
+        "Settled walk drift after release tiles #10": 0.11269494434287587,
+        "Settled walk corrections #10": 0
+      }
+    },
+    {
+      "name": "4 D-480 labelled station with 1 cooks",
+      "ms": 3043.5257089999504,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "4 D-480 labelled station with 2 cooks",
+      "ms": 2747.6404999999795,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "4 D-480 labelled station with 8 cooks",
+      "ms": 3443.8361249999143,
+      "status": "failed",
+      "notes": {}
+    },
+    {
+      "name": "4 D-480 unlabelled counter with 1 cook",
+      "ms": 2347.298167000059,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-level-2-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-level-2-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-level-3-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-level-3-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-level-4-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-level-4-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-level-5-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-level-5-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-level-6-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-level-6-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-burnt-before-fire.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-fire-start-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-fire-start-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-fire-start-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-fire-start-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-fire-start-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-fire-start-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-fire-start-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-fire-start-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-fire-drawn.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-fire-spread-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-fire-spread-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-fire-spread-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-fire-spread-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-fire-spread-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-fire-spread-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-fire-spread-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-fire-spread-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-level-4-burnt-no-fire.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-host-held-item-acceptance-glows.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-host-before-target-press.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-host-carrying-before-target-press.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-after-target-press.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-host-labels-level-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-host-labels-level-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-host-labels-level-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-host-labels-level-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-host-labels-level-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "66-host-labels-level-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-host-zero-stars-before-round.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "68-host-earned-stars-results.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "69-host-stars-level-select.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "75-host-dirty-return-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "76-host-dirty-plate-refused-at-plating.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "77-host-washed-plate-reused.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "78-host-throw-raw-live-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "79-host-throw-raw-live-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "80-host-throw-raw-live-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "81-host-throw-raw-live-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "82-host-throw-raw-live-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "83-host-throw-raw-live-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "84-host-throw-raw-live-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "85-host-throw-raw-live-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "86-host-throw-raw-live-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "87-host-throw-raw-live-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "88-host-throw-raw-live-frame11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "89-host-throw-raw-live-frame12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "96-host-caught-raw.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "97-host-throw-chopped-live-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "98-host-throw-chopped-live-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "99-host-throw-chopped-live-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "100-host-throw-chopped-live-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "101-host-throw-chopped-live-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "102-host-throw-chopped-live-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "103-host-throw-chopped-live-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "104-host-throw-chopped-live-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "105-host-throw-chopped-live-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "106-host-throw-chopped-live-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "107-host-throw-chopped-live-frame11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "108-host-throw-chopped-live-frame12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "115-host-caught-chopped.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "116-host-uncaught-item-landed.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "117-host-landed-item-picked-up.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "118-host-handoff-on-counter.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "119-host-handoff-in-second-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "120-host-service-base-plus-tip.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "121-host-expired-order-loss.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "122-host-wrong-dish-refused.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "123-host-rice-raw-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "124-host-rice-raw-on-station.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "125-host-rice-processed-on-station.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "126-host-rice-processed-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "127-host-chicken-raw-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "128-host-chicken-raw-on-station.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "129-host-chicken-processed-on-station.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "130-host-chicken-processed-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "131-host-cucumber-processed-on-station.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "132-host-cucumber-processed-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "133-host-plated-on-station.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "134-host-plated-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "135-host-burnt-on-station.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "136-host-burnt-in-hand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "137-host-corridor-eight-cooks-ready.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "138-host-eight-cooks-narrowest-corridor-20s-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "139-host-eight-cooks-narrowest-corridor-20s-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "140-host-eight-cooks-narrowest-corridor-20s-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "141-host-eight-cooks-narrowest-corridor-20s-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "142-host-eight-cooks-narrowest-corridor-20s-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "143-host-eight-cooks-narrowest-corridor-20s-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "144-host-eight-cooks-narrowest-corridor-20s-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "145-host-eight-cooks-narrowest-corridor-20s-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "146-host-eight-cooks-narrowest-corridor-20s-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "147-host-eight-cooks-narrowest-corridor-20s-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "148-host-eight-cooks-narrowest-corridor-20s-frame11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "149-host-eight-cooks-narrowest-corridor-20s-frame12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "160-host-corridor-final.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "161-host-labelled-station-1-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "162-host-labelled-station-2-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "172-host-labelled-station-8-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "173-host-unlabelled-counter-1-cook.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [
+    {
+      "label": "Every glow uses seat colour",
+      "step": "3 TR-033 accepting stations glow in the holder seat colour",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(glows.length&&glows.every(g=>g.tint===Number.parseInt(token.colour.slice(1),16)))\n\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:411:61\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:411:11\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)",
+      "screenshots": [
+        "38-phone1-failure.png",
+        "41-phone4-failure.png",
+        "40-phone3-failure.png",
+        "39-phone2-failure.png",
+        "37-host-failure.png"
+      ]
+    },
+    {
+      "label": "empty-hand-ring: restored glyph cores stay light in the frame band",
+      "step": "4 TR-021 pre-press target highlight and action",
+      "error": "AssertionError [ERR_ASSERTION]: {\"sampled\":0,\"light\":0}\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:317:90\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at ringEvidence (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:317:11)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:420:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)",
+      "screenshots": [
+        "45-phone1-failure.png",
+        "47-phone3-failure.png",
+        "48-phone4-failure.png",
+        "46-phone2-failure.png",
+        "44-host-failure.png"
+      ]
+    },
+    {
+      "label": "carrying-ring: restored glyph cores stay light in the frame band",
+      "step": "4 TR-021 pre-press target highlight and action",
+      "error": "AssertionError [ERR_ASSERTION]: {\"sampled\":2,\"light\":0}\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:317:90\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at ringEvidence (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:317:11)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:425:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)",
+      "screenshots": [
+        "54-phone4-failure.png",
+        "53-phone3-failure.png",
+        "52-phone2-failure.png",
+        "51-phone1-failure.png",
+        "50-host-failure.png"
+      ]
+    },
+    {
+      "label": "Actual drawn flight rises above its straight-line chord",
+      "step": "9 TR-009 raw throw travels on an arc and is caught",
+      "error": "AssertionError [ERR_ASSERTION]: At least three live rendered flight samples\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:513:16\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:511:13\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)",
+      "screenshots": [
+        "94-phone3-failure.png",
+        "93-phone2-failure.png",
+        "92-phone1-failure.png",
+        "95-phone4-failure.png",
+        "91-host-failure.png"
+      ]
+    },
+    {
+      "label": "Actual drawn flight rises above its straight-line chord",
+      "step": "9 TR-009 chopped throw travels on an arc and is caught",
+      "error": "AssertionError [ERR_ASSERTION]: At least three live rendered flight samples\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:513:16\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:511:13\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)",
+      "screenshots": [
+        "111-phone1-failure.png",
+        "112-phone2-failure.png",
+        "114-phone4-failure.png",
+        "113-phone3-failure.png",
+        "110-host-failure.png"
+      ]
+    },
+    {
+      "label": "Every cook moves, and both groups push through the one-tile throat",
+      "step": "13 TR-022 eight cooks push through narrowest corridor for 20 seconds",
+      "error": "AssertionError [ERR_ASSERTION]: At least six cooks cross at throat column and reach far side\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:570:813\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:570:11\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)",
+      "screenshots": [
+        "153-phone2-failure.png",
+        "154-phone3-failure.png",
+        "152-phone1-failure.png",
+        "156-phone5-failure.png",
+        "155-phone4-failure.png",
+        "159-phone8-failure.png",
+        "158-phone7-failure.png",
+        "157-phone6-failure.png",
+        "151-host-failure.png"
+      ]
+    },
+    {
+      "label": "labelled-station-8-cooks: plaque crop contains every seat colour at its exported frame edge",
+      "step": "4 D-480 labelled station with 8 cooks",
+      "error": "AssertionError [ERR_ASSERTION]: [193,224,224,225,223,125,12,34]\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:292:106\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:19\n    at Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:150:17)\n    at check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:10:27)\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:29\n    at ringEvidence (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:292:11)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:582:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)",
+      "screenshots": [
+        "164-phone1-failure.png",
+        "170-phone7-failure.png",
+        "166-phone3-failure.png",
+        "167-phone4-failure.png",
+        "168-phone5-failure.png",
+        "171-phone8-failure.png",
+        "165-phone2-failure.png",
+        "169-phone6-failure.png",
+        "163-host-failure.png"
+      ]
+    }
+  ],
+  "independentFailures": [
+    {
+      "step": "2 TR-010 scripted burn, fire spread, refusal and extinguisher",
+      "error": "AssertionError [ERR_ASSERTION]: Cook stays at waypoint after release\n    at settledWalk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:31)\n    at async walk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:124:3)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:399:111\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:383:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)"
+    },
+    {
+      "step": "5 TR-035 live north-counter cook depth",
+      "error": "AssertionError [ERR_ASSERTION]: Cook stays at waypoint after release\n    at settledWalk (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:93:31)\n    at async boot (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:221:378)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:429:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:428:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)"
+    },
+    {
+      "step": "7 TR-054/DATA-002 earn a star then reload host",
+      "error": "Error: Host recovered UI: phase wait timed out; real 45001 ms (budgeted 45001 ms), simulated 0 ms; last predicate value: false (host)\n    at until (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/helpers.ts:63:31)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:457:5\n    at async h.step.independent (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:38)\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async scenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:226:5)\n    at async coverage (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/T-19-wok-coverage.mjs:447:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    }
+  ],
+  "screenshots": [
+    "01-host-level-2-1920.jpg",
+    "02-host-level-2-1280.jpg",
+    "03-host-level-3-1920.jpg",
+    "04-host-level-3-1280.jpg",
+    "05-host-level-4-1920.jpg",
+    "06-host-level-4-1280.jpg",
+    "07-host-level-5-1920.jpg",
+    "08-host-level-5-1280.jpg",
+    "09-host-level-6-1920.jpg",
+    "10-host-level-6-1280.jpg",
+    "11-host-burnt-before-fire.jpg",
+    "20-strip-fire-start.jpg",
+    "21-host-fire-drawn.jpg",
+    "30-strip-fire-spread.jpg",
+    "32-phone1-failure.png",
+    "34-phone3-failure.png",
+    "33-phone2-failure.png",
+    "35-phone4-failure.png",
+    "31-host-failure.png",
+    "36-host-level-4-burnt-no-fire.jpg",
+    "38-phone1-failure.png",
+    "41-phone4-failure.png",
+    "40-phone3-failure.png",
+    "39-phone2-failure.png",
+    "37-host-failure.png",
+    "42-host-held-item-acceptance-glows.jpg",
+    "43-host-before-target-press.jpg",
+    "45-phone1-failure.png",
+    "47-phone3-failure.png",
+    "48-phone4-failure.png",
+    "46-phone2-failure.png",
+    "44-host-failure.png",
+    "49-host-carrying-before-target-press.jpg",
+    "54-phone4-failure.png",
+    "53-phone3-failure.png",
+    "52-phone2-failure.png",
+    "51-phone1-failure.png",
+    "50-host-failure.png",
+    "55-host-after-target-press.jpg",
+    "58-phone2-failure.png",
+    "57-phone1-failure.png",
+    "60-phone4-failure.png",
+    "59-phone3-failure.png",
+    "56-host-failure.png",
+    "61-host-labels-level-1.jpg",
+    "62-host-labels-level-2.jpg",
+    "63-host-labels-level-3.jpg",
+    "64-host-labels-level-4.jpg",
+    "65-host-labels-level-5.jpg",
+    "66-host-labels-level-6.jpg",
+    "67-host-zero-stars-before-round.jpg",
+    "68-host-earned-stars-results.jpg",
+    "69-host-stars-level-select.jpg",
+    "73-phone3-failure.png",
+    "71-phone1-failure.png",
+    "70-host-failure.png",
+    "72-phone2-failure.png",
+    "74-phone4-failure.png",
+    "75-host-dirty-return-in-hand.jpg",
+    "76-host-dirty-plate-refused-at-plating.jpg",
+    "77-host-washed-plate-reused.jpg",
+    "90-strip-throw-raw-live.jpg",
+    "94-phone3-failure.png",
+    "93-phone2-failure.png",
+    "92-phone1-failure.png",
+    "95-phone4-failure.png",
+    "91-host-failure.png",
+    "96-host-caught-raw.jpg",
+    "109-strip-throw-chopped-live.jpg",
+    "111-phone1-failure.png",
+    "112-phone2-failure.png",
+    "114-phone4-failure.png",
+    "113-phone3-failure.png",
+    "110-host-failure.png",
+    "115-host-caught-chopped.jpg",
+    "116-host-uncaught-item-landed.jpg",
+    "117-host-landed-item-picked-up.jpg",
+    "118-host-handoff-on-counter.jpg",
+    "119-host-handoff-in-second-hand.jpg",
+    "120-host-service-base-plus-tip.jpg",
+    "121-host-expired-order-loss.jpg",
+    "122-host-wrong-dish-refused.jpg",
+    "123-host-rice-raw-in-hand.jpg",
+    "124-host-rice-raw-on-station.jpg",
+    "125-host-rice-processed-on-station.jpg",
+    "126-host-rice-processed-in-hand.jpg",
+    "127-host-chicken-raw-in-hand.jpg",
+    "128-host-chicken-raw-on-station.jpg",
+    "129-host-chicken-processed-on-station.jpg",
+    "130-host-chicken-processed-in-hand.jpg",
+    "131-host-cucumber-processed-on-station.jpg",
+    "132-host-cucumber-processed-in-hand.jpg",
+    "133-host-plated-on-station.jpg",
+    "134-host-plated-in-hand.jpg",
+    "135-host-burnt-on-station.jpg",
+    "136-host-burnt-in-hand.jpg",
+    "137-host-corridor-eight-cooks-ready.jpg",
+    "150-strip-eight-cooks-narrowest-corridor-20s.jpg",
+    "153-phone2-failure.png",
+    "154-phone3-failure.png",
+    "152-phone1-failure.png",
+    "156-phone5-failure.png",
+    "155-phone4-failure.png",
+    "159-phone8-failure.png",
+    "158-phone7-failure.png",
+    "157-phone6-failure.png",
+    "151-host-failure.png",
+    "160-host-corridor-final.jpg",
+    "161-host-labelled-station-1-cooks.jpg",
+    "162-host-labelled-station-2-cooks.jpg",
+    "164-phone1-failure.png",
+    "170-phone7-failure.png",
+    "166-phone3-failure.png",
+    "167-phone4-failure.png",
+    "168-phone5-failure.png",
+    "171-phone8-failure.png",
+    "165-phone2-failure.png",
+    "169-phone6-failure.png",
+    "163-host-failure.png",
+    "172-host-labelled-station-8-cooks.jpg",
+    "173-host-unlabelled-counter-1-cook.jpg",
+    "177-phone3-failure.png",
+    "181-phone7-failure.png",
+    "176-phone2-failure.png",
+    "182-phone8-failure.png",
+    "175-phone1-failure.png",
+    "178-phone4-failure.png",
+    "180-phone6-failure.png",
+    "179-phone5-failure.png",
+    "174-host-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-level-2-1920.jpg",
+      "bytes": 315774
+    },
+    {
+      "file": "02-host-level-2-1280.jpg",
+      "bytes": 179937
+    },
+    {
+      "file": "03-host-level-3-1920.jpg",
+      "bytes": 280186
+    },
+    {
+      "file": "04-host-level-3-1280.jpg",
+      "bytes": 166661
+    },
+    {
+      "file": "05-host-level-4-1920.jpg",
+      "bytes": 297525
+    },
+    {
+      "file": "06-host-level-4-1280.jpg",
+      "bytes": 175730
+    },
+    {
+      "file": "07-host-level-5-1920.jpg",
+      "bytes": 340353
+    },
+    {
+      "file": "08-host-level-5-1280.jpg",
+      "bytes": 198794
+    },
+    {
+      "file": "09-host-level-6-1920.jpg",
+      "bytes": 336455
+    },
+    {
+      "file": "10-host-level-6-1280.jpg",
+      "bytes": 197918
+    },
+    {
+      "file": "109-strip-throw-chopped-live.jpg",
+      "bytes": 3981193
+    },
+    {
+      "file": "11-host-burnt-before-fire.jpg",
+      "bytes": 362362
+    },
+    {
+      "file": "110-host-failure.png",
+      "bytes": 908521
+    },
+    {
+      "file": "111-phone1-failure.png",
+      "bytes": 189120
+    },
+    {
+      "file": "112-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "113-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "114-phone4-failure.png",
+      "bytes": 189011
+    },
+    {
+      "file": "115-host-caught-chopped.jpg",
+      "bytes": 331255
+    },
+    {
+      "file": "116-host-uncaught-item-landed.jpg",
+      "bytes": 268878
+    },
+    {
+      "file": "117-host-landed-item-picked-up.jpg",
+      "bytes": 269647
+    },
+    {
+      "file": "118-host-handoff-on-counter.jpg",
+      "bytes": 301873
+    },
+    {
+      "file": "119-host-handoff-in-second-hand.jpg",
+      "bytes": 329110
+    },
+    {
+      "file": "120-host-service-base-plus-tip.jpg",
+      "bytes": 268386
+    },
+    {
+      "file": "121-host-expired-order-loss.jpg",
+      "bytes": 269315
+    },
+    {
+      "file": "122-host-wrong-dish-refused.jpg",
+      "bytes": 272602
+    },
+    {
+      "file": "123-host-rice-raw-in-hand.jpg",
+      "bytes": 269630
+    },
+    {
+      "file": "124-host-rice-raw-on-station.jpg",
+      "bytes": 266998
+    },
+    {
+      "file": "125-host-rice-processed-on-station.jpg",
+      "bytes": 266482
+    },
+    {
+      "file": "126-host-rice-processed-in-hand.jpg",
+      "bytes": 268438
+    },
+    {
+      "file": "127-host-chicken-raw-in-hand.jpg",
+      "bytes": 297927
+    },
+    {
+      "file": "128-host-chicken-raw-on-station.jpg",
+      "bytes": 296077
+    },
+    {
+      "file": "129-host-chicken-processed-on-station.jpg",
+      "bytes": 295528
+    },
+    {
+      "file": "130-host-chicken-processed-in-hand.jpg",
+      "bytes": 296792
+    },
+    {
+      "file": "131-host-cucumber-processed-on-station.jpg",
+      "bytes": 295274
+    },
+    {
+      "file": "132-host-cucumber-processed-in-hand.jpg",
+      "bytes": 298275
+    },
+    {
+      "file": "133-host-plated-on-station.jpg",
+      "bytes": 295321
+    },
+    {
+      "file": "134-host-plated-in-hand.jpg",
+      "bytes": 297340
+    },
+    {
+      "file": "135-host-burnt-on-station.jpg",
+      "bytes": 268509
+    },
+    {
+      "file": "136-host-burnt-in-hand.jpg",
+      "bytes": 270111
+    },
+    {
+      "file": "137-host-corridor-eight-cooks-ready.jpg",
+      "bytes": 348565
+    },
+    {
+      "file": "150-strip-eight-cooks-narrowest-corridor-20s.jpg",
+      "bytes": 4151576
+    },
+    {
+      "file": "151-host-failure.png",
+      "bytes": 971860
+    },
+    {
+      "file": "152-phone1-failure.png",
+      "bytes": 188838
+    },
+    {
+      "file": "153-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "154-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "155-phone4-failure.png",
+      "bytes": 189000
+    },
+    {
+      "file": "156-phone5-failure.png",
+      "bytes": 189796
+    },
+    {
+      "file": "157-phone6-failure.png",
+      "bytes": 190259
+    },
+    {
+      "file": "158-phone7-failure.png",
+      "bytes": 189215
+    },
+    {
+      "file": "159-phone8-failure.png",
+      "bytes": 190563
+    },
+    {
+      "file": "160-host-corridor-final.jpg",
+      "bytes": 345201
+    },
+    {
+      "file": "161-host-labelled-station-1-cooks.jpg",
+      "bytes": 375579
+    },
+    {
+      "file": "162-host-labelled-station-2-cooks.jpg",
+      "bytes": 377751
+    },
+    {
+      "file": "163-host-failure.png",
+      "bytes": 1198953
+    },
+    {
+      "file": "164-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "165-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "166-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "167-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "168-phone5-failure.png",
+      "bytes": 132282
+    },
+    {
+      "file": "169-phone6-failure.png",
+      "bytes": 132679
+    },
+    {
+      "file": "170-phone7-failure.png",
+      "bytes": 131688
+    },
+    {
+      "file": "171-phone8-failure.png",
+      "bytes": 132855
+    },
+    {
+      "file": "172-host-labelled-station-8-cooks.jpg",
+      "bytes": 389424
+    },
+    {
+      "file": "173-host-unlabelled-counter-1-cook.jpg",
+      "bytes": 316952
+    },
+    {
+      "file": "174-host-failure.png",
+      "bytes": 918213
+    },
+    {
+      "file": "175-phone1-failure.png",
+      "bytes": 131485
+    },
+    {
+      "file": "176-phone2-failure.png",
+      "bytes": 132207
+    },
+    {
+      "file": "177-phone3-failure.png",
+      "bytes": 132531
+    },
+    {
+      "file": "178-phone4-failure.png",
+      "bytes": 131931
+    },
+    {
+      "file": "179-phone5-failure.png",
+      "bytes": 132282
+    },
+    {
+      "file": "180-phone6-failure.png",
+      "bytes": 132679
+    },
+    {
+      "file": "181-phone7-failure.png",
+      "bytes": 131688
+    },
+    {
+      "file": "182-phone8-failure.png",
+      "bytes": 132855
+    },
+    {
+      "file": "20-strip-fire-start.jpg",
+      "bytes": 2920675
+    },
+    {
+      "file": "21-host-fire-drawn.jpg",
+      "bytes": 364257
+    },
+    {
+      "file": "30-strip-fire-spread.jpg",
+      "bytes": 2929290
+    },
+    {
+      "file": "31-host-failure.png",
+      "bytes": 1079347
+    },
+    {
+      "file": "32-phone1-failure.png",
+      "bytes": 189058
+    },
+    {
+      "file": "33-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "34-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "35-phone4-failure.png",
+      "bytes": 189016
+    },
+    {
+      "file": "36-host-level-4-burnt-no-fire.jpg",
+      "bytes": 354265
+    },
+    {
+      "file": "37-host-failure.png",
+      "bytes": 945690
+    },
+    {
+      "file": "38-phone1-failure.png",
+      "bytes": 189058
+    },
+    {
+      "file": "39-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "40-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "41-phone4-failure.png",
+      "bytes": 189000
+    },
+    {
+      "file": "42-host-held-item-acceptance-glows.jpg",
+      "bytes": 280960
+    },
+    {
+      "file": "43-host-before-target-press.jpg",
+      "bytes": 300160
+    },
+    {
+      "file": "44-host-failure.png",
+      "bytes": 897930
+    },
+    {
+      "file": "45-phone1-failure.png",
+      "bytes": 188838
+    },
+    {
+      "file": "46-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "47-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "48-phone4-failure.png",
+      "bytes": 189012
+    },
+    {
+      "file": "49-host-carrying-before-target-press.jpg",
+      "bytes": 303256
+    },
+    {
+      "file": "50-host-failure.png",
+      "bytes": 908855
+    },
+    {
+      "file": "51-phone1-failure.png",
+      "bytes": 188838
+    },
+    {
+      "file": "52-phone2-failure.png",
+      "bytes": 190107
+    },
+    {
+      "file": "53-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "54-phone4-failure.png",
+      "bytes": 189012
+    },
+    {
+      "file": "55-host-after-target-press.jpg",
+      "bytes": 300661
+    },
+    {
+      "file": "56-host-failure.png",
+      "bytes": 892767
+    },
+    {
+      "file": "57-phone1-failure.png",
+      "bytes": 188838
+    },
+    {
+      "file": "58-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "59-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "60-phone4-failure.png",
+      "bytes": 189008
+    },
+    {
+      "file": "61-host-labels-level-1.jpg",
+      "bytes": 300346
+    },
+    {
+      "file": "62-host-labels-level-2.jpg",
+      "bytes": 323013
+    },
+    {
+      "file": "63-host-labels-level-3.jpg",
+      "bytes": 284463
+    },
+    {
+      "file": "64-host-labels-level-4.jpg",
+      "bytes": 299222
+    },
+    {
+      "file": "65-host-labels-level-5.jpg",
+      "bytes": 312350
+    },
+    {
+      "file": "66-host-labels-level-6.jpg",
+      "bytes": 310768
+    },
+    {
+      "file": "67-host-zero-stars-before-round.jpg",
+      "bytes": 332401
+    },
+    {
+      "file": "68-host-earned-stars-results.jpg",
+      "bytes": 181622
+    },
+    {
+      "file": "69-host-stars-level-select.jpg",
+      "bytes": 332239
+    },
+    {
+      "file": "70-host-failure.png",
+      "bytes": 409692
+    },
+    {
+      "file": "71-phone1-failure.png",
+      "bytes": 283809
+    },
+    {
+      "file": "72-phone2-failure.png",
+      "bytes": 284982
+    },
+    {
+      "file": "73-phone3-failure.png",
+      "bytes": 285102
+    },
+    {
+      "file": "74-phone4-failure.png",
+      "bytes": 284449
+    },
+    {
+      "file": "75-host-dirty-return-in-hand.jpg",
+      "bytes": 268804
+    },
+    {
+      "file": "76-host-dirty-plate-refused-at-plating.jpg",
+      "bytes": 268441
+    },
+    {
+      "file": "77-host-washed-plate-reused.jpg",
+      "bytes": 266801
+    },
+    {
+      "file": "90-strip-throw-raw-live.jpg",
+      "bytes": 3842113
+    },
+    {
+      "file": "91-host-failure.png",
+      "bytes": 909615
+    },
+    {
+      "file": "92-phone1-failure.png",
+      "bytes": 189121
+    },
+    {
+      "file": "93-phone2-failure.png",
+      "bytes": 189895
+    },
+    {
+      "file": "94-phone3-failure.png",
+      "bytes": 190044
+    },
+    {
+      "file": "95-phone4-failure.png",
+      "bytes": 189000
+    },
+    {
+      "file": "96-host-caught-raw.jpg",
+      "bytes": 331820
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 114189
+    },
+    {
+      "file": "after-target-press.json",
+      "bytes": 107925
+    },
+    {
+      "file": "before-target-press.json",
+      "bytes": 106733
+    },
+    {
+      "file": "burnt-before-fire.json",
+      "bytes": 136231
+    },
+    {
+      "file": "burnt-in-hand-3x.png",
+      "bytes": 23465
+    },
+    {
+      "file": "burnt-in-hand.json",
+      "bytes": 99150
+    },
+    {
+      "file": "burnt-on-station-3x.png",
+      "bytes": 5596
+    },
+    {
+      "file": "burnt-on-station.json",
+      "bytes": 99145
+    },
+    {
+      "file": "carrying-before-target-press.json",
+      "bytes": 108195
+    },
+    {
+      "file": "carrying-ring-3x.png",
+      "bytes": 11285
+    },
+    {
+      "file": "caught-chopped.json",
+      "bytes": 109022
+    },
+    {
+      "file": "caught-raw.json",
+      "bytes": 108565
+    },
+    {
+      "file": "chicken-processed-in-hand-3x.png",
+      "bytes": 13227
+    },
+    {
+      "file": "chicken-processed-in-hand.json",
+      "bytes": 100664
+    },
+    {
+      "file": "chicken-processed-on-station-3x.png",
+      "bytes": 8478
+    },
+    {
+      "file": "chicken-processed-on-station.json",
+      "bytes": 100604
+    },
+    {
+      "file": "chicken-raw-in-hand-3x.png",
+      "bytes": 21153
+    },
+    {
+      "file": "chicken-raw-in-hand.json",
+      "bytes": 100739
+    },
+    {
+      "file": "chicken-raw-on-station-3x.png",
+      "bytes": 5856
+    },
+    {
+      "file": "chicken-raw-on-station.json",
+      "bytes": 100472
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 627478
+    },
+    {
+      "file": "corridor-eight-cooks-ready.json",
+      "bytes": 128966
+    },
+    {
+      "file": "corridor-final.json",
+      "bytes": 128681
+    },
+    {
+      "file": "corridor-samples.json",
+      "bytes": 2043612
+    },
+    {
+      "file": "coverage-faults.json",
+      "bytes": 4955
+    },
+    {
+      "file": "cucumber-processed-in-hand-3x.png",
+      "bytes": 18392
+    },
+    {
+      "file": "cucumber-processed-in-hand.json",
+      "bytes": 101808
+    },
+    {
+      "file": "cucumber-processed-on-station-3x.png",
+      "bytes": 6706
+    },
+    {
+      "file": "cucumber-processed-on-station.json",
+      "bytes": 101747
+    },
+    {
+      "file": "dirty-plate-refused-at-plating.json",
+      "bytes": 97764
+    },
+    {
+      "file": "dirty-return-in-hand.json",
+      "bytes": 97738
+    },
+    {
+      "file": "empty-hand-ring-3x.png",
+      "bytes": 10543
+    },
+    {
+      "file": "expired-order-loss.json",
+      "bytes": 97808
+    },
+    {
+      "file": "fire-drawn.json",
+      "bytes": 135711
+    },
+    {
+      "file": "glow-pixels.png",
+      "bytes": 945230
+    },
+    {
+      "file": "handoff-in-second-hand.json",
+      "bytes": 108242
+    },
+    {
+      "file": "handoff-on-counter.json",
+      "bytes": 107441
+    },
+    {
+      "file": "held-item-acceptance-glows.json",
+      "bytes": 114536
+    },
+    {
+      "file": "labelled-station-1-cooks-3x.png",
+      "bytes": 6008
+    },
+    {
+      "file": "labelled-station-1-cooks.json",
+      "bytes": 140854
+    },
+    {
+      "file": "labelled-station-2-cooks-3x.png",
+      "bytes": 6223
+    },
+    {
+      "file": "labelled-station-2-cooks.json",
+      "bytes": 143966
+    },
+    {
+      "file": "labelled-station-8-cooks-3x.png",
+      "bytes": 6275
+    },
+    {
+      "file": "labelled-station-8-cooks.json",
+      "bytes": 162642
+    },
+    {
+      "file": "labels-level-1.json",
+      "bytes": 106639
+    },
+    {
+      "file": "labels-level-2.json",
+      "bytes": 108830
+    },
+    {
+      "file": "labels-level-3.json",
+      "bytes": 113052
+    },
+    {
+      "file": "labels-level-4.json",
+      "bytes": 116676
+    },
+    {
+      "file": "labels-level-5.json",
+      "bytes": 134325
+    },
+    {
+      "file": "labels-level-6.json",
+      "bytes": 134770
+    },
+    {
+      "file": "landed-item-picked-up.json",
+      "bytes": 99121
+    },
+    {
+      "file": "level-2-1280.json",
+      "bytes": 108939
+    },
+    {
+      "file": "level-2-1920.json",
+      "bytes": 108533
+    },
+    {
+      "file": "level-3-1280.json",
+      "bytes": 113274
+    },
+    {
+      "file": "level-3-1920.json",
+      "bytes": 112868
+    },
+    {
+      "file": "level-4-1280.json",
+      "bytes": 116738
+    },
+    {
+      "file": "level-4-1920.json",
+      "bytes": 116266
+    },
+    {
+      "file": "level-4-burnt-no-fire.json",
+      "bytes": 119119
+    },
+    {
+      "file": "level-5-1280.json",
+      "bytes": 135053
+    },
+    {
+      "file": "level-5-1920.json",
+      "bytes": 134539
+    },
+    {
+      "file": "level-6-1280.json",
+      "bytes": 135426
+    },
+    {
+      "file": "level-6-1920.json",
+      "bytes": 134916
+    },
+    {
+      "file": "menu-press-receipts.json",
+      "bytes": 21943
+    },
+    {
+      "file": "plated-in-hand-3x.png",
+      "bytes": 21736
+    },
+    {
+      "file": "plated-in-hand.json",
+      "bytes": 100535
+    },
+    {
+      "file": "plated-on-station-3x.png",
+      "bytes": 7400
+    },
+    {
+      "file": "plated-on-station.json",
+      "bytes": 101546
+    },
+    {
+      "file": "rice-processed-in-hand-3x.png",
+      "bytes": 19202
+    },
+    {
+      "file": "rice-processed-in-hand.json",
+      "bytes": 99110
+    },
+    {
+      "file": "rice-processed-on-station-3x.png",
+      "bytes": 6828
+    },
+    {
+      "file": "rice-processed-on-station.json",
+      "bytes": 99040
+    },
+    {
+      "file": "rice-raw-in-hand-3x.png",
+      "bytes": 19115
+    },
+    {
+      "file": "rice-raw-in-hand.json",
+      "bytes": 99054
+    },
+    {
+      "file": "rice-raw-on-station-3x.png",
+      "bytes": 7208
+    },
+    {
+      "file": "rice-raw-on-station.json",
+      "bytes": 98918
+    },
+    {
+      "file": "scenario-1-failure.json",
+      "bytes": 109797
+    },
+    {
+      "file": "scenario-2-failure.json",
+      "bytes": 81877
+    },
+    {
+      "file": "scenario-3-failure.json",
+      "bytes": 232
+    },
+    {
+      "file": "service-base-plus-tip.json",
+      "bytes": 96452
+    },
+    {
+      "file": "throw-chopped-samples.json",
+      "bytes": 20552
+    },
+    {
+      "file": "throw-raw-samples.json",
+      "bytes": 18267
+    },
+    {
+      "file": "uncaught-item-landed.json",
+      "bytes": 98460
+    },
+    {
+      "file": "unlabelled-counter-1-cook-3x.png",
+      "bytes": 9695
+    },
+    {
+      "file": "unlabelled-counter-1-cook.json",
+      "bytes": 97102
+    },
+    {
+      "file": "washed-plate-reused.json",
+      "bytes": 98894
+    },
+    {
+      "file": "wrong-dish-refused.json",
+      "bytes": 98764
+    },
+    {
+      "file": "run.json",
+      "bytes": 130147
+    }
+  ],
+  "totalBytes": 65493072,
+  "maxBytes": 201326592
+}

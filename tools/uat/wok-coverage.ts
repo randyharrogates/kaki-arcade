@@ -36,5 +36,10 @@ export function corridorWaypoint(level: View['level'], cook: { x: number; y: num
   }
   const route = floorRoute(level, cook, cleared ? exit : throat);
   const at = route.find(at => Math.hypot(at % w + 0.5 - cook.x, Math.floor(at / w) + 0.5 - cook.y) > 0.2) ?? exit;
-  return { x: at % w + 0.5, y: Math.floor(at / w) + 0.5 };
+  const point = { x: at % w + 0.5, y: Math.floor(at / w) + 0.5 };
+  // Keep the simulation's passing lane on approaches and exits too. Recentring
+  // every feedback sample countersteers its lateral collision yield.
+  if (Math.floor(cook.y) === Math.floor(at / w)) point.y = Math.max(Math.floor(cook.y) + 0.21, Math.min(Math.floor(cook.y) + 0.79, cook.y));
+  else if (Math.floor(cook.x) === at % w) point.x = Math.max(Math.floor(cook.x) + 0.21, Math.min(Math.floor(cook.x) + 0.79, cook.x));
+  return point;
 }

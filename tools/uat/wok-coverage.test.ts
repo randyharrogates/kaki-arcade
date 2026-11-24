@@ -46,7 +46,7 @@ it('DATA-005 spends eight burst tokens, then waits only for refill', async () =>
   expect(pace(181000)).toBe(60000);
 });
 
-it('TR-022 preserves lateral passing lanes and clears the throat on the authored level', async () => {
+it.each([6,10,12,18,19].flatMap(cadence=>[false,true].flatMap(batch7=>Array.from({length:8},(_,phase)=>({cadence,batch7,phase})))).concat([{cadence:0,batch7:true,phase:1}]))('TR-022 clears the throat at $cadence ticks (batch7 positions: $batch7, priority phase: $phase)', async ({cadence,batch7,phase}) => {
   const { corridorWaypoint } = await import('./wok-coverage');
   const { moveCooks } = await import('../../games/tabao-rush/src/rules/movement');
   const { createTick } = await import('../../packages/platform/src/index');
@@ -61,17 +61,21 @@ it('TR-022 preserves lateral passing lanes and clears the throat on the authored
   const starts = [...candidates.filter(at=>Math.floor(at/w)<row).slice(0,4), ...candidates.filter(at=>Math.floor(at/w)>row).slice(0,4)];
   const exits = [...candidates.filter(at=>Math.floor(at/w)>row).slice(-4), ...candidates.filter(at=>Math.floor(at/w)<row).slice(-4)];
   let cooks: Parameters<typeof moveCooks>[1] = starts.map((at,i)=>({id:`p${String(i)}`,x:at%w+.5,y:Math.floor(at/w)+.5,vx:0,vy:0,facing:0,targetTile:null}));
+  if(batch7){const positions=[[1.5723354198083246,2.6929445893719377],[1.351181102362206,1.5],[2.2577856301374073,2.52311301531961],[2.5356194377224233,1.5577486284624649],[1.5043600384988614,4.528082993354099],[2.373901364220536,4.492724351546918],[3.5015340748303263,4.44353999253049],[4.387388079732474,4.495674968889804]];cooks=cooks.map((c,i)=>({...c,x:positions[i]?.[0]??c.x,y:positions[i]?.[1]??c.y}));}
   const crossed = new Set<string>();
   let frames = new Map<string,SampledInput>();
+  // cadence 0 replays the supplied run's positive feedback gaps; priority phase 1 is tick 1441.
+  const recordedGaps=[14,2,11,11,11,8,7,11,11,7,8,14,1,19,6,7,8,13,1,8,7,14,1,8,7,8,18,1,10,13,6,8,12,7,10,5,8,7,9,11,8,8,8,13,1,14,7,6,1,8,7,14,8,7,11,12,12,6,12,7,8,13,7,6,10,11,13,7,2,13,1,12,8,1,13,7,2,8,11,16,6,6,7,13,7,4,12,14,5,9,11,8,12,7,7,14,6,2,12,11,8,14,14,7,7,7,1,8,11,13,7,1,12,14,1,12,15,9,7,1,12,7,7,12,7,7,9,16,2,16,7,7,2,14,6,6,12,2,8,6,12];
+  let sampleAt=0,sampleIndex=0;
   for (let tick=0; tick<1200; tick++) {
-    // The live driver samples every 100 ms, holding each direction for six ticks.
-    if(tick%6===0)frames = new Map(cooks.map((c,i)=>{
+    // Six ticks is the ideal 100 ms cadence; the supplied run reaches 19 ticks between reads.
+    if(tick===sampleAt){frames = new Map(cooks.map((c,i)=>{
       const exit=exits[i];if(exit===undefined)throw Error('Exit');
       const point=corridorWaypoint(level,c,throat,i<4,exit),dx=point.x-c.x,dy=point.y-c.y,len=Math.max(.1,Math.hypot(dx,dy));
       return [c.id,{axes:[dx/len,dy/len,0,0] as const,held:0,pressed:0,released:0,age:0,seq:tick}];
-    }));
+    }));sampleAt+=cadence||(recordedGaps[sampleIndex++]??19);}
     const previous=cooks;
-    cooks=moveCooks(level,cooks,createTick({frames}),tick);
+    cooks=moveCooks(level,cooks,createTick({frames}),tick+phase);
     for (const [i,c] of cooks.entries()) {
       const before=previous[i];if(!before)throw Error('Cook');
       const line=row+.5;
@@ -79,7 +83,7 @@ it('TR-022 preserves lateral passing lanes and clears the throat on the authored
       for(const other of cooks)if(other.id!==c.id)expect(Math.hypot(c.x-other.x,c.y-other.y)).toBeGreaterThanOrEqual(.355);
     }
   }
-  expect(cooks.filter((c,i)=>crossed.has(c.id)&&(i<4?c.y>row+1:c.y<row)).length).toBeGreaterThanOrEqual(6);
+  expect(cooks.filter((c,i)=>crossed.has(c.id)&&(i<4?c.y>row+1:c.y<row)).length,JSON.stringify(cooks)).toBeGreaterThanOrEqual(6);
   expect(corridorWaypoint(level,{x:throat%w+.25,y:row+.5},throat,true,exits[0]??0).x).toBe(throat%w+.25);
 });
 
@@ -103,8 +107,43 @@ it('TR-001/TR-054 rechecks position after release and corrects station-column dr
   } as unknown as Page;
   const read=()=>{if(down)position={...goal};return Promise.resolve({...position,id:'p1',vx:0,vy:0,facing:6 as const,targetTile:null});};
   const notes: unknown[]=[];
-  const h={note:(_name:string,value:unknown)=>notes.push(value),until:async(predicate:()=>Promise<boolean>)=>{expect(await predicate()).toBe(true);}} as unknown as Harness;
+  const h={note:(_name:string,value:unknown)=>notes.push(value),until:async(predicate:()=>Promise<boolean>)=>{for(let i=0;i<20;i++)if(await predicate())return;throw Error('Predicate never settled');}} as unknown as Harness;
   await settledWalk(h,phone,read,[goal]);
   expect(releases).toBe(2);expect(position).toEqual(goal);
   expect(notes).toHaveLength(4);expect(notes[0]).toBeCloseTo(.81);expect(notes.slice(1)).toEqual([0,0,1]);
+});
+
+it('TR-001 rejects an old neutral snapshot while a walking release is still in flight', async () => {
+  const { settledWalk } = await import('../../uat/slices/T-19-wok-coverage.mjs');
+  const goal = { x: 9.5, y: 1.5 };
+  let position = { ...goal }, down = false, releases = 0, queued = 0;
+  const phone = {
+    locator: (selector: string) => selector.includes('.ka-stick')
+      ? { boundingBox: () => Promise.resolve({ x: 0, y: 0, width: 178, height: 178 }) }
+      : { count: () => Promise.resolve(0) },
+    mouse: {
+      move: () => Promise.resolve(),
+      down: () => { down = true; return Promise.resolve(); },
+      up: () => { down = false; if (++releases === 1) queued = 3; return Promise.resolve(); },
+    },
+    waitForTimeout: () => Promise.resolve(),
+  } as unknown as Page;
+  const read = () => {
+    if (down) position = { ...goal };
+    // Two old neutral publications precede the last non-neutral packet reaching the host.
+    if (queued > 0 && --queued === 0) position = { x: goal.x + 0.35, y: goal.y };
+    return Promise.resolve({ ...position, id: 'p1', vx: 0, vy: 0, facing: 6 as const, targetTile: null });
+  };
+  const h = {
+    note: () => undefined,
+    until: async (predicate: () => Promise<boolean>) => {
+      for (let i = 0; i < 20; i++) if (await predicate()) return;
+      throw Error('Release never settled');
+    },
+  } as unknown as Harness;
+  await settledWalk(h, phone, read, [goal]);
+  expect(queued).toBe(0);
+  expect(releases).toBe(2);
+  const after = await read();
+  expect(Math.hypot(after.x - goal.x, after.y - goal.y)).toBeLessThanOrEqual(0.2);
 });

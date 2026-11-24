@@ -1,0 +1,5 @@
+{
+  "scenario": "7 TR-054/DATA-002 earn a star then reload host",
+  "error": "Error: Host recovered UI: phase wait timed out; real 45001 ms (budgeted 45001 ms), simulated 0 ms; last predicate value: false (host)",
+  "render": null
+}

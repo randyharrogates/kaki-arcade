@@ -175,10 +175,12 @@ export const tabaoRush: GameModule<TabaoState> = {
       orderEvents: state.orderEvents ?? [],
       timer: { remaining: Math.max(0, endTick(state) - state.tick), total: endTick(state) },
       players: state.players,
-      cooks: state.cooks.map((cook) => ({ ...cook,
-        floorItem: floorPickup(state, cook)?.id ?? null,
-        actions: actionPreview(prepared, cook),
-      })),
+      cooks: state.cooks.map((cook) => {
+        const shown = { ...cook, floorItem: floorPickup(state, cook)?.id ?? null, actions: actionPreview(prepared, cook) };
+        // Keep collision recovery in authoritative state; the public contract is unchanged.
+        delete (shown as typeof shown & { traffic?: unknown }).traffic;
+        return shown;
+      }),
       tick: state.tick,
       endTick: endTick(state),
     };

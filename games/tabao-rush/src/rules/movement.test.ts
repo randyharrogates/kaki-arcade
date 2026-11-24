@@ -7,7 +7,7 @@ import { ROUND_STEPS } from './game';
 import { tabaoRush } from './playing.fixture';
 import { clearOfWalls, TEST_LEVEL } from './level';
 import { moveCooks } from './movement';
-import { COOK_RADIUS, MIN_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED } from './state';
+import { COOK_RADIUS, MIN_SEPARATION, SOFT_PUSH, STICK_DEAD_ZONE, WALK_SPEED } from './state';
 import type { Cook, Level, TabaoState, Tile } from './state';
 import { facingFor, targetTile } from './target';
 
@@ -407,7 +407,7 @@ describe('Wok Kaki pure movement', () => {
                 invariants(level, probe);
               }
               const end = required(probe[0]);
-              expect((end.x - before.x) * vx + (end.y - before.y) * vy).toBeGreaterThan(1e-5);
+              expect((end.x - before.x) * vx + (end.y - before.y) * vy, JSON.stringify({before,blocker,end,axes:frames.get(before.id)?.axes})).toBeGreaterThan(1e-5);
               contactProbes += 1;
             }
           }
@@ -484,4 +484,31 @@ it('TR-053/TR-020 lets ordinary movement escape rounded contact without moving i
   const toward=moveCooks(level,before,input(-1,0),0);
   expect(required(toward[0]).x).toBeGreaterThanOrEqual(required(before[0]).x-1e-8);
   invariants(level,toward);
+});
+
+it('TR-022 serialises recovery deterministically, keeps it off the public view and cancels it on neutral input', () => {
+  const base = initial(2), first = required(base.cooks[0]), second = required(base.cooks[1]);
+  const withHistory = [
+    { ...first, x: 1.5, y: 2.5, vx: 0, vy: 3, facing: 2 as const, targetTile: null,
+      traffic: { blocked: 0, until: 60, x: 0, y: 1, back: SOFT_PUSH } },
+    { ...second, x: 1.5, y: 2.9, vx: 0, vy: -3, facing: 6 as const, targetTile: null,
+      traffic: { blocked: 0, until: 60, x: 0, y: -1, back: SOFT_PUSH } },
+  ];
+  const state: TabaoState = { ...base, phase: 'play', tick: 0, cooks: withHistory };
+  const held = createTick({ frames: new Map(withHistory.map((c, i) => [c.id, frame(0, i === 0 ? 1 : -1)])) });
+  deepFreeze(state);
+  const next = tabaoRush.step(state, held, STEP_MS);
+  expect(hashState(next)).toBe(hashState(tabaoRush.step(cloneState(state), held, STEP_MS)));
+  expect(next.cooks.some(c => Object.hasOwn(c, 'traffic'))).toBe(true);
+  const published = tabaoRush.publicView(next);
+  for (let i = 0; i < 2; i++) expect(published).not.toHaveProperty(`cooks.${String(i)}.traffic`);
+  expect(state.cooks[0]).toHaveProperty('traffic');
+  const withoutHistory = state.cooks.map(c => { const clean = { ...c }; Reflect.deleteProperty(clean, 'traffic'); return clean; });
+  const released = moveCooks(state.level, state.cooks, createTick(), 0);
+  expect(released).toEqual(moveCooks(state.level, withoutHistory, createTick(), 0));
+  const cooling = withHistory.map(c => ({ ...c, dashReadyAt: 100 }));
+  const ignoredFrames = new Map(held.frames);
+  ignoredFrames.set(first.id, frame(0, 1, 1 << BUTTON.FACE_LEFT));
+  expect(moveCooks(state.level, cooling, createTick({ frames: ignoredFrames }), 0))
+    .toEqual(moveCooks(state.level, cooling, held, 0));
 });
