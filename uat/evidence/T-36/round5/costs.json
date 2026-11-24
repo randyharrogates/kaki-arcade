@@ -1,0 +1,97 @@
+{
+  "round3": {
+    "textureBytes": 1913600,
+    "sprites": 8
+  },
+  "P": {
+    "textureBytes": 1797120,
+    "sprites": 8,
+    "textures": 36,
+    "frameCost": "8 transition updates; no per-frame allocation; prepared variants only",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "Q": {
+    "textureBytes": 1797120,
+    "sprites": 8,
+    "textures": 36,
+    "frameCost": "8 transition updates; no per-frame allocation; prepared variants only",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "R": {
+    "textureBytes": 2505600,
+    "sprites": 8,
+    "textures": 36,
+    "frameCost": "8 transition updates; no per-frame allocation; prepared variants only",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "S": {
+    "textureBytes": 7654400,
+    "sprites": 32,
+    "textures": 32,
+    "frameCost": "8 transition updates; no per-frame allocation; prepared variants only",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "P-phi": {
+    "textureBytes": 1797120,
+    "sprites": 8,
+    "textures": 36,
+    "frameCost": "8 transition updates; no per-frame allocation; prepared variants only",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V1": {
+    "textureBytes": 11807520,
+    "sprites": 16,
+    "textures": 461,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V1-phi": {
+    "textureBytes": 11807520,
+    "sprites": 16,
+    "textures": 461,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V2": {
+    "textureBytes": 22077120,
+    "sprites": 16,
+    "textures": 850,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V3": {
+    "textureBytes": 13604640,
+    "sprites": 24,
+    "textures": 497,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V1-fallback": {
+    "textureBytes": 13604640,
+    "sprites": 16,
+    "textures": 461,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V1-phi-fallback": {
+    "textureBytes": 13604640,
+    "sprites": 16,
+    "textures": 461,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V2-fallback": {
+    "textureBytes": 23874240,
+    "sprites": 16,
+    "textures": 850,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  },
+  "V3-fallback": {
+    "textureBytes": 13604640,
+    "sprites": 24,
+    "textures": 497,
+    "frameCost": "144 ms ease-out enter / 115 ms exit; instant reduced motion. Up to 8 alpha transitions (16 sprites V1/V2, 24 V3), no per-frame allocations, rasterisation or uploads; timings unmeasured",
+    "budget": "incremental only; total PERF-024 and frame timing unmeasured"
+  }
+}

@@ -1,3 +1,4 @@
+import { floorRoute } from './walk';
 import { Admission } from '../../apps/signal/src/core/admission';
 import type { View } from '../../games/tabao-rush/host/model';
 
@@ -22,4 +23,18 @@ export function roomCreationPacer() {
     now = time;
     return admission.run('coverage-client', { kind: 'create' }) * 1000;
   };
+}
+
+/** TR-022: keep the passing lane inside the throat; a centre waypoint would
+ * fight the simulation's lateral yield. Continue beyond the exit, never park in it. */
+export function corridorWaypoint(level: View['level'], cook: { x: number; y: number }, throat: number,
+  southbound: boolean, exit: number): { x: number; y: number } {
+  const w = level.width, column = throat % w, row = Math.floor(throat / w);
+  const cleared = southbound ? cook.y >= row + 1.2 : cook.y <= row - 0.2;
+  if (Math.floor(cook.x) === column && !cleared) {
+    return { x: Math.max(column + 0.21, Math.min(column + 0.79, cook.x)), y: southbound ? row + 1.5 : row - 0.5 };
+  }
+  const route = floorRoute(level, cook, cleared ? exit : throat);
+  const at = route.find(at => Math.hypot(at % w + 0.5 - cook.x, Math.floor(at / w) + 0.5 - cook.y) > 0.2) ?? exit;
+  return { x: at % w + 0.5, y: Math.floor(at / w) + 0.5 };
 }

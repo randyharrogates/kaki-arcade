@@ -1,5 +1,7 @@
 import { kitchenType } from './type-variant';
 import { plaqueTypeLayout, plaqueWord, worldTypeSize } from './type-layout';
+import { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
+export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { createTargetHighlights } from './target-highlight';
 import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
@@ -48,8 +50,6 @@ function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:n
 /** Fix the texture view while retaining its preallocated canvas/source. */
 export function setHudWidth(texture:Texture,width:number){texture.noFrame=false;texture.frame.width=width;texture.orig.width=width;texture.update();}
 /** Counter front: projected tile depth minus the 34 px strip, snapped to the 34 px token. */
-export const VERSUS_PLAQUE_Y=48;
-export const PLAQUE_Y=Math.floor((TILE*DEPTH-34)/34)*34;
 export function drawPlaque(ctx:CanvasRenderingContext2D,level:View['level'],tile:number,name:string,y=PLAQUE_Y,versusPrepared=false){
   const label=labelOrigin(level,tile,'station');
   const fit=kitchenFit(level.width,level.height,versusPrepared).scale;
@@ -69,7 +69,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const cardX=(ki:number,index:number)=>cardPosition(versusPrepared,ki,index);
   const badgeWidth=55;
   const glows=createStationGlows(stage,stationCount);
-  const targetHighlights=createTargetHighlights(stage);
+  const targetHighlights=createTargetHighlights(stage,levels,versusPrepared);
   const routeRows=new Map<string,ReturnType<typeof raster>>();
   for(const [dish] of RECIPE_LABELS){
     const route=raster(cardWidth,cardHeight-55-34);
@@ -108,7 +108,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     for(let i=0;i<pieces.length;i++){
       const r=pieces[i],piece=versus.pieces[i];if(!r||!piece)continue;
-      r.sprite.visible=versus.visible&&i<versus.count;r.sprite.position.set(piece.x,piece.y+(kitchenType?0:VERSUS_PLAQUE_Y));r.sprite.zIndex=piece.depth;
+      r.sprite.visible=versus.visible&&i<versus.count&&twistHasPlaque(view.level,piece.kind,versusPrepared);r.sprite.position.set(piece.x,piece.y+(kitchenType?0:VERSUS_PLAQUE_Y));r.sprite.zIndex=piece.depth;
       if(versus.visible&&i<versus.count&&piece.dirty){
         r.ctx.clearRect(0,0,r.canvas.width,r.canvas.height);r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(0,0,TILE,55);r.ctx.fillStyle=ON_COLOUR;
         const label=piece.kind==='shared-pantry'?displayName(piece.label):piece.kind==='gold-order'?'Gold order':piece.kind==='trade-across'?'Throw across':'Sabo hatch';

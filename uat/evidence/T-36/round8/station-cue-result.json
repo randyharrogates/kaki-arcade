@@ -1,0 +1,14 @@
+{
+  "command": [
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "games/tabao-rush/host/station-cue.test.ts",
+    "--no-file-parallelism"
+  ],
+  "env": {
+    "VITEST_MAX_WORKERS": "2"
+  },
+  "exit": 0
+}

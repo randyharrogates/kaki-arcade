@@ -1,0 +1,24 @@
+0  tsc-initial: pnpm exec tsc -b
+1  eslint-initial: pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/panels.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0
+0  design-initial: pnpm lint:design
+1  unit-initial: env VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/content-bounds.test.ts games/tabao-rush/host/card-layout.test.ts games/tabao-rush/host/versus-model.test.ts games/tabao-rush/host/station-cue.test.ts
+0  eslint-final: pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/panels.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0
+0  tsc-final: pnpm exec tsc -b
+0  unit-final: env VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/content-bounds.test.ts games/tabao-rush/host/card-layout.test.ts games/tabao-rush/host/versus-model.test.ts games/tabao-rush/host/station-cue.test.ts
+0  design-final: pnpm lint:design
+1  eslint-final: pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/panels.ts games/tabao-rush/host/screen.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0
+0  tsc-final: pnpm exec tsc -b
+1  unit-final: env VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/content-bounds.test.ts games/tabao-rush/host/card-layout.test.ts games/tabao-rush/host/versus-model.test.ts games/tabao-rush/host/station-cue.test.ts games/tabao-rush/host/screen.test.ts
+1  eslint-final: pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/panels.ts games/tabao-rush/host/screen.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0
+0  tsc-final: pnpm exec tsc -b
+0  importers-final: env VITEST_MAX_WORKERS=2 pnpm exec vitest run apps/web/src/room-code-fade.test.ts apps/web/src/room-code-visibility.test.ts
+0  eslint-final: pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/panels.ts games/tabao-rush/host/screen.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0
+1  unit-final: env VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/content-bounds.test.ts games/tabao-rush/host/card-layout.test.ts games/tabao-rush/host/versus-model.test.ts games/tabao-rush/host/station-cue.test.ts games/tabao-rush/host/screen.test.ts
+2  tsc-build-final: pnpm exec tsc -b tsconfig.build.json
+0  unit-final: env VITEST_MAX_WORKERS=2 pnpm exec vitest run --maxWorkers 2 --no-file-parallelism games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/content-bounds.test.ts games/tabao-rush/host/card-layout.test.ts games/tabao-rush/host/versus-model.test.ts games/tabao-rush/host/station-cue.test.ts games/tabao-rush/host/screen.test.ts apps/web/src/room-code-fade.test.ts apps/web/src/room-code-visibility.test.ts
+0  design-final: pnpm lint:design
+0  target-final: env VITEST_MAX_WORKERS=2 pnpm exec vitest run --maxWorkers 2 --no-file-parallelism games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/screen.test.ts
+0  tsc-final: pnpm exec tsc -b
+0  eslint-final: pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/panels.ts games/tabao-rush/host/screen.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0
+0  tsc-build-final: pnpm exec tsc -b tsconfig.build.json
+0  eslint-final: pnpm exec eslint games/tabao-rush/host/target-highlight.ts games/tabao-rush/host/target-highlight.test.ts games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/panels.ts games/tabao-rush/host/screen.ts uat/slices/T-19-wok-coverage.mjs --max-warnings 0

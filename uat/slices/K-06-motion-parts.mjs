@@ -41,16 +41,27 @@ export default async function motionParts(h) {
       assert.equal(await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(),true);
       await tvAction(h,phone,'Select');await tvAction(h,phone,'Start');
       await chooseLevel(h,phone,'kopitiam-first-shift');
-      // Preserve the tutorial's permission prompt for the play sensor case.
+      const prompt=phone.getByRole('button',{name:'Tap to enable motion',exact:true});
+      const tutorial=h.host.locator('.tr-tutorial');
+      const available=await phone.evaluate(()=>typeof window.DeviceMotionEvent === 'function' && typeof window.DeviceOrientationEvent === 'function');
+      if(mode.endsWith('enable')) assert.ok(available,'Enable cases require sensor constructors');
+      const answerMotion=async()=>{
+        await h.until(()=>prompt.isVisible(),{label:'CTRL-007 tap-to-enable step',timeoutMs:15000});
+        await h.shot(`CTRL-007-${mode}-prompt-${String(width)}`,phone);
+        await phone.getByRole('button',{name:mode.endsWith('enable')?'Tap to enable motion':'Not now',exact:true}).click();
+      };
       const ready=phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
       await h.until(()=>ready.isVisible(),{label:'Cook ready controller',timeoutMs:15000});
       await h.settleAnimations(phone);
-      for(let attempt=0;attempt<5 && !await h.host.locator('.tr-cook-picker[hidden]').count();attempt++) {
+      for(let attempt=0;attempt<5 && !await tutorial.isVisible() && !await prompt.isVisible() && !await h.host.locator('.tr-cook-picker[hidden]').count();attempt++) {
         await ready.click(); await h.host.waitForTimeout(300);
       }
+      await h.until(()=>h.host.locator('.tr-cook-picker[hidden]').count(),{label:'Cook picker exit',timeoutMs:15000});
       assert.equal(await h.host.locator('.tr-cook-picker[hidden]').count(),1);
-      const tutorial=h.host.locator('.tr-tutorial');
       await h.until(async()=>await tutorial.isVisible() || await h.host.locator('.tr-tutorial[hidden]').count()>0,{label:'Tutorial or play',timeoutMs:15000});
+      // The tutorial already requests shake, including swipe and portrait setup.
+      if(available) await answerMotion();
+      else h.note('Sensor constructors unavailable; fallback only, emulation impossible',1);
       for(let attempt=0;attempt<5 && await tutorial.isVisible();attempt++) {
         await h.settleAnimations(phone);
         await phone.getByRole('button',{name:'Skip tutorial',exact:true}).click();
@@ -85,14 +96,8 @@ export default async function motionParts(h) {
         });
         await h.shot(`CTRL-003-swipe-${String(width)}`,phone);return;
       }
-      const prompt=phone.getByRole('button',{name:'Tap to enable motion',exact:true});
-      const available=await phone.evaluate(()=>typeof window.DeviceMotionEvent === 'function' && typeof window.DeviceOrientationEvent === 'function');
-      if(mode.endsWith('enable')) assert.ok(available,'Enable cases require sensor constructors');
-      if(available) {
-        await h.until(()=>prompt.isVisible(),{label:'CTRL-007 tap-to-enable step',timeoutMs:15000});
-        await h.shot(`CTRL-007-${mode}-prompt-${String(width)}`,phone);
-        await phone.getByRole('button',{name:mode.endsWith('refuse')?'Not now':'Tap to enable motion',exact:true}).click();
-      } else h.note('Sensor constructors unavailable; fallback only, emulation impossible',1);
+      // Shake permission/refusal survives layout changes; diagnostic tilt is a new sensor.
+      if(available && mode.startsWith('tilt')) await answerMotion();
       if(mode.endsWith('refuse') || !available) {
         await h.check('CTRL-007 button alternative wording',async()=>{
           await h.until(async()=>(await phone.locator('.ka-motion-status').innerText()).includes('off. Use the'),{label:'Motion fallback',timeoutMs:5000});

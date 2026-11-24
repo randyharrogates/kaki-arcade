@@ -1,0 +1,36 @@
+T-36 round 4 (TR-021/TR-036), no product edits, no commit/push.
+Final commands (all exit 0):
+VITEST_MAX_WORKERS=2 pnpm exec vitest run games/tabao-rush/host/target-highlight-constraints.test.ts games/tabao-rush/host/target-highlight.test.ts
+  unit-final.log: 0; 2 files / 16 tests; 28,008 cases per geometry option.
+pnpm exec tsc -b
+  tsc-final.log: 0
+pnpm exec tsc -b tsconfig.build.json
+  tsc-build-final.log: 0
+pnpm exec eslint games/tabao-rush/host/target-highlight-constraints.test.ts --max-warnings 0
+  eslint-final.log: 0
+pnpm lint:design
+  design-final.log: 0
+python3 -I uat/evidence/T-36/board4/build_board.py
+  board-final.log: 0
+
+Development outcomes, same named command unless stated:
+unit-initial.log: 1 (spread of atlas bounds exceeded stack argument limit)
+unit-second.log: 130 (interrupted to optimise repeated neighbourhood computations)
+unit-third.log: 130 (interrupted for conservative visibility and type fixes)
+unit-fourth-interrupted.log: 0 (completed before interrupt; historical filename retained)
+unit-fifth.log: 0 (partial snapshot; completed run output was overwritten during development)
+unit-sixth.log: 1 (tutorial optional twists not guarded)
+unit-seventh.log: 0 (completed diagnostic run before generic memoisation opt-in change)
+tsc-initial.log: 0 (root build)
+tsc-build-initial.log: 2 (atlas frame typing / optional result)
+tsc-build-second.log: 2 (optional result)
+tsc-build-third.log: 2 (optional tutorial twists)
+eslint-initial.log: 1 (typed atlas aggregation and style)
+eslint-second.log: 1 (Object.assign spread resolved as any)
+board-initial.log: 0
+Intermediate successful lint/build output was superseded by final runs; final source checks above are authoritative.
+
+No *.dom.test.ts, browser, UAT, full verify or timing/performance run.
+Visual review: final board4.png and 45-crop contact sheet opened; all detail crops represented.
+Limitations: continuous standing positions and GPU alpha are not exhaustively checked;
+C4 is a visibility proxy; C5 uses conservative union sprite bounds. See slice note.

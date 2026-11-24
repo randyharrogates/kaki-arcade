@@ -1,0 +1,8 @@
+NOT RUN: no *.dom.test.ts, browser or UAT per the round 7 brief.
+Combined integrator browser review candidates remain:
+games/tabao-rush/host/arena-bakes.dom.test.ts
+games/tabao-rush/host/room-code-versus.dom.test.ts
+The named D-480 renderer still scenarios are now part of T-19's single batch:
+labelled-station-1-cooks, labelled-station-2-cooks, labelled-station-8-cooks,
+unlabelled-counter-1-cook (plus 3x crops). These are explicit renderer fixtures,
+separate from T-19's real-input gameplay scenarios. No still has been captured here.

@@ -1,0 +1,61 @@
+{
+  "cookBox": {
+    "x": -139.2992935180664,
+    "y": -177.35314178466797,
+    "right": 110.00444030761719,
+    "bottom": 66.99200439453125
+  },
+  "standingSamples": "3 x 3 per neighbour; contact boundaries and centres, not a continuous-space proof",
+  "visibility": "Conservative union of atlas bounds; transparent sprite corners can cause false visibility failures",
+  "C4": "At least 13 unoccluded pixel centres per seat; TV reading remains unmeasured",
+  "results": {
+    "round3": {
+      "iterations": 28008,
+      "C1": 6408,
+      "C2": 12600,
+      "C3": 0,
+      "C4": 0,
+      "C5": 12240
+    },
+    "P": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 812,
+      "C5": 12240
+    },
+    "Q": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 812,
+      "C5": 12240
+    },
+    "R": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 24048,
+      "C5": 12240
+    },
+    "S": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 12600,
+      "C3": 0,
+      "C4": 0,
+      "C5": 12240
+    },
+    "P-phi": {
+      "iterations": 28008,
+      "C1": 0,
+      "C2": 0,
+      "C3": 0,
+      "C4": 492,
+      "C5": 12240
+    }
+  }
+}

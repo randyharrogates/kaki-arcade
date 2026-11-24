@@ -1,0 +1,5 @@
+Browser tests exercising screen -> panels -> target-highlight, NOT RUN:
+games/tabao-rush/host/arena-bakes.dom.test.ts
+games/tabao-rush/host/room-code-versus.dom.test.ts
+Located by searching screen.ts and panels imports in host/*.dom.test.ts.
+Integrator to run once after the final round.
