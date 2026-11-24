@@ -67,7 +67,6 @@
 {"id":"base-sci-0001","s":"kaki:mars","p":"known-as","o":{"value":"Red Planet","kind":"text"},"sources":[]}
 {"id":"base-sg-arts-0002","s":"wd:Q239528","p":"known-as","o":{"value":"The Lions","kind":"text"},"sources":[]}
 {"id":"base-sg-arts-0003","s":"kaki:fandi-ahmad","p":"sport","o":{"entity":"kaki:football"},"sources":[]}
-{"id":"base-sg-arts-0004","s":"kaki:chapteh","p":"played-with","o":{"entity":"kaki:feathered-shuttlecock"},"sources":[]}
 {"id":"base-sg-arts-0005","s":"kaki:five-stones","p":"played-with","o":{"entity":"kaki:cloth-bags"},"sources":[]}
 {"id":"base-sg-arts-0007","s":"kaki:lion-dance","p":"associated-festival","o":{"entity":"kaki:chinese-new-year"},"sources":[]}
 {"id":"base-sg-arts-0008","s":"kaki:marina-bay-street-circuit","p":"instance-of","o":{"entity":"kaki:street-circuit"},"sources":[]}
@@ -76,7 +75,6 @@
 {"id":"base-sg-arts-0013","s":"kaki:yip-pin-xiu","p":"sport","o":{"entity":"kaki:swimming"},"sources":[]}
 {"id":"base-sg-arts-0021","s":"kaki:sepak-takraw","p":"played-with","o":{"entity":"kaki:rattan-ball"},"sources":[]}
 {"id":"base-sg-arts-0023","s":"kaki:gasing","p":"instance-of","o":{"entity":"kaki:spinning-top"},"sources":[]}
-{"id":"base-sg-arts-0024","s":"kaki:congkak","p":"played-with","o":{"entity":"kaki:congkak-board"},"sources":[]}
 {"id":"base-sg-arts-0025","s":"kaki:2010-summer-youth-olympics","p":"occurred-in-year","o":{"value":"2010","kind":"year"},"sources":[]}
 {"id":"base-sg-arts-0026","s":"kaki:home","p":"creator","o":{"entity":"kaki:dick-lee"},"sources":[]}
 {"id":"base-sg-arts-0028","s":"kaki:under-one-roof","p":"instance-of","o":{"entity":"kaki:sitcom"},"sources":[]}
@@ -110,7 +108,6 @@
 {"id":"base-sg-food-0015","s":"kaki:kaya-toast-set","p":"served-with","o":{"entity":"kaki:soft-boiled-eggs"},"sources":[]}
 {"id":"base-sg-food-0016","s":"kaki:sambal","p":"made-from","o":{"entity":"kaki:chillies"},"sources":[]}
 {"id":"base-sg-food-0017","s":"kaki:mooncakes","p":"associated-festival","o":{"entity":"kaki:mid-autumn-festival"},"sources":[]}
-{"id":"base-sg-food-0018","s":"wd:Q16242695","p":"instance-of","o":{"entity":"kaki:milo-beverage"},"sources":[]}
 {"id":"base-sg-food-0019","s":"wd:Q209253","p":"cooking-method","o":{"value":"Grilled over charcoal","kind":"text"},"sources":[]}
 {"id":"base-sg-food-0020","s":"kaki:tarik-malay","p":"means","o":{"value":"Pulled","kind":"text"},"sources":[]}
 {"id":"base-sg-food-0021","s":"kaki:kachang-malay","p":"means","o":{"value":"Beans","kind":"text"},"sources":[]}
@@ -147,7 +144,6 @@
 {"id":"base-sg-food-0054","s":"wd:Q1683716","p":"instance-of","o":{"entity":"kaki:compressed-rice-cakes"},"sources":[]}
 {"id":"base-sg-food-0055","s":"wd:Q1587123","p":"instance-of","o":{"entity":"kaki:stuffed-pan-fried-flatbread"},"sources":[]}
 {"id":"base-sg-food-0056","s":"wd:Q1886310","p":"made-from","o":{"entity":"kaki:thin-rice-vermicelli"},"sources":[]}
-{"id":"base-sg-food-0057","s":"kaki:soft-boiled-eggs","p":"served-with","o":{"entity":"kaki:soy-sauce"},"sources":[]}
 {"id":"base-sg-hist-0001","s":"kaki:singapura","p":"means","o":{"value":"Lion City","kind":"text"},"sources":[]}
 {"id":"base-sg-hist-0003","s":"kaki:temasek","p":"means","o":{"value":"Sea town","kind":"text"},"sources":[]}
 {"id":"base-sg-hist-0004","s":"kaki:singapore-national-day","p":"calendar-date","o":{"value":"9 August","kind":"text"},"sources":[]}
@@ -176,8 +172,8 @@
 {"id":"base-sg-hist-0051","s":"wd:Q8053845","p":"named-after","o":{"entity":"kaki:lim-nee-soon"},"sources":[]}
 {"id":"base-sg-life-0002","s":"wd:Q209973","p":"language","o":{"entity":"kaki:malay"},"sources":[]}
 {"id":"base-sg-life-0003","s":"wd:Q209973","p":"means","o":{"value":"Onward Singapore","kind":"text"},"sources":[]}
-{"id":"base-sg-life-0004","s":"kaki:mass-rapid-transit","p":"means","o":{"value":"Mass Rapid Transit","kind":"text"},"sources":[]}
-{"id":"base-sg-life-0005","s":"wd:Q1934365","p":"means","o":{"value":"Housing and Development Board","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0004","s":"kaki:mass-rapid-transit","p":"abbreviation","o":{"value":"MRT","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0005","s":"wd:Q1934365","p":"abbreviation","o":{"value":"HDB","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0006","s":"kaki:east-west-line","p":"colour","o":{"value":"Green","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0007","s":"kaki:void-deck","p":"instance-of","o":{"entity":"kaki:open-ground-floor"},"sources":[]}
 {"id":"base-sg-life-0008","s":"kaki:chope","p":"performed-with","o":{"entity":"kaki:packet-of-tissues"},"sources":[]}
@@ -187,11 +183,10 @@
 {"id":"base-sg-life-0012","s":"kaki:tabao-singlish","p":"means","o":{"value":"Taking food away to eat","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0013","s":"kaki:ang-bao","p":"instance-of","o":{"entity":"kaki:red-packet-of-money"},"sources":[]}
 {"id":"base-sg-life-0014","s":"wd:Q10244","p":"known-as","o":{"value":"Festival of Lights","kind":"text"},"sources":[]}
-{"id":"base-sg-life-0021","s":"kaki:primary-school-leaving-examination","p":"means","o":{"value":"Primary School Leaving Examination","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0021","s":"kaki:primary-school-leaving-examination","p":"abbreviation","o":{"value":"PSLE","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0022","s":"kaki:singapore-two-dollar-note","p":"colour","o":{"value":"Purple","kind":"text"},"sources":[]}
-{"id":"base-sg-life-0023","s":"kaki:laundry","p":"performed-with","o":{"entity":"kaki:bamboo-poles"},"sources":[]}
 {"id":"base-sg-life-0025","s":"kaki:ez-link","p":"inception-year","o":{"value":"2002","kind":"year"},"sources":[]}
-{"id":"base-sg-life-0026","s":"kaki:electronic-road-pricing","p":"means","o":{"value":"Electronic Road Pricing","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0026","s":"kaki:electronic-road-pricing","p":"abbreviation","o":{"value":"ERP","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0027","s":"kaki:north-east-line","p":"colour","o":{"value":"Purple","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0028","s":"kaki:paiseh-singlish","p":"means","o":{"value":"Embarrassed","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0029","s":"kaki:kaypoh-singlish","p":"means","o":{"value":"Nosy","kind":"text"},"sources":[]}
@@ -200,7 +195,7 @@
 {"id":"base-sg-life-0032","s":"kaki:tiam-hokkien-in-kopitiam","p":"means","o":{"value":"Shop","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0033","s":"kaki:makan-singlish","p":"language","o":{"entity":"kaki:malay"},"sources":[]}
 {"id":"base-sg-life-0037","s":"kaki:portrait-series-banknotes","p":"depicts","o":{"entity":"kaki:yusof-ishak"},"sources":[]}
-{"id":"base-sg-life-0039","s":"kaki:co-curricular-activity","p":"means","o":{"value":"Co-Curricular Activity","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0039","s":"kaki:co-curricular-activity","p":"abbreviation","o":{"value":"CCA","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0040","s":"kaki:basic-military-training","p":"located-in","o":{"entity":"kaki:pulau-tekong"},"sources":[]}
 {"id":"base-sg-life-0041","s":"kaki:newater","p":"instance-of","o":{"entity":"kaki:purified-recycled-water"},"sources":[]}
 {"id":"base-sg-life-0044","s":"kaki:kiasu-singlish","p":"language","o":{"entity":"kaki:hokkien"},"sources":[]}
@@ -208,11 +203,11 @@
 {"id":"base-sg-life-0046","s":"kaki:singapore-national-pledge","p":"creator","o":{"entity":"wd:Q337799"},"sources":[]}
 {"id":"base-sg-life-0047","s":"wd:Q868398","p":"calendar-date","o":{"value":"21 July","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0048","s":"kaki:national-service-in-singapore","p":"inception-year","o":{"value":"1967","kind":"year"},"sources":[]}
-{"id":"base-sg-life-0049","s":"kaki:basic-military-training","p":"means","o":{"value":"Basic Military Training","kind":"text"},"sources":[]}
-{"id":"base-sg-life-0051","s":"kaki:certificate-of-entitlement","p":"means","o":{"value":"Certificate of Entitlement","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0049","s":"kaki:basic-military-training","p":"abbreviation","o":{"value":"BMT","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0051","s":"kaki:certificate-of-entitlement","p":"abbreviation","o":{"value":"COE","kind":"text"},"sources":[]}
 {"id":"base-sg-life-0052","s":"kaki:electronic-road-pricing","p":"inception-year","o":{"value":"1998","kind":"year"},"sources":[]}
 {"id":"base-sg-life-0053","s":"kaki:singapore-five-dollar-note","p":"depicts","o":{"entity":"kaki:tembusu"},"sources":[]}
-{"id":"base-sg-life-0054","s":"wd:Q1053963","p":"means","o":{"value":"Central Provident Fund","kind":"text"},"sources":[]}
+{"id":"base-sg-life-0054","s":"wd:Q1053963","p":"abbreviation","o":{"value":"CPF","kind":"text"},"sources":[]}
 {"id":"base-sg-nat-0001","s":"kaki:vanda-miss-joaquim","p":"national-symbol-of","o":{"entity":"kaki:singapore"},"sources":[]}
 {"id":"base-sg-nat-0002","s":"wd:Q655616","p":"observed-in","o":{"entity":"kaki:singapore"},"sources":[]}
 {"id":"base-sg-nat-0005","s":"kaki:ah-meng","p":"instance-of","o":{"entity":"kaki:orang-utan"},"sources":[]}
@@ -224,8 +219,8 @@
 {"id":"base-sg-nat-0013","s":"wd:Q301676","p":"observed-in","o":{"entity":"kaki:singapore"},"sources":[]}
 {"id":"base-sg-nat-0015","s":"kaki:vanda-miss-joaquim","p":"instance-of","o":{"entity":"kaki:orchid"},"sources":[]}
 {"id":"base-sg-nat-0016","s":"wd:Q754737","p":"observed-in","o":{"entity":"kaki:singapore"},"sources":[]}
-{"id":"base-sg-nat-0017","s":"kaki:sungei-buloh-wetland-reserve","p":"habitat-for","o":{"entity":"kaki:migratory-birds"},"sources":[]}
-{"id":"base-sg-nat-0018","s":"kaki:sungei-buloh-wetland-reserve","p":"habitat-for","o":{"entity":"kaki:mangrove-forest"},"sources":[]}
+{"id":"base-sg-nat-0017","s":"kaki:migratory-birds","p":"observed-in","o":{"entity":"kaki:sungei-buloh-wetland-reserve"},"sources":[]}
+{"id":"base-sg-nat-0018","s":"kaki:mangrove-forest","p":"located-in","o":{"entity":"kaki:sungei-buloh-wetland-reserve"},"sources":[]}
 {"id":"base-sg-nat-0019","s":"kaki:inuka","p":"instance-of","o":{"entity":"kaki:polar-bear"},"sources":[]}
 {"id":"base-sg-nat-0021","s":"wd:Q979014","p":"flower-colour","o":{"value":"Yellow","kind":"text"},"sources":[]}
 {"id":"base-sg-nat-0023","s":"wd:Q269728","p":"observed-in","o":{"entity":"kaki:singapore"},"sources":[]}
@@ -242,14 +237,12 @@
 {"id":"base-sg-nat-0046","s":"kaki:malayan-colugo","p":"known-as","o":{"value":"Flying lemur","kind":"text"},"sources":[]}
 {"id":"base-sg-nat-0050","s":"kaki:buloh-malay","p":"means","o":{"value":"Bamboo","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0002","s":"wd:Q1186714","p":"located-in","o":{"entity":"kaki:sentosa"},"sources":[]}
-{"id":"base-sg-place-0005","s":"kaki:supertree-grove","p":"known-as","o":{"value":"Supertrees","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0006","s":"kaki:causeway","p":"connects-to","o":{"entity":"kaki:malaysia"},"sources":[]}
 {"id":"base-sg-place-0007","s":"kaki:pulau-malay","p":"means","o":{"value":"Island","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0008","s":"kaki:bukit-malay","p":"means","o":{"value":"Hill","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0012","s":"kaki:singapore-cable-car","p":"connects-to","o":{"entity":"kaki:sentosa"},"sources":[]}
 {"id":"base-sg-place-0013","s":"kaki:singapore-flyer","p":"instance-of","o":{"entity":"kaki:giant-observation-wheel"},"sources":[]}
 {"id":"base-sg-place-0014","s":"kaki:night-safari","p":"instance-of","o":{"entity":"kaki:nocturnal-zoo"},"sources":[]}
-{"id":"base-sg-place-0017","s":"wd:Q32159","p":"located-in","o":{"entity":"kaki:changi"},"sources":[]}
 {"id":"base-sg-place-0018","s":"wd:Q6974666","p":"located-in","o":{"entity":"wd:Q3046409"},"sources":[]}
 {"id":"base-sg-place-0019","s":"wd:Q3521764","p":"located-in","o":{"entity":"kaki:east-coast"},"sources":[]}
 {"id":"base-sg-place-0020","s":"kaki:causeway","p":"connects-to","o":{"entity":"wd:Q231318"},"sources":[]}
@@ -273,6 +266,5 @@
 {"id":"base-sg-place-0048","s":"wd:Q1018484","p":"located-in","o":{"entity":"kaki:pasir-panjang"},"sources":[]}
 {"id":"base-sg-place-0050","s":"wd:Q2734905","p":"means","o":{"value":"Big swamp","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0051","s":"kaki:st-john-s-island","p":"former-use","o":{"entity":"kaki:quarantine-station"},"sources":[]}
-{"id":"base-sg-place-0052","s":"kaki:dhoby-ghaut","p":"named-after","o":{"entity":"kaki:dhobi"},"sources":[]}
 {"id":"base-sg-place-0053","s":"kaki:tanjong-malay","p":"means","o":{"value":"Cape","kind":"text"},"sources":[]}
 {"id":"base-sg-place-0054","s":"kaki:telok-malay","p":"means","o":{"value":"Bay","kind":"text"},"sources":[]}

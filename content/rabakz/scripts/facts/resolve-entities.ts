@@ -27,9 +27,9 @@ const descriptions: Readonly<Record<string, RegExp>> = {
 export function descriptionFits(type: string, description: string): boolean {
   if (type === 'other' || /\b(?:Wikimedia|disambiguation|list|category|template|family name|given name|surname)\b/i.test(description)) return false;
   const own = descriptions[type];
-  if (!own?.test(description)) return false;
+  const head = description.split(/ at | in | of | from | for | on |,/i)[0] ?? description;
+  if (!own?.test(head)) return false;
   // Classify the head, not contextual mentions such as "airport in Canberra".
-  const head = description.split(/\b(?:in|of|from|by|for|at|with)\b/i)[0] ?? description;
   return !Object.entries(descriptions).some(([other, pattern]) => other !== type &&
     !(['city', 'place'].includes(type) && ['city', 'place'].includes(other)) && pattern.test(head));
 }
@@ -83,6 +83,8 @@ export function validateRewrite(original: FactsRegistry, rewritten: FactsRegistr
 
 export async function resolveEntities(bank: string, dryRun: boolean, fetch: Fetch, rate?: RateLimit) {
   const { registry, manifest } = readFacts(join(bank, 'facts'));
+  const rejectedFile = join(bank, 'review/base-entities-integrator.json');
+  const rejected = existsSync(rejectedFile) ? (JSON.parse(readFileSync(rejectedFile, 'utf8')) as { rejected: { entity: string; rejectedMatch: string; reason: string }[] }).rejected : [];
   const replacements: Record<string, string> = {}; const review: Resolution[] = [];
   const pending: { entity: Entity; chosen: Candidate; candidates: Candidate[] }[] = [];
   const local = registry.entities.filter((e) => e.id.startsWith('kaki:'));
@@ -93,18 +95,24 @@ export async function resolveEntities(bank: string, dryRun: boolean, fetch: Fetc
       const result = await resolve(entity.label, [], fetch, rate) as { entities: Candidate[]; truncated: boolean };
       candidates = result.entities;
       const chosen = !result.truncated && chooseEntity(entity, candidates);
-      if (chosen) pending.push({ entity, chosen, candidates });
+      const rejection = chosen && rejected.find((r) => r.entity === entity.id && r.rejectedMatch === chosen.id);
+      if (rejection) review.push({ entity: entity.id, candidates, reason: `previously rejected ${rejection.rejectedMatch}: ${rejection.reason}` });
+      else if (chosen) pending.push({ entity, chosen, candidates });
       else review.push({ entity: entity.id, candidates, reason: result.truncated ? 'truncated search' : 'ambiguous, unmatched or description/type requires review' });
     } catch (e) { failures++; review.push({ entity: entity.id, candidates, reason: e instanceof Error ? e.message : String(e) }); }
   }
-  if (local.length && failures === local.length) throw new Error('Every Wikidata fetch failed');
+  const writeReview = () => {
+    mkdirSync(join(bank, 'review'), { recursive: true });
+    atomicWrite(new Map([[join(bank, 'review/base-entities.json'), JSON.stringify(review, null, 2) + '\n']]));
+  };
+  if (local.length && failures === local.length) { if (!dryRun) writeReview(); throw new Error('Every Wikidata fetch failed'); }
   for (const { entity, chosen, candidates } of pending) {
     const collisions = [...registry.entities.filter((e) => e.id === chosen.id).map((e) => e.id),
       ...pending.filter((p) => p.entity.id !== entity.id && p.chosen.id === chosen.id).map((p) => p.entity.id)];
     if (collisions.length) review.push({ entity: entity.id, candidates, reason: `merge requires review: ${collisions.join(', ')}${registry.entities.some((e) => e.id === chosen.id && e.type !== entity.type) ? ' (different type)' : ''}` });
     else replacements[entity.id] = chosen.id;
   }
-  if (!Object.keys(replacements).length) return { dryRun, replacements, review };
+  if (!Object.keys(replacements).length) { if (!dryRun) writeReview(); return { dryRun, replacements, review }; }
   const rewritten = rewriteEntities(registry, replacements);
   validateRewrite(registry, rewritten, loadGraph(bank).questions, manifest);
   const files = new Map<string, string>();
@@ -123,8 +131,8 @@ export async function resolveEntities(bank: string, dryRun: boolean, fetch: Fetc
   }
   if (!dryRun) {
     mkdirSync(join(bank, 'review'), { recursive: true });
-    files.set(join(bank, 'review/base-entities.json'), JSON.stringify(review, null, 2) + '\n');
     atomicWrite(files);
   }
+  if (!dryRun) writeReview();
   return { dryRun, replacements, review };
 }

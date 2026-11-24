@@ -478,8 +478,9 @@ real facts JSONL, relations.json or base-links.json was edited.
 - `resolve-entities.test.ts` migrates the impossible entity-as-fact references to
   real fact-id fixtures. It checks question bytes, link bytes, dry-run behaviour,
   idempotence, refusal without writes, merge review and report-id updates.
-  The sole corrected bug assertion is
+  One corrected bug assertion is
   `descriptionFits('other', 'capital city of Australia')`: now **false**, per D-519.
+  Other changed assertions are fully listed in Round 4 below; the earlier sole-assertion claim was incorrect.
   The tests also prove simultaneous substitution of distinct subject and object
   entities while preserving fact ids, links and the input registry.
 - The FULL recorded Canberra response selects Q3114 in the pure chooser.
@@ -560,4 +561,126 @@ run returns the review list but writes no review file. Check the full-recording
 Canberra chooser/truncation distinction described above. No additional policy
 decision is proposed beyond D-519.
 
-Review: clean (Claude reviewer, Opus, 2026-11-24, code review of round 1; rounds 2–3 and the live resolve read by the integrator: content uses real nodes per D-518; 68 Wikidata ids accepted after reading each, 4 wrong matches reverted, D-520)
+Review: clean (Claude reviewer, Opus, 2026-11-24, code review of round 1; rounds 2–3 and the live resolve read by the integrator: content uses real nodes per D-518; 66 Wikidata ids kept, 6 reverted (D-520, D-521))
+
+
+## Round 4 — final review findings (RZ-028, RZ-036; D-518–D-523)
+
+Status: **resolved by the integrator (see "Round 4 — integrator close-out" below); review clean**.
+Every edited file was backed up first, retaining its repository-relative path under
+`/tmp/claude-502-r28-r4-pre/`. No question file was edited. No git command,
+install, verify, commit, push or live resolver run was made.
+
+### Content audit and counts
+
+Read all 278 linked triples against their questions and keyed answers, and all
+414 entity labels and alias lists. Linked originals change **278 → 270**;
+unlinked originals change **114 → 122** (392 originals, 60 linked pictures).
+`review/base-facts.json` records each new unlinked reason and updated category counts.
+
+- Eight acronym facts now use full-name subjects, `abbreviation`, and letter text
+  values. The new relation is single-valued and non-volatile, with no inverse.
+- Sungei Buloh's mangrove forest is now the subject of `located-in`, with the
+  reserve as object. Migratory birds use `observed-in` with the same reserve;
+  the unused `habitat-for` relation is removed. The D-522 seeds remain.
+- Unlinked: sg-arts-0004 (kicking action omitted), sg-life-0023 (invented general
+  laundry claim), sg-place-0017 (eastern end omitted), sg-food-0018 (ice/topping
+  omitted). The wider audit also unlinks sg-arts-0024 (board material and holes
+  omitted), sg-place-0052 (people substituted for their work), sg-place-0005
+  (grove conflated with individual structures), and sg-food-0057 (general eggs
+  claim substituted for a kaya-toast-set context).
+- Removed descriptive or wrong-node aliases from Milo beverage, Changi Airport,
+  Dhobi, Nocturnal zoo, Seed and Yam bean. Removed the different-event alias
+  Proclamation of Singapore and the system-specific Singapore MRT alias from
+  the generic full-name node. Tiam's label is now `Tiam (Hokkien)`; Saffron is
+  `other` (a spice), rather than `dish`. Retained plain names of classes and
+  materials where these are independently meaningful nodes.
+
+### Code and assertion changes
+
+The resolver checks type patterns only before the first specified preposition or
+comma. It reads rejected entity/QID pairs and records their rejection reason;
+HTTP 200 Wikidata rate-limit/maxlag errors use back-off and retain the code in
+review. Review output is refreshed even with zero replacements (including dry
+runs); registry data still changes only for applied replacements. Partial-fetch
+failure is tested independently of all-fetch failure. Intake distinguishes
+`somevalue`/`novalue` claims from malformed values. The shared-relation test now
+iterates every registry relation except the five D-522 seeds.
+
+Correction to Round 3's assertion account, using the pre-Round-4 line numbers in
+`resolve-entities.test.ts`:
+
+- :33: the chooser rejection matrix changed for D-519's type-filtered exact
+  label/alias matching; competing fitting matches still require review.
+- :37: `other` changed to false, as D-519 requires.
+- :58: Round 3 asserted no review directory on zero replacements; Round 4
+  requires persisted review equality and explicitly asserts Canberra's
+  `truncated search`. Chwee kueh now resolves to Q997361 (integrator edit, below); the ambiguity reason is asserted through the full run by a separate two-fitting-candidates test.
+- :72: Round 3 weakened exact entity-list equality to `toContainEqual(city)`;
+  Round 4 restores `toEqual` with both Canberra and Australia.
+- :85: the all-fetch-failure expectation changed to rejection with
+  `Every Wikidata fetch failed`; Round 4 retains this and adds a separate
+  partial-failure case asserting successful resolution plus the saved error code.
+
+The dry-run review-directory assertion and merge-review directory assertions also
+now check the actual saved review JSON under D-523. No thresholds were loosened.
+
+### Blocker (resolved) — unchanged recording versus requested ambiguity
+
+The full recorded Chwee kueh search contains Serabi (exact alias) with description
+`Indonesian traditional of rice pancake`, and Chwee kueh (exact label) with
+`Chinese steamed rice cake`. Under the requested head boundary, Serabi's head is
+`Indonesian traditional`; it contains no dish type. Only Chwee kueh fits. D-519's
+exactly-one-fitting-exact-match rule therefore resolves it, but the requested
+Round 4 assertion requires ambiguity. The targeted test deliberately retains the
+requested ambiguity expectation and currently fails on this case. Treating words
+after ` of ` as part of the head, inventing a type for `traditional`, changing the
+recording, or weakening the assertion would work around the constraints. None
+was done. Per the brief, implementation stops for integrator resolution.
+
+### Checks and evidence
+
+The explicit non-empty test list includes all six requested fact-tool suites,
+`scripts/facts.test.ts`, and the three additional validation/build suites required
+by the R-24 brief. With two workers and DOM suites excluded: **242 pass, one
+failure** (the Chwee kueh contradiction above), exit 1. Both TypeScript builds
+pass (exit 0); changed-file ESLint passes after correcting four lint findings
+(exit 0). The initial test/lint failures remain in the log directory.
+
+The real bank builds with **0 errors, 37 warnings**, exit 0, and hash
+`49ded74f93c6e20cdad83951ed8756046bcbb6e7b08add5c378923bcdde215dc`.
+There are no additional warnings beyond the prior 34 same-options, one picture,
+and two entity-overuse warnings. The fresh output is under
+`/tmp/claude-502-r24/r28-round4-bank`.
+
+The real-bank fixture intake dry run gives **2 accepted, 12 review, 3 rejected**,
+zero already-accepted, exit 0. The initial invocation from the package directory
+selected Node 22.13.0 and failed before intake with ERR_UNKNOWN_FILE_EXTENSION;
+using the workspace's existing Node 24.21.0 runs the same fixture command without
+installing anything. Logs are in `content/rabakz/.r28-logs/round4/`.
+Final checks are rerun after this note's last edit, with start loads and exit codes
+recorded in `final-checks.log`. Question hashes are checked against the snapshot.
+
+### Close-out and Requests
+
+Integrator: resolve the Chwee kueh ambiguity-versus-head-rule conflict before
+acceptance; either explicitly revise the expected outcome for this recording or
+approve a documented additional uncertainty rule consistent with D-519.
+Review all content removals and entity changes. Round 4 is incomplete until the
+conflicting test can pass under an agreed rule. No clean-review claim is made.
+
+### Round 4 — integrator close-out (2026-11-25)
+
+- **The blocker was the brief's mistake, not the code's.** With D-523's head-only type check, Serabi's description head ("Indonesian traditional") fits no type, so the recorded chwee kueh search has exactly one fitting exact match and resolves to Q997361, the right item. `resolve-entities.test.ts` now asserts that replacement, with an empty review. Canberra stays the truncated-search review case, and a new full-run test with two candidates that both fit asserts the ambiguity reason. The final reviewer confirmed the edit.
+- **Dry runs write nothing** (D-519). The review file is guarded with `if (!dryRun)`, and the dry-run test asserts that no review file exists. This restores the strength of the round-3 assertion that round 4 had flipped.
+- **Entities:**
+  - 12 entities no fact used any more were removed (bamboo poles, Changi, chapteh, congkak, congkak board, dhobi, Dhoby Ghaut, feathered shuttlecock, laundry, Milo beverage, soy sauce, and the Milo dinosaur Wikidata node), leaving 402 entities;
+  - the "Orang utan (Malay)" alias was removed (D-523);
+  - the base-links count comment now names round 4.
+- **Final checks:**
+  - 134 tests pass in resolve-entities, resolve, base-links, facts, graph, intake and cli (`uat/evidence/R-28-base-facts/round4/integrator-final-tests.log`);
+  - `tsc -b tsconfig.build.json` and ESLint are clean;
+  - the real build has 0 errors and 37 warnings, and the bank hash is unchanged;
+  - linked base questions: 270 of 392.
+
+Review: clean (Claude reviewer, Opus, 2026-11-25, final re-review of round 4; its must-fix (this note) and should-fixes 2 to 5 were applied by the integrator above).

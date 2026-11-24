@@ -77,27 +77,28 @@ it('partitions all 392 originals and keeps every new relation shared by at least
   const originals = graph.questions.filter((q) => q.source.kind === 'original');
   const report = JSON.parse(readFileSync(join(root, 'review/base-facts.json'), 'utf8')) as { unlinked: { question: string; reason: string }[] };
   const links = Object.entries(r.baseLinks ?? {});
-  expect(originals).toHaveLength(392); expect(links).toHaveLength(278);
-  expect(report.unlinked).toHaveLength(114);
+  expect(originals).toHaveLength(392); expect(links).toHaveLength(270);
+  expect(report.unlinked).toHaveLength(122);
   expect([...links.map(([q]) => q), ...report.unlinked.map((u) => u.question)].sort()).toEqual(originals.map((q) => q.id).sort());
   expect(originals.filter((q) => q.type === 'picture' && effectiveFactId(q, r))).toHaveLength(60);
   for (const [id, factId] of links) expect(factId).toBe(`base-${id}`);
-  // R-28 round 2 content: 278 linked facts, 114 unlinked originals, 60 pictures.
+  // R-28 round 4 content (D-523): 270 linked facts, 122 unlinked originals, 60 pictures.
   const baseFacts = r.facts.filter((f) => f.id.startsWith('base-'));
-  expect(baseFacts).toHaveLength(278);
+  expect(baseFacts).toHaveLength(270);
   for (const fact of baseFacts) {
     expect(fact.sources).toEqual([]);
     for (const date of ['checkedAt', 'asOf', 'recheckBy']) expect(fact).not.toHaveProperty(date);
   }
-  for (const p of new Set(baseFacts.map((f) => f.p))) expect(baseFacts.filter((f) => f.p === p).length, p).toBeGreaterThanOrEqual(2);
+  const seeds = new Set(['capital', 'capital-of', 'independence-date', 'tallest-building', 'tallest-building-in']);
+  for (const p of Object.keys(r.relations).filter((p) => !seeds.has(p))) expect(baseFacts.filter((f) => f.p === p).length, p).toBeGreaterThanOrEqual(2);
 });
 
 it('prints real linked stats and includes base-linked entities in category coverage', () => {
   const graph = loadGraph(root); const { manifest } = readFacts(join(root, 'facts'));
-  expect(factStats(graph, manifest, '2026-11-24')).toContain('Questions with factId: 278; without factId: 2456');
+  expect(factStats(graph, manifest, '2026-11-24')).toContain('Questions with factId: 270; without factId: 2464');
   const cli = spawnSync(process.execPath, ['--import', join(root, 'scripts/register.ts'), join(root, 'scripts/stats.ts'), '--bank', root, '--today', '2026-11-24'], { encoding: 'utf8' });
   expect(cli.status).toBe(0);
-  expect(cli.stdout).toContain('Questions with factId: 278; without factId: 2456');
+  expect(cli.stdout).toContain('Questions with factId: 270; without factId: 2464');
   const result = coverage(graph, 'geography');
   const linked = graph.questions.filter((q) => q.category === 'geography' && graph.registry.baseLinks?.[q.id]);
   expect(linked).toHaveLength(20);

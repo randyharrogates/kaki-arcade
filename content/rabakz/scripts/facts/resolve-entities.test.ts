@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -33,7 +33,7 @@ it('chooses only one exact label OR alias and refuses contradictions and uncerta
   for (const candidates of [[], [candidate, { ...candidate, id: 'wd:Q2973482' }], [candidate, { ...candidate, exactLabel: false, exactAlias: true }], [{ ...candidate, description: 'airport in Canberra, Australia' }], [{ ...candidate, description: '' }], [{ ...candidate, exactLabel: false }], [{ ...candidate, id: 'wd:invalid' }]]) expect(chooseEntity(city, candidates)).toBeUndefined();
   expect(descriptionFits('country', 'capital city of Australia')).toBe(false);
   expect(descriptionFits('person', 'British botanist')).toBe(true);
-  // Sole corrected assertion: D-519 rejects type other.
+  // D-519 rejects type other; see the slice note for every migrated assertion.
   expect(descriptionFits('other', 'capital city of Australia')).toBe(false);
 });
 it('rewrites both fact endpoints and links simultaneously, merges aliases and preserves input', () => {
@@ -48,16 +48,37 @@ it('rewrites both fact endpoints and links simultaneously, merges aliases and pr
   expect(() => rewriteEntities({ ...registry, entities: [city, { ...city, id: 'wd:Q3114', type: 'country' }] }, { [city.id]: 'wd:Q3114' })).toThrow('Conflicting entity types');
   expect(() => rewriteEntities(registry, { [city.id]: 'invalid' })).toThrow('Invalid entity replacement');
 });
-it.each(['canberra', 'chwee-kueh'])('retains every candidate from the recorded %s search for ambiguous review', async (name) => {
+// Integrator fix (R-28 round 4, D-523): with the head-only type check, Serabi's description
+// ("Indonesian … pancake …" head) no longer fits a dish named chwee kueh, so the recording now
+// resolves uniquely to the right item instead of going to review.
+it('resolves the recorded chwee kueh search to Q997361, never the first hit Serabi', async () => {
+  const dir = bank(); const data = recorded('chwee-kueh');
+  writeFileSync(join(dir, 'facts/entities.jsonl'), JSON.stringify({ ...city, id: 'kaki:chwee-kueh', label: 'Chwee kueh', type: 'dish' }) + '\n');
+  const fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(data) }));
+  const report = await resolveEntities(dir, false, fetch, rate());
+  expect(report.replacements).toEqual({ 'kaki:chwee-kueh': 'wd:Q997361' });
+  expect(report.review).toEqual([]);
+});
+it.each(['canberra'])('retains every candidate from the recorded %s search for ambiguous review', async (name) => {
   const dir = bank(); const data = recorded(name);
-  if (name === 'chwee-kueh') writeFileSync(join(dir, 'facts/entities.jsonl'), JSON.stringify({ ...city, id: 'kaki:chwee-kueh', label: 'Chwee kueh', type: 'dish' }) + '\n');
   const fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(data) }));
   const report = await resolveEntities(dir, false, fetch, rate());
   expect(report.replacements).toEqual({});
   expect(report.review).toHaveLength(1); expect(report.review[0]?.candidates).toHaveLength(data.search.length);
-  expect(readdirSync(dir)).not.toContain('review');
+  expect(report.review[0]?.reason).toBe('truncated search');
+  expect(JSON.parse(readFileSync(join(dir, 'review/base-entities.json'), 'utf8'))).toEqual(report.review);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls[0]).toEqual([expect.stringContaining('wbsearchentities'), { redirect: 'manual', headers: { 'User-Agent': 'KakiArcadeRabakzTools/0.1' } }]);
+});
+it('sends two exact matches that both fit the type to review through the full run', async () => {
+  const dir = bank(); const row = recorded('canberra').search[0];
+  if (!row) throw new Error('Missing recorded row');
+  const response = { search: [row, { ...row, id: 'Q999999999' }] };
+  const fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(response) }));
+  const report = await resolveEntities(dir, false, fetch, rate());
+  expect(report.replacements).toEqual({});
+  expect(report.review).toHaveLength(1);
+  expect(report.review[0]?.reason).toBe('ambiguous, unmatched or description/type requires review');
 });
 it('applies an unambiguous recorded candidate atomically, leaves base bytes intact, and is idempotent', async () => {
   const dir = bank(); const before = readFileSync(join(dir, 'src/questions/base.json'), 'utf8');
@@ -69,8 +90,9 @@ it('applies an unambiguous recorded candidate atomically, leaves base bytes inta
   const config = rate();
   const dry = await resolveEntities(dir, true, fetch, config);
   expect(dry.replacements).toEqual({ [city.id]: 'wd:Q3114' });
-  expect(readFacts(join(dir, 'facts')).registry.entities).toContainEqual(city);
-  expect(readdirSync(dir)).not.toContain('review');
+  expect(readFacts(join(dir, 'facts')).registry.entities).toEqual([city, { id: 'wd:Q408', label: 'Australia', aliases: [], type: 'country' }]);
+  // D-519: a dry run writes nothing, the review file included.
+  expect(existsSync(join(dir, 'review/base-entities.json'))).toBe(false);
   await resolveEntities(dir, false, fetch, config);
   expect(readFacts(join(dir, 'facts')).registry.entities[0]?.id).toBe('wd:Q3114');
   expect(readFileSync(join(dir, 'src/questions/new.json'), 'utf8')).toBe(newBefore);
@@ -118,7 +140,7 @@ it('reviews other entities and same-QID replacements, listing every merge', asyn
     expect(result.replacements).toEqual({});
     expect(result.review).toHaveLength(entities.filter((e) => e.id.startsWith('kaki:')).length);
     if (entities.length > 1) for (const row of result.review) expect(row.reason).toMatch(/merge requires review: (?:kaki:|wd:)/);
-    expect(readdirSync(dir)).not.toContain('review');
+    expect(JSON.parse(readFileSync(join(dir, 'review/base-entities.json'), 'utf8'))).toEqual(result.review);
   }
 });
 it('rewrites report ids and never creates missing links', async () => {
@@ -151,4 +173,36 @@ it('simultaneously rewrites distinct subject and object entities while preservin
   expect(result.facts).toEqual([{ ...fact, s: 'wd:Q408', o: { entity: 'wd:Q3114' } }]);
   expect(result.baseLinks).toBe(input.baseLinks);
   expect(JSON.stringify(input)).toBe(before);
+});
+
+it.each<[string, string, boolean]>([
+  ['place', 'bust at the Metropolitan Museum of Art', false],
+  ['city', 'suburb of Canberra, Australian Capital Territory', false],
+  ['place', 'museum in Singapore', true],
+  ['person', 'Singaporean swimmer', true],
+  ['city', 'suburb on the capital city boundary', false],
+])('checks %s against the head of %s', (type, description, fits) => {
+  expect(descriptionFits(type, description)).toBe(fits);
+});
+it('never reapplies a rejected entity/QID pair and refreshes stale review without registry writes', async () => {
+  const dir = bank(); mkdirSync(join(dir, 'review'));
+  writeFileSync(join(dir, 'review/base-entities-integrator.json'), JSON.stringify({ rejected: [{ entity: city.id, rejectedMatch: candidate.id, reason: 'fixture human rejection' }] }));
+  writeFileSync(join(dir, 'review/base-entities.json'), 'stale');
+  const before = ['entities.jsonl', 'facts.jsonl', 'base-links.json'].map((f) => readFileSync(join(dir, 'facts', f), 'utf8'));
+  const result = await resolveEntities(dir, false, () => Promise.resolve({ ok: true, json: () => Promise.resolve({ search: recorded('canberra').search.slice(0, 1) }) }), rate());
+  expect(result.replacements).toEqual({});
+  expect(result.review[0]?.reason).toBe('previously rejected wd:Q3114: fixture human rejection');
+  expect(JSON.parse(readFileSync(join(dir, 'review/base-entities.json'), 'utf8'))).toEqual(result.review);
+  expect(['entities.jsonl', 'facts.jsonl', 'base-links.json'].map((f) => readFileSync(join(dir, 'facts', f), 'utf8'))).toEqual(before);
+});
+it('resolves successful fetches while recording a partial failure including the Wikidata code', async () => {
+  const dir = bank();
+  const failed = { ...city, id: 'kaki:failed', label: 'Failed city' };
+  writeFileSync(join(dir, 'facts/entities.jsonl'), [city, failed, { id: 'wd:Q408', label: 'Australia', aliases: [], type: 'country' }].map((e) => JSON.stringify(e)).join('\n'));
+  const fetch = vi.fn((url: string) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(url.includes('Failed') ? { error: { code: 'maxlag', info: 'lagged' } } : { search: recorded('canberra').search.slice(0, 1) }) }));
+  const result = await resolveEntities(dir, false, fetch, rate());
+  expect(result.replacements).toEqual({ [city.id]: candidate.id });
+  expect(result.review).toEqual([{ entity: failed.id, candidates: [], reason: 'Wikidata search failed: maxlag: lagged' }]);
+  expect(JSON.parse(readFileSync(join(dir, 'review/base-entities.json'), 'utf8'))).toEqual(result.review);
+  expect(readFacts(join(dir, 'facts')).registry.entities.map((e) => e.id)).toEqual([candidate.id, failed.id, 'wd:Q408']);
 });

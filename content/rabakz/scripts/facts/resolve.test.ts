@@ -111,6 +111,23 @@ it('backs off on 429, honouring Retry-After, then succeeds (integrator fix, live
 it('gives up after four 429 answers', async () => {
   const limited = { ok: false, status: 429, headers: { get: () => null }, json: () => Promise.resolve({}) };
   const fetch = vi.fn(() => Promise.resolve(limited));
-  await expect(resolve('Canberra', [], fetch, rate())).rejects.toThrow('Wikidata search failed');
+  const config = rate(); const waits: number[] = [];
+  await expect(resolve('Canberra', [], fetch, { ...config, wait: (ms) => { waits.push(ms); return config.wait(ms); } })).rejects.toThrow('Wikidata search failed');
+  expect(waits).toEqual([5000, 10000, 15000]);
   expect(fetch).toHaveBeenCalledTimes(4);
+});
+
+it.each([
+  { code: 'ratelimited', info: 'slow down' },
+  { code: 'maxlag', info: 'lagged' },
+  { code: 'other-code', info: 'Rate limit exceeded' },
+])('backs off on HTTP 200 Wikidata error $code, preserves its code on give-up', async (error) => {
+  const limited = { ok: true, status: 200, json: () => Promise.resolve({ error }) };
+  const fetch = vi.fn(() => Promise.resolve(limited));
+  const config = rate(); const waits: number[] = [];
+  await expect(resolve('x', [], fetch, { ...config, wait: (ms) => { waits.push(ms); return config.wait(ms); } })).rejects.toThrow(error.code);
+  expect(fetch).toHaveBeenCalledTimes(4); expect(waits).toEqual([5000, 10000, 15000]);
+  const recovery = vi.fn().mockResolvedValueOnce(limited).mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve({ search: [] }) });
+  expect(await resolve('x', [], recovery, rate())).toMatchObject({ entities: [] });
+  expect(recovery).toHaveBeenCalledTimes(2);
 });

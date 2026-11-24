@@ -5,11 +5,11 @@
   "conflicts": [],
   "coverage": {
     "total": 392,
-    "linked": 278,
-    "unlinked": 114,
+    "linked": 270,
+    "unlinked": 122,
     "byReason": {
       "singleton-relation": 48,
-      "no-clean-shared-triple": 52,
+      "no-clean-shared-triple": 60,
       "picture-recognition": 14
     },
     "byCategory": {
@@ -35,11 +35,11 @@
       },
       "singapore-arts-and-sport": {
         "total": 47,
-        "linked": 28
+        "linked": 26
       },
       "singapore-food": {
         "total": 67,
-        "linked": 65
+        "linked": 63
       },
       "singapore-history": {
         "total": 50,
@@ -47,7 +47,7 @@
       },
       "singapore-life": {
         "total": 56,
-        "linked": 39
+        "linked": 38
       },
       "singapore-nature": {
         "total": 51,
@@ -55,7 +55,7 @@
       },
       "singapore-places": {
         "total": 64,
-        "linked": 45
+        "linked": 42
       }
     }
   },
@@ -169,6 +169,11 @@
       "detail": "The first Singapore Olympic gold recipient cannot be represented by a general award relation without the national/order qualifier."
     },
     {
+      "question": "sg-arts-0004",
+      "reason": "no-clean-shared-triple",
+      "detail": "The keyed action (keep it in the air by kicking) cannot be expressed by played-with; an action-specific relation would be a singleton."
+    },
+    {
       "question": "sg-arts-0006",
       "reason": "no-clean-shared-triple",
       "detail": "The colour is of fictional Phua Chu Kang’s boots; no independently named garment node or shared boot-colour relation."
@@ -204,6 +209,11 @@
       "question": "sg-arts-0020",
       "reason": "no-clean-shared-triple",
       "detail": "First Formula One night race needs a singleton relation; instance-of loses the first qualifier."
+    },
+    {
+      "question": "sg-arts-0024",
+      "reason": "no-clean-shared-triple",
+      "detail": "Congkak board does not state the keyed wooden board with holes; those defining properties need more than this triple."
     },
     {
       "question": "sg-arts-0027",
@@ -265,6 +275,11 @@
       "detail": "The 200 metres athletics event needs a singleton competes-in relation; it is not a sport entity."
     },
     {
+      "question": "sg-food-0018",
+      "reason": "no-clean-shared-triple",
+      "detail": "Milo beverage omits the keyed ice and Milo-powder topping; these are defining properties, not aliases."
+    },
+    {
       "question": "sg-food-0025",
       "reason": "singleton-relation",
       "relation": "topped-with",
@@ -274,6 +289,11 @@
       "question": "sg-food-0042",
       "reason": "no-clean-shared-triple",
       "detail": "A conjunction of three different foods is not one real-world subject; splitting it would require multiple fact links."
+    },
+    {
+      "question": "sg-food-0057",
+      "reason": "no-clean-shared-triple",
+      "detail": "Soft-boiled eggs served-with soy sauce generalises a question specifically about eggs in a kaya toast set."
     },
     {
       "question": "sg-hist-0002",
@@ -429,6 +449,11 @@
       "reason": "singleton-relation",
       "relation": "official-language",
       "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-life-0023",
+      "reason": "no-clean-shared-triple",
+      "detail": "Laundry performed-with bamboo poles invents a general claim from an older-HDB-flat laundry-hanging question."
     },
     {
       "question": "sg-life-0024",
@@ -590,6 +615,11 @@
       "detail": "Best-known shopping street is a subjective superlative, not a named record node."
     },
     {
+      "question": "sg-place-0005",
+      "reason": "no-clean-shared-triple",
+      "detail": "Supertree Grove names the grove, not the individual structures asked for; known-as conflates different things."
+    },
+    {
       "question": "sg-place-0009",
       "reason": "singleton-relation",
       "relation": "nicknamed-after",
@@ -617,6 +647,11 @@
       "reason": "singleton-relation",
       "relation": "latitude",
       "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0017",
+      "reason": "no-clean-shared-triple",
+      "detail": "Located-in Changi omits the keyed eastern end; a directional qualifier needs a singleton relation."
     },
     {
       "question": "sg-place-0022",
@@ -677,6 +712,11 @@
       "question": "sg-place-0049",
       "reason": "no-clean-shared-triple",
       "detail": "First satellite town needs a singleton relation."
+    },
+    {
+      "question": "sg-place-0052",
+      "reason": "no-clean-shared-triple",
+      "detail": "Dhobi names the people, not the keyed work washing clothes; named-after does not state that answer."
     }
   ],
   "warnings": {
@@ -1131,12 +1171,6 @@
       "reason": "An independently named person."
     },
     {
-      "fact": "base-sg-arts-0004",
-      "entity": "kaki:chapteh",
-      "label": "Chapteh",
-      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
-    },
-    {
       "fact": "base-sg-arts-0005",
       "entity": "kaki:five-stones",
       "label": "Five stones",
@@ -1182,12 +1216,6 @@
       "fact": "base-sg-arts-0023",
       "entity": "kaki:gasing",
       "label": "Gasing",
-      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
-    },
-    {
-      "fact": "base-sg-arts-0024",
-      "entity": "kaki:congkak",
-      "label": "Congkak",
       "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
     },
     {
@@ -1356,12 +1384,6 @@
       "fact": "base-sg-food-0017",
       "entity": "kaki:mooncakes",
       "label": "Mooncakes",
-      "reason": "An independently recognised food, drink or dish."
-    },
-    {
-      "fact": "base-sg-food-0018",
-      "entity": "wd:Q16242695",
-      "label": "Milo dinosaur",
       "reason": "An independently recognised food, drink or dish."
     },
     {
@@ -1719,12 +1741,6 @@
       "reason": "An independently named work or created object."
     },
     {
-      "fact": "base-sg-life-0023",
-      "entity": "kaki:laundry",
-      "label": "Laundry",
-      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
-    },
-    {
       "fact": "base-sg-life-0025",
       "entity": "kaki:ez-link",
       "label": "EZ-Link",
@@ -1763,7 +1779,7 @@
     {
       "fact": "base-sg-life-0032",
       "entity": "kaki:tiam-hokkien-in-kopitiam",
-      "label": "Tiam (Hokkien in kopitiam)",
+      "label": "Tiam (Hokkien)",
       "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
     },
     {
@@ -2073,12 +2089,6 @@
       "reason": "An independently named place, building or transport line."
     },
     {
-      "fact": "base-sg-place-0052",
-      "entity": "kaki:dhoby-ghaut",
-      "label": "Dhoby Ghaut",
-      "reason": "An independently named place, building or transport line."
-    },
-    {
       "fact": "base-sg-place-0053",
       "entity": "kaki:tanjong-malay",
       "label": "Tanjong (Malay)",
@@ -2090,5 +2100,15 @@
       "label": "Telok (Malay)",
       "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
     }
-  ]
+  ],
+  "round4Counts": {
+    "before": {
+      "linked": 278,
+      "unlinked": 114
+    },
+    "after": {
+      "linked": 270,
+      "unlinked": 122
+    }
+  }
 }

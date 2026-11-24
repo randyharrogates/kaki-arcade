@@ -145,16 +145,6 @@
     "manyValued": true,
     "objectType": "organisation"
   },
-  "habitat-for": {
-    "inverse": null,
-    "wikidata": null,
-    "volatile": false,
-    "manyValued": true,
-    "objectType": [
-      "other",
-      "species"
-    ]
-  },
   "inception-year": {
     "inverse": null,
     "wikidata": null,
@@ -311,5 +301,12 @@
     "volatile": false,
     "manyValued": true,
     "objectType": "other"
+  },
+  "abbreviation": {
+    "valueKind": "text",
+    "inverse": null,
+    "wikidata": null,
+    "manyValued": false,
+    "volatile": false
   }
 }

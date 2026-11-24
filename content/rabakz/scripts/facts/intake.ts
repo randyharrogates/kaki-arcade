@@ -178,7 +178,8 @@ export function evaluate(c: Candidate, graph: Graph, observation: Observation, v
     if (observation.claimsError || !record(observation.claims) || 'error' in observation.claims || !record(observation.claims.claims)) fault('wikidata-fetch', observation.claimsError ?? 'Malformed Wikidata claims response');
     if (record(observation.claims) && record(observation.claims.claims) && property in observation.claims.claims) {
       const entries = observation.claims.claims[property];
-      if (!Array.isArray(entries) || !entries.length || entries.some((entry: unknown) => !record(entry) || !currentClaimValues({ claims: { [property]: [{ ...entry, rank: 'preferred' }] } }, property))) fault('wikidata-fetch', 'Malformed Wikidata claim values');
+      if (Array.isArray(entries) && entries.some((entry: unknown) => record(entry) && record(entry.mainsnak) && ['somevalue', 'novalue'].includes(String(entry.mainsnak.snaktype)))) fault('wikidata-fetch', 'Wikidata claim has no specific value');
+      if (!Array.isArray(entries) || !entries.length || entries.some((entry: unknown) => !record(entry) || !(record(entry.mainsnak) && ['somevalue', 'novalue'].includes(String(entry.mainsnak.snaktype))) && !currentClaimValues({ claims: { [property]: [{ ...entry, rank: 'preferred' }] } }, property))) fault('wikidata-fetch', 'Malformed Wikidata claim values');
     }
     const values = currentClaimValues(observation.claims, property);
     const object = 'entity' in fact.o ? fact.o.entity : fact.o.value;

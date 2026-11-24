@@ -402,3 +402,10 @@ it('rejects a repeated base-linked fact on a copy retaining the real registry an
   expect(result.candidates[0]?.faults).toContainEqual(expect.objectContaining({ check: 'exists', reason: expect.stringContaining('food-0001') as string }));
   expect(bankHashes(dir)).toEqual(before);
 });
+
+it.each(['somevalue', 'novalue'])('reviews %s mainsnaks with their own fault reason', (snaktype) => {
+  const dir = copy(); const c = candidates.find((c) => c.candidateId === 'wikidata-mismatch'); if (!c) throw new Error('Missing fixture');
+  const out = evaluate(c, loadGraph(dir), { ...observation(c), claims: { claims: { P36: [{ rank: 'normal', mainsnak: { snaktype } }] } } }, passes(c), readInput(packagePaths(dir)), '2026-11-25', 'new-0001', 'fact-000001', hash);
+  expect(out.outcome).toBe('review');
+  expect(out.faults.filter((f) => f.check === 'wikidata-fetch')).toEqual([{ check: 'wikidata-fetch', reason: 'Wikidata claim has no specific value', outcome: 'review' }]);
+});

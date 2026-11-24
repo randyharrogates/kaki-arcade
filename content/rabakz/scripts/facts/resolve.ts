@@ -51,14 +51,23 @@ export async function resolve(name: string | readonly string[], entities: readon
   // Wikidata answers 429 (or 503) when it wants clients to slow down: honour Retry-After
   // (seconds), else back off 5 s, 10 s, 15 s, and give up after four attempts.
   const pause = rate?.wait ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
-  let response = await client(url.href, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
-  for (let attempt = 1; attempt < 4 && (response.status === 429 || response.status === 503); attempt++) {
-    const after = Number(response.headers?.get('retry-after'));
-    await pause(Math.min(60_000, Number.isFinite(after) && after > 0 ? after * 1000 : 5000 * attempt));
-    response = await client(url.href, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+  interface SearchBody { error?: { code?: string; info?: string }; 'search-continue'?: unknown; search?: { id: string; label?: string; description?: string; aliases?: string[]; match?: { type: string; text: string } }[] }
+  let data: SearchBody = {};
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const response = await client(url.href, { redirect: 'manual', headers: { 'User-Agent': USER_AGENT } });
+    const httpLimited = response.status === 429 || response.status === 503;
+    data = response.ok && !httpLimited && !(response.status !== undefined && response.status >= 300 && response.status < 400) ? await response.json() as SearchBody : {};
+    const error = data.error;
+    const bodyLimited = error && (['ratelimited', 'maxlag'].includes(error.code ?? '') || /rate[ -]?limit/i.test(error.info ?? ''));
+    if ((httpLimited || bodyLimited) && attempt < 4) {
+      const after = Number(response.headers?.get('retry-after'));
+      await pause(Math.min(60_000, Number.isFinite(after) && after > 0 ? after * 1000 : 5000 * attempt));
+      continue;
+    }
+    if (!response.ok || (response.status !== undefined && response.status >= 300 && response.status < 400)) throw new Error('Wikidata search failed');
+    if (error) throw new Error(`Wikidata search failed: ${error.code ?? 'unknown'}: ${error.info ?? ''}`);
+    break;
   }
-  if (!response.ok || (response.status !== undefined && response.status >= 300 && response.status < 400)) throw new Error('Wikidata search failed');
-  const data = await response.json() as { 'search-continue'?: unknown; search?: { id: string; label?: string; description?: string; aliases?: string[]; match?: { type: string; text: string } }[] };
   if (!Array.isArray(data.search)) throw new Error('Malformed Wikidata search response');
   const candidates = data.search.map((e) => ({ id: `wd:${e.id}`, label: e.label ?? e.id, description: e.description ?? '', exactLabel: promptKey(e.label ?? '') === promptKey(name), exactAlias: [...(e.aliases ?? []), ...(e.match?.type === 'alias' ? [e.match.text] : [])].some((a) => promptKey(a) === promptKey(name)) }));
   const labels = candidates.filter((e) => e.exactLabel); const matches = labels.length ? labels : candidates.filter((e) => e.exactAlias);
