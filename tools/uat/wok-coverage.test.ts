@@ -147,3 +147,90 @@ it('TR-001 rejects an old neutral snapshot while a walking release is still in f
   const after = await read();
   expect(Math.hypot(after.x - goal.x, after.y - goal.y)).toBeLessThanOrEqual(0.2);
 });
+
+it('TR-021 fixture reference geometry equals production for every fixture target and crew size', async () => {
+  const { fixturePlaqueReference } = await import('./wok-coverage');
+  const { targetPlaque } = await import('../../games/tabao-rush/host/target-highlight');
+  const { stationLabel } = await import('../../games/tabao-rush/src/rules/route');
+  const { PLAQUE_Y } = await import('../../games/tabao-rush/host/plaque-layout');
+  const { FULL_KITCHEN, FIRST_KITCHEN } = await import('../../games/tabao-rush/src/levels/catalogue');
+  for (const count of [1, 2, 8]) for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {
+    const level = compileLevel(definition);
+    const tile = level.tiles.findIndex((t, at) => t.kind === 'station' && !!targetPlaque(level, at, false));
+    expect(tile, `fixture crew ${String(count)}`).toBeGreaterThanOrEqual(0);
+    for (const [at] of level.tiles.entries()) {
+      const word = stationLabel(level, at); if (!word) continue;
+      for (const versus of [false, true]) {
+        const reference = fixturePlaqueReference(level, at, word, versus);
+        expect(reference.plaque).toEqual(targetPlaque(level, at, versus));
+        expect(reference.height).toBe(reference.plaque.height);
+        expect(reference.textTop + reference.plaque.top).toBe(PLAQUE_Y);
+        expect(reference.width).toBe(120);
+      }
+    }
+  }
+});
+
+it.each([6, 7, 8])('TR-001 old reading order accepts before %s queued walking ticks arrive', async queuedTicks => {
+  const { moveCooks } = await import('../../games/tabao-rush/src/rules/movement');
+  const { createTick } = await import('../../packages/platform/src/index');
+  const { walkPoints } = await import('./walk');
+  const definition = LEVELS[0]; if (!definition) throw Error('Level 1');
+  const level = compileLevel(definition), goal = { x: 3.5, y: 2.5 };
+  let cooks: Parameters<typeof moveCooks>[1] = [{ ...goal, id: 'p1', vx: 0, vy: 0, facing: 0, targetTile: null }];
+  let pending = 0;
+  const phone = {
+    locator: (selector: string) => selector.includes('.ka-stick') ? { boundingBox: () => Promise.resolve({ x: 0, y: 0, width: 178, height: 178 }) } : { count: () => Promise.resolve(0) },
+    mouse: { move: () => Promise.resolve(), down: () => Promise.resolve(), up: () => { pending = 3; return Promise.resolve(); } },
+  } as unknown as Page;
+  const held = createTick({ frames: new Map([['p1', { axes: [1, 0, 0, 0] as const, held: 0, pressed: 0, released: 0, age: 0, seq: 1 }]]) });
+  const read = () => {
+    if (pending > 0 && --pending === 0) {
+      for (let tick = 0; tick < queuedTicks; tick++) cooks = moveCooks(level, cooks, held, tick);
+      cooks = moveCooks(level, cooks, createTick(), queuedTicks);
+    }
+    const cook = cooks[0]; if (!cook) throw Error('Cook');
+    return Promise.resolve(cook);
+  };
+  // Reproduce the old order: walk/release, accept the first neutral publication,
+  // then measure. Both reads can predate the final held packets reaching the host.
+  await walkPoints(phone, read, [goal], 0.2);
+  expect((await read()).vx).toBe(0);
+  const accepted = await read();
+  expect(Math.hypot(accepted.x - goal.x, accepted.y - goal.y)).toBe(0);
+  const eventual = await read();
+  const drift = Math.hypot(eventual.x - goal.x, eventual.y - goal.y);
+  expect(drift).toBeCloseTo(queuedTicks * 0.05, 12);
+  expect(drift).toBeGreaterThanOrEqual(0.28);
+  expect(drift).toBeLessThanOrEqual(0.44);
+  expect(drift).toBeGreaterThan(0.2);
+});
+
+it('TR-021 counts native canvas pixels once at kitchen and screenshot scales', async () => {
+  const { nativeFramePixels } = await import('./wok-coverage');
+  const texels = [{ x: 0.5, y: 0.5 }, { x: 1.5, y: 0.5 }];
+  for (const [fit, expected] of [[0.5, 1], [1, 2], [2, 8]] as const) {
+    const points = nativeFramePixels([...texels, ...texels], 10.25, 20.25, fit, 0);
+    expect(points).toHaveLength(expected);
+    expect(new Set(points.map(p => `${String(p.x)},${String(p.y)}`)).size).toBe(expected);
+    // CSS 2x presents each sample as four screenshot pixels, still one native pixel.
+    for (const css of [1, 2]) expect(new Set(points.map(p => `${String(p.x * css)},${String(p.y * css)}`)).size).toBe(expected);
+  }
+});
+
+it('TR-001/TR-020 waits for three neutral input observations while passive motion is still reported', async () => {
+  const { settledWalk } = await import('../../uat/slices/T-19-wok-coverage.mjs');
+  const goal = { x: 3.5, y: 2.5 }; let samples = 0, releases = 0;
+  const phone = {
+    locator: (selector: string) => selector.includes('.ka-stick') ? { boundingBox: () => Promise.resolve({ x: 0, y: 0, width: 178, height: 178 }) } : { count: () => Promise.resolve(0) },
+    mouse: { move: () => Promise.resolve(), down: () => Promise.resolve(), up: () => { releases++; return Promise.resolve(); } },
+  } as unknown as Page;
+  const h = { note: () => undefined, until: async (predicate: () => Promise<boolean>) => {
+    for (let i = 0; i < 20; i++) if (await predicate()) return;
+    throw Error('Input release not acknowledged');
+  } } as unknown as Harness;
+  const read = () => Promise.resolve({ ...goal, id: 'p1', vx: 0.01, vy: 0, facing: 0 as const, targetTile: null });
+  await settledWalk(h, phone, read, [goal], () => Promise.resolve(++samples >= 3));
+  expect(samples).toBe(5); // two pending observations, then the unchanged three neutral observations
+  expect(releases).toBe(1);
+});

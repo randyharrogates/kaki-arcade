@@ -1,0 +1,98 @@
+[
+  {
+    "candidate": 1,
+    "back": 0.48,
+    "duration": 60,
+    "exit": 1,
+    "dishes": [
+      [
+        4,
+        10
+      ],
+      [
+        8,
+        8
+      ]
+    ]
+  },
+  {
+    "candidate": 2,
+    "back": 0.64,
+    "duration": 60,
+    "exit": 1,
+    "dishes": [
+      [
+        4,
+        9
+      ],
+      [
+        8,
+        8
+      ]
+    ]
+  },
+  {
+    "candidate": 3,
+    "back": 0.8,
+    "duration": 60,
+    "exit": 1,
+    "dishes": [
+      [
+        4,
+        10
+      ],
+      [
+        8,
+        8
+      ]
+    ]
+  },
+  {
+    "candidate": 4,
+    "back": 1,
+    "duration": 60,
+    "exit": 1,
+    "dishes": [
+      [
+        4,
+        10
+      ],
+      [
+        8,
+        9
+      ]
+    ]
+  },
+  {
+    "candidate": 5,
+    "back": 0.24,
+    "duration": 60,
+    "exit": 1,
+    "dishes": [
+      [
+        4,
+        10
+      ],
+      [
+        8,
+        9
+      ]
+    ]
+  },
+  {
+    "candidate": 6,
+    "back": 0.16,
+    "duration": 30,
+    "exit": 1,
+    "dishes": [
+      [
+        4,
+        11
+      ],
+      [
+        8,
+        10
+      ]
+    ]
+  }
+]

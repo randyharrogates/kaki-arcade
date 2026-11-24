@@ -39,7 +39,9 @@ function initial(count = 1): TabaoState {
 }
 function aim(state: TabaoState, tile: number, id = 'p0'): TabaoState {
   return { ...state, cooks: state.cooks.map((c) => c.id === id ? { ...c, targetTile: tile,
-    x: tile % 14 + 0.5, y: Math.floor(tile / 14) + 1.5, facing: 6 } : c) };
+    // D-498: fixture re-aiming changes input aim as well as the body pose.
+    x: tile % 14 + 0.5, y: Math.floor(tile / 14) + 1.5, facing: 6,
+    ...(c.traffic ? { traffic: { ...c.traffic, aim: 6 as const } } : {}) } : c) };
 }
 function hand(state: TabaoState, kind: Item['kind'], ingredient?: string, id = 'p0'): TabaoState {
   const target = state.cooks.find((c) => c.id === id)?.targetTile;

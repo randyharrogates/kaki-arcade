@@ -5,7 +5,7 @@ import { clearOfWalls } from './level';
 import {
   DASH_DISTANCE, DASH_COOLDOWN, MIN_SEPARATION, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED,
 } from './state';
-import type { Cook, Level } from './state';
+import type { Cook, Level, Participant, Traffic } from './state';
 import { facingFor, targetTile } from './target';
 
 // Fully overwritten on every call, never retained in state. No per-step scratch allocation.
@@ -16,17 +16,35 @@ const scratch = {
 };
 const MIN_SQUARED = MIN_SEPARATION * MIN_SEPARATION;
 const SIDESTEP = WALK_SPEED / STEPS_PER_SECOND;
-/** TR-022: serialisable jam history, private to movement and omitted from the public cook view. */
-interface Traffic { readonly blocked: number; readonly until: number; readonly x: number; readonly y: number; readonly back: number }
-type TrafficCook = Cook & { readonly traffic?: Traffic };
+const LANE_LOOK_AHEAD = [0.5, 1, 2, 4] as const;
 const TRAFFIC_STALL_STEPS = STEPS_PER_SECOND;
-const TRAFFIC_YIELD_STEPS = STEPS_PER_SECOND;
+
+const collisionLayouts = new WeakMap<Level, string>();
+/** Exact immutable wall layout for validating a prepared AI collision path. */
+export function collisionLayout(level: Level): string {
+  let layout = collisionLayouts.get(level);
+  if (layout === undefined) {
+    layout = `${String(level.width)},${String(level.height)}:${level.tiles.map(tile => tile.kind === 'floor' ? '1' : '0').join('')}`;
+    collisionLayouts.set(level, layout);
+  }
+  return layout;
+}
+
+/** Collision paths live only within the step which selected the bot input. */
+function savedTraffic(traffic: Traffic | undefined): Traffic | undefined {
+  if (!traffic) return undefined;
+  return { blocked: traffic.blocked, until: traffic.until, back: traffic.back, x: traffic.x, y: traffic.y,
+    ...(traffic.aim === undefined ? {} : { aim: traffic.aim }),
+    ...(traffic.intentX === undefined ? {} : { intentX: traffic.intentX }),
+    ...(traffic.intentY === undefined ? {} : { intentY: traffic.intentY }),
+    ...(traffic.slide === undefined ? {} : { slide: traffic.slide }) };
+}
 
 /** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
 function clearSweep(
   level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number,
 ): 'wall' | 'cook' | null {
-  if (!clearOfWalls(level, x + dx, y + dy)) return 'wall';
+  if (!clearOfWalls(level, x + dx, y + dy) || !clearOfWalls(level, x + dx, y) || !clearOfWalls(level, x, y + dy)) return 'wall';
   const lengthSquared = dx * dx + dy * dy;
   if (lengthSquared === 0) return null;
   for (let j = 0; j < count; j += 1) {
@@ -69,6 +87,25 @@ function axisMove(level: Level, i: number, count: number, amount: number, axis: 
   return blockedBy;
 }
 
+/** Sweep a vector as one segment so a clipped side-step remains perpendicular. */
+function vectorMove(level: Level, i: number, count: number, dx: number, dy: number, stickX = 0, stickY = 0): void {
+  const x = scratch.x[i] ?? 0, y = scratch.y[i] ?? 0;
+  const laneX = Math.abs(stickX) >= Math.abs(stickY) ? Math.sign(stickX) : 0;
+  const laneY = Math.abs(stickY) > Math.abs(stickX) ? Math.sign(stickY) : 0;
+  const laneSafe = (fraction: number) => stickX === 0 && stickY === 0 || LANE_LOOK_AHEAD.every(ahead =>
+    !clearOfWalls(level, x + laneX * ahead, y + laneY * ahead) ||
+    clearOfWalls(level, x + laneX * ahead + dx * fraction, y + laneY * ahead + dy * fraction));
+  let low = 0, high = 1;
+  if (clearSweep(level, i, count, x, y, dx, dy) === null && laneSafe(1)) low = 1;
+  else for (let n = 0; n < 16; n++) {
+    const middle = (low + high) / 2;
+    if (clearSweep(level, i, count, x, y, dx * middle, dy * middle) === null && laneSafe(middle)) low = middle;
+    else high = middle;
+  }
+  scratch.x[i] = x + dx * low;
+  scratch.y[i] = y + dy * low;
+}
+
 function separate(level: Level, i: number, count: number, vx: number, vy: number): void {
   let pushX = 0;
   let pushY = 0;
@@ -93,7 +130,7 @@ function separate(level: Level, i: number, count: number, vx: number, vy: number
   axisMove(level, i, count, Math.max(-SOFT_PUSH, Math.min(SOFT_PUSH, pushY)), 'y');
 }
 
-function moveCook(level: Level, cooks: readonly Cook[], i: number, inputs: StepInputs, tick: number): Cook {
+function moveCook(level: Level, cooks: readonly Cook[], i: number, inputs: StepInputs, tick: number, automaticLanes: boolean): Cook {
   const cook = cooks[i];
   if (cook === undefined) throw new Error('Missing cook');
   const frame = inputs.frames.get(cook.id);
@@ -106,88 +143,112 @@ function moveCook(level: Level, cooks: readonly Cook[], i: number, inputs: StepI
   const vx = x * WALK_SPEED;
   const vy = y * WALK_SPEED;
   const dash = frame && wasPressed(frame, BUTTON.FACE_LEFT) && tick >= (cook.dashReadyAt ?? 0);
-  const facing = x === 0 && y === 0 ? cook.facing : facingFor(x, y, cook.vx !== 0 || cook.vy !== 0 ? cook.facing : undefined);
+  const priorIntent = cook.traffic;
+  const heldBefore = priorIntent ? (priorIntent.intentX ?? priorIntent.x) !== 0 || (priorIntent.intentY ?? priorIntent.y) !== 0 : cook.vx !== 0 || cook.vy !== 0;
+  const aim = priorIntent?.aim ?? cook.facing;
+  const facing = x === 0 && y === 0 ? aim : facingFor(x, y, heldBefore ? aim : undefined);
   const startX = scratch.x[i] ?? 0;
   const startY = scratch.y[i] ?? 0;
-  const previousTraffic = (cook as TrafficCook).traffic;
-  // Wait for sustained blocked progress before giving way. Followers inherit the
-  // same deadline and retreat faster, opening room behind the front cook.
-  let crossTraffic = false, givingWayAhead = false;
-  let queueBack = SOFT_PUSH, queueUntil = 0;
-  let movingCrowd = 1, movingContact = 1;
-  if (magnitude > STICK_DEAD_ZONE) for (const other of cooks) {
-    if (other.id === cook.id) continue;
-    const dx = other.x - cook.x, dy = other.y - cook.y;
-    const otherFrame = inputs.frames.get(other.id);
-    const direction = x * (otherFrame?.axes[0] ?? 0) + y * (otherFrame?.axes[1] ?? 0);
-    const otherSpeed = (otherFrame?.axes[0] ?? 0) ** 2 + (otherFrame?.axes[1] ?? 0) ** 2;
-    if (dx * dx + dy * dy < 4 && otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE) movingCrowd++;
-    if (dx * dx + dy * dy >= SOFT_SEPARATION * SOFT_SEPARATION) continue;
-    if (otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE) movingContact++;
-    const aligned = direction > 0 && direction * direction >= magnitude * magnitude * otherSpeed * 0.5;
-    if (otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE && !aligned) crossTraffic = true;
-    const otherTraffic = (other as TrafficCook).traffic;
-    if (aligned && dx * x + dy * y > 0 && otherTraffic && otherTraffic.until > tick) {
-      givingWayAhead = true;
-      queueBack = Math.max(queueBack, Math.min(SIDESTEP, otherTraffic.back + SOFT_PUSH));
-      queueUntil = Math.max(queueUntil, otherTraffic.until);
+  const previousTraffic = cook.traffic;
+  const prepared = cook.traffic;
+  const planned = !automaticLanes && prepared?.preparedAt === tick && prepared.stick?.[0] === x && prepared.stick[1] === y && prepared.dash === !!dash
+    ? prepared.path : undefined;
+  let manualBlocked = false;
+  if (planned) {
+    const obstacles = cook.traffic?.obstacles;
+    const unchanged = cook.traffic?.collision === collisionLayout(level) && obstacles?.length === cooks.length && obstacles.every((point, j) => point.x === scratch.x[j] && point.y === scratch.y[j]);
+    if (unchanged) {
+      // The AI swept this path against precisely these positions this step.
+      // Reuse that result without rounding a contact a second time.
+      const end = planned.at(-1); scratch.x[i] = end?.x ?? startX; scratch.y[i] = end?.y ?? startY;
+    } else for (const point of planned) {
+      axisMove(level, i, cooks.length, point.x - (scratch.x[i] ?? startX), 'x');
+      axisMove(level, i, cooks.length, point.y - (scratch.y[i] ?? startY), 'y');
+    }
+  } else {
+    let nearCross = false, crossApproaching = false, pressured = false, approaching = false;
+    if (automaticLanes && magnitude > STICK_DEAD_ZONE) for (const other of cooks) {
+      // Bots already select a swept give-way stick around the human path.
+      // Keep physical collision checks, but do not countersteer that human.
+      if (other.traffic?.preparedAt === tick && other.traffic.path) continue;
+      const axes = inputs.frames.get(other.id)?.axes;
+      const dx = other.x - cook.x, dy = other.y - cook.y;
+      const otherMagnitude = Math.hypot(axes?.[0] ?? 0, axes?.[1] ?? 0);
+      const cross = other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE &&
+        x * (axes?.[0] ?? 0) + y * (axes?.[1] ?? 0) < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
+      if (other.id !== cook.id && dx * dx + dy * dy < (MIN_SEPARATION + 0.16) ** 2) pressured = true;
+      if (cross && dx * dx + dy * dy < 16 && Math.abs(dx * y - dy * x) < magnitude * (MIN_SEPARATION + 0.04)) crossApproaching = true;
+      if (other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && dx * dx + dy * dy <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
+      approaching ||= other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && dx * dx + dy * dy < 16;
+    }
+    const stepX = vx / STEPS_PER_SECOND, stepY = vy / STEPS_PER_SECOND;
+    const sideX = magnitude > STICK_DEAD_ZONE ? -y / magnitude * SIDESTEP * 0.14 : 0;
+    const sideY = magnitude > STICK_DEAD_ZONE ? x / magnitude * SIDESTEP * 0.14 : 0;
+    const combinedLength = Math.hypot(stepX + sideX, stepY + sideY);
+    const combinedScale = Math.min(1, SIDESTEP / combinedLength);
+    const combinedX = (stepX + sideX) * combinedScale, combinedY = (stepY + sideY) * combinedScale;
+    const wallBlocked = automaticLanes && clearSweep(level, i, cooks.length, startX, startY, Math.abs(x) >= Math.abs(y) ? stepX : 0, Math.abs(y) > Math.abs(x) ? stepY : 0) === 'wall';
+    if (wallBlocked) nearCross = false;
+    const yielding = !wallBlocked && pressured && crossApproaching;
+    if (yielding) vectorMove(level, i, cooks.length, -y / magnitude * SIDESTEP, x / magnitude * SIDESTEP, x / magnitude, y / magnitude);
+    const yielded = Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY) > SIDESTEP * 0.25;
+    if (yielding && !yielded) { scratch.x[i] = startX; scratch.y[i] = startY; }
+    const laneX = Math.abs(x) >= Math.abs(y) ? Math.sign(x) : 0;
+    const laneY = Math.abs(y) > Math.abs(x) ? Math.sign(y) : 0;
+    const laneSafe = approaching && LANE_LOOK_AHEAD.every(ahead => !clearOfWalls(level, startX + laneX * ahead, startY + laneY * ahead) ||
+      clearOfWalls(level, startX + laneX * ahead + sideX, startY + laneY * ahead + sideY));
+    const combined = laneSafe && !yielding && approaching && !nearCross && clearSweep(level, i, cooks.length, startX, startY, combinedX, combinedY) === null;
+    if (combined) vectorMove(level, i, cooks.length, combinedX, combinedY);
+    const heldAtLane = nearCross;
+    const blockedX = yielded ? 'cook' : heldAtLane ? 'cook' : combined ? null : axisMove(level, i, cooks.length, stepX, 'x');
+    const blockedY = yielded ? 'cook' : heldAtLane ? 'cook' : combined ? null : axisMove(level, i, cooks.length, stepY, 'y');
+    const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
+    const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
+    manualBlocked = dominantBlock === 'cook';
+    if (automaticLanes && dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE && forward < magnitude * magnitude * SIDESTEP * 0.25) {
+      const side = Math.max(0, SIDESTEP - Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY));
+      const beforeX = scratch.x[i] ?? 0, beforeY = scratch.y[i] ?? 0;
+      vectorMove(level, i, cooks.length, -y / magnitude * side, x / magnitude * side, crossApproaching ? x / magnitude : 0, crossApproaching ? y / magnitude : 0);
+      if (previousTraffic && previousTraffic.blocked >= TRAFFIC_STALL_STEPS &&
+          Math.hypot((scratch.x[i] ?? 0) - beforeX, (scratch.y[i] ?? 0) - beforeY) < side * 0.25) {
+        scratch.x[i] = beforeX; scratch.y[i] = beforeY;
+        vectorMove(level, i, cooks.length, y / magnitude * side, -x / magnitude * side);
+      }
+    }
+    if (dash) {
+      // Small swept segments reuse walk collision checks, including other cooks.
+      const angle = facing * Math.PI / 4;
+      const length = Math.hypot(x, y);
+      const dx = (length ? x / length : Math.cos(angle)) * DASH_DISTANCE / 20;
+      const dy = (length ? y / length : Math.sin(angle)) * DASH_DISTANCE / 20;
+      for (let segment = 0; segment < 20; segment++) {
+        axisMove(level, i, cooks.length, dx, 'x');
+        axisMove(level, i, cooks.length, dy, 'y');
+      }
+    }
+    if (automaticLanes && magnitude <= STICK_DEAD_ZONE) separate(level, i, cooks.length, vx, vy);
+  }
+  if (magnitude > STICK_DEAD_ZONE) {
+    const dx = (scratch.x[i] ?? 0) - startX, dy = (scratch.y[i] ?? 0) - startY;
+    if (dx * x + dy * y < -1e-12) {
+      scratch.x[i] = startX; scratch.y[i] = startY;
     }
   }
-  const recovering = previousTraffic !== undefined && tick < previousTraffic.until &&
-    (crossTraffic || givingWayAhead) && cook.targetTile === null && magnitude > STICK_DEAD_ZONE && x * previousTraffic.x + y * previousTraffic.y > 0 &&
-    !dash;
-  const recoveryBack = Math.max(previousTraffic?.back ?? SOFT_PUSH, queueBack);
-  const blockedX = axisMove(level, i, cooks.length, recovering ? -previousTraffic.x * recoveryBack : vx / STEPS_PER_SECOND, 'x');
-  const blockedY = axisMove(level, i, cooks.length, recovering ? -previousTraffic.y * recoveryBack : vy / STEPS_PER_SECOND, 'y');
-  const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
-  const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
-  if (recovering || (dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE &&
-      forward < (x * x + y * y) * SIDESTEP * 0.25)) {
-    // Right-hand passing: opposite sticks yield opposite lateral directions.
-    // Cook contact on the dominant axis permits passing while leaning on a wall;
-    // each lateral sweep still stops at walls. Solo cooks are never steered.
-    const sideX = recovering ? previousTraffic.x : x, sideY = recovering ? previousTraffic.y : y;
-    const side = recovering ? Math.max(0, SIDESTEP - Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY)) : SIDESTEP;
-    const beforeSideX = scratch.x[i] ?? 0, beforeSideY = scratch.y[i] ?? 0;
-    axisMove(level, i, cooks.length, -sideY * side, 'x');
-    axisMove(level, i, cooks.length, sideX * side, 'y');
-    if (recovering && givingWayAhead && Math.hypot((scratch.x[i] ?? 0) - beforeSideX, (scratch.y[i] ?? 0) - beforeSideY) < side * 0.25) {
-      axisMove(level, i, cooks.length, sideY * side, 'x');
-      axisMove(level, i, cooks.length, -sideX * side, 'y');
-    }
-  }
-  if (dash) {
-    // Small swept segments reuse walk collision checks, including other cooks.
-    const angle = facing * Math.PI / 4;
-    const length = Math.hypot(x, y);
-    const dx = (length ? x / length : Math.cos(angle)) * DASH_DISTANCE / 20;
-    const dy = (length ? y / length : Math.sin(angle)) * DASH_DISTANCE / 20;
-    for (let segment = 0; segment < 20; segment++) {
-      axisMove(level, i, cooks.length, dx, 'x');
-      axisMove(level, i, cooks.length, dy, 'y');
-    }
-  }
-  separate(level, i, cooks.length, vx, vy);
-  const nextX = scratch.x[i] ?? 0;
-  const nextY = scratch.y[i] ?? 0;
-  const target = targetTile(level, nextX, nextY, facing);
-  // Three cooks can still form a triangular jam inside a one-tile throat.
-  // Elsewhere retain the existing passing rule until a larger queue is blocked.
-  const narrow = magnitude > STICK_DEAD_ZONE &&
-    !clearOfWalls(level, cook.x - y / magnitude * 0.8, cook.y + x / magnitude * 0.8) &&
-    !clearOfWalls(level, cook.x + y / magnitude * 0.8, cook.y - x / magnitude * 0.8);
-  let traffic: Traffic | undefined;
-  if (recovering) traffic = recoveryBack === previousTraffic.back ? previousTraffic : { ...previousTraffic, back: recoveryBack };
-  else if (!dash && (movingCrowd >= 4 || movingContact >= 3 && narrow) && (crossTraffic || givingWayAhead) && magnitude > STICK_DEAD_ZONE && target === null && (blockedX === 'cook' || blockedY === 'cook') &&
-      (nextX - startX) * x + (nextY - startY) * y < magnitude * magnitude * SIDESTEP * 0.1) {
-    const blocked = (previousTraffic?.blocked ?? 0) + 1;
-    traffic = blocked >= TRAFFIC_STALL_STEPS || givingWayAhead
-      ? { blocked: 0, until: givingWayAhead ? queueUntil : tick + 1 + TRAFFIC_YIELD_STEPS, x: x / magnitude, y: y / magnitude, back: queueBack }
-      : { blocked, until: 0, x: 0, y: 0, back: 0 };
-  }
-  if (!dash && nextX === cook.x && nextY === cook.y && vx === cook.vx && vy === cook.vy &&
-      facing === cook.facing && target === cook.targetTile && traffic === previousTraffic) return cook;
-  const next: Cook & { traffic?: Traffic } = { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY, vx, vy, facing, targetTile: target };
+  const nextX = scratch.x[i] ?? 0, nextY = scratch.y[i] ?? 0;
+  const actualVx = nextX === startX + vx / STEPS_PER_SECOND ? vx : (nextX - startX) * STEPS_PER_SECOND;
+  const actualVy = nextY === startY + vy / STEPS_PER_SECOND ? vy : (nextY - startY) * STEPS_PER_SECOND;
+  const actualFacing = actualVx === 0 && actualVy === 0 ? facing : facingFor(actualVx, actualVy, cook.vx !== 0 || cook.vy !== 0 ? cook.facing : undefined);
+  const target = targetTile(level, nextX, nextY, !automaticLanes ? cook.traffic?.aim ?? facing : facing);
+  const traffic: Traffic | undefined = !automaticLanes ? savedTraffic(previousTraffic) : magnitude > STICK_DEAD_ZONE
+    ? { blocked: manualBlocked ? (previousTraffic?.blocked ?? 0) + 1 : 0,
+      until: 0, back: 0, x, y, intentX: x, intentY: y, aim: facing }
+    : previousTraffic?.aim !== undefined || nextX !== startX || nextY !== startY
+      ? previousTraffic?.intentX === 0 && previousTraffic.intentY === 0 && previousTraffic.aim === facing
+        ? previousTraffic : { blocked: 0, until: 0, back: 0, x: 0, y: 0, intentX: 0, intentY: 0, aim: facing }
+      : undefined;
+  if (!dash && nextX === cook.x && nextY === cook.y && actualVx === cook.vx && actualVy === cook.vy &&
+      actualFacing === cook.facing && target === cook.targetTile && traffic === previousTraffic) return cook;
+  const next: Cook & { traffic?: Traffic } = { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY, vx: actualVx, vy: actualVy, facing: actualFacing, targetTile: target };
   if (traffic) next.traffic = traffic;
   else delete next.traffic;
   return next;
@@ -195,6 +256,7 @@ function moveCook(level: Level, cooks: readonly Cook[], i: number, inputs: StepI
 
 export function moveCooks(
   level: Level, cooks: readonly Cook[], inputs: StepInputs, tick: number,
+  participants?: readonly Pick<Participant, 'id' | 'bot'>[],
 ): readonly Cook[] {
   if (cooks.length > scratch.x.length) throw new Error('Movement supports at most 8 cooks');
   for (let i = 0; i < cooks.length; i += 1) {
@@ -205,7 +267,7 @@ export function moveCooks(
   // Rotate priority each step; array/frame insertion order never decides traffic priority.
   for (let offset = 0; offset < cooks.length; offset += 1) {
     const i = (tick + offset) % cooks.length;
-    const next = moveCook(level, cooks, i, inputs, tick);
+    const next = moveCook(level, cooks, i, inputs, tick, !participants?.find(p => p.id === cooks[i]?.id)?.bot);
     if (next !== cooks[i]) {
       changed ??= cooks.slice();
       changed[i] = next;

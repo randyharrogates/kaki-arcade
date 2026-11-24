@@ -1,6 +1,9 @@
+import { kitchenFit } from '../../games/tabao-rush/host/content-bounds';
+import { plaqueNameLayout } from '../../games/tabao-rush/host/text';
+import { PLAQUE_Y } from '../../games/tabao-rush/host/plaque-layout';
 import { floorRoute } from './walk';
 import { Admission } from '../../apps/signal/src/core/admission';
-import type { View } from '../../games/tabao-rush/host/model';
+import { TILE, type View } from '../../games/tabao-rush/host/model';
 
 /** TR-010/TR-050: a live trolley may move or wait for a cook indefinitely.
  * Route outside its whole authored sweep, rather than waiting on its current tile. */
@@ -42,4 +45,30 @@ export function corridorWaypoint(level: View['level'], cook: { x: number; y: num
   if (Math.floor(cook.y) === Math.floor(at / w)) point.y = Math.max(Math.floor(cook.y) + 0.21, Math.min(Math.floor(cook.y) + 0.79, cook.y));
   else if (Math.floor(cook.x) === at % w) point.x = Math.max(Math.floor(cook.x) + 0.21, Math.min(Math.floor(cook.x) + 0.79, cook.x));
   return point;
+}
+
+/** TR-021: source raster geometry for the fixture's production plaque text. */
+export function fixturePlaqueReference(level: View['level'], tile: number, word: string, versus = false) {
+  const fit = kitchenFit(level.width, level.height, versus).scale;
+  const layout = plaqueNameLayout(level, tile, word, fit);
+  const plaque = { top: PLAQUE_Y + layout.top, height: layout.height };
+  return { fit, plaque, width: TILE, height: plaque.height, textTop: PLAQUE_Y - plaque.top };
+}
+
+/** TR-021: enumerate native canvas pixel centres once, before CSS scaling.
+ * Prepared texels may collapse under kitchenFit; screenshot upscaling creates
+ * no additional native samples. */
+export function nativeFramePixels(points: readonly { x: number; y: number }[], x: number, y: number, scale: number, top: number) {
+  if (!points.length) return [];
+  const texels = new Set(points.map(p => `${String(Math.floor(p.x))},${String(Math.floor(p.y))}`));
+  const left = Math.floor(x + Math.min(...points.map(p => p.x - 0.5)) * scale);
+  const right = Math.ceil(x + Math.max(...points.map(p => p.x + 0.5)) * scale);
+  const upper = Math.floor(y + (Math.min(...points.map(p => p.y - 0.5)) - top) * scale);
+  const lower = Math.ceil(y + (Math.max(...points.map(p => p.y + 0.5)) - top) * scale);
+  const native: { x: number; y: number }[] = [];
+  for (let py = upper; py < lower; py++) for (let px = left; px < right; px++) {
+    const tx = Math.floor((px + 0.5 - x) / scale), ty = Math.floor((py + 0.5 - y) / scale + top);
+    if (texels.has(`${String(tx)},${String(ty)}`)) native.push({ x: px + 0.5, y: py + 0.5 });
+  }
+  return native;
 }
