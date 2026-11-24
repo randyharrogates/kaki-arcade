@@ -138,6 +138,7 @@ function MirrorProblem({ text, warning }: { text: string; warning: boolean }) {
       old.removeAttribute('role'); old.setAttribute('aria-hidden', 'true');
       old.classList.add('setup-problem-outgoing');
       el.parentElement?.append(old);
+      // reduced-motion: this effect returns on reducedMotion() in the enclosing useLayoutEffect.
       outgoing = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exitDuration('base'), easing: easing.inOut, fill: 'forwards' });
       outgoing.onfinish = () => { old.remove(); };
     }

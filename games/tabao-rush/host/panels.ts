@@ -417,6 +417,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       let used=0;
       for(let li=0;li<station.layers.length;li++){
         const id=station.layers[li];if(!id)continue;
+        // reduced-motion: reduced argument from screen motion.matches selects reducedSmoke instead of timed frames.
         const packed=id===smokeAnimation?.frames?.[0]?(reduced?reducedSmoke:smokeFrames[Math.floor(nowTick/60*smokeAnimation.fps)%smokeFrames.length]):assets.frames.get(id==='station-cue-working'&&station.cells===8?'station-cue-done':id);
         drawStationSprite(station,packed,used++);
         if(id==='station-progress-track')for(let ci=0;ci<station.cells;ci++)drawStationSprite(station,cellFrames[ci],used++);

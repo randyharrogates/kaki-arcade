@@ -89,6 +89,7 @@ function demoSet(reduced: boolean): DemoSet {
   const total = countUpDuration(r);
   const frames = Math.ceil(total / FRAME_MS);
   const values: number[] = [];
+  // reduced-motion: demoSet reduced flag comes from specimen matchMedia; countUpAt receives r={reduced}.
   for (let i = 0; i <= frames; i += 1) values.push(countUpAt(SCORE_FROM, SCORE_TO, i * FRAME_MS, r));
   return {
     steps: {

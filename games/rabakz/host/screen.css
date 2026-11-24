@@ -170,6 +170,7 @@
 
 /* Reserve the attribution row before reveal so the photograph never resizes. */
 .rz-photo-credit-row { justify-self: stretch; height: var(--ka-space-34); min-height: var(--ka-space-34); min-width: 0; overflow: hidden; }
+/* reduced-motion: same-selector reduce media immediately below disables credit animation. */
 .rz-photo-credit { line-height: var(--ka-space-34); animation: rz-credit-enter var(--rz-credit-duration, var(--ka-duration-fast)) var(--ka-ease-out); }
 @keyframes rz-credit-enter { from { opacity: 0; } to { opacity: 1; } }
 .rz-photo-credit[data-reduced] { animation: none; }

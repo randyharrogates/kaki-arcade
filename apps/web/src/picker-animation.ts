@@ -75,6 +75,7 @@ export function pickerFocusAnimation(tile: HTMLElement, content: HTMLElement | n
   if (!keyframes) return undefined;
   if (content) Object.assign(content.style, { position: 'absolute', left: '0', bottom: '0', top: 'auto',
     width: `${String(to.width)}px`, height: `${String(to.height)}px` });
+  // reduced-motion: picker-route.tsx checks its reduced media query before calling pickerFocusAnimation.
   const animation = tile.animate(keyframes, options);
   focusOwners.set(tile, animation);
   const clear = () => {

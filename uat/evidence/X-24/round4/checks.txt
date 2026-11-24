@@ -1,0 +1,20 @@
+X-24 round 4 — NFR-A11Y, TR-033, TR-036; D-487.
+Backup: /tmp/claude-502-x24-r4-pre/ (all initial changed files and additional files before editing).
+No git operations, browser, DOM tests or UAT.
+Explicit Node test list: tests-list.txt (30 files, VITEST_MAX_WORKERS=2).
+Grep evidence: importers-final.log and menu-importers-final.log.
+The list retains round 3's changed-file/importer coverage and adds Overlap, overlap-order and tv-selection-focus.
+Excluded: all *.dom.test.ts; apps/web/src/layout-fixtures.test.ts launches Chromium and is reserved for the integrator.
+
+Final commands and exit codes:
+VITEST_MAX_WORKERS=2 pnpm exec vitest run $(cat uat/evidence/X-24/round4/tests-list.txt) — tests-final.log, exit_code=0; 30 files, 647 tests.
+pnpm exec tsc -b — tsc-final.log, exit_code=0.
+pnpm exec tsc -b tsconfig.build.json — tsc-build-final.log, exit_code=0.
+pnpm exec eslint $(cat uat/evidence/X-24/round4/eslint-list.txt) --max-warnings 0 — eslint-final.log, exit_code=0.
+pnpm lint:design — design-final.log, exit_code=0.
+Final logs contain exit_code. ESLint was rerun after adding braces to its flagged void callback; only comments/formatting changed in menu-focus after the tests. No runtime behaviour changed after final tests/typechecks.
+
+Development: timing-before.log=0; guard-initial.log=1; guard-second.log=1; guard-third.log=1; targeted-initial.log=0; eslint-initial.log=1.
+Failures retained show the newly detected existing effects and the ESLint shorthand callback finding.
+Timing: baseline standalone 4-test suite 738 ms (978 ms total, timing-before.log); final standalone suite 325 ms (569 ms total, timing-after-final.log), tree test 316 ms. Both use VITEST_MAX_WORKERS=2; final adds --reporter=verbose. About 56% less suite time with more fixtures; not a controlled load-36 benchmark. Baseline reporter did not separate tree timing. A standalone final measurement was needed because full-list default reporting omitted individual test durations.
+VITEST_MAX_WORKERS=2 pnpm exec vitest run tools/a11y/reduced-motion.test.ts --reporter=verbose — timing-after-final.log, exit_code=0.

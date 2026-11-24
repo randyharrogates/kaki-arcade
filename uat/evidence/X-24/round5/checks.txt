@@ -1,0 +1,17 @@
+X-24 round 5 — NFR-A11Y, TR-033; D-487.
+Backup: /tmp/claude-502-x24-r5-pre/ (97 initially changed/untracked files).
+No commit, browser, DOM tests or UAT. Local TARGET_PLAQUE_TOP copy retained.
+Explicit Node test list: tests-list.txt (30 files, VITEST_MAX_WORKERS=2).
+Coverage retains round4's changed-file/importer list, including TVSelectionFocus and menu-focus importers.
+Importer search: rg -n 'station-glow|TVSelectionFocus|menu-focus|\./screen|cook-motion|acceptance-geometry' apps/web/src games/tabao-rush/host --glob '*.test.ts' --glob '!*.dom.test.ts' --glob '!layout-fixtures.test.ts'; exit_code=0; importers-final.log.
+Excluded: all *.dom.test.ts and apps/web/src/layout-fixtures.test.ts.
+
+Final commands and exit codes:
+VITEST_MAX_WORKERS=2 pnpm exec vitest run $(cat uat/evidence/X-24/round5/tests-list.txt) — tests-final.log, exit_code=0; 30 files, 647 tests.
+pnpm exec tsc -b — tsc-final.log, exit_code=0.
+pnpm exec tsc -b tsconfig.build.json — tsc-build-final.log, exit_code=0.
+pnpm exec eslint $(cat uat/evidence/X-24/round5/eslint-list.txt) --max-warnings 0 — eslint-final.log, exit_code=0.
+pnpm lint:design — design-final.log, exit_code=0.
+Final logs contain exit_code. The sole edit after tests/typechecks/design lint was the semantics-equivalent /^Math\./.test to startsWith('Math.') required by ESLint. ESLint was rerun and passed.
+
+Development logs: tests-initial.log exit_code=1; guard-debug.log exit_code=1; guard-second.log exit_code=0; eslint-initial.log exit_code=1. Retained failures show the new fixtures finding scheduler-note exemptions, existing writes needing local notes, and the ESLint preference. Temporary diagnostic printing was removed before final checks.

@@ -824,7 +824,7 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
 it('TR-034 mounted badges clear real held compositions across every carry facing/sample',async()=>{
   const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
-  vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const media={matches:true};vi.stubGlobal('matchMedia',()=>media);vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
   const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
   const {createItemModels}=await import('./item-model'),{servedDishes}=await import('../dev/served-dishes.fixture');
@@ -850,8 +850,10 @@ it('TR-034 mounted badges clear real held compositions across every carry facing
   const bodies=manifest.atlases.filter(a=>a.set==='tabao-rush-cook-body').flatMap(a=>Object.entries(a.frames)).filter(([id])=>/^carry-walk-[a-z]+-\d+$/.test(id));
   expect(bodies).toHaveLength(64);
   const directions=['e','se','s','sw','w','nw','n','ne'];
-  for(const [id,body] of bodies)for(const item of items)for(const y of [1.5,3]){
+  for(const reduced of [false,true])for(const [id,sampledBody] of bodies)for(const item of items)for(const y of [1.5,3]){
+    media.matches=reduced;
     const [,,direction,sample]=id.split('-');
+    const body=reduced?required(frames.get(`carry-walk-${required<string>(direction)}-0`)).frame:sampledBody;
     const cook={...required(base.cooks[0]),x:3,y,vx:0,vy:0,facing:directions.indexOf(required<string>(direction)) as View['cooks'][number]['facing']};
     const tick=Number(sample),view={...base,tick,cooks:[cook],items:[item]};
     screen.update({view,width:1920,height:1080});

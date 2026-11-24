@@ -13,6 +13,7 @@ html.ka-controller-locked, .ka-controller-locked body { overflow: hidden; oversc
 .ka-controller-seat { display: grid; place-items: center; flex: none; width: var(--ka-space-34); height: var(--ka-space-34); border-radius: var(--ka-radius-pill); color: var(--ka-seat-numeral); font-weight: var(--ka-weight-bold); }
 .ka-controller-link { display: flex; justify-self: end; align-items: center; gap: var(--ka-space-5); font-size: var(--ka-phone-type-13); }
 .ka-controller-icons { display: grid; width: var(--ka-space-21); height: var(--ka-space-21); place-items: center; }
+/* reduced-motion: local reduce media below disables rotation/link animations; tokens.css zeros transition durations. */
 .ka-controller-icons span { grid-area: 1 / 1; opacity: 0; transition: opacity var(--ka-duration-fast) var(--ka-ease-in-out); }
 .ka-controller-icons span[data-active='true'] { opacity: 1; }
 .ka-controller-board { position: relative; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -23,11 +24,13 @@ html.ka-controller-locked, .ka-controller-locked body { overflow: hidden; oversc
   .ka-controller-play { display: none; }
   .ka-controller-portrait { grid-row: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ka-space-21); padding: var(--ka-space-21); text-align: center; }
   .ka-controller-portrait p { margin: 0; }
+/* reduced-motion: local reduce media below disables rotation/link animations; tokens.css zeros transition durations. */
   .ka-controller-rotate { width: var(--ka-space-55); height: var(--ka-space-89); flex: none; fill: none; stroke: var(--ka-ink); stroke-width: var(--ka-space-5); animation: ka-turn var(--ka-duration-slow) var(--ka-ease-in-out) both; }
 }
 @keyframes ka-turn { from { transform: rotate(0); } to { transform: rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) { .ka-controller-icons span { transition: none; } .ka-controller-rotate { animation: none; transform: rotate(90deg); } }
 
+/* reduced-motion: local reduce media below disables rotation/link animations; tokens.css zeros transition durations. */
 .ka-controller-badge { flex: none; display: inline-flex; align-items: center; height: var(--ka-space-34); padding-inline: var(--ka-space-8); border-radius: var(--ka-radius-pill); font-size: var(--ka-phone-type-21); font-weight: var(--ka-weight-bold); color: var(--ka-seat-numeral); animation: ka-badge-enter var(--ka-duration-fast) var(--ka-ease-out) both; }
 @keyframes ka-badge-enter { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ka-controller-badge { animation: none; } }

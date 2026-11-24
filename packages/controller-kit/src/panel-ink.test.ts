@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 const css = ['layout.css', 'buttons.css', 'stick.css', 'shell.css']
-  .map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n');
+  .map(file => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 function body(selector: string): string {
   return rules.filter(([, selectors]) => selectors?.trim().split(',').map(s => s.trim()).includes(selector))

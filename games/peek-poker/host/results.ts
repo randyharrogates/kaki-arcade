@@ -27,6 +27,7 @@ export function resultsBoard(root: HTMLElement, view: PokerPublicView, reduced: 
     const seat=document.createElement('b');seat.className='pp-seat';seat.style.background=p.colour;seat.style.color=SEAT_NUMERAL;seat.textContent=String(p.seat);
     const name=document.createElement('span');name.className='pp-name';name.textContent=p.name;name.title=p.name;
     const points=document.createElement('strong');points.textContent=String(p.score);row.append(place,seat,name,points);list.append(row);
+    // reduced-motion: reduced comes from Screen media.matches and gates this row entrance.
     if(!reduced) {const motion=enter({kind:'row',index,reduced:false});row.animate(motion.keyframes,motion.options);}
   });root.append(summary,list);updateResultBest(root,view,reduced);
 }
@@ -46,6 +47,7 @@ export function updateResultBest(root: HTMLElement, view: PokerPublicView, reduc
     // A pending entrance has not advanced yet; a missing entrance is already settled.
     const elapsed=animation ? Number(animation.currentTime ?? 0) : entrance.options.delay+entrance.options.duration;
     const delay=Math.max(0,entrance.options.delay+entrance.options.duration-elapsed);
+    // reduced-motion: enclosing !reduced branch uses the Screen media.matches preference.
     const motion=pulse({reduced:false});best.animate(motion.keyframes,{...motion.options,delay});
   }
 }
