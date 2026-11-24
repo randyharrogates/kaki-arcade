@@ -171,7 +171,7 @@ export class Harness {
     catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted() && !outer.activeStep) await this.failureShots(); if (options.independent && !this.isAborted()) { this.independentFailures.push({ step: name, error: errorMessage(error) }); return undefined; } throw error; }
     finally { this.expected = outer.expected; this.rejectStep = outer.rejectStep; this.activeStep = outer.activeStep; this.stepNotes = outer.stepNotes; this.stepStart = outer.stepStart; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
   }
-  async createRoom() {
+  async createRoom({ retryRateLimit = true }: { retryRateLimit?: boolean } = {}) {
     return this.step('Create room through host page', async () => {
       const started = performance.now();
       const websockets: { url: string; event: 'open' | 'close' | 'frameerror'; ms: number; error?: string }[] = [];
@@ -200,16 +200,23 @@ export class Harness {
       try {
         // Recognise only this endpoint's resource-load 429; a second refusal still
         // fails the step. Wait outside the request: the app's fetch has a timeout.
-        this.expectError('Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'host', roomUrl);
+        this.expectError(/^Failed to load resource: the server responded with a status of 429 \(.*\)$/, 'host', roomUrl);
+        const stopRefusedPage = async () => {
+          const before = this.expected.length;
+          this.expectError('net::ERR_ABORTED', 'host', roomUrl);
+          try { await this.host.goto('about:blank'); }
+          finally { this.expected.splice(before); }
+        };
         const code = this.host.getByLabel(/^Room code /);
         for (let attempt = 0; ; attempt++) {
           const refusal = new Promise<{ header: string | undefined }>(resolve => { refused = header => { resolve({ header }); }; });
           await this.host.goto(`${this.origin}/host`);
           const result = await Promise.race([code.waitFor({ timeout: 45000 }).then(() => null), refusal]);
           if (result === null) break;
+          if (!retryRateLimit) { await stopRefusedPage(); throw new Error('POST /rooms rate-limited; caller disabled retry'); }
           if (attempt > 0) throw new Error('POST /rooms still rate-limited after pacing retry');
           // Stop the failed page's own reconnect timers while pacing.
-          await this.host.goto('about:blank');
+          await stopRefusedPage();
           await waitForRoomRetry(result.header);
         }
         this.code = (await code.getAttribute('aria-label') ?? '').replace(/^Room code /, '').replace(/\s/g, '');
@@ -258,7 +265,7 @@ export class Harness {
   async readyAll(phones: readonly Page[], name: string | RegExp, options: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
     for (const phone of phones) await this.pressUntilPressed(phone, name, options);
   }
-  async newRoom() {
+  async newRoom(options: { retryRateLimit?: boolean } = {}) {
     const previous = this.code;
     const navigationAt = performance.now();
     await this.host.goto(this.origin, { waitUntil: 'domcontentloaded' });
@@ -267,7 +274,7 @@ export class Harness {
     this.note('newRoom load event ms (bound 15000)', loadMs);
     if (loadMs > 15000) throw new Error(`newRoom load event exceeded 15000 ms: ${String(loadMs)}`);
     await this.host.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
-    const code = await this.createRoom();
+    const code = await this.createRoom(options);
     if (code === previous) throw new Error('Host reload restored the same room: clear kaki.host-reconnect.v1 in sessionStorage before creating a new room');
     return code;
   }

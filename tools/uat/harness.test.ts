@@ -394,7 +394,7 @@ it('takes failure shots once in the outermost failing step (NFR-TEST)', async ()
 });
 
 
-it('PLAT-001 retries host navigation once after a room 429 and its admission wait', async () => {
+it.each([true, false])('DATA-005 room 429 retry policy: %s', async retryRateLimit => {
   const visits: string[] = [];
   let attempts = 0;
   class Host extends EventEmitter {
@@ -408,8 +408,9 @@ it('PLAT-001 retries host navigation once after a room 429 and its admission wai
       if (url.endsWith('/host') && ++attempts === 1) {
         const request = { url: () => 'http://localhost:4921/rooms', method: () => 'POST' };
         this.emit('response', { request: () => request, url: request.url, status: () => 429, headers: () => ({ 'retry-after': '60' }) });
-        this.emit('console', { type: () => 'error', text: () => 'Failed to load resource: the server responded with a status of 429 (Too Many Requests)', location: () => ({ url: request.url() }) });
+        this.emit('console', { type: () => 'error', text: () => 'Failed to load resource: the server responded with a status of 429 ()', location: () => ({ url: request.url() }) });
       }
+      if (url === 'about:blank') this.emit('requestfailed', { url: () => 'http://localhost:4921/rooms', failure: () => ({ errorText: 'net::ERR_ABORTED' }) });
       return Promise.resolve();
     }
   }
@@ -424,10 +425,24 @@ it('PLAT-001 retries host navigation once after a room 429 and its admission wai
     const h = new Harness(browser, 'http://localhost', tmpdir(), 'F-11', 1, network);
     h.signalOrigin = 'http://localhost:4921'; await h.init();
     vi.spyOn(h, 'assertSize').mockResolvedValue();
-    expect(await h.createRoom()).toBe('ABCD1234');
-    expect(wait).toHaveBeenCalledExactlyOnceWith('60');
-    expect(visits).toEqual(['http://localhost/host', 'about:blank', 'http://localhost/host']);
-    expect(h.errors).toMatchObject([{ expected: true }]);
+    if (retryRateLimit) {
+      expect(await h.createRoom()).toBe('ABCD1234');
+      await expect(h.step('later step', () => Promise.resolve())).resolves.toBeUndefined();
+      vi.spyOn(h, 'failureShots').mockResolvedValue();
+      await expect(h.step('different 429 URL', () => {
+        host.emit('console', { type: () => 'error', text: () => 'Failed to load resource: the server responded with a status of 429 ()', location: () => ({ url: 'http://localhost:4921/other' }) });
+        return Promise.resolve();
+      })).rejects.toThrow();
+      expect(wait).toHaveBeenCalledExactlyOnceWith('60');
+      expect(visits).toEqual(['http://localhost/host', 'about:blank', 'http://localhost/host']);
+    } else {
+      vi.spyOn(h, 'failureShots').mockResolvedValue();
+      await expect(h.createRoom({ retryRateLimit: false })).rejects.toThrow('caller disabled retry');
+      expect(wait).not.toHaveBeenCalled();
+      expect(visits).toEqual(['http://localhost/host', 'about:blank']);
+      expect(h.roomFailures).toHaveLength(1);
+    }
+    expect(h.errors.map(error => error.expected)).toEqual(retryRateLimit ? [true, true, false] : [true, true]);
     expect(host.listenerCount('response')).toBe(0);
   } finally { wait.mockRestore(); }
 });
