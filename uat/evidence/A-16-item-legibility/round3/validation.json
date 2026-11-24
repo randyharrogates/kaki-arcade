@@ -1,0 +1,53 @@
+{
+  "requirements": [
+    "TR-041",
+    "TR-042"
+  ],
+  "blenderPython": {
+    "exitCode": 0,
+    "tests": 67,
+    "log": "blender-python.log"
+  },
+  "nonDomGameSuite": {
+    "exitCode": 1,
+    "filesPassed": 73,
+    "filesFailed": 1,
+    "testsPassed": 1282,
+    "testsFailed": 4,
+    "expectedFailures": 1,
+    "durationSeconds": 2362.6,
+    "log": "tabao-rush-non-dom.log"
+  },
+  "isolatedTimingRetry": {
+    "exitCode": 0,
+    "testsPassed": 4,
+    "skipped": 28,
+    "durationSeconds": 68.89,
+    "log": "timing-retry.log",
+    "codeOrThresholdChanges": false
+  },
+  "tscRoot": {
+    "exitCode": 0,
+    "log": "tsc.log"
+  },
+  "tscBuild": {
+    "exitCode": 0,
+    "log": "tsc-build.log"
+  },
+  "eslintChangedTs": {
+    "exitCode": 0,
+    "log": "eslint.log"
+  },
+  "designLint": {
+    "exitCode": 0,
+    "files": 775,
+    "log": "design.log"
+  },
+  "additionalAssetPolishAudit": {
+    "exitCode": 1,
+    "testsPassed": 17,
+    "testsFailed": 2,
+    "log": "additional-asset-polish.log"
+  },
+  "freshBlenderRenders": "Not run: integrator must run the unchanged memory-gated pipeline outside this sandbox"
+}

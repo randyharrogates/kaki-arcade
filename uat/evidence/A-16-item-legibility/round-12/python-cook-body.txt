@@ -1,0 +1,145 @@
+.....FFFFFFFFFFFFFFFFF...
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-kopitiam-first-shift-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-kopitiam-first-shift-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-kopitiam-first-shift-tile')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-kopitiam-first-shift-tile
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-kopitiam-first-shift-golden')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-kopitiam-first-shift-golden
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-zi-char-test-kitchen-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-zi-char-test-kitchen-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-zi-char-test-kitchen-tile')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-zi-char-test-kitchen-tile
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-zi-char-test-kitchen-golden')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-zi-char-test-kitchen-golden
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-kopitiam-coffee-break-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-kopitiam-coffee-break-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-hawker-wok-line-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-hawker-wok-line-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-hawker-satay-supper-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-hawker-satay-supper-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-pasar-laksa-lane-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-pasar-laksa-lane-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-pasar-rojak-night-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-pasar-rojak-night-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-zi-char-toast-shift-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-zi-char-toast-shift-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-zi-char-full-house-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-zi-char-full-house-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-arena-1-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-arena-1-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-arena-2-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-arena-2-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-arena-3-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-arena-3-terrazzo
+
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes) (job='level-tutorial-terrazzo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-16/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-tutorial-terrazzo
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.853s
+
+FAILED (failures=17)
+tabao-rush-cook-body-0: 20×40, waste 36.0%, 98 bytes, 3200 decoded
+tabao-rush-cook-heads-0: 20×40, waste 36.0%, 98 bytes, 3200 decoded
+PERF-023/024 passed: 2 atlases; manifest 2113 bytes
+q90 cook difference: {'rgbMae': 1.6785872617112458, 'alphaMax': 0}

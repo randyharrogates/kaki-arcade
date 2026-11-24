@@ -1,0 +1,10 @@
+games/tabao-rush/host/target-highlight.ts (new)
+games/tabao-rush/host/target-highlight.test.ts (new)
+games/tabao-rush/host/panels.ts
+games/tabao-rush/host/screen.ts
+docs/slices/T-34.md
+docs/slices/T-34.last.txt
+uat/evidence/T-34/round2/ (logs and handoff evidence)
+
+Existing source/slice backups: /tmp/claude-502-t34-r2-pre/ (relative paths preserved).
+Board directory, station-glow.ts and T-07 unchanged. No git operations.

@@ -1,0 +1,14 @@
+{
+  "status": "partial-render-gate-blocked",
+  "nonDomTests": 63,
+  "pythonTests": 2,
+  "typescriptRoot": "passed",
+  "typescriptBuild": "passed",
+  "changedFileEslint": "passed",
+  "designLint": "passed",
+  "renderedOptions": [],
+  "previewPngsInspected": 5,
+  "browserOrDomRuns": false,
+  "physical3mAcceptance": "pending",
+  "PERF-001": "pending"
+}

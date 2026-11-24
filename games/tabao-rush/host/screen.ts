@@ -419,7 +419,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
 
   }
   let pinned:number|undefined;
-  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.defineProperty(root,'__trView',{ configurable:true,get:()=>view });
+  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
+    Object.defineProperty(root,'__trView',{configurable:true,get:()=>view});
+    Object.defineProperty(root,'__trTargetHighlightView',{configurable:true,get:()=>({...view,cooks:view.cooks.map((cook,index)=>({...cook,targetHighlight:{...panels.targetHighlights.observations[index]}}))})});
+  }
   // TR-033/035/036: actual renderer state, allocated only when UAT requests it.
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trObserve(){
     return {

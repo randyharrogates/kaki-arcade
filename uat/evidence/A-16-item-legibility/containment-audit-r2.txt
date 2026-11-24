@@ -1,0 +1,7 @@
+TR-041/TR-042 round 2 source preflight
+Original tolerance: 2 pixels, unchanged.
+45 containment combinations pass with projected rice/chicken/satay and recorded unchanged footprints.
+Satay serving scale: 0.90 * 0.78 = 0.702; anchors unchanged.
+No fresh Blender renders in sandbox; integrator must validate all fresh pixels.
+Validation: 57 Blender Python tests; 74 non-DOM game files, 1286 passed + 1 expected failure.
+Both TypeScript builds, changed-file ESLint and design lint passed.

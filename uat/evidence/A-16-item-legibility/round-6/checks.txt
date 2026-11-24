@@ -1,0 +1,8 @@
+tsc -b: passed
+tsc -b tsconfig.build.json: passed
+ESLint nine changed TS files --max-warnings 0: passed
+design lint: 775 files passed
+TS: 47 final-tests +13 versus retest3 +32 station-cue/content-bounds retest2 =92 passed
+Python:20 polish,14 board,32 pipeline passed
+Visual input review: c1,c2,c3,v5,states; tv2-1123 all five PNGs; A-15 arena reference.
+Fresh rendered/TV acceptance deferred to integrator; no Blender/browser/full suite.
