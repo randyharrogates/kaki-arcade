@@ -31,6 +31,31 @@ export function GamePicker(props: PickerProps) {
   return ready ? <ReadyGamePicker {...props}/> : <main class="screen room-status" aria-live="polite"><p>{failed ? 'Could not load game pictures.' : 'Loading game pictures…'}</p>{failed && <button onClick={() => { setAttempt(value => value + 1); }}>Try again</button>}</main>;
 }
 function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }: PickerProps) {
+  const keyboard = keyboardLeader(room, localDevice);
+  const waiting = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.some(isLocalSeat) && room.players.every(isLocalSeat);
+  const teamsHint = gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason;
+  const headerSide = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const side = headerSide.current;
+    if (!side) return;
+    let alive = true;
+    const separators = () => {
+      if (!alive) return;
+      const spans = [...side.querySelectorAll<HTMLElement>('.host-hints span')];
+      spans.forEach((span, index) => {
+        const next = spans[index + 1];
+        const box = span.getBoundingClientRect();
+        const following = next?.getBoundingClientRect();
+        span.dataset.separator = String(!!following && box.top < following.bottom && following.top < box.bottom);
+      });
+    };
+    separators();
+    const observer = new ResizeObserver(separators);
+    observer.observe(side);
+    for (const span of side.querySelectorAll('.host-hints span')) observer.observe(span);
+    void document.fonts.ready.then(separators);
+    return () => { alive = false; observer.disconnect(); };
+  }, [state.screen, localDevice, keyboard, waiting, teamsHint]);
   const tiles = useRef(new Map<string, HTMLElement>());
   const snapshots = useRef(new Map<string, HTMLElement>());
   const before = useRef(new Map<string, DOMRect>());
@@ -126,15 +151,13 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
     void document.fonts.ready.then(fit);
     return () => { observer.disconnect(); };
   }, [room.players, expanded, state.focus]);
-  const keyboard = keyboardLeader(room, localDevice);
   const leaderPlayer = room.players.find(player => player.seat === room.leader);
   const leader = leaderPlayer?.name ?? 'The leader';
-  const waiting = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.some(isLocalSeat) && room.players.every(isLocalSeat);
   const starts = waiting ? 'Waiting for a phone' : `${leader} starts with ${keyboard ? 'Enter' : '○'}`;
   const localStartProblem = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.every(isLocalSeat) ? state.error : undefined;
   const params = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
   return <main class="screen picker-screen" aria-label="Game picker" data-art={import.meta.env.DEV && params?.get('art') === '1' ? 'placeholder' : undefined}>
-    <header data-start={expanded}><Overlap fade identity={expanded ? state.screen : 'picker'}><PickerHeading expanded={expanded} text={expanded ? state.screen === 'starting' ? 'Starting…' : starts : 'Pick a game'}/>{(!expanded || (state.error && !localStartProblem)) && <p data-error={state.error ? "true" : undefined}>{state.error ? <><Icon kind="weak"/>{state.error}</> : `${leader} is choosing: ${gameMetas.find(game => game.id === state.focus)?.name ?? ''}`}</p>}</Overlap><div class="picker-header-side"><span class="player-count">{room.players.length} of {MAX_PLAYERS} players</span><p class="host-hints">{keyboard ? expanded ? <>{!waiting && <><span>Up/Down: focus</span><span>Left/Right: change</span><span>Enter: select/start</span></>}<span>Esc: back</span>{gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason && <span>T: teams</span>}</> : <><span>Left and Right: choose</span><span>Enter: select</span><span>Esc: back</span></> : <><span>{expanded ? '↑ ↓ focus · ← → change' : 'Stick: choose'}</span><span>{expanded ? '○ Start · × Back' : '○ Select · × Back'}</span></>}</p></div></header>
+    <header data-start={expanded}><Overlap fade identity={expanded ? state.screen : 'picker'}><PickerHeading expanded={expanded} text={expanded ? state.screen === 'starting' ? 'Starting…' : starts : 'Pick a game'}/>{(!expanded || (state.error && !localStartProblem)) && <p data-error={state.error ? "true" : undefined}>{state.error ? <><Icon kind="weak"/>{state.error}</> : `${leader} is choosing: ${gameMetas.find(game => game.id === state.focus)?.name ?? ''}`}</p>}</Overlap><div class="picker-header-side" ref={headerSide}><span class="player-count">{room.players.length} of {MAX_PLAYERS} players</span><p class="host-hints">{keyboard ? expanded ? <>{!waiting && <><span>Up/Down: focus</span><span>Left/Right: change</span><span>Enter: select/start</span></>}<span>Esc: back</span>{gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason && <span>T: teams</span>}</> : <><span>Left and Right: choose</span><span>Enter: select</span><span>Esc: back</span></> : <><span>{expanded ? '↑ ↓ focus · ← → change' : 'Stick: choose'}</span><span>{expanded ? '○ Start · × Back' : '○ Select · × Back'}</span></>}</p></div></header>
     <div class="announcements" aria-live="polite" aria-atomic="true">{state.error ?? `${state.screen === 'starting' ? 'Starting ' + (gameMetas.find(game => game.id === state.focus)?.name ?? 'the game') : expanded ? starts : leader + ' is choosing'}${expanded ? '' : ' ' + (gameMetas.find(game => game.id === state.focus)?.name ?? '')}`}</div>
     <div class="picker-stage" role="list" aria-label="Installed games">
       {gameMetas.map(game => {
@@ -192,5 +215,5 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
     void document.fonts.ready.then(fit);
     return () => { alive = false; observer.disconnect(); };
   }, [expanded, text]);
-  return <h1 ref={heading} title={text} aria-label={text}>{text}</h1>;
+  return <h1 ref={heading} data-start={expanded} title={text} aria-label={text}>{text}</h1>;
 }

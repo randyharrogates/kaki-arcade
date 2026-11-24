@@ -527,14 +527,16 @@ async function tileSettled(page) {
 
 /** @param {import('playwright').Page} page */
 async function singleLineHeading(page) {
-  assert.equal(await page.locator('.picker-screen h1').evaluate(heading => {
+  assert.equal(await page.locator('.picker-screen .incoming h1').evaluate(heading => {
     if (!(heading instanceof HTMLElement)) return false;
     const range = document.createRange(); range.selectNodeContents(heading);
     const rects = [...range.getClientRects()];
     const count = document.querySelector('.picker-screen .player-count')?.getBoundingClientRect();
     const right = Math.max(...rects.map(r => r.right));
     return count && new Set(rects.map(r => r.top)).size === 1 &&
-      right <= count.left - 34 + 1 && right <= innerWidth - 55 + 1 &&
+      (heading.closest('header')?.dataset.start === 'true'
+        ? rects.every(r => r.bottom <= count.top)
+        : right <= count.left - 34 + 1) && right <= innerWidth - 55 + 1 &&
       ['89px', '55px'].includes(getComputedStyle(heading).fontSize);
   }), true, 'TV start heading fits one line at the 55px minimum');
 }
@@ -548,7 +550,12 @@ export async function assertTileFrame(page, change) {
     const heading = document.querySelector('.picker-screen header .incoming h1');
     const count = document.querySelector('.picker-screen .player-count');
     // Board 3 option 2A (DESIGN §4.3) places the count beside the first heading line.
-    if (heading && count && Math.abs(heading.getBoundingClientRect().top - count.getBoundingClientRect().top) > 1) errors.push('Player count is not level with header first line');
+    if (heading && count) {
+      const range = document.createRange(); range.selectNodeContents(heading);
+      if (heading.closest('header')?.dataset.start === 'true') {
+        if (range.getBoundingClientRect().bottom > count.getBoundingClientRect().top) errors.push('Start heading overlaps or sits below player count');
+      } else if (Math.abs(heading.getBoundingClientRect().top - count.getBoundingClientRect().top) > 1) errors.push('Player count is not level with header first line');
+    }
     const ghost = Number(getComputedStyle(document.documentElement).getPropertyValue('--ka-opacity-ghost'));
     /** @typedef {{ left: number, top: number, right: number, bottom: number }} Rect */
     /** @param {Rect} a @param {Rect} b */

@@ -251,7 +251,13 @@ it('PLAT-020 preserves the full leader heading at 55 px in the start band', () =
   expect(css).toContain('top: calc(var(--ka-space-21) + var(--ka-type-55) + var(--ka-space-8));');
   expect(css).toContain('column-gap: var(--ka-space-21); row-gap: var(--ka-space-0);');
   expect(css).toContain('.host-hints { display: contents; }');
-  const line = 34 * 1.3, top = 21 + 55 + 8;
+  const headingRow = 55 + 21, headingContent = 75;
+  const line = 34 * 1.3, top = headingRow + 8;
+  expect(css).toContain('h1[data-start="true"] { line-height: calc(var(--ka-type-55) + var(--ka-space-21)); }');
+  expect(css).toContain('.outgoing:has(> h1[data-start="true"]) { padding-top: var(--ka-space-0); grid-template-rows: calc(var(--ka-type-55) + var(--ka-space-21)) auto;');
+  expect(headingRow).toBeGreaterThanOrEqual(headingContent);
+  // Centred display content ends before even the taller fallback hint ascent.
+  expect((headingRow + headingContent) / 2).toBeLessThanOrEqual(top - 2);
   const available = 1920 - 2 * 55 - (377 + 89 + 21);
   const measure = (text: string) => Array.from(text).reduce((sum, c) => {
     const width = glyphWidths['34']?.[c];
@@ -343,12 +349,12 @@ it('PLAT-006 D-494 detects the all-wide roster against its available grid width'
 it('PLAT-020/034 D-499 budgets the wrapped load error beside keyboard controls', () => {
   const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
   const route = readFileSync(new URL('./picker-route.tsx', import.meta.url), 'utf8');
-  expect(css).toContain('grid-template-rows: var(--ka-type-55) auto; row-gap: var(--ka-space-8);');
+  expect(css).toContain('grid-template-rows: calc(var(--ka-type-55) + var(--ka-space-21)) auto; row-gap: var(--ka-space-8);');
   expect(css).toContain('width: calc(100% - var(--ka-space-377) - var(--ka-space-89) - var(--ka-space-21)); line-height: var(--ka-line-body); align-items: start;');
   expect(css).toContain('left: var(--ka-space-0); margin-right: var(--ka-space-0);');
   expect(css).toContain('.picker-screen > header > .overlap p[data-error="true"] { overflow: visible; white-space: normal; text-overflow: clip; }');
   expect(css).toContain('.host-hints span + span::before { content: none; }');
-  expect(css).toContain('.host-hints span:not(:last-child)::after');
+  expect(css).toContain('.host-hints span[data-separator="true"]::after');
   expect(route).toContain('Up/Down: focus</span><span>Left/Right: change');
   const measure = (text: string) => Array.from(text).reduce((sum, c) => {
     const glyph = glyphWidths['34']?.[c];
@@ -377,10 +383,10 @@ it('PLAT-020/034 D-499 budgets the wrapped load error beside keyboard controls',
       // Icon and gap reserve 34 + 8 in the error's flex row.
       const errorRows = rows(error.split(' '), errorWidth - 34 - 8, measure(' '));
       expect(errorRows).toBe(1);
-      // Integrator probe: 55 px display glyph box starts at header +11,
-      // and is about 1.36 em tall; body ink starts two px into its line.
+      // Integrator probe: 75 px display content, centred in the 76 px row.
+      // Body ink starts two px into its line.
       const headingInkHeight = Math.ceil(1.36 * 55); // Round up to the probed 75 px.
-      const headingInkBottom = 11 + headingInkHeight;
+      const headingInkBottom = (55 + 21 + headingInkHeight) / 2;
       const errorTop = 21 + 55 + 8;
       const errorInkTop = errorTop + 2;
       const iconTop = errorTop + (errorRows * 34 * 1.3 - 34) / 2;
