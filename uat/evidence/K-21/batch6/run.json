@@ -1,0 +1,476 @@
+{
+  "slice": "K-06-motion-parts",
+  "status": "failed",
+  "error": "AggregateError: UAT recorded 7 deferred failure(s):\nCTRL-003 CTRL-007 wok-refuse 844x390: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8\nCTRL-003 CTRL-007 tilt-refuse 844x390: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8\nCTRL-003 CTRL-007 tilt-enable 844x390: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8\nCTRL-003 CTRL-007 shake-enable 844x390: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8\nCTRL-003 CTRL-007 wok-enable 844x390: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    28 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8\nCTRL-003 CTRL-007 swipe 844x390: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8\nCTRL-003 CTRL-007 portrait 390x844: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    28 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8\n    at Harness.assertNoUnexpectedErrors (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:449:32)\n    at work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:73)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs K-06-motion-parts --phones 1 --timeout-min 30 --max-mb 64 --out batch6-1p-1124",
+  "commit": "a1b3cac3202f73bd588dd39b99bad727e67609d8",
+  "viewports": [],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 922.2402500000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 140.39175000000023,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 218.3862079999999,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 168.81574999999975,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 174.2641249999997,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 wok-refuse 844x390",
+      "ms": 20000.048791,
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 465.68791699999997
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 865.8804999999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 144.664084,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 333.42949999999837,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 263.2849590000005,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 223.09537499999715,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 tilt-refuse 844x390",
+      "ms": 18797.327083,
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 108.9275830000006
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 849.7216250000056,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 144.46579199999542,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 301.35058299999946,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 199.93908300000476,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 213.47041600000375,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 tilt-enable 844x390",
+      "ms": 19220.978083,
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 165.8923749999958
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 894.0341659999976,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 151.75833399999829,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 303.45237500000076,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 270.6707080000051,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 222.17466599999898,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 shake-enable 844x390",
+      "ms": 19305.235125000007,
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 170.96625000000495
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 912.3458329999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 150.453125,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 324.90583399999014,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 214.51283300000068,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 163.35866699999315,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 wok-enable 844x390",
+      "ms": 19503.399124999996,
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    28 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 212.27454100000614
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 890.119458000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 148.33587499998976,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 325.8256249999977,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 258.2252499999886,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 220.33970900000713,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 swipe 844x390",
+      "ms": 19518.087042,
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 234.65124999999534
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 905.5687500000058,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 152.6901249999937,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 334.4452500000043,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 259.965750000003,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 208.66937499999767,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 portrait 390x844",
+      "ms": 19534.173582999996,
+      "status": "failed",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    28 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 340.0497910000122
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [
+    {
+      "step": "CTRL-003 CTRL-007 wok-refuse 844x390",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    },
+    {
+      "step": "CTRL-003 CTRL-007 tilt-refuse 844x390",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    },
+    {
+      "step": "CTRL-003 CTRL-007 tilt-enable 844x390",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    },
+    {
+      "step": "CTRL-003 CTRL-007 shake-enable 844x390",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    },
+    {
+      "step": "CTRL-003 CTRL-007 wok-enable 844x390",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    28 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    },
+    {
+      "step": "CTRL-003 CTRL-007 swipe 844x390",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    29 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    },
+    {
+      "step": "CTRL-003 CTRL-007 portrait 390x844",
+      "error": "locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part=\"circle\"] button')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Act\" data-held=\"false\" data-state=\"plain\" data-focus=\"false\" data-target=\"circle\" data-control=\"circle\" aria-disabled=\"false\" class=\"ka-layout-target ka-kit-circle ka-layout-face\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    28 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n    at h.step.independent (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:49:21)\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:170:26)\n    at async motionParts (/Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/K-06-motion-parts.mjs:17:5)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:119:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:129:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8"
+    }
+  ],
+  "screenshots": [
+    "02-phone1-failure.png",
+    "01-host-failure.png",
+    "04-phone1-failure.png",
+    "03-host-failure.png",
+    "06-phone1-failure.png",
+    "05-host-failure.png",
+    "08-phone1-failure.png",
+    "07-host-failure.png",
+    "10-phone1-failure.png",
+    "09-host-failure.png",
+    "12-phone1-failure.png",
+    "11-host-failure.png",
+    "14-phone1-failure.png",
+    "13-host-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-failure.png",
+      "bytes": 617356
+    },
+    {
+      "file": "02-phone1-failure.png",
+      "bytes": 429949
+    },
+    {
+      "file": "03-host-failure.png",
+      "bytes": 616476
+    },
+    {
+      "file": "04-phone1-failure.png",
+      "bytes": 429949
+    },
+    {
+      "file": "05-host-failure.png",
+      "bytes": 615161
+    },
+    {
+      "file": "06-phone1-failure.png",
+      "bytes": 429949
+    },
+    {
+      "file": "07-host-failure.png",
+      "bytes": 616928
+    },
+    {
+      "file": "08-phone1-failure.png",
+      "bytes": 429949
+    },
+    {
+      "file": "09-host-failure.png",
+      "bytes": 615451
+    },
+    {
+      "file": "10-phone1-failure.png",
+      "bytes": 429949
+    },
+    {
+      "file": "11-host-failure.png",
+      "bytes": 615916
+    },
+    {
+      "file": "12-phone1-failure.png",
+      "bytes": 429949
+    },
+    {
+      "file": "13-host-failure.png",
+      "bytes": 616480
+    },
+    {
+      "file": "14-phone1-failure.png",
+      "bytes": 429949
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 44722
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 32854
+    },
+    {
+      "file": "run.json",
+      "bytes": 51847
+    }
+  ],
+  "totalBytes": 7452871,
+  "maxBytes": 67108864
+}

@@ -1,0 +1,3 @@
+# Integrator: run on main in the next combined batch; not run in this worktree.
+node tools/uat/run.mjs K-06-motion-parts --phones 1 --timeout-min 30 --max-mb 64
+node tools/uat/run.mjs K-04-layout-engine --phones 1 --timeout-min 30 --max-mb 64
