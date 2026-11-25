@@ -21,8 +21,11 @@ interface ReviewServer {
   httpServer: Server | null;
 }
 
-// One case per renderer detail keeps each within the original 240 s harness timeout.
-it.each(['full', 'half'] as const)('TR-058 PLAT-002 PLAT-034 room code reserves versus chips, orders and future gold at every TV size and seating (%s detail)', async detail => {
+// One case per renderer detail and TV width keeps each well within the original 240 s harness
+// timeout under a four-worker verify (a whole detail took ~170 s quiet and timed out under load).
+// Every arena, width, seating and assertion is still covered; only the grouping changed.
+const CASES = (['full', 'half'] as const).flatMap(detail => ([1920, 1280, 3840] as const).map(width => [detail, width] as const));
+it.each(CASES)('TR-058 PLAT-002 PLAT-034 room code reserves versus chips, orders and future gold at every TV size and seating (%s detail, %ipx)', async (detail, width) => {
   const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
   const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as { createServer: (options: {configFile: false; root: string; resolve: {alias: {find: RegExp; replacement: string}[]}; server: {host: string; port: number}; plugins: {name: string; configureServer(dev: ReviewServer): void; transform?(code: string, id: string): string | undefined}[]}) => Promise<ReviewServer> };
   const server = await createServer({ configFile: false, root: fileURLToPath(new URL('../../../', import.meta.url)), resolve: {alias: [{find: /^preact$/, replacement: requireWeb.resolve('preact')}]}, server: { host: '127.0.0.1', port: 0 },
@@ -66,7 +69,7 @@ it.each(['full', 'half'] as const)('TR-058 PLAT-002 PLAT-034 room code reserves 
     const address = server.httpServer?.address();
     if (!address || typeof address === 'string') throw new Error('No review server address');
     // ARENAS uses one-based IDs and supplies four spawn points per team.
-    for (const { id: arena } of ARENAS) for (const width of [1920,1280,3840]) for (const count of [2,3,4,8]) {
+    for (const { id: arena } of ARENAS) for (const count of [2,3,4,8]) {
       const page = await browser.newPage({ viewport: { width, height: width * 1080 / 1920 } });
       await page.emulateMedia({reducedMotion:'reduce'});
       const pageError = new Promise<never>((_resolve, reject) => {
