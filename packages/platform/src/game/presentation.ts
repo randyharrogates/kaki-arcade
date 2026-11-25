@@ -10,6 +10,9 @@ export type BenchmarkScene<Target, Assets> = (target: Target, options: { width: 
 };
 /** Optional declaration on a game's host presentation, separate from its pure module. */
 export interface GamePresentation<Target, Assets> {
+  /** PLAT-034: opt in on pre-play screens where players can still join. */
+  /** Must be pure and cheap: called on every display publish. */
+  showsJoinAddress?(view: unknown): boolean;
   benchmarkScene?: BenchmarkScene<Target, Assets>;
   /** Resolve from the round's resource cache; the eventual renderer reuses these resources.
    * Omit for scenes whose already prepared resources are captured by their closure. */
@@ -20,7 +23,7 @@ export interface GamePresentation<Target, Assets> {
  * design space before the shell's fit scale and letterbox offset. */
 export interface ContentBox { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 /** Where the game's visible content is now. Synchronous, read-only and cheap: the shell calls
- * it at most once per settled screen or viewport change, never per frame. The game leaves out
+ * it immediately and again after the settled delay on screen or viewport changes, never per frame. The game leaves out
  * hidden, inert and outgoing (fading-out) content itself. */
 export type ContentBounds = () => readonly ContentBox[];
 /** Passed by the shell to every host screen, component or mounted. A screen registers its

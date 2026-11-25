@@ -1,5 +1,7 @@
 import '../../tools/uat/register.mjs';
 const { duration } = await import('../../packages/ui/src/motion-tokens');
+const { TUTORIAL_LEVEL } = await import('../../games/tabao-rush/src/rules/tutorial');
+const { FIRST_KITCHEN } = await import('../../games/tabao-rush/src/levels/catalogue');
 const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
 const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
 const { createRequestPhaseTracker, isUnexpectedRequest } = await import('../../tools/uat/request-phase');
@@ -48,7 +50,7 @@ export default async function productionChip(h) {
   /** D-472: include incoming and outgoing visible chips, with browser layout-unit edges.
    * @param {string} label */
   async function clearance(label) {
-    const result = await h.host.evaluate(() => {
+    const result = await h.host.evaluate(({ tutorialLevel, roundLevel }) => {
       /** @typedef {{x:number,y:number,width:number,height:number}} Box */
       const root = document.querySelector('[data-tr-kitchen-bounds]');
       /** @type {Box | null} */
@@ -57,6 +59,30 @@ export default async function productionChip(h) {
       const cards = root ? /** @type {Box[]} */ (JSON.parse(root.getAttribute('data-tr-card-bounds') ?? '[]')) : [];
       const scale = innerWidth / 1920;
       const board = (/** @type {Box} */ box) => ({ x: box.x * scale, y: box.y * scale, width: box.width * scale, height: box.height * scale });
+      // Cross-check copies the geometry model's constants, without reading the app's bounds or kitchenFit().
+      // Both affine destinations must be reserved during the switch. At rest the
+      // tutorial is 1:1, shifted left; the round fits above its three order cards.
+      const canvas = document.querySelector('canvas[aria-label="Wok Kaki kitchen"]')?.getBoundingClientRect();
+      const source = (/** @type {{width:number,height:number}} */ level) => {
+        const tile = 120, depth = 0.866, wall = 1.2;
+        const centreY = Math.min(540, 1080 - 55 - 144 - 55 - level.height * depth * tile / 2);
+        return {x: 960 - level.width * tile / 2 - 21,
+          y: centreY - level.height * depth * tile / 2 - wall * tile / 2 - 13,
+          width: level.width * tile + 2 * 21,
+          height: level.height * tile * depth + wall * tile / 2 + 13 + 13};
+      };
+      const tutorial = source(tutorialLevel), round = source(roundLevel);
+      const bottom = 1080 - 55 - (3 * 89 + 2 * 5) - 5;
+      const fit = Math.min(1, (1920 - 2 * 55) / round.width, (bottom - 60) / round.height);
+      const fitted = {x:(1920-round.width*fit)/2, y:bottom-round.height*fit, width:round.width*fit, height:round.height*fit};
+      const tutorialBox = {...tutorial, x:tutorial.x-Math.round((1920-1187)/2)};
+      const visibleTutorial = document.querySelector('.tr-tutorial:not([hidden])');
+      const exiting = visibleTutorial && [...visibleTutorial.querySelectorAll('*')].some(el => el.getAnimations().some(a =>
+        a.effect instanceof KeyframeEffect && a.effect.getKeyframes().at(-1)?.opacity === '0'));
+      const candidates = visibleTutorial ? exiting ? [tutorialBox, fitted] : [tutorialBox] : [fitted];
+      const toCanvas = (/** @type {Box} */ box) => ({x:(canvas?.x ?? 0)+box.x*(canvas?.width ?? 0)/1920,
+        y:(canvas?.y ?? 0)+box.y*(canvas?.height ?? 0)/1080,
+        width:box.width*(canvas?.width ?? 0)/1920,height:box.height*(canvas?.height ?? 0)/1080});
       const rail = document.querySelector('.tr-tutorial:not([hidden]) .tr-tutorial-rail')?.getBoundingClientRect();
       const obstacles = [...(kitchen ? [board(kitchen)] : []), ...cards.map(board), ...(rail ? [rail] : [])];
       const lu = (/** @type {number} */ value) => Math.round(value * 64) / 64;
@@ -68,9 +94,14 @@ export default async function productionChip(h) {
         const rect = el.getBoundingClientRect();
         return obstacles.filter(box => overlap(rect, box)).map(box => ({ outgoing: el.hasAttribute('data-outgoing'), chip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, obstacle: box }));
       });
-      return { published: kitchen !== null, collisions };
-    });
+      const published = kitchen ? board(kitchen) : null;
+      const contains = (/** @type {Box} */ outer, /** @type {Box} */ inner) =>
+        lu(outer.x) <= lu(inner.x) && lu(outer.y) <= lu(inner.y)
+        && lu(outer.x+outer.width) >= lu(inner.x+inner.width) && lu(outer.y+outer.height) >= lu(inner.y+inner.height);
+      return { published: kitchen !== null, collisions, containsDrawnKitchen: !!canvas && !!published && candidates.every(box => contains(published, toCanvas(box))) };
+    }, {tutorialLevel: {width: TUTORIAL_LEVEL.width, height: TUTORIAL_LEVEL.height}, roundLevel: {width: FIRST_KITCHEN.width, height: FIRST_KITCHEN.height}});
     await h.check(`${label}: published drawn kitchen bounds`, () => { assert.ok(result.published); });
+    await h.check(`${label}: published bounds enclose independent canvas kitchen geometry`, () => { assert.ok(result.containsDrawnKitchen); });
     await h.check(`${label}: every visible chip clears kitchen, rail and cards`, () => { assert.deepEqual(result.collisions, []); });
   }
   /** @param {string} name */
@@ -85,7 +116,13 @@ export default async function productionChip(h) {
         assert.equal(await chip.evaluate(el => getComputedStyle(el).opacity), '1', `${name}: chip fully opaque at capture`);
         if(name.startsWith('wok-kaki'))assert.equal(await chip.getAttribute('data-fit'),'fits',`${name}: chip must avoid reserved content`);
         assert.equal((await chip.locator('strong').innerText()).replace(/\s/g, ''), h.code);
-        if (name === 'wok-kaki-tutorial') await clearance(`${name}-${String(width)}`);
+        if (name.startsWith('ali-bomb-') || name.startsWith('rabakz-')) {
+          const text = await chip.innerText();
+          assert.equal(text.replace(/\s/g, ''), h.code, `${name}: code only at ${String(width)}`);
+          assert.equal(await chip.locator('span, a').count(), 0, `${name}: no join address or URL`);
+          assert.ok(!text.includes('/play') && !text.includes(new URL(h.origin).host), `${name}: no join address text`);
+        }
+        if (name.startsWith('wok-kaki-')) await clearance(`${name}-${String(width)}`);
         await h.shot(`${name}-${String(width)}`);
       }
     });
@@ -150,15 +187,35 @@ export default async function productionChip(h) {
             await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
             await capture('wok-kaki-tutorial');
             await resizeViewport(h.host, { width: switchWidth, height: switchWidth * 1080 / 1920 }); await budgetStep(h, 'clock.runFor blocked (600 ms)', () => h.host.clock.runFor(600), 15000); await h.host.waitForTimeout(600);
-            const strip = h.frameStrip(`tutorial-to-kitchen-chip-clearance-${String(switchWidth)}`, h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
+            /** @type {boolean[]} */ const chipStrip = [];
+            /** @type {number[]} */ const stripTimestamps = [];
+            const strip = h.frameStrip(`tutorial-to-kitchen-chip-clearance-${String(switchWidth)}`, h.host, { frames: 10, everyMs: 150, timestamps: stripTimestamps, checkFrame: async index => {
               if (index === 1) {
                 await press(leader.getByRole('button', { name: 'Skip tutorial', exact: true }), async () => !await tutorial.isVisible());
               }
               await clearance(`switch frame ${String(index)} before clock step`);
               await budgetStep(h, 'clock.runFor blocked (100 ms)', () => h.host.clock.runFor(100), 15000);
               await clearance(`switch frame ${String(index)}`);
+              const hidden = await h.host.locator('.room-code-chip').evaluateAll(chips => !chips.some(el => {
+                const style = getComputedStyle(el);
+                return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0;
+              }));
+              chipStrip.push(hidden);
             } });
-            await strip; await until(async () => !await tutorial.isVisible(), 'kitchen');
+            await strip;
+            let hiddenAt = null, longestHiddenMs = 0;
+            for (const [index, hidden] of chipStrip.entries()) {
+              const time = stripTimestamps[index];
+              await h.check('strip timestamp exists', () => { assert.ok(typeof time === 'number'); });
+              if (typeof time !== 'number') continue;
+              if (hidden) hiddenAt ??= time;
+              if (hiddenAt !== null) {
+                longestHiddenMs = Math.max(longestHiddenMs, time-hiddenAt);
+                if (!hidden) hiddenAt = null;
+              }
+            }
+            h.note(`tutorial-to-kitchen-${String(switchWidth)} longest sampled chip hide (ms)`, longestHiddenMs);
+            await until(async () => !await tutorial.isVisible(), 'kitchen');
             await settleChip();
             await capture('wok-kaki-kitchen');
             const chip=h.host.locator('.room-code-chip:not([data-outgoing])');

@@ -27,10 +27,10 @@ function harness(boxes: Parameters<typeof adaptiveCorner>[0], joining = false) {
   hooks.mismatch.mockReturnValue(false); hooks.states = []; hooks.refs = []; hooks.measure.mockReturnValue(boxes);
   let settle: () => void = () => undefined;
   vi.stubGlobal('window', { setTimeout: vi.fn((callback: () => void) => { settle = callback; return 1; }) });
-  const displays = { get: () => ({ gameId: 'tabao-rush', Screen: () => null, view: { phase: joining ? 'pick' : 'tutorial' } }) } as unknown as Parameters<typeof RoomCode>[0]['displays'];
+  const displays = { get: () => ({ gameId: 'tabao-rush', Screen: Object.assign(() => null, { showsJoinAddress: () => joining }), view: { phase: joining ? 'pick' : 'tutorial' } }) } as unknown as Parameters<typeof RoomCode>[0]['displays'];
   const render = () => {
     hooks.stateIndex = 0; hooks.refIndex = 0; hooks.effects = [];
-    return RoomCode({ displays, codeGroups: ['ABCD', 'EFGH'], joinLink: joining ? 'http://localhost:6950/play' : '', playing: true });
+    return RoomCode({ displays, codeGroups: ['ABCD', 'EFGH'], joinLink: 'http://localhost:6950/play', playing: true });
   };
   render();
   const chip = { getBoundingClientRect: () => ({width:466,height:112.2}), style: { visibility: '' }, querySelector: () => null, removeAttribute: vi.fn() };
@@ -136,6 +136,7 @@ it('PLAT-034 stale-key null hides live chip while preserving outgoing snapshot a
   const previous = hooks.refs[1], fade = hooks.refs[2];
   if (!previous || !fade) throw Error('Missing snapshot/fade refs');
   previous.current = snapshot; fade.current = stop;
+  hooks.mismatch.mockReturnValue(true);
   hooks.measure.mockReturnValue(null);
   h.measure(); h.settle(); h.render(); h.reveal();
   expect(h.chip.style.visibility).toBe('hidden');
@@ -247,4 +248,71 @@ it('PLAT-034 same-key mode reset revokes settled fallback visibility and screen 
   expect(hooks.states[3]).toBeNull();
   h.settle(); h.render(); h.reveal();
   expect(h.chip.style.visibility).toBe('');
+});
+
+
+it('PLAT-034 no provider stays hidden immediately and gets the settled compact fallback', () => {
+  const h = harness([]);
+  hooks.measure.mockReturnValue(null);
+  h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  expect(hooks.states[3]).toBeNull();
+  h.settle(); h.render(); h.reveal();
+  expect(hooks.states[3]).toMatchObject({compact: true, fallback: true});
+  expect(h.chip.style.visibility).toBe('');
+});
+
+
+it('PLAT-034 no-provider picker first visible chip is the join form', () => {
+  const h = harness([], true);
+  hooks.measure.mockReturnValue(null);
+  h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.settle();
+  const tree = h.render(); h.reveal();
+  const aside = (tree?.props as { children: VNode }).children;
+  expect((aside.props as {children: unknown; class: string}).class).toContain('room-code-join');
+  expect((aside.props.children as VNode[])[1]?.type).toBe('span');
+  expect(h.chip.style.visibility).toBe('');
+});
+
+it('PLAT-034 settled no-provider replacement drops the old corner snapshot without fading it', () => {
+  const h = harness([]); h.measure(); h.render();
+  const remove = vi.fn(), stop = vi.fn();
+  const previous = hooks.refs[1], owner = hooks.refs[2];
+  if (!previous || !owner) throw Error('Missing fade refs');
+  previous.current = {style: {left: '55', top: '900', width: '301', height: '89'}, remove};
+  owner.current = stop;
+  hooks.measure.mockReturnValue(null);
+  h.measure(); h.settle();
+  expect(previous.current).toBeNull();
+  expect(remove).toHaveBeenCalledOnce();
+  expect(stop).toHaveBeenCalledOnce();
+});
+
+it('PLAT-034 pending activation remains hidden even on the settled pass', () => {
+  const h = harness([]);
+  hooks.measure.mockReturnValue(null); hooks.mismatch.mockReturnValue(true);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  expect(hooks.states[3]).toBeNull();
+  expect(h.chip.style.visibility).toBe('hidden');
+});
+
+it('PLAT-034 a provider colliding with an unmeasured fallback hides it immediately', () => {
+  const h = harness([]); hooks.measure.mockReturnValue(null);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('');
+  hooks.measure.mockReturnValue([{x: 0, y: 0, width: 1920, height: 1080}]);
+  h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+});
+
+it('PLAT-034 pick without a declaration renders only code even with a join link', () => {
+  const h = harness([]);
+  hooks.states[0] = {gameId: 'fixture', hasScreen: true, waiting: false, screenKey: 'pick:::', showsJoinAddress: false};
+  h.render(); h.measure();
+  const tree = h.render();
+  const aside = (tree?.props as {children: VNode}).children;
+  expect((aside.props as {children: unknown; class: string}).class).not.toContain('room-code-join');
+  expect((aside.props.children as VNode).type).toBe('strong');
 });

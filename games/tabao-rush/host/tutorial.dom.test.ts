@@ -26,7 +26,9 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
       import {measureContentBounds} from '${path('./content-bounds.ts')}';
       const showCode=roomCodeFixture(()=>measureContentBounds(document.body,innerWidth,innerHeight));
       window.showCode=showCode;
-       const tutorial=createTutorial(document.body);
+       window.hiddenCalls=0;
+       const tutorial=createTutorial(document.body,()=>{window.hiddenCalls++;window.hiddenAtCallback=document.querySelector('.tr-tutorial').hidden;});
+       window.hideTutorial=()=>tutorial.update({phase:'play',level:TUTORIAL_LEVEL},innerWidth,innerHeight);
       window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
     ` : undefined,
   }] });
@@ -73,6 +75,25 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
           expect(new Set(result.starts).size).toBe(1);
         }
       }
+      // Exercise the real exit animation and its completion callback.
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => { (Reflect.get(window, 'hideTutorial') as () => void)(); });
+      expect(await page.locator('.tr-tutorial').evaluate(el => (el as HTMLElement).hidden)).toBe(false);
+      expect(await page.evaluate(() => Reflect.get(window, 'hiddenCalls') as number)).toBe(0);
+      await page.waitForFunction(() => Reflect.get(window, 'hiddenCalls') === 1);
+      expect(await page.evaluate(() => Reflect.get(window, 'hiddenAtCallback') as boolean)).toBe(true);
+      expect(await page.locator('.tr-tutorial').evaluate(el => (el as HTMLElement).hidden)).toBe(true);
+      // Changing to reduced motion also finishes a pending exit and notifies the screen.
+      await page.evaluate(() => { (Reflect.get(window, 'draw') as (step: number, leader: boolean) => void)(0, true); });
+      await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))));
+      await page.evaluate(() => { (Reflect.get(window, 'hideTutorial') as () => void)(); });
+      await page.evaluate(() => { for (const animation of document.getAnimations()) animation.pause(); });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      // MediaQueryList change delivery can follow emulateMedia's acknowledgement.
+      // The exit stays paused, so only the reduced-motion handler can notify.
+      await page.waitForFunction(() => Reflect.get(window, 'hiddenCalls') === 2);
+      expect(await page.evaluate(() => Reflect.get(window, 'hiddenCalls') as number)).toBe(2);
+      expect(await page.evaluate(() => Reflect.get(window, 'hiddenAtCallback') as boolean)).toBe(true);
       await page.close();
     }
   } finally { await browser.close(); }

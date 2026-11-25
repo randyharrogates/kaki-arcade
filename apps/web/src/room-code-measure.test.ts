@@ -82,3 +82,41 @@ it('PLAT-034 distinguishes provider-key mismatch from same-key withdrawal', () =
   expect(measureContent('old')).toBeNull();
   expect(contentBoundsKeyMismatch('old')).toBe(false);
 });
+
+it('PLAT-034 activation stays unknown through preparation; keyed absence or readiness resolves it', () => {
+  const registration = contentBoundsRegistration();
+  registration.activate();
+  expect(measureContent('pick:::')).toBeNull();
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(true);
+  registration.register(null, 'pick:::');
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(false);
+  const next = contentBoundsRegistration(); next.activate();
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(true);
+  next.ready('pick:::');
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(false);
+  expect(measureContent('pick:::')).toBeNull();
+  next.dispose();
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(true);
+});
+it('PLAT-034 readiness and outgoing disposal cannot replace current keyed bounds', () => {
+  const old = contentBoundsRegistration(); old.activate();
+  const current = contentBoundsRegistration(); current.activate();
+  current.register(() => [], 'pick:::');
+  old.ready('old'); old.dispose(); current.ready('other');
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(false);
+  expect(measureContent('pick:::')).toEqual([]);
+});
+
+
+it('PLAT-034 slow cook-picker preparation cannot be mistaken for settled provider absence', () => {
+  const registration = contentBoundsRegistration();
+  registration.activate();
+  // Even after a chip settlement timer, preparation remains unknown.
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(true);
+  expect(measureContent('pick:::')).toBeNull();
+  const picker = [{ x: 21, y: 194, width: 1878, height: 687 }];
+  registration.register(() => picker, 'pick:::');
+  expect(contentBoundsKeyMismatch('pick:::')).toBe(false);
+  expect(measureContent('pick:::')).toEqual(picker);
+  registration.dispose();
+});

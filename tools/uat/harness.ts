@@ -359,14 +359,15 @@ export class Harness {
     if (unsettled && !allowUnsettled) throw new Error(`Screenshot ${file} unsettled after 3000 ms`);
     return { file, unsettled };
   }
-  async frameStrip(name: string, target: Page = this.host, { frames = 6, everyMs = 100, clip, checkFrame }: { checkFrame?: (index: number) => Promise<void>; frames?: number; everyMs?: number; clip?: { x: number; y: number; width: number; height: number } } = {}) {
+  async frameStrip(name: string, target: Page = this.host, { frames = 6, everyMs = 100, clip, checkFrame, timestamps }: { timestamps?: number[]; checkFrame?: (index: number) => Promise<void>; frames?: number; everyMs?: number; clip?: { x: number; y: number; width: number; height: number } } = {}) {
     if (!Number.isInteger(frames) || frames < 2 || frames > 12 || everyMs < 0) throw new Error('Invalid frame strip');
     safeName(name); const images: string[] = []; const times: number[] = []; const start = performance.now();
     const background = await target.evaluate(() => getComputedStyle(document.body).backgroundColor);
     for (let i = 0; i < frames; i++) {
       await delay(Math.max(0, start + i * everyMs - performance.now()));
       await checkFrame?.(i);
-      times.push(Math.round(performance.now() - start));
+      const timestamp = Math.round(performance.now() - start);
+      times.push(timestamp); timestamps?.push(timestamp);
       const captureStart = this.screenshots.length;
       try {
         const { file } = await this.shot(`${name}-frame${String(i + 1).padStart(2, '0')}`, target, clip, false);

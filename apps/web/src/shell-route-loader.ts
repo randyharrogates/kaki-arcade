@@ -1,4 +1,4 @@
-/** PLAT-034 (D-461): keep each lazy route's CSS preload attached to its own import.
+/** PLAT-034 (D-472): keep each lazy route's CSS preload attached to its own import.
  * A conditional import expression can be folded into one preload using only
  * the last branch's dependencies by the production bundler.
  */

@@ -24,9 +24,10 @@ async function buildFixture(fullScreen: boolean) {
       ${fullScreen ? `import {createScreen} from '${path('./screen.ts')}';` : `import {createCookPicker} from '${path('./cook-picker.ts')}';
       import {wokContentBounds} from '${path('./content-bounds.ts')}';`}
       import {tabaoRush} from '${path('../src/rules/game.ts')}';
+      import {showsJoinAddress} from '${path('./join-address.ts')}';
       import {roomCodeScreenFixture} from '${path('../../../apps/web/src/room-code-test-fixture.ts')}';
       
-      const code=roomCodeScreenFixture();
+      const code=roomCodeScreenFixture('tabao-rush',showsJoinAddress);
       const players=Array.from({length:8},(_,i)=>({id:'p'+i,seat:i+1,name:i===0?'Randy':'Player '+(i+1),colour:'seat-'+(i+1)}));
       const state=tabaoRush.init(808,players,{}, {data:{},saved:null,teams:false});
       const view={...tabaoRush.publicView(state),pickLeader:'p0',picks:state.picks.map((p,i)=>({...p,cursor:0,ready:i<3}))};
