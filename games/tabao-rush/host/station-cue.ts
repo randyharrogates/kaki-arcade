@@ -4,6 +4,7 @@ import { space } from '../../../packages/ui/src/scale';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import type { Frame } from './assets';
+import { plaqueDepth } from './plaque-depth';
 import { processing } from './text';
 export interface Box {x:number;y:number;width:number;height:number}
 export interface CueLayout {plaque:Box;bar:Box}
@@ -114,3 +115,6 @@ export function botMarkerBox(out:Box,x:number,y:number,obstacles:readonly Box[],
   }
   out.x=x-out.width/2;out.y=y-out.height/2;
 }
+
+/** TR-021: cue belongs just above its station plaque, below southward cooks. */
+export function stationCueDepth(row:number,height:number,shift=0):number {return plaqueDepth(row,height,shift)+0.5;}

@@ -779,12 +779,40 @@ export default async function coverage(h) {
     const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
     await h.host.goto(`${h.origin}${demo}?players=${String(count)}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
-    await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */ (/** @type {unknown} */ (window))).__trState('target-labelled');});
+    const chosen=await h.host.evaluate(async path=>{
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite exports the checked reference API.
+      const {chooseLabelledStation}=/** @type {typeof import('../../tools/uat/labelled-station')} */ (/** @type {unknown} */ (await import(path)));
+      const root=document.querySelector('[data-tr-texture-bytes]');
+      const v=/** @type {{__trTargetHighlightView:HighlightView}} */ (/** @type {unknown} */ (root));
+      return chooseLabelledStation(v.__trTargetHighlightView.level);
+    },`/@fs${new URL('../../tools/uat/labelled-station.ts',import.meta.url).pathname}`);
+    h.note(`labelled-station-${String(count)}-cooks: chosen name ${chosen.name}`,1);
+    for(const [key,value] of Object.entries(chosen))if(typeof value==='number')h.note(`labelled-station-${String(count)}-cooks: chosen ${key}`,value);
+    await writeFile(join(h.evidence,`labelled-station-${String(count)}-cooks-choice.json`),JSON.stringify(chosen,null,2));
+    await h.host.evaluate(tile=>{(/** @type {{__trState(name:string,at:number):void}} */ (/** @type {unknown} */ (window))).__trState('target-labelled',tile+1);},chosen.tile);
     await h.until(async()=>{const rings=(await observe(h.host)).rings.filter(r=>r.visible);return rings.length>0&&rings.every(r=>r.alpha===1);},{label:'Target frame entrance settled',timeoutMs:2000});
     const v=await highlightView(h.host),tile=cook(v).targetTile;assert.ok(tile!==null);
+    assert.equal(tile,chosen.tile);
     assert.equal(v.cooks.filter(c=>c.targetTile===tile).length,count);
     await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`);
     await evidence(h,`labelled-station-${String(count)}-cooks`);
+    await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */ (/** @type {unknown} */ (window))).__trState('target-labelled');});
+    await h.until(async()=> (await observe(h.host)).rings.filter(r=>r.visible).every(r=>r.alpha===1),{label:'Rice frame settled',timeoutMs:2000});
+    const riceCapture=await h.host.screenshot({type:'png'});
+    const rice=await h.host.evaluate(async({path,data,colours})=>{
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Checked Vite reference API.
+      const {labelledStationReference}=/** @type {typeof import('../../tools/uat/labelled-station')} */ (/** @type {unknown} */ (await import(path)));
+      const root=/** @type {{__trTargetHighlightView:HighlightView}} */ (/** @type {unknown} */ (document.querySelector('[data-tr-texture-bytes]')));
+      const v=root.__trTargetHighlightView,tile=v.cooks[0]?.targetTile;if(tile===null||tile===undefined)throw Error('No Rice target');
+      const ref=labelledStationReference(v.level,tile);if(ref.name!=='Rice')throw Error('Rice control fixture changed');
+      const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
+      const c=document.createElement('canvas');c.width=1920;c.height=1080;const ctx=c.getContext('2d');if(!ctx)throw Error('No Rice reader');ctx.drawImage(image,0,0);
+      const pixels=ctx.getImageData(0,0,1920,1080).data;
+      return {name:ref.name,bandInk:ref.ink.length,wordInk:ref.wordInk.length,seatPixels:ref.wordInk.filter(at=>colours.some(colour=>[1,3,5].every((offset,i)=>Math.abs((pixels[at*4+i]??-255)-parseInt(colour.slice(offset,offset+2),16))<=25))).length};
+    },{path:`/@fs${new URL('../../tools/uat/labelled-station.ts',import.meta.url).pathname}`,data:riceCapture.toString('base64'),colours:PLAYER_COLOURS.map(c=>c.colour)});
+    await check('Rice word has no seat colour, including its frame band',()=>{assert.ok(rice.wordInk>0);assert.equal(rice.seatPixels,0);});
+    await writeFile(join(h.evidence,`rice-${String(count)}-cooks.json`),JSON.stringify(rice,null,2));
+
   });
   await scenario('4 D-480 unlabelled counter with 1 cook',async()=>{
     await resizeViewport(h.host,{width:1920,height:1080});
