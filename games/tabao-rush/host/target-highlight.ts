@@ -1,3 +1,4 @@
+import { restoreHalo } from './restore-halo';
 import { versusProjectY } from './versus-model';
 import { targetPlaque, targetRect, type TargetRect, type TargetPlaque } from './target-geometry';
 export { targetPlaque, targetRect, TARGET_PLAQUE_TOP, TARGET_PLAQUE_HEIGHT, type TargetRect, type TargetPlaque } from './target-geometry';
@@ -21,6 +22,8 @@ import { COUNTER_FRONT_HEIGHT as FRONT_HEIGHT } from './cook-drawing';
 export const TARGET_CAPACITY = 8;
 export const TARGET_PAD = space[8];
 export const TARGET_FRAME = space[8];
+/** D-486/D-510: cover the native Chebyshev-2 ring, including diagonal corners. */
+export const RESTORE_OUTLINE_WIDTH = space[8];
 export const TARGET_RESTORE_BAND = TARGET_FRAME + Math.ceil((1-PRESS_SCALE)*TILE/2);
 export const TARGET_TEXT_DEPTH = 0.002;
 const enterCurve=Array.from({length:duration.fast+1},(_,i)=>bezierAt(bezier.out,i/duration.fast));
@@ -94,11 +97,6 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
           ctx.beginPath();ctx.rect(0,0,TILE,band);ctx.rect(0,plaque.height-band,TILE,band);
           ctx.rect(0,band,band,plaque.height-2*band);ctx.rect(TILE-band,band,band,plaque.height-2*band);ctx.clip();
           ctx.fillStyle=ON_COLOUR;
-          // Bake an opaque 5 px plaque-colour outline before the white glyph.
-          // The outline is clipped with the ink and adds no texture or frame work.
-          const fillText=ctx.fillText.bind(ctx);
-          ctx.strokeStyle=THEMES.console.chip.fill;ctx.lineWidth=space[5];ctx.lineJoin='round';
-          ctx.fillText=(word,x,y,maxWidth)=>{ctx.strokeText(word,x,y,maxWidth);fillText(word,x,y,maxWidth);};
           const fit=kitchenFit(level.width,level.height,versusPrepared??!!level.kitchenIds?.length).scale;
           // Restore every neighbouring name intersecting this frame's stencil.
           for(let neighbour=Math.max(0,tile-2);neighbour<=Math.min(level.tiles.length-1,tile+2);neighbour++){
@@ -112,6 +110,13 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
             const word=twist.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist.kind==='gold-order'?'Gold order':twist.kind==='trade-across'?'Throw across':'Sabo hatch';
             stationPlaqueText(ctx,level,tile,word,PLAQUE_Y-plaque.top,fit);
           }
+          // D-510: dilate only the clipped ink, never an out-of-band word.
+          // Readback and dilation happen once during preparation, never in update/render.
+          const ink=ctx.getImageData(0,0,TILE,plaque.height);
+          const halo=ctx.createImageData(TILE,plaque.height);
+          restoreHalo(ink.data,halo.data,TILE,plaque.height,band,RESTORE_OUTLINE_WIDTH/2,THEMES.console.chip.fill);
+          // putImageData ignores the clip; restoreHalo applies that same band itself.
+          ctx.putImageData(halo,0,0);
         }));
       }
   }

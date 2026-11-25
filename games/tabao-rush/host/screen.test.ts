@@ -27,6 +27,7 @@ const assetConfig=vi.hoisted(()=>({override:undefined as Assets|undefined}));
 const preloadCalls=vi.hoisted(()=>vi.fn());
 const preparedTextures=vi.hoisted(()=>({values:[] as unknown[]}));
 const apps=vi.hoisted(()=>({stages:[] as {children:{position:{x:number};children:{zIndex:number;visible:boolean}[]}[]}[]}));
+const imageReadback={getImageData:()=>({data:new Uint8ClampedArray(0)}),createImageData:(width:number,height:number)=>({data:new Uint8ClampedArray(width*height*4)})};
 const metrics=vi.hoisted(()=>({nodes:0,textures:0,rasters:0,writes:0,sorts:0,encodes:0,uploads:0}));
 vi.mock('./tutorial',()=>({TUTORIAL_OFFSET:367,createTutorial:()=>({update(){},destroy(){}})}));
 vi.mock('./cook-picker',()=>({createCookPicker:()=>({update(){},destroy(){}})}));
@@ -60,7 +61,7 @@ vi.mock('./assets',async()=>{
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();assetConfig.override=undefined;});
 it('drives the mounted update through changing cooks, items, station progress and panels without growing render storage (PERF-001)',async()=>{
   const drawn:string[]=[];
-  const ctx=new Proxy({fillText:(value:string)=>{drawn.push(value);},measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  const ctx=new Proxy({fillText:(value:string)=>{drawn.push(value);},measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement(){metrics.rasters++;return {width:0,height:0,getContext:()=>ctx,toDataURL:()=>{metrics.encodes++;return ''}};}});
   vi.stubGlobal('matchMedia',()=>({matches:false}));let render:FrameRequestCallback=()=>{};vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>{render=callback;return 1;});vi.stubGlobal('cancelAnimationFrame',()=>{});
   const dataset=new Proxy<Record<string,string>>({},{set(target,key,value:string){metrics.writes++;target[String(key)]=value;return true;}});
@@ -269,7 +270,7 @@ it('fits a composed counter dish in full-resolution coordinates with half-detail
     ['container-plate-clean',base],['portion-rice-cooked',layer],
     ['dish-chicken-rice-plated',{...base,frame:{...base.frame,metadata:{composition:[{frame:'portion-rice-cooked',anchor:[80,10],order:1}]}}}],
   ]),animations:new Map(),portraits:new Map(),divisor:2,manifestDecodedBytes:0,destroy(){}};
-  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {servedDishes}=await import('../dev/served-dishes.fixture');
@@ -307,7 +308,7 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   const canvases:{width:number;height:number;words:string[]}[]=[];
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>{
     const canvas={width:0,height:0,words:[] as string[],getContext:()=>ctx,toDataURL:()=>''};
-    const ctx=new Proxy({fillText:(word:string)=>canvas.words.push(word),measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+    const ctx=new Proxy({fillText:(word:string)=>canvas.words.push(word),measureText:()=>({width:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
     canvases.push(canvas);return canvas;
   }});
   vi.stubGlobal('innerWidth',1920);vi.stubGlobal('innerHeight',1080);
@@ -373,7 +374,7 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
 });
 it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on remount and trolley is announced', async () => {
   const words: string[] = [];
-  const ctx = new Proxy({ fillText: (word: string) => words.push(word), measureText: () => ({width:0}), createLinearGradient: () => ({addColorStop(){}}) }, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx = new Proxy({ fillText: (word: string) => words.push(word), measureText: () => ({width:0}), ...imageReadback,createLinearGradient: () => ({addColorStop(){}}) }, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document', {fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const { LEVELS, FIRST_KITCHEN } = await import('../src/levels/catalogue');
@@ -412,7 +413,7 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   let actualAdvances=false;
   vi.stubGlobal('document',{createElement:()=>{
     const runs:typeof drawn=[];
-    const ctx=new Proxy({fillText:(value:string,x:number)=>{const run:(typeof drawn)[number]={value,x,textAlign:Reflect.get(ctx,'textAlign'),font:Reflect.get(ctx,'font'),ink:Reflect.get(ctx,'fillStyle')};drawn.push(run);runs.push(run);},measureText:(value:string)=>({width:actualAdvances?Array.from(value).reduce((sum,char)=>sum+(glyphWidths[/([0-9]+)px/.exec(String(Reflect.get(ctx,'font')))?.[1] ?? '34']?.[char] ?? 0),0):value.length*10}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+    const ctx=new Proxy({fillText:(value:string,x:number)=>{const run:(typeof drawn)[number]={value,x,textAlign:Reflect.get(ctx,'textAlign'),font:Reflect.get(ctx,'font'),ink:Reflect.get(ctx,'fillStyle')};drawn.push(run);runs.push(run);},measureText:(value:string)=>({width:actualAdvances?Array.from(value).reduce((sum,char)=>sum+(glyphWidths[/([0-9]+)px/.exec(String(Reflect.get(ctx,'font')))?.[1] ?? '34']?.[char] ?? 0),0):value.length*10}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
     const canvas={width:0,height:0,getContext:()=>ctx};recorded.set(canvas,runs);return canvas;
   }});
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
@@ -496,7 +497,7 @@ it.each(['arena-1','arena-2','arena-3'].flatMap(arena=>[1,2].map(divisor=>({aren
   const frame=required<Packed['frame']>(atlas.frames[record.set]);
   assetConfig.override={frames:new Map([[record.set,{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,levelBackgrounds:{[arena]:record},stationAnchors:{[arena]:anchors},destroy(){}};
   const canvases:{width:number;height:number}[]=[];
-  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>{const canvas={width:0,height:0,getContext:()=>ctx,toDataURL:()=>''};canvases.push(canvas);return canvas;}});
   vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {createRound}=await import('../src/rules/game');const game=createRound({versus:true,levelId:arena});
@@ -528,7 +529,7 @@ it.each(['arena-1','arena-2','arena-3'].flatMap(arena=>[1,2].map(divisor=>({aren
 });
 
 it('keeps the packed done plaque pulse on the art container and drops it under reduced motion (TR-030)',async()=>{
-  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  const ctx=new Proxy({measureText:()=>({width:34}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container,Texture}=await import('pixi.js');
   const {duration,PULSE_SCALE}=await import('../../../packages/ui/src/motion-tokens');
@@ -554,7 +555,7 @@ it('TR-001 keeps real full-detail kitchen items the same size on half hosts',asy
   const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
   const frame=manifest.atlases.find(a=>a.set==='tabao-rush-items')?.frames['item-chicken-raw'];
   if(!frame)throw new Error('Missing item fixture');
-  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:34}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
@@ -620,7 +621,7 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const {readFileSync}=await import('node:fs');
   const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
   const draws:number[][][]=[];
-  const ctxBase={measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})};
+  const ctxBase={measureText:()=>({width:34}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})};
   vi.stubGlobal('document',{createElement:()=>{const calls:number[][]=[];draws.push(calls);const ctx=new Proxy({...ctxBase,drawImage:(_source:unknown,...args:number[])=>calls.push(args)}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});return {width:0,height:0,getContext:()=>ctx};}});
   const {Container,Texture}=await import('pixi.js'),{createPanels}=await import('./panels');
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
@@ -657,7 +658,7 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
 
 it.each([false,true])('PERF-001 patience-only card updates preserve titles without text measurement (versus=%s)',async versus=>{
   const fillText=vi.fn(),measureText=vi.fn(()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}));
-  const ctx=new Proxy({fillText,measureText,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({fillText,measureText,...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels');const {Container}=await import('pixi.js');
   const panels=createPanels(new Container(),{frames:new Map(),animations:new Map()} as unknown as Assets,0,[],versus);
@@ -682,7 +683,7 @@ it.each([false,true])('PERF-001 patience-only card updates preserve titles witho
 
 it.each([false,true])('TR-032 overflow follows its own row and only rerasterises on count changes (%s)',async versus=>{
   const inks:unknown[]=[];const fillText=vi.fn((value:string)=>{if(value.startsWith('+'))inks.push(Reflect.get(ctx,'fillStyle'));});
-  const ctx=new Proxy({fillText,measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({fillText,measureText:()=>({width:34}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container,Sprite}=await import('pixi.js');
   const panels=createPanels(new Container(),{frames:new Map(),animations:new Map()} as unknown as Assets,0,[],versus);
@@ -758,7 +759,7 @@ it('TR-033 previews only changed cook/station pairs and reuses prepared level st
 
 it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star icons with 34px labels (%s)',async versus=>{
   const drawn:{value:string;font:string;x:number;y:number;width:number}[]=[];
-  const ctx=new Proxy({font:'',fillText:(value:string,x:number,y:number,maxWidth?:number)=>{expect(maxWidth).toBeUndefined();drawn.push({value,font:ctx.font,x,y,width:ctx.measureText(value).width});},measureText:(value:string)=>{const size=Number(/(\d+)px/.exec(ctx.font)?.[1] ?? 34),known=glyphWidths[String(size)],advances=known??glyphWidths['34'];return {width:Array.from(value).reduce((sum,c)=>sum+(advances?.[c]??34),0)*(known?1:size/34)};},createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({font:'',fillText:(value:string,x:number,y:number,maxWidth?:number)=>{expect(maxWidth).toBeUndefined();drawn.push({value,font:ctx.font,x,y,width:ctx.measureText(value).width});},measureText:(value:string)=>{const size=Number(/(\d+)px/.exec(ctx.font)?.[1] ?? 34),known=glyphWidths[String(size)],advances=known??glyphWidths['34'];return {width:Array.from(value).reduce((sum,c)=>sum+(advances?.[c]??34),0)*(known?1:size/34)};},...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
   const {FIRST_KITCHEN}=await import('../src/levels/catalogue');
@@ -786,7 +787,7 @@ it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star i
 });
 
 it('TR-032 stage snaps first publication and animates two levels with the same x but different y',async()=>{
- const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+ const ctx=new Proxy({measureText:()=>({width:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
  vi.stubGlobal('matchMedia',()=>({matches:false}));let frame:FrameRequestCallback=()=>{};
  vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>{frame=callback;return 1;});vi.stubGlobal('cancelAnimationFrame',()=>{});
@@ -826,7 +827,7 @@ it('TR-041/TR-042 D-453 composes chicken rice with the exact A serving anchors',
 
 it.each([false,true])('TR-035 retains every row plaque above its own counter crop (versus=%s)',async versus=>{
   const words:string[]=[];
-  const ctx=new Proxy({fillText:(s:string)=>words.push(s),measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  const ctx=new Proxy({fillText:(s:string)=>words.push(s),measureText:()=>({width:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {createRound}=await import('../src/rules/game');
@@ -869,7 +870,7 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
 });
 
 it('TR-034 mounted badges clear real held compositions across every carry facing/sample',async()=>{
-  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:34}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   const media={matches:true};vi.stubGlobal('matchMedia',()=>media);vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
@@ -918,7 +919,7 @@ it('TR-034 mounted badges clear real held compositions across every carry facing
 });
 
 it('TR-034 a fire worker draws the clip canister once and resumes the held prop when fire stops',async()=>{
-  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:34}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
@@ -937,7 +938,7 @@ it('TR-034 a fire worker draws the clip canister once and resumes the held prop 
 });
 
 it('TR-030 publishes the rendered stage scale with world-space done plaque bounds',async()=>{
-  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:34}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
@@ -968,7 +969,7 @@ it('TR-030 publishes the rendered stage scale with world-space done plaque bound
 
 
 it.each([1920,1280])('TR-032 co-op HUD chips draw above every order card through entrance and viewport resizes (start %i)',async startWidth=>{
-  const ctx=new Proxy({measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  const ctx=new Proxy({measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:false}));
   vi.spyOn(performance,'now').mockReturnValue(1000);
@@ -1006,7 +1007,7 @@ it.each([1920,1280])('TR-032 co-op HUD chips draw above every order card through
 });
 
 it('TR-034 D-272 keeps bot pills centred on their cooks through nearby cue and cook updates',async()=>{
-  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const base=tabaoRush.publicView(required(loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}]).state)) as View;
   const {Container}=await import('pixi.js'),{createPanels,MARKER_OUTER_RADIUS}=await import('./panels');
@@ -1030,7 +1031,7 @@ it('TR-034 D-272 keeps bot pills centred on their cooks through nearby cue and c
 
 
 it.each([false,true])('TR-035 rejection obstacles track each team pop (versus=%s)',async versusMode=>{
-  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const cue=await import('./station-cue'),original=cue.rejectionBox;
   let captured:{x:number;y:number;width:number;height:number}[]=[];
