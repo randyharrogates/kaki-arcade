@@ -1,3 +1,4 @@
+import {sampleAcceptancePixels} from '../../tools/uat/acceptance-pixels';
 import {fireCadence} from '../../tools/uat/fire-cadence';
 import {compareRestoredInk} from '../../tools/uat/restored-ink';
 import {THEMES} from '../../packages/ui/src/themes';
@@ -564,34 +565,30 @@ export default async function coverage(h) {
     // docs/games/tabao-rush.md:112–113 (next step), :124 (Bin takes food). Raw chicken goes to Chop or Bin.
     const expected=v.stations.filter(s=>['chop','bin'].includes(s.type)).map(s=>s.tile).sort((a,b)=>a-b);
     const holder=v.cooks.find(holder=>holder.id===c.id),player=v.players.find(p=>p.id===holder?.id),token=PLAYER_COLOURS.find(t=>t.token===player?.colour);assert.ok(token);
-    const glows=(await observe(h.host)).glows.filter(g=>g.cook===c.id&&g.visible&&g.alpha>0);
+    const glowRender=await observe(h.host);
+    const glows=glowRender.glows.filter(g=>g.cook===c.id&&g.visible&&g.alpha>0);
     await check('Exactly accepting stations glow',()=>{assert.ok(expected.length);assert.deepEqual(glows.map(g=>g.tile).sort((a,b)=>a-b),expected);});
     await check('Numbered acceptance discs preserve their prepainted colours',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===0xffffff)); });await evidence(h,'held-item-acceptance-glows');
     const png=await h.host.screenshot({type:'png'});await writeFile(join(h.evidence,'glow-pixels.png'),png);
-    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,lanes,laneInset,bracket,rasterWidth})=>{
+    // Read back only each accepting glow's box (about 85k values, not the 8.3M of the full frame).
+    const boxes=glows.map(g=>({x:Math.max(0,Math.floor(g.x)),y:Math.max(0,Math.floor(g.y)),width:Math.ceil(g.x+g.width)-Math.max(0,Math.floor(g.x)),height:Math.ceil(g.y+g.height)-Math.max(0,Math.floor(g.y))}));
+    const crops=await h.host.evaluate(async ({data,boxes})=>{
       const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();
       const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
       const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);
-      const pixels=ctx.getImageData(0,0,img.width,img.height).data;
-      const rgb=(/** @type {string} */ value)=>[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
-      return glows.map(g=>{
-        let disc=0,numeral=0;const arms=[0,0,0,0];const scale=g.width/rasterWidth;
-        for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){
-          const sx=(x+.5-g.x)/scale,sy=(y+.5-g.y)/scale,at=(y*img.width+x)*4;
-          const matches=(/** @type {number[]} */ value)=>value.every((c,i)=>Math.abs((pixels[at+i]??-255)-c)<=2);
-          if(Math.hypot(sx-lane.badge.x,sy-lane.badge.y)<lane.badge.radius){if(matches(rgb(colour)))disc++;if(matches(rgb(ink)))numeral++;}
-          if(sx>=bracket.x-2&&sx<=bracket.x+bracket.width+2&&sy>=bracket.y-2&&sy<=bracket.y+bracket.height+2&&
-            (sx<bracket.x+bracket.arm||sx>bracket.x+bracket.width-bracket.arm)&&
-            (sy<bracket.y+bracket.arm||sy>bracket.y+bracket.height-bracket.arm)&&
-            // Exclude the boxes and their fully opaque stroke cores. The
-            // half-alpha fringe cannot satisfy the unchanged colour tolerance 2.
-            !lanes.some(box=>sx>=box.x-laneInset&&sx<=box.x+box.width+laneInset&&sy>=box.y-laneInset&&sy<=box.y+box.height+laneInset)&&matches(rgb(colour))){
-            const corner=Number(sx>bracket.x+bracket.width/2)+2*Number(sy>bracket.y+bracket.height/2);arms[corner]=(arms[corner]??0)+1;
-          }
-        }return {disc,numeral,arms};
-      });
-    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),lanes:Array.from({length:8},(_,i)=>acceptanceLane(i)),laneInset:(EDGE_WIDTH-1)/2,bracket:acceptanceBracket,rasterWidth:TILE+2*space[21]});
-    await check('Every accepting station has seat-coloured disc, contrasting numeral and whole-station bracket pixels',()=> { assert.ok(counts.length&&counts.every(n=>n.disc>=3&&n.numeral>=3&&n.arms.every(corner=>corner>=3)),JSON.stringify(counts)); });
+      return boxes.map(b=>{const w=Math.max(1,Math.min(b.width,img.width-b.x)),hh=Math.max(1,Math.min(b.height,img.height-b.y));return {width:w,height:hh,pixels:Array.from(ctx.getImageData(b.x,b.y,w,hh).data)};});
+    },{data:png.toString('base64'),boxes});
+    const cookSprites=glowRender.sprites.filter(s=>s.cook&&s.visible&&s.alpha>0);
+    const counts=glows.flatMap((g,i)=>{const b=boxes[i],crop=crops[i];if(!b||!crop)throw Error('Missing glow crop');
+      return sampleAcceptancePixels({...crop,glows:[{...g,x:g.x-b.x,y:g.y-b.y}],colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),cooks:cookSprites.map(c=>({...c,x:c.x-b.x,y:c.y-b.y})),bracket:acceptanceBracket,edgeWidth:EDGE_WIDTH,rasterWidth:TILE+2*space[21]});});
+    await writeFile(join(h.evidence,'acceptance-bracket-pixels.json'),JSON.stringify(counts,null,2));
+    const exemptions=counts.flatMap(n=>n.covered.flatMap((cooks,corner)=>cooks.map(cook=>({station:n.tile,corner,cook}))));
+    const message=`Every accepting station has seat-coloured disc, contrasting numeral and uncovered bracket arms; exempted arms: ${JSON.stringify(exemptions)}`;
+    h.note(message,1);
+    await check(message,()=> {
+      const clear=counts.filter(n=>n.covered.every(cooks=>cooks.length===0));
+      assert.ok(counts.length===expected.length&&counts.every(n=>n.disc>=3&&n.numeral>=3&&n.arms.every((pixels,corner)=>pixels>=3||n.covered[corner]?.length))&&clear.length>=expected.length-1&&clear.some(n=>v.stations.some(s=>s.tile===n.tile&&s.type==='chop')),JSON.stringify(counts));
+    });
   });
   await scenario('4 TR-021 pre-press target highlight and action',async()=>{
     await boot();const seat=2,tile=crate(await view(h.host),'chicken');await walk(h,phones,tile,seat);await delay(duration.fast);const before=await highlightView(h.host);

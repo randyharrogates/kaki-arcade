@@ -1,11 +1,11 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { makePlayers } from '@kaki/platform/kit';
 import { FIRST_KITCHEN, FULL_KITCHEN, LEVELS, ARENAS } from '../src/levels/catalogue';
 import { compileLevel, loadLevel } from '../src/levels/loader';
 import { tabaoRush } from '../src';
 import { inventory, type Item } from '../src/rules/state';
 import { stationAcceptsHeld } from '../src/rules/route-acceptance';
-import { acceptanceState, meaningfulGlow } from './station-glow';
+import { acceptanceState, meaningfulGlow, reachableGlow, createStationGlows } from './station-glow';
 import type { View } from './model';
 
 it('TR-033 includes Bin and suppresses plain counters while retaining every teaching station and ingredient crate',()=>{
@@ -52,4 +52,64 @@ it('TR-033 versus reconstructed acceptance matches the real mode for every held 
     for(const cook of state.cooks)for(const station of view.stations)expect(stationAcceptsHeld(reconstructed,cook,station.tile),arena.id+String(station.tile)).toBe(stationAcceptsHeld(state,cook,station.tile));
   }
   }
+});
+
+it('TR-033 versus glows retain own kitchen acceptance and unlit centre counters, excluding the opposite kitchen; co-op is unchanged',()=>{
+  for(const arena of ARENAS){
+    const state=loadLevel(arena,707,makePlayers(2,false).map((p,i)=>({...p,team:i as 0|1}))).state;
+    if(!state)throw Error('Arena');
+    const held=state.cooks.map((cook,i):Item=>({id:900+i,kind:'raw',ingredient:'chicken',processes:[],place:{kind:'held',cook:cook.id}}));
+    const view=tabaoRush.publicView({...state,versus:true,inventory:inventory(held)}) as View;
+    const reconstructed=acceptanceState(view);
+    for(const cook of view.cooks){
+      let own=0,other=0;
+      for(let tile=0;tile<view.level.tiles.length;tile++){
+        const target=view.level.tiles[tile];if(target?.kind!=='station'&&target?.kind!=='counter')continue;
+        const kitchen=target.kind==='station'?target.kitchen:undefined;
+        const allowed=!kitchen||kitchen===cook.kitchen;
+        expect(reachableGlow(view,cook,tile)).toBe(allowed);
+        if(target.kind==='station'&&['chop','bin'].includes(reconstructed.stations?.[tile]?.type ?? '')) {
+          expect(stationAcceptsHeld(reconstructed,cook,tile)).toBe(true);
+          expect(meaningfulGlow(view,tile)&&reachableGlow(view,cook,tile)&&stationAcceptsHeld(reconstructed,cook,tile)).toBe(allowed);
+        }
+        expect(reachableGlow({...view,versus:false},cook,tile)).toBe(true);
+        if(target.kind==='counter')expect(meaningfulGlow(view,tile)).toBe(false);
+        if(kitchen){if(allowed)own++;else other++;}
+      }
+      expect(own).toBeGreaterThan(0);expect(other).toBeGreaterThan(0);
+    }
+  }
+});
+
+it('TR-033 update wires team reachability into both bracket and holder lane visibility',async()=>{
+  const ctx=new Proxy({measureText:(value:string)=>({width:value.length*8})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>undefined});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const {Container,Texture,TextureSource}=await import('pixi.js');
+  vi.spyOn(Texture,'from').mockImplementation(()=>new Texture({source:new TextureSource({width:162,height:146})}));
+  try {
+    for(const arena of ARENAS){
+      const state=loadLevel(arena,707,makePlayers(2,false).map((p,i)=>({...p,team:i as 0|1}))).state;
+      if(!state)throw Error('Arena');
+      const cook=state.cooks[0];if(!cook)throw Error('Holder');
+      const item:Item={id:900,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:cook.id}};
+      const view=tabaoRush.publicView({...state,versus:true,inventory:inventory([item])}) as View;
+      const stage=new Container(),glows=createStationGlows(stage,view.stations.length);
+      try {
+        glows.update(view);
+        let ownChop=0,ownBin=0,other=0;
+        for(const [si,station] of view.stations.entries()){
+          const tile=view.level.tiles[station.tile];if(tile?.kind!=='station')throw Error('Station');
+          if(tile.kitchen!==cook.kitchen){
+            expect(glows.brackets[si]?.visible).toBe(false);
+            expect(glows.sprites[si]?.[0]?.visible).toBe(false);other++;
+          } else if(station.type==='chop'||station.type==='bin'){
+            expect(glows.brackets[si]?.visible).toBe(true);
+            expect(glows.sprites[si]?.[0]?.visible).toBe(true);
+            if(station.type==='chop')ownChop++;else ownBin++;
+          }
+        }
+        expect(ownChop).toBeGreaterThan(0);expect(ownBin).toBeGreaterThan(0);expect(other).toBeGreaterThan(0);
+      } finally {glows.destroy();stage.destroy({children:true});}
+    }
+  } finally {vi.restoreAllMocks();vi.unstubAllGlobals();}
 });
