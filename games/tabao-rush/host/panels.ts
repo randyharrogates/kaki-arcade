@@ -299,7 +299,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         pop.step=event.step;pop.kitchen=event.kitchen;pop.order=order;pop.x=slot.x;pop.y=slot.y;
         pop.ctx.clearRect(0,0,377,89);pop.ctx.fillStyle=theme.panel.ink;pop.ctx.textAlign='left';
         setHudWidth(pop.texture,slot.width);pop.texture.frame.height=slot.height-space[13];pop.texture.orig.height=slot.height-space[13];pop.texture.update();
-        if(event.type==='lunch-rush')fittedText(pop.ctx,trolleyWarning?'Trolley coming':'Lunch rush!',0,29,34,slot.width,false,34,2);else {fittedText(pop.ctx,`+${String(event.points)}`,0,29,34,view.versus&&event.tip?(slot.width-13)/2:slot.width,false,34,1);if(event.tip)fittedText(pop.ctx,`Tip +${String(event.tip)}`,view.versus?(slot.width+13)/2:0,view.versus?29:63,34,view.versus?(slot.width-13)/2:slot.width,false,34,1);}
+        if(event.type==='lunch-rush')fittedText(pop.ctx,trolleyWarning?'Trolley coming':'Lunch rush!',0,29,34,slot.width,false,34,2);else {fittedText(pop.ctx,versus.scorePopText(event.kitchen,event.points),0,29,34,slot.width,false,34,1);if(event.tip&&!view.versus)fittedText(pop.ctx,`Tip +${String(event.tip)}`,0,63,34,slot.width,false,34,1);}
         pop.texture.source.update();pop.sprite.visible=true;if(event.type==='lunch-rush')rushShownStep=rush ?? -1;break;
       }
     }
