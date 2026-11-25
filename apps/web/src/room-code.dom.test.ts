@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { duration } from '@kaki/ui';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,8 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
     import {h,render,options} from 'preact';
     import {contentBoundsRegistration} from '${path('./room-code-measure.ts')}';
     import {measureContentBounds} from '${path('../../../games/rabakz/host/content-bounds.ts')}';
-    contentBoundsRegistration().register(()=>measureContentBounds(document,innerWidth,innerHeight));
+    const bounds=contentBoundsRegistration(); bounds.register(()=>measureContentBounds(document,innerWidth,innerHeight));
+    Reflect.set(window,'withdrawBounds',()=>bounds.register(null));
     import {RoomCode} from '${path('./room-code.tsx')}';
     let view={phase:'question',round:1,tick:0}; let listener=()=>{}; let gameId='rabakz'; let waiting; let playing=true;
     let renders=0; const beforeRender=options.__r; options.__r=vnode=>{beforeRender?.(vnode); if(vnode.type===RoomCode) renders++;};
@@ -127,6 +129,16 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
     expect(await active.getAttribute('data-corner')).toBe('top-right');
     expect(await active.getAttribute('data-compact')).toBe('true');
     expect(await active.getAttribute('data-fit')).toBe('fallback');
+    // PLAT-034: a new screen with no provider hides first, then settles to fallback.
+    await page.evaluate(() => {
+      (Reflect.get(window, 'withdrawBounds') as () => void)();
+      (Reflect.get(window, 'publishScreen') as (phase: string) => void)('no-provider');
+    });
+    expect(await active.isVisible()).toBe(false);
+    await page.waitForTimeout(duration.slow + duration.base);
+    expect(await active.isVisible()).toBe(true);
+    expect(await active.getAttribute('data-fit')).toBe('fallback');
+    expect(await active.getAttribute('data-compact')).toBe('true');
     await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ playing: false }); });
     expect(await page.locator('.room-code-chip').count()).toBe(0);
     await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ playing: true, gameId: 'peek-poker' }); });

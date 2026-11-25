@@ -180,8 +180,19 @@ PLAT-034). A screen registers a `ContentBounds` provider that returns its visibl
 `ContentBox` rectangles in TV board coordinates (tv.width × tv.height, before the fit scale),
 leaving out hidden, inert and outgoing content itself. It registers again when its layout
 changes in a way the shell should re-measure, and passes null to withdraw. The shell places
-the room-code chip from these boxes, calling the provider at most once per settled screen or
-viewport change, never per frame. A screen without a provider gets the compact fallback chip.
+the room-code chip from these boxes. Registration is keyed by phase, round, question id and
+tutorial step. A mismatched key means unknown content (D-473), so the live chip stays hidden.
+On screen or viewport changes the shell measures immediately and again after 377 ms
+(`duration.slow`, T-31), never per frame. A screen without a provider stays hidden on the
+immediate pass and gets the compact fallback chip on the settled pass only after an explicit
+keyed null registration or readiness without a registration. Activation is pending/unknown
+until then, even after 377 ms; disposal also leaves unknown content. A newly arriving
+provider immediately revokes any unmeasured fallback that collides with its boxes.
+Outgoing snapshots are discarded when replacement bounds are unknown.
+The optional host presentation `showsJoinAddress(view)` declares screens that show the join
+address as well as the code. Wok Kaki declares its cook picker (D-489); other play screens
+show the four-and-four code only. A declared picker uses the join form on its first visible
+placement, including a no-provider fallback; it never briefly shows code only.
 apps/web holds no game's selectors or events for this.
 
 Grid cells may declare `image` (an id in `controllerImages`, with a required accessible

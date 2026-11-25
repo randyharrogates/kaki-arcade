@@ -1,6 +1,6 @@
 /** PLAT-034: first free corner, with compact fallback (D-315). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { adaptiveCorner, joinCorner, codePlacement } from './room-code-layout';
+import { adaptiveCorner, joinCorner, codePlacement, compactFallback } from './room-code-layout';
 import { space } from '@kaki/ui';
 import { duration, reducedMotion } from '@kaki/ui';
 import { measureContent, contentBoundsKeyMismatch, subscribeContentBounds } from './room-code-measure';
@@ -20,8 +20,9 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
   const measuredVisible = useRef(false);
   const measuredScreen = useRef<string | null>(null);
   const retainedMove = useRef(false);
+  const unmeasuredFallback = useRef(false);
   const { screenKey } = display;
-  const joining = showJoin || playing && screenKey.startsWith('pick:');
+  const joining = showJoin || playing && display.showsJoinAddress;
   useLayoutEffect(() => {
     stopFade.current?.();
     previous.current = null;
@@ -40,24 +41,32 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
   useLayoutEffect(() => {
     if ((!playing && !joining) || !display.hasScreen) return;
     const measure = (settled = false) => {
-      const boxes = measureContent(screenKey);
+      let boxes = measureContent(screenKey);
       const live = measured.current ?? placement;
-      const settledFallback = measuredVisible.current && live !== null && 'fallback' in live && live.fallback === true && measuredScreen.current === screenKey;
+      const settledFallback = !unmeasuredFallback.current && measuredVisible.current && live !== null && 'fallback' in live && live.fallback === true && measuredScreen.current === screenKey;
       if (boxes === null) {
+        if (settled && !contentBoundsKeyMismatch(screenKey) && previous.current) {
+          previous.current = discardUnsafeChip(previous.current, null);
+          stopFade.current?.();
+        }
         // Same-screen provider cleanup/re-registration must not revoke a settled fallback.
         if (settledFallback && !contentBoundsKeyMismatch(screenKey)) return;
-        measuredVisible.current = false;
-        if (chip.current) chip.current.style.visibility = 'hidden';
-        return;
+        if (!settled || contentBoundsKeyMismatch(screenKey)) {
+          measuredVisible.current = false;
+          if (chip.current) chip.current.style.visibility = 'hidden';
+          return;
+        }
       }
+      const noProvider = boxes === null;
+      boxes ??= [];
       const joinRect = joining ? chip.current?.getBoundingClientRect() : undefined;
       const joinHeight = joinRect?.width ? joinRect.height * codePlacement().width / joinRect.width : undefined;
-      const candidate:ReturnType<typeof adaptiveCorner> = joining ? joinCorner(boxes, joinHeight) : adaptiveCorner(boxes);
+      const candidate:ReturnType<typeof adaptiveCorner> = noProvider ? joining ? { ...joinCorner([]), fallback: true } : compactFallback() : joining ? joinCorner(boxes, joinHeight) : adaptiveCorner(boxes);
       // Resize can measure the outgoing scale before the game redraws. Keep the
       // settled fallback until a settled pass can approve a non-fallback replacement.
       const next = settledFallback && !settled && !('fallback' in candidate && candidate.fallback) ? live : candidate;
-      const retainFallback = measuredVisible.current && retainFallbackPlacement(live, next, measuredScreen.current === screenKey);
-      const safeSnapshot = retainFallback ? previous.current : discardUnsafeChip(previous.current, boxes);
+      const retainFallback = !unmeasuredFallback.current && measuredVisible.current && retainFallbackPlacement(live, next, measuredScreen.current === screenKey);
+      const safeSnapshot = retainFallback ? previous.current : discardUnsafeChip(previous.current, noProvider ? null : boxes);
       if (previous.current && !safeSnapshot) stopFade.current?.();
       previous.current = safeSnapshot;
       // Published non-fallback placements retain their existing clearance gate.
@@ -70,6 +79,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
       }
       const resolved = reconcileChipPlacement(live, next);
       retainedMove.current = retainFallback && resolved !== live;
+      unmeasuredFallback.current = noProvider;
       measured.current = resolved;
       measuredScreen.current = screenKey;
       setFallback('fallback' in next && next.fallback === true);
@@ -97,7 +107,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
   }, [placement, display.waiting]);
   useEffect(() => subscribeRoomCode(displays, setDisplay), [displays]);
   useEffect(() => () => { stopFade.current?.(); }, []);
-  if (joining && joinLink) {
+  if (joining && joinLink && !placement?.compact) {
     // Before a pick measurement commits, never inherit the smaller play-chip width.
     const box={...(placement?.rect ?? joinCorner([]).rect),width:codePlacement().width};
     return <div class="screen room-code-chip-layer"><aside ref={chip} data-fit={!display.hasScreen ? 'fallback' : placement ? fallback ? 'fallback' : 'fits' : undefined} data-corner={placement?.corner ?? (!display.hasScreen ? 'top-right' : undefined)} class="room-code-chip room-code-join ka-panel" aria-label="Join this room" style={{left:`${String(box.x)}px`,top:`${String(box.y)}px`,width:`${String(box.width)}px`,visibility:placement || !display.hasScreen ? undefined : 'hidden'}}><strong>{codeGroups.join(' ')}</strong><span>{new URL(joinLink).host}/play</span></aside></div>;

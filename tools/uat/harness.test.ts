@@ -136,9 +136,10 @@ it('expires step expectations and requires the page and location; records crashe
 it('checks each capture against the cap and retains strip frames only on request (NFR-TEST)', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'uat-captures-'));
   const sources: string[] = [];
+  const captionTimes: number[][] = [];
   const image = Buffer.from([255, 216, 255, 217]);
   const page = {
-    evaluate: (_action: unknown, data?: { sources: string[] }) => { if (!data || typeof data === 'string') return Promise.resolve(false); sources.push(...data.sources); return Promise.resolve(image.toString('base64')); },
+    evaluate: (_action: unknown, data?: { sources: string[]; times: number[] }) => { if (!data || typeof data === 'string') return Promise.resolve(false); sources.push(...data.sources); captionTimes.push([...data.times]); return Promise.resolve(image.toString('base64')); },
     viewportSize: () => ({ width: 390, height: 844 }),
     screenshot: ({ path }: { path: string }) => writeFile(path, image),
     setDefaultTimeout() { /* Fake page. */ }, setDefaultNavigationTimeout() { /* Fake page. */ }, on() { /* Fake page. */ },
@@ -147,7 +148,11 @@ it('checks each capture against the cap and retains strip frames only on request
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, '', folder, 'F-07', 1, network); await h.init();
-    const sheet = await h.frameStrip('compact', h.host, { frames: 2, everyMs: 0 });
+    const timestamps: number[] = [];
+    const sheet = await h.frameStrip('compact', h.host, { frames: 2, everyMs: 0, timestamps });
+    expect(timestamps).toHaveLength(2);
+    expect(timestamps).toEqual(captionTimes[0]);
+    expect(timestamps.every(time => Number.isInteger(time) && time >= 0)).toBe(true);
     expect(sheet.endsWith('.jpg')).toBe(true); expect(h.screenshots).toEqual([sheet]);
     expect(sources.every(source => source.startsWith('data:image/jpeg;base64,'))).toBe(true);
     const fs = await import('node:fs/promises');

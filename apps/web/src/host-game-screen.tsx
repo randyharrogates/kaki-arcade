@@ -13,7 +13,7 @@ export function HostGameScreen({ Screen, ready, starting, ...options }: ScreenPr
   const view = options.view as { phase?: string; round?: number; question?: { id?: string }; tutorial?: { step?: number } };
   const screenKey = useMemo(() => roomCodeScreenKey(view), [view.phase, view.round, view.question?.id, view.tutorial?.step]);
   options.contentBounds = useMemo(() => (provider: Parameters<typeof bounds.register>[0]) => { bounds.register(provider, screenKey); }, [bounds, screenKey]);
-  if ('mount' in Screen) return <MountedScreen Screen={Screen} ready={ready} starting={starting} {...options}/>;
+  if ('mount' in Screen) return <MountedScreen Screen={Screen} ready={error => { if (!error) bounds.ready(screenKey); ready?.(error); }} starting={starting} {...options}/>;
   return <Screen {...options}/>;
 }
 function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { Screen: MountedHostScreen; ready?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {

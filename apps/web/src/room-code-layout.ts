@@ -38,6 +38,11 @@ export function adaptiveCorner(obstacles: readonly DesignRect[]) {
     if (x < tv.safeMargin || y < tv.safeMargin || x + width > tv.width - tv.safeMargin || y + height > tv.height - tv.safeMargin) continue;
     if (!obstacles.some(box => intersects(rect, box))) return { corner: 'top-right' as const, rect, compact: true, fallback: false };
   }
+  return compactFallback();
+}
+
+/** PLAT-034: settled placement when content cannot supply a free corner. */
+export function compactFallback() {
   return {
     corner: 'top-right' as const, compact: true, fallback: true,
     rect: { x: tv.width - tv.safeMargin - (space[233] + space[55] + space[13]), y: tv.safeMargin, width: space[233] + space[55] + space[13], height: space[89] },

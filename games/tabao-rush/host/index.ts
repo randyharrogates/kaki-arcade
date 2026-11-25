@@ -1,7 +1,9 @@
+import { showsJoinAddress } from './join-address';
 import { createSelectorScreen } from './level-select';
 import { createScreen } from './screen';
 import type { Options } from './screen';
 export const ConsoleScreen = {
+  showsJoinAddress,
   mount(root: HTMLElement, initial: Options) {
     let latest=initial, destroyed=false;
     let screen: Awaited<ReturnType<typeof createScreen>> | Awaited<ReturnType<typeof createSelectorScreen>>;
