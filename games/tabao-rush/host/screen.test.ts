@@ -1056,7 +1056,7 @@ it.each([false,true])('TR-035 rejection obstacles track each team pop (versus=%s
 
 
 it.each([false,true].flatMap(versus=>['present','missing-anchors','missing-frame'].map(anchors=>({versus,anchors}))))('TR-034 TR-041 resting extinguisher anchor or main fallback ($versus, $anchors)',async ({versus,anchors})=>{
-  const ctx=new Proxy({measureText:(value:string)=>({width:value.length*8}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  const ctx=new Proxy({measureText:(value:string)=>({width:value.length*8}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {Texture}=await import('pixi.js');
