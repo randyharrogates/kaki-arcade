@@ -134,6 +134,7 @@ export function drawStationIcon(ctx:CanvasRenderingContext2D,operation:string,x:
 }
 // Two rows reserve up to two lines per chip; the card band is fixed before play.
 export const ROUTE_CARD = cardLayout();
+const ROUTE_ICON_SIZE=space[21];
 export function routeChips(dish:string) {
   const chips:{word:string;operation:string}[]=[];
   for(const stop of DISH_ROUTES.get(dish) ?? []){
@@ -144,7 +145,7 @@ export function routeChips(dish:string) {
   return chips;
 }
 /** Preparation only: maximise retained icons, then minimise height. Chips wrap independently. */
-export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number,maxRows=2,maxHeight=178) {
+function mainRouteChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number,maxRows=2,maxHeight=178) {
   ctx.font=`34px ${fontStack.body}`;
   const chips=routeChips(dish),available=width-2*space[8],arrowWidth=ctx.measureText('→').width+2*space[5];
   const measure=(value:string)=>ctx.measureText(value).width;
@@ -195,14 +196,88 @@ export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:n
   }
   throw new Error('TR-032 route exceeds two rows: '+dish);
 }
+/** D-511: leave already complete main layouts intact; repair only dropped icons. */
+export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number,maxRows=2,maxHeight=178) {
+  const original=mainRouteChipLayout(ctx,dish,width,maxRows,maxHeight);
+  if(original.every(chip=>chip.icons))return original.map(chip=>({...chip,iconSize:space[34],textInset:space[5]+space[34]+space[8],arrowY:chip.y,legacy:true}));
+  const chips=routeChips(dish),available=width-2*space[8],arrowWidth=ctx.measureText('→').width+2*space[5];
+  const measure=(value:string)=>ctx.measureText(value).width;
+  for(const iconSize of [space[34],ROUTE_ICON_SIZE]){
+    interface Part {lines:string[];width:number;icons:boolean}
+    interface Row {parts:Part[];height:number;cost:number}
+    let best:Row[]|undefined,bestScore=[Infinity,Infinity,Infinity];
+    const options=chips.map(stop=>{
+      const words=stop.word.split(' '),lines=[[stop.word]];
+      for(let split=1;split<words.length;split++)lines.push([words.slice(0,split).join(' '),words.slice(split).join(' ')]);
+      return lines.flatMap(lines=>[1,TV_TEXT_MIN_WIDTH].map(scale=>({lines,width:Math.max(...lines.map((line,index)=>measure(line)*scale+(index===0?2*space[5]+iconSize+space[8]:2*space[5]))),icons:true})));
+    });
+    const inset=2*space[5]+iconSize+space[8];
+    const visit=(start:number,rows:Row[])=>{
+      if(start===chips.length){
+        const score=[rows.reduce((n,r)=>n+r.cost,0),rows.reduce((n,r)=>n+r.parts.filter(p=>p.lines.length>1).length,0),rows.reduce((n,r)=>n+r.height,0)];
+        const better=score.some((v,i)=>v<(bestScore[i]??Infinity)-1e-9&&score.slice(0,i).every((p,j)=>Math.abs(p-(bestScore[j]??Infinity))<1e-9));
+        if(better){best=rows;bestScore=score;}return;
+      }
+      if(rows.length===maxRows)return;
+      const extend=(end:number,parts:Part[],used:number)=>{
+        for(const part of options[end]??[]){
+          const nextWidth=used+(parts.length?arrowWidth:0)+part.width;
+          const reserve=end+1<chips.length?arrowWidth-space[5]:0;
+          if(nextWidth+reserve>available)continue;
+          const next=[...parts,part],height=next.some(p=>p.lines.length>1)?space[89]:space[55];
+          if(rows.reduce((n,r)=>n+r.height,0)+height>maxHeight)continue;
+          // Spend remaining row width where it removes most total line condensation.
+          const fitted=next.map(p=>({...p}));let spare=Math.max(0,available-nextWidth-reserve-Number.EPSILON*available*space[5]);
+          while(spare>1e-9){
+            const ranked=fitted.map(p=>{
+              const pending=p.lines.map((line,index)=>({width:measure(line),inset:index===0?inset:2*space[5]})).filter(line=>line.width+line.inset>p.width+1e-9);
+              return {p,benefit:pending.reduce((n,line)=>n+1/line.width,0),limit:Math.min(...pending.map(line=>line.width+line.inset-p.width))};
+            }).filter(p=>p.benefit>0).sort((a,b)=>b.benefit-a.benefit);
+            const next=ranked[0];if(!next)break;
+            const extra=Math.min(spare,next.limit);next.p.width+=extra;spare-=extra;
+          }
+          const cost=fitted.reduce((n,p)=>n+p.lines.reduce((n,line)=>n+1-Math.min(1,(p.width-(p.lines.indexOf(line)===0?inset:2*space[5]))/measure(line)),0),0);
+          visit(end+1,[...rows,{parts:fitted,height,cost}]);
+          if(end+1<chips.length)extend(end+1,next,nextWidth);
+        }
+      };extend(start,[],0);
+    };visit(0,[]);
+    if(!best)continue;
+    let y=0,index=0;
+    return best.flatMap((row,rowIndex)=>{
+      // Alignment spends only spare width after layout and condensation are settled.
+      const reserve=index+row.parts.length<chips.length?arrowWidth-space[5]:0;
+      let spare=available-row.parts.reduce((n,p)=>n+p.width,0)-(row.parts.length-1)*arrowWidth-reserve;
+      for(const part of row.parts){
+        const second=part.lines[1];if(second===undefined)continue;
+        const extra=Math.max(0,measure(second)+inset-part.width);
+        if(extra<=spare){part.width+=extra;spare-=extra;}
+      }
+      let x:number=space[8];const result=row.parts.map(part=>{
+        const stop=chips[index++];if(!stop)throw Error('Missing route chip');
+        const height=part.lines.length>1?space[89]:space[55];
+        // Vertical centring is derived alignment, rather than a spacing token.
+        const placed={...stop,...part,x,y:space[34]+y+(row.height-height)/2,row:rowIndex,height,arrowX:index<chips.length?x+part.width+space[5]:undefined,arrowY:space[34]+y,iconSize,textInset:space[5]+iconSize+space[8],legacy:false};
+        x+=part.width+arrowWidth;return placed;
+      });y+=row.height;return result;
+    });
+  }
+  // D-459 (4): retain main's icon-drop layout only when all-icon layouts fail.
+  return original.map(chip=>({...chip,iconSize:space[34],textInset:space[5]+(chip.icons?space[34]+space[8]:0),arrowY:chip.y,legacy:true}));
+}
 export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:number,height=cardLayout().height) {
   const layout=routeChipLayout(ctx,dish,width,2,height-89);
   ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
   for(const stop of layout){
-    if(stop.arrowX!==undefined)ctx.fillText('→',stop.arrowX,stop.y);
+    if(stop.arrowX!==undefined)ctx.fillText('→',stop.arrowX,stop.arrowY);
     ctx.beginPath();ctx.roundRect(stop.x,stop.y-34,stop.width,stop.height,space[5]);ctx.stroke();
-    if(stop.icons)drawStationIcon(ctx,stop.operation,stop.x+space[5],stop.y-34);
-    stop.lines.forEach((line,index)=>{ctx.fillText(line,stop.x+space[5]+(stop.icons?34+space[8]:0),stop.y+index*34);});
+    if(stop.icons){ctx.save();ctx.translate(stop.x+space[5],stop.y-space[34]);const scale=stop.iconSize/space[34];ctx.scale(scale,scale);ctx.lineWidth/=scale;drawStationIcon(ctx,stop.operation,0,0);ctx.restore();}
+    stop.lines.forEach((line,index)=>{// Keep line two aligned when its full width fits; otherwise reclaim the icon column.
+      const inset=index===0||stop.legacy||ctx.measureText(line).width<=stop.width-stop.textInset-space[5]?stop.textInset:space[5];const x=stop.x+inset,y=stop.y+index*space[34];
+      const scale=stop.legacy?1:horizontalTextScale(ctx.measureText(line).width,stop.width-inset-space[5]);
+      // Keep card-space fillText coordinates, including under condensation:
+      // the browser band guard checks the supplied x/y as well as painted width.
+      ctx.save();ctx.translate(x*(1-scale),0);ctx.scale(scale,1);ctx.fillText(line,x,y);ctx.restore();});
   }
 }
 
