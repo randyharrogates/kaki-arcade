@@ -1,9 +1,6 @@
-import { kitchenFit } from '../../games/tabao-rush/host/content-bounds';
-import { plaqueNameLayout } from '../../games/tabao-rush/host/text';
-import { PLAQUE_Y } from '../../games/tabao-rush/host/plaque-layout';
 import { floorRoute } from './walk';
 import { Admission } from '../../apps/signal/src/core/admission';
-import { TILE, type View } from '../../games/tabao-rush/host/model';
+import { type View } from '../../games/tabao-rush/host/model';
 
 /** TR-010/TR-050: a live trolley may move or wait for a cook indefinitely.
  * Route outside its whole authored sweep, rather than waiting on its current tile. */
@@ -47,14 +44,6 @@ export function corridorWaypoint(level: View['level'], cook: { x: number; y: num
   return point;
 }
 
-/** TR-021: source raster geometry for the fixture's production plaque text. */
-export function fixturePlaqueReference(level: View['level'], tile: number, word: string, versus = false) {
-  const fit = kitchenFit(level.width, level.height, versus).scale;
-  const layout = plaqueNameLayout(level, tile, word, fit);
-  const plaque = { top: PLAQUE_Y + layout.top, height: layout.height };
-  return { fit, plaque, width: TILE, height: plaque.height, textTop: PLAQUE_Y - plaque.top };
-}
-
 /** TR-021: enumerate native canvas pixel centres once, before CSS scaling.
  * Prepared texels may collapse under kitchenFit; screenshot upscaling creates
  * no additional native samples. */
@@ -72,3 +61,5 @@ export function nativeFramePixels(points: readonly { x: number; y: number }[], x
   }
   return native;
 }
+
+export { fixturePlaqueReference } from './plaque-reference';

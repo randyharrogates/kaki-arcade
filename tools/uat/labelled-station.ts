@@ -4,7 +4,7 @@ import { stationPlaqueText } from '../../games/tabao-rush/host/text';
 import { targetPlaque, targetRect } from '../../games/tabao-rush/host/target-geometry';
 import { kitchenFit } from '../../games/tabao-rush/host/content-bounds';
 import { TARGET_RESTORE_BAND } from '../../games/tabao-rush/host/target-highlight';
-import { fixturePlaqueReference } from './wok-coverage';
+import { fixturePlaqueReference } from './plaque-reference';
 import { restoredInkSet } from './restored-ink';
 
 /** D-480: the same prepared text, native transform and perimeter as T-19. */
@@ -29,8 +29,9 @@ export function labelledStationReference(level:Level,tile:number) {
   return {name,tile,ink,outline,wordInk};
 }
 export function chooseLabelledStation(level:Level) {
-  const candidates=level.tiles.flatMap((t,tile)=>t.kind==='station'&&stationLabel(level,tile)&&targetPlaque(level,tile,false)?[labelledStationReference(level,tile)]:[]);
+  // Fixture cooks are parked at y=3: only north-wall plaques qualify.
+  const candidates=level.tiles.flatMap((t,tile)=>tile<level.width&&t.kind==='station'&&stationLabel(level,tile)&&targetPlaque(level,tile,false)?[labelledStationReference(level,tile)]:[]);
   candidates.sort((a,b)=>b.ink.length-a.ink.length||a.tile-b.tile);
   const chosen=candidates[0];if(!chosen||chosen.ink.length<13)throw Error(`D-480: no labelled station reaches 13 opaque restoration-band ink pixels at 1920 (maximum ${String(chosen?.ink.length??0)})`);
-  return {name:chosen.name,tile:chosen.tile,inkSize:chosen.ink.length,outlineSize:chosen.outline.length};
+  return {name:chosen.name,tile:chosen.tile,row:Math.floor(chosen.tile/level.width),inkSize:chosen.ink.length,outlineSize:chosen.outline.length};
 }

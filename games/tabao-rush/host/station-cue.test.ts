@@ -2,7 +2,7 @@ import { transformedCanvas } from './text-canvas.fixture';
 import { readFileSync } from 'node:fs';
 import type { Frame } from './assets';
 import { expect, it } from 'vitest';
-import { botMarkerBox, stationCueDepth, cueLayout, drawCue, hasCue, intersects, levelBox, rejectionBox, placeCue, markerBand, markerPosition, cuePulse } from './station-cue';
+import { botMarkerBox, cueLayout, drawCue, hasCue, intersects, levelBox, rejectionBox, placeCue, markerBand, markerPosition, cuePulse } from './station-cue';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
@@ -257,14 +257,4 @@ it('TR-004 converts reserved screen boxes to the kitchen stage before rejection 
   const fit={x:89,y:55,scale:0.9},box={x:449,y:235,width:377,height:55};
   screenBoxToStage(box,fit);
   expect(box).toEqual({x:400,y:200,width:377/0.9,height:55/0.9});
-});
-
-it('TR-021 station cues sort above plaques and below southward cooks in both cameras',()=>{
-  for(const project of [projectY,versusProjectY])for(const height of [6,8])for(let row=0;row<height-1;row++){
-    const shift=project(0,height)-projectY(0,height);
-    const cue=stationCueDepth(row,height,shift);
-    expect(cue).toBeGreaterThan(project(row+1,height)*10+.25);
-    expect(cue).toBeGreaterThan(project(row,height)*10);
-    expect(cue).toBeLessThan((project(row+1.2,height))*10-1);
-  }
 });

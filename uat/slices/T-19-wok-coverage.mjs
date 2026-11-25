@@ -276,8 +276,8 @@ export default async function coverage(h) {
     h.note('Clock sample host load average after',loadavg()[0] ?? 0);h.note('Clock sample ticks',after.tick-before.tick);h.note('Clock sample real seconds',seconds);h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
   }
   /** D-474: inspect actual drawn sprites after the entrance has settled.
-   * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name @param {boolean} [pixels] */
-  async function ringEvidence(v,tile,seat,name,pixels=true) {
+   * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name @param {boolean} [pixels] @param {number} [predictedInkSize] */
+  async function ringEvidence(v,tile,seat,name,pixels=true,predictedInkSize) {
     const r=await observe(h.host),actor=cook(v,seat),ring=r.rings.find(s=>s.cook===actor.id);
     assert.ok(ring);assert.equal(ring.tile,tile);
     const plaque=targetPlaque(v.level,tile,!!v.versus);
@@ -383,6 +383,7 @@ export default async function coverage(h) {
       h.note(`${name}: restored band pixels intersecting bracket geometry (retained)`,samples.bracketOverlap);
       const rgb=/** @param {string} colour */ colour=>[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16));
       const ink=compareRestoredInk(samples,rgb(ON_COLOUR),rgb(THEMES.console.chip.fill),targeting.map(c=>{const player=v.players.find(p=>p.id===c.id),token=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(token);return rgb(token.colour);}));
+      if(predictedInkSize!==undefined)await check(`${name}: chooser and observed band ink agree within one pixel`,()=>{assert.ok(Math.abs(predictedInkSize-ink.inkSize)<=1,JSON.stringify({predictedInkSize,measured:ink.inkSize}));});
       for(const [key,value] of Object.entries(ink))if(typeof value==='number')h.note(`${name}: restored native ${key}`,value);
       await check(`${name}: restored native ink and outline match reference`,()=>{assert.ok(ink.pass,JSON.stringify(ink));});
       const shifted=compareRestoredInk({ink:samples.shiftedInk,outline:samples.shiftedOutline},rgb(ON_COLOUR),rgb(THEMES.console.chip.fill),[]);
@@ -791,12 +792,14 @@ export default async function coverage(h) {
     const v=await highlightView(h.host),tile=cook(v).targetTile;assert.ok(tile!==null);
     assert.equal(tile,chosen.tile);
     assert.equal(v.cooks.filter(c=>c.targetTile===tile).length,count);
-    await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`);
+    await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`,true,chosen.inkSize);
     await evidence(h,`labelled-station-${String(count)}-cooks`);
     await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */ (/** @type {unknown} */ (window))).__trState('target-labelled');});
-    await h.until(async()=> (await observe(h.host)).rings.filter(r=>r.visible).every(r=>r.alpha===1),{label:'Rice frame settled',timeoutMs:2000});
+    const riceTile=cook(await highlightView(h.host)).targetTile;assert.ok(riceTile!==null);assert.notEqual(riceTile,chosen.tile,'Rice target view is fresh, not the chosen station');
+    await h.until(async()=>{const rings=(await observe(h.host)).rings.filter(r=>r.visible&&r.tile===riceTile);return rings.length>0&&rings.every(r=>r.alpha===1);},{label:'Rice frame settled',timeoutMs:2000});
     const riceCapture=await h.host.screenshot({type:'png'});
-    const rice=await h.host.evaluate(async({path,data,colours})=>{
+    await writeFile(join(h.evidence,`rice-${String(count)}-cooks.png`),riceCapture);
+    const rice=await h.host.evaluate(async({path,data,colours,onColour})=>{
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Checked Vite reference API.
       const {labelledStationReference}=/** @type {typeof import('../../tools/uat/labelled-station')} */ (/** @type {unknown} */ (await import(path)));
       const root=/** @type {{__trTargetHighlightView:HighlightView}} */ (/** @type {unknown} */ (document.querySelector('[data-tr-texture-bytes]')));
@@ -805,9 +808,9 @@ export default async function coverage(h) {
       const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
       const c=document.createElement('canvas');c.width=1920;c.height=1080;const ctx=c.getContext('2d');if(!ctx)throw Error('No Rice reader');ctx.drawImage(image,0,0);
       const pixels=ctx.getImageData(0,0,1920,1080).data;
-      return {name:ref.name,bandInk:ref.ink.length,wordInk:ref.wordInk.length,seatPixels:ref.wordInk.filter(at=>colours.some(colour=>[1,3,5].every((offset,i)=>Math.abs((pixels[at*4+i]??-255)-parseInt(colour.slice(offset,offset+2),16))<=25))).length};
-    },{path:`/@fs${new URL('../../tools/uat/labelled-station.ts',import.meta.url).pathname}`,data:riceCapture.toString('base64'),colours:PLAYER_COLOURS.map(c=>c.colour)});
-    await check('Rice word has no seat colour, including its frame band',()=>{assert.ok(rice.wordInk>0);assert.equal(rice.seatPixels,0);});
+      return {name:ref.name,bandInk:ref.ink.length,wordInk:ref.wordInk.length,registeredPixels:ref.wordInk.filter(at=>[1,3,5].every((offset,i)=>Math.abs((pixels[at*4+i]??-255)-parseInt(onColour.slice(offset,offset+2),16))<=25)).length,seatPixels:ref.wordInk.filter(at=>colours.some(colour=>[1,3,5].every((offset,i)=>Math.abs((pixels[at*4+i]??-255)-parseInt(colour.slice(offset,offset+2),16))<=25))).length};
+    },{path:`/@fs${new URL('../../tools/uat/labelled-station.ts',import.meta.url).pathname}`,data:riceCapture.toString('base64'),colours:PLAYER_COLOURS.map(c=>c.colour),onColour:ON_COLOUR});
+    await check('Rice word has no seat colour, including its frame band',()=>{assert.ok(rice.wordInk>0);assert.ok(rice.registeredPixels/rice.wordInk>=.95,JSON.stringify(rice));assert.equal(rice.seatPixels,0);});
     await writeFile(join(h.evidence,`rice-${String(count)}-cooks.json`),JSON.stringify(rice,null,2));
 
   });

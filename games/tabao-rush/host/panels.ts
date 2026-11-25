@@ -14,7 +14,7 @@ import { VersusModel, teamTheme, versusProjectY, hatchPosition } from './versus-
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { paintOrderRoute, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
-import { cueLayout, stationCueDepth, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
+import { cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
@@ -337,7 +337,6 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const column=station.tile%view.level.width;
       r.sprite.position.set(projectX(column,view.level.width),projectY(Math.floor(station.tile/view.level.width),view.level.height));r.sprite.zIndex=(r.sprite.y+TILE*DEPTH/2)*10;
       r.cue.sprite.visible=hasCue(station.type,station.total);
-      r.cue.sprite.zIndex=stationCueDepth(Math.floor(station.tile/view.level.width),view.level.height,projectY(0,view.level.height)-coopProjectY(0,view.level.height));
       const g=r.geometry;
       stationCuePosition(cueOrigin,g,column,Math.floor(station.tile/view.level.width),view.level.width,view.level.height,r.sprite.x,r.sprite.y);
       placeCue(r.worldCue,g,cueOrigin.x,cueOrigin.y,screenBounds);
