@@ -5,6 +5,7 @@ import { tvType, space, lineHeight } from '@kaki/ui';
 import { RoomCode } from './room-code';
 import { adaptiveCorner } from './room-code-layout';
 import { roomSlot } from '../../../games/tabao-rush/host/card-layout';
+import { showsJoinAddress } from '../../../games/tabao-rush/host/join-address';
 import { kitchenFit } from '../../../games/tabao-rush/host/content-bounds';
 import { plaqueTypeLayout, rejectionTypeSize, seatTypeSize } from '../../../games/tabao-rush/host/type-layout';
 vi.mock('preact/hooks',()=>({
@@ -64,7 +65,8 @@ it.each([1920,1280])('PLAT-034 grouped code-only play chip respects the unchange
 });
 it('PLAT-034 join address and grouping remain available in shell setup and cook picker without a top bar',()=>{
   for(const phase of ['setup','pick']){
-    const displays={get:()=>({gameId:'tabao-rush',Screen:()=>null,view:{phase}})} as unknown as Parameters<typeof RoomCode>[0]['displays'];
+    // Wok Kaki declares its cook picker's join address (X-37; D-489); the shell no longer guesses from the phase name.
+    const displays={get:()=>({gameId:'tabao-rush',Screen:Object.assign(()=>null,{showsJoinAddress}),view:{phase}})} as unknown as Parameters<typeof RoomCode>[0]['displays'];
     const tree=RoomCode({displays,codeGroups:['ABCD','EFGH'],joinLink:'http://127.0.0.1:6950/play',playing:phase==='pick',showJoin:phase==='setup'});
     const aside=(tree?.props as {children:VNode}).children;
     const children=(aside.props as {children:VNode[]}).children;
