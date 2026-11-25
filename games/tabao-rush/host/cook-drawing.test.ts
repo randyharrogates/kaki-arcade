@@ -76,3 +76,14 @@ it('TR-034/TR-035 sorts row plaques and ground flights independently of elevated
   expect(flightScale(2,1)).toBe(2);expect(flightScale(2,0)).toBe(1);
   expect(flightScale(2,.5)).toBe(1.25);
 });
+
+it('TR-010/TR-035 flames sort with their station between northern and southern cooks', async () => {
+  const { fireDepth, cookDepth } = await import('./cook-drawing');
+  const { versusProjectY } = await import('./versus-model');
+  for(const camera of [projectY,versusProjectY]) for (const height of [5,7,9]) for (const row of [0,1,3]) {
+    const depth = fireDepth(camera(row,height));
+    expect(depth).toBeGreaterThan(camera(row,height)*10);
+    expect(depth).toBeGreaterThan(cookDepth(camera(row-0.2,height),3));
+    expect(depth).toBeLessThan(cookDepth(camera(row+1.2,height),0));
+  }
+});

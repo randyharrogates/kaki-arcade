@@ -57,7 +57,7 @@ vi.mock('./assets',async()=>{
   const packed={texture:new Texture(),frame:{rect:[0,0,89,89],trim:[0,0],sourceSize:[89,89],anchor:[0,0],anchors:{root:[0,0],hands:[0,-55],head:[0,-89]},metadata:{handsInFront:true}}};
   return {preload:async(...args:unknown[])=>{preloadCalls(...args);return assetConfig.override ?? ({frames:new Map(['body','head-cap-e','head-cap-e-mask','item-chicken-raw','fire-0'].map(id=>[id,packed])),animations:new Map([['tabao-rush-effects:fire',{fps:1,frames:['fire-0']}],['tabao-rush-cook-body:idle',{action:'idle',fps:1,loop:true,directions:{e:['body']}}],['tabao-rush-cook-body:carry-walk',{action:'carry-walk',fps:1,loop:true,directions:{e:['body']}}]]),divisor:1,destroy(){}});}};
 });
-afterEach(()=>{vi.unstubAllGlobals();assetConfig.override=undefined;});
+afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();assetConfig.override=undefined;});
 it('drives the mounted update through changing cooks, items, station progress and panels without growing render storage (PERF-001)',async()=>{
   const drawn:string[]=[];
   const ctx=new Proxy({fillText:(value:string)=>{drawn.push(value);},measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
@@ -127,15 +127,29 @@ it('drives the mounted update through changing cooks, items, station progress an
   isolated.render(914,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
   isolated.render(907,true);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
   const burning={...view,tick:200,orderEvents:[],stations:view.stations.map(s=>({...s,fire:true,worker:null})),cooks:view.cooks.map(c=>({...c,y:view.level.height-1.5,facing:0 as const}))};
-  screen?.update({view:burning,width:1920,height:1080});
+  const {versusProjectY}=await import('./versus-model');
+  for(const versusCamera of [false,true]){
+  const camera=versusCamera?versusProjectY:projectY;
+  screen?.update({view:{...burning,versus:versusCamera},width:1920,height:1080});
   const actual=apps.stages[0]?.children[1]?.children ?? [];
-  const fires=actual.filter(s=>s.visible&&s.zIndex===19999.5);
+  const { fireDepth } = await import('./cook-drawing');
+  const fireKeys=burning.stations.map(s=>fireDepth(camera(Math.floor(s.tile/view.level.width),view.level.height)));
+  const fires=actual.filter(s=>s.visible&&fireKeys.includes(s.zIndex));
   expect(fires.length).toBeGreaterThan(0);
-  const expectedCook=projectY(view.level.height-1.5,view.level.height)*10-1;
+  const expectedCook=camera(view.level.height-1.5,view.level.height)*10-1;
   const cookSprites=actual.filter(s=>s.visible&&Math.abs(s.zIndex-expectedCook)<0.2);
   expect(cookSprites.length).toBeGreaterThan(0);
   const deepestCook=Math.max(...cookSprites.map(s=>s.zIndex));
-  for(const fire of fires){expect(fire.zIndex).toBeGreaterThan(deepestCook);expect(fire.zIndex).toBeLessThan(panels.stations[0]?.cue.sprite.zIndex ?? 0);}
+  for(const fire of fires){
+    const station=required(burning.stations[fireKeys.indexOf(fire.zIndex)]);
+    const northOfCook=Math.floor(station.tile/view.level.width)<view.level.height-1.5;
+    if(northOfCook)expect(fire.zIndex).toBeLessThan(deepestCook);
+    else expect(fire.zIndex).toBeGreaterThan(deepestCook);
+    expect(fire.zIndex).toBeLessThan(panels.stations[0]?.cue.sprite.zIndex ?? 0);
+  }
+  expect(fires.some(fire=>fire.zIndex<expectedCook)).toBe(true);
+  expect(fires.some(fire=>fire.zIndex>deepestCook)).toBe(true);
+  }
   const remount=createPanels(new Container(),{frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1],1);
   remount.update({...sweep,tick:900},false);remount.render(907,false);expect(remount.stations[0]?.cue.sprite.scale.x).toBe(1);remount.destroy();
   working.rejection={code:'dirty'};isolated.update({...sweep,tick:915},false);
@@ -945,5 +959,92 @@ it('TR-030 publishes the rendered stage scale with world-space done plaque bound
   stage.scale.set(0.8,0.9);plaque=root.__trDonePlaque();
   expect(plaque?.stageScaleX).toBe(0.8);expect(plaque?.stageScaleY).toBe(0.9);
   screen?.destroy();
+});
+
+
+it.each([1920,1280])('TR-032 co-op HUD chips draw above every order card through entrance and viewport resizes (start %i)',async startWidth=>{
+  const ctx=new Proxy({measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));
+  vi.spyOn(performance,'now').mockReturnValue(1000);
+  let frame:FrameRequestCallback=()=>{};
+  vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>{frame=callback;return 1;});vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {createScreen}=await import('./screen');
+  const state=required(loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state);
+  const original=tabaoRush.publicView(state) as View;
+  const serving=required(original.level.tiles.find(t=>t.kind==='station'&&t.stationType==='serving'));
+  const base={...original,level:{...original.level,tiles:original.level.tiles.map((t,i)=>i===(original.level.height-1)*original.level.width-1?serving:t.kind==='station'&&t.stationType==='serving'?{kind:'floor' as const}:t)}},kitchen=required(original.kitchens[0]);
+  const orders=Array.from({length:3},(_,id)=>({id,dish:'kopi-teh',arrivalStep:id===2?950:0,remaining:2400,total:2400,warning:false}));
+  const publication=(tick:number,count:number)=>({...base,tick,kitchens:[{...kitchen,orders:orders.slice(0,count)}],orderEvents:[]});
+  const screen=required(await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view:publication(935,2),width:startWidth,height:startWidth*9/16},()=>false));
+  const scene=apps.stages.at(-1) as unknown as Pixi.Container;
+  const hudLayer=required(scene.children.find(child=>child.zIndex===100000));
+  // The pool is the first 12 groups with three children (paper, icon, route).
+  const cards=hudLayer.children.filter(child=>child.zIndex===0&&child.children.length===3).slice(0,12);
+  expect(cards).toHaveLength(12);
+  const chips=required(hudLayer.children.find(child=>child.zIndex===1));
+  expect(chips.children).toHaveLength(3);
+  for(const chip of chips.children){expect(chip.parent).toBe(chips);expect(hudLayer.sortableChildren).toBe(true);}
+  // Main puts chips and cards in the same parent, with cards later in draw order.
+  for(const card of cards)expect(card.parent).toBe(hudLayer);
+  let checkedEntranceStart=false;
+  for(const width of [startWidth,1920,1280,1920,1280])for(const [tick,count] of [[935,2],[950,3],[970,3]] as const){
+    screen.update({view:publication(tick,count),width,height:width*9/16});
+    frame(performance.now());
+    const visible=cards.filter(card=>card.visible);
+    expect(visible).toHaveLength(count);
+    if(tick===950&&!checkedEntranceStart){expect(required(visible[2]).scale.x).toBe(0.95);checkedEntranceStart=true;}
+    for(const card of cards)for(const chip of chips.children)expect(required(chip.parent ?? undefined).zIndex).toBeGreaterThan(card.zIndex);
+  }
+  expect(checkedEntranceStart).toBe(true);
+  screen.destroy();
+});
+
+it('TR-034 D-272 keeps bot pills centred on their cooks through nearby cue and cook updates',async()=>{
+  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const base=tabaoRush.publicView(required(loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}]).state)) as View;
+  const {Container}=await import('pixi.js'),{createPanels,MARKER_OUTER_RADIUS}=await import('./panels');
+  const stage=new Container(),panels=createPanels(stage,{frames:new Map(),animations:new Map(),divisor:1,destroy(){}} as Assets,base.stations.length);
+  for(let tick=0;tick<12;tick++){
+    const view={...base,players:base.players.map(p=>({...p,bot:true})),tick,cooks:base.cooks.map((c,i)=>({...c,x:2+tick/20+i/10,y:1.5+i/20})),stations:base.stations.map(s=>({...s,status:tick%2?'working':'done',progress:tick,total:60}))} as View;
+    const heldTops=[400,200];
+    panels.update(view,true,heldTops);
+    const badges=stage.children.filter(s=>s.visible&&s.zIndex>=30000&&s.zIndex<40000);
+    expect(badges).toHaveLength(2);
+    for(const [i,cook] of view.cooks.entries()){
+      const badge=required(badges.find(s=>s.zIndex===30000+projectY(cook.y,view.level.height)));
+      expect(badge.x+115/2).toBeCloseTo(projectX(cook.x,view.level.width));
+      expect(badge.y+55/2+MARKER_OUTER_RADIUS).toBeLessThanOrEqual(required(heldTops[i])-8);
+      // Pin the lower bound too: moving every pill to the most restrictive top must fail.
+      expect(badge.y+55/2).toBeGreaterThanOrEqual(i===0?projectY(cook.y,view.level.height)-144+55/2:200-8-MARKER_OUTER_RADIUS);
+    }
+  }
+  panels.destroy();
+});
+
+
+it.each([false,true])('TR-035 rejection obstacles track each team pop (versus=%s)',async versusMode=>{
+  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const cue=await import('./station-cue'),original=cue.rejectionBox;
+  let captured:{x:number;y:number;width:number;height:number}[]=[];
+  const spy=vi.spyOn(cue,'rejectionBox').mockImplementation((...args)=>{captured=args[7].map(box=>({...box}));original(...args);});
+  const {createRound}=await import('../src/rules/game'),{Container}=await import('pixi.js');
+  const {createPanels,screenBoxToStage}=await import('./panels'),{kitchenFit}=await import('./content-bounds');
+  const game=createRound(versusMode?{versus:true,levelId:'arena-1'}:{versus:false});
+  const base=game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:versusMode})) as View;
+  const panels=createPanels(new Container(),{frames:new Map(),animations:new Map()} as Assets,base.stations.length,[base.level],versusMode);
+  const orderEvents=base.kitchens.map((k,i)=>({type:'served' as const,step:100,kitchen:k.id,order:i,dish:'chicken-rice',cook:i?'b':'a',seat:i+1,points:100,tip:20,delta:120}));
+  panels.update({...base,tick:100,orderEvents,stations:base.stations.map(s=>({...s,rejection:{code:'dirty' as const}}))},true);
+  expect(captured.length).toBeGreaterThan(0);
+  const fit=kitchenFit(base.level.width,base.level.height,versusMode);
+  const tracked=captured.slice(-(versusMode?2:1));
+  for(const [team,kitchen] of base.kitchens.entries()){
+    const pop=required(panels.pops.find(p=>p.sprite.visible&&p.kitchen===kitchen.id));
+    const expected={x:pop.sprite.x,y:pop.sprite.y,width:pop.texture.frame.width,height:pop.texture.frame.height};
+    screenBoxToStage(expected,fit);expect(tracked[team]).toEqual(expected);
+  }
+  panels.destroy();spy.mockRestore();
 });
 

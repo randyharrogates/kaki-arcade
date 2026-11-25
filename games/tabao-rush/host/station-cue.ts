@@ -102,7 +102,7 @@ export function rejectionBox(out:Box,level:Box,tile:number,columns:number,rows:n
   out.x=bestX;out.y=bestY;
 }
 
-/** Place the full bot pill clear of pulsing cues and earlier seat markers. */
+/** Test-only: retained for station-cue collision tests. */
 export function botMarkerBox(out:Box,x:number,y:number,obstacles:readonly Box[],count:number):void {
   out.width=space[89]+2*space[13]-2*space[5]+THEMES.console.panel.edge.width;out.height=space[34]+space[8];
   for(let rise=0;rise<1080;rise+=space[55])for(let offset=0;offset<1920;offset+=space[13])for(let direction=-1;direction<=1;direction+=2){
