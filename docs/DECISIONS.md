@@ -2866,3 +2866,39 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
 **D-507 · 2026-11-26 · Claude, integrator (D-345 standing rule)** (TR-033; X-40) — In versus, a cook's acceptance brackets and lane discs show only on stations in that cook's own kitchen, using the bots' existing kitchen ownership filter. Every arena station belongs to team-0 or team-1. Shared centre counters never glow, because the existing counter rule excludes them. **Options:** light every accepting station in both kitchens, as before (rejected: it points players at stations they cannot reach); light the centre counters too (a new look; no requirement asks for it); own kitchen only (chosen). Co-op is unchanged. The T-19 TR-033 check now ignores only the holder's own lane box, judges cook coverage per corner by draw order, and requires every uncovered arm, with at least expected − 1 fully clear stations including a Chop.
 
 **D-508 · 2026-11-26 · Claude, integrator (D-345 standing rule)** (D-480, D-486; T-47) — Since T-44 centred station labels, Rice's word no longer reaches the frame band, so the restored-ink steps have no overlapped ink to test. **Change:** the D-480 steps now test the labelled station whose native reference has the most opaque ink in the band, at least 13 pixels. That is Cucumber, tile 3 (23 ink, 20 outline). Every gate, floor and control is unchanged. Rice keeps a separate check: with its frame drawn, at least 95% of its word ink must register with the capture and no seat colour may sit on the word. **Rejected:** lowering the ink floor (a loosening); returning to left-aligned labels (would undo D-505). **Station cue depth stays as D-271 sets it** (fixed 20000, above cooks): status glyphs stay readable over a cook, and main's screen test pins it. Sorting cues with their station was tried in T-47 rounds 1 and 3 and dropped, so a ⊔ cue may draw over a cook (cosmetic; X-13 stills 32, 75 and 91).
+
+**D-509 · 2026-11-26 · Claude, integrator (D-345 standing rule)** (TR-052, TR-058, TR-004; D-347, D-219; X-41) — In versus, the score pop-up shows the change on the team chip's own scale: the same rounded, per-cook normalised standing score (D-347), with the speed tip folded into that one number.
+- **Problem:** after a gold serve with 2 cooks, the chip rose 0 → 100 while the pop said "+200" (X-13 batch 17 stills 13 and 56).
+- **Supersedes D-219's "+N · tip +N" pop for versus only.** Co-op keeps raw points and its separate tip line under DESIGN §4.3 5A; DESIGN §4.3's versus bullet says nothing about tips. TR-004 is a scoring rule and is still met.
+- **Options:** keep raw pop points (rejected: two different numbers for one serve); show a separately normalised tip (rejected: it cannot add up exactly to the chip change); fold the tip into the chip delta (chosen). The order plaque ("Gold · 200") stays the order's value.
+
+**D-510 · 2026-11-26 · Claude, integrator (D-345 standing rule; board https://claude.ai/artifact/R9mP1pcPJ2C2MTqWDhJgrE)** (TR-021; D-480, D-486; T-48) — The halo that separates a restored station word from the seat-coloured frame is a round dilation of the ink restored inside the frame band. Its radius is `RESTORE_OUTLINE_WIDTH/2` with `RESTORE_OUTLINE_WIDTH = space[8]` (8 px, radius 4, about 3.8 native px), in the plaque-fill colour. It is made once at preparation and costs nothing at runtime.
+- **Problem:** T-19 batch 17 failed D-480 on Cucumber (outline 0.65–0.76). The old 5 px stroke reached about 1.8–1.9 native px and could not cover the corner pixels of D-486's 2 px Chebyshev ring on curved letters. Where the word meets the frame, those pixels showed frame colour. Rice had passed only because its ring lay over plaque fill.
+- **Options** (real browser renders scored with T-19's own check):
+  - (A) a 5 px stroke: fails, 0.80 / 0.70;
+  - a three-stroke widening (rejected; it fixed condensation, which was not the cause);
+  - (B) an 8 px stroke: passes, but notched the frame above words outside the band;
+  - a dilation of in-band ink at 5 px: passes, but the worst ring deviation is 73–120;
+  - a dilation of in-band ink at 8 px (**chosen**): every gate passes at 1, 2 and 8 seats; worst ring deviation 1.1–2.0; Rice has no stray halo.
+- **The D-486 ring definition and every gate are unchanged.** The frame-visibility harness now models the real radius and re-pins unchanged (C4 84, C5 8642) under the existing ceilings.
+- **Trade-off:** at Cucumber's "r" arm the right frame thins to 1 native px for 6 rows. Legibility comes first, and the frame still reads. Anti-aliased ink fringes extend the reach slightly.
+
+**D-511 · 2026-11-26 · Claude, integrator (D-345 standing rule; board https://claude.ai/artifact/VbtM423BX2MSmvG1tgqfCG)** (TR-032, TR-036; amends D-459 (4); T-49) — Order-card route chips keep every step's icon.
+- **Order of preference:**
+  - keep main's layout exactly wherever it already keeps every icon (pinned against main's own output; 8 of 14 cards);
+  - otherwise use 34 px icons before 21 px;
+  - never squeeze a word that fits, and never below `TV_TEXT_MIN_WIDTH`;
+  - then the fewest wrapped chips, then height.
+  - D-459 (4)'s icon drop stays as the last resort; no dish needs it.
+- **Cards that change:** co-op chicken rice and char kway teow (34 px), co-op satay, rojak and kaya toast (21 px; six icons will not fit two rows at 34), and versus chicken rice.
+- **Layout details:** chips are 55 px for one line and 89 px for two; short chips are vertically centred in taller rows (a derived alignment, not spacing); arrows sit on the row baseline; a wrapped second line starts under the text where the row has room; icon strokes keep 1 device px.
+- **Accepted:** satay's mixed-height first row, and "Chop chicken," at 0.80.
+- **Also in T-49:** the resting extinguisher uses the crate item anchor, so it shows above its own plaque (covered 6–10%, against about 72–75%). Its depth is unchanged and a cook may still hide it.
+
+**Batch 17 cosmetic list (logged, not blocking; later polish batch).** From the X-13 and T-19 batch 17 visual reviews, all unchanged since batch 16:
+- the "Missing rice" refusal box is tall with one line;
+- the results line ends with a hanging '·';
+- HUD chip values sit tight under their labels;
+- one bot picker line wraps;
+- a bot's number changes after a late watcher takes its seat;
+- strip 113's trolley does not visibly move (an evidence gap).
