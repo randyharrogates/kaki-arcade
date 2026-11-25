@@ -2,6 +2,32 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-25 — batches 10 and 11 UAT on main; tracker brought up to date
+
+- Batch 11 on main (code as `ef27a1d6`) passed C-27 (1 phone), R-07 (1), C-09 (2), T-08 (2), T-10 (3), C-29d production (3), T-09 (4; the cook picker's room code at 1280 is back, confirming X-31), A-09 (8) and T-17 (8). X-11 (8) failed only on three stale room-code settle checks at 1280; its eight-phone cook move now passes. X-33 fixes the expectation and is not merged (PLAT-034, TR-064).
+- Batch 10 passed C-12, C-09, C-16, C-11, T-09 (with the room-code gap at 1280 that X-31 fixed), T-10, C-07 and T-07. A-09 failed on a stale roster waiter (fixed by X-32, passed in batch 11); X-11 and X-13 failed. X-13 and T-19 rerun after T-39 merges (TR-022; OQ-077 waits on Randy).
+- Tracker: no row newly done. PLAT-034, CTRL-009 and TR-055 have passing batch evidence but stay open: X-11 asserts PLAT-034 and CTRL-009, and TR-055's implementing notes have no `Review: clean` line. TR-021, TR-033, TR-036, TR-054 and the other rows that T-19 covers wait for its rerun. PLAT-025, TR-053, TR-058, TR-061 and TR-064 stay done, each with a note that its X-13 or X-11 check is still to pass. Stale "awaiting batch 7" notes on the T-19 rows and CTRL-001/002 now give the batch 7 result (NN-7).
+
+## 2026-11-25 — X-31, X-32 and integrator fix ef27a1d6 merged (batch 11 on main)
+
+- The room code republishes when the TV window changes size in Wok Kaki, Ali Bomb and Rabakz, so the cook picker keeps its code at 1280 (PLAT-034; X-31, D-399).
+- UAT: the room-code resize sampler checks every 16 ms between frames, so a loaded run still gets three checks within 300 ms (PLAT-034; ef27a1d6).
+- UAT: the roster scripts find seats by their state icons and the full start heading (A-09, C-09, C-27, R-07 and X-11). X-11's room-code check is strict, and its eight-phone cook move names the flick directions, the capture time and the cursor tile when it fails. A Node test locks the eight-seat move to tile 4 (PLAT-004, PLAT-005, PLAT-020, PLAT-024, PLAT-034, CTRL-009, TR-061, TR-064; X-32).
+
+## 2026-11-25 — X-28, X-29 and X-30 merged (batch 10 on main)
+
+- The picker, lobby and cook picker fit 34 px TV text. The picker roster is one row of seat chips, each with its seat badge as a tab on the top edge and its state as an icon. Names wrap to two lines and end in an ellipsis. Lobby seat cards keep clear of each other on either axis, and the start screen's heading row holds the title with the count and hint below it (NFR-A11Y, PLAT-005, PLAT-006, PLAT-011, PLAT-020, PLAT-025, PLAT-034, TR-061, TR-064; X-28, D-492 to D-496, D-499).
+- In versus, the shared-counter and twist plaques are drawn as mirrored tags on the floor beside their tile, so the full kitchen names fit at 34 px (TR-058, NFR-A11Y; X-29, D-497).
+- The Wok Kaki level select and tutorial test pages build into one file again, with the floor tags drawing on pure geometry modules. Test expectations follow D-499's start heading at equal strength (TR-054, TR-055, PLAT-024, CTRL-009, PLAT-005; X-30).
+
+## 2026-11-24 — K-22, X-24, X-25, X-26 and X-27 merged; batch 7 reruns
+
+- UAT: the shared tutorial skip presses Skip only while it shows and waits for the TV to leave the tutorial. With it, K-04 and K-06 pass in batch 7 (CTRL-003, CTRL-005, CTRL-007, TR-055; K-22). C-29's rejoin also passes in batch 7 (PLAT-034).
+- Accessibility sweep: every effect has its own reduced-motion guard and a static check stops new ones going unguarded. The cook's action frame holds still under reduced motion, and accepting stations show numbered discs in a whole-station bracket, in team colours in versus (NFR-A11Y, TR-033; X-24, D-481, D-485, D-487).
+- TV typography follows the 3 m rule (not yet checked on a real TV). Reading text is 34 px, narrowed to 80 % width at most and never smaller, and long kitchen names are hyphenated. In play the room-code chip shows only the code; the full address shows in the lobby, the picker and the cook selection (NFR-A11Y, PLAT-034, TR-001, TR-030; X-25, D-489, D-491).
+- The long Wok Kaki bot, station-cue and budget tests are split so each part has real time to spare, with every case and sample kept. The in-suite PERF-040 check times each step once, cold, and takes the best of up to three passes (TR-006, TR-030, TR-053, TR-061, PERF-040; X-26, D-490).
+- `pnpm dev` stops with a clear message when its `KAKI_HOST` address disappears, instead of exhausting local ports (NFR-REL; X-27).
+
 ## 2026-11-24 — batch 6 UAT on main; tracker brought up to date
 
 - Tracker: PLAT-005, PP-022, NET-002 and CTRL-008 marked done on batch 6 evidence (C-08, P-07, T-09; X-21, X-23); TR-036 is merged with T-36, UAT pending; NFR-REL is in progress (soak code and tests exist; the C-112 soak has not run); stale notes corrected for CTRL-003, CTRL-008, CTRL-009, NET-001, NET-002, NFR-A11Y, PERF-001, PERF-002, PERF-010 and TR-057; Wok Kaki rows that rely on T-19 and CTRL-001, -002, -003 and -007 await batch 7 (NN-7, NFR-DOC).

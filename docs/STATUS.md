@@ -4,7 +4,7 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-24 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+**Last updated:** 2026-11-25 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
@@ -26,7 +26,13 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Players see the games as Wok Kaki and Ali Bomb everywhere (C-32; D-316).
 - Game picker: the leader picks on the phone; games that cannot be played say why; the tile grows
   into a start screen with the game's picture, settings mirrored from the leader's phone and the
-  seats (C-09, A-09, R-04; D-174).
+  seats (C-09, A-09, R-04; D-174). The roster is one row of seat chips with the seat badge as a tab
+  and the seat state as an icon; names wrap to two lines and end in "…"; the start heading has its
+  own row with the count and hint below (X-28, X-30; D-492–D-496, D-499; C-09 and A-09 passed in
+  batch 11, C-12 and C-16 in batch 10).
+- TV text at the 3 m size: 34 px reading text, narrowed to 80 % width at most, long kitchen names
+  hyphenated; lobby removal, picker, setup and cook picker reflowed to fit (X-25, X-28; D-489,
+  D-491). Not yet checked on a real TV at 3 m.
 - Team setup: Teams on, players tap Red or Blue, the leader can move anyone in a "Move players"
   grid; teams carry over to Play again (C-11, C-11b; D-143, D-149, D-152, D-153).
 - Up to four teams (C-35, merged 2026-11-21, UAT pending): Red, Blue, Gold and Green. The count is
@@ -139,7 +145,11 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Categories on the TV are two tabs (Around the world, Singapore) inside the setup panel (C-86, merged 2026-11-22, UAT pending in rerun 11 R-04; D-424). Winner headings keep a name whole (C-82, merged, UAT pending; D-419).
 
 ### Wok Kaki
-- **Batch 6 (2026-11-24):** K-19, T-35, C-112, R-32, X-23 and T-37 merged together after clean reviews (D-475); their UAT batch ran on main (results in the line above). T-36 (TR-021 plaque frame that keeps every station word intact, D-480) merged after it; TR-021 and TR-036 await batch 7.
+- **Batch 11 on main (2026-11-25, code as ef27a1d6):** passed with stills looked at: C-27 (1 phone), R-07 (1), C-09 (2), T-08 (2), T-10 (3), C-29d production (3), T-09 (4; the cook picker's room code at 1280 is back after X-31), A-09 (8), T-17 (8). Failed: X-11 (8), only on three stale room-code settle checks at 1280; its eight-phone cook move passes. X-33 fixes that expectation and is not merged.
+- **Batch 10 (2026-11-25):** passed C-12, C-09, C-16, C-11, T-09 (room-code gap at 1280, since fixed by X-31), T-10, C-07, T-07. Failed: A-09 (stale roster waiter, fixed by X-32, passed in batch 11), X-11 and X-13.
+- **Merged since batch 6:** K-22 (shared tutorial skip; K-04 and K-06 pass in batch 7), X-24 (reduced-motion guards, numbered acceptance discs), X-25 (TV typography), X-26 (test margins), X-27 (dev host watch), X-28 (typography fallout), X-29 (versus plaques as floor tags; no live UAT yet, X-13 pending), X-30 (batch 9 verify fallout), X-31 (room code republishes on resize; the Ali Bomb and Rabakz resize paths have browser and unit tests but no UAT in batch 10 or 11), X-32 (UAT roster sweep, X-11 diagnostics) and the integrator fix ef27a1d6 (resize sampler timer checks). Each issue's slice note carries `Review: clean`.
+- **Pending:** T-39 (Wok Kaki movement and the eight-cook corridor, TR-022) is under review, not merged; OQ-077 (may a cook leave its stick line just before contact) waits on Randy. X-33 (X-11's stale room-code settle check) is not merged. X-13 and T-19 rerun after T-39 merges; T-19 last failed in batch 7 (`batch7h-8p-1124`, 10 failed), so TR-021, TR-033, TR-036, TR-054 and the other T-19 rows stay open. X-31 follow-up (backlog X-release): in Rabakz's final phase the fallback room-code chip is hidden for about 377 ms after a window resize. Quiet `pnpm perf` and the C-112 soak have not run.
+- **Batch 6 (2026-11-24):** K-19, T-35, C-112, R-32, X-23 and T-37 merged together after clean reviews (D-475); their UAT batch ran on main (results in the next bullet). T-36 (TR-021 plaque frame that keeps every station word intact, D-480) merged after it; TR-021 and TR-036 await batch 7.
 - **Batch 6 UAT on main (2026-11-24):** passed (the stills named in TRACEABILITY.md looked at): T-09 (4 phones), R-08 (1, and 8 in teams), C-08 (8), P-07 (3 and 8), C-29d (3, production; the round expires naturally and no request is made from tutorial to Results). Failed and rerun in batch 7: K-04 and K-06 (fixed by K-21) and T-19 (fixed by T-38). Tracker: PLAT-005, PP-022, NET-002 and CTRL-008 done; T-36 merged (TR-036, TR-021), UAT in batch 7.
 - **Batch 5 (2026-11-24):** T-33, T-34, X-21 and X-22 merged together after clean reviews (D-475); TR-021's target ring is built and awaits the batch UAT on main (C-27, C-08, T-09, T-10, P-07, R-08, T-07, T-17, C-29d, T-19). The rule guards are live: `core.hooksPath tools/git-hooks`.
 - Rules: movement, carrying and throwing, stations with burning and fire, seven recipes, orders,
@@ -187,8 +197,15 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 ### Tooling and performance
 - Shared UAT helpers: paused-clock waits, press until pressed, Ready for every phone, true press counts with retries flagged in REPORT.md, room-creation diagnostics (F-11; D-313).
 - `pnpm verify` runs workspace, types, ESLint, design lint, unit tests, budgets and the trace
-  check, and fails on each (F-01); `trace_check.py` tracks 152 requirements (PRD v1.1).
-- Design tokens and motion helpers in `packages/ui` with reduced-motion handling (F-06).
+  check, and fails on each (F-01); `trace_check.py` tracks 166 requirements, 94 done (2026-11-25).
+- `pnpm dev` stops with a message when its `KAKI_HOST` address disappears, and warns once for
+  `0.0.0.0` (X-27; unit-tested only).
+- The long bot, station-cue and budget tests are split so each has real time to spare, with every
+  case kept; the in-suite PERF-040 check times each step once and takes the best of up to three
+  passes (X-26, D-490).
+- Design tokens and motion helpers in `packages/ui` with reduced-motion handling (F-06); every
+  effect has its own reduced-motion guard, held by a static check (X-24). NFR-A11Y stays open:
+  3 m reading and a live reduced-motion check are still to do.
 - Sim core (seeded RNG, fixed step, input buffer, replay) and a headless dev harness with bots
   (F-03, F-03b, F-03c, F-05).
 - `pnpm uat` drives a TV and up to eight phones, with Chromium, Chrome or WebKit TVs and Chromium
@@ -204,8 +221,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Does not exist yet
 
-- Music playback, styles chosen (A-12; D-314); tilt, shake and swipe
-  (rest of CTRL-003).
+- Music playback, styles chosen (A-12; D-314). Tilt, shake and swipe are built (K-06) and pass
+  K-06 in batch 7 after K-22; a real iPhone check is still to do (K-07, OQ-064).
 - The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
 - Wok Kaki level select (T-13, merged 2026-11-21, batch UAT pending): after co-op is chosen the TV shows the eight levels as a 4 × 2 grid with thumbnails and each level's best stars saved on this TV; the leader picks on their phone with the stick, Circle and Cross, other phones say who is choosing; Play again highlights the level just played.
@@ -283,9 +300,13 @@ None run yet (`UAT.md` §5).
 **Platform and console**
 - Sound: a real TV's autoplay block, sound after the TV sleeps and pad-only TVs (one click or key
   needed) are unproven (C-24, X-09). Effects volume needs Randy's ear (D-168).
-- Rejoin: the room code stays on the TV during play as a corner chip, and the waiting panel shows the code large (C-29d, D-321); merged, UAT pending (D-318); no console perf run yet
-  (C-29). A private window or cleared data can rejoin after removal (accepted v1 limit, C-23).
-- Occupied TV lobby cards use 21 px text, waiting for Randy (OQ-054). A keyboard or pad leader
+- Rejoin: C-29 passed in batch 7. The room code stays on the TV during play as a corner chip
+  showing the code only (D-489), and the waiting panel shows the code large (C-29d, D-321); C-29d
+  production passed in batches 6 and 11, and T-09 in batch 11 shows it at 1280 after X-31. PLAT-034
+  stays open: X-11's room-code checks wait for X-33, the T-30 to T-32 notes lack a `Review: clean`
+  line, and there is no console perf run yet (C-29). A private window or cleared data can rejoin after removal (accepted v1 limit, C-23).
+- Occupied TV lobby cards now use 34 px status, Remove and confirmation text (X-25, D-489;
+  OQ-054 asked about the earlier 21 px text). A keyboard or pad leader
   cannot change settings (OQ-042). Totals kept across reloads are shown on no screen (OQ-044).
 - Privacy limiter wording (OQ-030) and how the adapted bank is offered (OQ-045) are open; serving
   the questions file on production hosting is unproven (X-06).
