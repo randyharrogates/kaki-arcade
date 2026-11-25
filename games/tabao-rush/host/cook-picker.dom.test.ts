@@ -37,6 +37,7 @@ async function buildFixture(fullScreen: boolean) {
       const picker=createCookPicker(root,new Map(${JSON.stringify(portraits)}));
       const measureContent=()=>wokContentBounds(root,innerWidth,innerHeight,()=>[],'pick');
       const screen={update(options){picker.update(options.view,options.width,options.height);code.contentBounds(measureContent);},destroy(){code.contentBounds(null);picker.destroy();}};`}
+      window.renderReadyBot=()=>screen.update({view:{...view,players:view.players.map((p,i)=>({...p,bot:i===7})),picks:view.picks.map((p,i)=>({...p,head:i,ready:true}))},width:innerWidth,height:innerHeight,contentBounds:code.contentBounds});
       let count=8;
       window.renderTV=(next)=>{count=next;screen.update({view:{...view,players:view.players.slice(0,count),picks:view.picks.slice(0,count)},width:innerWidth,height:innerHeight,contentBounds:code.contentBounds});};
       window.addEventListener('resize',()=>window.renderTV(count));
@@ -241,3 +242,40 @@ it('PLAT-034 cook picker room code survives a live resize through createScreen',
     }
   } finally { await browser.close(); }
 }, 60000);
+
+// X-39: integrator runs this browser check after the parallel rounds are combined.
+it('TR-064 D-489 Bot 8 Songkok keeps the tick and Ready on one line at full type size', async () => {
+  const {chunk, path} = await buildFixture(false);
+  const browser = await chromium.launch({headless:true});
+  try {
+    for (const [width,height] of [[1920,1080],[1280,720]] as const) {
+      const page = await browser.newPage({viewport:{width,height}});
+      for (const file of ['../../../packages/ui/tokens.css','./cook-picker.css','../../../apps/web/src/style.css','../../../apps/web/src/room-code.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
+      await page.addStyleTag({content:'body {margin:0;}'});
+      await page.addScriptTag({type:'module',content:chunk.code});
+      await page.waitForFunction(()=> 'renderReadyBot' in window);
+      await page.evaluate(()=> { (window as unknown as {renderReadyBot:()=>void}).renderReadyBot(); });
+      const status = page.locator('.tr-cook-person > span:last-child').last();
+      expect(await status.textContent()).toBe('Bot 8 · Songkok · ✓ Ready');
+      expect(await status.textContent()).toContain(' · ✓ Ready');
+      expect(await page.locator('.tr-cook-person').count()).toBe(8);
+      expect(await page.locator('.tr-cook-card, .tr-cook-person, .tr-cook-team, .tr-cook-cursor .tr-cook-seat').evaluateAll(nodes=>nodes.filter(node=>{
+        const b=node.getBoundingClientRect(),scale=innerWidth/1920;
+        // An element that is not rendered (no cursor once every seat is ready) has no box to place.
+        if(b.width===0&&b.height===0)return false;
+        return !(b.left>=55*scale-0.01 && b.top>=55*scale-0.01 && b.right<=innerWidth-55*scale+0.01 && b.bottom<=innerHeight-55*scale+0.01);
+      }).map(node=>{const b=node.getBoundingClientRect();return `${String(node.getAttribute('class'))} "${node.textContent.slice(0,40)}" ${[b.left,b.top,b.right,b.bottom].map(v=>v.toFixed(1)).join(',')} in ${String(innerWidth)}x${String(innerHeight)}`;})),'elements outside the 55 px safe margin').toEqual([]);
+      const ink = await status.evaluate(element=>{
+        const text=element.querySelector('.tr-cook-status')?.firstChild;
+        if(!text?.textContent)throw Error('Missing ready status');
+        const start=text.textContent.indexOf('✓');
+        const tick=document.createRange();tick.setStart(text,start);tick.setEnd(text,start+1);
+        const ready=document.createRange();ready.setStart(text,start+2);ready.setEnd(text,start+7);
+        return {tick:tick.getClientRects()[0]?.top ?? NaN,ready:ready.getClientRects()[0]?.top ?? NaN,size:Number.parseFloat(getComputedStyle(element).fontSize)};
+      });
+      expect(Math.abs(ink.tick - ink.ready)).toBeLessThanOrEqual(0.5);
+      expect(ink.size).toBeGreaterThanOrEqual(34);
+      await page.close();
+    }
+  } finally {await browser.close();}
+}, 120000);

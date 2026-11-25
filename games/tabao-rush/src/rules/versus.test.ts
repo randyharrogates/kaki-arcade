@@ -1,4 +1,6 @@
 import * as fs from 'node:fs';
+import { VersusModel } from '../../host/versus-model';
+import type { View } from '../../host/model';
 import { expect, it } from 'vitest';
 import { createInputFrame } from '@kaki/sim-core';
 import { BUTTON, createTick, STEP_MS } from '@kaki/platform';
@@ -330,4 +332,21 @@ it('TR-058 co-op round-end event clearing keeps saboEvents absent', () => {
   const ended = tabaoRush.step({ ...s, phase: 'play', tick: s.endTick, serviceEvents: [{ type: 'served', dish: 'chicken-rice', cook: cookId(s, 0), seat: 1, step: s.endTick - 1, counter: 0 }] }, createTick(), STEP_MS);
   expect(ended).not.toHaveProperty('saboEvents');
   expect(ended.serviceEvents).toEqual([]);
+});
+
+// X-39: the slice observes raw kitchen points; TV chips publish per-cook points.
+it('TR-052 TR-058 a 2v2 gold serve pays 200 raw and publishes 100 on the TV chip', () => {
+  const players = people.slice(0, 4).map((p, i) => ({ ...p, team: (i % 2) as 0 | 1 }));
+  const state = face(hold(advanceVersus({ ...setup(0, players), tick: GOLD_INTERVAL }), 0, dish), 0, 52);
+  expect(state.gold?.dish).toBe('chicken-rice');
+  const served = itemPress(state, cookId(state, 0), 'cross');
+  expect(served.gold?.dish).toBeNull();
+  expect(served.kitchens?.find(k => k.id === 'team-0')?.score).toBe(200);
+  expect(served.orderEvents?.at(-1)).toMatchObject({ points: 200, delta: 200, tip: 0 });
+  const game = createRound({ versus: true, levelId: 'arena-1' });
+  const view = game.publicView(served) as View;
+  const model = new VersusModel();
+  model.update(view);
+  expect(model.teams[0]).toMatchObject({ score: 100, raw: 200 });
+  expect(view.standings?.find(t => t.team === 0)?.score).toBe(100);
 });
