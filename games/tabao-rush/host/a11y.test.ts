@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { Container } from 'pixi.js';
+import { plaqueDepth } from './cook-drawing';
 import { cookFrame } from './cook-motion';
-import { acceptanceLane } from './acceptance-geometry';
+import { acceptanceBracket, acceptanceLane } from './acceptance-geometry';
 import { projectX, projectY } from './model';
 import { versusProjectY, teamTheme } from './versus-model';
 import { PLAYER_COLOURS, SEAT_NUMERAL } from '../../../packages/ui/src/colour';
@@ -83,7 +84,8 @@ it('NFR-A11Y paints distinct seat numerals and maps a sparse roster by seat rath
       expect(all.brackets[i]?.visible).toBe(true);
       expect(all.brackets[i]?.texture).toBe(all.bracketTextures[0]);
       expect(all.brackets[i]?.position).toMatchObject({x:sprite.position.x,y:sprite.position.y});
-      expect(all.brackets[i]?.zIndex).toBe(sprite.zIndex);
+      expect(all.brackets[i]?.zIndex).toBeCloseTo(sprite.zIndex+0.1);
+      expect(all.brackets[i]?.zIndex).toBeGreaterThan(plaqueDepth(Math.floor(target.tile/view.level.width),view.level.height,versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0));
       expect(sprite.position).toMatchObject({x:projectX(target.tile%view.level.width,view.level.width)-21,y:(versus?versusProjectY:projectY)(Math.floor(target.tile/view.level.width),view.level.height)-21});
     }
     expect(visible).toBeGreaterThan(0);all.destroy();
@@ -122,5 +124,16 @@ it('TR-033 uses a station-wide coloured cue for one seat and a neutral cue for m
   let coopVisible=0;
   for(const bracket of glows.brackets)if(bracket.visible){coopVisible++;expect(bracket.texture).toBe(glows.bracketTextures[0]);}
   expect(coopVisible).toBeGreaterThan(0);
+  glows.destroy();
+});
+
+it('TR-033 paints all four station corner arms inside every prepared raster',()=>{
+  const paths:number[][]=[];
+  const ctx=new Proxy({moveTo(x:number,y:number){paths.push([x,y]);},lineTo(x:number,y:number){paths.at(-1)?.push(x,y);}}, {get:(target,key)=>key in target?Reflect.get(target,key) as unknown:()=>{ /* Other paint operations. */ }});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const glows=createStationGlows(new Container(),1),b=acceptanceBracket;
+  const expected=[[b.x+b.arm,b.y,b.x,b.y,b.x,b.y+b.arm],[b.x+b.width-b.arm,b.y,b.x+b.width,b.y,b.x+b.width,b.y+b.arm],[b.x+b.width-b.arm,b.y+b.height,b.x+b.width,b.y+b.height,b.x+b.width,b.y+b.height-b.arm],[b.x+b.arm,b.y+b.height,b.x,b.y+b.height,b.x,b.y+b.height-b.arm]];
+  expect(paths.slice(24*4)).toEqual(Array.from({length:11},()=>expected).flat());
+  for(const path of expected)for(let i=0;i<path.length;i+=2){expect(path[i]).toBeGreaterThan(2);expect(path[i]).toBeLessThan(160);expect(path[i+1]).toBeGreaterThan(2);expect(path[i+1]).toBeLessThan(112);}
   glows.destroy();
 });

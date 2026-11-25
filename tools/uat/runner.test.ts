@@ -4,7 +4,7 @@ import type * as Core from './core.js';
 import { EventEmitter } from 'node:events';
 import { it, expect, vi, beforeEach } from 'vitest';
 
-const state = vi.hoisted(() => ({ servers: [] as string[][], headless: undefined as boolean | undefined, refuse: '', events: [] as string[], launchAbort: false, kept: false, closed: 0, launches: [] as string[], closes: [] as string[], failLaunch: '', saved: [] as string[], engines: { host: { engine: '', version: '' }, phone: { engine: '', version: '' } }, exitServer: false, children: [] as EventEmitter[] }));
+const state = vi.hoisted(() => ({ launchArgs: [] as {engine:string;args:string[]|undefined}[], servers: [] as string[][], headless: undefined as boolean | undefined, refuse: '', events: [] as string[], launchAbort: false, kept: false, closed: 0, launches: [] as string[], closes: [] as string[], failLaunch: '', saved: [] as string[], engines: { host: { engine: '', version: '' }, phone: { engine: '', version: '' } }, exitServer: false, children: [] as EventEmitter[] }));
 vi.mock('./evidence.mjs', () => ({ assertEvidence: vi.fn(() => Promise.resolve()) }));
 vi.mock('node:fs/promises', () => ({
   access: (path: string) => path.endsWith('.wrangler') && state.refuse === 'wrangler' ? Promise.resolve() : path.endsWith('.wrangler') ? Promise.reject(Object.assign(new Error('missing'), { code: 'ENOENT' })) : Promise.resolve(),
@@ -13,13 +13,13 @@ vi.mock('node:fs/promises', () => ({
 }));
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn(() => 'commit') }));
 vi.mock('playwright', () => {
-  const launch = (engine: string, options: { headless: boolean; channel?: string }) => {
-    const name = options.channel ?? engine; state.launches.push(name); state.headless = options.headless;
+  const launch = (engine: string, options: { headless: boolean; channel?: string; args?: string[] }) => {
+    const name = options.channel ?? engine; state.launchArgs.push({engine:name,args:options.args}); state.launches.push(name); state.headless = options.headless;
     if (state.failLaunch === name) return Promise.reject(new Error('launch failed'));
     if (state.launchAbort) process.emit('SIGINT');
     return Promise.resolve({ version: () => name + '-version', close: () => { state.closed++; state.closes.push(name); return Promise.resolve(); } });
   };
-  return { chromium: { launch: (options: { headless: boolean; channel?: string }) => launch('chromium', options) },
+  return { chromium: { launch: (options: { headless: boolean; channel?: string; args?: string[] }) => launch('chromium', options) },
     webkit: { launch: (options: { headless: boolean }) => launch('webkit', options) } };
 });
 vi.mock('./core.js', async importOriginal => {
@@ -37,6 +37,7 @@ vi.mock('./harness.js', () => ({ Harness: class {
   screenshots: string[] = [];
   set engines(value: { host: { engine: string; version: string }; phone: { engine: string; version: string } }) { state.engines = value; }
   init() { return Promise.resolve(); }
+  recordHostWebgl() { return Promise.resolve(); }
   abort() { /* Fake harness. */ }
   failureShots() { state.events.push('failureShots'); return Promise.resolve(); }
   assertNoUnexpectedErrors() { /* Fake harness. */ }
@@ -186,4 +187,15 @@ it('NFR-PERF routes only perf extension scripts to perf evidence validation', as
   expect(vi.mocked(assertEvidence).mock.calls.map(call => call[2])).toEqual([
     undefined, undefined, { kind: 'perf', screenshots: [] },
   ]);
+});
+
+it('TR-052 wires Metal args through actual runner launches for each engine', async () => {
+  const platform = vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin');
+  try {
+    for (const engine of ['chromium', 'chrome', 'webkit']) {
+      state.launchArgs = [];
+      await run(['F-07', '--host-browser', engine, '--phone-browser', engine === 'chrome' ? 'chromium' : engine]);
+      expect(state.launchArgs).toContainEqual({ engine, args: engine === 'webkit' ? [] : ['--use-angle=metal'] });
+    }
+  } finally { platform.mockRestore(); }
 });

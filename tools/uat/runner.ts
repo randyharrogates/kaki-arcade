@@ -1,3 +1,4 @@
+import { chromiumGpuArgs } from './webgl';
 import { mkdtemp, writeFile, readFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join, basename } from 'node:path';
@@ -99,7 +100,7 @@ export async function run(args = process.argv.slice(2), extension?: { production
       const launch = async (engine: 'chromium' | 'chrome' | 'webkit') => {
         controller.signal.throwIfAborted();
         const existing = browsers.get(engine); if (existing) return existing;
-        const browser = await (engine === 'webkit' ? webkit : chromium).launch({ headless: !options.headed, ...(engine === 'chrome' ? { channel: 'chrome' } : {}) });
+        const browser = await (engine === 'webkit' ? webkit : chromium).launch({ headless: !options.headed, args: chromiumGpuArgs(process.platform, engine), ...(engine === 'chrome' ? { channel: 'chrome' } : {}) });
         browsers.set(engine, browser);
         if (controller.signal.aborted) { browsers.delete(engine); await browser.close(); controller.signal.throwIfAborted(); }
         return browser;
@@ -115,6 +116,7 @@ export async function run(args = process.argv.slice(2), extension?: { production
       harness.command = extension?.command ?? ['node tools/uat/run.mjs', ...args].join(' ');
       harness.commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
       await harness.init();
+      await harness.recordHostWebgl();
       const slice = extension?.execute ?? builtInSlices[options.slice] ?? (await import(pathToFileURL(script).href) as { default: (harness: Harness) => Promise<void> }).default;
       await slice(harness); controller.signal.throwIfAborted(); harness.assertNoUnexpectedErrors();
       await harness.assertSize('completed-awaiting-visual-review');
