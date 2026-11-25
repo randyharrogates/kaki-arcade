@@ -18,6 +18,10 @@ export function counterDepth(row: number, height: number): number {
 export function cookDepth(projectedFeetY: number, part: number): number {
   return projectedFeetY * 10 - 1 + part * 0.1;
 }
+/** TR-010/TR-035: flames belong to the station, below southward cooks. */
+export function fireDepth(projectedStationY: number): number {
+  return projectedStationY * 10 + 0.5;
+}
 export { plaqueDepth } from './plaque-depth';
 export function flightDepth(groundY: number, cropKey?: number): number {
   return Math.max(groundY * 10, cropKey === undefined ? -Infinity : cropKey + 0.5);

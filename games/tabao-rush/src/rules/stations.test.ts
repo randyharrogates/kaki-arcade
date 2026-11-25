@@ -161,6 +161,18 @@ it('TR-010 fire starts exactly five seconds after burning, loses food, blocks us
   expect(station(state, 'wok').extinguish).toBe(0);
   state = run(state, EXTINGUISH_STEPS, circle);
   expect(station(state, 'wok').fire).toBe(false);
+  // TR-010: no re-ignition before the next scheduled spread, with a burning neighbour.
+  const out = state;
+  expect(station(out, 'chop').fire).toBe(true);
+  expect(station(out, 'wok').neighbours).toContain(station(out, 'chop').tile);
+  let persistenceSteps=0;
+  for (let i=1;i<SPREAD_STEPS-(out.fireSpreadClock ?? 0);i++) {
+    state = step(state);
+    expect(station(state, 'wok').fire).toBe(false);
+    persistenceSteps++;
+  }
+  expect(persistenceSteps).toBeGreaterThan(0);
+  state = out;
   state = run(aim(state, 15), EXTINGUISH_STEPS, circle);
   expect(station(state, 'chop').fire).toBe(false);
   state = itemPress(aim(state, 26), 'p0', 'cross');

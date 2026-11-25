@@ -1,7 +1,7 @@
 import { cookFrame } from './cook-motion';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
-import { counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
+import { fireDepth, counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
@@ -401,7 +401,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const s=view.stations[stationIndex];if(!s?.fire)continue;
       const frame=stationFrames.get(s.type)?.frame,root=frame?.anchors.root,anchor=frame?.anchors.fire;
       const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width+0.5)+(anchor?.[0] ?? 96)-(root?.[0] ?? 96),worldY(Math.floor(s.tile/view.level.width)+0.5)+(anchor?.[1] ?? 120)-(root?.[1] ?? 128),'origin',1,undefined,false,-10000-s.tile);
-      if(fire){setDepth(fire,19999.5);if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)fire.observedFire=s.tile;}
+      if(fire){setDepth(fire,fireDepth(worldY(Math.floor(s.tile/view.level.width))));if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)fire.observedFire=s.tile;}
     }
     panels.update(view,motion.matches,heldTops);
     restorePlaqueDepths(panels.labels,panels.stations,plaqueKeys,tilePlaqueKeys.get(view.level.id) ?? emptyPlaqueKeys);

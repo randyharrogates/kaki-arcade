@@ -1,3 +1,4 @@
+import {fireCadence} from '../../tools/uat/fire-cadence';
 import {compareRestoredInk} from '../../tools/uat/restored-ink';
 import {THEMES} from '../../packages/ui/src/themes';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import {loadavg} from 'node:os';
 import {setTimeout as delay} from 'node:timers/promises';
 import {joinPhones,start,chooseLevel,view,stick} from './T-17-one-level.mjs';
 import {floorRoute,walkPoints,faceStation} from '../../tools/uat/walk';
-import {resumeClock,assertClockRunning} from '../../tools/uat/helpers';
+import {resumeClock,assertClockRunning,withClockPaused} from '../../tools/uat/helpers';
 import {postconditions} from '../../tools/uat/postconditions';
 import {resizeViewport} from '../../tools/uat/viewport';
 import {waitForRoundEnd} from '../../tools/uat/round-end';
@@ -459,8 +460,22 @@ export default async function coverage(h) {
     await visit(crate(v,'rice'));await visit(tile);
     await h.until(async()=>(await view(h.host)).stations.find(s=>s.tile===tile)?.contents?.kind==='burnt',{label:'Scripted rice burn',timeoutMs:45000});
     const burned=(await view(h.host)).tick;await evidence(h,'burnt-before-fire');
-    await h.until(async()=>!!(await view(h.host)).stations.find(s=>s.tile===tile)?.fire,{label:'Burnt food starts fire',timeoutMs:7000});
-    const ignited=await view(h.host);await check('Fire starts after five more seconds',()=> { assert.ok(ignited.tick-burned>=280&&ignited.tick-burned<=380); });
+    // Narrow snapshots only during ignition and persistence windows.
+    const firePoll=()=>h.host.evaluate(()=>{
+      const element=/** @type {Element & {__trView:{tick:number,stations:{tile:number,fire:boolean}[]}}|null} */ (document.querySelector('[data-tr-texture-bytes]'));
+      if(!element)throw new Error('Wok Kaki public view is unavailable');
+      const v=element.__trView;
+      return {tick:v.tick,stations:v.stations.map(({tile,fire})=>({tile,fire}))};
+    });
+    let lastNoFire=await firePoll(),ignited=lastNoFire;
+    const ignitionDeadline=Date.now()+7000;
+    while(!ignited.stations.find(s=>s.tile===tile)?.fire){
+      assert.ok(ignited.stations.every(s=>!s.fire),'Another fire preceded the origin; ignition phase is ambiguous');
+      lastNoFire=ignited;
+      assert.ok(Date.now()<ignitionDeadline,'Timed out waiting for ignition');
+      await delay(25);ignited=await firePoll();
+    }
+    await check('Fire starts after five more seconds',()=> { assert.ok(ignited.tick-burned>=280&&ignited.tick-burned<=380); });
     await check('Fire has a visible flame sprite',async()=>{assert.ok((await observe(h.host)).sprites.some(s=>s.visible&&s.fireTile===tile));});await strip('fire-start');await evidence(h,'fire-drawn');
     const fireTiles=ignited.stations.filter(s=>s.fire).map(s=>s.tile);
     await check('Fire spreads after six seconds',async()=>{await h.until(async()=>(await view(h.host)).stations.filter(s=>s.fire).length>fireTiles.length,{label:'Fire spreads after six seconds',timeoutMs:8000});});
@@ -471,7 +486,76 @@ export default async function coverage(h) {
     await check('Burning station refuses raw rice',async()=>{const now=await view(h.host);assert.equal(held(now)?.id,before.id);assert.equal(now.stations.find(s=>s.tile===tile)?.contents,null);});
     await walk(h,phones,appliance(v,'bin'));await cross(h,phones);
     const extinguisher=v.level.extinguisherTile;assert.ok(extinguisher!==undefined);await visit(extinguisher);await walk(h,phones,tile);
-    await work(h,phones,async()=>!(await view(h.host)).stations.find(s=>s.tile===tile)?.fire);await strip('extinguisher-puts-fire-out');await evidence(h,'extinguished-station');
+    /** @type {Awaited<ReturnType<typeof firePoll>>|undefined} */ let putOutObservation;
+    /** @type {ReturnType<typeof fireCadence>|undefined} */ let cadence;
+    /** @type {Promise<unknown>|undefined} */ let persistenceResult;
+    /** @type {Awaited<ReturnType<typeof firePoll>>[]} */ const firePolls=[];
+    let lastOriginBurningTick=ignited.tick;
+    /** @type {number|undefined} */ let extinguishedStillTick;
+    /** @type {number[]} */ const putOutStripTicks=[];
+    await work(h,phones,async()=>withClockPaused(h.host,async()=>{
+      const now=await firePoll(),station=now.stations.find(s=>s.tile===tile);assert.ok(station);
+      if(station.fire){lastOriginBurningTick=now.tick;return false;}
+      putOutObservation=now;
+      try{cadence=fireCadence(lastNoFire.tick,ignited.tick,now.tick,now.stations.some(s=>s.fire),lastOriginBurningTick);}
+      catch(error){
+        await writeFile(join(h.evidence,'fire-spread-cadence.json'),JSON.stringify({ignitionBracket:{lastNoFireTick:lastNoFire.tick,firstOriginFireTick:ignited.tick},putOutTick:now.tick,lastOriginBurningTick,k:null,nextEventTick:null,ambiguous:true},null,2));
+        throw error;
+      }
+      // Start at detection, before mouse-up, soft checks, writes or captures.
+      const nextEventTick=cadence.nextEventTick;firePolls.push(now);
+      const persistence=(async()=>{
+        let latest=now;
+        // A wall-clock bound, not a poll count: polls while the clock is paused for the
+        // still and strip repeat a tick and must not use up the budget. Three times the
+        // real time the remaining ticks need at 60 Hz, plus 60 s, still catches a stalled clock.
+        const deadline=Date.now()+((nextEventTick-now.tick)/60)*3000+60000;
+        while(latest.tick<nextEventTick){
+          await delay(25);latest=await firePoll();firePolls.push(latest);
+          assert.ok(Date.now()<deadline,`Persistence observer timed out at tick ${String(latest.tick)} before ${String(nextEventTick)}`);
+        }
+      })();
+      persistenceResult=persistence.then(()=>null,(/** @type {unknown} */ error)=>error);
+      // The detection poll and still share a paused clock: writes and settling cannot
+      // advance the image beyond the out-state or into the next spread event.
+      extinguishedStillTick=now.tick;
+      assert.ok(extinguishedStillTick<nextEventTick,'Out-state still must precede the next event');
+      await writeFile(join(h.evidence,'extinguished-station.json'),JSON.stringify({tick:extinguishedStillTick,view:await view(h.host),render:await observe(h.host),highlightView:await highlightView(h.host)},null,2));
+      await h.shot('extinguished-station',h.host,undefined,false);
+      await h.frameStrip('extinguisher-puts-fire-out',h.host,{frames:8,everyMs:0,checkFrame:async index=>{
+        if(index>0){
+          const latest=await firePoll();
+          // Leave a full tick before the event, including clock/frame rounding.
+          const advanceMs=Math.min(100,Math.max(0,nextEventTick-latest.tick-2)*1000/60);
+          if(advanceMs>0)await h.host.clock.runFor(advanceMs);
+        }
+        const frame=await firePoll();putOutStripTicks.push(frame.tick);
+        assert.ok(frame.tick<nextEventTick,'Put-out strip must precede the next event');
+        assert.equal(frame.stations.find(s=>s.tile===tile)?.fire,false);
+      }});
+      return true;
+    }));
+    assert.ok(putOutObservation);assert.ok(cadence);assert.ok(persistenceResult);
+    const putOut=putOutObservation,outStation=putOut.stations.find(s=>s.tile===tile);await check('Extinguisher puts the station fire out',()=>{assert.ok(outStation);assert.equal(outStation.fire,false);});
+    await writeFile(join(h.evidence,'fire-put-out-observation.json'),JSON.stringify(putOut,null,2));
+    const cadenceInput={ignitionBracket:{lastNoFireTick:lastNoFire.tick,firstOriginFireTick:ignited.tick},putOutTick:putOut.tick,lastOriginBurningTick,extinguishedStillTick,putOutStripTicks};
+    const nextEventTick=cadence.nextEventTick,observerResult=persistenceResult;
+    await writeFile(join(h.evidence,'fire-spread-cadence.json'),JSON.stringify({...cadenceInput,...cadence},null,2));
+    await check('Extinguished station stays out until the next legal spread tick',async()=>{
+      const error=await observerResult;if(error)throw new Error('Fire persistence observer failed',{cause:error});
+      let outPolls=0;
+      for(const poll of firePolls){
+        if(poll.tick<=putOut.tick||poll.tick>=nextEventTick)continue;
+        const station=poll.stations.find(s=>s.tile===tile);assert.ok(station);
+        assert.equal(station.fire,false,'Fire returned before the next legal spread tick');
+        outPolls++;
+      }
+      assert.ok(outPolls>0,'Must observe the origin out at a tick after put-out and before the next legal spread tick');
+      assert.ok(extinguishedStillTick!==undefined&&extinguishedStillTick<nextEventTick);
+    });
+    // A neighbouring fire may legitimately have re-lit the origin at the event.
+    // The evidence is named for this observation, never presented as an out-state still.
+    await strip('extinguisher-through-next-spread');await evidence(h,'extinguished-through-next-spread');
   },240000);
 
   await scenario('2b TR-010 level 4 burnt food never ignites',async()=>{await boot(3);const v=await view(h.host),tile=appliance(v,'rice');await visit(crate(v,'rice'));await visit(tile);await h.until(async()=>(await view(h.host)).stations.find(s=>s.tile===tile)?.contents?.kind==='burnt',{label:'Level 4 rice burns',timeoutMs:45000});const began=(await view(h.host)).tick;await h.until(async()=>(await view(h.host)).tick-began>=420,{label:'More than five seconds burnt in level 4',timeoutMs:10000});await check('Level 4 has no fire',async()=> { assert.ok((await view(h.host)).stations.every(s=>!s.fire)); });await evidence(h,'level-4-burnt-no-fire');});
