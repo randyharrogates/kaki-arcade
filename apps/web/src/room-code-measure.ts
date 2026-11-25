@@ -13,7 +13,9 @@ export function subscribeContentBounds(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
-export function measureContent(key?: string) { return key !== undefined && providerKey !== undefined && key !== providerKey ? null : provider?.() ?? null; }
+/** D-473: a different registered screen must hide the live chip. */
+export function contentBoundsKeyMismatch(key?: string) { return key !== undefined && providerKey !== undefined && key !== providerKey; }
+export function measureContent(key?: string) { return contentBoundsKeyMismatch(key) ? null : provider?.() ?? null; }
 
 /** An outgoing or asynchronously cancelled screen cannot clear its replacement. */
 export function contentBoundsRegistration() {

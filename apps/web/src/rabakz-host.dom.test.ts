@@ -151,6 +151,8 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
     const finalResizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
     try {
       const sampled = await sampleRoomCodeResize(page, {width:1920,height:1080}, {width:1280,height:720});
+      // eslint-disable-next-line no-console -- Required retry diagnostics for the integrator's DOM run.
+      if (sampled.attemptLog.length > 1) console.log('room-code resize attempts', sampled.attemptLog.length, sampled.attemptLog);
       expect(sampled.frames).toBeGreaterThan(2);
       expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
       expect(sampled.passed).toBe(true);
@@ -168,9 +170,11 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
       try {
         const from = await page.evaluate(() => ({width:innerWidth,height:innerHeight}));
         const sampled = await sampleRoomCodeResize(page, from, size);
+        // eslint-disable-next-line no-console -- Required retry diagnostics for the integrator's DOM run.
+        if (sampled.attemptLog.length > 1) console.log('room-code resize attempts', sampled.attemptLog.length, sampled.attemptLog);
         expect(sampled.frames).toBeGreaterThan(2);
         expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
-      expect(sampled.passed).toBe(true);
+        expect(sampled.passed).toBe(true);
         expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
         expect(sampled.failures).toEqual([]);
       } finally { await resizeProbeStyle.evaluate(node => node.parentNode?.removeChild(node)); }

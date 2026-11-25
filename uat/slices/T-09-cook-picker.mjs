@@ -99,9 +99,12 @@ export default async function cookPicker(h) {
     const changed = await h.host.evaluate(size => innerWidth !== size.width || innerHeight !== size.height, size);
     const probeStyle = await h.host.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
     const from = await h.host.evaluate(() => ({width:innerWidth,height:innerHeight}));
-    const sampled = changed ? await sampleRoomCodeResize(h.host, from, size, 3, resizeViewport) : null;
-    if (!changed) await resizeViewport(h.host, size);
     await check(`PLAT-034 room code visible and uncovered ${String(size.width)}`, async () => {
+      const sampled = changed ? await sampleRoomCodeResize(h.host, from, size, 3, resizeViewport) : null;
+      if (sampled && sampled.attemptLog.length > 1) {
+        h.note('room-code resize attempts', sampled.attemptLog.length);
+        h.note(`room-code resize attempt log ${JSON.stringify(sampled.attemptLog)}`, sampled.attemptLog.length);
+      }
       if (sampled) {
         assert.ok(sampled.frames > 2, JSON.stringify(sampled));
         assert.equal(sampled.outcome, 'pass', JSON.stringify(sampled));
@@ -112,6 +115,7 @@ export default async function cookPicker(h) {
       assert.deepEqual(await h.host.evaluate(roomCodeVisibility), {present:true,visible:true,uncovered:true,readable:true});
       assert.equal((await h.host.locator('.room-code-chip:not([data-outgoing]) strong').innerText()).replace(/\s/g,''), h.code);
     });
+    await resizeViewport(h.host, size);
     await probeStyle.evaluate(node => node.parentNode?.removeChild(node));
     await h.shot(`tv-picker-${String(size.width)}`);
   }

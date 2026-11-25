@@ -6,7 +6,7 @@ import { roomSlot, cardLayout } from '../../../games/tabao-rush/host/card-layout
 import { kitchenFit, kitchenDrawnBounds } from '../../../games/tabao-rush/host/content-bounds';
 import { expect, it, vi } from 'vitest';
 import { duration, exitDuration, easing } from '@kaki/ui';
-import { fadeChip, chipClearsContent, discardUnsafeChip, reconcileChipPlacement, chipPlacementVisible, retainFallbackPlacement, moveFallbackChip } from './room-code-fade';
+import { fadeChip, chipClearsContent, discardUnsafeChip, reconcileChipPlacement, chipPlacementVisible, retainFallbackPlacement } from './room-code-fade';
 
 it('PLAT-034 leaves one chip after repeated moves, cleanup and stalled fades', async () => {
   vi.useFakeTimers();
@@ -132,16 +132,6 @@ it('PLAT-034 resize retains a settled fallback including changed geometry on the
   expect(retainFallbackPlacement(fallback, { ...resized, rect: { ...resized.rect, x: 55 } }, true)).toBe(true);
   expect(retainFallbackPlacement(adaptiveCorner([]), resized, true)).toBe(false);
   expect(retainFallbackPlacement(fallback, adaptiveCorner([]), true)).toBe(false);
-});
-
-
-it('PLAT-034 fallback moves stay opaque with the design move easing', () => {
-  const animate = vi.fn(() => ({ cancel: vi.fn() }));
-  const stop = moveFallbackChip({ style: { left: '89px', top: '55px' } } as HTMLElement,
-    { style: { left: '55px', top: '55px' }, animate } as unknown as HTMLElement);
-  expect(animate).toHaveBeenCalledWith([{ transform: 'translate(34px, 0px)' }, { transform: 'translate(0px, 0px)' }],
-    { duration: duration.base, easing: easing.inOut });
-  stop?.();
 });
 
 

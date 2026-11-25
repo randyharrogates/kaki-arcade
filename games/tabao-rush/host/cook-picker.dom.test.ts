@@ -1,5 +1,5 @@
 // Batch UAT only. Do not run during the C-37a implementation round.
-import { sampleRoomCodeResize, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
+import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { createRequire } from 'node:module';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -190,6 +190,8 @@ it('PLAT-034 cook picker room code survives a live resize through createScreen',
     for (const [width,height] of [[1920,1080],[1280,720]] as const) {
       const page = await browser.newPage({viewport:{width,height},colorScheme:'light',reducedMotion:'no-preference'});
       try {
+        // Install before startup, but let time run normally until the screen has settled.
+        await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});
         for (const file of ['../../../packages/ui/tokens.css','./cook-picker.css','../../../apps/web/src/style.css','../../../apps/web/src/room-code.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
         await page.addStyleTag({content:'body {margin:0;}'});
         await page.addScriptTag({type:'module',content:chunk.code});
@@ -197,13 +199,41 @@ it('PLAT-034 cook picker room code survives a live resize through createScreen',
         await assertStaticRoomCode(page);
         const resizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
         try {
-          const from = await page.evaluate(() => ({width:innerWidth,height:innerHeight}));
-          const sampled = await sampleRoomCodeResize(page, from, from.width === 1920 ? {width:1280,height:720} : {width:1920,height:1080});
-          expect(sampled.frames).toBeGreaterThan(2);
-          expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
-          expect(sampled.passed).toBe(true);
-          expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
-          expect(sampled.failures).toEqual([]);
+          // Only this heavy createScreen test uses clock steps. Lighter pages and
+          // UAT hosts keep sampleRoomCodeResize's shared wall-clock sampler.
+          // pauseAt freezes timers/rAF/performance; runFor fires every due callback,
+          // unlike fastForward, which fires each due timer at most once.
+          await page.clock.pauseAt(new Date('2026-01-02T00:00:00Z'));
+          await page.evaluate(() => {
+            Reflect.set(window, 'cookPickerResize', new Promise<void>(resolve => {
+              window.addEventListener('resize', () => { resolve(); }, {once:true});
+            }));
+          });
+          await page.setViewportSize(width === 1920 ? {width:1280,height:720} : {width:1920,height:1080});
+          await page.evaluate(() => Reflect.get(window, 'cookPickerResize') as Promise<void>);
+          const start = await page.evaluate(() => performance.now());
+          let checkedBefore300 = 0;
+          // 16 ms steps through 368, then the final 8 ms reaches 376 without
+          // allowing the 377 ms settled pass to conceal a resize regression.
+          for (let elapsed = 0, step = 0; elapsed < 376;) {
+            const increment = Math.min(16, 376 - elapsed);
+            await page.clock.runFor(increment);
+            elapsed += increment;
+            step++;
+            // The shared rule exempts two frames for the sibling screen commit.
+            if (step <= 2) continue;
+            // WAAPI uses the real document timeline. Let its incoming opacity
+            // advance before probing; this wait does not advance the paused clock.
+            await page.waitForTimeout(16);
+            expect(await page.evaluate(() => performance.now()) - start).toBe(elapsed);
+            const visibility = await page.evaluate(roomCodeVisibility);
+            expect(visibility, `resize step ${String(step)} at ${String(elapsed)} ms`).toMatchObject({present:true,visible:true,uncovered:true});
+            if (elapsed < 300) checkedBefore300++;
+          }
+          expect(checkedBefore300).toBeGreaterThanOrEqual(3);
+          // Advance beyond duration.slow (377 ms), including fade cleanup timers,
+          // before repeating every existing settled room-code assertion below.
+          await page.clock.runFor(377);
         } finally { await resizeProbeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
         await assertStaticRoomCode(page);
       } finally { await page.close(); }

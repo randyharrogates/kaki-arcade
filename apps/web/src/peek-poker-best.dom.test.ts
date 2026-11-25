@@ -101,6 +101,8 @@ it('PP-033 PP-012 Steady best labels fit the Rising slots at both TV sizes', asy
       try {
         const from = await page.evaluate(() => ({width:innerWidth,height:innerHeight}));
         const sampled = await sampleRoomCodeResize(page, from, from.width === 1920 ? {width:1280,height:720} : {width:1920,height:1080});
+        // eslint-disable-next-line no-console -- Required retry diagnostics for the integrator's DOM run.
+        if (sampled.attemptLog.length > 1) console.log('room-code resize attempts', sampled.attemptLog.length, sampled.attemptLog);
         expect(sampled.frames).toBeGreaterThan(2);
         expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
         expect(sampled.passed).toBe(true);

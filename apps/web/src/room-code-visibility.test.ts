@@ -10,8 +10,8 @@ import { roomSlot } from '../../../games/tabao-rush/host/card-layout';
 
 // Execute the component's measurement and reveal layout effects in Node, without a DOM.
 const hooks = vi.hoisted(() => ({ states: [] as unknown[], refs: [] as { current: unknown }[],
-  stateIndex: 0, refIndex: 0, effects: [] as (() => unknown)[], measure: vi.fn() }));
-vi.mock('./room-code-measure', () => ({ measureContent: hooks.measure, subscribeContentBounds: vi.fn() }));
+  stateIndex: 0, refIndex: 0, effects: [] as (() => unknown)[], mismatch: vi.fn(() => false), measure: vi.fn() }));
+vi.mock('./room-code-measure', () => ({ measureContent: hooks.measure, contentBoundsKeyMismatch: hooks.mismatch, subscribeContentBounds: vi.fn() }));
 vi.mock('preact/hooks', () => ({
   useState: (initial: unknown) => {
     const index = hooks.stateIndex++;
@@ -24,7 +24,7 @@ vi.mock('preact/hooks', () => ({
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 function harness(boxes: Parameters<typeof adaptiveCorner>[0], joining = false) {
-  hooks.states = []; hooks.refs = []; hooks.measure.mockReturnValue(boxes);
+  hooks.mismatch.mockReturnValue(false); hooks.states = []; hooks.refs = []; hooks.measure.mockReturnValue(boxes);
   let settle: () => void = () => undefined;
   vi.stubGlobal('window', { setTimeout: vi.fn((callback: () => void) => { settle = callback; return 1; }) });
   const displays = { get: () => ({ gameId: 'tabao-rush', Screen: () => null, view: { phase: joining ? 'pick' : 'tutorial' } }) } as unknown as Parameters<typeof RoomCode>[0]['displays'];
@@ -39,7 +39,7 @@ function harness(boxes: Parameters<typeof adaptiveCorner>[0], joining = false) {
   live.current = chip;
   const measure = () => { const effect = hooks.effects[1]; if (!effect) throw Error('Missing measurement effect'); effect(); };
   const reveal = () => { const effect = hooks.effects[2]; if (!effect) throw Error('Missing visibility effect'); effect(); };
-  return { render, measure, reveal, chip, settle: () => { settle(); } };
+  return { render, measure, reveal, chip, reset: () => { hooks.effects[0]?.(); }, settle: () => { settle(); } };
 }
 it('PLAT-034 measured tutorial bottom-left reveals without rechecking stale bounds', () => {
   const source = kitchenDrawnBounds(8, 6);
@@ -205,5 +205,46 @@ it('PLAT-034 a resized join fallback commits its changed footprint without hidin
   h.render(); h.reveal();
   expect(hooks.states[3]).not.toBe(previous);
   expect(hooks.states[3]).toMatchObject({ fallback: true, rect: { height: 144 } });
+  expect(h.chip.style.visibility).toBe('');
+});
+
+
+it('PLAT-034 leaving settled fallback discards an unsafe outgoing snapshot', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  const remove = vi.fn();
+  const rect = adaptiveCorner([{ x: 0, y: 0, width: 1920, height: 1080 }]).rect;
+  const snapshot = { style: { left: String(rect.x), top: String(rect.y), width: String(rect.width), height: String(rect.height) }, remove };
+  const previous = hooks.refs[1]; if (!previous) throw Error('Missing snapshot');
+  previous.current = snapshot;
+  // Top-right stays blocked, but bottom-right is now free.
+  hooks.measure.mockReturnValue([{ x: 1500, y: 34, width: 365, height: 200 }]);
+  h.measure();
+  expect(previous.current).toBe(snapshot); // Immediate pass retains fallback.
+  h.settle();
+  expect(hooks.states[3]).toMatchObject({ corner: 'bottom-right', compact: false });
+  expect((hooks.states[3] as { fallback?: boolean }).fallback === true).toBe(false);
+  expect(previous.current).toBeNull();
+  expect(remove).toHaveBeenCalledOnce();
+});
+
+it('PLAT-034 a replacement provider key hides even a settled fallback', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  hooks.measure.mockReturnValue(null);
+  hooks.mismatch.mockReturnValue(true);
+  h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.settle();
+  expect(h.chip.style.visibility).toBe('hidden');
+});
+
+it('PLAT-034 same-key mode reset revokes settled fallback visibility and screen provenance', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  h.reset(); h.render(); h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  expect(hooks.states[3]).toBeNull();
+  h.settle(); h.render(); h.reveal();
   expect(h.chip.style.visibility).toBe('');
 });

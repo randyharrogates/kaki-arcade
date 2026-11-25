@@ -3,11 +3,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { adaptiveCorner, joinCorner, codePlacement } from './room-code-layout';
 import { space } from '@kaki/ui';
 import { duration, reducedMotion } from '@kaki/ui';
-import { measureContent, subscribeContentBounds } from './room-code-measure';
+import { measureContent, contentBoundsKeyMismatch, subscribeContentBounds } from './room-code-measure';
 import { selectRoomCode, subscribeRoomCode } from './room-code-state';
 import type { sessionDisplayStore } from './session-display';
 import './room-code.css';
-import { fadeChip, discardUnsafeChip, chipClearsContent, reconcileChipPlacement, chipPlacementVisible, retainFallbackPlacement, moveFallbackChip } from './room-code-fade';
+import { fadeChip, discardUnsafeChip, chipClearsContent, reconcileChipPlacement, chipPlacementVisible, retainFallbackPlacement } from './room-code-fade';
 export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = false }: { displays: ReturnType<typeof sessionDisplayStore>; codeGroups: string[]; joinLink: string; playing: boolean; showJoin?: boolean }) {
   const [display, setDisplay] = useState(() => selectRoomCode(displays.get()));
   const [fallback, setFallback] = useState(false);
@@ -26,6 +26,8 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
     stopFade.current?.();
     previous.current = null;
     measured.current = null;
+    measuredVisible.current = false;
+    measuredScreen.current = null;
     setPlacement(null);
     setFallback(false);
   }, [playing, display.gameId, joining]);
@@ -43,14 +45,11 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
       const settledFallback = measuredVisible.current && live !== null && 'fallback' in live && live.fallback === true && measuredScreen.current === screenKey;
       if (boxes === null) {
         // Same-screen provider cleanup/re-registration must not revoke a settled fallback.
-        if (settledFallback) return;
+        if (settledFallback && !contentBoundsKeyMismatch(screenKey)) return;
         measuredVisible.current = false;
         if (chip.current) chip.current.style.visibility = 'hidden';
         return;
       }
-      const safeSnapshot = settledFallback ? previous.current : discardUnsafeChip(previous.current, boxes);
-      if (previous.current && !safeSnapshot) stopFade.current?.();
-      previous.current = safeSnapshot;
       const joinRect = joining ? chip.current?.getBoundingClientRect() : undefined;
       const joinHeight = joinRect?.width ? joinRect.height * codePlacement().width / joinRect.width : undefined;
       const candidate:ReturnType<typeof adaptiveCorner> = joining ? joinCorner(boxes, joinHeight) : adaptiveCorner(boxes);
@@ -58,6 +57,9 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
       // settled fallback until a settled pass can approve a non-fallback replacement.
       const next = settledFallback && !settled && !('fallback' in candidate && candidate.fallback) ? live : candidate;
       const retainFallback = measuredVisible.current && retainFallbackPlacement(live, next, measuredScreen.current === screenKey);
+      const safeSnapshot = retainFallback ? previous.current : discardUnsafeChip(previous.current, boxes);
+      if (previous.current && !safeSnapshot) stopFade.current?.();
+      previous.current = safeSnapshot;
       // Published non-fallback placements retain their existing clearance gate.
       if (!retainFallback && chip.current && live && !chipClearsContent(live.rect, boxes)) chip.current.style.visibility = 'hidden';
       const visible = retainFallback || settled || !('fallback' in next && next.fallback) && chipPlacementVisible(next, boxes);
@@ -89,7 +91,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
     const el = chip.current;
     stopFade.current?.();
     const old = previous.current;
-    if (!reducedMotion() && (old || el)) stopFade.current = retainedMove.current && el ? moveFallbackChip(old, el) : fadeChip(old, el);
+    if (!reducedMotion() && (old || el)) stopFade.current = !retainedMove.current ? fadeChip(old, el) : undefined;
     retainedMove.current = false;
     previous.current = el?.cloneNode(true) as HTMLElement | null;
   }, [placement, display.waiting]);
