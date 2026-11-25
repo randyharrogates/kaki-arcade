@@ -19,8 +19,8 @@ function aim(state: TabaoState, id: string, tile: number): TabaoState {
   const south=tile>=40;
   return { ...state, cooks: state.cooks.map((cook,index) => cook.id===id ? {...cook,x:tile%8+0.5,y:Math.floor(tile/8)+(south?-0.5:1.5),facing:south?2:6,targetTile:tile} : {...cook,x:2.5+index%4,y:3.5,targetTile:null}) };
 }
-function press(state: TabaoState, id: string, bit:number=BUTTON.FACE_BOTTOM, hold=false) {
-  return step(state,createTick({frames:new Map([[id,{axes:[0,0,0,0],held:hold?1<<bit:0,pressed:hold?0:1<<bit,released:0,seq:0,age:0}]])}));
+function press(state: TabaoState, id: string, bit:number=BUTTON.FACE_BOTTOM, hold=false, disconnected: string[] = []) {
+  return step(state,createTick({disconnected,frames:new Map([[id,{axes:[0,0,0,0],held:hold?1<<bit:0,pressed:hold?0:1<<bit,released:0,seq:0,age:0}]])}));
 }
 function chop(state: TabaoState,id:string,tile=11){
   state=press(aim(state,id,tile),id);
@@ -67,9 +67,21 @@ it('TR-055 only a connected seated leader can skip every prompt',()=>{
     expect(skip(other).phase).toBe('tutorial');expect(skip(leader,[leader]).phase).toBe('tutorial');expect(skip(leader).phase).toBe('play');
   }
 });
-it('TR-055 a disconnected or bot cook cannot complete an idle prompt',()=>{
+it('TR-055 all eight disconnected cooks with no frames stay at step zero',()=>{
   const state=begin(8);
   expect(step(state,createTick({disconnected:state.cooks.map(c=>c.id)})).tutorial?.step).toBe(0);
+});
+// Bots are never tutorial cooks: resetKitchen filters !p.bot.
+it('TR-055 a disconnected or bot cook cannot complete an idle prompt',()=>{
+  let state=chooseSize(tabaoRush.init(41,makePlayers(1,false),{}, {...EMPTY_SETUP,firstInRoom:true}),8);
+  state=step(state,createTick({frames:new Map([['p1',{axes:[0,-1,0,0],held:0,pressed:0,released:0,seq:0,age:0}]])}));
+  state=takeCooks(state);
+  const id=state.cooks[0]?.id ?? '';
+  expect(state.players.filter(p=>p.bot)).toHaveLength(7);
+  expect(state.cooks.map(c=>c.id)).toEqual([id]);
+  const frames=new Map(state.players.map(p=>[p.id,{axes:[0,0,0,0],held:0,pressed:1<<BUTTON.FACE_BOTTOM,released:0,seq:0,age:0}]));
+  expect(step(aim(state,id,9),createTick({frames,disconnected:[id]})).tutorial?.step).toBe(0);
+  expect(step(state,createTick({frames:new Map([...frames].filter(([player])=>player!==id))})).tutorial?.step).toBe(0);
 });
 it('TR-055 has no deadline and remains deterministic after restore',()=>{
   const base=begin(1);let a={...base,tick:base.endTick+100},b=cloneState(a);
@@ -93,6 +105,8 @@ it.each([3,8])('TR-055 Serve never consumes the old loose-cucumber practice item
   expect(next.inventory.held[id]).toEqual(cucumber);expect(next.serviceEvents ?? []).toEqual([]);
 });
 
+// Synthetic regression: seeds step 7 and a bad plate, then rebuilds the final dish by hand.
+// The real-input recovery below covers the complete preparation path.
 it.each([4,8])('TR-055 %i cooks can recover a full incorrect plate using Bin',count=>{
   let state=step(begin(count));const id=state.cooks.at(-1)?.id ?? '';
   const contents=Array.from({length:4},(_,n)=>({id:100+n,kind:'cooked' as const,ingredient:'satay',processes:['chop' as const,'grill' as const]}));
@@ -221,4 +235,56 @@ it('TR-053 TR-055 one human walks every lesson with seven bot seats reserved for
   state = press(state, id); approach(14); state = press(state, id);
   expect(state.phase).toBe('play'); expect(state.cooks).toHaveLength(8);
   expect(state.players.filter(p => p.bot)).toHaveLength(7);
+});
+
+/** Real interactions after setup; aim only positions cooks, never changes food/stations. */
+function finishFromCrates(state: TabaoState, id: string, disconnected: string[] = []) {
+  const hit=(s:TabaoState, player:string, bit:number=BUTTON.FACE_BOTTOM, hold=false)=>press(s,player,bit,hold,disconnected);
+  const wait=(s:TabaoState)=>step(s,createTick({disconnected}));
+  function cut(s:TabaoState, player:string) {
+    s=hit(aim(s,player,11),player);
+    for(let i=0;i<WORK_STEPS;i++)s=hit(s,player,BUTTON.FACE_RIGHT,true);
+    return s;
+  }
+  state=hit(aim(state,id,9),id);
+  state=cut(state,id); state=hit(state,id);
+  state=hit(aim(state,id,43),id);
+  for(let i=0;i<COOK_STEPS;i++)state=wait(state);
+  state=hit(state,id,BUTTON.FACE_RIGHT,true);
+  for(let i=0;i<COOK_STEPS/2;i++)state=wait(state);
+  state=hit(aim(state,id,30),id); state=cut(state,id);
+  state=hit(aim(state,id,42),id); state=hit(aim(state,id,41),id);
+  state=hit(aim(state,id,43),id); state=hit(aim(state,id,41),id);
+  state=hit(aim(state,id,11),id); state=hit(aim(state,id,41),id);
+  expect(state.tutorial?.step).toBe(8);
+  state=hit(state,id); state=hit(aim(state,id,14),id);
+  expect(state.phase).toBe('play');
+  return state;
+}
+it.each(['leave','disconnect'] as const)('TR-055 a food holder can %s mid-lesson without locking the remaining cook', mode=>{
+  let state=begin(2); const lost=state.cooks[0]?.id ?? '', remaining=state.cooks[1]?.id ?? '';
+  state=press(aim(state,lost,9),lost);
+  expect(state.tutorial?.step).toBe(1);
+  expect(state.inventory.held[lost]?.ingredient).toBe('satay');
+  state=mode==='leave' ? tabaoRush.leave(deepFreeze(state),lost) : step(state,createTick({disconnected:[lost]}));
+  finishFromCrates(state,remaining,mode==='disconnect'?[lost]:[]);
+});
+it('TR-055 recovers a bad plate through crate, chop, grill, plate and serve inputs',()=>{
+  let state=step(begin(1)); const id=state.cooks[0]?.id ?? '';
+  const plate:Item={id:99,kind:'plate',container:'plate',contents:[{id:100,kind:'raw',ingredient:'satay',processes:[]}],place:{kind:'held',cook:id}};
+  state={...state,tutorial:{step:7},inventory:inventory([plate]),nextItemId:101};
+  state=press(aim(state,id,14),id);
+  expect(state.phase).toBe('tutorial');
+  const rejected=state.inventory.held[id];
+  expect(rejected).toEqual(plate);
+  if(!rejected)throw new Error('Bad plate must remain held');
+  expect(checkRecipe(rejected)).toHaveProperty('reason');
+  state=press(aim(state,id,44),id);
+  expect(state.inventory.held[id]?.contents).toEqual([]);
+  // Return the emptied plate to its rack before preparing both fresh ingredients.
+  state=press(aim(state,id,42),id);
+  expect(state.inventory.held[id]).toBeUndefined();
+  expect(state.stations?.[42]?.type).toBe('dish-rack');
+  expect(state.stations?.[42]?.supply).toContainEqual({...plate,contents:[],processes:[],place:{kind:'counter',tile:42}});
+  finishFromCrates(state,id);
 });

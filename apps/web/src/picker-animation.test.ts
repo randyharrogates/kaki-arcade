@@ -1,3 +1,4 @@
+import { TV_PRIMARY_WIDTH } from '../../../packages/ui/src/index';
 import { expect, it, vi } from 'vitest';
 import { pickerAnimation, pickerRects, pickerFocusAnimation, pickerFocusKeyframes, pickerLayout } from './picker-animation';
 
@@ -140,7 +141,7 @@ it.each([60, 144])('PLAT-020 painted focus rect survives three presses interrupt
   } as unknown as HTMLElement;
   Object.defineProperty(tile.style, 'gridColumn', { set(value: string) {
     layout = value === '1' ? { left: 55, top: 230, width: 1098, height: 795 }
-      : { left: 1187, top: 230, width: 678, height: 380 };
+      : { left: TV_PRIMARY_WIDTH, top: 230, width: 678, height: 380 };
   } });
   const tiles = new Map([['a', tile]]);
   let animation: Animation | undefined;
@@ -163,8 +164,8 @@ it.each([60, 144])('PLAT-020 painted focus rect survives three presses interrupt
 
 it('PLAT-020 uses the real 1080p single-move rectangles without tile-derived scaling', () => {
   const primary = { left: 55, top: 230, width: 1098, height: 795 };
-  const side = { left: 1187, top: 230, width: 678, height: 380 };
-  const third = { left: 1187, top: 645, width: 678, height: 380 };
+  const side = { left: TV_PRIMARY_WIDTH, top: 230, width: 678, height: 380 };
+  const third = { left: TV_PRIMARY_WIDTH, top: 645, width: 678, height: 380 };
   const anchor = { justifySelf: 'start', alignSelf: 'start' };
   expect(pickerFocusKeyframes(primary, side)).toEqual([
     { transform: 'translate(-1132px, 0px)', width: '1098px', height: '795px', ...anchor },
@@ -188,7 +189,7 @@ it('PLAT-020 uses the real 1080p single-move rectangles without tile-derived sca
 it('PLAT-020 retargets at 60 ms from animated geometry even after the grid base moves', async () => {
   const { expand, bezier, bezierAt } = await import('@kaki/ui');
   const start = { left: 55, top: 230, width: 1098, height: 795 };
-  const destination = { left: 1187, top: 645, width: 678, height: 380 };
+  const destination = { left: TV_PRIMARY_WIDTH, top: 645, width: 678, height: 380 };
   const motion = expand(start, destination, { reduced: false });
   const interpolate = (from: typeof start, to: typeof start, time: number) => {
     const progress = bezierAt(bezier.inOut, Math.min(1, time / motion.options.duration));
@@ -229,7 +230,7 @@ it('PLAT-020 samples actual transform AND size through two moves, cancellation a
   let focus = 'a';
   const layout = (id: string): Box => id === focus
     ? { left: 55 + origin, top: 264, width: 1098, height: 761 }
-    : { left: 1187 + origin, top: id === ['a', 'b', 'c'].find(id => id !== focus) ? 264 : 662,
+    : { left: TV_PRIMARY_WIDTH + origin, top: id === ['a', 'b', 'c'].find(id => id !== focus) ? 264 : 662,
       width: 678, height: 363 };
   const running = new Map<string, Running>();
   const css = (id: string): Box => {
