@@ -2,6 +2,24 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-25 — T-44, T-45, T-46 and X-39 merged (batch 16 pending on main)
+
+- From the batch 15 visual review of every T-19 and X-13 still.
+- Wok Kaki station labels are centred in their plaques and keep a 5 px gap (Cu-cumber / Chop was 2.84 px) (TR-001, TR-030, NFR-A11Y; T-44, D-505).
+- UAT and perf Chromium on macOS draw WebGL on the Metal GPU, not SwiftShader on the CPU. The host renderer is recorded and checked (T-45, D-501).
+- The restored-ink outline check is seeded from opaque ink and needs at least 13 outline pixels (TR-021; T-45, D-486 amended).
+- The acceptance bracket draws above the word plaque (TR-033; T-45).
+- Flames sort with their station, so a cook in front is no longer covered by fire (TR-010; T-46, D-502).
+- The co-op HUD draws above order cards (TR-032; T-46, D-506).
+- Bot name pills stay on their cook (D-272; T-46, D-504).
+- "Cook 1 is choosing" replaces the phone wording (D-355).
+- The results separator no longer wraps on its own (T-46).
+- T-19 proves an extinguished fire stays out until the next spread event, from the ignition-anchored spread clock (TR-010; T-46, D-503).
+- The cook picker keeps "· ✓ Ready" on one line with the row text unchanged (TR-064; X-39).
+- A gold serve is pinned at 200 raw and 100 on the 2v2 chip (TR-052, TR-058; X-39).
+- Board: D-500 phone highlight ring before and after (https://claude.ai/artifact/RKXGaZaCnLUC18R2HMU7D1).
+- Tracker: no row newly done. Every change waits for the batch 16 UAT on main.
+
 ## 2026-11-25 — batches 12 and 13 UAT on main; tracker brought up to date
 
 - Batch 12 on main (code as `75abad56`; verify passed, 506 files) passed T-08 (2 phones), T-10 (3), T-07 (8), T-18 (8), T-17 (8) and X-11 (8). X-11 confirms the room code at 1280 and 1920 with 8 phones, with no resize retries needed (PLAT-034, CTRL-009, TR-061, TR-064). X-13 failed on a slow clock under memory pressure from other apps (environment); T-19 failed on "Cook stays at waypoint" at level 5 and above under load.

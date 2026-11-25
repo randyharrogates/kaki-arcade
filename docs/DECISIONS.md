@@ -2803,3 +2803,62 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
 - **Options:** a box-shadow ring on the pill-radius face, with the same --ka-highlight colour and --ka-space-5 width (chosen); a square outline with a smaller offset (still overlaps at the diagonals); dropping the highlight (loses the TR-055 phone guidance).
 - **Reason:** the only option that keeps the cue and clears every neighbour. 8 px geometry clearance at 667, 844 and 932 widths, held by tabao-tutorial.dom.test.ts. No new token, colour or motion; no cost against PERFORMANCE.md (one static box-shadow).
 - **Board:** before stills from T-10 batch 13 and after stills from the next T-10 UAT on main, published as a board when those exist.
+
+**D-501 · 2026-11-25 · Claude, integrator (D-345 standing rule)** (UAT environment; TR-009, TR-052, TR-054; T-45) — UAT and perf Chromium on macOS launch with `--use-angle=metal`.
+- **Context:** headless Playwright Chromium on the M3 drew WebGL with SwiftShader (the CPU). With eight phone pages open, the TV host ran at about 14 fps (69–78 ms mean frames), which caused the slow-clock windows (X-13 arena 1 at 0.94; T-19 step 7) and too few throw-flight samples (T-19 step 9). Headed Chromium, or headless with the flag, reports "ANGLE Metal Renderer: Apple M3".
+- **Options:**
+  - run UAT headed (slower to start; windows take focus);
+  - lower the clock or sample floors (a loosening; rejected);
+  - add the Metal flag on darwin for Chromium and Chrome, and record the host renderer, with a soft failure if it is SwiftShader or WebGL is unavailable (chosen).
+- **Scope:**
+  - The pages, inputs, captures and thresholds tested are unchanged.
+  - WebKit gets no flag.
+  - The renderer is recorded in run.json and perf.json.
+  - tools/perf shares the runner, so perf browser runs on darwin get the flag too. No budget changes.
+
+**D-486 amended again · 2026-11-25 · Claude, integrator (D-345 standing rule)** (TR-021; T-45) — the outline set is redefined.
+- **Change:** the outline set is every native-reference pixel with zero ink alpha within Chebyshev distance 1–2 of **fully opaque** ink, in the band, and the check now requires ≥ 13 outline pixels. Everything else is unchanged: the ink set, ≥ 13 ink pixels, both 95% matches, no seat colour, and all three controls.
+- **Why:**
+  - The earlier "fully opaque outline pixel" set held only 2 pixels for Rice, so a 100% match rested on 2 pixels.
+  - Seeding the ring from partial ink reached about 3 px past the glyph edge, beyond the app's 2.5 px stroke, and failed correct renders.
+  - An independent area-sampled model (2.5 px round stroke at 0.95 scale) passes at 97–100%, while 1 px and no stroke fail.
+- **Review:** Opus reviews of T-45 rounds 1–3 (the last was clean).
+
+**D-502 · 2026-11-25 · Claude, integrator (D-345 standing rule)** (TR-010, TR-021, TR-022, D-271, D-291; T-46) — Flames sort with their station, at the north edge of the station's row. Amends D-271's fixed fire depth and D-291's layering.
+- **What draws over the flames:**
+  - a cook south of the row;
+  - a cook beside the station in the same row;
+  - the row's plaque word, its D-480 frame and in-flight items.
+- **What stays above everything:** seat discs (D-291).
+- **Options:**
+  - keep the fixed depth, which painted flames over the cook and the extinguisher in their hands (still 40);
+  - lift cooks above all fire, which breaks a cook north of a burning station;
+  - sort flames with their station (chosen).
+
+**D-503 · 2026-11-25 · Claude, integrator (D-345 standing rule)** (TR-010; T-46) — There is no protection after a fire is put out. TR-010 sets a spread cadence but no grace period, so a burning neighbour may relight the station at the next spread.
+- **Options:** add an immunity period (a rules change that only Randy makes); keep the rules (chosen).
+- **Test change:** T-19 now proves the origin stays out until a spread is seen on another tile, or for the 360-tick spread interval. It still takes a still and a strip at put-out.
+
+**D-504 · 2026-11-25 · Claude, integrator (D-345 standing rule)** (TR-036, D-334, D-272, D-291; X-39, T-46) — Calls from the batch 15 visual review:
+- **Bot name pills stay anchored to their cook's x** (D-272). The whole-screen relocation search was removed. Anchored pills may overlap plaques and each other, as D-291 accepts for discs.
+- **The trolley notice keeps main's score-pop placement** and may wrap to two lines.
+  - Round 2's one-line slot sat inside the kitchen fit (over the south-east plaques) and broke the score-pop obstacle arithmetic.
+  - A new placement needs a design board (rule 5). Cosmetic. If play-testing finds the two-line notice unclear, a placement board (rule 5) follows; nothing is parked.
+- **A cook working at a station may hide the station's item and part of its word**, as D-480 accepts.
+- **Versus results credit is unchanged** (T-14a contract): bots have no results row, and each human shares the team score.
+- **The raw cucumber model** (a single green ball from items.py) becomes a separate art issue.
+
+**D-505 · 2026-11-25 · Claude, integrator (D-345 standing rule)** (TR-001, TR-030, NFR-A11Y, D-491; T-44) — Station label lines are centred in their own plaque, and adjacent identical hyphenated labels align outward.
+- **Breaks:** D-491's authored syllable breaks stay (Cu-cumber).
+- **Rejected:**
+  - "Cucu-mber" (not a syllable);
+  - "Cucum-ber" (117.9 px overflows its 112 px plaque at minimum condensation);
+  - a Cucumber-only width rule.
+- **Proof:** the gap test fails on main (Cucumber/Chop 2.84 px) and passes with the change, with every pair at least 5 px.
+
+**D-500 board · 2026-11-25** — before/after board published (private): https://claude.ai/artifact/RKXGaZaCnLUC18R2HMU7D1 (T-10 batch 13 vs batch 15 stills 02 and 16).
+
+**D-506 · 2026-11-25 · Claude, integrator (D-345 standing rule)** (TR-032, DESIGN §3; T-46) — The co-op HUD draws above the order cards, and the card path is unchanged.
+- **Problem:** at 1280 an entering order card crossed the Time and Stars chips (T-19 batch 15 still 06).
+- **Rejected:** rounds 1–5 tried clamping or routing the card path. Each one broke DESIGN §3 in a new way: a hard clamp, a one-frame jump, a large frame step, ease-in-out entrances, faster exits, mid-entrance snaps, and off-screen starts.
+- **Chosen:** keep main's motion (straight from the serving trigger, ease-out in, ease-in out) and layer the HUD above the cards. A card may pass under the chips for a moment, and they stay readable.
