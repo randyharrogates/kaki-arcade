@@ -64,7 +64,6 @@ export interface Traffic {
   readonly aim?: Facing;
   readonly intentX?: number;
   readonly intentY?: number;
-  readonly dash?: boolean;
 }
 
 export interface Cook {

@@ -1,0 +1,8 @@
+{
+  "method": "Reconstructed from all 20 recorded follower displacements and leader speed 0.025 tiles/step",
+  "phases": [0, 1],
+  "tick": 13,
+  "startGap": 0.5153882032022088,
+  "dy": 0.04999999999999982,
+  "classification": "Stricter probe window rejects unchanged movement; requested fallback retained"
+}

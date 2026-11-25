@@ -1,0 +1,1 @@
+All gates completed; final permitted fallback verified. All final exits zero. Initial tighter-window failures retained. No git commands or movement.ts edits.

@@ -1,0 +1,50 @@
+[
+  {
+    "gate": "probes",
+    "exit": 1
+  },
+  {
+    "gate": "movement",
+    "exit": 1
+  },
+  {
+    "gate": "stations",
+    "exit": 0
+  },
+  {
+    "gate": "corridor",
+    "exit": 0
+  },
+  {
+    "gate": "bot-matrix",
+    "exit": 0
+  },
+  {
+    "gate": "bot-correspondence",
+    "exit": 0
+  },
+  {
+    "gate": "tests",
+    "exit": 0
+  },
+  {
+    "gate": "tsc",
+    "exit": 0
+  },
+  {
+    "gate": "tsc-build",
+    "exit": 0
+  },
+  {
+    "gate": "eslint",
+    "exit": 0
+  },
+  {
+    "gate": "syntax",
+    "exit": 0
+  },
+  {
+    "gate": "design",
+    "exit": 0
+  }
+]

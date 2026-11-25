@@ -1,0 +1,8 @@
+{
+  "games/tabao-rush/src/rules/movement.test.ts": "435ed92f26b84e7934c1da5cb645210db858e5afd1480fa6c2446a55449fdc49",
+  "games/tabao-rush/src/rules/state.ts": "6cf75af7d44a01d84ff03930220e2b0223d1ea6e8b919e092d058ed4c3aec5d2",
+  "games/tabao-rush/src/rules/level.ts": "e2903b03ce06ac2685d452c7393cafe03b75e55cd828510339366aa7ef2cc3a8",
+  "docs/slices/T-39.md": "459ebecfdbbffeed6b89f6d46e96fe28b84a77f0aeea444d518ea73852b32fbe",
+  "games/tabao-rush/src/rules/movement.ts": "f6159aadea2ce6fdcbb926673b8ba12862f3a12013c3b475b29e593881def909",
+  "games/tabao-rush/src/rules/movement-sweep.ts": "d924e038c07077aaf487d388278ae1c22e7931f04a9deff96fc271dfdf2b8872"
+}

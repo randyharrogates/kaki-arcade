@@ -1,0 +1,8 @@
+{
+  "path": "games/tabao-rush/src/rules/movement.ts",
+  "before": "f6159aadea2ce6fdcbb926673b8ba12862f3a12013c3b475b29e593881def909",
+  "after": "f6159aadea2ce6fdcbb926673b8ba12862f3a12013c3b475b29e593881def909",
+  "round12": "f6159aadea2ce6fdcbb926673b8ba12862f3a12013c3b475b29e593881def909",
+  "equal": true,
+  "note": "No git commands used; compared with recorded accepted round 12 hash."
+}

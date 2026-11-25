@@ -611,7 +611,7 @@ for (const phase of [0, 1]) {
         expect.soft(after.y - before.y).toBe(0);
         {
           if (centreGap <= 0.40 + 1e-9 && followerMovesFirst) {
-            expect.soft(after.x - before.x).toBeGreaterThanOrEqual(0.039);
+            expect.soft(after.x - before.x).toBeGreaterThanOrEqual(gap - MIN_SEPARATION - 1e-4);
             expect.soft(after.x - before.x).toBeLessThanOrEqual(walkStep + 1e-12);
           } else expect.soft(after.x - before.x).toBeCloseTo(walkStep, 12);
         }
@@ -629,6 +629,9 @@ for (const phase of [0, 1]) {
       cooks = moveCooks(open, cooks, held(0.5), tick + phase);
       const after = required(cooks[0]);
       trace('slower leader', tick, before, after);
+      // Round 13: both phases side-step at tick 13 with start gap
+      // 0.5153882032022088 (dy = 0.05). Keep one closing-step margin:
+      // the stricter start-gap window rejects this unchanged contact slide.
       if (gap - WALK_SPEED * 0.5 / STEPS_PER_SECOND > 0.515) expect.soft(after.y - before.y).toBe(0);
       expect.soft(after.x - before.x).toBeGreaterThanOrEqual(-1e-12);
       expect.soft(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThanOrEqual(walkStep + 1e-12);
