@@ -62,3 +62,13 @@ it('NFR-A11Y keeps all eight badges inside their lane and clear of every arm and
   }
   expect(TILE*DEPTH).toBe(103.92);
 });
+
+it('TR-033 sampler top-right and bottom-right bracket strokes overlap lane exclusion boxes and must remain eligible',()=>{
+  const b=acceptanceBracket;
+  for(const y of [b.y,b.y+b.height]) {
+    const x=b.x+b.width;
+    expect(Array.from({length:8},(_,i)=>acceptanceLane(i)).some(box=>x>=box.x-1&&x<=box.x+box.width+1&&y>=box.y-1&&y<=box.y+box.height+1)).toBe(true);
+    expect(x+THEMES.console.panel.edge.width/2).toBeLessThan(TILE+42);
+    expect(y+THEMES.console.panel.edge.width/2).toBeLessThan(Math.ceil(TILE*DEPTH)+42);
+  }
+});

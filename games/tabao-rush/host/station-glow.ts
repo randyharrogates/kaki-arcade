@@ -31,6 +31,12 @@ export function meaningfulGlow(view: View, tile: number): boolean {
   const target=view.level.tiles[tile];
   return target?.kind==='station';
 }
+/** TR-033: same kitchen ownership filter as bot station selection; an unowned tile stays eligible; centre counters never glow (D-507). */
+export function reachableGlow(view: View, cook: View['cooks'][number], tile: number): boolean {
+  const target = view.level.tiles[tile];
+  const kitchen = target?.kind === 'station' ? target.kitchen : undefined;
+  return !view.versus || !kitchen || kitchen === cook.kitchen;
+}
 /** NFR-A11Y: numbered seat lanes keep simultaneous colours distinct. All pixels exist before ready. */
 export function createStationGlows(stage: Container, capacity: number) {
   const rasters = Array.from({ length: 24 }, (_, index) => {
@@ -115,7 +121,7 @@ export function createStationGlows(stage: Container, capacity: number) {
         rebuilds++;
         if(reset)prepared=ensureOrders(prepareStations({...initialLevelState(view.level,0,view.players),versus:!!view.versus}));
         const state=acceptanceState(view,prepared);
-        for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(!dirtyCooks[ci]&&!dirtyStations[si]&&!(ordersChanged&&station.type==='serving'))continue;accepted[si*8+ci]=cook&&heldItems[ci]&&meaningfulGlow(view,station.tile)&&stationAcceptsHeld(state,cook,station.tile)?1:0;}}
+        for(let si=0;si<view.stations.length;si++){const station=view.stations[si];if(!station)continue;for(let ci=0;ci<view.cooks.length;ci++){const cook=view.cooks[ci];if(!dirtyCooks[ci]&&!dirtyStations[si]&&!(ordersChanged&&station.type==='serving'))continue;accepted[si*8+ci]=cook&&heldItems[ci]&&meaningfulGlow(view,station.tile)&&reachableGlow(view,cook,station.tile)&&stationAcceptsHeld(state,cook,station.tile)?1:0;}}
 
         level=view.level;cachedCount=view.cooks.length;
       }
