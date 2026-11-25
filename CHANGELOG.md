@@ -2,6 +2,22 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-25 — batches 12 and 13 UAT on main; tracker brought up to date
+
+- Batch 12 on main (code as `75abad56`; verify passed, 506 files) passed T-08 (2 phones), T-10 (3), T-07 (8), T-18 (8), T-17 (8) and X-11 (8). X-11 confirms the room code at 1280 and 1920 with 8 phones, with no resize retries needed (PLAT-034, CTRL-009, TR-061, TR-064). X-13 failed on a slow clock under memory pressure from other apps (environment); T-19 failed on "Cook stays at waypoint" at level 5 and above under load.
+- Batch 13 on main (code as `f6a02f90`; verify passed, 508 files and 7,290 tests) passed T-10 (3): the Serve plaque shows at step 5, the tutorial kitchen has no bots, all nine steps run and the second round has no tutorial (TR-055, TR-053). X-13 (8) completed every arena step with the clock at 0.999–1.004, then hit a 30-minute run limit that was the integrator's configuration error (the slice's limit is 50); a rerun is pending. T-19 still fails (steps 3, 7 and 9, and D-480) and is being classified in T-42.
+- Tracker: no row newly done. PLAT-034 stays `merged, UAT pending`: the T-30, T-31 and T-32 notes lack a `Review: clean` line and the console perf run has not happened. TR-055 stays in progress until the tutorial perf run (`pnpm perf -- tabao-rush-tutorial --phones 8`) runs after T-40 (D-100). CTRL-009 still needs a live held-key move in a round and a real game pad. TR-061 and TR-064 stay done with the batch 12 X-11 pass recorded. The T-19 rows give the batch 12 and 13 results, and PLAT-025, TR-053 and TR-058 the X-13 results.
+
+## 2026-11-25 — T-39, X-33, X-34, T-40, T-41 and X-35 merged (batches 12 and 13 on main)
+
+- A Wok Kaki cook blocked in a narrow passage is freed by a sideways slide, never by moving against its stick (TR-020, TR-022; T-39, D-498).
+- UAT: X-11 waits for the room-code crossfade to settle before its strict check at 1280, and checks every frame through a resize (PLAT-034, TR-064; X-33).
+- A game's results can say they clear the first run, and the room snapshot keeps a `firstRunDone` history, checked by the host codec (TR-055, PLAT-009; 400ebb46).
+- A settled fallback room code stays visible through a TV resize, including Rabakz's final phase, and the resize sampler retries only inconclusive samples (PLAT-034; X-34). The clock resize test accepts a crossfade's first frame only with an opaque, matching, uncovered outgoing copy (PLAT-034; X-35).
+- The first-run tutorial follows the first completed co-op round, so a room that starts with versus still gets it; the tutorial kitchen has no bots, and the ring arc starts where it is (TR-055, TR-053, PLAT-009; T-40, D-402 amended).
+- UAT: T-19 traces waypoint arrival, release and quiet ticks, with a Node reproduction of the waypoint walk (TR-001, TR-050; T-41).
+- Tests: co-op results where every player left keep the first run, and the versus room-code test is split per detail and TV width (TR-055, TR-002, TR-058, PLAT-034; 1c2fe553, 2b4a8fe9).
+
 ## 2026-11-25 — batches 10 and 11 UAT on main; tracker brought up to date
 
 - Batch 11 on main (code as `ef27a1d6`) passed C-27 (1 phone), R-07 (1), C-09 (2), T-08 (2), T-10 (3), C-29d production (3), T-09 (4; the cook picker's room code at 1280 is back, confirming X-31), A-09 (8) and T-17 (8). X-11 (8) failed only on three stale room-code settle checks at 1280; its eight-phone cook move now passes. X-33 fixes the expectation and is not merged (PLAT-034, TR-064).
