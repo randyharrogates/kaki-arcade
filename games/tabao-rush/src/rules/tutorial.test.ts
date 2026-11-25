@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { targetTile } from './target';
-import { takeCooks } from './picker.fixture';
+import { chooseSize, takeCooks } from './picker.fixture';
 import { expect, it } from 'vitest';
 import { cloneState, deepFreeze, hashState } from '@kaki/sim-core';
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
@@ -61,7 +61,7 @@ it('TR-055 starts only in the first room',()=>{
 });
 it('TR-055 only a connected seated leader can skip every prompt',()=>{
   for(let lesson=0;lesson<TUTORIAL_STEPS.length;lesson++){
-    const state={...begin(4),tutorial:{step:lesson,done:[]}};
+    const state={...begin(4),tutorial:{step:lesson}};
     const leader=state.players[0]?.id ?? '',other=state.players[1]?.id ?? '';
     const skip=(id:string,disconnected:string[]=[])=>step(state,createTick({leader,disconnected,actions:[{player:id,control:'header-action',value:'skip-tutorial',revision:tabaoRush.controllerLayout(state,id).revision}]}));
     expect(skip(other).phase).toBe('tutorial');expect(skip(leader,[leader]).phase).toBe('tutorial');expect(skip(leader).phase).toBe('play');
@@ -87,7 +87,7 @@ it('TR-055 TR-056 a tutorial joiner participates and starts round one',()=>{
 it.each([3,8])('TR-055 Serve never consumes the old loose-cucumber practice item at step %i',lesson=>{
   const base=begin(1),id=base.cooks[0]?.id ?? '';
   const cucumber={id:99,kind:'chopped' as const,ingredient:'cucumber',processes:['chop' as const],place:{kind:'held' as const,cook:id}};
-  const state={...base,tutorial:{step:lesson,done:[]},inventory:{...base.inventory,held:{[id]:cucumber}}};
+  const state={...base,tutorial:{step:lesson},inventory:{...base.inventory,held:{[id]:cucumber}}};
   const next=press(aim(state,id,14),id);
   expect(next.phase).toBe('tutorial');expect(next.tutorial?.step).toBe(lesson);
   expect(next.inventory.held[id]).toEqual(cucumber);expect(next.serviceEvents ?? []).toEqual([]);
@@ -97,7 +97,7 @@ it.each([4,8])('TR-055 %i cooks can recover a full incorrect plate using Bin',co
   let state=step(begin(count));const id=state.cooks.at(-1)?.id ?? '';
   const contents=Array.from({length:4},(_,n)=>({id:100+n,kind:'cooked' as const,ingredient:'satay',processes:['chop' as const,'grill' as const]}));
   const plate:Item={id:99,kind:'plate',container:'plate',contents,place:{kind:'held',cook:id}};
-  state={...state,tutorial:{step:7,done:[]},inventory:inventory([plate])};
+  state={...state,tutorial:{step:7},inventory:inventory([plate])};
   expect(checkRecipe(plate)).toHaveProperty('reason');
   state=press(aim(state,id,44),id);
   expect(state.inventory.held[id]?.contents).toEqual([]);
@@ -164,4 +164,61 @@ it('TR-055 TR-041 tutorial crates have unobstructed south floor and reachable ma
   }
   expect(TUTORIAL_LEVEL.tiles[24]?.kind).toBe('wall');
   expect(TUTORIAL_LEVEL.tiles[30]).toMatchObject({ingredient:'cucumber',facing:2});
+});
+
+it('TR-053 TR-055 one human walks every lesson with seven bot seats reserved for play', () => {
+  let state = chooseSize(tabaoRush.init(41, makePlayers(1, false), {}, { ...EMPTY_SETUP, firstInRoom: true }), 8);
+  state = step(state, createTick({ frames: new Map([['p1', { axes: [0, -1, 0, 0], held: 0, pressed: 0, released: 0, seq: 0, age: 0 }]]) }));
+  state = takeCooks(state);
+  const id = state.cooks[0]?.id ?? '';
+  expect(state.phase).toBe('tutorial');
+  expect(state.players.filter(p => p.bot)).toHaveLength(7);
+  expect(state.cooks.map(c => c.id)).toEqual([id]);
+  function human() {
+    const cook = state.cooks.find(c => c.id === id);
+    if (!cook) throw new Error('Missing human cook');
+    return cook;
+  }
+  function walk(x: number, y: number) {
+    for (let tick = 0; tick < 300; tick++) {
+      const cook = human();
+      const dx = x - cook.x, dy = y - cook.y;
+      if (Math.hypot(dx, dy) < 0.06) return;
+      state = step(state, createTick({ frames: new Map([[id, { axes: [Math.abs(dx) < 0.04 ? 0 : Math.sign(dx), Math.abs(dy) < 0.04 ? 0 : Math.sign(dy), 0, 0], held: 0, pressed: 0, released: 0, seq: tick, age: 0 }]]) }));
+    }
+    throw new Error('Human could not reach station approach');
+  }
+  function approach(tile: number) {
+    // Cross the free middle lane before approaching either counter edge.
+    const cook = human();
+    if (cook.x > 6 && cook.y > 4) walk(5.5, cook.y);
+    walk(human().x, 3.5);
+    if (tile === 30) { walk(5.5, 3.5); walk(5.5, 4.5); walk(6.5, 4.5); }
+    else if (tile === 14) { walk(5.5, 3.5); walk(5.5, 2.5); walk(6.5, 2.5); }
+    else walk(tile % 8 + 0.5, 3.5);
+    const south = tile >= 40;
+    walk(tile % 8 + 0.5, Math.floor(tile / 8) + (south ? -0.5 : 1.5));
+    state = step(state, createTick({ frames: new Map([[id, { axes: [0, south ? 1 : -1, 0, 0], held: 0, pressed: 0, released: 0, seq: 0, age: 0 }]]) }));
+    expect(state.cooks[0]?.targetTile).toBe(tile);
+  }
+  const lesson = (n: number) => { expect(state.tutorial?.step).toBe(n); };
+  // Also walk the spare Chop approaches and Bin, which an idle bot could block.
+  for (const tile of [12, 13, 44]) approach(tile);
+  lesson(0);
+  approach(9); state = press(state, id); lesson(1);
+  approach(11); state = press(state, id);
+  for (let i = 0; i < WORK_STEPS; i++) state = press(state, id, BUTTON.FACE_RIGHT, true);
+  lesson(2); state = press(state, id); approach(43); state = press(state, id);
+  for (let i = 0; i < COOK_STEPS; i++) state = step(state);
+  state = press(state, id, BUTTON.FACE_RIGHT, true);
+  for (let i = 0; i < COOK_STEPS / 2; i++) state = step(state);
+  lesson(3); approach(30); state = press(state, id); lesson(4);
+  approach(11); state = press(state, id);
+  for (let i = 0; i < WORK_STEPS; i++) state = press(state, id, BUTTON.FACE_RIGHT, true);
+  lesson(5); approach(42); state = press(state, id); approach(41); state = press(state, id); lesson(6);
+  approach(43); state = press(state, id); approach(41); state = press(state, id); lesson(7);
+  approach(11); state = press(state, id); approach(41); state = press(state, id); lesson(8);
+  state = press(state, id); approach(14); state = press(state, id);
+  expect(state.phase).toBe('play'); expect(state.cooks).toHaveLength(8);
+  expect(state.players.filter(p => p.bot)).toHaveLength(7);
 });

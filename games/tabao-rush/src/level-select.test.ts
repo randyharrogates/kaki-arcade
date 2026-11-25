@@ -64,7 +64,7 @@ it('TR-054 DATA-002 saves completed best stars, never lowers them, and retains p
   const completed = { ...state, tick: state.endTick, kitchens: [{ id: 'coop', score: 400, thresholds: [200,400,600] }] } as unknown as TabaoState;
   expect(saveProgress(completed)).toEqual(best);
   expect(saveProgress({ ...completed, progress: emptyProgress() })).toMatchObject({ [id]: 2 });
-  expect(startRound({ ...state, phase: 'tutorial', tutorial: { step: 3, done: [] } }).progress).toEqual(best);
+  expect(startRound({ ...state, phase: 'tutorial', tutorial: { step: 3 } }).progress).toEqual(best);
 });
 it('TR-054 thumbnails are packed in the manifest for all eight levels at both details', () => {
   const manifest = JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json', import.meta.url), 'utf8')) as AssetManifest;

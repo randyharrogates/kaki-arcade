@@ -100,7 +100,8 @@ export default async function tutorial(h) {
     // Move seat 2 into the alcove first; occupied tiles include cooks still at spawn.
     for (let index=1;index<phones.length;index++) {
       const goal=waiting[index-1];assert.ok(goal!==undefined);
-      await park(index, goal);
+      // Cook 3 waits in the open middle, clear of the Serve and Chop plaques.
+      await park(index, index === 2 ? 28 : goal);
     }
   }
   /** @param {number} index @param {number} goal */
@@ -115,6 +116,7 @@ export default async function tutorial(h) {
   }
   /** @param {number} step */
   async function stills(step) {
+    if (step === 5) await park(2, 28);
     await h.host.locator(`.tr-tutorial[data-step="${String(step)}"]:not([hidden])`).waitFor();
     await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
     // TR-055: the shipped tutorial has a right-hand DOM panel and a kitchen target.
@@ -168,7 +170,11 @@ export default async function tutorial(h) {
     }, { label: `Tutorial lesson ${String(step)} actions advance to ${step === 9 ? 'the real round' : `lesson ${String(step + 1)}`}`, timeoutMs: 15000 });
   }
   /** @param {number} tile */
-  async function face(tile) { await counter(h,leader,'seat-1',tile%8+0.5,tile>=40,tile===30); }
+  async function face(tile) {
+    // The cucumber diagonal crosses 28: move the spare only during this trip,
+    // then return it before the next still. No waiting cook covers Serve.
+    if (tile === 30) await park(2, 22);
+    await counter(h,leader,'seat-1',tile%8+0.5,tile>=40,tile===30); }
   /** @param {number} tile @param {boolean} held @param {string} action */
   async function transfer(tile,held,action) { await face(tile);await crossUntil(h,leader,'seat-1',held,action); }
   await h.step('Start and capture the first lesson', async () => { await start(); await stills(1); });

@@ -21,7 +21,7 @@ it('TR-055 host rail fixture remains one injectable chunk', async () => {
       import {createTutorial} from '${path('./tutorial.ts')}';
       import {TUTORIAL_LEVEL} from '${path('../src/rules/tutorial.ts')}';
       const tutorial=createTutorial(document.body);
-      window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step,done:[]},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
+      window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
     ` : undefined,
   }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -44,7 +44,7 @@ it('TR-055 web phone and TV fixture remains one injectable chunk', async () => {
     const base=tutorialKitchen(tabaoRush.init(42,players,{}, {...EMPTY_SETUP,firstInRoom:true}));
     let tv;
     window.draw=(step,phone,leader=true,localLeader=false)=>{
-      const state={...base,tutorial:{step,done:[]}};
+      const state={...base,tutorial:{step}};
       if(phone)render(h(GameController,{controller:{seat:1,name:'Cook 1',link:'connected',theme:'tabao-rush'},view:{connected:true,phase:'playing',leader,gameLayout:tabaoRush.controllerLayout(state,'p1'),gamePrivateView:null,picker:null},send:()=>{},sessionCommand:()=>{}}),document.body);
       else {tv??=createTutorial(document.body); tv.update(tabaoRush.publicView(state),innerWidth,innerHeight,localLeader);}
     };

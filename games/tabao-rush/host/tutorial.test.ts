@@ -1,7 +1,7 @@
 import { transformedCanvas } from './text-canvas.fixture';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { tutorialOutline, TUTORIAL_OFFSET } from './tutorial';
+import { tutorialOutline, tutorialRingPoint, TUTORIAL_OFFSET } from './tutorial';
 import { TUTORIAL_LEVEL, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import { labelOrigin } from './text';
@@ -96,3 +96,9 @@ it('TR-055 crate isolation checks all four sides and follows position rather tha
   expect(labelOrigin(renamed,30,'ingredient')).toEqual(labelOrigin(TUTORIAL_LEVEL,30,'ingredient'));
   expect(tutorialOutline(3,renamed)).toEqual(tutorialOutline(3,TUTORIAL_LEVEL));
  });
+
+it('TR-055 interrupted arcs start at the displayed point rather than the old destination', () => {
+  const destination = { x: 400, y: 300 };
+  expect(tutorialRingPoint(destination, { m41: -150, m42: 25 })).toEqual({ x: 250, y: 325 });
+  expect(tutorialRingPoint(destination, { m41: 0, m42: 0 })).toEqual(destination);
+});

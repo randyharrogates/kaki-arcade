@@ -96,7 +96,7 @@ it('PLAT-006 reuses the selected settings for Play again', async () => {
   f.host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
   f.host.playAgain();
   expect(f.session.start).toHaveBeenCalledTimes(2);
-  expect(f.session.start.mock.calls.at(-1)).toEqual([gameMetas[0]?.id, expect.anything(), expect.objectContaining({ size: 5 }), expect.objectContaining({ firstInRoom: true, assignTeam: expect.any(Function) as unknown })]);
+  expect(f.session.start.mock.calls.at(-1)).toEqual([gameMetas[0]?.id, expect.anything(), expect.objectContaining({ size: 5 }), expect.objectContaining({ firstInRoom: false, assignTeam: expect.any(Function) as unknown })]);
   f.host.stop();
 });
 

@@ -75,7 +75,7 @@ it('drives the mounted update through changing cooks, items, station progress an
   expect(() => screen?.update({view:{...view,level:structuredClone(view.level)},width:1920,height:1080})).not.toThrow();
   expect(() => screen?.update({view:{...view,level:{...view.level,id:'unprepared'}},width:1920,height:1080})).toThrow('Kitchen was not prepared before ready');
   const prepared = { ...metrics };
-  screen?.update({ view: { ...view, phase: 'tutorial', level: TUTORIAL_LEVEL, tutorial: { step: 0, done: [] } }, width: 1920, height: 1080 });
+  screen?.update({ view: { ...view, phase: 'tutorial', level: TUTORIAL_LEVEL, tutorial: { step: 0 } }, width: 1920, height: 1080 });
   render(performance.now()+1000);
   const scene = apps.stages[apps.stages.length-1];
   expect(scene?.children[0]?.position.x).toBe(0);
@@ -726,7 +726,7 @@ it('TR-033 previews only changed cook/station pairs and reuses prepared level st
     const flight={item:required(items[0]),sink:0,start:{x:0,y:0},end:{x:1,y:1},startStep:0,due:100};
     const flights=[flight,{...flight,sink:1}];
     const hopped={...required(flights[1]),end:{x:2,y:1},due:120};
-    for(const change of [{tutorial:{step:1,done:[]}},{pantry:{ingredient:0,plates:0,refillAt:1000}},{gold:{dish:'satay',nextAt:1000}},{sabo:[flight]},{sabo:[{...flight,due:120}]},{sabo:flights},{sabo:[flight,hopped]}]){
+    for(const change of [{tutorial:{step:1}},{pantry:{ingredient:0,plates:0,refillAt:1000}},{gold:{dish:'satay',nextAt:1000}},{sabo:[flight]},{sabo:[{...flight,due:120}]},{sabo:flights},{sabo:[flight,hopped]}]){
       preview.mockClear();context={...context,...change};glows.update(context);
       const teaching=context.stations.filter(station=>station.type==='serving'||station.type==='dish-rack');
       expect(preview).toHaveBeenCalledTimes(teaching.length*8);

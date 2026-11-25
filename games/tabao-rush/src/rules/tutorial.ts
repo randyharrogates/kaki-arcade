@@ -9,7 +9,7 @@ import { inventory } from './state';
 import type { Level, TabaoState, Tile } from './state';
 import { targetTile } from './target';
 
-export interface Tutorial { readonly step: number; readonly done: readonly string[] }
+export interface Tutorial { readonly step: number }
 export const TUTORIAL_TARGETS = [9, 11, 43, 30, 11, 42, 41, 41, 14] as const;
 export const TUTORIAL_STEPS = [
   { title: 'Pick up', row: 'Pick up satay', instruction: 'Pick up satay at Satay with ✕.', control: 'cross', group: 0 },
@@ -48,7 +48,7 @@ function resetKitchen(state: TabaoState, level: Level, phase: 'tutorial' | 'play
     ...(phase === 'play' ? initialTrolley(level, state.rng) : {}),
     rng: state.rng, level, players: state.players, inventory: inventory(), nextItemId: 0,
     tick: 0, endTick: state.endTick,
-    cooks: state.players.filter(p => !p.spectating).map((p, index) => {
+    cooks: state.players.filter(p => !p.spectating && (phase !== 'tutorial' || !p.bot)).map((p, index) => {
       const point = level.spawns[index % level.spawns.length];
       if (!point) throw new Error('Tutorial needs a spawn per cook');
       return { id: p.id, ...point, vx: 0, vy: 0, facing: point.facing ?? 2,
@@ -82,5 +82,5 @@ export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState 
     : lesson.step === 7 ? plates.some(item => item && 'dish' in checkRecipe(item) && (checkRecipe(item) as {dish:string}).dish === 'satay')
     : (next.serviceEvents ?? []).some(event => event.type === 'served' && event.dish === 'satay' && event.step === state.tick);
   if (advanced && lesson.step === TUTORIAL_STEPS.length - 1) return startRound(next);
-  return { ...next, tutorial: { step: lesson.step + (advanced ? 1 : 0), done: [] } };
+  return { ...next, tutorial: { step: lesson.step + (advanced ? 1 : 0) } };
 }

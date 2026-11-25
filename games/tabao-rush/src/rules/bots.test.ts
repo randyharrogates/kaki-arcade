@@ -150,7 +150,16 @@ it.each(['tutorial', 'play'] as const)('TR-056 replaces a bot on a %s join witho
   expect(joined.botPlans?.['wok-bot-2']).toBeUndefined();
   expect(joined.players).toHaveLength(8);
   expect(new Set(joined.players.map(p => p.seat)).size).toBe(8);
-  expect(joined.cooks).toHaveLength(7);
+  expect(joined.cooks).toHaveLength(phase === 'tutorial' ? 1 : 7);
+  if (phase === 'tutorial') {
+    expect(joined.cooks.map(c => c.id)).toEqual([human.id]);
+    expect(joined.players.filter(p => p.bot)).toHaveLength(6);
+    const playing = tabaoRush.step(joined, createTick({ leader: human.id, actions: [{ player: human.id, control: 'header-action', value: 'skip-tutorial', revision: tabaoRush.controllerLayout(joined, human.id).revision }] }), STEP_MS);
+    expect(playing.phase).toBe('play');
+    expect(playing.cooks).toHaveLength(8);
+    expect(playing.cooks.some(c => c.id === 'phone-2')).toBe(true);
+    expect(playing.players.find(p => p.id === 'phone-2')?.spectating).toBe(false);
+  }
   expect(joined.cooks.some(c => c.id === 'phone-2')).toBe(false);
   expect(joined.players.find(p => p.id === 'phone-2')?.spectating).toBe(true);
   expect(tabaoRush.controllerLayout(joined, 'phone-2').controls).toMatchObject([{ id: 'watch' }, { id: 'unused-stick' }, ...['face-right','face-bottom','face-left','face-top'].map(button => ({id:`unused-${button}`,disabled:true}))]);

@@ -1,3 +1,5 @@
+import { firstInRoom } from './first-in-room';
+import type { HostSnapshotInput } from '@kaki/platform';
 import { createSessionAdapter } from './session-adapter';
 import type { LoadedGame, SessionDisplay } from './session-adapter';
 import { loadGame } from './game-registry';
@@ -804,4 +806,38 @@ it('PLAT-025 surfaces host follow-up exceptions without relabelling them as load
   expect(surfaced).toBe(failure);
   expect(host.teamSetup?.settings).toBeNull();
   failPresentation = false; host.stop();
+});
+
+it.each([
+  [false, true, true],
+  [true, false, true],
+])('TR-055 checkpoints first-run eligibility through round sequence %j', async (...signals) => {
+  const f = fixture(); const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  const game = host.picker.focus;
+  let cleared = false;
+  for (const signal of signals) {
+    host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+    host.sessionEvent({ type: 'results', results: { mode: 'players', clearsFirstRun: signal, players: [{ id: 'seat-1', place: 1, score: 1, joinedMidGame: false }] } });
+    cleared ||= signal;
+    f.advance(1000);
+    const saved = JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as HostSnapshotInput;
+    expect(saved.firstRunDone).toEqual(cleared ? [game] : []);
+    expect(firstInRoom(saved, game)).toBe(!cleared);
+    host.returnToPicker();
+  }
+  host.stop();
+});
+it('TR-055 restores versus-only first-run history alongside its scores', async () => {
+  const f = fixture(); const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  const game = host.picker.focus;
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  host.sessionEvent({ type: 'results', results: { mode: 'players', clearsFirstRun: false, players: [{ id: 'seat-1', place: 1, score: 7, joinedMidGame: false }] } });
+  host.stop();
+  const restored = f.make(); await restored.start(); f.lifecycle('hidden');
+  const saved = JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as HostSnapshotInput;
+  expect(saved.scores).toEqual({ 'seat-1': { [game]: 7 } });
+  expect(saved.firstRunDone).toEqual([]); expect(firstInRoom(saved, game)).toBe(true);
+  restored.stop();
 });

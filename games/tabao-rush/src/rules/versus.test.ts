@@ -116,7 +116,7 @@ it('TR-052 normalises uneven teams, gives both team rows, raw points and stars, 
   const result = versusResults(s);
   expect(result.teams.map(t => [t.score, t.place, t.extras.rawPoints, t.extras.cooks])).toEqual([[100, 1, 400, 4], [100, 1, 100, 1]]);
   expect(result.teams.every(t => typeof t.extras.stars === 'number')).toBe(true);
-  expect(tabaoRush.results(s)).toEqual(result);
+  expect(tabaoRush.results(s)).toEqual({ ...result, clearsFirstRun: false });
 });
 it.each(ARENAS)('PLAT-025 TR-052 $id versus module passes team-results conformance', { timeout: conformanceTimeout(131404) }, arena => {
   const game = createRound({ levelId: arena.id, versus: true });
