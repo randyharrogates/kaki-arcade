@@ -615,3 +615,26 @@ it('NFR-TEST reports a fatal abort even when every recorded step completed', asy
     expect(report).toContain('Independent step failures:\n- Fatal / aborted: Error: overall timeout');
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
+
+it('TR-052 persists the host renderer and records CPU WebGL as a soft failure on macOS', async () => {
+  const folder=await mkdtemp(join(tmpdir(),'uat-webgl-'));
+  const h=new Harness({} as Browser,'http://localhost',folder,'T-45',1,{stopSignal:()=>Promise.resolve(),startSignal:()=>Promise.resolve(),resetSignal:()=>Promise.resolve()});
+  h.host={evaluate:()=>Promise.resolve('ANGLE SwiftShader Device')} as unknown as Page;
+  try {
+    vi.stubGlobal('process',new Proxy(process,{get:(target,key)=>key==='platform'?'darwin':Reflect.get(target,key) as unknown}));
+    await h.recordHostWebgl();
+    expect(h.softFailures).toEqual([expect.objectContaining({label:'Host WebGL unavailable or uses SwiftShader',step:'setup'})]);
+    await h.save('failed');
+    const run=JSON.parse(await readFile(join(folder,'run.json'),'utf8')) as {hostWebglRenderer:string;softFailures:unknown[]};
+    expect(run.hostWebglRenderer).toBe('ANGLE SwiftShader Device');
+    expect(run.softFailures).toHaveLength(1);
+  } finally {vi.unstubAllGlobals();await rm(folder,{recursive:true,force:true});}
+});
+
+it('TR-052 records WebGL probe exceptions without stopping the run', async () => {
+  const h = Object.create(Harness.prototype) as Harness;
+  Object.assign(h, { softFailures: [], host: { evaluate: () => Promise.reject(new Error('probe rejected')) } });
+  await expect(h.recordHostWebgl()).resolves.toBeUndefined();
+  expect(h.softFailures).toEqual([expect.objectContaining({ step: 'setup', label: 'Host WebGL probe failed' })]);
+  expect(h.softFailures[0]?.error).toContain('probe rejected');
+});

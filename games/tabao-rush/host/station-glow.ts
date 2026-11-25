@@ -136,7 +136,7 @@ export function createStationGlows(stage: Container, capacity: number) {
           const station=view.stations[si];
           if(station) {
             bracket.position.set(projectX(station.tile%view.level.width,view.level.width)-21,(view.versus?versusProjectY:projectY)(Math.floor(station.tile/view.level.width),view.level.height)-21);
-            bracket.zIndex=plaqueDepth(Math.floor(station.tile/view.level.width),view.level.height,view.versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0)-0.05;
+            bracket.zIndex=plaqueDepth(Math.floor(station.tile/view.level.width),view.level.height,view.versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0)+0.05;
           }
         }
         const row = sprites[si], station = view.stations[si]; if (!row) continue;

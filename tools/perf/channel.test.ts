@@ -32,6 +32,7 @@ vi.mock('../uat/harness.js', () => ({ Harness: class {
   activeStep = undefined;
   set engines(value: { host: { engine: string; version: string }; phone: { engine: string; version: string } }) { state.engines = value; }
   init() { return Promise.resolve(); }
+  recordHostWebgl() { return Promise.resolve(); }
   abort() { /* Fake harness. */ }
   failureShots() { return Promise.resolve(); }
   assertNoUnexpectedErrors() { /* Fake harness. */ }

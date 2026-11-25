@@ -333,8 +333,9 @@ export default async function coverage(h) {
       // One screenshot pixel per native backing-store pixel; never upscale evidence.
       assert.equal(viewport.width,1920);assert.equal(viewport.height,1080);
       assert.equal(canvas.width,1920);assert.equal(canvas.height,1080);
+      const bracketGlow=r.glows.find(g=>g.tile===tile&&g.visible&&g.alpha>0);
       const capture=await h.host.screenshot({type:'png'});
-      const samples=await h.host.evaluate(async({data,path,setPath,level,tile,geometry,band,word,scale,nativeX,nativeY})=>{
+      const samples=await h.host.evaluate(async({data,path,setPath,level,tile,geometry,band,word,scale,nativeX,nativeY,bracket,bracketX,bracketY,bracketHalfWidth,bracketVisible})=>{
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked text API.
         const {stationPlaqueText}=/** @type {typeof import('../../games/tabao-rush/host/text')} */ (/** @type {unknown} */ (await import(path)));
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked pure set API.
@@ -344,30 +345,40 @@ export default async function coverage(h) {
         const output=document.createElement('canvas');output.width=1920;output.height=1080;
         const oc=output.getContext('2d');if(!oc)throw Error('No capture reader');oc.drawImage(image,0,0);
         const actual=oc.getImageData(0,0,1920,1080).data;
-        const masks=[false,true].map(outline=>{
+        const mask=(()=>{
           const glyph=document.createElement('canvas');glyph.width=geometry.width;glyph.height=geometry.height;
           const gc=glyph.getContext('2d');if(!gc)throw Error('No glyph preparation');
           gc.fillStyle='white';
-          if(outline){gc.strokeStyle='white';gc.lineWidth=5;gc.lineJoin='round';gc.fillText=(word,x,y,maxWidth)=>{gc.strokeText(word,x,y,maxWidth);};}
           stationPlaqueText(gc,level,tile,word,geometry.textTop,geometry.fit);
           const native=document.createElement('canvas');native.width=1920;native.height=1080;
           const nc=native.getContext('2d');if(!nc)throw Error('No native reference reader');
           nc.setTransform(scale,0,0,scale,nativeX,nativeY);nc.drawImage(glyph,0,0);
           return nc.getImageData(0,0,1920,1080).data;
-        });
+        })();
         const ink=[],outline=[],shiftedInk=[],shiftedOutline=[];
+        let bracketOverlap=0;
         for(let y=0;y<1080;y++)for(let x=0;x<1920;x++){
           const tx=(x+.5-nativeX)/scale,ty=(y+.5-nativeY)/scale;
           if(tx<0||tx>=geometry.width||ty<0||ty>=geometry.height)continue;
           if(tx>=band&&tx<geometry.width-band&&ty>=band&&ty<geometry.height-band)continue;
           const at=(y*1920+x)*4,pixel=Array.from(actual.slice(at,at+3));
-          const set=restoredInkSet(masks[0]?.[at+3]??0,masks[1]?.[at+3]??0);
+          const set=restoredInkSet(mask,1920,1080,x,y);
+          if(set&&bracketVisible){
+            const bx=(x+.5-bracketX)/scale,by=(y+.5-bracketY)/scale;
+            const near=/** @param {number} v @param {number} a @param {number} b */ (v,a,b)=>v>=a-bracketHalfWidth&&v<=b+bracketHalfWidth;
+            // Four L arms; expanded by half the stroke width for raster coverage.
+            for(const [cx,cy,sx,sy] of [[bracket.x,bracket.y,1,1],[bracket.x+bracket.width,bracket.y,-1,1],[bracket.x,bracket.y+bracket.height,1,-1],[bracket.x+bracket.width,bracket.y+bracket.height,-1,-1]]){
+              if(cx===undefined||cy===undefined||sx===undefined||sy===undefined)throw Error('Invalid bracket geometry');
+              if((Math.abs(by-cy)<=bracketHalfWidth&&near(bx,Math.min(cx,cx+sx*bracket.arm),Math.max(cx,cx+sx*bracket.arm)))||(Math.abs(bx-cx)<=bracketHalfWidth&&near(by,Math.min(cy,cy+sy*bracket.arm),Math.max(cy,cy+sy*bracket.arm)))){bracketOverlap++;break;}
+            }
+          }
           const shifted=x+3<1920?Array.from(actual.slice(at+12,at+15)):[-255,-255,-255];
           if(set==='ink'){ink.push(pixel);shiftedInk.push(shifted);}
           else if(set==='outline'){outline.push(pixel);shiftedOutline.push(shifted);}
         }
-        return {ink,outline,shiftedInk,shiftedOutline};
-      },{data:capture.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,setPath:`/@fs${new URL('../../tools/uat/restored-ink.ts',import.meta.url).pathname}`,level:v.level,tile,geometry:fixturePlaqueReference(v.level,tile,stationLabel(v.level,tile),!!v.versus),band:TARGET_RESTORE_BAND,word:stationLabel(v.level,tile),scale,nativeX:canvas.x+ring.x,nativeY:canvas.y+ring.y});
+        return {ink,outline,shiftedInk,shiftedOutline,bracketOverlap};
+      },{data:capture.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,setPath:`/@fs${new URL('../../tools/uat/restored-ink.ts',import.meta.url).pathname}`,level:v.level,tile,geometry:fixturePlaqueReference(v.level,tile,stationLabel(v.level,tile),!!v.versus),band:TARGET_RESTORE_BAND,word:stationLabel(v.level,tile),scale,nativeX:canvas.x+ring.x,nativeY:canvas.y+ring.y,bracket:acceptanceBracket,bracketVisible:!!bracketGlow,bracketX:canvas.x+(bracketGlow?.x??0),bracketY:canvas.y+(bracketGlow?.y??0),bracketHalfWidth:EDGE_WIDTH/2+.5});
+      h.note(`${name}: restored band pixels intersecting bracket geometry (retained)`,samples.bracketOverlap);
       const rgb=/** @param {string} colour */ colour=>[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16));
       const ink=compareRestoredInk(samples,rgb(ON_COLOUR),rgb(THEMES.console.chip.fill),targeting.map(c=>{const player=v.players.find(p=>p.id===c.id),token=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(token);return rgb(token.colour);}));
       for(const [key,value] of Object.entries(ink))if(typeof value==='number')h.note(`${name}: restored native ${key}`,value);
@@ -544,7 +555,7 @@ export default async function coverage(h) {
       h.note(`Round completion visibility: ${sample.document?.visibility ?? 'absent'}`,1);
       h.note('Round completion browserNow',sample.document?.browserNow ?? -1);
     });
-    const earned=(await view(h.host)).kitchens[0]?.stars;assert.ok(earned&&earned>=1);await h.shot('earned-stars-results');const leader=phones[0];assert.ok(leader);await tvAction(h,leader,'Play again');
+    const earnedText=await h.host.getByRole('main',{name:'Results',exact:true}).locator('.winner-score .coop-score-phrase').last().textContent();assert.match(earnedText ?? '',/^[1-3] of 3 stars$/);const earned=Number(earnedText?.charAt(0));assert.ok(earned>=1);await h.shot('earned-stars-results');const leader=phones[0];assert.ok(leader);await tvAction(h,leader,'Play again');
     const stars=h.host.locator('.tr-level-card').first().locator('.tr-level-stars');await h.until(async()=>await stars.getAttribute('aria-label')===`${String(earned)} of 3 stars`,{label:'Earned Results stars appear on level card',timeoutMs:10000});const saved=await stars.getAttribute('aria-label');
     await check('Earned at least one star in level select',()=> { assert.match(saved ?? '',/^[1-3] of 3 stars$/); });await h.shot('stars-level-select');
     await h.host.reload();await resumeClock(h.host);

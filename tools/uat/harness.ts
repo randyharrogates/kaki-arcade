@@ -17,7 +17,29 @@ import { installMenuSends, captureControlTraffic } from './tv-select';
 import { trackClock, until, settleAnimations } from './helpers.js';
 import type { UntilOptions } from './helpers.js';
 
+import { softwareWebglFailure } from './webgl';
+
 export class Harness {
+  hostWebglRenderer?: string;
+  async recordHostWebgl() {
+    // Runs on about:blank before navigation; diagnostic failures must not stop the slice.
+    try {
+      this.hostWebglRenderer = await this.host.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+        if (!gl) return 'WebGL unavailable';
+        const debug = gl.getExtension('WEBGL_debug_renderer_info');
+        const renderer = String(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+        gl.getExtension('WEBGL_lose_context')?.loseContext();
+        return renderer;
+      });
+      if (softwareWebglFailure(process.platform, this.hostWebglRenderer)) this.softFailures.push({
+        label: 'Host WebGL unavailable or uses SwiftShader', step: 'setup', error: `Unusable host WebGL: ${this.hostWebglRenderer ?? ''}`, screenshots: [],
+      });
+    } catch (error) {
+      this.softFailures.push({ label: 'Host WebGL probe failed', step: 'setup', error: errorMessage(error), screenshots: [] });
+    }
+  }
   host!: Page;
   phones: Page[] = [];
   code = '';
@@ -433,7 +455,7 @@ export class Harness {
     if (total > this.maxBytes) throw new Error(`Evidence size ${(total / 1048576).toFixed(2)} MB exceeds --max-mb ${String(this.maxBytes / 1048576)}; reduce captures or raise --max-mb`);
   }
   async save(status = 'running', error?: unknown) {
-    const meta = { status, ...(error ? { error: errorMessage(error) } : {}), engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures, softFailures: this.softFailures, independentFailures: this.independentFailures };
+    const meta = { status, hostWebglRenderer: this.hostWebglRenderer, ...(error ? { error: errorMessage(error) } : {}), engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures, softFailures: this.softFailures, independentFailures: this.independentFailures };
     await writeFile(join(this.evidence, 'REPORT.md'), reportSkeleton(this.slice, this.screenshots, meta).replace(
       'Automated execution only.',
       `Host browser: ${this.engines?.host.engine ?? 'unrecorded'} ${this.engines?.host.version ?? ''}\nPhone browser: ${this.engines?.phone.engine ?? 'unrecorded'} ${this.engines?.phone.version ?? ''}\n\n${this.coverage ? `${this.coverage}\n\n` : ''}Automated execution only.`));
