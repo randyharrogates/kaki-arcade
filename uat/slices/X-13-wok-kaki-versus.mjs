@@ -418,6 +418,8 @@ async function finish(h,bots=false,noSabo=false) {
   /** @type {Map<string,{signature:string,tick:number}>} */ const tracked=new Map();
   /** @type {Set<string>} */ const active=new Set();
   let completed=0,trolleyMoved=false;
+  // Retain the renderer root through the Results transition, which detaches it.
+  const roundRoot=await h.host.locator('[data-tr-texture-bytes]').elementHandle();assert.ok(roundRoot);
   const initial=await view(h.host),firstTrolley=initial.trolley?.tile;
   const started=performance.now();let lastRemaining=initial.timer.remaining;
   try {await waitForRoundEnd(h.host,activePhones,async()=>{
@@ -470,6 +472,13 @@ async function finish(h,bots=false,noSabo=false) {
   }
   if(bots)for(const id of tracked.keys())assert.ok(active.has(id),`Bot ${id} makes observable progress during the round`);
   h.note('served dishes',completed);h.note('trolley moved',Number(trolleyMoved));
+  const finalKitchens=await roundRoot.evaluate(root=>{
+    const renderer=/** @type {{__trView:{kitchens:{id:string;expired:number}[]}}} */ (/** @type {unknown} */ (root));
+    const finalView=renderer.__trView;
+    return finalView.kitchens.map(k=>({id:k.id,expired:k.expired}));
+  });
+  await roundRoot.dispose();
+  for(const kitchen of finalKitchens)h.note(`Final round view kitchen ${kitchen.id}: expired`,kitchen.expired);
   return {completed,trolleyMoved};
 }
 

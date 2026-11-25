@@ -50,6 +50,14 @@ it.each([false,true])('TR-034/TR-035 review fixtures publish real release/serve/
   const labelled=latest().cooks[0]?.targetTile;expect(labelled).not.toBeNull();
   expect(latest().cooks.every(c=>c.targetTile===labelled)).toBe(true);
   expect(latest().level.tiles[labelled??-1]?.kind).toBe('station');
+  const rice=latest().level.tiles[labelled??-1];
+  expect(rice?.kind==='station'&&rice.ingredient).toBe('rice');
+  const tile=latest().level.tiles.findIndex((t,i)=>t.kind==='station'&&i!==labelled);
+  expect(tile).toBeGreaterThanOrEqual(0);
+  window.__trState('target-labelled',tile+1);
+  expect(latest().cooks.every(c=>c.targetTile===tile)).toBe(true);
+  window.__trState('target-labelled');
+  expect(latest().cooks.every(c=>c.targetTile===labelled)).toBe(true);
 
 });
 

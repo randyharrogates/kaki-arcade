@@ -11,6 +11,7 @@ import { validateLevel } from '../levels/validator';
 import { createRound, tabaoRush } from './game';
 import { advanceVersus, GOLD_INTERVAL, PANTRY_REFILL, SABO_FLIGHT, versusResults } from './versus';
 import { inventory } from './state';
+import { ageOrders } from './orders';
 import type { Item, TabaoState } from './state';
 import { targetTile } from './target';
 import { itemPress, landItems } from './items';
@@ -349,4 +350,28 @@ it('TR-052 TR-058 a 2v2 gold serve pays 200 raw and publishes 100 on the TV chip
   model.update(view);
   expect(model.teams[0]).toMatchObject({ score: 100, raw: 200 });
   expect(view.standings?.find(t => t.team === 0)?.score).toBe(100);
+});
+
+it('TR-052 TR-058 chip and results share normalisation after legal expiry losses', () => {
+  const players = people.slice(0, 4).map((p, i) => ({ ...p, team: (i % 2) as 0 | 1 }));
+  const game = createRound({ versus: true, levelId: 'arena-1' });
+  for (const [raw, dishes, expected] of [
+    [200, ['chicken-rice','chicken-rice','chicken-rice','chicken-rice','chicken-rice','chicken-rice','chicken-rice'], 13],
+    [108, ['chicken-rice','chicken-rice','chicken-rice','chicken-rice','chicken-rice'], 0],
+  ] as const) {
+    const state = setup(0, players);
+    const kitchens = required(state.kitchens).map((k, i) => ({ ...k, score:i===0?raw:0, cookSteps:200, elapsedSteps:100,
+      orders:i===0?dishes.map((dish,id)=>({id,dish,arrivalStep:0,remaining:1,total:3600,warning:true})):[] }));
+    const before = {...state,kitchens};
+    const chip = new VersusModel(); chip.update(game.publicView(before) as View);
+    expect(chip.teams[0]?.score).toBe(raw/2);
+    expect(game.results(before).teams?.find(t=>t.team===0)?.score).toBe(raw/2);
+    const after=ageOrders(before);
+    chip.update(game.publicView(after) as View);
+    expect(chip.teams[0]?.score).toBe(expected);
+    expect(game.results(after).teams?.find(t=>t.team===0)?.score).toBe(expected);
+    expect(after.orderEvents?.filter(e=>e.type==='expired').reduce((n,e)=>n-e.delta,0)).toBe(raw-(expected===13?25:0));
+    const again=ageOrders(after);
+    expect(again.kitchens?.[0]?.score).toBe(after.kitchens?.[0]?.score);
+  }
 });

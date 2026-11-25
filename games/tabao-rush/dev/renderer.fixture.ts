@@ -104,7 +104,7 @@ function fixture(name:string,at=0){
     state={...state,tick:121+at,inventory:inventory([{...item,place:{kind:'flight',start:{x:cook.x,y:cook.y},end:{x:6.5,y:3.5},rest:{kind:'floor',tile:3*state.level.width+6},startStep:121,duration:23,thrower:cook.id}}])};
   }
   if(name==='target-labelled'||name==='target-unlabelled'){
-    const tile=state.level.tiles.findIndex((t,i)=>name==='target-labelled'?t.kind==='station'&&!!targetPlaque(state.level,i):t.kind==='counter'&&!targetPlaque(state.level,i));
+    const tile=name==='target-labelled'&&at>0?at-1:state.level.tiles.findIndex((t,i)=>name==='target-labelled'?t.kind==='station'&&!!targetPlaque(state.level,i):t.kind==='counter'&&!targetPlaque(state.level,i));
     if(tile<0)throw new Error('Missing target review tile');
     // Deliberate renderer fixture: share one target, keep all body art away from the plaque.
     state={...state,cooks:state.cooks.map((c,i)=>({...c,targetTile:tile,x:2+i*1.3,y:3,facing:6}))};
