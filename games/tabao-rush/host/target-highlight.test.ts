@@ -1,3 +1,4 @@
+import * as haloModule from './restore-halo';
 import { floorTagPiece, floorTags, floorTagLayout } from './floor-tags';
 import { stationLabel } from '../src/rules/route';
 import { transformedCanvas } from './text-canvas.fixture';
@@ -8,7 +9,7 @@ import { kitchenFit } from './content-bounds';
 import { PLAQUE_Y, drawPlaque, twistHasPlaque } from './panels';
 import { plaqueDepth } from './plaque-depth';
 import { Container } from 'pixi.js';
-import { createTargetHighlights, targetRect, targetPlaque, targetPixels, targetSegment, targetDepth, TARGET_FRAME, TARGET_RESTORE_BAND, TARGET_TEXT_DEPTH } from './target-highlight';
+import { createTargetHighlights, targetRect, targetPlaque, targetPixels, targetSegment, targetDepth, TARGET_FRAME, TARGET_RESTORE_BAND, TARGET_TEXT_DEPTH, RESTORE_OUTLINE_WIDTH } from './target-highlight';
 import { TILE, DEPTH, projectX, projectY, type View } from './model';
 import { COUNTER_FRONT_HEIGHT, counterDepth, cookDepth } from './cook-drawing';
 import { versusProjectY } from './versus-model';
@@ -24,7 +25,7 @@ import { ON_COLOUR, PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { required } from '../src/levels/journey.fixture';
 import { EMPTY_SETUP } from '../../../packages/platform/src/game/settings';
 import { tabaoRush } from '../src/rules/playing.fixture';
-const metrics=vi.hoisted(()=>({writes:0,outlines:[] as {colour:string;width:number}[]}));
+const metrics=vi.hoisted(()=>({writes:0}));
 vi.mock('pixi.js',()=>{
   class Point{x=0;y=0;set(x:number,y=x){this.x=x;this.y=y;metrics.writes+=Number.isFinite(x+y)?1:0;}}
   class Container{addChild(){} }
@@ -43,9 +44,9 @@ vi.mock('pixi.js',()=>{
 });
 afterEach(()=>vi.unstubAllGlobals());
 function setup(levels?:readonly View['level'][]){
-  const canvases:{width:number;height:number;pixels:number[][];clips:number[][]}[]=[];
-  const ctx={rect(){},clip(){},fillRect(){metrics.writes++;},fillText(){},measureText(){return {width:10};},font:'',fillStyle:'',beginPath(){},roundRect(){metrics.writes++;},stroke(){},strokeText(){metrics.outlines.push({colour:this.strokeStyle,width:this.lineWidth});},strokeStyle:'',lineWidth:0};
-  vi.stubGlobal('document',{createElement:()=>{const canvas={width:0,height:0,pixels:[] as number[][],clips:[] as number[][],getContext:()=>transformedCanvas({...ctx,rect(x:number,y:number,w:number,h:number){canvas.clips.push([x,y,w,h]);},fillRect(x:number,y:number,w:number,h:number){metrics.writes++;canvas.pixels.push([x,y,w,h]);}})};canvases.push(canvas);return canvas;}});
+  const canvases:{width:number;height:number;pixels:number[][];clips:number[][];images:Uint8ClampedArray[]}[]=[];
+  const ctx={rect(){},clip(){},fillRect(){metrics.writes++;},fillText(){},measureText(){return {width:10};},font:'',fillStyle:'',beginPath(){},roundRect(){metrics.writes++;},stroke(){},strokeStyle:'',lineWidth:0,getImageData(_x:number,_y:number,w:number,h:number){const data=new Uint8ClampedArray(w*h*4);data.set([255,255,255,255],(5*w+55)*4);data.set([255,255,255,255],(8*w+20)*4);return {data};},createImageData(w:number,h:number){return {data:new Uint8ClampedArray(w*h*4)};},putImageData(){metrics.writes++;}};
+  vi.stubGlobal('document',{createElement:()=>{const canvas={width:0,height:0,pixels:[] as number[][],clips:[] as number[][],images:[] as Uint8ClampedArray[],getContext:()=>transformedCanvas({...ctx,putImageData(image:{data:Uint8ClampedArray}){metrics.writes++;canvas.images.push(image.data.slice());},rect(x:number,y:number,w:number,h:number){canvas.clips.push([x,y,w,h]);},fillRect(x:number,y:number,w:number,h:number){metrics.writes++;canvas.pixels.push([x,y,w,h]);}})};canvases.push(canvas);return canvas;}});
   const state=tabaoRush.init(1,[{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}],{},EMPTY_SETUP);
   const view=tabaoRush.publicView(state) as View;
   const tile=view.level.tiles.findIndex(t=>t.kind==='station');
@@ -353,13 +354,39 @@ it('keeps frame and rim pixels out of T-07 marker, cap and HUD windows (TR-021, 
   for(const margin of Object.values(margins))expect(margin).toBeGreaterThan(0);
 });
 
+it('wires every prepared glyph raster to the plaque-fill round halo (TR-021)',()=>{
+  const restore=vi.spyOn(haloModule,'restoreHalo');
+  try{
+    const {highlights,canvases}=setup();
+    const rasters=canvases.filter(c=>c.clips.length>0);
+    expect(rasters.length).toBeGreaterThan(0);
+    expect(restore).toHaveBeenCalledTimes(rasters.length);
+    expect(rasters.length).toBe(highlights.textures.length-highlights.variants.flat(2).length);
+    const fill=[1,3,5].map(i=>parseInt(THEMES.console.chip.fill.slice(i,i+2),16));
+    for(const [i,canvas] of rasters.entries()){
+      expect(canvas.width).toBe(TILE);
+      expect(highlights.heights).toContain(canvas.height);
+      expect(restore.mock.calls[i]).toEqual([expect.any(Uint8ClampedArray),expect.any(Uint8ClampedArray),TILE,canvas.height,TARGET_RESTORE_BAND,RESTORE_OUTLINE_WIDTH/2,THEMES.console.chip.fill]);
+      expect(canvas.images).toHaveLength(1);
+      const image=required(canvas.images[0]);
+      const pixel=(x:number,y:number)=>Array.from(image.slice((y*TILE+x)*4,(y*TILE+x)*4+4));
+      expect(pixel(55,5)).toEqual([255,255,255,255]);
+      for(const [dx,dy] of [[4,0],[-4,0],[0,4],[3,2]])expect(pixel(55+required(dx),5+required(dy))).toEqual([...fill,255]);
+      expect(pixel(58,8)).toEqual([0,0,0,0]);
+      expect(pixel(60,5)).toEqual([0,0,0,0]);
+      // A seed 2 px inside the band edge: its halo stays in the band and the radius never crosses it.
+      expect(pixel(20,8)).toEqual([255,255,255,255]);for(const x of [16,24])expect(pixel(x,8)).toEqual([...fill,255]);
+      for(const y of [10,11,12])expect(pixel(20,y)).toEqual([0,0,0,0]);
+      for(let y=TARGET_RESTORE_BAND;y<canvas.height-TARGET_RESTORE_BAND;y++)for(let x=TARGET_RESTORE_BAND;x<TILE-TARGET_RESTORE_BAND;x++)expect(image[(y*TILE+x)*4+3]).toBe(0);
+    }
+  }finally{restore.mockRestore();}
+});
+
 it('gives white restored ink AA contrast with its baked plaque-colour outline for all seats (TR-021)',()=>{
   const luminance=(hex:string)=>{const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return (c[0]??0)*.2126+(c[1]??0)*.7152+(c[2]??0)*.0722;};
   const contrast=(a:string,b:string)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
-  const results=PLAYER_COLOURS.map(p=>({seat:p.seat,raw:contrast(ON_COLOUR,p.colour),outlined:contrast(ON_COLOUR,THEMES.console.chip.fill),outlineWidth:space[5]}));
-  const before=metrics.outlines.length;setup();
-  expect(metrics.outlines.length).toBeGreaterThan(before);
-  expect(metrics.outlines.slice(before).every(s=>s.colour===THEMES.console.chip.fill&&s.width===space[5])).toBe(true);
+  const results=PLAYER_COLOURS.map(p=>({seat:p.seat,raw:contrast(ON_COLOUR,p.colour),outlined:contrast(ON_COLOUR,THEMES.console.chip.fill),outlineWidth:RESTORE_OUTLINE_WIDTH}));
+  expect(RESTORE_OUTLINE_WIDTH).toBe(space[8]);
   for(const r of results)expect(r.outlined).toBeGreaterThanOrEqual(4.5);
   process.stdout.write('Restored ink contrast: '+JSON.stringify(results)+'\n');
 });

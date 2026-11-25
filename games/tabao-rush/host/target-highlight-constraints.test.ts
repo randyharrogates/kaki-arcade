@@ -11,13 +11,12 @@ import { LEVELS, ARENAS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { COOK_RADIUS, type Level } from '../src/rules/state';
-import { targetPixels, targetDepth, targetPlaque } from './target-highlight';
+import { targetPixels, targetDepth, targetPlaque, RESTORE_OUTLINE_WIDTH } from './target-highlight';
 import { projectX, projectY } from './model';
 import { versusProjectY } from './versus-model';
 import { counterDepth, cookDepth, plaqueDepth, COUNTER_FRONT_HEIGHT as F } from './cook-drawing';
 import type { AssetManifest, Frame } from '../../../tools/assets/manifest';
 
-import { space } from '../../../packages/ui/src/scale';
 
 interface Point {x:number;y:number;edge:number}
 type Option = 'round3'|'P'|'Q'|'R'|'S'|'P-phi'|'V1'|'V1-phi'|'V2'|'V3'|'V1-fallback'|'V1-phi-fallback'|'V2-fallback'|'V3-fallback';
@@ -115,7 +114,7 @@ export function checkConstraints(geometry:typeof shape,depth:(option:Option,row:
    const foreground=standing.length?standing:[{x:-10000,y:-10000}];
    const ink=ownPlaque?.text??[];const inkKeys=new Set<string>();
    // Round joins: dilate reference glyph pixels by the baked stroke radius.
-   const radius=space[5]/2;
+   const radius=RESTORE_OUTLINE_WIDTH/2;
    for(const p of ink)for(let dy=-Math.ceil(radius);dy<=Math.ceil(radius);dy++)for(let dx=-Math.ceil(radius);dx<=Math.ceil(radius);dx++)if(Math.hypot(dx,dy)<=radius)inkKeys.add(String(Math.floor(p.x)+dx)+','+String(Math.floor(p.y)+dy));
    const alphaCovered=(p:Point,c:{x:number;y:number})=>cookAlpha.has(String(Math.floor(p.x-c.x))+','+String(Math.floor(p.y-c.y)));
    const required=foreground.map(c=>requiredVisible(ink.filter(p=>cookDepth(oy+c.y,0)<=plaqueDepth(row,level.height,shift)||!alphaCovered(p,c)).length,areaScale));
@@ -172,8 +171,9 @@ it('enforces D-480 maximum failure counts on built geometry and depth (TR-021, T
  expect(closed([{x:0,y:0,edge:0},{x:8,y:8,edge:1}])).toBe(false);
  expect(bounds.length).toBeGreaterThan(100);
  const built=results['V1-phi-fallback'];expect(built).toBeDefined();
- if(process.env.KAKI_WRITE_EVIDENCE==='1'){mkdirSync('uat/evidence/X-25/round12',{recursive:true});writeFileSync(new URL('../../../uat/evidence/X-25/round12/constraints-hyphen.json',import.meta.url),JSON.stringify({targets:levels.reduce((n,l)=>n+l.tiles.filter(t=>t.kind==='station'||t.kind==='counter').length,0),plaqueTargets:plaqueMaps.flat().filter(Boolean).length,unlabelledTargets:levels.reduce((n,l,i)=>n+l.tiles.filter((t,j)=>(t.kind==='station'||t.kind==='counter')&&!plaqueMaps[i]?.[j]).length,0),cookBox,standingSamples:'3 x 3 per neighbour; contact boundaries and centres, not a continuous-space proof',visibility:'C1/C2/C4 retain round4 conservative boxes; C4 and C5 exclude ink dilated by the 2.5 px outline radius. C5 uses union atlas alpha at >=128, system regular reference ink (DM Sans bold fallback when SFNS is unavailable); not GPU font proof or continuous position proof',C5:'Per sampled foreground cook/item alpha union: visible highlight >= min(visible own word ink, 30 px squared); zero when no word is visible. Areas scaled by the actual kitchenFit at 1920; same sampled occluders for highlight and word.',C4:'At least 13 unoccluded pixel centres per seat outside outlined ink; TV reading remains unmeasured',results},null,2)+'\n');}
+ if(process.env.KAKI_WRITE_EVIDENCE==='1'){mkdirSync('uat/evidence/X-25/round12',{recursive:true});writeFileSync(new URL('../../../uat/evidence/X-25/round12/constraints-hyphen.json',import.meta.url),JSON.stringify({targets:levels.reduce((n,l)=>n+l.tiles.filter(t=>t.kind==='station'||t.kind==='counter').length,0),plaqueTargets:plaqueMaps.flat().filter(Boolean).length,unlabelledTargets:levels.reduce((n,l,i)=>n+l.tiles.filter((t,j)=>(t.kind==='station'||t.kind==='counter')&&!plaqueMaps[i]?.[j]).length,0),cookBox,standingSamples:'3 x 3 per neighbour; contact boundaries and centres, not a continuous-space proof',visibility:'C1/C2/C4 retain round4 conservative boxes; C4 and C5 exclude ink dilated by the RESTORE_OUTLINE_WIDTH/2 outline radius. C5 uses union atlas alpha at >=128, system regular reference ink (DM Sans bold fallback when SFNS is unavailable); not GPU font proof or continuous position proof',C5:'Per sampled foreground cook/item alpha union: visible highlight >= min(visible own word ink, 30 px squared); zero when no word is visible. Areas scaled by the actual kitchenFit at 1920; same sampled occluders for highlight and word.',C4:'At least 13 unoccluded pixel centres per seat outside outlined ink; TV reading remains unmeasured',results},null,2)+'\n');}
  expect(built?.C1).toBe(0);expect(built?.C2).toBe(0);expect(built?.C3).toBe(0);
+ // D-510: corrected 4 px radius sweep retains these exact counts and all ceilings.
  expect(built?.C4).toBe(84);expect(built?.C5).toBe(8642);
  expect(built?.C4).toBeLessThanOrEqual(84);expect(built?.C5).toBeLessThanOrEqual(9261);
  expect(built?.C5).toBeLessThanOrEqual(10689);
