@@ -1,4 +1,4 @@
-import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
+import { sampleRoomCodeResize, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
@@ -99,10 +99,10 @@ it('PP-033 PP-012 Steady best labels fit the Rising slots at both TV sizes', asy
       }
       const resizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
       try {
-        await page.evaluate(armRoomCodeResizeFrames);
-        await page.setViewportSize(await page.evaluate(() => innerWidth === 1920 ? {width:1280,height:720} : {width:1920,height:1080}));
-        const sampled = await page.evaluate(roomCodeResizeFrames);
+        const from = await page.evaluate(() => ({width:innerWidth,height:innerHeight}));
+        const sampled = await sampleRoomCodeResize(page, from, from.width === 1920 ? {width:1280,height:720} : {width:1920,height:1080});
         expect(sampled.frames).toBeGreaterThan(2);
+        expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
         expect(sampled.passed).toBe(true);
         expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
         expect(sampled.failures).toEqual([]);

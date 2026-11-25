@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import type { Page } from 'playwright';
 /** PLAT-034: browser-side check shared by DOM regressions and TV stills.
  * `uncovered` cannot see a cover that itself has pointer-events: none.
  * Callers temporarily enable chip pointer events only around visibility probes. */
@@ -58,7 +59,9 @@ export function armRoomCodeResizeFrames() {
       };
       const finish = (ms: number) => {
         done = true; clearTimeout(timer);
-        resolve({frames, elapsed: ms, checkedBefore300, failures, passed: checkedBefore300 >= 3 && ms >= 377 && failures.length === 0});
+        const passed = checkedBefore300 >= 3 && ms >= 377 && failures.length === 0;
+        const outcome = failures.length ? 'fail' : passed ? 'pass' : 'inconclusive';
+        resolve({frames, elapsed: ms, checkedBefore300, failures, passed, outcome});
       };
       // Timer checks report frame 0; they start only after the two exempt frames.
       const tick = () => {
@@ -79,6 +82,47 @@ export function armRoomCodeResizeFrames() {
     }, {once: true});
   }));
 }
-export function roomCodeResizeFrames(): Promise<{frames: number; elapsed: number; checkedBefore300: number; passed: boolean; failures: unknown[]}> {
+export interface RoomCodeResizeSample {
+  frames: number; elapsed: number; checkedBefore300: number; passed: boolean;
+  outcome: 'fail' | 'pass' | 'inconclusive'; failures: unknown[];
+}
+export function roomCodeResizeFrames(): Promise<RoomCodeResizeSample> {
   return Reflect.get(window, 'roomCodeResizeFrames') as ReturnType<typeof roomCodeResizeFrames>;
+}
+
+/** PLAT-034: best of up to three samples, like PERF-040. Retry only when no
+ * failure was observed and load left the sample inconclusive; never retry a fail. */
+export async function sampleRoomCodeResize(
+  page: Page,
+  from: {width: number; height: number},
+  to: {width: number; height: number},
+  attempts = 3,
+  // UAT hosts resize the real window (tools/uat/viewport resizeViewport); DOM tests
+  // use Playwright viewport emulation. Callers pass the one their page already uses,
+  // so the helper never switches a headed host into emulation.
+  resize: (page: Page, size: {width: number; height: number}) => Promise<void> = (page, size) => page.setViewportSize(size),
+) {
+  if (!Number.isInteger(attempts) || attempts < 1) throw new Error('Resize attempts must be a positive integer');
+  const attemptLog: RoomCodeResizeSample[] = [];
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    await page.evaluate(armRoomCodeResizeFrames);
+    await resize(page, to);
+    const sample = await page.evaluate(roomCodeResizeFrames);
+    attemptLog.push(sample);
+    if (sample.outcome !== 'inconclusive' || attempt === attempts - 1) return {...sample, attemptLog};
+    // Allow RoomCode's settled pass before checking that its crossfade has finished.
+    await resize(page, from);
+    await page.waitForTimeout(377);
+    await page.waitForFunction(() => {
+      const chip = document.querySelector<HTMLElement>('.room-code-chip:not([data-outgoing])');
+      if (!chip || document.querySelector('.room-code-chip[data-outgoing]')) return false;
+      if (chip.getAnimations({subtree: true}).some(animation => animation.playState !== 'finished')) return false;
+      for (let element: HTMLElement | null = chip; element; element = element.parentElement) {
+        const style = getComputedStyle(element);
+        if (element.hidden || element.inert || style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) !== 1) return false;
+      }
+      return true;
+    });
+  }
+  throw new Error('Unreachable resize sample');
 }

@@ -41,3 +41,22 @@ export function chipPlacementVisible(placement: { fallback?: boolean; rect?: Des
   return placement !== null && (boxes === undefined || !!placement.rect && chipClearsContent(placement.rect, boxes));
 }
 
+
+/** PLAT-034: keep a settled fallback on same-screen remeasurement (including resize).
+ * Unknown bounds and new screen footprints still use the existing clearance gate. */
+export function retainFallbackPlacement<T extends { rect: DesignRect; corner: string; compact: boolean; fallback?: boolean }>(previous: T | null, next: T, sameScreen: boolean): boolean {
+  return sameScreen && previous?.fallback === true && next.fallback === true;
+}
+
+/** PLAT-034: move the same visible fallback; never animate its opacity to zero. */
+export function moveFallbackChip(old: HTMLElement | null, current: HTMLElement) {
+  if (!old) return;
+  const x = parseFloat(old.style.left) - parseFloat(current.style.left);
+  const y = parseFloat(old.style.top) - parseFloat(current.style.top);
+  // reduced-motion: the caller skips animation and commits the new position.
+  const animation = current.animate([
+    { transform: `translate(${String(x)}px, ${String(y)}px)` },
+    { transform: 'translate(0px, 0px)' },
+  ], { duration: duration.base, easing: easing.inOut });
+  return () => { animation.cancel(); };
+}
