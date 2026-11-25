@@ -1,4 +1,5 @@
 // Batch UAT only. Do not run during the C-37a implementation round.
+import { clockRoomCodeVisibility } from '../../../tools/uat/room-code-clock-visibility';
 import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { createRequire } from 'node:module';
 import { readFile, readdir } from 'node:fs/promises';
@@ -222,11 +223,10 @@ it('PLAT-034 cook picker room code survives a live resize through createScreen',
             step++;
             // The shared rule exempts two frames for the sibling screen commit.
             if (step <= 2) continue;
-            // WAAPI uses the real document timeline. Let its incoming opacity
-            // advance before probing; this wait does not advance the paused clock.
-            await page.waitForTimeout(16);
+            // The paused document timeline can leave WAAPI at frame zero.
+            // Require a readable live chip or its opaque, matching crossfade clone.
             expect(await page.evaluate(() => performance.now()) - start).toBe(elapsed);
-            const visibility = await page.evaluate(roomCodeVisibility);
+            const visibility = await page.evaluate(clockRoomCodeVisibility);
             expect(visibility, `resize step ${String(step)} at ${String(elapsed)} ms`).toMatchObject({present:true,visible:true,uncovered:true});
             if (elapsed < 300) checkedBefore300++;
           }
