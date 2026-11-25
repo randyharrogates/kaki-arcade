@@ -126,3 +126,44 @@ it.each([true,false])('TR-055 cleanup on a closed host preserves outcome: Result
   if(visible)await expect(result).resolves.toBeUndefined();
   else await expect(result).rejects.toThrow('No Results');
 });
+
+it('TR-052/058 records diagnostics through the harness hook before rejecting a slow window', async () => {
+  const { registerRoundDiagnostics } = await import('./round-end');
+  const { host } = fixture();
+  const notes = vi.fn(); registerRoundDiagnostics(host, notes);
+  const now = vi.spyOn(performance, 'now').mockReturnValueOnce(0).mockReturnValue(5000);
+  const read = vi.fn().mockResolvedValueOnce({tick:0,timer:{remaining:700}}).mockResolvedValue({tick:280,timer:{remaining:420}});
+  try {
+    await expect(waitForRoundEnd(host, [], read, 240000)).rejects.toThrow('slow clock');
+    for (const [key, value] of Object.entries({
+      'Round completion longest host frame gap ms':72, 'Round completion long-task count':2,
+      'Round completion realSeconds':5, 'Round completion tick':280, 'Round completion remaining':420,
+      'Round completion browserNow':5000, 'Round completion visibility: visible':1,
+    })) expect(notes).toHaveBeenCalledWith(key, value);
+    expect(notes).toHaveBeenCalledWith('Round completion game seconds per real second', (280/60)/5);
+  } finally { now.mockRestore(); }
+});
+
+it('TR-052/058 replacing the frame probe leaves one rAF and disconnects the old observer', async () => {
+  const { installRoundFrameProbe } = await import('./round-end');
+  const pending = new Map<number, FrameRequestCallback>(); let next = 0;
+  const disconnect = vi.fn();
+  class Observer {
+    static supportedEntryTypes = ['longtask'];
+    observe() { /* fake subscription */ }
+    disconnect = disconnect;
+    takeRecords() { return []; }
+  }
+  const target = {};
+  vi.stubGlobal('window', target); vi.stubGlobal('document', {visibilityState:'visible'});
+  vi.stubGlobal('PerformanceObserver', Observer);
+  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { pending.set(++next, fn); return next; });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => pending.delete(id));
+  try {
+    installRoundFrameProbe(); installRoundFrameProbe();
+    expect(pending.size).toBe(1); expect(disconnect).toHaveBeenCalledTimes(1);
+    const probe = Reflect.get(target, '__roundFrameProbe') as { stop(): void };
+    probe.stop(); expect(pending.size).toBe(0); expect(disconnect).toHaveBeenCalledTimes(2);
+    expect(Reflect.has(target, '__roundFrameProbe')).toBe(false);
+  } finally { vi.unstubAllGlobals(); }
+});

@@ -442,6 +442,8 @@ async function finish(h,bots=false,noSabo=false) {
     h.note('D-466 game seconds per real second',sample.gameSecondsPerRealSecond);
     h.note('D-466 sample real seconds',sample.realSeconds);
     h.note('D-466 sample tick',sample.tick);
+    // Frame gaps, task counts, remaining and browser time are recorded by the harness
+    // round-diagnostic hook as well as these historical D-466 comparison values.
     if (sample.document) h.note('D-466 browser minus Node elapsed ms', (sample.document.browserNow-browserStart)-(performance.now()-nodeStart));
     h.note(`D-466 visibility ${sample.document?.visibility ?? 'unknown'}`,1);
   },100);
