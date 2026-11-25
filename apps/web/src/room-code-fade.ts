@@ -41,3 +41,10 @@ export function chipPlacementVisible(placement: { fallback?: boolean; rect?: Des
   return placement !== null && (boxes === undefined || !!placement.rect && chipClearsContent(placement.rect, boxes));
 }
 
+
+/** PLAT-034: keep a settled fallback on same-screen remeasurement (including resize).
+ * Unknown bounds and new screen footprints still use the existing clearance gate. */
+export function retainFallbackPlacement<T extends { rect: DesignRect; corner: string; compact: boolean; fallback?: boolean }>(previous: T | null, next: T, sameScreen: boolean): boolean {
+  return sameScreen && previous?.fallback === true && next.fallback === true;
+}
+

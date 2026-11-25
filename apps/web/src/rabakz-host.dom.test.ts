@@ -1,4 +1,4 @@
-import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
+import { sampleRoomCodeResize, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -23,7 +23,7 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
       let current;
       window.addEventListener('resize',()=>{if(current)window.draw(...current);});
       window.draw = (length, phase, finalRound) => {current=[length,phase,finalRound];code.show(phase);render(h(RabakzScreen, {
-        view: {...rabakz.publicView(scenario('open')), length, phase, finalRound, soloBest: 999999, question: {...rabakz.publicView(scenario('open')).question, category:'singapore-arts-and-sport'}},
+        view: {...rabakz.publicView(scenario('open')), length, phase, finalRound, soloBest: 999999, question: phase === 'final' ? null : {...rabakz.publicView(scenario('open')).question, category:'singapore-arts-and-sport'}},
         contentBounds:code.contentBounds,width:innerWidth, height:innerHeight, reduced:${String(reduced)}
       }), root);};` : undefined,
   }] });
@@ -137,6 +137,28 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
         } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
       }
     }
+    // PLAT-034: final has no question fit to incidentally republish on resize.
+    await page.setViewportSize({width:1920,height:1080});
+    await page.evaluate(() => {
+      (Reflect.get(window, 'draw') as (length:number, phase:string, final:boolean)=>void)(10, 'final', true);
+    });
+    await page.waitForFunction(() => {
+      const chip = document.querySelector('.room-code-chip:not([data-outgoing])');
+      return chip?.getAttribute('data-fit') === 'fallback' &&
+        getComputedStyle(chip).visibility === 'visible' && getComputedStyle(chip).opacity === '1';
+    });
+    await page.evaluate(async () => { await Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))); });
+    const finalResizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+    try {
+      const sampled = await sampleRoomCodeResize(page, {width:1920,height:1080}, {width:1280,height:720});
+      // eslint-disable-next-line no-console -- Required retry diagnostics for the integrator's DOM run.
+      if (sampled.attemptLog.length > 1) console.log('room-code resize attempts', sampled.attemptLog.length, sampled.attemptLog);
+      expect(sampled.frames).toBeGreaterThan(2);
+      expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
+      expect(sampled.passed).toBe(true);
+      expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
+      expect(sampled.failures).toEqual([]);
+    } finally { await finalResizeProbeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
     // Question fit republishes on resize; this checks visibility, not the viewport dependency fix.
     await page.evaluate(() => {
       (Reflect.get(window, 'draw') as (length:number, phase:string, final:boolean)=>void)(10, 'question', true);
@@ -146,10 +168,12 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
     for (const size of [{width:1920,height:1080}, {width:1280,height:720}]) {
       const resizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
       try {
-        await page.evaluate(armRoomCodeResizeFrames);
-        await page.setViewportSize(size);
-        const sampled = await page.evaluate(roomCodeResizeFrames);
+        const from = await page.evaluate(() => ({width:innerWidth,height:innerHeight}));
+        const sampled = await sampleRoomCodeResize(page, from, size);
+        // eslint-disable-next-line no-console -- Required retry diagnostics for the integrator's DOM run.
+        if (sampled.attemptLog.length > 1) console.log('room-code resize attempts', sampled.attemptLog.length, sampled.attemptLog);
         expect(sampled.frames).toBeGreaterThan(2);
+        expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
         expect(sampled.passed).toBe(true);
         expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
         expect(sampled.failures).toEqual([]);

@@ -1,7 +1,7 @@
 import { adaptiveCorner, intersects } from './room-code-layout';
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { measureContent, subscribeContentBounds, contentBoundsRegistration } from './room-code-measure';
+import { contentBoundsKeyMismatch, measureContent, subscribeContentBounds, contentBoundsRegistration } from './room-code-measure';
 afterEach(() => { contentBoundsRegistration().register(null); });
 it('PLAT-034 registers, replaces and withdraws without measuring on publication', () => {
   const changed = vi.fn(), provider = vi.fn(() => []);
@@ -71,4 +71,14 @@ it('PLAT-034 incoming tutorial cannot measure a registered outgoing picker', () 
   const kitchen = { x: 92, y: 117.48, width: 1002, height: 721.52 };
   registration.register(() => [kitchen], 'tutorial:::');
   expect(measureContent('tutorial:::')).toEqual([kitchen]);
+});
+
+it('PLAT-034 distinguishes provider-key mismatch from same-key withdrawal', () => {
+  const registration = contentBoundsRegistration();
+  registration.register(() => [], 'next');
+  expect(measureContent('old')).toBeNull();
+  expect(contentBoundsKeyMismatch('old')).toBe(true);
+  registration.register(null, 'old');
+  expect(measureContent('old')).toBeNull();
+  expect(contentBoundsKeyMismatch('old')).toBe(false);
 });

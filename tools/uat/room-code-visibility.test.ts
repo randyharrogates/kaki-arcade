@@ -1,5 +1,6 @@
+import type { Page } from 'playwright';
 import { afterEach, expect, it, vi } from 'vitest';
-import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from './room-code-visibility';
+import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility, sampleRoomCodeResize } from './room-code-visibility';
 afterEach(() => vi.unstubAllGlobals());
 it('PLAT-034 rejects a missing real chip', () => {
   vi.stubGlobal('document', { querySelector: () => null });
@@ -42,6 +43,34 @@ it.each(['clear', 'hidden', 'covered', 'outgoing', 'slow', 'too-slow'])('PLAT-03
   expect(result.elapsed).toBe(fault === 'slow' || fault === 'too-slow' ? 400 : 384);
   expect(result.checkedBefore300).toBe(fault === 'slow' ? 5 : fault === 'too-slow' ? 1 : 16);
   expect(result.passed).toBe(['clear', 'slow'].includes(fault));
+  expect(result.outcome).toBe(['hidden', 'covered', 'outgoing'].includes(fault) ? 'fail' : fault === 'too-slow' ? 'inconclusive' : 'pass');
   if(!['hidden', 'covered', 'outgoing'].includes(fault)) expect(result.failures).toEqual([]);
   else {expect(result.failures).toHaveLength(fault === 'outgoing' ? 22 : 21); expect(result.failures[0]).toMatchObject({frame:3,ms:48});}
+});
+
+
+it.each([
+  {outcomes: ['fail'], expected: 'fail', resets: 0},
+  {outcomes: ['inconclusive', 'pass'], expected: 'pass', resets: 1},
+  {outcomes: ['inconclusive', 'inconclusive', 'inconclusive'], expected: 'inconclusive', resets: 2},
+] as const)('PLAT-034 retries only inconclusive samples: $outcomes', async ({outcomes, expected, resets}) => {
+  const samples = outcomes.map(outcome => ({frames:5, elapsed:400,
+    checkedBefore300:outcome === 'inconclusive' ? 1 : 3,
+    outcome, passed:outcome === 'pass', failures:outcome === 'fail' ? [{visible:false}] : []}));
+  let index = 0;
+  const evaluate = vi.fn((fn: unknown) => fn === roomCodeResizeFrames ? Promise.resolve(samples[index++]) : Promise.resolve());
+  const setViewportSize = vi.fn(() => Promise.resolve());
+  const waitForFunction = vi.fn(() => Promise.resolve());
+  const waitForTimeout = vi.fn(() => Promise.resolve());
+  const page = {evaluate, setViewportSize, waitForFunction, waitForTimeout} as unknown as Page;
+  const from = {width:1920,height:1080}, to = {width:1280,height:720};
+  const result = await sampleRoomCodeResize(page, from, to);
+  expect(result.outcome).toBe(expected);
+  expect(result.passed).toBe(expected === 'pass');
+  expect(result.attemptLog).toEqual(samples);
+  expect(index).toBe(outcomes.length);
+  expect(evaluate.mock.calls.map(([fn]) => fn)).toEqual(outcomes.flatMap(() => [armRoomCodeResizeFrames, roomCodeResizeFrames]));
+  expect(setViewportSize.mock.calls).toEqual(outcomes.flatMap((_, attempt) => attempt < resets ? [[to], [from]] : [[to]]));
+  expect(waitForFunction).toHaveBeenCalledTimes(resets);
+  expect(waitForTimeout.mock.calls).toEqual(Array.from({length:resets}, () => [377]));
 });

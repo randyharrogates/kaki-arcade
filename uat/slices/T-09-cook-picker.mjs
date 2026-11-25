@@ -1,4 +1,4 @@
-import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from '../../tools/uat/room-code-visibility';
+import { sampleRoomCodeResize, roomCodeVisibility } from '../../tools/uat/room-code-visibility';
 import { PLAYER_COLOURS } from '../../packages/ui/src/colour';
 import { postconditions } from '../../tools/uat/postconditions';
 import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
@@ -98,12 +98,16 @@ export default async function cookPicker(h) {
   for(const size of [{width:1920,height:1080},{width:1280,height:720}]) {
     const changed = await h.host.evaluate(size => innerWidth !== size.width || innerHeight !== size.height, size);
     const probeStyle = await h.host.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
-    if (changed) await h.host.evaluate(armRoomCodeResizeFrames);
-    await resizeViewport(h.host, size);
+    const from = await h.host.evaluate(() => ({width:innerWidth,height:innerHeight}));
     await check(`PLAT-034 room code visible and uncovered ${String(size.width)}`, async () => {
-      if (changed) {
-        const sampled = await h.host.evaluate(roomCodeResizeFrames);
+      const sampled = changed ? await sampleRoomCodeResize(h.host, from, size, 3, resizeViewport) : null;
+      if (sampled && sampled.attemptLog.length > 1) {
+        h.note('room-code resize attempts', sampled.attemptLog.length);
+        h.note(`room-code resize attempt log ${JSON.stringify(sampled.attemptLog)}`, sampled.attemptLog.length);
+      }
+      if (sampled) {
         assert.ok(sampled.frames > 2, JSON.stringify(sampled));
+        assert.equal(sampled.outcome, 'pass', JSON.stringify(sampled));
         assert.ok(sampled.passed, JSON.stringify(sampled));
         assert.ok(sampled.elapsed >= 377, JSON.stringify(sampled));
         assert.deepEqual(sampled.failures, []);
@@ -111,6 +115,7 @@ export default async function cookPicker(h) {
       assert.deepEqual(await h.host.evaluate(roomCodeVisibility), {present:true,visible:true,uncovered:true,readable:true});
       assert.equal((await h.host.locator('.room-code-chip:not([data-outgoing]) strong').innerText()).replace(/\s/g,''), h.code);
     });
+    await resizeViewport(h.host, size);
     await probeStyle.evaluate(node => node.parentNode?.removeChild(node));
     await h.shot(`tv-picker-${String(size.width)}`);
   }

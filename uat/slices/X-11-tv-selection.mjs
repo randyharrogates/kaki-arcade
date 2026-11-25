@@ -8,7 +8,7 @@ import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
 import { joinKeyboard } from '../../tools/uat/keyboard';
 import { resizeViewport } from '../../tools/uat/viewport';
-import { armRoomCodeResizeFrames, roomCodeResizeFrames } from '../../tools/uat/room-code-visibility';
+import { sampleRoomCodeResize } from '../../tools/uat/room-code-visibility';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -747,16 +747,21 @@ export default async function tvSelection(h) {
       const changed = await h.host.evaluate(size => innerWidth !== size.width || innerHeight !== size.height, size);
       const probeStyle = await h.host.addStyleTag({ content: '.room-code-chip:not([data-outgoing]){pointer-events:auto}' });
       try {
-        if (changed) await h.host.evaluate(armRoomCodeResizeFrames);
-        await resizeViewport(h.host, size);
+        const from = await h.host.evaluate(() => ({width:innerWidth,height:innerHeight}));
         await check(`PLAT-034 cook picker ${String(count)} phones room-code resize frames ${String(size.width)}`, async () => {
-          if (!changed) return;
-          const sampled = await h.host.evaluate(roomCodeResizeFrames);
+          const sampled = changed ? await sampleRoomCodeResize(h.host, from, size, 3, resizeViewport) : null;
+          if (sampled && sampled.attemptLog.length > 1) {
+            h.note('room-code resize attempts', sampled.attemptLog.length);
+            h.note(`room-code resize attempt log ${JSON.stringify(sampled.attemptLog)}`, sampled.attemptLog.length);
+          }
+          if (!sampled) return;
           assert.ok(sampled.frames > 2, JSON.stringify(sampled));
+          assert.equal(sampled.outcome, 'pass', JSON.stringify(sampled));
           assert.ok(sampled.passed, JSON.stringify(sampled));
           assert.ok(sampled.elapsed >= 377, JSON.stringify(sampled));
           assert.deepEqual(sampled.failures, []);
         });
+        await resizeViewport(h.host, size);
         const chip = h.host.locator('.room-code-join:not([data-outgoing])[data-fit="fits"][data-corner="top-right"]');
         await until(() => visible(chip), 'cook picker join box clears content at top-right');
         // RoomCode may reconcile at duration.slow, then crossfade for duration.base.

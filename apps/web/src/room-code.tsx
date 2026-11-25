@@ -3,11 +3,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { adaptiveCorner, joinCorner, codePlacement } from './room-code-layout';
 import { space } from '@kaki/ui';
 import { duration, reducedMotion } from '@kaki/ui';
-import { measureContent, subscribeContentBounds } from './room-code-measure';
+import { measureContent, contentBoundsKeyMismatch, subscribeContentBounds } from './room-code-measure';
 import { selectRoomCode, subscribeRoomCode } from './room-code-state';
 import type { sessionDisplayStore } from './session-display';
 import './room-code.css';
-import { fadeChip, discardUnsafeChip, chipClearsContent, reconcileChipPlacement, chipPlacementVisible } from './room-code-fade';
+import { fadeChip, discardUnsafeChip, chipClearsContent, reconcileChipPlacement, chipPlacementVisible, retainFallbackPlacement } from './room-code-fade';
 export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = false }: { displays: ReturnType<typeof sessionDisplayStore>; codeGroups: string[]; joinLink: string; playing: boolean; showJoin?: boolean }) {
   const [display, setDisplay] = useState(() => selectRoomCode(displays.get()));
   const [fallback, setFallback] = useState(false);
@@ -18,12 +18,16 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
   const [placement, setPlacement] = useState<ReturnType<typeof adaptiveCorner> | null>(null);
   const measured = useRef<ReturnType<typeof adaptiveCorner> | null>(null);
   const measuredVisible = useRef(false);
+  const measuredScreen = useRef<string | null>(null);
+  const retainedMove = useRef(false);
   const { screenKey } = display;
   const joining = showJoin || playing && screenKey.startsWith('pick:');
   useLayoutEffect(() => {
     stopFade.current?.();
     previous.current = null;
     measured.current = null;
+    measuredVisible.current = false;
+    measuredScreen.current = null;
     setPlacement(null);
     setFallback(false);
   }, [playing, display.gameId, joining]);
@@ -37,28 +41,37 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
     if ((!playing && !joining) || !display.hasScreen) return;
     const measure = (settled = false) => {
       const boxes = measureContent(screenKey);
+      const live = measured.current ?? placement;
+      const settledFallback = measuredVisible.current && live !== null && 'fallback' in live && live.fallback === true && measuredScreen.current === screenKey;
       if (boxes === null) {
+        // Same-screen provider cleanup/re-registration must not revoke a settled fallback.
+        if (settledFallback && !contentBoundsKeyMismatch(screenKey)) return;
         measuredVisible.current = false;
         if (chip.current) chip.current.style.visibility = 'hidden';
         return;
       }
-      const safeSnapshot = discardUnsafeChip(previous.current, boxes);
-      if (previous.current && !safeSnapshot) stopFade.current?.();
-      previous.current = safeSnapshot;
-      const live = measured.current ?? placement;
-      // Hide the live old footprint before Preact commits its replacement.
-      if (chip.current && live && !chipClearsContent(live.rect, boxes)) chip.current.style.visibility = 'hidden';
       const joinRect = joining ? chip.current?.getBoundingClientRect() : undefined;
       const joinHeight = joinRect?.width ? joinRect.height * codePlacement().width / joinRect.width : undefined;
-      const next:ReturnType<typeof adaptiveCorner> = joining ? joinCorner(boxes, joinHeight) : adaptiveCorner(boxes);
-      const visible = settled || !('fallback' in next && next.fallback) && chipPlacementVisible(next, boxes);
+      const candidate:ReturnType<typeof adaptiveCorner> = joining ? joinCorner(boxes, joinHeight) : adaptiveCorner(boxes);
+      // Resize can measure the outgoing scale before the game redraws. Keep the
+      // settled fallback until a settled pass can approve a non-fallback replacement.
+      const next = settledFallback && !settled && !('fallback' in candidate && candidate.fallback) ? live : candidate;
+      const retainFallback = measuredVisible.current && retainFallbackPlacement(live, next, measuredScreen.current === screenKey);
+      const safeSnapshot = retainFallback ? previous.current : discardUnsafeChip(previous.current, boxes);
+      if (previous.current && !safeSnapshot) stopFade.current?.();
+      previous.current = safeSnapshot;
+      // Published non-fallback placements retain their existing clearance gate.
+      if (!retainFallback && chip.current && live && !chipClearsContent(live.rect, boxes)) chip.current.style.visibility = 'hidden';
+      const visible = retainFallback || settled || !('fallback' in next && next.fallback) && chipPlacementVisible(next, boxes);
       measuredVisible.current = visible;
       if (!visible) {
         if (chip.current) chip.current.style.visibility = 'hidden';
         return;
       }
       const resolved = reconcileChipPlacement(live, next);
+      retainedMove.current = retainFallback && resolved !== live;
       measured.current = resolved;
+      measuredScreen.current = screenKey;
       setFallback('fallback' in next && next.fallback === true);
       setPlacement(resolved);
       // Equivalent placements do not trigger an effect: restore them here too.
@@ -78,7 +91,8 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
     const el = chip.current;
     stopFade.current?.();
     const old = previous.current;
-    if (!reducedMotion() && (old || el)) stopFade.current = fadeChip(old, el);
+    if (!reducedMotion() && (old || el)) stopFade.current = !retainedMove.current ? fadeChip(old, el) : undefined;
+    retainedMove.current = false;
     previous.current = el?.cloneNode(true) as HTMLElement | null;
   }, [placement, display.waiting]);
   useEffect(() => subscribeRoomCode(displays, setDisplay), [displays]);

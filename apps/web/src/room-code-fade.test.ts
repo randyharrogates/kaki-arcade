@@ -1,12 +1,12 @@
 import type { DesignRect } from './room-code-layout';
 import { panelContentReservations } from '../../../games/tabao-rush/host/panels';
-import { adaptiveCorner, codePlacement } from './room-code-layout';
+import { adaptiveCorner, joinCorner, codePlacement } from './room-code-layout';
 import { tv } from '@kaki/ui';
 import { roomSlot, cardLayout } from '../../../games/tabao-rush/host/card-layout';
 import { kitchenFit, kitchenDrawnBounds } from '../../../games/tabao-rush/host/content-bounds';
 import { expect, it, vi } from 'vitest';
 import { duration, exitDuration, easing } from '@kaki/ui';
-import { fadeChip, chipClearsContent, discardUnsafeChip, reconcileChipPlacement, chipPlacementVisible } from './room-code-fade';
+import { fadeChip, chipClearsContent, discardUnsafeChip, reconcileChipPlacement, chipPlacementVisible, retainFallbackPlacement } from './room-code-fade';
 
 it('PLAT-034 leaves one chip after repeated moves, cleanup and stalled fades', async () => {
   vi.useFakeTimers();
@@ -120,4 +120,46 @@ it('PLAT-034 fully blocked content keeps the measured compact top-right fallback
   expect(settled).toBe(next);
   expect(chipPlacementVisible(settled)).toBe(true);
   expect(reconcileChipPlacement(settled, { ...next, rect: { ...next.rect } })).toBe(settled);
+});
+
+it('PLAT-034 resize retains a settled fallback including changed geometry on the same screen', () => {
+  const fallback = adaptiveCorner([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  const resized = { ...fallback, rect: { ...fallback.rect } };
+  expect(retainFallbackPlacement(fallback, resized, true)).toBe(true);
+  expect(reconcileChipPlacement(fallback, resized)).toBe(fallback); // No entrance fade restarts.
+  expect(retainFallbackPlacement(fallback, resized, false)).toBe(false);
+  expect(retainFallbackPlacement(null, resized, true)).toBe(false);
+  expect(retainFallbackPlacement(fallback, { ...resized, rect: { ...resized.rect, x: 55 } }, true)).toBe(true);
+  expect(retainFallbackPlacement(adaptiveCorner([]), resized, true)).toBe(false);
+  expect(retainFallbackPlacement(fallback, adaptiveCorner([]), true)).toBe(false);
+});
+
+
+it('PLAT-034 reproduces the final-panel old-scale resize before the fresh bounds', async () => {
+  const { finalCardModel, screenScale } = await import('../../../games/rabakz/host/view-model');
+  const { scenario } = await import('../../../games/rabakz/host/scenarios');
+  const { rabakz } = await import('../../../games/rabakz/src/index');
+  const { clientRectToBoard } = await import('../../../packages/ui/src/board');
+  const card = finalCardModel({ ...rabakz.publicView(scenario('open')), length: 10 });
+  const panel = { x: (1920-card.width)/2, y: (1080-card.height)/2, width: card.width, height: card.height };
+  const bounds = (drawWidth: number, viewportWidth: number) => {
+    const scale = screenScale(drawWidth, drawWidth*1080/1920);
+    return [clientRectToBoard(Object.fromEntries(Object.entries(panel).map(([key, value]) => [key, value*scale])) as typeof panel,
+      viewportWidth, viewportWidth*1080/1920)];
+  };
+  for (const place of [adaptiveCorner, joinCorner]) {
+    const previous = place(bounds(1920,1920));
+    const provisional = place(bounds(1920,1280));
+    const next = place(bounds(1280,1280));
+    expect('fallback' in previous && previous.fallback).toBe(true);
+    expect('fallback' in provisional && provisional.fallback).toBe(place === joinCorner);
+    expect('fallback' in next && next.fallback).toBe(true);
+    expect(reconcileChipPlacement(previous,next)).toBe(previous);
+    expect(retainFallbackPlacement(previous,next,true)).toBe(true);
+    expect(retainFallbackPlacement(provisional,next,true)).toBe(place === joinCorner);
+    expect(panel).toEqual({ x: 264.26, y: 110, width: 1391.48, height: 860 });
+    expect(bounds(1920,1280)[0]).toMatchObject({ x: 396.39, y: 165, height: 1290 });
+    expect(previous.rect).toEqual(next.rect);
+    expect(previous.compact).toBe(next.compact);
+  }
 });

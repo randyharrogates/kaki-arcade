@@ -1,16 +1,17 @@
+import { PHI } from '@kaki/ui';
 import { expect, it, vi, afterEach } from 'vitest';
 import type { VNode } from 'preact';
 import { fadeChip } from './room-code-fade';
 import { RoomCode } from './room-code';
-import type { adaptiveCorner } from './room-code-layout';
+import { adaptiveCorner } from './room-code-layout';
 import { kitchenDrawnBounds, kitchenFit } from '../../../games/tabao-rush/host/content-bounds';
 import { panelContentReservations } from '../../../games/tabao-rush/host/panels';
 import { roomSlot } from '../../../games/tabao-rush/host/card-layout';
 
 // Execute the component's measurement and reveal layout effects in Node, without a DOM.
 const hooks = vi.hoisted(() => ({ states: [] as unknown[], refs: [] as { current: unknown }[],
-  stateIndex: 0, refIndex: 0, effects: [] as (() => unknown)[], measure: vi.fn() }));
-vi.mock('./room-code-measure', () => ({ measureContent: hooks.measure, subscribeContentBounds: vi.fn() }));
+  stateIndex: 0, refIndex: 0, effects: [] as (() => unknown)[], mismatch: vi.fn(() => false), measure: vi.fn() }));
+vi.mock('./room-code-measure', () => ({ measureContent: hooks.measure, contentBoundsKeyMismatch: hooks.mismatch, subscribeContentBounds: vi.fn() }));
 vi.mock('preact/hooks', () => ({
   useState: (initial: unknown) => {
     const index = hooks.stateIndex++;
@@ -23,7 +24,7 @@ vi.mock('preact/hooks', () => ({
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 function harness(boxes: Parameters<typeof adaptiveCorner>[0], joining = false) {
-  hooks.states = []; hooks.refs = []; hooks.measure.mockReturnValue(boxes);
+  hooks.mismatch.mockReturnValue(false); hooks.states = []; hooks.refs = []; hooks.measure.mockReturnValue(boxes);
   let settle: () => void = () => undefined;
   vi.stubGlobal('window', { setTimeout: vi.fn((callback: () => void) => { settle = callback; return 1; }) });
   const displays = { get: () => ({ gameId: 'tabao-rush', Screen: () => null, view: { phase: joining ? 'pick' : 'tutorial' } }) } as unknown as Parameters<typeof RoomCode>[0]['displays'];
@@ -38,7 +39,7 @@ function harness(boxes: Parameters<typeof adaptiveCorner>[0], joining = false) {
   live.current = chip;
   const measure = () => { const effect = hooks.effects[1]; if (!effect) throw Error('Missing measurement effect'); effect(); };
   const reveal = () => { const effect = hooks.effects[2]; if (!effect) throw Error('Missing visibility effect'); effect(); };
-  return { render, measure, reveal, chip, settle: () => { settle(); } };
+  return { render, measure, reveal, chip, reset: () => { hooks.effects[0]?.(); }, settle: () => { settle(); } };
 }
 it('PLAT-034 measured tutorial bottom-left reveals without rechecking stale bounds', () => {
   const source = kitchenDrawnBounds(8, 6);
@@ -50,7 +51,7 @@ it('PLAT-034 measured tutorial bottom-left reveals without rechecking stale boun
   expect(h.chip.style.visibility).toBe('');
   expect(hooks.measure).toHaveBeenCalledTimes(1);
 });
-it('PLAT-034 blocked content renders a visible compact top-right fallback', () => {
+it('PLAT-034 settled fallback stays visible through resize remeasurement without a slow pass', () => {
   const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
   h.measure();
   expect(h.chip.style.visibility).toBe('hidden');
@@ -62,9 +63,12 @@ it('PLAT-034 blocked content renders a visible compact top-right fallback', () =
   const placed = hooks.states[3];
   h.measure();
   expect(hooks.states[3]).toBe(placed);
-  expect(h.chip.style.visibility).toBe('hidden');
-  h.settle(); h.render(); h.reveal();
   expect(h.chip.style.visibility).toBe('');
+  h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('');
+  h.measure();
+  expect(h.chip.style.visibility).toBe('');
+  expect(hooks.states[3]).toBe(placed);
 });
 it('PLAT-034 unsafe stale chip hides only until the immediate kitchen placement commits', () => {
   const h = harness([]); h.measure(); h.render(); h.reveal();
@@ -154,4 +158,93 @@ it('PLAT-034 join component measures its rendered height and publishes real corn
   h.measure();h.settle();
   const blocked=h.render();
   expect(((blocked?.props as {children:VNode}).children).props).toMatchObject({'data-fit':'fallback'});
+});
+
+
+it('PLAT-034 final resize retains settled fallback through old-scale fits and provider withdrawal', () => {
+  // finalCardModel: 860 * PHI by 860, centred in the 1920 by 1080 artboard.
+  const panel = { x: (1920 - 860 * PHI) / 2, y: 110,
+    width: 860 * PHI, height: 860 };
+  const h = harness([panel]);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  const settled = hooks.states[3];
+  const stale = Object.fromEntries(Object.entries(panel).map(([key, value]) => [key, value * 1.5])) as typeof panel;
+  expect(adaptiveCorner([stale])).toMatchObject({ fallback: false });
+  hooks.measure.mockReturnValue([stale]);
+  h.measure(); h.render(); h.reveal();
+  expect(hooks.states[3]).toBe(settled);
+  expect(h.chip.style.visibility).toBe('');
+  hooks.measure.mockReturnValue(null);
+  h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('');
+  hooks.measure.mockReturnValue([panel]);
+  h.measure(); h.render(); h.reveal();
+  expect(hooks.states[3]).toBe(settled);
+  expect(h.chip.style.visibility).toBe('');
+  h.settle(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('');
+});
+
+it('PLAT-034 a new screen fallback still waits for settlement', () => {
+  const boxes = [{ x: 0, y: 0, width: 1920, height: 1080 }];
+  const h = harness(boxes); h.measure(); h.settle(); h.render(); h.reveal();
+  hooks.states[0] = { gameId: 'tabao-rush', hasScreen: true, waiting: false, screenKey: 'final:::' };
+  h.render(); h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.settle(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('');
+});
+
+it('PLAT-034 a resized join fallback commits its changed footprint without hiding', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }], true);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  const previous = hooks.states[3];
+  h.chip.getBoundingClientRect = () => ({ width: 466, height: 144 });
+  h.measure();
+  expect(h.chip.style.visibility).toBe('');
+  h.render(); h.reveal();
+  expect(hooks.states[3]).not.toBe(previous);
+  expect(hooks.states[3]).toMatchObject({ fallback: true, rect: { height: 144 } });
+  expect(h.chip.style.visibility).toBe('');
+});
+
+
+it('PLAT-034 leaving settled fallback discards an unsafe outgoing snapshot', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  const remove = vi.fn();
+  const rect = adaptiveCorner([{ x: 0, y: 0, width: 1920, height: 1080 }]).rect;
+  const snapshot = { style: { left: String(rect.x), top: String(rect.y), width: String(rect.width), height: String(rect.height) }, remove };
+  const previous = hooks.refs[1]; if (!previous) throw Error('Missing snapshot');
+  previous.current = snapshot;
+  // Top-right stays blocked, but bottom-right is now free.
+  hooks.measure.mockReturnValue([{ x: 1500, y: 34, width: 365, height: 200 }]);
+  h.measure();
+  expect(previous.current).toBe(snapshot); // Immediate pass retains fallback.
+  h.settle();
+  expect(hooks.states[3]).toMatchObject({ corner: 'bottom-right', compact: false });
+  expect((hooks.states[3] as { fallback?: boolean }).fallback === true).toBe(false);
+  expect(previous.current).toBeNull();
+  expect(remove).toHaveBeenCalledOnce();
+});
+
+it('PLAT-034 a replacement provider key hides even a settled fallback', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  hooks.measure.mockReturnValue(null);
+  hooks.mismatch.mockReturnValue(true);
+  h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  h.settle();
+  expect(h.chip.style.visibility).toBe('hidden');
+});
+
+it('PLAT-034 same-key mode reset revokes settled fallback visibility and screen provenance', () => {
+  const h = harness([{ x: 0, y: 0, width: 1920, height: 1080 }]);
+  h.measure(); h.settle(); h.render(); h.reveal();
+  h.reset(); h.render(); h.measure(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('hidden');
+  expect(hooks.states[3]).toBeNull();
+  h.settle(); h.render(); h.reveal();
+  expect(h.chip.style.visibility).toBe('');
 });
