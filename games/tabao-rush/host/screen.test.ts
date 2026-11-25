@@ -438,9 +438,10 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeLessThan(1);
   expect(panels.goldExit?.sprite.visible).toBe(true);expect(panels.goldExit?.sprite.alpha).toBeLessThan(1);expect(panels.goldExit?.sprite.scale.x).toBeLessThan(1);
   panels.render(125,true);expect(panels.goldExit?.sprite.visible).toBe(false);expect(panels.teamPanels[0]?.sprite.scale.x).toBe(1);
-  panels.update({...active,tick:130,orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
+  panels.update({...active,tick:130,standings:[{team:0,place:1,score:300,extras:{rawPoints:300,stars:0,cooks:1}}],orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
   const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(scorePopPlacement(true,0).x);expect(pop?.sprite.y).toBe(scorePopPlacement(true,0).y+13);
   if(!pop)throw new Error('Missing pop');expect(pop.sprite.alpha).toBe(0);
+  expect(recorded.get(pop.canvas)?.map(run=>run.value)).toEqual(['+100']);
   const slot=scorePopPlacement(true,0),startY=pop.sprite.y;
   panels.render(136,false);expect(pop.sprite.alpha).toBeGreaterThan(0);expect(pop.sprite.alpha).toBeLessThan(1);expect(pop.sprite.y).toBeLessThan(startY);expect(pop.sprite.y).toBeGreaterThan(slot.y);
   expect(pop.sprite.y+pop.texture.frame.height).toBeLessThanOrEqual(slot.y+slot.height);
@@ -449,12 +450,16 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   expect(pop.sprite.alpha).toBeGreaterThan(0);expect(pop.sprite.alpha).toBeLessThan(1);
   panels.render(136,true);expect(pop.sprite.y).toBe(slot.y);expect(pop.sprite.alpha).toBe(1);
   const served=(team:number,step:number)=>({type:'served' as const,step,kitchen:v.kitchens[team]?.id ?? '',order:step,dish:'chicken-rice',cook:team===0?'a':'b',seat:team+1,points:100,tip:20,delta:120});
-  panels.update({...active,tick:131,orderEvents:[served(0,130),served(0,131),served(1,131)]},true);
+  panels.update({...active,tick:131,standings:[{team:0,place:1,score:420,extras:{rawPoints:420,stars:0,cooks:1}},{team:1,place:2,score:60,extras:{rawPoints:120,stars:0,cooks:2}}],orderEvents:[served(0,130),served(0,131),served(1,131)]},true);
   expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
   expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
+  // D-509: red's chip moves 300 -> 420; both serves land in one pop showing the chip delta.
+  // The red pop canvas is reused: it keeps tick 130's '+100', then each of this update's two serves draws the same delta.
+  expect(recorded.get(required(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).canvas)?.map(run=>run.value)).toEqual(['+100','+120','+120']);
   const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
   expect(blue?.sprite.x).toBe(scorePopPlacement(true,1).x);
-  for(const value of ['+100','Tip +20'])expect(drawn).toContainEqual(expect.objectContaining({value,x:value==='Tip +20'?(scorePopPlacement(true,1).width+13)/2:0,textAlign:'left'}));
+  expect(recorded.get(required(blue).canvas)?.map(run=>run.value)).toEqual(['+60']);
+  expect(drawn).toContainEqual(expect.objectContaining({value:'+60',x:0,textAlign:'left'}));
   expect(blue?.sprite.y).toBe(scorePopPlacement(true,1).y);
   const {kitchenFit}=await import('./content-bounds'),{versusProjectY}=await import('./versus-model');
   const fit=kitchenFit(v.level.width,v.level.height,true),cook=required(v.cooks[0]);

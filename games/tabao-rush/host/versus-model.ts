@@ -27,9 +27,18 @@ export function hatchPosition(view:View,kitchen:string,out:{x:number;y:number}){
 /** Fixed draw model: kitchen identity follows authored kitchen IDs, never ranking order. */
 export class VersusModel {
   readonly trims=Array.from({length:2},()=>({x:0,y:0,width:0,height:0,colour:'',depth:0}));
-  readonly teams=Array.from({length:2},(_,team)=>({team,kitchen:'',name:teamTheme(team).label,colour:teamTheme(team).colour,...teamHudPlacement(team),score:0,raw:0,stars:0,place:1,orders:0,dirty:true,servedAt:-1000}));
+  readonly teams=Array.from({length:2},(_,team)=>({team,kitchen:'',name:teamTheme(team).label,colour:teamTheme(team).colour,...teamHudPlacement(team),score:0,delta:0,raw:0,stars:0,place:1,orders:0,dirty:true,servedAt:-1000}));
   readonly pieces=Array.from({length:8},()=>({kind:'',tile:-1,x:0,y:0,stock:-1,index:-1,label:'',depth:0,dirty:true}));
   count=0; visible=false; winner=-1;
+  /** The pop reports the same rounded standing change as the chip, including tips.
+   * Use published standings: the divisor may be a time-weighted cook count (D-347).
+   */
+  scorePopText(kitchen:string,points:number):string {
+    // Fixed storage (PERF-001); an unknown kitchen keeps its raw points rather than a silent +0.
+    let delta=points;
+    if(this.visible)for(let i=0;i<this.teams.length;i++){const row=this.teams[i];if(row?.kitchen===kitchen){delta=row.delta;break;}}
+    return `${delta>=0?'+':''}${String(delta)}`;
+  }
   update(view:View):void {
     this.visible=!!view.versus;
     if(!this.visible)return;
@@ -41,6 +50,7 @@ export class VersusModel {
       let kitchen:View['kitchens'][number]|undefined;
       for(let j=0;j<view.kitchens.length;j++){const candidate=view.kitchens[j];if(candidate?.id===kitchenId)kitchen=candidate;}
       const score=standing?.score ?? 0,raw=standing?.extras.rawPoints ?? kitchen?.score ?? 0,stars=standing?.extras.stars ?? kitchen?.stars ?? 0;
+      row.delta=score-row.score;
       row.dirty=row.kitchen!==kitchenId||row.score!==score||row.raw!==raw||row.stars!==stars;
       if(score>row.score)row.servedAt=view.tick;
       row.kitchen=kitchenId;row.score=score;row.raw=raw;row.stars=stars;row.place=standing?.place ?? 1;row.orders=kitchen?.orders.length ?? 0;

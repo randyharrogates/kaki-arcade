@@ -1,3 +1,4 @@
+import { ensureOrders } from '../src/rules/orders';
 import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { tvHudPlacement } from './content-bounds';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
@@ -100,4 +101,25 @@ it('keeps pantry identity when twist tiles move',()=>{
   const twists=(v.level.twists ?? []).map(t=>t.kind==='shared-pantry'?{...t,tiles:[37,22]}:t);
   model.update({...v,level:{...v.level,twists}});
   expect(model.pieces.slice(0,2).map(p=>[p.tile,p.index])).toEqual([[37,0],[22,1]]);
+});
+
+
+describe('D-509 score pop text (TR-052, TR-058)',()=>{
+  it.each([[0,200,'+100'],[1,2,'+0'],[2,3,'+1'],[200,220,'+10']])('matches the rounded chip delta from %i to %i raw points',(before,after,text)=>{
+    const players=Array.from({length:4},(_,i)=>({id:String(i),name:String(i),seat:i+1,colour:'seat-3' as const,team:i<2?0 as const:1 as const}));
+    const game=createRound({versus:true,levelId:'arena-1'});
+    const initial=ensureOrders(game.init(808,players,{}, {data:{},saved:null,teams:true}));
+    const scored=(score:number)=>game.publicView({...initial,kitchens:(initial.kitchens ?? []).map((k,i)=>i===0?{...k,score}:k)}) as View;
+    const model=new VersusModel();model.update(scored(before));
+    const chipBefore=model.teams[0]?.score ?? NaN;
+    model.update(scored(after));
+    expect(model.teams[0]?.raw).toBe(after);
+    expect(model.scorePopText(model.teams[0]?.kitchen ?? '',after-before)).toBe(text);
+    expect(Number(model.scorePopText(model.teams[0]?.kitchen ?? '',after-before))).toBe((model.teams[0]?.score ?? NaN)-chipBefore);
+  });
+  it('keeps co-op pop points raw',()=>{
+    const v=tabaoRush.publicView(tabaoRush.init(808,[{id:'a',name:'A',seat:1,colour:'seat-3'}],{}, {data:{},saved:null,teams:false})) as View;
+    const model=new VersusModel();model.update(v);
+    expect(model.scorePopText(v.kitchens[0]?.id ?? '',200)).toBe('+200');
+  });
 });
