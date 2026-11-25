@@ -8,6 +8,7 @@ import { devices } from 'playwright';
 import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, Response, WebSocket } from 'playwright';
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
+import { registerRoundDiagnostics } from './round-end';
 import { waitForRoomRetry } from './room-retry.js';
 import { prepareController } from './controller.js';
 import { installViewportRestore } from './viewport.js';
@@ -96,6 +97,7 @@ export class Harness {
     return label;
   }
   private observe(page: Page, label: string) {
+    if (label === 'host') registerRoundDiagnostics(page, (key, value) => { this.note(key, value); });
     if (this.labels.has(page)) return;
     installViewportRestore(page);
     this.boundEvaluations(page);
