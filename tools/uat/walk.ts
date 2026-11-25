@@ -2,7 +2,7 @@ import { prepareController } from './controller';
 import { until } from './helpers';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { DEAD_ZONE, stickRadius } from '../../packages/controller-kit/src/stick-model';
+import { DEAD_ZONE, stickRadius, stickModel } from '../../packages/controller-kit/src/stick-model';
 
 interface Point { readonly x: number; readonly y: number }
 interface Level { readonly width: number; readonly tiles: readonly { readonly kind: string; readonly facing?: number }[] }
@@ -89,13 +89,15 @@ export function walkDeflection(position: Point, goal: Point, area: { width: numb
 }
 
 /** Real held pointer input only; the caller supplies the public snapshot reader and waypoints. */
-export async function walkPoints(phone: Page, readCook: () => Promise<Point>, points: readonly Point[], finalTolerance = 0.2): Promise<void> {
+export async function walkPoints<T extends Point>(phone: Page, readCook: () => Promise<T>, points: readonly Point[], finalTolerance = 0.2,
+  traceArrival?: (position: T, axes: Point, waypoint: number) => void): Promise<void> {
   await prepareController(phone);
   // Below about 0.08 tile the requested stick falls inside the game's own 0.12 dead zone and the cook stops.
   assert.ok(finalTolerance >= 0.08, `walkPoints finalTolerance ${String(finalTolerance)} is below the game's stick dead zone`);
   const box = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
+  let lastAxes: Point = { x: 0, y: 0 };
   try {
     for (const [index, goal] of points.entries()) {
       const final = index === points.length - 1;
@@ -103,6 +105,7 @@ export async function walkPoints(phone: Page, readCook: () => Promise<Point>, po
       for (let attempt = 0; !walkArrived(position, goal, final, finalTolerance) && attempt < 160; attempt++) {
         const offset = walkDeflection(position, goal, box);
         await phone.mouse.move(anchor.x + offset.x, anchor.y + offset.y);
+        if (traceArrival) lastAxes = stickModel({ ...box, left: box.x, top: box.y }, anchor, { x: anchor.x + offset.x, y: anchor.y + offset.y }).vector;
         await phone.waitForTimeout(68);
         // Keep the analogue input held across host reads. A centre event can replace
         // this direction before a delayed host consumes it; repeated short pulses
@@ -112,6 +115,7 @@ export async function walkPoints(phone: Page, readCook: () => Promise<Point>, po
       }
       assert.ok(walkArrived(position, goal, final, finalTolerance),
         `Walk waypoint ${String(index)} (${String(goal.x)}, ${String(goal.y)}) not reached after 160 attempts; cook at ${String(position.x)}, ${String(position.y)}`);
+      traceArrival?.(position, lastAxes, index);
     }
   } finally { await phone.mouse.up(); }
 }

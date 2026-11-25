@@ -73,7 +73,7 @@ function assertTargetHighlight(v,tile,seat) {
   assert.ok(others.every(c=>!c.targetHighlight.visible||c.targetHighlight.tile!==tile||c.targetHighlight.lane!==0),'No other cook uses lane zero on the acting target');
 }
 /** @param {View} v @param {number} seat */
-function cook(v,seat=1) {const p=v.players.find(p=>p.seat===seat);const c=v.cooks.find(c=>c.id===p?.id);assert.ok(c,`Active cook seat ${String(seat)}`);return c;}
+function cook(v,seat=1) {const p=v.players.find(p=>p.seat===seat);const c=v.cooks.find(c=>c.id===p?.id);assert.ok(c,`Active cook seat ${String(seat)}`);return {...c,tick:v.tick};}
 /** @param {View} v @param {number} seat */
 const held=(v,seat=1)=>v.items.find(i=>i.place.kind==='held'&&i.place.cook===cook(v,seat).id);
 /** @param {View} v @param {string} kind */
@@ -81,21 +81,44 @@ function crate(v,kind) {const tile=v.level.tiles.findIndex(t=>t.kind==='station'
 /** Independent tile adjacency, including a single connecting counter; authored fire links are level data.
  * @param {View} v @param {number} tile */
 function fireNeighbours(v,tile){if(v.level.fireNeighbours?.[tile])return v.level.fireNeighbours[tile];const w=v.level.width;return [-w,-1,1,w].flatMap(d=>{for(let n=1;n<=2;n++){const at=tile+d*n;if(Math.abs(d)===1&&Math.floor(at/w)!==Math.floor(tile/w))break;if(v.stations.some(s=>s.tile===at))return [at];if(v.level.tiles[at]?.kind!=='counter')break;}return [];});}
+/** @type {WeakMap<Harness,number>} */
+const waypointTraceWalks=new WeakMap();
 /** TR-001: acknowledge the released stick before accepting a waypoint. A snapshot
  * taken before the release reaches the host can otherwise drift into the next column.
- * @param {Harness} h @param {Page} phone @param {()=>Promise<View['cooks'][number]>} read @param {{x:number,y:number}[]} points @param {(cook:View['cooks'][number])=>Promise<boolean>} [neutral] */
+ * @param {Harness} h @param {Page} phone @param {()=>Promise<View['cooks'][number] & {tick?:number}>} read @param {{x:number,y:number}[]} points @param {(cook:View['cooks'][number])=>Promise<boolean>} [neutral] */
 export async function settledWalk(h,phone,read,points,neutral) {
   const goal=points.at(-1);assert.ok(goal,'Walking goal');
+  const walkIndex=waypointTraceWalks.get(h) ?? 0;waypointTraceWalks.set(h,walkIndex+1);
   for(let attempt=0;attempt<3;attempt++){
-    await walkPoints(phone,read,attempt? [goal]:points,0.1);
-    let quiet=0;
-    await h.until(async()=>{const c=await read();quiet=(neutral?await neutral(c):c.vx===0&&c.vy===0)?quiet+1:0;return quiet>=3;},{label:'Released walking stick acknowledged',timeoutMs:1500});
+    const prefix=`waypoint trace walk ${String(walkIndex)} attempt ${String(attempt)}`;
+    /** @type {{x:number,y:number}|undefined} */
+    let arrival;
+    await walkPoints(phone,read,attempt? [goal]:points,0.1,(position,axes,waypoint)=>{
+      if(position.tick===undefined)return;
+      const key=`${prefix} waypoint ${String(waypoint)}`;
+      h.note(`${key} arrival tick`,position.tick);h.note(`${key} arrival x`,position.x);h.note(`${key} arrival y`,position.y);
+      h.note(`${key} last sent axes x`,axes.x);h.note(`${key} last sent axes y`,axes.y);
+      arrival=position;
+    });
+    let quiet=0,firstZero=false,travel=0,previous=arrival;
+    await h.until(async()=>{
+      const c=await read();
+      if(previous)travel+=Math.hypot(c.x-previous.x,c.y-previous.y);previous=c;
+      if(arrival&&!firstZero&&c.vx===0&&c.vy===0){if(c.tick!==undefined)h.note(`${prefix} first observed zero velocity tick`,c.tick);firstZero=true;}
+      quiet=(neutral?await neutral(c):c.vx===0&&c.vy===0)?quiet+1:0;
+      if(arrival&&quiet>=3){
+        if(c.tick!==undefined)h.note(`${prefix} quiet tick`,c.tick);h.note(`${prefix} quiet x`,c.x);h.note(`${prefix} quiet y`,c.y);
+        h.note(`${prefix} arrival to quiet sampled travel tiles`,travel);
+        h.note(`${prefix} arrival to quiet displacement tiles`,Math.hypot(c.x-arrival.x,c.y-arrival.y));
+      }
+      return quiet>=3;
+    },{label:'Released walking stick acknowledged',timeoutMs:1500});
     const c=await read(),drift=Math.hypot(c.x-goal.x,c.y-goal.y);
     h.note('Settled walk drift after release tiles',drift);h.note('Settled walk corrections',attempt);if(drift<=0.2)return;
   }
   const c=await read();assert.ok(Math.hypot(c.x-goal.x,c.y-goal.y)<=0.2,'Cook stays at waypoint after release');
 }
-/** @param {Harness} h @param {Page} phone @param {()=>Promise<View['cooks'][number]>} read @param {{x:number,y:number}[]} points */
+/** @param {Harness} h @param {Page} phone @param {()=>Promise<View['cooks'][number] & {tick?:number}>} read @param {{x:number,y:number}[]} points */
 async function acknowledgedWalk(h,phone,read,points) {
   await settledWalk(h,phone,read,points,async c=>h.host.evaluate(id=>{
     /** @type {unknown} */
