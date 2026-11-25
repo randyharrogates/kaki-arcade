@@ -1,5 +1,5 @@
 import { TV_TEXT_MIN_WIDTH } from '../../../packages/ui/src/tv-text';
-import { plaqueTypeLayout, condensedText, nameLines, NAME_BREAKS } from './type-layout';
+import { plaqueTypeLayout, condensedText, horizontalTextScale, nameLines, NAME_BREAKS } from './type-layout';
 import { cardLayout } from './card-layout';
 import { stationLabel, DISH_ROUTES, STATION_WORDS } from '../src/rules/route';
 import { HUD_GOLD } from './content-bounds';
@@ -17,15 +17,20 @@ export const processing=new Set(['chop','wok','pot','grill','rice','drinks','pla
 export function displayName(value:string):string{return STATION_WORDS[value] ?? ingredientName(value);}
 const reasons:Readonly<Record<Rejection['code'],string>>={'not-ordered':'Not on the order board','wrong-container':'Needs a different dish','missing-ingredient':'Missing an ingredient','missing-step':'A step is missing','extra-step':'Cooked one step too many','extra-ingredient':'Something extra is in it',burnt:'It is burnt','unknown-combination':'That is not a dish','nothing-to-serve':'Nothing to serve','missing-return-counter':'No return counter here',dirty:'Plate is dirty'};
 export function rejectionText(reason:Rejection):string{return reason.code==='missing-ingredient'?'Missing '+(reason.ingredient==='rice'?'rice':displayName(reason.ingredient).toLowerCase()):reasons[reason.code];}
+export const STATION_NAME_BREAKS:Readonly<Record<string,readonly [string,string]>>={...NAME_BREAKS};
 /** D-489: station names retain full content and full-height compensated lettering. */
-export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,_maxLines?:number,fit=1){
+export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number,_maxLines?:number,fit=1,align:'left'|'centre'|'right'='centre'){
   const layout=plaqueTypeLayout(fit);
   ctx.font=`${String(layout.size)}px ${fontStack.body}`;
-  const lines=NAME_BREAKS[value]??nameLines(value,width,word=>ctx.measureText(word).width);
+  const lines=STATION_NAME_BREAKS[value]??nameLines(value,width,word=>ctx.measureText(word).width);
   const pitch=layout.size+space[13];
   lines.forEach((line,index)=>{
     const baseline=y-(lines.length-1-index)*pitch;
-    condensedText(ctx,line,x,baseline,width);
+    const drawnWidth=ctx.measureText(line).width*horizontalTextScale(ctx.measureText(line).width,width);
+    // The plaque starts space[5] before the usual text inset. Use its
+    // free outer edge for the left member of an identical pair.
+    const lineX=align==='left'?x-space[5]:align==='right'?x+Math.max(0,width-drawnWidth):x+(width-drawnWidth)/2;
+    condensedText(ctx,line,lineX,baseline,width);
   });
 }
 /** NFR-A11Y / TR-030: local geometry shared by plaque painting and frame restoration.
@@ -35,7 +40,7 @@ export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:nu
 export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number) {
   if(floorTagPiece(level,tile)){const l=floorTagLayout(level,tile,plaqueTypeLayout(fit).size);return {...l,baseline:l.baseline-PLAQUE_Y,top:l.top-PLAQUE_Y};}
   const layout=plaqueTypeLayout(fit),twoLines=!!NAME_BREAKS[name]||name.includes(' ');
-  let width=layout.width-(name==='Cucumber'?space[8]:2*layout.inset);
+  let width=layout.width-2*layout.inset;
   let x:number=layout.inset;
   let baseline=space[34]-space[13];
   const entry=level.tiles[tile];
@@ -45,7 +50,7 @@ export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number)
   }
   const height=(!twoLines?1:2)*(layout.size+space[13]);
   const top=baseline-layout.size-(!twoLines?0:layout.size+space[13]);
-  return {x,width,baseline,top,height,rightInset:name==='Cucumber'?0:layout.inset,singleLine:false};
+  return {x,width,baseline,top,height,rightInset:layout.inset,singleLine:false};
 }
 /** TR-052: stock uses the free row, or a side badge beside a two-line name. */
 export function pantryStockLayout(level:Level,tile:number,name:string,fit:number){
@@ -58,7 +63,14 @@ export function pantryStockLayout(level:Level,tile:number,name:string,fit:number
 export function stationPlaqueText(ctx:CanvasRenderingContext2D,level:Level,tile:number,name:string,top:number,fit:number) {
   const layout=plaqueNameLayout(level,tile,name,fit);
   if(layout.singleLine){ctx.font=`${String(plaqueTypeLayout(fit).size)}px ${fontStack.body}`;condensedText(ctx,name,layout.x,top+layout.baseline,layout.width-(floorTagStock(level,tile)?space[55]:0));}
-  else nameText(ctx,name,layout.x,top+layout.baseline,layout.width,2,fit);
+  else {
+    // TR-030: identical hyphenated neighbours share the widest lines. Move
+    // toward each plaque's outer edge; row boundaries must never wrap.
+    const same=(side:number)=>Math.floor((tile+side)/level.width)===Math.floor(tile/level.width)&&stationLabel(level,tile+side)===name;
+    const left=!!STATION_NAME_BREAKS[name]&&same(-1),right=!!STATION_NAME_BREAKS[name]&&same(1);
+    const align=right&&!left?'left':left&&!right?'right':'centre';
+    nameText(ctx,name,layout.x,top+layout.baseline,layout.width,2,fit,align);
+  }
 }
 /** Whole-word wrapping with no smaller font fallback or vertical condensation. */
 export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,_minimum?:number,maxLines=Infinity,weight='normal'){
