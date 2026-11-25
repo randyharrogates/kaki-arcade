@@ -13,6 +13,9 @@ import type { View } from './model';
 // Only the DOM operations the picker needs; animation calls remain observable.
 class ElementStub {
   className = '';
+  private text = '';
+  get textContent(): string { return this.text + this.children.map(child => child.textContent).join(''); }
+  set textContent(value: string) { this.text = value; this.children = []; }
   style = {};
   dataset = {};
   hidden = false;
@@ -133,6 +136,8 @@ it('TR-064 TR-061 TR-053 taken portraits retain tint and owner badge, rail names
   expect(card?.children[3]?.hidden).toBe(false);
   expect(card?.children[3]).toHaveProperty('textContent', '1');
   expect(screen?.children[2]?.children[0]?.children[1]).toHaveProperty('textContent', 'Randy · Cap · ✓ Ready');
+  expect(screen?.children[2]?.children[0]?.children[1]?.children[1]).toHaveProperty('textContent', ' · ✓ Ready');
+  expect(screen?.children[2]?.children[0]?.children[1]?.children[1]?.className).toBe('tr-cook-status');
   expect(screen?.children[2]?.children[1]?.children[1]).toHaveProperty('textContent', 'Player 4 · choosing');
   expect(screen?.children[3]).toHaveProperty('textContent', 'Leader: ↓ for Team size · 2 cooks');
   const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');

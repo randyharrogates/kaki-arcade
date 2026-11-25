@@ -36,7 +36,10 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
   const seats = Array.from({length:8}, () => {
     const row = document.createElement('div'); row.className = 'tr-cook-person';
     const badge = document.createElement('span'); badge.className = 'tr-cook-seat';
-    const text = document.createElement('span'); row.append(badge,text); rail.append(row); return { row,badge,text };
+    const text = document.createElement('span');
+    const identity = document.createElement('span');
+    const status = document.createElement('span'); status.className = 'tr-cook-status';
+    text.append(identity,status); row.append(badge,text); rail.append(row); return { row,badge,text,identity,status };
   });
   const team = document.createElement('div'); team.className = 'tr-cook-team'; screen.append(team);
   screen.hidden = true; root.append(screen);
@@ -90,7 +93,10 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
           assign(badge.style, 'backgroundColor', colourTokenVar(player.colour)); assign(badge, 'textContent', String(player.seat));
           label(badge, `Seat ${String(player.seat)}`);
         }
-        assign(row.text, 'textContent', joinCookStatus(player.bot ? `Bot ${String(player.seat)}` : player.name, player.spectating ? 'watching' : pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing'));
+        const copy = joinCookStatus(player.bot ? `Bot ${String(player.seat)}` : player.name, player.spectating ? 'watching' : pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing');
+        const statusStart = copy.lastIndexOf(' · ');
+        assign(row.identity, 'textContent', copy.slice(0,statusStart));
+        assign(row.status, 'textContent', copy.slice(statusStart));
         if (pick?.ready && !cursor.ready && !reducedMotion()) {
           const motion = pulse(); cursor.badge.animate(motion.keyframes,motion.options);
         }

@@ -26,3 +26,5 @@
 @media (prefers-reduced-motion:reduce) { .tr-cook-cursor { transition:none; } }
 
 /* PLAT-034: keep the heading and controller hint out of the room-code corner. */
+
+.tr-cook-status { white-space: nowrap; }
