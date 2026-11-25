@@ -169,3 +169,32 @@ it.each([1,4,8])('TR-064 TR-061 X-11 80 ms tile-4 flick with %i seats retains th
     expect(state.picks?.slice(1)).toEqual(others);
   }
 });
+
+
+it.each([3,8])('TR-053 TR-064 returning from Team size with %i cooks consumes Up until neutral', size => {
+  let state = drive(init(1), 'p1', 0, 1);
+  state = drive(state, 'p1');
+  state = drive(state, 'p1', 0, 1);
+  state = drive(state, 'p1');
+  for (let choice = 1; choice < size; choice++) {
+    state = drive(state, 'p1', 1);
+    state = drive(state, 'p1');
+  }
+  state = drive(state, 'p1', 0, 0, circle);
+  expect(state.players).toHaveLength(size);
+  expect(state.picks?.[0]).toMatchObject({cursor:8,gridCursor:4});
+  const bots = state.picks?.slice(1);
+  // Cover the 80 ms pulse and delayed release across several repeat boundaries.
+  for (let step = 0; step < 37; step++) {
+    state = drive(state, 'p1', 0, -1);
+    expect(state.picks?.[0]).toMatchObject({cursor:4,direction:-4,ready:false});
+  }
+  state = drive(state, 'p1');
+  expect(state.picks?.[0]).toMatchObject({cursor:4,direction:0,awaitNeutral:false});
+  for (let step = 0; step < 60; step++) state = drive(state, 'p1');
+  expect(state.picks?.[0]?.cursor).toBe(4);
+  expect(state.picks?.slice(1)).toEqual(bots);
+  // A fresh Up is still an ordinary grid gesture, and reaches Cap exactly.
+  state = drive(state, 'p1', 0, -1);
+  expect(state.picks?.[0]?.cursor).toBe(0);
+});

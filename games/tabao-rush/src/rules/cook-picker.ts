@@ -6,7 +6,7 @@ import type { ControllerLayout, StepInputs } from '@kaki/platform';
 import { targetTile } from './target';
 import type { TabaoState } from './state';
 export const HEADS = ['cap', 'uncle', 'auntie', 'makcik', 'bun', 'specs', 'turban', 'songkok'] as const;
-export interface CookPick { readonly player: string; readonly head: number; readonly ready: boolean; readonly cursor?: number; readonly direction?: number; readonly held?: boolean; readonly heldSince?: number; readonly teamChoice?: number; readonly gridCursor?: number }
+export interface CookPick { readonly player: string; readonly head: number; readonly ready: boolean; readonly cursor?: number; readonly direction?: number; readonly held?: boolean; readonly heldSince?: number; readonly awaitNeutral?: boolean; readonly teamChoice?: number; readonly gridCursor?: number }
 /** Simulation seats use spare room seats and the next free character (TR-053). */
 function fillTeam(state: TabaoState, size: number): TabaoState {
   const humans = state.players.filter(p => !p.bot);
@@ -64,7 +64,7 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
       : down & (1 << BUTTON.DPAD_LEFT) ? -1 : down & (1 << BUTTON.DPAD_RIGHT) ? 1 : 0;
     const held = analog || !!(direction && !(frame?.pressed && frame.pressed & down));
     const heldSince = direction !== (current.direction ?? 0) ? (state.pickSteps ?? 0) : current.heldSince;
-    const move = !!direction && (direction !== current.direction || ((state.pickSteps ?? 0) - (heldSince ?? 0)) % 12 === 0);
+    const move = !!direction && (direction !== current.direction || (!current.awaitNeutral && ((state.pickSteps ?? 0) - (heldSince ?? 0)) % 12 === 0));
     const leader = !state.versus && player.id === inputs.leader;
     let cursor = current.cursor ?? current.head;
     let gridCursor = current.gridCursor ?? current.head;
@@ -80,8 +80,12 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
       }
     }
     if (!leader && cursor === 8) cursor = gridCursor;
+    // Returning from Team size consumes this gesture: a held Up must not also
+    // navigate the cook grid before the player releases it (TR-053, TR-064).
+    const awaitNeutral = !!direction && ((current.cursor === 8 && cursor !== 8) ||
+      (current.awaitNeutral === true && direction === current.direction));
     let next: CookPick = direction || current.direction || frame?.pressed || cursor !== (current.cursor ?? current.head)
-      ? { ...current, cursor, direction, held, ...(heldSince === undefined ? {} : { heldSince }), teamChoice, gridCursor } : current;
+      ? { ...current, cursor, direction, held, awaitNeutral, ...(heldSince === undefined ? {} : { heldSince }), teamChoice, gridCursor } : current;
     if (frame && wasPressed(frame, BUTTON.FACE_BOTTOM)) {
       next = cursor === 8 ? { ...next, cursor: gridCursor, teamChoice: state.players.length } : { ...next, ready: false };
     } else if (frame && wasPressed(frame, BUTTON.FACE_RIGHT)) {
