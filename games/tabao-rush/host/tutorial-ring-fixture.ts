@@ -33,7 +33,7 @@ export function tutorialRingFixture(path: (value: string) => string): string {
           const origin=labelOrigin(TUTORIAL_LEVEL,tile,cell.kind==='counter'?'counter':cell.ingredient?'ingredient':'station');
           nameText(ctx,cell.kind==='counter'?cell.label:stationLabel(TUTORIAL_LEVEL,tile),x+origin.x,y+origin.y,origin.width,origin.maxLines);
         }
-        tv.update({phase:'tutorial',tutorial:{step,done:[]},level:TUTORIAL_LEVEL},innerWidth,innerHeight);
+        tv.update({phase:'tutorial',tutorial:{step},level:TUTORIAL_LEVEL},innerWidth,innerHeight);
         if(peak){
           const ring=document.querySelector('.tr-tutorial-ring');
           const animation=ring.getAnimations()[0];
@@ -51,6 +51,7 @@ export function tutorialRingFixture(path: (value: string) => string): string {
           animation.currentTime=(low+high)/2;
         }
       };
+      window.advance=step=>tv.update({phase:'tutorial',tutorial:{step},level:TUTORIAL_LEVEL},innerWidth,innerHeight);
       window.steps=TUTORIAL_STEPS.length;
     `;
 }

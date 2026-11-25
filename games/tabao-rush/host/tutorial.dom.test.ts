@@ -27,7 +27,7 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
       const showCode=roomCodeFixture(()=>measureContentBounds(document.body,innerWidth,innerHeight));
       window.showCode=showCode;
        const tutorial=createTutorial(document.body);
-      window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step,done:[]},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
+      window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
     ` : undefined,
   }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;

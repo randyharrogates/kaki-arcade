@@ -5,7 +5,7 @@ import { rotateMusic } from '@kaki/platform';
 import type { PhoneSettings } from './phone-settings';
 import type { SettingsAction } from './host-settings';
 import type { SessionStartOptions } from './session-adapter';
-import { firstInRoom } from './first-in-room';
+import { completedFirstRun, firstInRoom } from './first-in-room';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { REFUSAL_HOLD_MS } from './team-setup';
 import type { SetupRefusal } from './game-setup-route';
@@ -118,7 +118,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     setupLoading = deps.session?.setup !== undefined && (rebuild || cached?.context.teams !== enabled); setupProblem = null;
     updateSettingsView(); sendTeams(); publish();
     if (!setupLoading || !deps.session?.setup) { if (!offered && !cached?.schema.fields.length) { teamSetup = null; sendTeams(); publish(); } return; }
-    void deps.session.setup(gameId, enabled, firstInRoom(snapshot?.scores ?? {}, gameId)).then(setup => {
+    void deps.session.setup(gameId, enabled, firstInRoom(snapshot ?? { scores: {}, firstRunDone: [] }, gameId)).then(setup => {
       if (stopped || generation !== setupGeneration || picker.focus !== gameId || picker.screen !== 'start') return;
       preparedSetups.set(gameId, setup);
       chosenSettings.set(gameId, reconcileSettings(setup.schema, chosenSettings.get(gameId)));
@@ -436,7 +436,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       const loading = ++loadAttempt; const gameId = picker.focus;
       const teamsInUse = confirmingTeams && savedTeams?.enabled === true;
       const assignTeam = (seat: number, team: TeamId): void => { roomAdapter?.host({ type: 'team', seat, team: TEAM_KEYS[team] }); };
-      void deps.session?.start(gameId, roomAdapter.room, chosenSettings.get(gameId), { firstInRoom: firstInRoom(snapshot?.scores ?? {}, gameId), assignTeam }).then(() => {
+      void deps.session?.start(gameId, roomAdapter.room, chosenSettings.get(gameId), { firstInRoom: firstInRoom(snapshot ?? { scores: {}, firstRunDone: [] }, gameId), assignTeam }).then(() => {
         if (!stopped && loading === loadAttempt && picker.screen === 'starting' && roomAdapter?.room.phase === 'lobby') {
           const allowRunningJoin = deps.session?.allowsRunningJoin?.(teamsInUse) ?? ((gameMetas.find(meta => meta.id === gameId)?.midGameJoin ?? false) && !teamsInUse);
           runningAllowsJoin = allowRunningJoin;
@@ -560,7 +560,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         const opened = await deps.dial(undefined, callbacks, registerStop);
         if (!current()) { opened.stop(); return; }
         link = opened;
-        snapshot = { credentials: opened.credentials, createdAt: deps.clock.now(), room: createRoom(), scores: {}, results: [], selection: null };
+        snapshot = { credentials: opened.credentials, createdAt: deps.clock.now(), room: createRoom(), scores: {}, firstRunDone: [], results: [], selection: null };
       }
       if (terminal()) { retire(); return; }
       code = link.credentials.code;
@@ -697,6 +697,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       case 'results':
         if (snapshot && roomAdapter?.room.phase !== 'results') {
           const gameId = gameMetas.find(game => game.id === picker.focus)?.id;
+          if (gameId) snapshot.firstRunDone = completedFirstRun(snapshot, gameId, event.results);
           if (gameId) snapshot.scores = { ...snapshot.scores, ...Object.fromEntries(event.results.players.map(p => {
             const games = snapshot?.scores[p.id] ?? {};
             return [p.id, { ...games, [gameId]: (games[gameId] ?? 0) + p.score }];

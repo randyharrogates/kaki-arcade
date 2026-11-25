@@ -67,7 +67,7 @@ function initialiseRound(seed: number, players: readonly PlayerInfo[], options: 
   let state: TabaoState = {
     phase: 'pick', pickRevision: 0, progress: readProgress(context.saved),
     ...(versus ? { versus: true } : {}),
-    ...(!versus && context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
+    ...(!versus && context.firstInRoom ? { tutorial: { step: 0 } } : {}),
     inventory: inventory(),
     nextItemId: 0,
     rng, level, ...initialTrolley(level, rng),
@@ -205,15 +205,16 @@ export const tabaoRush: GameModule<TabaoState> = {
       : WATCH_LAYOUT;
     return state.picks && layout !== WATCH_LAYOUT ? { ...layout, revision: layout.revision + (state.pickRevision ?? 0) } : layout;
   },
-  // The tutorial has no clock and treats a disconnected cook as done, so it never pauses for a missing player.
+  // The tutorial has no clock, so it never pauses for a missing player.
   pauseOnDisconnect: (state) => state.phase !== 'tutorial' && state.tick < endTick(state),
   isOver: (state) => state.phase !== 'tutorial' && state.tick >= endTick(state),
   results: (state) => {
     const kitchens = state.phase === 'tutorial' ? [] : ensureOrders(state).kitchens ?? [];
-    if (state.versus) return versusResults({ ...state, kitchens });
+    if (state.versus) return { ...versusResults({ ...state, kitchens }), clearsFirstRun: false };
     const score = kitchens.reduce((sum, k) => sum + k.score, 0);
     return {
       mode: 'coop', score,
+      clearsFirstRun: state.phase !== 'tutorial' && state.tick >= endTick(state),
       // A shared kitchen can retain team assignments through setup/round fixtures.
       // Both sides share the co-op score rather than competing for kitchen points.
       ...(teamsInUse(state.players) ? {

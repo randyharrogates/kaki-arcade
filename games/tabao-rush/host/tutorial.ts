@@ -27,6 +27,10 @@ export function tutorialOutline(step: number, level: View['level']) {
     height: bottom - top + labelClearance + 2 * outset,
   };
 }
+/** Translation is in kitchen coordinates, independent of the outer viewport scale. */
+export function tutorialRingPoint(base: { x: number; y: number }, transform: { m41: number; m42: number }) {
+  return { x: base.x + transform.m41, y: base.y + transform.m42 };
+}
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */
 export function createTutorial(root: HTMLElement, onHidden: () => void = () => undefined) {
   const styles = document.createElement('style'); styles.textContent = tutorialCss; root.append(styles);
@@ -88,6 +92,10 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
       }
       const step = view.tutorial.step;
       if (previous === step) return;
+      if (previous >= 0) {
+        const transform = getComputedStyle(ring).transform;
+        point = tutorialRingPoint(point, new DOMMatrixReadOnly(transform === 'none' ? undefined : transform));
+      }
       animations.forEach((node, animation) => { if (node !== rail) { animation.cancel(); animations.delete(animation); } });
       const copy = TUTORIAL_STEPS[step]; if (!copy) return;
       layer.dataset.step = String(step + 1);
