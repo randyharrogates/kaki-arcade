@@ -1,3 +1,4 @@
+import { space } from '@kaki/ui';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { layoutFit, layoutPartStyle } from './layout-fit';
@@ -23,6 +24,10 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-001 CTRL-005 K-03 fac
   // Adjacent circles have exactly the token gap, rather than 5 + 13√2.
   const axis = (size.face+13)/Math.SQRT2;
   expect(Math.hypot(axis,axis)-size.face).toBeCloseTo(13);
+  // TR-055: the round highlight consumes only its spread from the rim gap.
+  expect(Math.hypot(axis,axis)-size.face-space[5]).toBeCloseTo(space[8]);
+  const highlightCss = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+  expect(highlightCss).toContain(".ka-layout-part[data-highlighted='true'] .ka-layout-face { box-shadow:0 0 0 var(--ka-space-5) var(--ka-highlight); }");
   const css = readFileSync(new URL('./buttons.css',import.meta.url),'utf8');
   expect(css).toContain('(var(--control-size) + var(--ka-space-13)) / var(--diagonal-axis) - var(--ka-space-13)');
 });
@@ -50,9 +55,17 @@ it.each([[667,375,307,203],[844,390,322,366],[932,430,362,417]])('CTRL-002 K-04 
   // CTRL-001 reserves the centre for private content on every standard screen.
   expect(Math.min(...stickDistances)).toBeCloseTo(privateWidth);
   for (const distance of stickDistances) expect(distance).toBeGreaterThanOrEqual(placed.margin-0.01);
+  // TR-055: include the highlight spread at the actual placed face centres.
+  for (const face of faces) {
+    expect(face.left-space[5]).toBeGreaterThanOrEqual(0);
+    expect(face.top-space[5]).toBeGreaterThanOrEqual(0);
+    expect(face.left+face.width+space[5]).toBeLessThanOrEqual(width);
+    expect(face.top+face.height+space[5]).toBeLessThanOrEqual(playHeight);
+  }
   for (const [index,a] of faces.entries()) for (const b of faces.slice(index+1)) {
     const distance = Math.hypot(a.left-b.left,a.top-b.top)-a.width;
     expect(distance).toBeGreaterThanOrEqual(placed.gap-0.01);
+    expect(distance-space[5]).toBeGreaterThanOrEqual(space[8]-0.01);
   }
   const [a,b] = faces;
   if (!a || !b) throw new Error('Missing faces');

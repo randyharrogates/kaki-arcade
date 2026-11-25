@@ -1,3 +1,4 @@
+import { TV_PRIMARY_OFFSET } from '../../../packages/ui/src/index';
 import { LEVELS, ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import { adaptiveCorner, intersects } from '../../../apps/web/src/room-code-layout';
@@ -124,7 +125,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
 
 it('PLAT-034 D-472 tutorial clears the complete north wall and rail', () => {
   const source = kitchenDrawnBounds(8, 6);
-  const kitchen = { ...source, x: source.x - Math.round((1920 - 1187) / 2) };
+  const kitchen = { ...source, x: source.x - TV_PRIMARY_OFFSET };
   const rail = { x: 1208, y: 55, width: 657, height: 970 };
   const obstacles = [kitchen, rail, { x: 55, y: 34, width: 960, height: 21 }];
   const placement = adaptiveCorner(obstacles);
@@ -136,7 +137,7 @@ it('PLAT-034 D-472 tutorial clears the complete north wall and rail', () => {
 
 it('PLAT-034 picker to tutorial reserves the tutorial destination rather than the previous fitted kitchen', () => {
   const source = kitchenDrawnBounds(8, 6);
-  const target = tutorialKitchenBounds(source, Math.round((1920 - 1187) / 2));
+  const target = tutorialKitchenBounds(source, TV_PRIMARY_OFFSET);
   expect(target).toEqual({ ...source, x: source.x - 367 });
   expect(target).not.toEqual(kitchenFit(8, 6).bounds);
 });

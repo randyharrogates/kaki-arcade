@@ -25,7 +25,8 @@ it('reserves the same border and padding for every row and uses 34 px for the hi
   expect(row).toContain('border-left:var(--ka-space-5) solid transparent');
   expect(row).toContain('padding-left:var(--ka-space-8)');
   expect(current).toBe(' color:var(--ka-panel-ink); border-left-color:var(--ka-highlight); ');
-  expect(css).toContain('.tr-tutorial-hint { font-size:var(--ka-type-34)');
+  expect(css).toContain('.tr-tutorial-hint { margin:var(--ka-space-21) 0 0; }');
+  expect(css).toContain('left:calc(var(--tr-tutorial-kitchen-width, 61.8229166667%) + var(--ka-space-21))');
   expect(css).toContain('.tr-tutorial-count, .tr-tutorial-hint { font:var(--ka-type-34) var(--ka-font-body)');
 });
 

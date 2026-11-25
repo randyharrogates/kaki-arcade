@@ -1,10 +1,10 @@
-import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space, PULSE_SCALE } from '../../../packages/ui/src/index';
+import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space, PULSE_SCALE, TV_PRIMARY_WIDTH, TV_PRIMARY_OFFSET } from '../../../packages/ui/src/index';
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 import { isolatedTutorialCrate } from './crate-label';
 import tutorialCss from './tutorial.css?inline';
-export const TUTORIAL_OFFSET = Math.round((1920 - 1187) / 2);
+export const TUTORIAL_OFFSET = TV_PRIMARY_OFFSET;
 /** One perimeter; the Act lesson encloses all three adjacent boards (TR-055). */
 export function tutorialOutline(step: number, level: View['level']) {
   const target = TUTORIAL_TARGETS[step] ?? TUTORIAL_TARGETS[0];
@@ -35,6 +35,7 @@ export function tutorialRingPoint(base: { x: number; y: number }, transform: { m
 export function createTutorial(root: HTMLElement, onHidden: () => void = () => undefined) {
   const styles = document.createElement('style'); styles.textContent = tutorialCss; root.append(styles);
   const layer = document.createElement('section'); layer.className = 'tr-tutorial';
+  layer.style.setProperty('--tr-tutorial-kitchen-width', `${String(TV_PRIMARY_WIDTH)}px`);
   layer.dataset.theme = 'tabao-rush'; layer.setAttribute('aria-label', 'Tutorial'); layer.hidden = true;
 
   const rail = document.createElement('div'); rail.className = 'tr-tutorial-rail';

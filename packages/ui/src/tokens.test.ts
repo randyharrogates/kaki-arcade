@@ -253,3 +253,9 @@ describe('button-size floors (DESIGN §4.4, D-051, D-053)', () => {
     expect(buttonSizeCss('inPlayHeight')).toBe('max(68px, min(calc(max(100vw, 100svh) * 68 / 844), calc(min(100vw, 100svh) * 68 / 390)))');
   });
 });
+
+import { TV_PRIMARY_WIDTH } from './scale';
+it('TR-055 tutorial kitchen uses the rounded golden TV split', () => {
+  expect(TV_PRIMARY_WIDTH).toBe(1187);
+  expect(TV_PRIMARY_WIDTH).toBe(goldenSplit(tv.width).primary);
+});

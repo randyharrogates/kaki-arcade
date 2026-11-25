@@ -63,6 +63,28 @@ it('TR-055 TV rail and phone guidance fit every required viewport with reduced m
             expect(await page.locator('.ka-controller-word').textContent()).toBe('Connected');
             expect(await page.getByRole('button', { name: 'Skip tutorial', exact: true }).count()).toBe(leader ? 1 : 0);
             expect(await page.locator('.ka-layout-face').count()).toBe(4);
+            // Include face shadow spread or non-round outline extent; DOMRect omits paint.
+            // Compare the painted boundary against circular neighbouring rims.
+            expect(await page.locator('[data-highlighted="true"]').evaluate(n => {
+              const face=n.querySelector('.ka-layout-face');
+              const painted=face ?? n;
+              const r=painted.getBoundingClientRect(), css=getComputedStyle(painted);
+              const scale=r.width/(painted as HTMLElement).offsetWidth;
+              const shadow=css.boxShadow.match(/(-?[\d.]+)px/g)?.map(parseFloat) ?? [];
+              const extent=(face ? (shadow[3] ?? 0) : Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset)))*scale;
+              const cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;
+              const halfWidth=r.width/2+extent,halfHeight=r.height/2+extent;
+              const corner=Math.min((css.borderTopLeftRadius.endsWith('%') ? r.width/2 : parseFloat(css.borderTopLeftRadius)*scale),r.width/2,r.height/2)+extent;
+              const neighbours=[...document.querySelectorAll('.ka-layout-face')].filter(b=>!n.contains(b));
+              return {inside:cx-halfWidth>=0&&cy-halfHeight>=0&&cx+halfWidth<=innerWidth+1&&cy+halfHeight<=innerHeight+1,
+                clear:neighbours.every(b=>{
+                  const q=b.getBoundingClientRect();
+                  const dx=Math.max(Math.abs((q.left+q.right)/2-cx)-(halfWidth-corner),0);
+                  const dy=Math.max(Math.abs((q.top+q.bottom)/2-cy)-(halfHeight-corner),0);
+                  const distance=Math.hypot(dx,dy)-corner;
+                  return distance>=Math.max(q.width,q.height)/2;
+                })};
+            })).toEqual({inside:true,clear:true});
             expect(await page.locator('.ka-layout-face').evaluateAll(nodes => nodes.every(n => { const r = n.getBoundingClientRect(); return r.width >= (innerWidth >= 844 ? 110 : 89) - 1 && r.height >= 89; }))).toBe(true);
           } else {
             expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: Skip at the top of your phone');

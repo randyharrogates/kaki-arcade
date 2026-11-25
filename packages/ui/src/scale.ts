@@ -124,3 +124,7 @@ export const CARD_PERSPECTIVE = 610;
 
 /** PLAT-022: final-screen hand-off band, measured from the artboard foot. */
 export const FINAL_HINT_BAND = space[55] + space[34];
+
+/** Primary panel of the golden TV split, rounded to reference pixels. */
+export const TV_PRIMARY_WIDTH = goldenSplit(tv.width).primary;
+export const TV_PRIMARY_OFFSET = Math.round((tv.width - TV_PRIMARY_WIDTH) / 2);

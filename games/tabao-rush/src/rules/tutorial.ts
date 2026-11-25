@@ -64,11 +64,14 @@ export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState 
   if (!lesson) return startRound(state);
   if (inputs.actions.some(a => a.control === 'header-action' && a.value === 'skip-tutorial' && a.player === inputs.leader &&
       state.players.some(p => p.id === a.player && !p.spectating) && !inputs.disconnected.includes(a.player))) return startRound(state);
+  // Defensive guard for frames supplied while disconnected, including work holds.
+  // Production filters these upstream; replay/test callers can supply them directly.
+  const activeInputs = inputs.disconnected.length === 0 ? inputs : { ...inputs, frames: new Map([...inputs.frames].filter(([id]) => !inputs.disconnected.includes(id))) };
   const prepared = prepareStations(state);
   // A lesson has no deadline: completed food waits safely for the next prompt.
   const waiting = { ...prepared, stations: Object.fromEntries(Object.entries(prepared.stations ?? {}).map(([tile, station]) => [tile, station.content?.kind === 'cooked' ? { ...station, doneAge: 0, warning: false } : station])) };
-  const next = landItems({ ...advanceStations(interactItems(waiting, inputs)), tick: state.tick + 1,
-    cooks: moveCooks(state.level, state.cooks, inputs, state.tick, state.players) });
+  const next = landItems({ ...advanceStations(interactItems(waiting, activeInputs)), tick: state.tick + 1,
+    cooks: moveCooks(state.level, state.cooks, activeInputs, state.tick, state.players) });
   const portions = [...Object.values(next.inventory.held), ...Object.values(next.stations ?? {}).map(station => station.content)];
   const has = (ingredient: string, kind: string) => portions.some(item => item?.ingredient === ingredient && item.kind === kind);
   const plates = Object.values(next.stations ?? {}).filter(station => station.type === 'plating').map(station => station.content);
