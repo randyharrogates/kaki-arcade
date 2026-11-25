@@ -1,5 +1,5 @@
 // Batch UAT only. Do not run during the C-37a implementation round.
-import { armRoomCodeResizeFrames, roomCodeResizeFrames, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
+import { sampleRoomCodeResize, roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
 import { createRequire } from 'node:module';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -197,10 +197,10 @@ it('PLAT-034 cook picker room code survives a live resize through createScreen',
         await assertStaticRoomCode(page);
         const resizeProbeStyle = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
         try {
-          await page.evaluate(armRoomCodeResizeFrames);
-          await page.setViewportSize(await page.evaluate(() => innerWidth === 1920 ? {width:1280,height:720} : {width:1920,height:1080}));
-          const sampled = await page.evaluate(roomCodeResizeFrames);
+          const from = await page.evaluate(() => ({width:innerWidth,height:innerHeight}));
+          const sampled = await sampleRoomCodeResize(page, from, from.width === 1920 ? {width:1280,height:720} : {width:1920,height:1080});
           expect(sampled.frames).toBeGreaterThan(2);
+          expect(sampled.outcome, JSON.stringify(sampled)).toBe('pass');
           expect(sampled.passed).toBe(true);
           expect(sampled.elapsed).toBeGreaterThanOrEqual(377);
           expect(sampled.failures).toEqual([]);
