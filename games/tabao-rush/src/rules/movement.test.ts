@@ -468,7 +468,8 @@ describe('Wok Kaki pure movement', () => {
     expect(tabaoRush.leave(joined, 'unknown')).toBe(joined);
     for (const player of joined.players) state = tabaoRush.leave(state, player.id);
     expect(state.cooks).toEqual([]);
-    expect(tabaoRush.results(state)).toEqual({ mode: 'coop', score: 0, players: [] });
+    // TR-055: everyone left mid-round, so this co-op round never completed and keeps first-run.
+    expect(tabaoRush.results(state)).toEqual({ mode: 'coop', score: 0, players: [], clearsFirstRun: false });
     expect(tabaoRush.publicView(state)).toBeDefined();
     expect(tabaoRush.controllerLayout(state, 'unknown').revision).toBe(0);
     expect(tabaoRush.join(state, required(players(1)[0])).players[0]?.spectating).toBe(true);
