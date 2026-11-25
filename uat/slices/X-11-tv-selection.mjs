@@ -8,6 +8,7 @@ import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
 import { joinKeyboard } from '../../tools/uat/keyboard';
 import { resizeViewport } from '../../tools/uat/viewport';
+import { armRoomCodeResizeFrames, roomCodeResizeFrames } from '../../tools/uat/room-code-visibility';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -743,32 +744,58 @@ export default async function tvSelection(h) {
     await until(() => visible(h.host.locator('.tr-level-select:not([hidden])')), 'Start opens Wok Kaki level picker');
     await chooseLevel(h, leader());
     for (const size of [tv, { width: 1280, height: 720 }]) {
-      await resizeViewport(h.host, size);
-      const chip = h.host.locator('.room-code-join[data-fit="fits"][data-corner="top-right"]');
-      await until(() => visible(chip), 'cook picker join box clears content at top-right');
-      await check(`PLAT-034 cook picker ${String(count)} phones room-code-top-right-fits ${String(size.width)}`, async () => {
-        assert.ok(await chip.evaluate(node => {
-          const rect = node.getBoundingClientRect();
-          if (!rect.width || !rect.height || rect.left < 0 || rect.top < 0 || rect.right > innerWidth || rect.bottom > innerHeight) return false;
+      const changed = await h.host.evaluate(size => innerWidth !== size.width || innerHeight !== size.height, size);
+      const probeStyle = await h.host.addStyleTag({ content: '.room-code-chip:not([data-outgoing]){pointer-events:auto}' });
+      try {
+        if (changed) await h.host.evaluate(armRoomCodeResizeFrames);
+        await resizeViewport(h.host, size);
+        await check(`PLAT-034 cook picker ${String(count)} phones room-code resize frames ${String(size.width)}`, async () => {
+          if (!changed) return;
+          const sampled = await h.host.evaluate(roomCodeResizeFrames);
+          assert.ok(sampled.frames > 2, JSON.stringify(sampled));
+          assert.ok(sampled.passed, JSON.stringify(sampled));
+          assert.ok(sampled.elapsed >= 377, JSON.stringify(sampled));
+          assert.deepEqual(sampled.failures, []);
+        });
+        const chip = h.host.locator('.room-code-join:not([data-outgoing])[data-fit="fits"][data-corner="top-right"]');
+        await until(() => visible(chip), 'cook picker join box clears content at top-right');
+        // RoomCode may reconcile at duration.slow, then crossfade for duration.base.
+        // Wait with until's normal cap: a loaded 8-phone host can settle late, and waiting
+        // longer hides nothing (the per-frame check above guards the fade itself and the
+        // strict check below runs on the settled chip).
+        await until(() => chip.evaluate(node => {
+          if (document.querySelector('.room-code-chip[data-outgoing]')) return false;
           for (let ancestor = /** @type {Element | null} */ (node); ancestor; ancestor = ancestor.parentElement) {
-            const css = getComputedStyle(ancestor);
-            if (css.display === 'none' || css.visibility !== 'visible' || Number(css.opacity) !== 1) return false;
+            if (Number(getComputedStyle(ancestor).opacity) !== 1) return false;
           }
-          // The chip layer ignores pointer input. Enable this box only while
-          // sampling paint order, then restore its original inline style.
-          const style = node.getAttribute('style');
-          try {
-            if (!(node instanceof HTMLElement)) return false;
-            node.style.pointerEvents = 'auto';
-            return [0.05, 0.5, 0.95].every(x => [0.05, 0.5, 0.95].every(y => {
-              const top = document.elementFromPoint(rect.left + rect.width * x, rect.top + rect.height * y);
-              return !!top && node.contains(top);
-            }));
-          } finally {
-            if (style === null) node.removeAttribute('style'); else node.setAttribute('style', style);
-          }
-        }), 'join box must be fully visible in the viewport and uncovered');
-      });
+          return true;
+        }), 'cook picker room code crossfade settled');
+        await check(`PLAT-034 cook picker ${String(count)} phones room-code-top-right-fits ${String(size.width)}`, async () => {
+          assert.ok(await chip.evaluate(node => {
+            const rect = node.getBoundingClientRect();
+            if (!rect.width || !rect.height || rect.left < 0 || rect.top < 0 || rect.right > innerWidth || rect.bottom > innerHeight) return false;
+            for (let ancestor = /** @type {Element | null} */ (node); ancestor; ancestor = ancestor.parentElement) {
+              const css = getComputedStyle(ancestor);
+              if (css.display === 'none' || css.visibility !== 'visible' || Number(css.opacity) !== 1) return false;
+            }
+            // The chip layer ignores pointer input. Enable this box only while
+            // sampling paint order, then restore its original inline style.
+            const style = node.getAttribute('style');
+            try {
+              if (!(node instanceof HTMLElement)) return false;
+              node.style.pointerEvents = 'auto';
+              return [0.05, 0.5, 0.95].every(x => [0.05, 0.5, 0.95].every(y => {
+                const top = document.elementFromPoint(rect.left + rect.width * x, rect.top + rect.height * y);
+                return !!top && node.contains(top);
+              }));
+            } finally {
+              if (style === null) node.removeAttribute('style'); else node.setAttribute('style', style);
+            }
+          }), 'join box must be fully visible in the viewport and uncovered');
+        });
+      } finally {
+        await probeStyle.evaluate(node => node.parentNode?.removeChild(node));
+      }
       await h.shot(`08-cook-picker-${String(count)}-phones-room-code-top-right-fits-tv-${String(size.width)}`);
     }
     await resizeViewport(h.host, tv);
