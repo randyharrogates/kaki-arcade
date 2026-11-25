@@ -233,3 +233,9 @@ Round-9 checks (sequential, each with a 600-second subprocess timeout; `PNPM_CON
 - Perf: `uat/evidence/T-10-tutorial/perf-tutorial/` (8 scripted cooks, leader skip at tick 600, development build, headed Chromium): frames p95 18.0 ms, max 18.8 ms, no long tasks; PERF-001 not assessed. `pnpm perf`: PERF-040 passes for every game.
 - Verify: verify4 passed after the Peek Poker cards were re-rendered for the new `themes.ts` input (pixels unchanged).
 - Review: re-review clean (no must-fix). Follow-ups in T-10b: ring contrast on counters and overlapping board rings, the current-step row offset, the leader hint size, and moving the card tokens out of `themes.ts`. The level texture fallback goes to T-17.
+
+## Retrospective review (2026-11-25)
+
+Opus retrospective review of the tutorial code on main 4f223ad4 (TR-055; D-475): clean, no must-fix. This note's step text predates T-26: the tutorial now has nine lessons and advances when any one cook completes each step. The earlier 're-review clean' line reviewed the four-step version. Should-fixes (conformance across the lessons, leaver mid-lesson, phone outline in the overlap check, shared panel split, duplicate font-size) are carried by T-43.
+
+Review: clean

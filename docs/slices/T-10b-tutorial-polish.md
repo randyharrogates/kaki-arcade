@@ -101,3 +101,9 @@ Integrator: run `games/tabao-rush/host/tutorial.dom.test.ts`,
 rooms finish, and inspect all stills and strips, including labels at pulse peak.
 The existing `uat/evidence/T-10-tutorial/t10b-round2/` belongs to the earlier run
 and does not prove this round. Update shared trackers through integration.
+
+## Retrospective review (2026-11-25)
+
+Opus retrospective review on main 4f223ad4 (TR-055; D-475): clean, no must-fix or should-fix. The ring token, label inset, row alignment, 34 px hint and card tokens match this note; the ring and label sweeps cover the hyphenated names (D-491).
+
+Review: clean
