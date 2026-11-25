@@ -40,7 +40,7 @@ export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:nu
 export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number) {
   if(floorTagPiece(level,tile)){const l=floorTagLayout(level,tile,plaqueTypeLayout(fit).size);return {...l,baseline:l.baseline-PLAQUE_Y,top:l.top-PLAQUE_Y};}
   const layout=plaqueTypeLayout(fit),twoLines=!!NAME_BREAKS[name]||name.includes(' ');
-  let width=layout.width-2*layout.inset;
+  let width=layout.width-(name==='Cucumber'?space[8]:2*layout.inset);
   let x:number=layout.inset;
   let baseline=space[34]-space[13];
   const entry=level.tiles[tile];
@@ -50,7 +50,7 @@ export function plaqueNameLayout(level:Level,tile:number,name:string,fit:number)
   }
   const height=(!twoLines?1:2)*(layout.size+space[13]);
   const top=baseline-layout.size-(!twoLines?0:layout.size+space[13]);
-  return {x,width,baseline,top,height,rightInset:layout.inset,singleLine:false};
+  return {x,width,baseline,top,height,rightInset:name==='Cucumber'?0:layout.inset,singleLine:false};
 }
 /** TR-052: stock uses the free row, or a side badge beside a two-line name. */
 export function pantryStockLayout(level:Level,tile:number,name:string,fit:number){

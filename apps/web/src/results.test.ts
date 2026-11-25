@@ -284,9 +284,9 @@ it.each([
   const scoreNode = nodes(summary).find(node => node.type === 'strong');
   if (valid) {
     const phrases = nodes(scoreNode).filter(node => node.props.class === 'coop-score-phrase');
-    expect(phrases.map(node => node.props.children)).toEqual(['1,240 points', ['·\u00a0', String(stars), ' of 3 stars']]);
+    expect(phrases.map(node => node.props.children)).toEqual(['1,240 points', [String(stars), ' of 3 stars']]);
     const fragment = scoreNode?.props.children as VNode;
-    expect((fragment.props as { children: unknown[] }).children[1]).toBe(' ');
+    expect((fragment.props as { children: unknown[] }).children[1]).toBe(' · ');
     const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
     expect(css).toContain('.winner-score .coop-score-phrase { white-space: nowrap; }');
   } else expect(scoreNode?.props.children).toBe('1,240 points');
