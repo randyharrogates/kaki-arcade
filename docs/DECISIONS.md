@@ -2789,3 +2789,12 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
   - **Options:** keep the 21 inset and grow the header (21 + 76 + 8 + 2 × 44.2 = 193.4 > 175.2, which breaks D-165); shrink the row gap (no token closes 2 px); or fold the 21 inset into the heading's line box.
   - **Choice:** the third. On the start screen the incoming layer's top padding is 0 and the heading line and first grid row are 55 + 21 = 76, so the 21 inset now lives inside the heading line. The header stays 175.2 (D-165) and the heading's content top sits at header +0.5 rather than +11.
   - **Scope:** only the incoming (start) layer. The outgoing crossfade layer keeps its own screen's geometry so nothing jumps mid-fade.
+
+**D-486 amended · 2026-11-25 · Claude, integrator (D-345 standing rule)** (TR-021; D-480, D-484, D-489; T-42) — The T-19 UAT check that restored word ink is visible on a labelled station used a proxy: at least 13 cores of 3×3 opaque native pixels inside the 10 px restoration band. T-42 round 2 measured the real kitchen at D-489's 34 px type and found no station label reaching it (best: Noodles, 1 core), so the check could never pass. Counting 2×2 cores, or capturing at 4K (a 2× upscale of the 1920×1080 backing store, rejected in T-39 round 2), would loosen it.
+- **Options:** keep the proxy and hold TR-021 indefinitely; count smaller cores or upscale (a loosening, rejected); compare against the native reference directly (chosen).
+- **Chosen:** at 1920 with one capture pixel per backing-store pixel, and the existing colour tolerances:
+  - every reference pixel of fully opaque word ink in the band forms the ink set, and every fully opaque outline pixel with zero ink alpha forms the outline set; anti-aliased ink edges are in neither;
+  - a pass needs ≥ 13 ink pixels, ≥ 95% of ink pixels matching the ink colour, ≥ 95% of outline pixels matching the plaque fill, and no seat colour at an ink position;
+  - negative controls must fail: ink scored against the fill ≤ 50%, outline scored against the ink ≤ 50%, and the reference shifted 3 px must not pass.
+- **Reason:** this tests the requirement itself, that the word stays readable over the frame with its outline, on every ink pixel rather than a sample of cores. Rice is kept as the fixture (46 ink pixels offline).
+- **Review:** Opus reviews of T-42 rounds 1–3. Their must-fixes (the 4K probe, outline-set edge pixels, a probe crash on reload) are closed. Validated on capture in the next T-19 UAT on main.
