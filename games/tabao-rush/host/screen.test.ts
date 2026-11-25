@@ -1054,3 +1054,46 @@ it.each([false,true])('TR-035 rejection obstacles track each team pop (versus=%s
   panels.destroy();spy.mockRestore();
 });
 
+
+it.each([false,true].flatMap(versus=>['present','missing-anchors','missing-frame'].map(anchors=>({versus,anchors}))))('TR-034 TR-041 resting extinguisher anchor or main fallback ($versus, $anchors)',async ({versus,anchors})=>{
+  const ctx=new Proxy({measureText:(value:string)=>({width:value.length*8}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {Texture}=await import('pixi.js');
+  const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
+  const frames=new Map(manifest.atlases.flatMap(a=>Object.entries(a.frames).map(([id,frame])=>{const texture=new Texture();texture.source.pixelWidth=frame.rect[2];texture.source.pixelHeight=frame.rect[3];return [id,{frame,texture}] as const;})));
+  assetConfig.override={frames,animations:new Map(),portraits:new Map(),divisor:1,destroy(){}};
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw Error('Fixture');
+  const base=tabaoRush.publicView(state) as View,view={...base,versus,cooks:[]};
+  const stations=view.level.tiles.flatMap((t,tile)=>t.kind==='station'&&t.stationId?[{id:t.stationId,tile}]:[]);
+  const bake=required(frames.values().next().value);frames.set('fixture-bake',bake);
+  assetConfig.override.levelBackgrounds={[view.level.id]:{type:'level-background',set:'fixture-bake',look:'terrazzo',bakedBodies:stations.map(s=>s.id),stationAnchors:'',collisionMap:''}};
+  assetConfig.override.stationAnchors={[view.level.id]:{stations}};
+  const item=required(view.items.find(i=>i.kind==='extinguisher'));if(item.place.kind!=='counter')throw Error('Resting fixture');
+  const tile=item.place.tile,row=Math.floor(tile/view.level.width),camera=versus?(await import('./versus-model')).versusProjectY:projectY;
+  if(anchors==='missing-anchors'){const crate=required(frames.get('station-ingredient-crate'));frames.set('station-ingredient-crate',{...crate,frame:{...crate.frame,anchors:{}}});}
+  if(anchors==='missing-frame')frames.delete('station-ingredient-crate');
+  const {createScreen}=await import('./screen');
+  const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
+  const packed=required(frames.get('item-extinguisher'));
+  const sprite=required(stage.children.find(s=>s.visible&&(s as Pixi.Sprite).texture===packed.texture));
+  const fit=Math.min(89/packed.frame.rect[2],55/packed.frame.rect[3]);
+  if(anchors!=='present'){
+    expect(sprite.x).toBeCloseTo(projectX(tile%view.level.width+0.5,view.level.width)+13-packed.frame.rect[2]*fit/2);
+    expect(sprite.y).toBeCloseTo(camera(row+0.5,view.level.height)-34-packed.frame.rect[3]*fit/2);
+    screen?.destroy();return;
+  }
+  const crate=required(frames.get('station-ingredient-crate'));
+  const anchor=required(crate.frame.anchors.item),root=required(crate.frame.anchors.root);
+  expect(sprite.x).toBeCloseTo(projectX(tile%view.level.width+0.5,view.level.width)+anchor[0]-root[0]+(packed.frame.trim[0]-packed.frame.anchor[0])*fit);
+  expect(sprite.y).toBeCloseTo(camera(row+0.5,view.level.height)+anchor[1]-root[1]+(packed.frame.trim[1]-packed.frame.anchor[1])*fit);
+  const {targetPlaque}=await import('./target-geometry'),{plaqueDepth,cookDepth}=await import('./cook-drawing');
+  const plaque=required(targetPlaque(view.level,tile,versus)),top=camera(row,view.level.height)+plaque.top;
+  const bottom=sprite.y+packed.frame.rect[3]*fit;
+  const covered=Math.max(0,Math.min(bottom,top+plaque.height)-Math.max(sprite.y,top));
+  expect(covered/(packed.frame.rect[3]*fit)).toBeLessThanOrEqual(0.13);
+  expect(sprite.zIndex).toBeLessThan(plaqueDepth(row,view.level.height,camera(0,view.level.height)-projectY(0,view.level.height)));
+  expect(sprite.zIndex).toBeLessThan(cookDepth(camera(row+1,view.level.height),0));
+  screen?.destroy();
+});

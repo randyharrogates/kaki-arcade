@@ -242,7 +242,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     }
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
       const item=view.items[itemIndex];if(!item||isSabo(item.id))continue;
-      let x:number,y:number,controlled=false,releaseHeight=0,heldScale=1,centre=0,flightKey=0;
+      let x:number,y:number,controlled=false,sourceAnchor=false,releaseHeight=0,heldScale=1,centre=0,flightKey=0;
       if (item.place.kind==='held') {
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index]; if (!cook) continue;
@@ -291,9 +291,18 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
               heldTops[thrower]=Math.min(heldTops[thrower] ?? Infinity,flightBadgeTop(item,badgeX,handHeight,heldScale,centre,model.left,model.right,model.top));
           }
         }
-      } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=space[13];y-=space[34];} }
+      } else {
+        x=worldX(item.place.tile%view.level.width+0.5);y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);
+        if(item.place.kind==='counter'){
+          if(item.kind==='extinguisher'&&item.place.tile===view.level.extinguisherTile){
+            // Match station strips: the item's source anchor meets the crate's item socket.
+            const frame=stationFrames.get('ingredient-crate')?.frame,anchor=frame?.anchors.item,root=frame?.anchors.root;
+            if(anchor&&root){x+=anchor[0]-root[0];y+=anchor[1]-root[1];sourceAnchor=true;}else{x+=space[13];y-=space[34];}
+          }else{x+=space[13];y-=space[34];}
+        }
+      }
       const begin=pool.used;
-      drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held',item.place.kind==='flight'?flightScale(heldScale,poseBuffer.release):1);
+      drawItem(item,x,y,controlled,item.place.kind==='counter',item.place.kind==='held',item.place.kind==='flight'?flightScale(heldScale,poseBuffer.release):1,sourceAnchor);
       if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n)n.observedItem=item.id;}
       if(item.place.kind==='counter')for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n)setDepth(n,counterDepth(Math.floor(item.place.tile/view.level.width),view.level.height)+(view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0)*10+0.5+(i-begin)/10000);}
       if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node){const fit=flightScale(heldScale,poseBuffer.release);setDepth(node,flightKey+(i-begin)/10000);trackFlight(item,node,(node.x-x)/fit,(node.y-y)/fit,releaseHeight,false,heldScale,centre,(i-begin)/10000,fit);}}
@@ -313,10 +322,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       for(let j=begin;j<pool.used;j++){const node=pool.entries[j],entry=saboNodes.take();if(!node||!entry)continue;entry.node=node;entry.flight=flight;entry.x=node.x-x;entry.y=node.y-y;setDepth(node,19999);}
     }
   }
-  function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean,held=false,flightFit=1){
+  function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean,held=false,flightFit=1,stationAnchor=false){
     const model=itemModels(item);
     const fit=counter||held?Math.min(itemBox.width/Math.max(1,model.right-model.left),(held?itemBox.heldHeight:itemBox.height)/Math.max(1,model.bottom-model.top)):flightFit;
-    if(counter){x-=(model.left+model.right)*fit/2;y-=(model.top+model.bottom)*fit/2;}
+    if(counter&&!stationAnchor){x-=(model.left+model.right)*fit/2;y-=(model.top+model.bottom)*fit/2;}
     for(let i=0;i<model.used;i++){const draw=model.draws[i];if(draw){const node=place(draw.packed,x+draw.x*fit,y+draw.y*fit,undefined,draw.scale*fit,undefined,controlled,item.id*(ITEM_DRAW_CAP+1)+i+1);if(node)setDepth(node,y*10+i/10000);}}
   }
   let publishedCards=-1,publishedOverflow=-1;

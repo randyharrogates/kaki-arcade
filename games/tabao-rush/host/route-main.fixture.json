@@ -1,0 +1,871 @@
+[
+  {
+    "versus": false,
+    "dish": "chicken-rice",
+    "layout": [
+      {
+        "word": "Cook rice",
+        "operation": "rice",
+        "lines": [
+          "Cook",
+          "rice"
+        ],
+        "width": 90.078125,
+        "icons": false,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 103.078125
+      },
+      {
+        "word": "Chop chicken, cucumber",
+        "operation": "chop",
+        "lines": [
+          "Chop chicken,",
+          "cucumber"
+        ],
+        "width": 226.046875,
+        "icons": false,
+        "x": 139.255859375,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 370.302734375
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 8,
+        "y": 123,
+        "row": 1,
+        "height": 55,
+        "arrowX": 140.109375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 176.287109375,
+        "y": 123,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": false,
+    "dish": "char-kway-teow",
+    "layout": [
+      {
+        "word": "Chop kway teow",
+        "operation": "chop",
+        "lines": [
+          "Chop",
+          "kway teow"
+        ],
+        "width": 171.125,
+        "icons": false,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 184.125
+      },
+      {
+        "word": "Wok kway teow",
+        "operation": "wok",
+        "lines": [
+          "Wok",
+          "kway teow"
+        ],
+        "width": 171.125,
+        "icons": false,
+        "x": 220.302734375,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 396.427734375
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 8,
+        "y": 123,
+        "row": 1,
+        "height": 55,
+        "arrowX": 140.109375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 176.287109375,
+        "y": 123,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": false,
+    "dish": "satay",
+    "layout": [
+      {
+        "word": "Chop satay",
+        "operation": "chop",
+        "lines": [
+          "Chop",
+          "satay"
+        ],
+        "width": 133.75,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 146.75
+      },
+      {
+        "word": "Grill satay",
+        "operation": "grill",
+        "lines": [
+          "Grill satay"
+        ],
+        "width": 206.421875,
+        "icons": true,
+        "x": 182.927734375,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 394.349609375
+      },
+      {
+        "word": "Chop cucumber",
+        "operation": "chop",
+        "lines": [
+          "Chop",
+          "cucumber"
+        ],
+        "width": 159.015625,
+        "icons": false,
+        "x": 8,
+        "y": 123,
+        "row": 1,
+        "height": 89,
+        "arrowX": 172.015625
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 85.109375,
+        "icons": false,
+        "x": 208.193359375,
+        "y": 123,
+        "row": 1,
+        "height": 89,
+        "arrowX": 298.302734375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 91.515625,
+        "icons": false,
+        "x": 334.48046875,
+        "y": 123,
+        "row": 1,
+        "height": 89
+      }
+    ]
+  },
+  {
+    "versus": false,
+    "dish": "laksa",
+    "layout": [
+      {
+        "word": "Soup broth, noodles",
+        "operation": "pot",
+        "lines": [
+          "Soup broth, noodles"
+        ],
+        "width": 357.578125,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 370.578125
+      },
+      {
+        "word": "Plate · bowl",
+        "operation": "plating",
+        "lines": [
+          "Plate",
+          "· bowl"
+        ],
+        "width": 169.359375,
+        "icons": true,
+        "x": 8,
+        "y": 89,
+        "row": 1,
+        "height": 89,
+        "arrowX": 182.359375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 218.537109375,
+        "y": 89,
+        "row": 1,
+        "height": 89
+      }
+    ]
+  },
+  {
+    "versus": false,
+    "dish": "rojak",
+    "layout": [
+      {
+        "word": "Chop pineapple, turnip, cucumber",
+        "operation": "chop",
+        "lines": [
+          "Chop pineapple,",
+          "turnip, cucumber"
+        ],
+        "width": 314.40625,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 327.40625
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 8,
+        "y": 123,
+        "row": 1,
+        "height": 89,
+        "arrowX": 140.109375
+      },
+      {
+        "word": "Plate: mix",
+        "operation": "mix",
+        "lines": [
+          "Plate:",
+          "mix"
+        ],
+        "width": 94.5625,
+        "icons": false,
+        "x": 176.287109375,
+        "y": 123,
+        "row": 1,
+        "height": 89,
+        "arrowX": 275.849609375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 91.515625,
+        "icons": false,
+        "x": 312.02734375,
+        "y": 123,
+        "row": 1,
+        "height": 89
+      }
+    ]
+  },
+  {
+    "versus": false,
+    "dish": "kaya-toast",
+    "layout": [
+      {
+        "word": "Grill bread",
+        "operation": "grill",
+        "lines": [
+          "Grill",
+          "bread"
+        ],
+        "width": 136.21875,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 149.21875
+      },
+      {
+        "word": "Drinks · cup",
+        "operation": "drinks",
+        "lines": [
+          "Drinks",
+          "· cup"
+        ],
+        "width": 155.390625,
+        "icons": true,
+        "x": 185.396484375,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 345.787109375
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 8,
+        "y": 123,
+        "row": 1,
+        "height": 89,
+        "arrowX": 140.109375
+      },
+      {
+        "word": "Plate: spread",
+        "operation": "spread",
+        "lines": [
+          "Plate:",
+          "spread"
+        ],
+        "width": 109.421875,
+        "icons": false,
+        "x": 176.287109375,
+        "y": 123,
+        "row": 1,
+        "height": 89,
+        "arrowX": 290.708984375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 91.515625,
+        "icons": false,
+        "x": 326.88671875,
+        "y": 123,
+        "row": 1,
+        "height": 89
+      }
+    ]
+  },
+  {
+    "versus": false,
+    "dish": "kopi-teh",
+    "layout": [
+      {
+        "word": "Drinks · cup",
+        "operation": "drinks",
+        "lines": [
+          "Drinks · cup"
+        ],
+        "width": 262.515625,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 275.515625
+      },
+      {
+        "word": "Plate · cup",
+        "operation": "plating",
+        "lines": [
+          "Plate · cup"
+        ],
+        "width": 234.234375,
+        "icons": true,
+        "x": 8,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 247.234375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 283.412109375,
+        "y": 89,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": true,
+    "dish": "chicken-rice",
+    "layout": [
+      {
+        "word": "Cook rice",
+        "operation": "rice",
+        "lines": [
+          "Cook rice"
+        ],
+        "width": 154.65625,
+        "icons": false,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 167.65625
+      },
+      {
+        "word": "Chop chicken, cucumber",
+        "operation": "chop",
+        "lines": [
+          "Chop chicken, cucumber"
+        ],
+        "width": 384.515625,
+        "icons": false,
+        "x": 203.833984375,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 593.349609375
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 8,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 140.109375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 176.287109375,
+        "y": 89,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": true,
+    "dish": "char-kway-teow",
+    "layout": [
+      {
+        "word": "Chop kway teow",
+        "operation": "chop",
+        "lines": [
+          "Chop kway teow"
+        ],
+        "width": 304.328125,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 317.328125
+      },
+      {
+        "word": "Wok kway teow",
+        "operation": "wok",
+        "lines": [
+          "Wok kway teow"
+        ],
+        "width": 295.140625,
+        "icons": true,
+        "x": 8,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 308.140625
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 344.318359375,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 476.427734375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 512.60546875,
+        "y": 89,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": true,
+    "dish": "satay",
+    "layout": [
+      {
+        "word": "Chop satay",
+        "operation": "chop",
+        "lines": [
+          "Chop satay"
+        ],
+        "width": 219.734375,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 232.734375
+      },
+      {
+        "word": "Grill satay",
+        "operation": "grill",
+        "lines": [
+          "Grill satay"
+        ],
+        "width": 206.421875,
+        "icons": true,
+        "x": 268.912109375,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 480.333984375
+      },
+      {
+        "word": "Chop cucumber",
+        "operation": "chop",
+        "lines": [
+          "Chop cucumber"
+        ],
+        "width": 292.21875,
+        "icons": true,
+        "x": 8,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 305.21875
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 341.396484375,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 473.505859375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 509.68359375,
+        "y": 89,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": true,
+    "dish": "laksa",
+    "layout": [
+      {
+        "word": "Soup broth, noodles",
+        "operation": "pot",
+        "lines": [
+          "Soup broth,",
+          "noodles"
+        ],
+        "width": 230.125,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 243.125
+      },
+      {
+        "word": "Plate · bowl",
+        "operation": "plating",
+        "lines": [
+          "Plate",
+          "· bowl"
+        ],
+        "width": 169.359375,
+        "icons": true,
+        "x": 279.302734375,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 453.662109375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 489.83984375,
+        "y": 34,
+        "row": 0,
+        "height": 89
+      }
+    ]
+  },
+  {
+    "versus": true,
+    "dish": "rojak",
+    "layout": [
+      {
+        "word": "Chop pineapple, turnip, cucumber",
+        "operation": "chop",
+        "lines": [
+          "Chop pineapple, turnip, cucumber"
+        ],
+        "width": 571.046875,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 584.046875
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 8,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 140.109375
+      },
+      {
+        "word": "Plate: mix",
+        "operation": "mix",
+        "lines": [
+          "Plate: mix"
+        ],
+        "width": 204.046875,
+        "icons": true,
+        "x": 176.287109375,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 385.333984375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 421.51171875,
+        "y": 89,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": true,
+    "dish": "kaya-toast",
+    "layout": [
+      {
+        "word": "Grill bread",
+        "operation": "grill",
+        "lines": [
+          "Grill bread"
+        ],
+        "width": 214.109375,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 227.109375
+      },
+      {
+        "word": "Drinks · cup",
+        "operation": "drinks",
+        "lines": [
+          "Drinks · cup"
+        ],
+        "width": 262.515625,
+        "icons": true,
+        "x": 263.287109375,
+        "y": 34,
+        "row": 0,
+        "height": 55,
+        "arrowX": 530.802734375
+      },
+      {
+        "word": "Plate",
+        "operation": "plating",
+        "lines": [
+          "Plate"
+        ],
+        "width": 127.109375,
+        "icons": true,
+        "x": 8,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 140.109375
+      },
+      {
+        "word": "Plate: spread",
+        "operation": "spread",
+        "lines": [
+          "Plate: spread"
+        ],
+        "width": 245.4375,
+        "icons": true,
+        "x": 176.287109375,
+        "y": 89,
+        "row": 1,
+        "height": 55,
+        "arrowX": 426.724609375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 462.90234375,
+        "y": 89,
+        "row": 1,
+        "height": 55
+      }
+    ]
+  },
+  {
+    "versus": true,
+    "dish": "kopi-teh",
+    "layout": [
+      {
+        "word": "Drinks · cup",
+        "operation": "drinks",
+        "lines": [
+          "Drinks · cup"
+        ],
+        "width": 262.515625,
+        "icons": true,
+        "x": 8,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 275.515625
+      },
+      {
+        "word": "Plate · cup",
+        "operation": "plating",
+        "lines": [
+          "Plate",
+          "· cup"
+        ],
+        "width": 149.671875,
+        "icons": true,
+        "x": 311.693359375,
+        "y": 34,
+        "row": 0,
+        "height": 89,
+        "arrowX": 466.365234375
+      },
+      {
+        "word": "Serve",
+        "operation": "serving",
+        "lines": [
+          "Serve"
+        ],
+        "width": 133.515625,
+        "icons": true,
+        "x": 502.54296875,
+        "y": 34,
+        "row": 0,
+        "height": 89
+      }
+    ]
+  }
+]
