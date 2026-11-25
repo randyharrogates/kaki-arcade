@@ -1,3 +1,5 @@
+import {compareRestoredInk} from '../../tools/uat/restored-ink';
+import {THEMES} from '../../packages/ui/src/themes';
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -12,7 +14,7 @@ import {waitForRoundEnd} from '../../tools/uat/round-end';
 import {readyPhones,enterLevelPlay} from '../../tools/uat/cook-picker';
 import {tvAction,remoteStep} from '../../tools/uat/tv-select';
 import {acceptanceLane,acceptanceBracket} from '../../games/tabao-rush/host/acceptance-geometry';
-import {PLAYER_COLOURS,SEAT_NUMERAL} from '../../packages/ui/src/colour';
+import {ON_COLOUR,PLAYER_COLOURS,SEAT_NUMERAL} from '../../packages/ui/src/colour';
 import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
 import {targetRect,targetPlaque,targetPixels,TARGET_RESTORE_BAND} from '../../games/tabao-rush/host/target-highlight';
 import {stationLabel} from '../../games/tabao-rush/src/rules/route';
@@ -28,7 +30,7 @@ import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
  * --phones 8 permits four-phone rounds and the final eight-phone corridor round.
  * Reuse paired rooms through the TV picker; fresh rooms isolate crew changes and saved stars.
  * @typedef {import('../../tools/uat/harness').Harness} Harness
- * @typedef {{tick:number,item:View['items'][number]|undefined,position:{y:number,visible:boolean}|undefined}} FlightFrame
+ * @typedef {{now:number,tick:number,item:View['items'][number]|undefined,position:{y:number,visible:boolean}|undefined}} FlightFrame
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model').View} View
  * @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} SpriteObservation
@@ -327,40 +329,55 @@ export default async function coverage(h) {
     },{data:png.toString('base64'),samples,clipWidth:clip.width});
     edgeCounts.forEach((count,index)=>{h.note(`${name}: seat ${String(index+1)} native canvas edge pixels`,count);});
     await check(`${name}: plaque crop contains every seat colour at its exported frame edge`,()=>{assert.ok(edgeCounts.length&&edgeCounts.every(n=>n>=13),JSON.stringify(edgeCounts));});
-    if(pixels&&plaque){const ink=await h.host.evaluate(async({data,path,level,tile,geometry,band,word,plaque,clipWidth,scale,offsetX,offsetY,cssScale,nativeX,nativeY})=>{
-      // D-486: only fixture cores in the restoration band exercise restored ink.
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked text API.
-      const {stationPlaqueText}=/** @type {typeof import('../../games/tabao-rush/host/text')} */ (/** @type {unknown} */ (await import(path)));
-      const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
-      const pixelScale=image.width/clipWidth;
-      // Mirror preparation at source resolution, kitchen fit, then CSS display scale.
-      // Rasterising vector text directly at 4K invents cores absent from the prepared texture.
-      const glyph=document.createElement('canvas');glyph.width=geometry.width;glyph.height=geometry.height;
-      const gc=glyph.getContext('2d');if(!gc)throw Error('No glyph preparation');
-      gc.fillStyle='white';stationPlaqueText(gc,level,tile,word,geometry.textTop,geometry.fit);
-      const native=document.createElement('canvas');native.width=1920;native.height=1080;
-      const nc=native.getContext('2d');if(!nc)throw Error('No native glyph reader');
-      nc.setTransform(scale/cssScale,0,0,scale/cssScale,nativeX,nativeY);nc.drawImage(glyph,0,0);
-      const reference=document.createElement('canvas');reference.width=image.width;reference.height=image.height;
-      const rc=reference.getContext('2d');if(!rc)throw Error('No glyph reader');
-      rc.setTransform(cssScale*pixelScale,0,0,cssScale*pixelScale,(offsetX-nativeX*cssScale)*pixelScale,(offsetY-nativeY*cssScale)*pixelScale);
-      rc.drawImage(native,0,0);
-      const alpha=rc.getImageData(0,0,image.width,image.height).data;
-      const output=document.createElement('canvas');output.width=image.width;output.height=image.height;
-      const ctx=output.getContext('2d');if(!ctx)throw Error('No ink reader');ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,output.width,output.height).data;
-      let sampled=0,light=0;
-      for(let sy=1;sy<image.height-1;sy++)for(let sx=1;sx<image.width-1;sx++){
-        const x=((sx+.5)/pixelScale-offsetX)/scale,y=((sy+.5)/pixelScale-offsetY)/scale;
-        if(x<0||x>=geometry.width||y<0||y>=plaque.height)continue;
-        if(x>=band&&x<geometry.width-band&&y>=band&&y<plaque.height-band)continue;
-        const at=(sy*image.width+sx)*4;
-        // Select opaque cores in the final screenshot grid, allowing the renderer's filtering at edges.
-        if(![-1,0,1].every(dx=>[-1,0,1].every(dy=>alpha[((sy+dy)*image.width+sx+dx)*4+3]===255)))continue;
-        sampled++;if([0,1,2].every(i=>(pixels[at+i]??0)>=230))light++;
-      }
-      return {sampled,light};
-    },{data:png.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,level:v.level,tile,geometry:fixturePlaqueReference(v.level,tile,stationLabel(v.level,tile),!!v.versus),band:TARGET_RESTORE_BAND,word:stationLabel(v.level,tile),plaque,clipWidth:clip.width,scale:scale*canvas.width/1920,offsetX:canvas.x+ring.x*canvas.width/1920-clip.x,offsetY:canvas.y+ring.y*canvas.height/1080-clip.y,cssScale:canvas.width/1920,nativeX:ring.x,nativeY:ring.y});
-    await check(`${name}: restored glyph cores stay light in the frame band`,()=>{assert.ok(ink.sampled>=13,JSON.stringify(ink));assert.equal(ink.light,ink.sampled,JSON.stringify(ink));});}
+    if(pixels&&plaque){
+      // One screenshot pixel per native backing-store pixel; never upscale evidence.
+      assert.equal(viewport.width,1920);assert.equal(viewport.height,1080);
+      assert.equal(canvas.width,1920);assert.equal(canvas.height,1080);
+      const capture=await h.host.screenshot({type:'png'});
+      const samples=await h.host.evaluate(async({data,path,setPath,level,tile,geometry,band,word,scale,nativeX,nativeY})=>{
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked text API.
+        const {stationPlaqueText}=/** @type {typeof import('../../games/tabao-rush/host/text')} */ (/** @type {unknown} */ (await import(path)));
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked pure set API.
+        const {restoredInkSet}=/** @type {typeof import('../../tools/uat/restored-ink')} */ (/** @type {unknown} */ (await import(setPath)));
+        const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
+        if(image.width!==1920||image.height!==1080)throw Error('Native capture must be 1920×1080');
+        const output=document.createElement('canvas');output.width=1920;output.height=1080;
+        const oc=output.getContext('2d');if(!oc)throw Error('No capture reader');oc.drawImage(image,0,0);
+        const actual=oc.getImageData(0,0,1920,1080).data;
+        const masks=[false,true].map(outline=>{
+          const glyph=document.createElement('canvas');glyph.width=geometry.width;glyph.height=geometry.height;
+          const gc=glyph.getContext('2d');if(!gc)throw Error('No glyph preparation');
+          gc.fillStyle='white';
+          if(outline){gc.strokeStyle='white';gc.lineWidth=5;gc.lineJoin='round';gc.fillText=(word,x,y,maxWidth)=>{gc.strokeText(word,x,y,maxWidth);};}
+          stationPlaqueText(gc,level,tile,word,geometry.textTop,geometry.fit);
+          const native=document.createElement('canvas');native.width=1920;native.height=1080;
+          const nc=native.getContext('2d');if(!nc)throw Error('No native reference reader');
+          nc.setTransform(scale,0,0,scale,nativeX,nativeY);nc.drawImage(glyph,0,0);
+          return nc.getImageData(0,0,1920,1080).data;
+        });
+        const ink=[],outline=[],shiftedInk=[],shiftedOutline=[];
+        for(let y=0;y<1080;y++)for(let x=0;x<1920;x++){
+          const tx=(x+.5-nativeX)/scale,ty=(y+.5-nativeY)/scale;
+          if(tx<0||tx>=geometry.width||ty<0||ty>=geometry.height)continue;
+          if(tx>=band&&tx<geometry.width-band&&ty>=band&&ty<geometry.height-band)continue;
+          const at=(y*1920+x)*4,pixel=Array.from(actual.slice(at,at+3));
+          const set=restoredInkSet(masks[0]?.[at+3]??0,masks[1]?.[at+3]??0);
+          const shifted=x+3<1920?Array.from(actual.slice(at+12,at+15)):[-255,-255,-255];
+          if(set==='ink'){ink.push(pixel);shiftedInk.push(shifted);}
+          else if(set==='outline'){outline.push(pixel);shiftedOutline.push(shifted);}
+        }
+        return {ink,outline,shiftedInk,shiftedOutline};
+      },{data:capture.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,setPath:`/@fs${new URL('../../tools/uat/restored-ink.ts',import.meta.url).pathname}`,level:v.level,tile,geometry:fixturePlaqueReference(v.level,tile,stationLabel(v.level,tile),!!v.versus),band:TARGET_RESTORE_BAND,word:stationLabel(v.level,tile),scale,nativeX:canvas.x+ring.x,nativeY:canvas.y+ring.y});
+      const rgb=/** @param {string} colour */ colour=>[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16));
+      const ink=compareRestoredInk(samples,rgb(ON_COLOUR),rgb(THEMES.console.chip.fill),targeting.map(c=>{const player=v.players.find(p=>p.id===c.id),token=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(token);return rgb(token.colour);}));
+      for(const [key,value] of Object.entries(ink))if(typeof value==='number')h.note(`${name}: restored native ${key}`,value);
+      await check(`${name}: restored native ink and outline match reference`,()=>{assert.ok(ink.pass,JSON.stringify(ink));});
+      const shifted=compareRestoredInk({ink:samples.shiftedInk,outline:samples.shiftedOutline},rgb(ON_COLOUR),rgb(THEMES.console.chip.fill),[]);
+      h.note(`${name}: reference shifted 3 native px horizontal pass`,Number(shifted.pass));
+      await check(`${name}: ink against plaque fill negative control <= 50%`,()=>{assert.ok(ink.inkAgainstFillFraction<=.5,JSON.stringify(ink));});
+      await check(`${name}: outline against ink negative control <= 50%`,()=>{assert.ok(ink.outlineAgainstInkFraction<=.5,JSON.stringify(ink));});
+      await check(`${name}: reference shifted 3 native px horizontal fails`,()=>{assert.equal(shifted.pass,false,JSON.stringify(shifted));});
+    }
     const enlarged=await h.host.evaluate(async data=>{const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();const c=document.createElement('canvas');c.width=image.width*3;c.height=image.height*3;const ctx=c.getContext('2d');if(!ctx)throw Error('No crop context');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];},png.toString('base64'));
     assert.ok(enlarged);await writeFile(join(h.evidence,`${name}-3x.png`),Buffer.from(enlarged,'base64'));
   }
@@ -451,7 +468,7 @@ export default async function coverage(h) {
     await boot(2);await visit(crate(await view(h.host),'chicken'));const v=await view(h.host),c=cook(v),item=held(v);assert.ok(item);
     // docs/games/tabao-rush.md:112–113 (next step), :124 (Bin takes food). Raw chicken goes to Chop or Bin.
     const expected=v.stations.filter(s=>['chop','bin'].includes(s.type)).map(s=>s.tile).sort((a,b)=>a-b);
-    const holder=v.cooks[v.cooks.indexOf(c)],player=v.players.find(p=>p.id===holder?.id),token=PLAYER_COLOURS.find(t=>t.token===player?.colour);assert.ok(token);
+    const holder=v.cooks.find(holder=>holder.id===c.id),player=v.players.find(p=>p.id===holder?.id),token=PLAYER_COLOURS.find(t=>t.token===player?.colour);assert.ok(token);
     const glows=(await observe(h.host)).glows.filter(g=>g.cook===c.id&&g.visible&&g.alpha>0);
     await check('Exactly accepting stations glow',()=>{assert.ok(expected.length);assert.deepEqual(glows.map(g=>g.tile).sort((a,b)=>a-b),expected);});
     await check('Numbered acceptance discs preserve their prepainted colours',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===0xffffff)); });await evidence(h,'held-item-acceptance-glows');
@@ -515,7 +532,18 @@ export default async function coverage(h) {
   await scenario('7 TR-054/DATA-002 earn a star then reload host',async()=>{
     // One active cook avoids crew scaling; the harness remains capable of four/eight phones.
     await boot(0,1,true);const threshold=LEVELS[0]?.soloThresholds[0];assert.ok(threshold);while(((await view(h.host)).kitchens[0]?.score ?? 0)<threshold)await dish();
-    await waitForRoundEnd(h.host,phones,()=>view(h.host),240000);
+    await waitForRoundEnd(h.host,phones,()=>view(h.host),240000,sample=>{
+      h.note('Round completion game seconds per real second',sample.gameSecondsPerRealSecond);
+      h.note('Round completion longest host frame gap ms',sample.document?.longestFrameGapMs ?? -1);
+      h.note('Round completion long-task count',sample.document?.longTaskCount ?? -1);
+      h.note('Round completion frame gaps over 50 ms',sample.document?.framesOver50ms ?? -1);
+      h.note(`Round completion count source: ${sample.document?.countSource ?? 'absent'}`,1);
+      h.note('Round completion realSeconds',sample.realSeconds);
+      h.note('Round completion tick',sample.tick);
+      h.note('Round completion remaining',sample.remaining);
+      h.note(`Round completion visibility: ${sample.document?.visibility ?? 'absent'}`,1);
+      h.note('Round completion browserNow',sample.document?.browserNow ?? -1);
+    });
     const earned=(await view(h.host)).kitchens[0]?.stars;assert.ok(earned&&earned>=1);await h.shot('earned-stars-results');const leader=phones[0];assert.ok(leader);await tvAction(h,leader,'Play again');
     const stars=h.host.locator('.tr-level-card').first().locator('.tr-level-stars');await h.until(async()=>await stars.getAttribute('aria-label')===`${String(earned)} of 3 stars`,{label:'Earned Results stars appear on level card',timeoutMs:10000});const saved=await stars.getAttribute('aria-label');
     await check('Earned at least one star in level select',()=> { assert.match(saved ?? '',/^[1-3] of 3 stars$/); });await h.shot('stars-level-select');
@@ -562,24 +590,19 @@ export default async function coverage(h) {
         const target=/** @type {{__trView:View,__trObserve:()=>Observation}} */ (/** @type {unknown} */ (root));
         const samples=/** @type {FlightFrame[]} */ ([]);
         let request=0;
-        function sample(){const snapshot=target.__trView;const sprite=target.__trObserve().sprites.find(s=>s.item===id);
-          samples.push({tick:snapshot.tick,item:snapshot.items.find(i=>i.id===id),position:sprite?{y:sprite.y,visible:sprite.visible}:undefined});
+        function sample(){const snapshot=target.__trView;const item=snapshot.items.find(i=>i.id===id);
+          const sprite=item?.place.kind==='flight'?target.__trObserve().sprites.find(s=>s.item===id):undefined;
+          samples.push({now:performance.now(),tick:snapshot.tick,item,position:sprite?{y:sprite.y,visible:sprite.visible}:undefined});
           request=requestAnimationFrame(sample);
         }
         request=requestAnimationFrame(sample);
         Reflect.set(window,'t39FlightSamples',()=>{cancelAnimationFrame(request);return samples;});
       },id);
       try{
-        await h.frameStrip(`throw-${chopped?'chopped':'raw'}-live`,h.host,{frames:12,everyMs:50,checkFrame:async index=>{
-          if(index===1){
-            await press(h,p,'triangle',async()=>((await observe(h.host)).acks[`${cook(await view(h.host)).id}:triangle`]??0)>beforeAck);
-            pressTick=(await view(h.host)).tick;
-          }
-          stripTicks.push((await view(h.host)).tick);
-        }});
-        await check('Throw strip includes frames after acknowledged Triangle',()=>{assert.ok(pressTick>=0);assert.ok(stripTicks.some(tick=>tick>pressTick),'Registered strip frames advance beyond the acknowledged press tick');});
+        await press(h,p,'triangle',async()=>((await observe(h.host)).acks[`${cook(await view(h.host)).id}:triangle`]??0)>beforeAck);
+        pressTick=(await view(h.host)).tick;
         await h.until(async()=>!held(await view(h.host))&&!(await view(h.host)).items.some(i=>i.id===id&&i.place.kind==='flight'),{label:'Throw flight completed',timeoutMs:1500});
-      }finally{frames.push(...await h.host.evaluate(()=>{const reader=/** @type {{t39FlightSamples:()=>FlightFrame[]}} */ (/** @type {unknown} */ (window));const result=reader.t39FlightSamples();Reflect.deleteProperty(window,'t39FlightSamples');return result;}));h.note('Throw acknowledged press tick',pressTick);for(const [index,tick] of stripTicks.entries())h.note(`Throw strip frame ${String(index+1)} tick`,tick);await writeFile(join(h.evidence,`throw-${chopped?'chopped':'raw'}-samples.json`),JSON.stringify(frames,null,2));}
+      }finally{frames.push(...await h.host.evaluate(()=>{const reader=/** @type {{t39FlightSamples:()=>FlightFrame[]}} */ (/** @type {unknown} */ (window));const result=reader.t39FlightSamples();Reflect.deleteProperty(window,'t39FlightSamples');return result;}));h.note('Throw acknowledged press tick',pressTick);await writeFile(join(h.evidence,`throw-${chopped?'chopped':'raw'}-samples.json`),JSON.stringify(frames,null,2));}
       // The sampled live renderer positions prove the arc; capture the resulting catch separately.
       await check('Throw aims approximately four tiles away',()=>{const flight=frames.map(f=>f.item).find(i=>i!==undefined&&i.id===id&&i.place.kind==='flight');assert.ok(flight?.place.kind==='flight');const distance=Math.hypot(flight.place.end.x-flight.place.start.x,flight.place.end.y-flight.place.start.y);assert.ok(distance>=3.5&&distance<=4.1,`Throw range ${String(distance)}`);});
       await check('Actual drawn flight rises above its straight-line chord',()=>{
@@ -588,6 +611,18 @@ export default async function coverage(h) {
         assert.ok(flying.some(f=>f.y<first.y+(last.y-first.y)*(f.tick-first.tick)/(last.tick-first.tick)-5),'Rendered flight must curve above a linear path');
       });
       await check('Teammate catches the same raw/chopped item',async()=>{await h.until(async()=>held(await view(h.host),2)?.id===id,{label:'Teammate catches thrown ingredient',timeoutMs:3000});assert.equal(held(await view(h.host),2)?.kind,chopped?'chopped':'raw');});await evidence(h,`caught-${chopped?'chopped':'raw'}`);
+      // A separate return throw supplies visual evidence without stalling arc samples.
+      const receiver=phones[1];assert.ok(receiver);
+      await stick(receiver,-0.2,0,async()=>h.until(async()=>cook(await view(h.host),2).facing===4,{label:'Receiver faces thrower west',timeoutMs:3000}));
+      const returnAck=(await observe(h.host)).acks[`${cook(await view(h.host),2).id}:triangle`]??0;
+      await h.step('TR-009 visual strip (separate throw; arc assertions use an unscreenshotted throw)',async()=>{
+      await h.frameStrip(`TR-009-${chopped?'chopped':'raw'}-visual-strip-separate-throw-arc-assertions-use-an-unscreenshotted-throw`,h.host,{frames:12,everyMs:50,checkFrame:async index=>{
+        if(index===1){await press(h,receiver,'triangle',async()=>((await observe(h.host)).acks[`${cook(await view(h.host),2).id}:triangle`]??0)>returnAck);pressTick=(await view(h.host)).tick;}
+        stripTicks.push((await view(h.host)).tick);
+      }});
+      });
+      await check('Throw strip includes frames after acknowledged Triangle',()=>{assert.ok(pressTick>=0);assert.ok(stripTicks.some(tick=>tick>pressTick),'Registered strip frames advance beyond the acknowledged press tick');});
+      for(const [index,tick] of stripTicks.entries())h.note(`Throw strip frame ${String(index+1)} tick`,tick);
   },300000);
   await scenario('9b TR-009 uncaught ingredient lands and can be picked up',async()=>{
     await boot(0,1);let v=await view(h.host);await visit(crate(v,'chicken'));v=await view(h.host);const w=v.level.width;
@@ -654,7 +689,6 @@ export default async function coverage(h) {
     const v=await highlightView(h.host),tile=cook(v).targetTile;assert.ok(tile!==null);
     assert.equal(v.cooks.filter(c=>c.targetTile===tile).length,count);
     await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`);
-    await resizeViewport(h.host,{width:1920,height:1080});
     await evidence(h,`labelled-station-${String(count)}-cooks`);
   });
   await scenario('4 D-480 unlabelled counter with 1 cook',async()=>{

@@ -540,6 +540,11 @@ it('NFR-TEST defers every soft failure, captures host and phone at each check, a
     ]);
     expect(new Set(h.softFailures.flatMap(f => f.screenshots)).size).toBe(4);
     expect(h.steps[0]?.status).toBe('failed');
+    expect(h.steps[0]?.error).toContain('inspect: first label: Error: first fault');
+    expect(h.steps[0]?.error).toContain('inspect: second label: Error: second fault');
+    expect(h.steps[0]?.error).not.toContain('passing');
+    expect(h.steps[1]).toMatchObject({ name: 'later', status: 'completed' });
+    expect(h.steps[1]?.error).toBeUndefined();
     expect(() => { h.assertNoUnexpectedErrors(); }).toThrow('2 deferred failure(s)');
     await h.save('failed');
     const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { status: string; softFailures: unknown[] };
