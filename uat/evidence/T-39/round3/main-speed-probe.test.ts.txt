@@ -1,0 +1,12 @@
+import { expect, it } from 'vitest';
+import { createTick } from '../../packages/platform/src/index';
+import { moveCooks } from '/Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement';
+it('TR-020 main soft separation overspeed probe', () => {
+  const level = {id:'probe',width:12,height:6,spawns:[],tiles:Array.from({length:72},()=>({kind:'floor' as const}))};
+  const cooks = [{id:'a',x:4,y:3,vx:0,vy:0,facing:0 as const,targetTile:null},{id:'b',x:3.6,y:3,vx:0,vy:0,facing:0 as const,targetTile:null}];
+  const frame = {axes:[1,0,0,0],held:0,pressed:0,released:0,age:0,seq:0};
+  const moved = moveCooks(level,cooks,createTick({frames:new Map([['a',frame]])}),0);
+  const speed = Math.hypot((moved[0]?.x ?? 0)-4,(moved[0]?.y ?? 0)-3)*60;
+  process.stdout.write(JSON.stringify({main:true,start:cooks,end:moved,speed,walkSpeed:3})+'\n');
+  expect(speed).toBeGreaterThan(3);
+});

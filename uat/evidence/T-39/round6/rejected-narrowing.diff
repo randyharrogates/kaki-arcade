@@ -1,0 +1,11 @@
+--- /tmp/claude-502-t39-r6-pre/games/tabao-rush/src/rules/movement.ts
++++ games/tabao-rush/src/rules/movement.ts
+@@ -179,7 +179,7 @@
+       const cross = otherMagnitude > STICK_DEAD_ZONE &&
+         x * (axes?.[0] ?? 0) + y * (axes?.[1] ?? 0) < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
+       if (cross && distanceSquared < 16 && Math.abs(dx * y - dy * x) < magnitude * (MIN_SEPARATION + 0.04)) crossApproaching = true;
+-      if (otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && distanceSquared <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
++      if ((rx * x + ry * y > 0 || oncoming) && otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && distanceSquared <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
+       approaching ||= collisionCourse;
+     }
+     const stepX = vx / STEPS_PER_SECOND, stepY = vy / STEPS_PER_SECOND;

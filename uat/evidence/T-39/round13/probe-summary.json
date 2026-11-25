@@ -1,0 +1,9 @@
+{
+  "records": 400,
+  "phases": [
+    0,
+    1
+  ],
+  "stepsPerPhase": 200,
+  "pass": true
+}

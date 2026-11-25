@@ -259,7 +259,7 @@ it('TR-002 TR-009 TR-023 TR-020 TR-021 TR-022 seeded long matches conserve ident
         for (let i = 0; i < state.cooks.length; i += 1) {
           const a = required(state.cooks[i]);
           if (!clearOfWalls(state.level, a.x, a.y)) throw new Error('Wall penetration');
-          if (a.targetTile !== targetTile(state.level, a.x, a.y, a.facing)) throw new Error('Wrong highlight');
+          if (a.targetTile !== targetTile(state.level, a.x, a.y, a.traffic?.aim ?? a.facing)) throw new Error('Wrong highlight');
           for (let j = 0; j < i; j += 1) {
             const b = required(state.cooks[j]);
             if (Math.hypot(a.x - b.x, a.y - b.y) < MIN_SEPARATION - 1e-8) throw new Error('Cook penetration');
@@ -336,4 +336,19 @@ it('TR-050 thrown landings and leave drops avoid the trolley tile', () => {
   const under = {...state,trolley:{index:0,tile:31}};
   expect(floorTile(under,required(under.cooks[0]))).not.toBe(31);
   expect(items(dropLeaving(under,'p1'))[0]?.place).not.toEqual({kind:'floor',tile:31});
+});
+
+it('TR-009/TR-020 throw probes and actions use stick aim while body facing follows displacement', async () => {
+  const { previewPass } = await import('./bots');
+  const base = carrying(initial()), actor = required(base.cooks[0]);
+  const moving: Cook = { ...actor, facing: 2, vx: 0, vy: 3,
+    traffic: { blocked: 0, x: 1, y: 0, intentX: 1, intentY: 0, aim: 0 } };
+  const aimed = { ...base, cooks: [moving] };
+  const flight = itemPress(aimed, 'p1', 'triangle').inventory.flights[0]?.place;
+  const reference = itemPress({ ...base, cooks: [{ ...actor, facing: 0 }] }, 'p1', 'triangle').inventory.flights[0]?.place;
+  expect(flight).toEqual(reference);
+  for (const facing of [0, 1, 2, 3, 4, 5, 6, 7] as const) {
+    const expected = itemPress({ ...base, cooks: [{ ...actor, facing }] }, 'p1', 'triangle').inventory.flights[0]?.place;
+    expect(previewPass(aimed, moving, 23, facing)).toEqual(expected);
+  }
 });

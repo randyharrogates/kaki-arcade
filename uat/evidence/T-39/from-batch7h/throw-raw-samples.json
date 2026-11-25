@@ -1,0 +1,1070 @@
+[
+  {
+    "tick": 807,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 152.6820893837601,
+      "visible": true
+    }
+  },
+  {
+    "tick": 808,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 152.6820893837601,
+      "visible": true
+    }
+  },
+  {
+    "tick": 815,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 152.6820893837601,
+      "visible": true
+    }
+  },
+  {
+    "tick": 822,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 152.6820893837601,
+      "visible": true
+    }
+  },
+  {
+    "tick": 827,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 152.6820893837601,
+      "visible": true
+    }
+  },
+  {
+    "tick": 827,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 152.6820893837601,
+      "visible": true
+    }
+  },
+  {
+    "tick": 842,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.5197118970973308,
+          "y": 1.5051716177301486
+        },
+        "end": {
+          "x": 4.519711897097331,
+          "y": 1.5051716177301486
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 827,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 140.8653819756288,
+      "visible": true
+    }
+  },
+  {
+    "tick": 845,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 852,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 859,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 860,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 872,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 872,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 879,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 880,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 891,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 897,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 898,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 898,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 910,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 920,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 925,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 926,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 926,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 938,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 941,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 951,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 952,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 953,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 965,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 965,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 977,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 978,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 990,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 992,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1004,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1006,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1017,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1024,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1030,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1031,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1031,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1043,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1043,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1050,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1052,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1052,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1064,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1064,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1076,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1081,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1081,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1093,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1094,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1104,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1112,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1114,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1126,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1130,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1142,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1154,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1166,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 165.09630500536792,
+      "visible": true
+    }
+  }
+]

@@ -1,4 +1,3 @@
-import { COOK_RADIUS } from './state';
 import type { Level, Tile } from './state';
 
 const FLOOR: Tile = { kind: 'floor' };
@@ -43,13 +42,5 @@ export function tileAt(level: Level, x: number, y: number): Tile | undefined {
   return level.tiles[y * level.width + x];
 }
 
-/** Conservative square wall footprint, circular cook/cook footprint. */
-export function clearOfWalls(level: Level, x: number, y: number): boolean {
-  const r = COOK_RADIUS - 1e-10;
-  for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty += 1) {
-    for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx += 1) {
-      if (tileAt(level, tx, ty)?.kind !== 'floor') return false;
-    }
-  }
-  return true;
-}
+// Share the immutable-layout wall footprint used by movement sweeps.
+export { clearOfWalls } from './movement-sweep';

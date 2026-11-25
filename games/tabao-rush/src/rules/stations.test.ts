@@ -39,7 +39,9 @@ function initial(count = 1): TabaoState {
 }
 function aim(state: TabaoState, tile: number, id = 'p0'): TabaoState {
   return { ...state, cooks: state.cooks.map((c) => c.id === id ? { ...c, targetTile: tile,
-    x: tile % 14 + 0.5, y: Math.floor(tile / 14) + 1.5, facing: 6 } : c) };
+    // D-498: fixture re-aiming changes input aim as well as the body pose.
+    x: tile % 14 + 0.5, y: Math.floor(tile / 14) + 1.5, facing: 6,
+    ...(c.traffic ? { traffic: { ...c.traffic, aim: 6 as const } } : {}) } : c) };
 }
 function hand(state: TabaoState, kind: Item['kind'], ingredient?: string, id = 'p0'): TabaoState {
   const target = state.cooks.find((c) => c.id === id)?.targetTile;
@@ -254,7 +256,14 @@ for (let count = 1; count <= 8; count++) {
           expect(prior.place.kind).toBe('counter');
           const mechanism = prior.place.kind === 'counter' ? before.stations?.[prior.place.tile] : undefined;
           expect(mechanism).toBeDefined();
-          if (item.kind === 'chopped') { expect(prior.kind).toBe('raw'); expect(mechanism?.type).toBe('chop'); }
+          // TR-010, docs/games/tabao-rush.md:125–126: a dish caught in fire leaves a dirty container (ignite()).
+          if (prior.kind === 'dish' && item.kind === 'dirty-plate') {
+            expect(prior.place.kind === 'counter' &&
+              (before.stations?.[prior.place.tile]?.fire === true || state.stations?.[prior.place.tile]?.fire === true)).toBe(true);
+            expect(containerOf(prior)).toBeDefined();
+            expect(containerOf(item)).toBe(containerOf(prior));
+          }
+          else if (item.kind === 'chopped') { expect(prior.kind).toBe('raw'); expect(mechanism?.type).toBe('chop'); }
           else if (item.kind === 'plate') { expect(prior.kind).toBe('dirty-plate'); expect(mechanism?.type).toBe('sink'); }
           else if (item.kind === 'burnt') { expect(prior.kind).toBe('cooked'); expect(mechanism?.doneAge).toBe(BURN_STEPS - 1); }
           else { expect(item.kind).toBe('cooked'); expect(['raw', 'chopped']).toContain(prior.kind); }

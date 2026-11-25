@@ -68,7 +68,7 @@ export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState 
   // A lesson has no deadline: completed food waits safely for the next prompt.
   const waiting = { ...prepared, stations: Object.fromEntries(Object.entries(prepared.stations ?? {}).map(([tile, station]) => [tile, station.content?.kind === 'cooked' ? { ...station, doneAge: 0, warning: false } : station])) };
   const next = landItems({ ...advanceStations(interactItems(waiting, inputs)), tick: state.tick + 1,
-    cooks: moveCooks(state.level, state.cooks, inputs, state.tick) });
+    cooks: moveCooks(state.level, state.cooks, inputs, state.tick, state.players) });
   const portions = [...Object.values(next.inventory.held), ...Object.values(next.stations ?? {}).map(station => station.content)];
   const has = (ingredient: string, kind: string) => portions.some(item => item?.ingredient === ingredient && item.kind === kind);
   const plates = Object.values(next.stations ?? {}).filter(station => station.type === 'plating').map(station => station.content);

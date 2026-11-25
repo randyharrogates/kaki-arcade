@@ -1,0 +1,108 @@
+--- /tmp/claude-502-t39-r1-pre/games/tabao-rush/src/rules/movement.ts	2026-11-24 23:25:23
++++ games/tabao-rush/src/rules/movement.ts	2026-11-25 01:46:30
+@@ -16,6 +16,11 @@
+ };
+ const MIN_SQUARED = MIN_SEPARATION * MIN_SEPARATION;
+ const SIDESTEP = WALK_SPEED / STEPS_PER_SECOND;
++/** TR-022: serialisable jam history, private to movement and omitted from the public cook view. */
++interface Traffic { readonly blocked: number; readonly until: number; readonly x: number; readonly y: number; readonly back: number }
++type TrafficCook = Cook & { readonly traffic?: Traffic };
++const TRAFFIC_STALL_STEPS = STEPS_PER_SECOND;
++const TRAFFIC_YIELD_STEPS = STEPS_PER_SECOND;
+ 
+ /** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
+ function clearSweep(
+@@ -100,22 +105,57 @@
+   }
+   const vx = x * WALK_SPEED;
+   const vy = y * WALK_SPEED;
++  const dash = frame && wasPressed(frame, BUTTON.FACE_LEFT) && tick >= (cook.dashReadyAt ?? 0);
+   const facing = x === 0 && y === 0 ? cook.facing : facingFor(x, y, cook.vx !== 0 || cook.vy !== 0 ? cook.facing : undefined);
+   const startX = scratch.x[i] ?? 0;
+   const startY = scratch.y[i] ?? 0;
+-  const blockedX = axisMove(level, i, cooks.length, vx / STEPS_PER_SECOND, 'x');
+-  const blockedY = axisMove(level, i, cooks.length, vy / STEPS_PER_SECOND, 'y');
++  const previousTraffic = (cook as TrafficCook).traffic;
++  // Wait for sustained blocked progress before giving way. Followers inherit the
++  // same deadline and retreat faster, opening room behind the front cook.
++  let crossTraffic = false, givingWayAhead = false;
++  let queueBack = SOFT_PUSH, queueUntil = 0;
++  let movingCrowd = 1, movingContact = 1;
++  if (magnitude > STICK_DEAD_ZONE) for (const other of cooks) {
++    if (other.id === cook.id) continue;
++    const dx = other.x - cook.x, dy = other.y - cook.y;
++    const otherFrame = inputs.frames.get(other.id);
++    const direction = x * (otherFrame?.axes[0] ?? 0) + y * (otherFrame?.axes[1] ?? 0);
++    const otherSpeed = (otherFrame?.axes[0] ?? 0) ** 2 + (otherFrame?.axes[1] ?? 0) ** 2;
++    if (dx * dx + dy * dy < 4 && otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE) movingCrowd++;
++    if (dx * dx + dy * dy >= SOFT_SEPARATION * SOFT_SEPARATION) continue;
++    if (otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE) movingContact++;
++    const aligned = direction > 0 && direction * direction >= magnitude * magnitude * otherSpeed * 0.5;
++    if (otherSpeed > STICK_DEAD_ZONE * STICK_DEAD_ZONE && !aligned) crossTraffic = true;
++    const otherTraffic = (other as TrafficCook).traffic;
++    if (aligned && dx * x + dy * y > 0 && otherTraffic && otherTraffic.until > tick) {
++      givingWayAhead = true;
++      queueBack = Math.max(queueBack, Math.min(SIDESTEP, otherTraffic.back + SOFT_PUSH));
++      queueUntil = Math.max(queueUntil, otherTraffic.until);
++    }
++  }
++  const recovering = previousTraffic !== undefined && tick < previousTraffic.until &&
++    (crossTraffic || givingWayAhead) && cook.targetTile === null && magnitude > STICK_DEAD_ZONE && x * previousTraffic.x + y * previousTraffic.y > 0 &&
++    !dash;
++  const recoveryBack = Math.max(previousTraffic?.back ?? SOFT_PUSH, queueBack);
++  const blockedX = axisMove(level, i, cooks.length, recovering ? -previousTraffic.x * recoveryBack : vx / STEPS_PER_SECOND, 'x');
++  const blockedY = axisMove(level, i, cooks.length, recovering ? -previousTraffic.y * recoveryBack : vy / STEPS_PER_SECOND, 'y');
+   const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
+   const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
+-  if (dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE &&
+-      forward < (x * x + y * y) * SIDESTEP * 0.25) {
++  if (recovering || (dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE &&
++      forward < (x * x + y * y) * SIDESTEP * 0.25)) {
+     // Right-hand passing: opposite sticks yield opposite lateral directions.
+     // Cook contact on the dominant axis permits passing while leaning on a wall;
+     // each lateral sweep still stops at walls. Solo cooks are never steered.
+-    axisMove(level, i, cooks.length, -y * SIDESTEP, 'x');
+-    axisMove(level, i, cooks.length, x * SIDESTEP, 'y');
++    const sideX = recovering ? previousTraffic.x : x, sideY = recovering ? previousTraffic.y : y;
++    const side = recovering ? Math.max(0, SIDESTEP - Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY)) : SIDESTEP;
++    const beforeSideX = scratch.x[i] ?? 0, beforeSideY = scratch.y[i] ?? 0;
++    axisMove(level, i, cooks.length, -sideY * side, 'x');
++    axisMove(level, i, cooks.length, sideX * side, 'y');
++    if (recovering && givingWayAhead && Math.hypot((scratch.x[i] ?? 0) - beforeSideX, (scratch.y[i] ?? 0) - beforeSideY) < side * 0.25) {
++      axisMove(level, i, cooks.length, sideY * side, 'x');
++      axisMove(level, i, cooks.length, -sideX * side, 'y');
++    }
+   }
+-  const dash = frame && wasPressed(frame, BUTTON.FACE_LEFT) && tick >= (cook.dashReadyAt ?? 0);
+   if (dash) {
+     // Small swept segments reuse walk collision checks, including other cooks.
+     const angle = facing * Math.PI / 4;
+@@ -131,9 +171,26 @@
+   const nextX = scratch.x[i] ?? 0;
+   const nextY = scratch.y[i] ?? 0;
+   const target = targetTile(level, nextX, nextY, facing);
++  // Three cooks can still form a triangular jam inside a one-tile throat.
++  // Elsewhere retain the existing passing rule until a larger queue is blocked.
++  const narrow = magnitude > STICK_DEAD_ZONE &&
++    !clearOfWalls(level, cook.x - y / magnitude * 0.8, cook.y + x / magnitude * 0.8) &&
++    !clearOfWalls(level, cook.x + y / magnitude * 0.8, cook.y - x / magnitude * 0.8);
++  let traffic: Traffic | undefined;
++  if (recovering) traffic = recoveryBack === previousTraffic.back ? previousTraffic : { ...previousTraffic, back: recoveryBack };
++  else if (!dash && (movingCrowd >= 4 || movingContact >= 3 && narrow) && (crossTraffic || givingWayAhead) && magnitude > STICK_DEAD_ZONE && target === null && (blockedX === 'cook' || blockedY === 'cook') &&
++      (nextX - startX) * x + (nextY - startY) * y < magnitude * magnitude * SIDESTEP * 0.1) {
++    const blocked = (previousTraffic?.blocked ?? 0) + 1;
++    traffic = blocked >= TRAFFIC_STALL_STEPS || givingWayAhead
++      ? { blocked: 0, until: givingWayAhead ? queueUntil : tick + 1 + TRAFFIC_YIELD_STEPS, x: x / magnitude, y: y / magnitude, back: queueBack }
++      : { blocked, until: 0, x: 0, y: 0, back: 0 };
++  }
+   if (!dash && nextX === cook.x && nextY === cook.y && vx === cook.vx && vy === cook.vy &&
+-      facing === cook.facing && target === cook.targetTile) return cook;
+-  return { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY, vx, vy, facing, targetTile: target };
++      facing === cook.facing && target === cook.targetTile && traffic === previousTraffic) return cook;
++  const next: Cook & { traffic?: Traffic } = { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY, vx, vy, facing, targetTile: target };
++  if (traffic) next.traffic = traffic;
++  else delete next.traffic;
++  return next;
+ }
+ 
+ export function moveCooks(

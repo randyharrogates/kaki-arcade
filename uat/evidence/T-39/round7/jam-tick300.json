@@ -1,0 +1,330 @@
+[
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p0",
+    "x": 8.315452060409802,
+    "y": 4.727295252738004,
+    "stick": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "dx": 0.05000000000000071,
+    "dy": 0,
+    "vx": 3,
+    "vy": 0,
+    "branch": {
+      "tick": 306,
+      "id": "p0",
+      "stick": [
+        1,
+        0
+      ],
+      "published": [
+        -3,
+        0
+      ],
+      "nearCross": false,
+      "combined": false,
+      "yielding": false,
+      "approaching": false,
+      "crossApproaching": false
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p0",
+      "blockedX": null,
+      "blockedY": null,
+      "forward": 0.05000000000000071
+    }
+  },
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p1",
+    "x": 1.21089847784563,
+    "y": 2.9296635017317927,
+    "stick": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "dx": 0,
+    "dy": 0,
+    "vx": 0,
+    "vy": 0,
+    "branch": {
+      "tick": 306,
+      "id": "p1",
+      "stick": [
+        0,
+        1
+      ],
+      "published": [
+        0,
+        0
+      ],
+      "nearCross": false,
+      "combined": false,
+      "yielding": false,
+      "approaching": false,
+      "crossApproaching": false
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p1",
+      "blockedX": null,
+      "blockedY": "cook",
+      "forward": 0
+    }
+  },
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p2",
+    "x": 1.4813062129675445,
+    "y": 3.167318063324208,
+    "stick": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "dx": 0,
+    "dy": 0,
+    "vx": 0,
+    "vy": 0,
+    "branch": {
+      "tick": 306,
+      "id": "p2",
+      "stick": [
+        0,
+        1
+      ],
+      "published": [
+        0,
+        0
+      ],
+      "nearCross": true,
+      "combined": false,
+      "yielding": true,
+      "approaching": true,
+      "crossApproaching": true
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p2",
+      "blockedX": "cook",
+      "blockedY": "cook",
+      "forward": 0
+    }
+  },
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p3",
+    "x": 1.5278815316160417,
+    "y": 2.759012025195405,
+    "stick": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "dx": -0.050000000000000044,
+    "dy": 0,
+    "vx": -3.0000000000000027,
+    "vy": 0,
+    "branch": {
+      "tick": 306,
+      "id": "p3",
+      "stick": [
+        0,
+        1
+      ],
+      "published": [
+        3.0000000000000027,
+        0
+      ],
+      "nearCross": false,
+      "combined": false,
+      "yielding": true,
+      "approaching": true,
+      "crossApproaching": true
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p3",
+      "blockedX": "cook",
+      "blockedY": "cook",
+      "forward": 0
+    }
+  },
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p4",
+    "x": 1.649996246841281,
+    "y": 3.485349096673221,
+    "stick": [
+      0,
+      -1,
+      0,
+      0
+    ],
+    "dx": 0,
+    "dy": 0,
+    "vx": 0,
+    "vy": 0,
+    "branch": {
+      "tick": 306,
+      "id": "p4",
+      "stick": [
+        0,
+        -1
+      ],
+      "published": [
+        0,
+        0
+      ],
+      "nearCross": true,
+      "combined": false,
+      "yielding": true,
+      "approaching": true,
+      "crossApproaching": true
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p4",
+      "blockedX": "cook",
+      "blockedY": "cook",
+      "forward": 0
+    }
+  },
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p5",
+    "x": 1.7999990345283488,
+    "y": 3.812609503013477,
+    "stick": [
+      -0.007617455458807797,
+      -0.9999709867652826,
+      0,
+      0
+    ],
+    "dx": 0,
+    "dy": 0,
+    "vx": 0,
+    "vy": 0,
+    "branch": {
+      "tick": 306,
+      "id": "p5",
+      "stick": [
+        -0.007617455458807797,
+        -0.9999709867652826
+      ],
+      "published": [
+        0,
+        0
+      ],
+      "nearCross": true,
+      "combined": false,
+      "yielding": true,
+      "approaching": true,
+      "crossApproaching": true
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p5",
+      "blockedX": "cook",
+      "blockedY": "cook",
+      "forward": 0
+    }
+  },
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p6",
+    "x": 1.8000000000969043,
+    "y": 4.291900240170252,
+    "stick": [
+      0,
+      -1,
+      0,
+      0
+    ],
+    "dx": 0.050000000000000044,
+    "dy": 0,
+    "vx": 3.0000000000000027,
+    "vy": 0,
+    "branch": {
+      "tick": 306,
+      "id": "p6",
+      "stick": [
+        0,
+        -1
+      ],
+      "published": [
+        -3.0000000000000027,
+        0
+      ],
+      "nearCross": true,
+      "combined": false,
+      "yielding": true,
+      "approaching": true,
+      "crossApproaching": true
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p6",
+      "blockedX": "cook",
+      "blockedY": "cook",
+      "forward": 0
+    }
+  },
+  {
+    "tick": 300,
+    "priorityTick": 306,
+    "id": "p7",
+    "x": 2.239502137976247,
+    "y": 4.200000357933249,
+    "stick": [
+      -1,
+      0,
+      0,
+      0
+    ],
+    "dx": 0,
+    "dy": -0.04999999999999982,
+    "vx": 0,
+    "vy": -2.9999999999999893,
+    "branch": {
+      "tick": 306,
+      "id": "p7",
+      "stick": [
+        -1,
+        0
+      ],
+      "published": [
+        0,
+        2.9999999999999893
+      ],
+      "nearCross": true,
+      "combined": false,
+      "yielding": false,
+      "approaching": false,
+      "crossApproaching": true
+    },
+    "contact": {
+      "tick": 306,
+      "id": "p7",
+      "blockedX": "cook",
+      "blockedY": "cook",
+      "forward": 0
+    }
+  }
+]

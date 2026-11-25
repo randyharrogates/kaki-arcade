@@ -1,0 +1,79 @@
+from pathlib import Path
+import json,re
+root=Path('uat/evidence/T-39/round4')
+def rows(name,key):
+ out=[]
+ for line in (root/(name+'.log')).read_text().splitlines():
+  try:r=json.loads(line)
+  except:continue
+  if key in r:out.append(r)
+ return out
+def code(name):return re.findall(r'^exit=(-?\d+)$',(root/(name+'.log')).read_text(),re.M)[-1]
+p=Path('docs/slices/T-39.md');s=p.read_text()
+s+='''
+| Independent step | Corridor / human probes / free-ahead | Movement + helper result | Bot floors / exact main records | Logs |
+|---|---|---|---|---|
+'''
+labels=[('step4a-sweep','Shared sweep + immutable per-level obstacle-grid cache'),('step4b-allocation','Remove per-vector and combined-lane callback allocations'),('step4c-fixture','Remove redundant crew-size geometry iterations; keep all assertions'),('step4d-glow','Derive glow width from TILE + 2 × space[21]')]
+for name,label in labels:
+ records=rows(name+'-matrix','matrix');assert len(records)==66
+ corr=json.loads((root/(name+'-correspondence.log')).read_text());assert corr['equal']==66
+ s+=f'| {label} | 81/81; four exact-zero dy probes; ≥0.99 held | 123 passed / unchanged bot-cap failure; exit {code(name+"-movement")} | 66/66 floors; 66/66 equal main; exit {code(name+"-matrix")} | `{name}-movement.log`, `{name}-matrix.log`, `{name}-correspondence.log` |\n'
+s+='''
+The sweep extraction preserves the existing sweep arithmetic and tolerances. The grid cache is a WeakMap keyed by the immutable collision level; trolley layouts use their distinct collision-level objects. Both human and bot axis sweeps use the shared module. The allocation-only step moves lane checks to a loop without closures; removing production bot steering in step 3 also removes its per-step path/obstacle-array construction. The fixture and glow steps do not change gameplay; each was nevertheless followed by the complete movement/helper and 66-cell matrix checks requested in this brief.
+
+### Soft separation and main correspondence
+
+Human soft separation is unchanged from round 2: idle cooks can separate; a held cook retains the bounded movement path. Narrowing the trigger passes every human contact/corridor/free-ahead gate without changing separation, so there is no reason to change it. Bots use main's existing unconditional separation as explicitly requested in item 3. Main's independent speed probe from round 3 records **3.010434782608691 tiles/s**, already present in main (movement SHA-256 `99c4b176733b422a70d85297709406ff1ef91fd0ad1a6600e86f6528d620ee83`). There is no new cap or retreat. The unchanged legacy bot-cap assertion remains a failure rather than being weakened.
+
+Final main-record correspondence preserves all floors, including the pinned level 2/809/8 count of 17. Level 4 and 8 margins:
+
+| Level | Seed | Crew | Dishes | Unchanged floor | Margin |
+|---|---|---|---|---|---|
+'''
+source=Path('games/tabao-rush/src/rules/bots-round2-matrix.test.ts').read_text();base=json.loads(re.search(r'const round1:.*?= (\{.*?\});',source).group(1))
+for r in rows('main-matrix','matrix'):
+ if r['level'] not in [4,8]:continue
+ key=f"{r['level']}/{r['seed']}/{r['size']}";floor=base[key]-1
+ s+=f"| {r['level']} | {r['seed']} | {r['size']} | {r['dishes']} | {floor} | {r['dishes']-floor} |\n"
+s+='''
+### Isolated seed-808 timing (diagnostic, not the merge-batch PERF-040 assessment)
+
+Before and after select exactly the named `bots-every-level.test.ts` whole-round seed-808 cases for levels 1, 3, 6 and 8. Each case keeps all 12,600 step samples, sorts them and reports p95/p99. No samples are discarded and no seed, gate or retry rule changes. The after run starts only after all other checks launched by this round finish, and waits for the one-minute uptime load to be <6. Uptime was recorded before both runs and after the final run. The baseline log was copied to `timing-before-final.log` without remeasurement. These timings compare round 2 with the final gameplay state, not an allocation-only microbenchmark.
+
+'''
+s+='Before uptime: `'+(root/'load-before-final.log').read_text().strip()+'`.\n\nAfter uptime record:\n\n```text\n'+(root/'load-after-final.log').read_text().strip()+'\n```\n\n'
+s+='| Level / seed / crew | Before p95 ms | Before p99 ms | After p95 ms | After p99 ms |\n|---|---|---|---|---|\n'
+before=rows('timing-before-final','seed');after=rows('timing-after-final','seed');assert len(before)==len(after)==4
+for a,b in zip(before,after):
+ assert a['level']==b['level']
+ s+=f"| {a['level']} / 808 / 8 | {a['p95']:.6f} | {a['p99']:.6f} | {b['p95']:.6f} | {b['p99']:.6f} |\n"
+(root/'isolated-timings-final.json').write_text(json.dumps({'before':before,'after':after},indent=2)+'\n')
+s+='''
+Logs: `timing-before-final.log`, `timing-after-final.log`; exits '''+code('timing-before-final')+' / '+code('timing-after-final')+'''. The formal `pnpm perf` measurement remains the integrator's merge-batch responsibility.
+
+### Final checks and retained failures
+
+`tests-list-final.log` gives the explicit 13-file Node list: movement, legacy bot-steering, bots, every-level bots, bot matrix, game conformance/stick integration, rules and host tutorial, items, stations, Wok coverage and UAT observer. No DOM files are selected. Final source/static checks:
+
+| Check | Log | Exit |
+|---|---|---|
+'''
+for name,label in [('tests-final','Explicit Node list (VITEST_MAX_WORKERS=2)'),('syntax-final','node --check on changed .mjs'),('tsc-final','pnpm exec tsc -b'),('tsc-build-final','pnpm exec tsc -b tsconfig.build.json'),('eslint-final','ESLint on all eight changed source/test/script files'),('design-final','Design lint')]:s+=f'| {label} | `{name}.log` | {code(name)} |\n'
+tests=(root/'tests-final.log').read_text();summary='\n'.join(x.strip() for x in tests.splitlines() if re.match(r'\s*(Test Files|Tests)\s',x));s+='\n```text\n'+summary+'\n```\n\n'
+fails=[x for x in tests.splitlines() if re.match(r'\s*FAIL\s',x)];s+='Failures retained for integrator review:\n\n'+''.join('- `'+x.strip()+'`\n' for x in fails)
+s+='''
+The `it.fails` marker in `bots.test.ts` is unchanged. Its actual final result is in `tests-final.log`; an “Expect test to fail” failure means its body now passes and the integrator must decide the marker. Existing assertions in the movement and bot-steering tests are likewise retained. There is no passing-all-tests claim while those failures remain. The matrix's additional main-record assertions and original dish floors, the entire human corridor, the zero-drift probes and the free-ahead gate are separately assessed above.
+
+### Draft replacement for D-498 “Amended (T-39 review)” — integrator only
+
+> **Amended (T-39 review):** For a cook driven by a player's stick, a soft collision may include the existing small perpendicular lane bias when an oncoming cook, or a stationary cook in the path, is predicted to make contact within a short horizon (1.5 tiles of the held path). A cook merely ahead, beside, crossing safely ahead or stationary off the path does not trigger that bias. The bias never has a component against the stick and its step stays at or below the walk step. At a blockage, retain the swept perpendicular slide and normal forward/wall slide when clear; never retreat against the player's stick. There is no acceleration, smoothing or delayed input. Published vx/vy and facing describe real displacement. Bots use main's established movement, including its existing soft-separation impulse; this amendment introduces neither bot retreat nor a new bot speed cap. Main's pre-existing 3.0104 tiles/s soft-push example is not a new speed introduced by T-39. Keep the ≥6-crossing and 0.355 separation gates, the ≥0.99 free-ahead gate and all original TR-006 dish floors. Compare every bot-matrix record with main. The measured human non-contact probes have exactly zero drift, the corridor passes 81/81 and the bot matrix matches all 66 main records.
+
+This is a draft to replace the amendment on the integrator's main checkout, not a change to DECISIONS. The submitted round-2 snapshot contains D-498's original choice but not that later amendment. The draft supersedes round 3's unproven strict-contact-only human rule and its bot-retreat/cap claims.
+
+### Round 4 Close-out and Requests
+
+Independent measurements and bounded checks are recorded, with unresolved failures kept visible. Do not treat the full Node run as passing if its exit is nonzero. Integrator: review the restored main bot path and retained legacy assertions, decide the `it.fails` marker, and apply the corrected D-498 draft. The existing native seat-7/D-486 hold and the round-2 DOM/UAT caller list remain for the integrator's combined main-branch batch. No review-clean or visual-acceptance claim is made. All original floors, seeds, sample rules and gates remain binding.
+'''
+p.write_text(s)
+print('Round 4 note completed')

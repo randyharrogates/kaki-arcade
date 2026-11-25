@@ -1,0 +1,27 @@
+[
+  {
+    "file": "games/tabao-rush/src/rules/movement.ts",
+    "backup": "/tmp/claude-502-t39-r10-pre/games/tabao-rush/src/rules/movement.ts",
+    "backupExists": true
+  },
+  {
+    "file": "games/tabao-rush/src/rules/state.ts",
+    "backup": "/tmp/claude-502-t39-r10-pre/games/tabao-rush/src/rules/state.ts",
+    "backupExists": true
+  },
+  {
+    "file": "games/tabao-rush/src/rules/movement.test.ts",
+    "backup": "/tmp/claude-502-t39-r10-pre/games/tabao-rush/src/rules/movement.test.ts",
+    "backupExists": true
+  },
+  {
+    "file": "games/tabao-rush/src/rules/items.test.ts",
+    "backup": "/tmp/claude-502-t39-r10-pre/games/tabao-rush/src/rules/items.test.ts",
+    "backupExists": true
+  },
+  {
+    "file": "docs/slices/T-39.md",
+    "backup": "/tmp/claude-502-t39-r10-pre/docs/slices/T-39.md",
+    "backupExists": true
+  }
+]

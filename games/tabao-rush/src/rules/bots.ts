@@ -5,7 +5,7 @@ import { assemblyAction, checkRecipe, containerOf, food, RECIPES, readyForContai
 import { itemPress, THROW_STEPS } from './items';
 import { FACING_X, FACING_Y, facingFor, targetTile } from './target';
 import { clearOfWalls } from './level';
-import { moveCooks } from './movement';
+import { previewMainMovement } from './movement';
 import { COOK_RADIUS, DASH_DISTANCE, SOFT_SEPARATION, WALK_SPEED, items } from './state';
 import type { Cook, Facing, Station, TabaoState } from './state';
 
@@ -118,8 +118,8 @@ function closeApproach(s: TabaoState, c: Cook, tile: number, humans: readonly Co
   return [];
 }
 /** Predict an ordinary Throw without applying its state; the real step receives only buttons. */
-function previewPass(s: TabaoState, c: Cook, launch: number, facing: Facing) {
-  const projected=itemPress({...s,cooks:s.cooks.map(other=>other.id===c.id ? {...c,x:launch%s.level.width+0.5,y:Math.floor(launch/s.level.width)+0.5,facing} : other)},c.id,'triangle');
+export function previewPass(s: TabaoState, c: Cook, launch: number, facing: Facing) {
+  const projected=itemPress({...s,cooks:s.cooks.map(other=>other.id===c.id ? {...c,x:launch%s.level.width+0.5,y:Math.floor(launch/s.level.width)+0.5,facing,...(c.traffic?{traffic:{...c.traffic,aim:facing}}:{})} : other)},c.id,'triangle');
   return projected.inventory.flights.find(i=>i.id===s.inventory.held[c.id]?.id)?.place;
 }
 function humanCatch(s: TabaoState, inputs: StepInputs, start: {x:number;y:number}, end: {x:number;y:number}): boolean {
@@ -800,7 +800,7 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     if((x || y) && nearbyIdle.length) {
       const previewFrames=new Map(frames);
       previewFrames.set(cook.id,{axes:[x,y,0,0],held:mask,pressed:mask & ~(previous?.pressed ?? 0),released:0,age:0,seq:state.tick});
-      const moved=moveCooks(state.level,state.cooks,{...inputs,frames:previewFrames},state.tick);
+      const moved=previewMainMovement(state.level,state.cooks,{...inputs,frames:previewFrames},state.tick);
       if(nearbyIdle.some(h=>{const next=moved.find(c=>c.id===h.id);return next && Math.hypot(next.x-h.x,next.y-h.y)>1e-9;})) {x=0;y=0;mask &= ~(1<<BUTTON.FACE_LEFT);}
     }
     frames.set(cook.id, { axes: [x,y,0,0], held: mask, pressed: mask & ~(state.botPlans?.[cook.id]?.pressed ?? 0), released: 0, age: 0, seq: state.tick });
@@ -821,7 +821,7 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
 }
 
 /** Keep crate lookup, committed supply and recipe ownership inside each kitchen. */
-export function botInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
+function chooseBotInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
   if (!state.players.some(p => p.bot)) return { state, inputs };
   if (!state.versus) return kitchenBotInputs(state, inputs);
   const automatedRight = !state.players.some(p => p.team === 1 && !p.bot && !p.spectating);
@@ -854,4 +854,18 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     driven = result.inputs;
   }
   return { state: next, inputs: driven };
+}
+
+/** TR-053 / D-498: route planning reads requested intent, while published cook
+ * velocity and facing describe real movement. Bot collision movement follows
+ * main's established path, including its existing soft-separation impulse. */
+export function botInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
+  if (!state.players.some(p => p.bot)) return chooseBotInputs(state, inputs);
+  const intent = { ...state, cooks: state.cooks.map(cook => ({ ...cook,
+    vx: (cook.traffic?.intentX ?? cook.traffic?.x ?? 0) * WALK_SPEED,
+    vy: (cook.traffic?.intentY ?? cook.traffic?.y ?? 0) * WALK_SPEED,
+    facing: cook.traffic?.aim ?? cook.facing,
+  })) };
+  const driven = chooseBotInputs(intent, inputs);
+  return { state: { ...driven.state, cooks: state.cooks }, inputs: driven.inputs };
 }

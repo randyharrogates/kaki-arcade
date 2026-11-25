@@ -1,0 +1,8 @@
+from pathlib import Path
+import subprocess
+p=Path('games/tabao-rush/src/rules/bots-round2-matrix.test.ts');original=p.read_text();root='/Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/'
+s=original.replace("'./game'",repr(root+'rules/game')).replace("'./picker.fixture'",repr(root+'rules/picker.fixture')).replace("'../levels/catalogue'",repr(root+'levels/catalogue'))
+try:
+ p.write_text(s)
+ subprocess.run(['python3','/tmp/t39-r4-run.py','main-matrix','pnpm','exec','vitest','run',str(p)])
+finally:p.write_text(original)

@@ -1,0 +1,16 @@
+[
+  {
+    "probe": "same-speed resting=false gap=0.4",
+    "phase": 1,
+    "tick": 1,
+    "forward": 0.039999389648437855,
+    "dy": 0
+  },
+  {
+    "probe": "same-speed resting=true gap=0.4",
+    "phase": 1,
+    "tick": 1,
+    "forward": 0.039999389648437855,
+    "dy": 0
+  }
+]

@@ -1,0 +1,1227 @@
+[
+  {
+    "tick": 1084,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 177.779714831352,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1085,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 177.779714831352,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1086,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 177.779714831352,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1095,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 177.779714831352,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1096,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 177.779714831352,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1105,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 177.779714831352,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1105,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    },
+    "position": {
+      "y": 177.779714831352,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1113,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.5052293788493948,
+          "y": 1.5024782432920074
+        },
+        "end": {
+          "x": 4.5052293788493945,
+          "y": 1.5024782432920074
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 1105,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 125.9601625818606,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1119,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.5052293788493948,
+          "y": 1.5024782432920074
+        },
+        "end": {
+          "x": 4.5052293788493945,
+          "y": 1.5024782432920074
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 1105,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 145.0838807685111,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1123,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1127,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1127,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1135,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1142,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1147,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1147,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1155,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1161,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1167,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1168,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1179,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1180,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1181,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1194,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1194,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1206,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1207,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1218,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1218,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1230,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1231,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1241,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1247,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1248,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1250,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1262,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1266,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1276,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1277,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1278,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1290,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1291,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1301,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1302,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1313,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1313,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1321,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1322,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1328,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1332,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1333,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1343,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1343,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1354,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1354,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1360,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1361,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1370,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1370,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1385,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1394,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1402,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  },
+  {
+    "tick": 1408,
+    "item": {
+      "id": 16,
+      "kind": "chopped",
+      "processes": [
+        "chop"
+      ],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    },
+    "position": {
+      "y": 166.99330547339449,
+      "visible": true
+    }
+  }
+]

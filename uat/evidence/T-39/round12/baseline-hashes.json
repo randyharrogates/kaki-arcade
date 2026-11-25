@@ -1,0 +1,10 @@
+{
+  "games/tabao-rush/src/rules/movement.ts": {
+    "round10": "b0510c7052ea85195a831a72adef233e588619727473459f45f1a6522cb867be",
+    "round12_pre": "b0510c7052ea85195a831a72adef233e588619727473459f45f1a6522cb867be"
+  },
+  "games/tabao-rush/src/rules/state.ts": {
+    "round10": "acfca9d3e48e3e6fd43993e6504e41dadd979a1c6f7767561d7cc1c8a9b46aa2",
+    "round12_pre": "acfca9d3e48e3e6fd43993e6504e41dadd979a1c6f7767561d7cc1c8a9b46aa2"
+  }
+}

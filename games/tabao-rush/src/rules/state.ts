@@ -53,13 +53,28 @@ export interface Level {
 /** Clockwise, starting east. Facing retains an 8-degree margin beyond sector edges (D-072). */
 export type Facing = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
+/** Private, serialisable movement intent and contact history (TR-020/TR-022).
+ * Actual velocity/facing are published; stick aim remains authoritative only. */
+export interface Traffic {
+  /** Last held step ended clearly shorter than its attempted walk displacement. */
+  readonly lastStepBlocked?: boolean;
+  readonly blocked: number;
+  readonly x: number;
+  readonly y: number;
+  readonly aim?: Facing;
+  readonly intentX?: number;
+  readonly intentY?: number;
+}
+
 export interface Cook {
+  /** Private deterministic movement history; omitted from publicView. */
+  readonly traffic?: Traffic;
   readonly dashReadyAt?: number;
   readonly kitchen?: string;
   readonly id: string;
   readonly x: number;
   readonly y: number;
-  /** Requested velocity in tiles/second; contact constrains actual displacement. */
+  /** Actual displacement velocity in tiles/second, including collision slides. */
   readonly vx: number;
   readonly vy: number;
   readonly facing: Facing;

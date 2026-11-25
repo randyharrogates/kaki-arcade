@@ -1,0 +1,30 @@
+[
+  {
+    "probe": "same-speed resting=true gap=0.45",
+    "phase": 0,
+    "tick": 0,
+    "forward": 0,
+    "dy": 0.04999999999999982
+  },
+  {
+    "probe": "same-speed resting=true gap=0.4",
+    "phase": 0,
+    "tick": 0,
+    "forward": 0,
+    "dy": 0.04999999999999982
+  },
+  {
+    "probe": "same-speed resting=true gap=0.45",
+    "phase": 1,
+    "tick": 0,
+    "forward": 0,
+    "dy": 0.04999999999999982
+  },
+  {
+    "probe": "same-speed resting=true gap=0.4",
+    "phase": 1,
+    "tick": 0,
+    "forward": 0,
+    "dy": 0.04999999999999982
+  }
+]

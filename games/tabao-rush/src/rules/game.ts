@@ -103,7 +103,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     const next = landItems({
       ...interacted,
       tick: state.tick + 1,
-      cooks: moveCooks(trolleyCollision(state), state.cooks, inputs, state.tick),
+      cooks: moveCooks(trolleyCollision(state), state.cooks, inputs, state.tick, state.players),
     });
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
@@ -175,10 +175,13 @@ export const tabaoRush: GameModule<TabaoState> = {
       orderEvents: state.orderEvents ?? [],
       timer: { remaining: Math.max(0, endTick(state) - state.tick), total: endTick(state) },
       players: state.players,
-      cooks: state.cooks.map((cook) => ({ ...cook,
-        floorItem: floorPickup(state, cook)?.id ?? null,
-        actions: actionPreview(prepared, cook),
-      })),
+      cooks: state.cooks.map((cook) => {
+        // Explicit public projection: private aim/collision plans have no wire field or type.
+        return { id: cook.id, x: cook.x, y: cook.y, vx: cook.vx, vy: cook.vy, facing: cook.facing, targetTile: cook.targetTile,
+          ...(cook.kitchen === undefined ? {} : { kitchen: cook.kitchen }),
+          ...(cook.dashReadyAt === undefined ? {} : { dashReadyAt: cook.dashReadyAt }),
+          floorItem: floorPickup(state, cook)?.id ?? null, actions: actionPreview(prepared, cook) };
+      }),
       tick: state.tick,
       endTick: endTick(state),
     };

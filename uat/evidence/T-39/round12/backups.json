@@ -1,0 +1,14 @@
+[
+  {
+    "file": "games/tabao-rush/src/rules/movement.ts",
+    "sha256": "b0510c7052ea85195a831a72adef233e588619727473459f45f1a6522cb867be"
+  },
+  {
+    "file": "games/tabao-rush/src/rules/state.ts",
+    "sha256": "acfca9d3e48e3e6fd43993e6504e41dadd979a1c6f7767561d7cc1c8a9b46aa2"
+  },
+  {
+    "file": "docs/slices/T-39.md",
+    "sha256": "19d3f2e91d7e326d41113cf27eafbd5f4a802083d8529160c5c2fd1e090412f5"
+  }
+]

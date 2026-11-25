@@ -145,8 +145,8 @@ function pickPut(state: TabaoState, cook: Cook): TabaoState {
  * Counters can be thrown across. Corner ties test both sides before entering the diagonal.
  */
 function throwEnd(state: TabaoState, cook: Cook): Point {
-  const dx = FACING_X[cook.facing];
-  const dy = FACING_Y[cook.facing];
+  const dx = FACING_X[cook.traffic?.aim ?? cook.facing];
+  const dy = FACING_Y[cook.traffic?.aim ?? cook.facing];
   let x = Math.floor(cook.x);
   let y = Math.floor(cook.y);
   const sx = Math.sign(dx);

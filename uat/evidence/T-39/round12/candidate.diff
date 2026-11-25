@@ -1,0 +1,50 @@
+--- round10/movement.ts
++++ round12/movement.ts
+@@ -117,7 +117,6 @@
+   const startX = scratch.x[i] ?? 0;
+   const startY = scratch.y[i] ?? 0;
+   const previousTraffic = cook.traffic;
+-  let manualBlocked = false;
+   let nearCross = false, crossApproaching = false, pressured = false, approaching = false;
+   if (magnitude > STICK_DEAD_ZONE) for (const other of cooks) {
+     if (other.id === cook.id) continue;
+@@ -125,13 +124,12 @@
+     // A published zero at startup is not blockage. Only a measured short step
+     // overrides the current selected stick with the real displacement.
+     const axes = inputs.frames.get(other.id)?.axes;
+-    const selectedMagnitude = Math.hypot(axes?.[0] ?? 0, axes?.[1] ?? 0);
+-    const selectedScale = selectedMagnitude > 1 ? 1 / selectedMagnitude : 1;
++    const otherMagnitude = Math.hypot(axes?.[0] ?? 0, axes?.[1] ?? 0);
++    const selectedScale = otherMagnitude > 1 ? 1 / otherMagnitude : 1;
+     const ox = other.traffic?.lastStepBlocked ? other.vx / WALK_SPEED
+-      : selectedMagnitude > STICK_DEAD_ZONE ? (axes?.[0] ?? 0) * selectedScale : 0;
++      : otherMagnitude > STICK_DEAD_ZONE ? (axes?.[0] ?? 0) * selectedScale : 0;
+     const oy = other.traffic?.lastStepBlocked ? other.vy / WALK_SPEED
+-      : selectedMagnitude > STICK_DEAD_ZONE ? (axes?.[1] ?? 0) * selectedScale : 0;
+-    const otherMagnitude = Math.hypot(ox, oy);
++      : otherMagnitude > STICK_DEAD_ZONE ? (axes?.[1] ?? 0) * selectedScale : 0;
+     // Only an oncoming cook (or a stationary obstacle) can reserve a lane.
+     // Relative velocity predicts contact within 1.5 tiles of our held path.
+     const oncoming = ox * x + oy * y < 0 || ox === 0 && oy === 0;
+@@ -143,9 +141,10 @@
+     const distanceSquared = dx * dx + dy * dy;
+     if (distanceSquared < (MIN_SEPARATION + 0.16) ** 2) pressured = true;
+     const cross = otherMagnitude > STICK_DEAD_ZONE &&
+-      x * ox + y * oy < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
++      x * (axes?.[0] ?? 0) + y * (axes?.[1] ?? 0) < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
+     if (cross && distanceSquared < 16 && Math.abs(dx * y - dy * x) < magnitude * (MIN_SEPARATION + 0.04)) crossApproaching = true;
+-    if ((rx * x + ry * y > 0 || oncoming) && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && distanceSquared <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
++    if (otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && distanceSquared <= (MIN_SEPARATION + 0.16) ** 2 &&
++        (rx * x + ry * y > 0 || oncoming)) nearCross = true;
+     approaching ||= collisionCourse;
+   }
+   const stepX = vx / STEPS_PER_SECOND, stepY = vy / STEPS_PER_SECOND;
+@@ -170,7 +169,7 @@
+   const blockedY = yielded ? 'cook' : heldAtLane ? 'cook' : combined ? null : axisMove(level, i, cooks.length, stepY, 'y');
+   const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
+   const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
+-  manualBlocked = dominantBlock === 'cook';
++  const manualBlocked = dominantBlock === 'cook';
+   if (dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE && forward < magnitude * magnitude * SIDESTEP * 0.25) {
+     const side = Math.max(0, SIDESTEP - Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY));
+     const beforeX = scratch.x[i] ?? 0, beforeY = scratch.y[i] ?? 0;

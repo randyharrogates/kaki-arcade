@@ -1,0 +1,21 @@
+--- pre-round6/docs/slices/T-39.md
++++ docs/slices/T-39.md
+@@ -294,3 +294,18 @@
+ ### Round 5 Close-out and Requests
+ 
+ All three round-4 unexpected failures are resolved in the authorized Node checks. Production movement is unchanged, all human assertions remain, and bot records still equal main. The obsolete steering module and test are removed. Review and integration remain with Claude; no git, browser, UAT or full-workspace test command was run. Requests: none.
++
++
++## Round 6 — stopped at the corridor gate
++
++Requirements: TR-020/TR-022. Before editing, movement.ts, movement.test.ts and this note were copied with repository-relative paths under `/tmp/claude-502-t39-r6-pre/`. Only movement.ts and this note were edited; the test backup remains unchanged. No git commands were run.
++
++The first isolated candidate added `(rx * x + ry * y > 0 || oncoming)` to the existing `nearCross` predicate, using the already normalised relative stick velocity. Thus an equal-speed or faster leader cannot trigger this early hold. No other movement, bot, station, performance or test behaviour was changed. The rejected one-line patch is retained in `uat/evidence/T-39/round6/rejected-narrowing.diff`.
++
++The named `tools/uat/wok-coverage.test.ts` run used `VITEST_MAX_WORKERS=2` and exited **1**: **80/81 corridor cases pass**, plus all 12 other tests in that file. The failing corridor case is **cadence 12, batch7=true, priority phase 6**: **1 cook cleared**, against the unchanged **≥6** gate after 1,200 steps. Every separation assertion passed, including the unchanged **0.355** floor. All other cadence/position/phase cases passed their ≥6 gate; the runner does not print exact crossing counts for successful cases. `corridor-cases-final.json` enumerates all 81 case outcomes, explicitly recording successful counts as ≥6 rather than inventing exact values. The full failure and final positions are in `corridor-candidate.log`.
++
++### Round 6 Close-out and Requests
++
++Stopped under the explicit round-6 instruction when the narrowed trigger failed the corridor gate. **The narrowing is out:** movement.ts was restored byte-for-byte from its pre-round backup. Round 5's four probes, bot records, performance diagnostics, fire transition and scoped movement test remain unchanged. No assertions were loosened. The close-following defect remains in the restored code.
++
++The new 20-tick probes, dead-code cleanup, 66-record rerun, remaining static/Node checks and quiet-machine per-step timing were **not performed after the stop**. No claim of round-6 completion or passing final checks is made. Integrator: decide whether D-498 needs amending before further implementation; this candidate loses one corridor case even with the minimal relative-speed restriction. The slower-leader contact-path requirement has not yet been implemented or measured.

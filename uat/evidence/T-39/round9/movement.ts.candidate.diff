@@ -1,0 +1,45 @@
+--- pre-round9/movement.ts
++++ candidate/movement.ts
+@@ -160,12 +160,17 @@
+       // Keep physical collision checks, but do not countersteer that human.
+       if (other.traffic?.preparedAt === tick && other.traffic.path) continue;
+       if (other.id === cook.id) continue;
++      const dx = other.x - cook.x, dy = other.y - cook.y;
++      // A published zero at startup is not blockage. Only a measured short step
++      // overrides the current selected stick with the real displacement.
+       const axes = inputs.frames.get(other.id)?.axes;
+-      const dx = other.x - cook.x, dy = other.y - cook.y;
+-      const otherMagnitude = Math.hypot(axes?.[0] ?? 0, axes?.[1] ?? 0);
+-      const otherScale = otherMagnitude > 1 ? 1 / otherMagnitude : 1;
+-      const ox = otherMagnitude > STICK_DEAD_ZONE ? (axes?.[0] ?? 0) * otherScale : 0;
+-      const oy = otherMagnitude > STICK_DEAD_ZONE ? (axes?.[1] ?? 0) * otherScale : 0;
++      const selectedMagnitude = Math.hypot(axes?.[0] ?? 0, axes?.[1] ?? 0);
++      const selectedScale = selectedMagnitude > 1 ? 1 / selectedMagnitude : 1;
++      const ox = other.traffic?.lastStepBlocked ? other.vx / WALK_SPEED
++        : selectedMagnitude > STICK_DEAD_ZONE ? (axes?.[0] ?? 0) * selectedScale : 0;
++      const oy = other.traffic?.lastStepBlocked ? other.vy / WALK_SPEED
++        : selectedMagnitude > STICK_DEAD_ZONE ? (axes?.[1] ?? 0) * selectedScale : 0;
++      const otherMagnitude = Math.hypot(ox, oy);
+       // Only an oncoming cook (or a stationary obstacle) can reserve a lane.
+       // Relative velocity predicts contact within 1.5 tiles of our held path.
+       const oncoming = ox * x + oy * y < 0 || ox === 0 && oy === 0;
+@@ -177,9 +182,9 @@
+       const distanceSquared = dx * dx + dy * dy;
+       if (distanceSquared < (MIN_SEPARATION + 0.16) ** 2) pressured = true;
+       const cross = otherMagnitude > STICK_DEAD_ZONE &&
+-        x * (axes?.[0] ?? 0) + y * (axes?.[1] ?? 0) < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
++        x * ox + y * oy < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
+       if (cross && distanceSquared < 16 && Math.abs(dx * y - dy * x) < magnitude * (MIN_SEPARATION + 0.04)) crossApproaching = true;
+-      if (otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && distanceSquared <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
++      if ((rx * x + ry * y > 0 || oncoming) && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && distanceSquared <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
+       approaching ||= collisionCourse;
+     }
+     const stepX = vx / STEPS_PER_SECOND, stepY = vy / STEPS_PER_SECOND;
+@@ -241,6 +246,7 @@
+   const target = targetTile(level, nextX, nextY, !automaticLanes ? cook.traffic?.aim ?? facing : facing);
+   const traffic: Traffic | undefined = !automaticLanes ? savedTraffic(previousTraffic) : magnitude > STICK_DEAD_ZONE
+     ? { blocked: manualBlocked ? (previousTraffic?.blocked ?? 0) + 1 : 0,
++      lastStepBlocked: Math.hypot(actualVx, actualVy) < Math.hypot(vx, vy) - 1e-9,
+       until: 0, back: 0, x, y, intentX: x, intentY: y, aim: facing }
+     : previousTraffic?.aim !== undefined || nextX !== startX || nextY !== startY
+       ? previousTraffic?.intentX === 0 && previousTraffic.intentY === 0 && previousTraffic.aim === facing

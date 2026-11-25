@@ -1,0 +1,3 @@
+from pathlib import Path
+p=Path('tools/uat/wok-coverage.test.ts');s=p.read_text().replace("it('TR-021 fixture reference geometry equals production for every fixture target and crew size'", "it('TR-021 fixture reference geometry equals production for every fixture target in both kitchens and fits'")
+s=s.replace('for (const count of [1, 2, 8]) for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {','for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {').replace('expect(tile, `fixture crew ${String(count)}`).toBeGreaterThanOrEqual(0);','expect(tile).toBeGreaterThanOrEqual(0);');p.write_text(s)

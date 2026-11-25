@@ -2,7 +2,7 @@ import {it,expect} from 'vitest';
 import {FixedPool} from './model';
 import {BUTTON,createTick,EMPTY_SETUP,STEP_MS} from '@kaki/platform';
 import {tabaoRush} from '../src/rules/game';
-import {observeSprite,resetAnnotations,lazyCrossInputs} from './uat-observer';
+import {observeSprite,resetAnnotations,lazyCrossInputs,observeStickInputs} from './uat-observer';
 it('TR-033/TR-035 copies actual visible sprite colour, depth and bounds without retaining mutable bounds',()=>{
   const bounds={x:12,y:34,width:56,height:78};
   const sprite={visible:true,alpha:0.5,zIndex:42,tint:42,texture:{uid:7},getBounds:()=>bounds};
@@ -39,4 +39,16 @@ it('TR-010 observes refused Cross when installed before createRound copies step'
     expect(round.step(state,inputs,STEP_MS)).toEqual(expected);
     expect(acks.p1).toBe(1);
   }finally{tabaoRush.step=original;}
+});
+
+it('TR-001/TR-020 observes applied stick release without changing simulation or public views', () => {
+  const game = { ...tabaoRush }, samples = observeStickInputs(game);
+  const state = game.init(498, [{ id: 'p1', seat: 1, name: 'Cook', colour: 'seat-1' }], {}, EMPTY_SETUP);
+  for (const axes of [[0.8, 0], [0, 0], [0.1, 0], [NaN, Infinity]]) {
+    const inputs = createTick({ frames: new Map([['p1', { axes, held: 0, pressed: 0, released: 0, age: 0, seq: 1 }]]) });
+    const next = game.step(state, inputs, STEP_MS);
+    expect(next).toEqual(tabaoRush.step(state, inputs, STEP_MS));
+    expect(samples.p1).toEqual({ x: axes[0] === 0.8 ? 0.8 : 0, y: 0, tick: state.tick });
+    expect(game.publicView(next)).not.toHaveProperty('stickInputs');
+  }
 });

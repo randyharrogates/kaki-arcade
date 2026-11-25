@@ -1,3 +1,5 @@
+import {normaliseAxes} from '@kaki/sim-core';
+import {STICK_DEAD_ZONE} from '../src/rules/state';
 import {BUTTON} from '@kaki/platform';
 import type {tabaoRush} from '../src/rules/game';
 /** Development-only, on-demand copies: observing a sprite must never mutate the scene. */
@@ -21,4 +23,21 @@ export function observeCrossInputs(game: typeof tabaoRush) {
 export function lazyCrossInputs(game: typeof tabaoRush) {
   let acks:Record<string,number>|undefined;
   return ()=>acks ??= observeCrossInputs(game);
+}
+
+/** DEV-only applied-stick observation. Kinematic velocity may include passive
+ * separation, so it cannot acknowledge that the input itself was released. */
+export function observeStickInputs(game: typeof tabaoRush) {
+  const samples: Record<string, { x: number; y: number; tick: number }> = {};
+  const original = game.step.bind(game);
+  game.step = (state, inputs, dt) => {
+    const next = original(state, inputs, dt);
+    for (const [id, frame] of inputs.frames) {
+      let [x, y] = normaliseAxes(frame.axes[0] ?? 0, frame.axes[1] ?? 0);
+      if (Math.hypot(x, y) <= STICK_DEAD_ZONE) { x = 0; y = 0; }
+      samples[id] = { x, y, tick: state.tick };
+    }
+    return next;
+  };
+  return samples;
 }

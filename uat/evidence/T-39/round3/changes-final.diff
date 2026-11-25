@@ -1,0 +1,759 @@
+--- /tmp/claude-502-t39-r3-pre/docs/slices/T-39.md
++++ docs/slices/T-39.md
+@@ -140,3 +140,85 @@
+ ### Round 2 Close-out and Requests
+ 
+ Implementation and the requested Node/static checks are complete and prepared for independent integrator review. The initial 105-file run exposed the two findings documented above; the final 21-file affected rerun resolves both and passes. The existing `bots.test.ts` expected failure remains unchanged; it is not a new exception. No git operation, browser, server, DOM test, UAT or deployment was performed. Review and visual acceptance are not claimed. The integrator owns the main-branch UAT batch, screenshot inspection and any D-486 seat-7 decision. Run the caller sweep above in that batch and retain the corrected per-seat native counts with the evidence.
++
++## Round 3 — amended D-498, strict contact gating and bounded bot movement
++
++Requirements: TR-006/020/021/022/033/053, PERF-040. Read the amended D-498 on the integrator's main checkout (2026-11-25): bots may retreat only while their route's forward sweep meets a cook; human input gets no open-floor lane bias. This section supersedes round 2's claims about anticipatory passing, rewritten bot sticks, uncapped passive movement, and crew-count geometry coverage.
++
++**Not ready for integration:** the stricter movement has unresolved deadlock/dish gates. No assertion, timeout, floor, seed, cadence, step count or sampling gate was loosened. The final results and margins below distinguish failures from passing checks. No git command, browser, DOM test, dev server, UAT or `pnpm perf` was run. Rule 11 was followed by explicit file selection; no game/folder/workspace test sweep was run. Changed existing source/test/note files were backed up with relative paths under `/tmp/claude-502-t39-r3-pre/`; the new shared sweep has an `.absent` marker.
++
++### Review changes
++
++- Removed the human `combined` (`SIDESTEP * 0.14`) bias, pre-contact yielding and near-contact holding. An unobstructed human step follows the input vector exactly; only actual cook obstruction permits a perpendicular swept slide. When a wall clips the route, obstruction of its available wall-slide axis also counts as contact. The new east-stick crowd cases include the review's three-tiles-ahead/0.7-side probe, following, beside and crossing cooks, and every collision priority phase. They require exact zero dy and a full walk step. The slide begins before advancing to rounded contact so the forward partial step cannot consume the clearance needed for a perpendicular escape. Existing non-negative dot-product, speed, displacement-velocity and facing assertions remain.
++- Bot inputs retain the original route intent; `steerBots` no longer rewrites sticks or copies the input frames map. Retreat requires a blocked forward sweep on every preview, and movement rechecks permission against the current priority-ordered cook positions before applying an already prepared retreat. A final authoritative guard rejects movement against route intent when that route is clear. Recovery history clears in the preview when the route clears. The header now describes the prepared paths it actually produces.
++- Bot displacement, including sidestep, soft separation and any requested dash, is capped at the walk-step radius. The preview truncates the already swept path at its first exit from that radius; the authoritative pass also enforces the cap after revalidation. This measures net displacement rather than the longer polyline of an axis-split diagonal. New bot checks use the original input route, require no reverse motion while unblocked, a walk-speed ceiling, real velocity/facing, frozen/cloned equality and no private paths in the public view. Separate tests cover a previously active retreat in open floor and a blocker clearing after preparation.
++- One shared implementation in `movement-sweep.ts` handles both predictors' cook sweeps and all three wall checks (endpoint and both axes). It caches one numeric obstacle grid per immutable collision level. Trolley collision levels already have their own per-layout/position cache. Preview coordinate arrays, path arrays, point pools, obstacle objects and preview cook records are reused. Fresh private path/obstacle snapshots and cook wrappers still exist where they are attached to immutable authoritative state; this is not a claim of zero allocations across the complete simulation. The extra full-crew preview in `bots.ts` is replaced by a short route-segment/idle-human footprint check.
++- Tried restoring separation to moving humans as well as idle humans. `separation-restored.log` fails 47 tests: 43 corridor cases and four movement regressions, including a held-human step of **0.05065026355189621** against the unchanged **0.050000000001** ceiling, and a seeded contact probe with forward progress **2.7594300542471695e-16** against the unchanged **>0.00001** gate. It does not resolve the deadlocks. Kept idle-human separation; bots still include separation in their preview and speed cap. This supersedes round 2's incorrect statement that separation was unchanged from main.
++- Executed a read-only probe importing main's actual `movement.ts` (no git extraction). With the actor at (4,3), a resting cook at (3.6,3), an east stick and tick 0, main moves the actor to x=4.050173913043478: **3.010434782608691 tiles/s** against walk speed 3, while reporting vx=3. Source hash, probe source, positions and exit code are retained in `main-speed-probe-final.log` and `main-speed-probe.test.ts.txt`. The temporary Node probe file was removed after execution.
++- The fixture geometry test now runs each kitchen once and both fits, retaining `reference.plaque === targetPlaque(...)` by deep equality, the height and width checks. Removed the empty crew-count loop and the by-construction `textTop + plaque.top` equality, as requested. Geometry does not depend on crew count; round 2's crew-size coverage claim is withdrawn.
++- The T-19 glow scale is now `g.width / (TILE + 2 * space[21])`, using the same raster width expression as `station-glow.ts`; the native pixel, glyph, bracket-corner and lane exclusion gates are unchanged.
++- The “rechecks position after release” Node harness stub polls its predicate **up to 20 times**. This was already changed in round 2 and matches the real harness's requirement for three neutral observations, including correction and a fresh release; a one-shot stub cannot model that protocol. The production three-neutral rule, 1500 ms timeout and 0.2-tile release drift gate are unchanged.
++
++### Targeted verification and unresolved gates
++
++The explicit 13-file Node run (`tests-list-final.log`, `tests-final.log`) finishes **344 passed, 63 failed, 407 total; 8 files pass and 5 fail; exit 1**. All runs use `VITEST_MAX_WORKERS=2`. Eight passing files cover bot steering, the game conformance/stick path, both named tutorials, items, stations and the UAT observer. No DOM file is selected.
++
++- **TR-022 remains failed:** 35/81 corridor cases pass; 46 fail the unchanged ≥6-crossing gate after all 1,200 steps. Every corridor failure is at the crossing assertion; no 0.355 separation assertion failed. The separate four-against-four re-aimed doorway test also fails. The new open-floor human probes and held-input direction/velocity/facing/speed checks pass. This is not a proof that strict contact-only recovery can replace round 2's anticipatory recovery.
++- **TR-006 remains failed:** the corrected matrix rerun (`bot-matrix-final.log`, exit 1) has **56 passing and 10 failing cells**. All 66 records are exactly equal to the earlier explicit run, including scores, expiries, full-board durations and served dishes (`matrix-correspondence-final.log`). The failures are `1/808/8`, `2/809/8` (pinned 17), `3/808/8`, `3/810/8`, `4/809/8`, `7/808/2`, `7/808/8`, `8/808/8`, `8/809/2`, `8/811/8`. Full unchanged floors and margins for every seed/crew are in `bot-margins-final.log` / `.json`. The every-level suite additionally fails level 3/810 at 4 dishes against its unchanged ≥8 gate.
++- **PERF-040 is not cleared:** the every-level whole-pass diagnostic fails its unchanged p99 ≤3.34 ms gate at levels 1, 2 and 3: best whole-pass p99 is 4.118500, 6.579083 and 6.334583 ms respectively. Their p95 values are below 1.67 ms; that does not make the complete gate pass. Levels 4–8 pass their timing diagnostics. `whole-pass-perf-final.json` retains every original 37,800-sample record, first-pass data and the suite's unchanged complete-pass retry decisions. The explicit checks and the corrected matrix overlapped for part of this diagnostic; contention is possible, not established as the cause. The quiet three-case p95 comparison below does not supersede a failed p99 gate or replace the integrator's formal `pnpm perf`.
++- The unchanged `bots.test.ts` `it.fails` for retaining team-two stars now reports **“Expect test to fail”**: its assertions pass under the changed production, so its existing expected-failure marker causes a test failure. It was not removed or reclassified. The other failure, rounded soft contact, exposed an over-conservative cheap footprint check: its segment minimum at t=0 stopped a cook already moving away from a person. Requiring positive approach fixes that regression. The unchanged exact case and **all five bot-steering tests pass** in `steering-regressions-final.log` (**6 passed, exit 0**). The corrected full matrix rerun above includes this fix. The direct scratch-field assignment cleanup changes no simulated values.
++
++Level 4/8 margins (all requested matrix seeds and crew sizes; **negative margins are failures**, not accepted exceptions):
++
++| Level | Seed | Crew | Dishes | Unchanged floor | Margin |
++|---|---|---|---|---|---|
++| 4 | 808 | 2 | 6 | 4 | 2 |
++| 4 | 808 | 4 | 7 | 7 | 0 |
++| 4 | 808 | 8 | 12 | 11 | 1 |
++| 4 | 809 | 2 | 5 | 4 | 1 |
++| 4 | 809 | 4 | 10 | 5 | 5 |
++| 4 | 809 | 8 | 10 | 11 | -1 |
++| 4 | 810 | 8 | 11 | 8 | 3 |
++| 4 | 811 | 8 | 9 | 8 | 1 |
++| 8 | 808 | 2 | 3 | 1 | 2 |
++| 8 | 808 | 4 | 8 | 2 | 6 |
++| 8 | 808 | 8 | 11 | 13 | -2 |
++| 8 | 809 | 2 | 0 | 1 | -1 |
++| 8 | 809 | 4 | 8 | 5 | 3 |
++| 8 | 809 | 8 | 11 | 9 | 2 |
++| 8 | 810 | 8 | 11 | 9 | 2 |
++| 8 | 811 | 8 | 8 | 12 | -4 |
++
++Before/after p95 comes from the **same** `bots-every-level.test.ts` whole-round seed-808 cases, one complete 12,600-step round each, levels 1/6/8, `VITEST_MAX_WORKERS=2`. The before pass runs before editing; the after pass runs after other check jobs finish. Both select exactly those three tests (69 other tests skipped), retain all round samples and exit 0. No sample/outlier filter, floor or seed was changed. Gameplay differs under the new bounds, so these are suite-level diagnostics rather than an isolated allocation microbenchmark.
++
++| Level / seed / crew | Before p95 ms | After p95 ms | Logs |
++|---|---|---|---|
++| 1 / 808 / 8 | 0.760250 | 0.446209 | `perf-before-final.log`, `perf-after-final.log` |
++| 6 / 808 / 8 | 1.506709 | 0.974917 | same |
++| 8 / 808 / 8 | 1.740167 | 0.889000 | same |
++
++| Check | Final log | Exit |
++|---|---|---|
++| Changed `.mjs`: `node --check` | `syntax-final.log` | 0 |
++| Explicit 13-file Node list: 344 passed / 63 failed | `tests-final.log` | 1 |
++| Corrected complete 66-cell bot matrix: 56 passed / 10 failed | `bot-matrix-final.log` | 1 |
++| Rounded-contact regression + complete bot steering: 6 passed | `steering-regressions-final.log` | 0 |
++| Read-only main overspeed probe | `main-speed-probe-final.log` | 0 |
++| Before / after seed-808 whole-round timing cases | `perf-before-final.log`, `perf-after-final.log` | 0 / 0 |
++| `pnpm exec tsc -b` | `tsc-final.log` | 0 |
++| `pnpm exec tsc -b tsconfig.build.json` | `tsc-build-final.log` | 0 |
++| ESLint: all eight changed source/test/script files | `eslint-final.log` | 0 |
++| Design lint | `design-final.log` | 0 |
++
++
++Exploratory contact variants and the failed separation restoration are retained as diagnostics. Interrupted checks have exit 130 explicitly recorded. Final logs contain their explicit commands and exit codes. Source diffs, backup hashes and the exact selected test list are stored alongside them. An early bot diagnostic used a path-length cap; it was interrupted after correcting that implementation to a displacement-radius cap and adding the final authoritative route-permission guard. The corrected matrix and targeted follow-up supersede the rounded-contact failure in the explicit run; unresolved failures remain failures.
++
++### DOM and UAT batch list — integrator only, not run
++
++DOM candidates for the integrator's combined final review: `apps/web/src/tabao-tutorial.dom.test.ts`, `apps/web/src/tabao-tutorial-ring.dom.test.ts`, `games/tabao-rush/host/tutorial.dom.test.ts` for live tutorial/input presentation; `games/tabao-rush/host/text.dom.test.ts` for the production text/plaque raster underlying T-19's fixture. These are an impact list, not a request for a whole DOM sweep; the integrator selects its bounded review checks. No production renderer file was changed in round 3.
++
++UAT caller list remains: `T-19-wok-coverage.mjs` (8 phones; release, glow/plaque and corridor); `T-10-tutorial.mjs` (3); `T-17-one-level.mjs` (8); `T-08-controller.mjs` (2); `X-13-wok-kaki-versus.mjs`; `C-29d-production-chip.mjs` (3, production); `C-12-host-keyboard.mjs` (8); `T-09-cook-picker.mjs` (4); and supplemental `T-07-tv-renderer.mjs` fixtures. Related performance callers remain `uat/perf/tabao-rush-console.mjs`, `uat/perf/tabao-rush-tutorial.mjs`, `uat/perf/X-08-soak.mjs`. The integrator owns `pnpm perf` and the main-branch UAT batch; this round runs neither. The native seat-7/D-486 hold from round 2 remains unresolved by Node checks.
++
++### Round 3 Close-out and Requests
++
++Do not merge on the basis of this round's implementation or static checks. The integrator must review the failed TR-022 cases, TR-006 margins and p99 gates above; the six-crossing and dish floors remain binding. Visual acceptance and the main-branch batch are pending. No gate exception is encoded and no review-clean claim is made.
+--- /tmp/claude-502-t39-r3-pre/games/tabao-rush/src/rules/bot-steering.test.ts
++++ games/tabao-rush/src/rules/bot-steering.test.ts
+@@ -1,9 +1,11 @@
+ import { expect, it } from 'vitest';
+ import { cloneState, deepFreeze, hashState } from '@kaki/sim-core';
+-import { createTick, EMPTY_SETUP, STEPS_PER_SECOND } from '@kaki/platform';
++import { BUTTON, createTick, EMPTY_SETUP, STEPS_PER_SECOND } from '@kaki/platform';
+ import { steerBots } from './bot-steering';
+ import { moveCooks, collisionLayout } from './movement';
+ import { tabaoRush } from './playing.fixture';
++import { forwardSweepPositions } from './movement-sweep';
++import { facingFor } from './target';
+ import { WALK_SPEED, type Level, type TabaoState } from './state';
+ 
+ function fixture(): TabaoState {
+@@ -29,19 +31,30 @@
+     expect(steered.inputs).toEqual(cloned.inputs);
+     expect(hashState(frozen)).toBe(before);
+     expect(steered.state.cooks.map(c => [c.x, c.y])).toEqual(frozen.cooks.map(c => [c.x, c.y]));
+-    if (tick === 0) { expect(steered.inputs.frames.get('p2')?.axes[0]).toBeLessThan(0); expect(input.frames.get('p2')?.axes[0]).toBe(1); }
++    expect(steered.inputs).toBe(input);
+     const moved = moveCooks(state.level, steered.state.cooks, steered.inputs, tick, state.players);
++    if (tick === 0) expect(moved[1]?.x).toBeLessThan(state.cooks[1]?.x ?? 0);
+     for (const [i, c] of moved.entries()) {
+       const previous = state.cooks[i]; if (!previous) throw Error('Cook');
+       expect(c).not.toHaveProperty('traffic.path');
+       expect(c).not.toHaveProperty('traffic.obstacles');
+-      const axes = steered.inputs.frames.get(c.id)?.axes;
++      const axes = input.frames.get(c.id)?.axes;
+       const dx = c.x - previous.x, dy = c.y - previous.y;
+-      if (axes) expect(dx * (axes[0] ?? 0) + dy * (axes[1] ?? 0)).toBeGreaterThanOrEqual(-1e-12);
++      if (axes) {
++        // Earlier cooks have already moved under the rotating priority.
++        const positions = state.cooks.map((p, j) => (j - tick % moved.length + moved.length) % moved.length < (i - tick % moved.length + moved.length) % moved.length ? moved[j] ?? p : p);
++        const blocked = forwardSweepPositions(state.level, Float64Array.from(positions, p => p.x), Float64Array.from(positions, p => p.y), i, moved.length,
++          previous.x, previous.y, (axes[0] ?? 0) * WALK_SPEED / STEPS_PER_SECOND, (axes[1] ?? 0) * WALK_SPEED / STEPS_PER_SECOND) === 'cook';
++        if (!blocked) {
++          expect(dx * (axes[0] ?? 0) + dy * (axes[1] ?? 0)).toBeGreaterThanOrEqual(-1e-12);
++          expect(c.traffic?.until ?? 0).toBe(0);
++        }
++      }
++      if (dx || dy) expect(c.facing).toBe(facingFor(dx, dy, previous.vx || previous.vy ? previous.facing : undefined));
++      expect(Math.hypot(dx, dy)).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
+       expect(c.vx).toBeCloseTo(dx * STEPS_PER_SECOND, 12);
+       expect(c.vy).toBeCloseTo(dy * STEPS_PER_SECOND, 12);
+-      // The unchanged soft-separation impulse is additional passive movement.
+-      // D-498 caps the sideways steering itself at walk speed.
++      // Total displacement includes the soft-separation impulse.
+       expect(c.traffic?.slide ?? 0).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
+       for (const other of moved) if (other.id !== c.id) expect(Math.hypot(c.x - other.x, c.y - other.y)).toBeGreaterThanOrEqual(0.355);
+     }
+@@ -61,3 +74,37 @@
+   expect(collisionLayout(changed)).not.toBe(collisionLayout(state.level));
+   expect(collisionLayout(cloneState(state).level)).toBe(collisionLayout(state.level));
+ });
++
++it('TR-020/TR-053 stops an active retreat immediately when its route clears', () => {
++  const state = fixture();
++  const open = { ...state, cooks: state.cooks.map((c, i) => i === 2 ? { ...c, x: 10 } : c) };
++  const input = held(), steered = steerBots(deepFreeze(open), input);
++  const moved = moveCooks(open.level, steered.state.cooks, steered.inputs, open.tick, open.players);
++  expect(moved[1]?.x).toBe((open.cooks[1]?.x ?? 0) + WALK_SPEED / STEPS_PER_SECOND);
++  expect(moved[1]?.y).toBe(open.cooks[1]?.y);
++  expect(moved[1]?.traffic?.until ?? 0).toBe(0);
++});
++
++it('TR-020/TR-053 rechecks retreat permission when another cook clears a prepared path', () => {
++  const state = fixture(), input = held(), steered = steerBots(state, input);
++  const cleared = steered.state.cooks.map((c, i) => i === 2 ? { ...c, x: 10 } : c);
++  const moved = moveCooks(state.level, cleared, input, state.tick, state.players);
++  expect(moved[1]?.x).toBe((state.cooks[1]?.x ?? 0) + WALK_SPEED / STEPS_PER_SECOND);
++  expect(moved[1]?.y).toBe(state.cooks[1]?.y);
++});
++
++it('TR-020/TR-053 caps a bot step including a requested dash', () => {
++  const state = fixture();
++  const open = { ...state, cooks: state.cooks.map((c, i) => i === 2 ? { ...c, x: 10 } : c) };
++  const input = held(), frames = new Map(input.frames), frame = frames.get('p2');
++  if (!frame) throw Error('Bot frame');
++  // FACE_LEFT is the authored dash bit; keep the route intent pointing east.
++  frames.set('p2', { ...frame, pressed: 1 << BUTTON.FACE_LEFT, held: 1 << BUTTON.FACE_LEFT });
++  const steered = steerBots(open, createTick({ frames }));
++  const moved = moveCooks(open.level, steered.state.cooks, steered.inputs, open.tick, open.players);
++  const before = open.cooks[1], after = moved[1]; if (!before || !after) throw Error('Bot cook');
++  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThanOrEqual(WALK_SPEED / STEPS_PER_SECOND + 1e-12);
++  expect(after.x).toBeGreaterThan(before.x);
++  expect(after.vx).toBeCloseTo((after.x - before.x) * STEPS_PER_SECOND, 12);
++  expect(after.vy).toBeCloseTo((after.y - before.y) * STEPS_PER_SECOND, 12);
++});
+--- /tmp/claude-502-t39-r3-pre/games/tabao-rush/src/rules/bot-steering.ts
++++ games/tabao-rush/src/rules/bot-steering.ts
+@@ -1,17 +1,18 @@
+-/** TR-053/TR-022: collision-aware bot stick planning. This predicts a route
+- * manoeuvre, including a bot's explicit choice to give way. It never publishes
+- * or applies these positions; movement.ts alone applies the selected sticks. */
++/** TR-053/TR-022: predict swept bot give-way paths for movement.ts to apply.
++ * Route intent stays unchanged; a blocked bot may retreat until its route clears. */
+ import { normaliseAxes, wasPressed } from '@kaki/sim-core';
+ import { BUTTON, STEPS_PER_SECOND } from '@kaki/platform';
+ import type { StepInputs } from '@kaki/platform';
+-import { clearOfWalls } from './level';
++import { clearOfWalls, sweepPositions, forwardSweepPositions } from './movement-sweep';
+ import {
+-  DASH_DISTANCE, DASH_COOLDOWN, MIN_SEPARATION, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED,
++  DASH_DISTANCE, DASH_COOLDOWN, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED,
+ } from './state';
+ import type { Cook, Level, TabaoState, Traffic } from './state';
+ import { facingFor, targetTile } from './target';
+ import { trolleyCollision } from './trolley';
+ import { collisionLayout } from './movement';
++
++type PreviewCook = { -readonly [K in keyof Cook]: Cook[K] };
+ 
+ // Numeric scratch is overwritten on every call. Emitted paths and contexts
+ // have fresh arrays so frozen authoritative history is never mutated.
+@@ -20,36 +21,19 @@
+   x: new Float64Array(8),
+   y: new Float64Array(8),
+   slide: new Float64Array(8),
+-  paths: [] as { x: number; y: number }[][],
++  paths: Array.from({ length: 8 }, () => [] as { x: number; y: number }[]),
++  points: Array.from({ length: 8 }, () => [] as { x: number; y: number }[]),
+   obstacles: [] as { x: number; y: number }[][],
++  preview: [] as PreviewCook[],
++  result: [] as Cook[],
+ };
+-const MIN_SQUARED = MIN_SEPARATION * MIN_SEPARATION;
+ const SIDESTEP = WALK_SPEED / STEPS_PER_SECOND;
+ /** TR-022: serialisable jam history, private to movement and omitted from the public cook view. */
+ const TRAFFIC_STALL_STEPS = STEPS_PER_SECOND;
+ const TRAFFIC_YIELD_STEPS = STEPS_PER_SECOND;
+ 
+-/** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
+-function clearSweep(
+-  level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number,
+-): 'wall' | 'cook' | null {
+-  if (!clearOfWalls(level, x + dx, y + dy)) return 'wall';
+-  const lengthSquared = dx * dx + dy * dy;
+-  if (lengthSquared === 0) return null;
+-  for (let j = 0; j < count; j += 1) {
+-    if (j === i) continue;
+-    const ox = (scratch.x[j] ?? 0) - x;
+-    const oy = (scratch.y[j] ?? 0) - y;
+-    const approach = ox * dx + oy * dy;
+-    // Separation never decreases along this segment. A rounded contact at
+-    // t=0 must allow walking away; otherwise every direction can stay blocked.
+-    if (approach <= 0) continue;
+-    const t = Math.min(1, approach / lengthSquared);
+-    const nearX = ox - dx * t;
+-    const nearY = oy - dy * t;
+-    if (nearX * nearX + nearY * nearY < MIN_SQUARED - 1e-12) return 'cook';
+-  }
+-  return null;
++function clearSweep(level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number): 'wall' | 'cook' | null {
++  return sweepPositions(level, scratch.x, scratch.y, i, count, x, y, dx, dy);
+ }
+ 
+ /** Move one axis up to contact. Short sweeps cannot jump across a cook or wall. */
+@@ -73,7 +57,14 @@
+   }
+   scratch.x[i] = x + dx * fraction;
+   scratch.y[i] = y + dy * fraction;
+-  if (fraction > 0) scratch.paths[i]?.push({ x: scratch.x[i] ?? x, y: scratch.y[i] ?? y });
++  if (fraction > 0) {
++    const path = scratch.paths[i], pool = scratch.points[i];
++    if (path && pool) {
++      const point = pool[path.length] ??= { x: 0, y: 0 };
++      point.x = scratch.x[i] ?? x; point.y = scratch.y[i] ?? y;
++      path.push(point);
++    }
++  }
+   return blockedBy;
+ }
+ 
+@@ -143,7 +134,8 @@
+       queueUntil = Math.max(queueUntil, otherTraffic.until);
+     }
+   }
+-  const recovering = previousTraffic !== undefined && tick < previousTraffic.until &&
++  const forwardBlocked = forwardSweepPositions(level, scratch.x, scratch.y, i, cooks.length, startX, startY, vx / STEPS_PER_SECOND, vy / STEPS_PER_SECOND) === 'cook';
++  const recovering = forwardBlocked && previousTraffic !== undefined && tick < previousTraffic.until &&
+     (crossTraffic || givingWayAhead) && cook.targetTile === null && magnitude > STICK_DEAD_ZONE && x * previousTraffic.x + y * previousTraffic.y > 0 &&
+     !dash;
+   const recoveryBack = Math.max(previousTraffic?.back ?? SOFT_PUSH, queueBack);
+@@ -180,6 +172,32 @@
+     }
+   }
+   separate(level, i, cooks.length, vx, vy);
++  const dx = (scratch.x[i] ?? 0) - startX, dy = (scratch.y[i] ?? 0) - startY;
++  const length = Math.hypot(dx, dy);
++  if (length > SIDESTEP + 1e-12) {
++    // Keep the swept prefix up to its first exit from the walk-step disc.
++    // An axis-split diagonal has a longer polyline than its displacement.
++    let px = startX, py = startY;
++    const path = scratch.paths[i];
++    if (path) for (let at = 0; at < path.length; at++) {
++      const point = path[at]; if (!point) continue;
++      if (Math.hypot(point.x - startX, point.y - startY) > SIDESTEP) {
++        const sx = px - startX, sy = py - startY, dx = point.x - px, dy = point.y - py;
++        const a = dx * dx + dy * dy, b = 2 * (sx * dx + sy * dy);
++        const c = sx * sx + sy * sy - SIDESTEP * SIDESTEP;
++        const fraction = a ? Math.max(0, Math.min(1, (-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a))) : 0;
++        point.x = px + dx * fraction; point.y = py + dy * fraction;
++        path.length = at + 1; break;
++      }
++      px = point.x; py = point.y;
++    }
++    const end = path?.at(-1);
++    scratch.x[i] = end?.x ?? startX; scratch.y[i] = end?.y ?? startY;
++  }
++  if (!forwardBlocked && ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y < -1e-12) {
++    scratch.x[i] = startX; scratch.y[i] = startY;
++    const path = scratch.paths[i]; if (path) path.length = 0;
++  }
+   const nextX = scratch.x[i] ?? 0;
+   const nextY = scratch.y[i] ?? 0;
+   const target = targetTile(level, nextX, nextY, facing);
+@@ -199,7 +217,13 @@
+   }
+   if (!dash && nextX === cook.x && nextY === cook.y && vx === cook.vx && vy === cook.vy &&
+       facing === cook.facing && target === cook.targetTile && traffic === previousTraffic) return cook;
+-  const next: Cook & { traffic?: Traffic } = { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY, vx, vy, facing, targetTile: target };
++  // Ephemeral preview records are never published; reuse them across calls.
++  const next = scratch.preview[i] ??= { ...cook };
++  Object.assign(next, cook);
++  next.x = nextX; next.y = nextY; next.vx = vx; next.vy = vy;
++  next.facing = facing; next.targetTile = target;
++  if (dash) next.dashReadyAt = tick + DASH_COOLDOWN;
++  else if (cook.dashReadyAt === undefined) delete next.dashReadyAt;
+   if (traffic) next.traffic = traffic;
+   else delete next.traffic;
+   return next;
+@@ -211,22 +235,24 @@
+   if (cooks.length > scratch.x.length) throw new Error('Movement supports at most 8 cooks');
+   for (let i = 0; i < cooks.length; i += 1) {
+     scratch.slide[i] = 0;
+-    scratch.paths[i] = [];
++    const path = scratch.paths[i]; if (path) path.length = 0; else scratch.paths[i] = [];
+     scratch.x[i] = cooks[i]?.x ?? 0;
+     scratch.y[i] = cooks[i]?.y ?? 0;
+   }
+-  let changed: Cook[] | null = null;
++  scratch.result.length = cooks.length;
+   // Rotate priority each step; array/frame insertion order never decides traffic priority.
+   for (let offset = 0; offset < cooks.length; offset += 1) {
+     const i = (tick + offset) % cooks.length;
+-    scratch.obstacles[i] = cooks.map((_, j) => ({ x: scratch.x[j] ?? 0, y: scratch.y[j] ?? 0 }));
++    const obstacles = scratch.obstacles[i] ??= [];
++    obstacles.length = cooks.length;
++    for (let j = 0; j < cooks.length; j++) {
++      const point = obstacles[j] ??= { x: 0, y: 0 };
++      point.x = scratch.x[j] ?? 0; point.y = scratch.y[j] ?? 0;
++    }
+     const next = moveCook(level, cooks, i, inputs, tick);
+-    if (next !== cooks[i]) {
+-      changed ??= cooks.slice();
+-      changed[i] = next;
+-    }
+-  }
+-  return changed ?? cooks;
++    scratch.result[i] = next;
++  }
++  return scratch.result;
+ }
+ 
+ /** Keep collision steering in the AI input producer. Authoritative movement
+@@ -235,23 +261,17 @@
+   if (!state.players.some(p => p.bot)) return { state, inputs };
+   const level = trolleyCollision(state), collision = collisionLayout(level);
+   const planned = previewBotTraffic(level, state.cooks, inputs, state.tick);
+-  const frames = new Map(inputs.frames);
+   const cooks = state.cooks.map((cook, i) => {
+     if (!state.players.find(p => p.id === cook.id)?.bot) return cook;
+     const next = planned[i], frame = inputs.frames.get(cook.id);
+     if (!next || !frame) return cook;
+-    const [x, y] = normaliseAxes(frame.axes[0] ?? 0, frame.axes[1] ?? 0);
+-    const path = scratch.paths[i] ?? [];
+-    const end = path.at(-1) ?? cook, dx = end.x - cook.x, dy = end.y - cook.y, length = Math.hypot(dx, dy);
+-    if (length > 0 && Math.hypot(x, y) > STICK_DEAD_ZONE) {
+-      const magnitude = Math.max(STICK_DEAD_ZONE + 0.01, Math.min(1, length / SIDESTEP));
+-      frames.set(cook.id, { ...frame, axes: [dx / length * magnitude, dy / length * magnitude, frame.axes[2] ?? 0, frame.axes[3] ?? 0] });
+-    }
+-    const selected = frames.get(cook.id) ?? frame;
+-    let [stickX, stickY] = normaliseAxes(selected.axes[0] ?? 0, selected.axes[1] ?? 0);
++    const [x, y] = normaliseAxes(frame.axes[0] ?? 0, frame.axes[1] ?? 0, scratch.axes);
++    const path = (scratch.paths[i] ?? []).map(point => ({ ...point }));
++    let stickX = x, stickY = y;
+     if (Math.hypot(stickX, stickY) <= STICK_DEAD_ZONE) { stickX = 0; stickY = 0; }
++    const selected = frame;
+     const dash = wasPressed(selected, BUTTON.FACE_LEFT) && state.tick >= (cook.dashReadyAt ?? 0);
+-    return { ...cook, traffic: { ...(next.traffic ?? { blocked: 0, until: 0, back: 0, x, y }), aim: next.facing, intentX: Math.hypot(x, y) > STICK_DEAD_ZONE ? x : 0, intentY: Math.hypot(x, y) > STICK_DEAD_ZONE ? y : 0, path, slide: scratch.slide[i] ?? 0, obstacles: scratch.obstacles[i] ?? [], preparedAt: state.tick, collision, stick: [stickX, stickY] as const, dash } };
++    return { ...cook, traffic: { ...(next.traffic ?? { blocked: 0, until: 0, back: 0, x, y }), aim: next.facing, intentX: Math.hypot(x, y) > STICK_DEAD_ZONE ? x : 0, intentY: Math.hypot(x, y) > STICK_DEAD_ZONE ? y : 0, path, slide: scratch.slide[i] ?? 0, obstacles: (scratch.obstacles[i] ?? []).map(point => ({ ...point })), preparedAt: state.tick, collision, stick: [stickX, stickY] as const, dash } };
+   });
+-  return { state: { ...state, cooks }, inputs: { ...inputs, frames } };
+-}
++  return { state: { ...state, cooks }, inputs };
++}
+--- /tmp/claude-502-t39-r3-pre/games/tabao-rush/src/rules/bots.ts
++++ games/tabao-rush/src/rules/bots.ts
+@@ -5,7 +5,7 @@
+ import { itemPress, THROW_STEPS } from './items';
+ import { FACING_X, FACING_Y, facingFor, targetTile } from './target';
+ import { clearOfWalls } from './level';
+-import { steerBots, previewBotTraffic } from './bot-steering';
++import { steerBots } from './bot-steering';
+ import { COOK_RADIUS, DASH_DISTANCE, SOFT_SEPARATION, WALK_SPEED, items } from './state';
+ import type { Cook, Facing, Station, TabaoState } from './state';
+ 
+@@ -798,10 +798,13 @@
+       return Math.hypot(frame?.axes[0] ?? 0,frame?.axes[1] ?? 0)===0 && Math.hypot(h.x-cook.x,h.y-cook.y)<1 && Math.hypot(h.x-cook.x,h.y-cook.y)>=SOFT_SEPARATION-1e-9;
+     });
+     if((x || y) && nearbyIdle.length) {
+-      const previewFrames=new Map(frames);
+-      previewFrames.set(cook.id,{axes:[x,y,0,0],held:mask,pressed:mask & ~(previous?.pressed ?? 0),released:0,age:0,seq:state.tick});
+-      const moved=previewBotTraffic(state.level,state.cooks,{...inputs,frames:previewFrames},state.tick);
+-      if(nearbyIdle.some(h=>{const next=moved.find(c=>c.id===h.id);return next && Math.hypot(next.x-h.x,next.y-h.y)>1e-9;})) {x=0;y=0;mask &= ~(1<<BUTTON.FACE_LEFT);}
++      // A short route segment entering an idle human's soft footprint would
++      // move that human in the traffic preview. Check that segment directly.
++      const dx=x*WALK_SPEED/STEPS_PER_SECOND,dy=y*WALK_SPEED/STEPS_PER_SECOND,length=dx*dx+dy*dy;
++      if(nearbyIdle.some(h=>{
++        const t=length?Math.max(0,Math.min(1,((h.x-cook.x)*dx+(h.y-cook.y)*dy)/length)):0;
++        return t>0 && Math.hypot(h.x-cook.x-dx*t,h.y-cook.y-dy*t)<SOFT_SEPARATION;
++      })) {x=0;y=0;mask &= ~(1<<BUTTON.FACE_LEFT);}
+     }
+     frames.set(cook.id, { axes: [x,y,0,0], held: mask, pressed: mask & ~(state.botPlans?.[cook.id]?.pressed ?? 0), released: 0, age: 0, seq: state.tick });
+   }
+--- /tmp/claude-502-t39-r3-pre/games/tabao-rush/src/rules/movement-sweep.ts
++++ games/tabao-rush/src/rules/movement-sweep.ts
+@@ -0,0 +1,51 @@
++import { COOK_RADIUS, MIN_SEPARATION } from './state';
++import type { Level } from './state';
++
++const MIN_SQUARED = MIN_SEPARATION * MIN_SEPARATION;
++const grids = new WeakMap<Level, Uint8Array>();
++/** One immutable obstacle grid per collision layout, reused by both movement passes. */
++export function clearOfWalls(level: Level, x: number, y: number): boolean {
++  let grid = grids.get(level);
++  if (!grid) { grid = Uint8Array.from(level.tiles, t => Number(t.kind === 'floor')); grids.set(level, grid); }
++  const r = COOK_RADIUS - 1e-10;
++  for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) {
++    for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) {
++      if (tx < 0 || ty < 0 || tx >= level.width || ty >= level.height || grid[ty * level.width + tx] !== 1) return false;
++    }
++  }
++  return true;
++}
++
++/** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
++export function sweepPositions(
++  level: Level, positionsX: Float64Array, positionsY: Float64Array, i: number, count: number, x: number, y: number, dx: number, dy: number,
++): 'wall' | 'cook' | null {
++  if (!clearOfWalls(level, x + dx, y + dy) || !clearOfWalls(level, x + dx, y) || !clearOfWalls(level, x, y + dy)) return 'wall';
++  const lengthSquared = dx * dx + dy * dy;
++  if (lengthSquared === 0) return null;
++  for (let j = 0; j < count; j += 1) {
++    if (j === i) continue;
++    const ox = (positionsX[j] ?? 0) - x;
++    const oy = (positionsY[j] ?? 0) - y;
++    const approach = ox * dx + oy * dy;
++    // Separation never decreases along this segment. A rounded contact at
++    // t=0 must allow walking away; otherwise every direction can stay blocked.
++    if (approach <= 0) continue;
++    const t = Math.min(1, approach / lengthSquared);
++    const nearX = ox - dx * t;
++    const nearY = oy - dy * t;
++    if (nearX * nearX + nearY * nearY < MIN_SQUARED - 1e-12) return 'cook';
++  }
++  return null;
++}
++
++
++/** Test the route and, when a wall clips it, its available wall-slide axes. */
++export function forwardSweepPositions(
++  level: Level, positionsX: Float64Array, positionsY: Float64Array, i: number, count: number, x: number, y: number, dx: number, dy: number,
++): 'wall' | 'cook' | null {
++  const full = sweepPositions(level, positionsX, positionsY, i, count, x, y, dx, dy);
++  if (full !== 'wall') return full;
++  return sweepPositions(level, positionsX, positionsY, i, count, x, y, dx, 0) === 'cook' ||
++    sweepPositions(level, positionsX, positionsY, i, count, x, y, 0, dy) === 'cook' ? 'cook' : 'wall';
++}
+--- /tmp/claude-502-t39-r3-pre/games/tabao-rush/src/rules/movement.test.ts
++++ games/tabao-rush/src/rules/movement.test.ts
+@@ -550,3 +550,21 @@
+     }
+   }
+ });
++
++it.each([
++  [[6, 3.2, -1, 0]],
++  [[6, 3.2, 1, 0], [3, 4, 0, -1]],
++  [[3, 3.2, 0, -1], [4, 2.5, 0, 1]],
++  [[2, 2.5, 1, 0], [3, 1.8, 0, 1], [6, 2.5, -1, 0]],
++].map(others => ({ others })))('TR-020 held human follows east exactly in untouched open-floor crowds $others', ({ others }) => {
++  const level = map(['##############', ...Array<string>(5).fill('#............#'), '##############']);
++  const cooks = [cook(3, 2.5), ...others.map(([x, y], i) => cook(x ?? 0, y ?? 0, `other${String(i)}`))];
++  const frames = new Map([['p1', frame(1, 0)], ...others.map((point, i) => [`other${String(i)}`, frame(point[2] ?? 0, point[3] ?? 0)] as const)]);
++  for (let tick = 0; tick < cooks.length; tick++) {
++    const moved = required(moveCooks(level, cooks, createTick({ frames }), tick)[0]);
++    expect(moved.y - required(cooks[0]).y).toBe(0);
++    expect(moved.x).toBe(3 + WALK_SPEED / STEPS_PER_SECOND);
++    expect(moved.vx).toBe(WALK_SPEED);
++    expect(moved.vy).toBe(0);
++  }
++});
+--- /tmp/claude-502-t39-r3-pre/games/tabao-rush/src/rules/movement.ts
++++ games/tabao-rush/src/rules/movement.ts
+@@ -1,9 +1,9 @@
+ import { normaliseAxes, wasPressed } from '@kaki/sim-core';
+ import { BUTTON, STEPS_PER_SECOND } from '@kaki/platform';
+ import type { StepInputs } from '@kaki/platform';
+-import { clearOfWalls } from './level';
++import { sweepPositions, forwardSweepPositions } from './movement-sweep';
+ import {
+-  DASH_DISTANCE, DASH_COOLDOWN, MIN_SEPARATION, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED,
++  DASH_DISTANCE, DASH_COOLDOWN, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED,
+ } from './state';
+ import type { Cook, Level, Participant, Traffic } from './state';
+ import { facingFor, targetTile } from './target';
+@@ -14,10 +14,7 @@
+   x: new Float64Array(8),
+   y: new Float64Array(8),
+ };
+-const MIN_SQUARED = MIN_SEPARATION * MIN_SEPARATION;
+ const SIDESTEP = WALK_SPEED / STEPS_PER_SECOND;
+-const LANE_LOOK_AHEAD = [0.5, 1, 2, 4] as const;
+-const TRAFFIC_STALL_STEPS = STEPS_PER_SECOND;
+ 
+ const collisionLayouts = new WeakMap<Level, string>();
+ /** Exact immutable wall layout for validating a prepared AI collision path. */
+@@ -40,27 +37,8 @@
+     ...(traffic.slide === undefined ? {} : { slide: traffic.slide }) };
+ }
+ 
+-/** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
+-function clearSweep(
+-  level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number,
+-): 'wall' | 'cook' | null {
+-  if (!clearOfWalls(level, x + dx, y + dy) || !clearOfWalls(level, x + dx, y) || !clearOfWalls(level, x, y + dy)) return 'wall';
+-  const lengthSquared = dx * dx + dy * dy;
+-  if (lengthSquared === 0) return null;
+-  for (let j = 0; j < count; j += 1) {
+-    if (j === i) continue;
+-    const ox = (scratch.x[j] ?? 0) - x;
+-    const oy = (scratch.y[j] ?? 0) - y;
+-    const approach = ox * dx + oy * dy;
+-    // Separation never decreases along this segment. A rounded contact at
+-    // t=0 must allow walking away; otherwise every direction can stay blocked.
+-    if (approach <= 0) continue;
+-    const t = Math.min(1, approach / lengthSquared);
+-    const nearX = ox - dx * t;
+-    const nearY = oy - dy * t;
+-    if (nearX * nearX + nearY * nearY < MIN_SQUARED - 1e-12) return 'cook';
+-  }
+-  return null;
++function clearSweep(level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number): 'wall' | 'cook' | null {
++  return sweepPositions(level, scratch.x, scratch.y, i, count, x, y, dx, dy);
+ }
+ 
+ /** Move one axis up to contact. Short sweeps cannot jump across a cook or wall. */
+@@ -88,18 +66,13 @@
+ }
+ 
+ /** Sweep a vector as one segment so a clipped side-step remains perpendicular. */
+-function vectorMove(level: Level, i: number, count: number, dx: number, dy: number, stickX = 0, stickY = 0): void {
++function vectorMove(level: Level, i: number, count: number, dx: number, dy: number): void {
+   const x = scratch.x[i] ?? 0, y = scratch.y[i] ?? 0;
+-  const laneX = Math.abs(stickX) >= Math.abs(stickY) ? Math.sign(stickX) : 0;
+-  const laneY = Math.abs(stickY) > Math.abs(stickX) ? Math.sign(stickY) : 0;
+-  const laneSafe = (fraction: number) => stickX === 0 && stickY === 0 || LANE_LOOK_AHEAD.every(ahead =>
+-    !clearOfWalls(level, x + laneX * ahead, y + laneY * ahead) ||
+-    clearOfWalls(level, x + laneX * ahead + dx * fraction, y + laneY * ahead + dy * fraction));
+   let low = 0, high = 1;
+-  if (clearSweep(level, i, count, x, y, dx, dy) === null && laneSafe(1)) low = 1;
++  if (clearSweep(level, i, count, x, y, dx, dy) === null) low = 1;
+   else for (let n = 0; n < 16; n++) {
+     const middle = (low + high) / 2;
+-    if (clearSweep(level, i, count, x, y, dx * middle, dy * middle) === null && laneSafe(middle)) low = middle;
++    if (clearSweep(level, i, count, x, y, dx * middle, dy * middle) === null) low = middle;
+     else high = middle;
+   }
+   scratch.x[i] = x + dx * low;
+@@ -150,9 +123,15 @@
+   const startX = scratch.x[i] ?? 0;
+   const startY = scratch.y[i] ?? 0;
+   const previousTraffic = cook.traffic;
++  const botForwardBlocked = !automaticLanes && forwardSweepPositions(level, scratch.x, scratch.y, i, cooks.length, startX, startY, vx / STEPS_PER_SECOND, vy / STEPS_PER_SECOND) === 'cook';
+   const prepared = cook.traffic;
+-  const planned = !automaticLanes && prepared?.preparedAt === tick && prepared.stick?.[0] === x && prepared.stick[1] === y && prepared.dash === !!dash
++  let planned = !automaticLanes && prepared?.preparedAt === tick && prepared.stick?.[0] === x && prepared.stick[1] === y && prepared.dash === !!dash
+     ? prepared.path : undefined;
++  if (planned && magnitude > STICK_DEAD_ZONE) {
++    const end = planned.at(-1);
++    if (end && (end.x - startX) * x + (end.y - startY) * y < -1e-12 &&
++        forwardSweepPositions(level, scratch.x, scratch.y, i, cooks.length, startX, startY, vx / STEPS_PER_SECOND, vy / STEPS_PER_SECOND) !== 'cook') planned = undefined;
++  }
+   let manualBlocked = false;
+   if (planned) {
+     const obstacles = cook.traffic?.obstacles;
+@@ -166,53 +145,36 @@
+       axisMove(level, i, cooks.length, point.y - (scratch.y[i] ?? startY), 'y');
+     }
+   } else {
+-    let nearCross = false, crossApproaching = false, pressured = false, approaching = false;
+-    if (automaticLanes && magnitude > STICK_DEAD_ZONE) for (const other of cooks) {
+-      // Bots already select a swept give-way stick around the human path.
+-      // Keep physical collision checks, but do not countersteer that human.
+-      if (other.traffic?.preparedAt === tick && other.traffic.path) continue;
+-      const axes = inputs.frames.get(other.id)?.axes;
+-      const dx = other.x - cook.x, dy = other.y - cook.y;
+-      const otherMagnitude = Math.hypot(axes?.[0] ?? 0, axes?.[1] ?? 0);
+-      const cross = other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE &&
+-        x * (axes?.[0] ?? 0) + y * (axes?.[1] ?? 0) < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
+-      if (other.id !== cook.id && dx * dx + dy * dy < (MIN_SEPARATION + 0.16) ** 2) pressured = true;
+-      if (cross && dx * dx + dy * dy < 16 && Math.abs(dx * y - dy * x) < magnitude * (MIN_SEPARATION + 0.04)) crossApproaching = true;
+-      if (other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && dx * dx + dy * dy <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
+-      approaching ||= other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && dx * dx + dy * dy < 16;
+-    }
+     const stepX = vx / STEPS_PER_SECOND, stepY = vy / STEPS_PER_SECOND;
+-    const sideX = magnitude > STICK_DEAD_ZONE ? -y / magnitude * SIDESTEP * 0.14 : 0;
+-    const sideY = magnitude > STICK_DEAD_ZONE ? x / magnitude * SIDESTEP * 0.14 : 0;
+-    const combinedLength = Math.hypot(stepX + sideX, stepY + sideY);
+-    const combinedScale = Math.min(1, SIDESTEP / combinedLength);
+-    const combinedX = (stepX + sideX) * combinedScale, combinedY = (stepY + sideY) * combinedScale;
+-    const wallBlocked = automaticLanes && clearSweep(level, i, cooks.length, startX, startY, Math.abs(x) >= Math.abs(y) ? stepX : 0, Math.abs(y) > Math.abs(x) ? stepY : 0) === 'wall';
+-    if (wallBlocked) nearCross = false;
+-    const yielding = !wallBlocked && pressured && crossApproaching;
+-    if (yielding) vectorMove(level, i, cooks.length, -y / magnitude * SIDESTEP, x / magnitude * SIDESTEP, x / magnitude, y / magnitude);
+-    const yielded = Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY) > SIDESTEP * 0.25;
+-    if (yielding && !yielded) { scratch.x[i] = startX; scratch.y[i] = startY; }
+-    const laneX = Math.abs(x) >= Math.abs(y) ? Math.sign(x) : 0;
+-    const laneY = Math.abs(y) > Math.abs(x) ? Math.sign(y) : 0;
+-    const laneSafe = approaching && LANE_LOOK_AHEAD.every(ahead => !clearOfWalls(level, startX + laneX * ahead, startY + laneY * ahead) ||
+-      clearOfWalls(level, startX + laneX * ahead + sideX, startY + laneY * ahead + sideY));
+-    const combined = laneSafe && !yielding && approaching && !nearCross && clearSweep(level, i, cooks.length, startX, startY, combinedX, combinedY) === null;
+-    if (combined) vectorMove(level, i, cooks.length, combinedX, combinedY);
+-    const heldAtLane = nearCross;
+-    const blockedX = yielded ? 'cook' : heldAtLane ? 'cook' : combined ? null : axisMove(level, i, cooks.length, stepX, 'x');
+-    const blockedY = yielded ? 'cook' : heldAtLane ? 'cook' : combined ? null : axisMove(level, i, cooks.length, stepY, 'y');
+-    const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
+-    const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
+-    manualBlocked = dominantBlock === 'cook';
+-    if (automaticLanes && dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE && forward < magnitude * magnitude * SIDESTEP * 0.25) {
+-      const side = Math.max(0, SIDESTEP - Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY));
+-      const beforeX = scratch.x[i] ?? 0, beforeY = scratch.y[i] ?? 0;
+-      vectorMove(level, i, cooks.length, -y / magnitude * side, x / magnitude * side, crossApproaching ? x / magnitude : 0, crossApproaching ? y / magnitude : 0);
+-      if (previousTraffic && previousTraffic.blocked >= TRAFFIC_STALL_STEPS &&
+-          Math.hypot((scratch.x[i] ?? 0) - beforeX, (scratch.y[i] ?? 0) - beforeY) < side * 0.25) {
+-        scratch.x[i] = beforeX; scratch.y[i] = beforeY;
+-        vectorMove(level, i, cooks.length, y / magnitude * side, -x / magnitude * side);
++    const forwardBlocked = forwardSweepPositions(level, scratch.x, scratch.y, i, cooks.length, startX, startY, stepX, stepY) === 'cook';
++    manualBlocked = forwardBlocked;
++    if (automaticLanes && forwardBlocked && magnitude > STICK_DEAD_ZONE) {
++      // Slide from the pre-contact position: advancing to rounded contact first
++      // can consume the clearance needed for a perpendicular diagonal escape.
++      // Opposing cardinal approaches pass on the side away from their existing
++      // offset; centred approaches use the right-hand lane.
++      let lateral = 0;
++      for (let j = 0; j < cooks.length; j++) {
++        if (i === j) continue;
++        const dx = (scratch.x[j] ?? 0) - startX, dy = (scratch.y[j] ?? 0) - startY;
++        if (dx * x + dy * y > 0 && dx * dx + dy * dy < SOFT_SEPARATION * SOFT_SEPARATION) lateral += -dx * y + dy * x;
++      }
++      const sign = (x === 0 || y === 0) && lateral > SOFT_SEPARATION / 5 ? -1 : 1;
++      vectorMove(level, i, cooks.length, -sign * y / magnitude * SIDESTEP, sign * x / magnitude * SIDESTEP);
++      const rightX = scratch.x[i] ?? startX, rightY = scratch.y[i] ?? startY;
++      if (Math.hypot(rightX - startX, rightY - startY) < SIDESTEP * 0.25) {
++        scratch.x[i] = startX; scratch.y[i] = startY;
++        vectorMove(level, i, cooks.length, sign * y / magnitude * SIDESTEP, -sign * x / magnitude * SIDESTEP);
++        if (Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY) < Math.hypot(rightX - startX, rightY - startY)) {
++          scratch.x[i] = rightX; scratch.y[i] = rightY;
++        }
++      }
++
++    } else {
++      if (clearSweep(level, i, cooks.length, startX, startY, stepX, stepY) === null) vectorMove(level, i, cooks.length, stepX, stepY);
++      else {
++        axisMove(level, i, cooks.length, stepX, 'x');
++        axisMove(level, i, cooks.length, stepY, 'y');
+       }
+     }
+     if (dash) {
+@@ -228,10 +190,18 @@
+     }
+     if (automaticLanes && magnitude <= STICK_DEAD_ZONE) separate(level, i, cooks.length, vx, vy);
+   }
+-  if (magnitude > STICK_DEAD_ZONE) {
++  if ((automaticLanes || !botForwardBlocked) && magnitude > STICK_DEAD_ZONE) {
+     const dx = (scratch.x[i] ?? 0) - startX, dy = (scratch.y[i] ?? 0) - startY;
+     if (dx * x + dy * y < -1e-12) {
+       scratch.x[i] = startX; scratch.y[i] = startY;
++    }
++  }
++  if (!automaticLanes) {
++    const dx = (scratch.x[i] ?? 0) - startX, dy = (scratch.y[i] ?? 0) - startY;
++    const length = Math.hypot(dx, dy);
++    if (length > SIDESTEP + 1e-12) {
++      scratch.x[i] = startX; scratch.y[i] = startY;
++      vectorMove(level, i, cooks.length, dx * SIDESTEP / length, dy * SIDESTEP / length);
+     }
+   }
+   const nextX = scratch.x[i] ?? 0, nextY = scratch.y[i] ?? 0;
+--- /tmp/claude-502-t39-r3-pre/tools/uat/wok-coverage.test.ts
++++ tools/uat/wok-coverage.test.ts
+@@ -148,23 +148,21 @@
+   expect(Math.hypot(after.x - goal.x, after.y - goal.y)).toBeLessThanOrEqual(0.2);
+ });
+ 
+-it('TR-021 fixture reference geometry equals production for every fixture target and crew size', async () => {
++it('TR-021 fixture reference geometry equals production for every fixture target in both kitchens and fits', async () => {
+   const { fixturePlaqueReference } = await import('./wok-coverage');
+   const { targetPlaque } = await import('../../games/tabao-rush/host/target-highlight');
+   const { stationLabel } = await import('../../games/tabao-rush/src/rules/route');
+-  const { PLAQUE_Y } = await import('../../games/tabao-rush/host/plaque-layout');
+   const { FULL_KITCHEN, FIRST_KITCHEN } = await import('../../games/tabao-rush/src/levels/catalogue');
+-  for (const count of [1, 2, 8]) for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {
++  for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {
+     const level = compileLevel(definition);
+     const tile = level.tiles.findIndex((t, at) => t.kind === 'station' && !!targetPlaque(level, at, false));
+-    expect(tile, `fixture crew ${String(count)}`).toBeGreaterThanOrEqual(0);
++    expect(tile).toBeGreaterThanOrEqual(0);
+     for (const [at] of level.tiles.entries()) {
+       const word = stationLabel(level, at); if (!word) continue;
+       for (const versus of [false, true]) {
+         const reference = fixturePlaqueReference(level, at, word, versus);
+         expect(reference.plaque).toEqual(targetPlaque(level, at, versus));
+         expect(reference.height).toBe(reference.plaque.height);
+-        expect(reference.textTop + reference.plaque.top).toBe(PLAQUE_Y);
+         expect(reference.width).toBe(120);
+       }
+     }
+--- /tmp/claude-502-t39-r3-pre/uat/slices/T-19-wok-coverage.mjs
++++ uat/slices/T-19-wok-coverage.mjs
+@@ -17,10 +17,10 @@
+ import {targetRect,targetPlaque,targetPixels,TARGET_RESTORE_BAND} from '../../games/tabao-rush/host/target-highlight';
+ import {stationLabel} from '../../games/tabao-rush/src/rules/route';
+ import {COUNTER_FRONT_HEIGHT} from '../../games/tabao-rush/host/cook-drawing';
+-import {projectY} from '../../games/tabao-rush/host/model';
++import {projectY,TILE} from '../../games/tabao-rush/host/model';
+ import {coverageObstacles,roomCreationPacer,corridorWaypoint,fixturePlaqueReference,nativeFramePixels} from '../../tools/uat/wok-coverage';
+ import {duration} from '../../packages/ui/src/motion-tokens';
+-import {EDGE_WIDTH} from '../../packages/ui/src/scale';
++import {EDGE_WIDTH,space} from '../../packages/ui/src/scale';
+ import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
+ 
+ /** TR-004/008/009/010/021/022/023/033/035/036/042/050/054/057, DATA-002.
+@@ -433,14 +433,14 @@
+     await check('Exactly accepting stations glow',()=>{assert.ok(expected.length);assert.deepEqual(glows.map(g=>g.tile).sort((a,b)=>a-b),expected);});
+     await check('Numbered acceptance discs preserve their prepainted colours',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===0xffffff)); });await evidence(h,'held-item-acceptance-glows');
+     const png=await h.host.screenshot({type:'png'});await writeFile(join(h.evidence,'glow-pixels.png'),png);
+-    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,lanes,laneInset,bracket})=>{
++    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,lanes,laneInset,bracket,rasterWidth})=>{
+       const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();
+       const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+       const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);
+       const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+       const rgb=(/** @type {string} */ value)=>[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
+       return glows.map(g=>{
+-        let disc=0,numeral=0;const arms=[0,0,0,0];const scale=g.width/162;
++        let disc=0,numeral=0;const arms=[0,0,0,0];const scale=g.width/rasterWidth;
+         for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){
+           const sx=(x+.5-g.x)/scale,sy=(y+.5-g.y)/scale,at=(y*img.width+x)*4;
+           const matches=(/** @type {number[]} */ value)=>value.every((c,i)=>Math.abs((pixels[at+i]??-255)-c)<=2);
+@@ -455,7 +455,7 @@
+           }
+         }return {disc,numeral,arms};
+       });
+-    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),lanes:Array.from({length:8},(_,i)=>acceptanceLane(i)),laneInset:(EDGE_WIDTH-1)/2,bracket:acceptanceBracket});
++    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),lanes:Array.from({length:8},(_,i)=>acceptanceLane(i)),laneInset:(EDGE_WIDTH-1)/2,bracket:acceptanceBracket,rasterWidth:TILE+2*space[21]});
+     await check('Every accepting station has seat-coloured disc, contrasting numeral and whole-station bracket pixels',()=> { assert.ok(counts.length&&counts.every(n=>n.disc>=3&&n.numeral>=3&&n.arms.every(corner=>corner>=3)),JSON.stringify(counts)); });
+   });
+   await scenario('4 TR-021 pre-press target highlight and action',async()=>{

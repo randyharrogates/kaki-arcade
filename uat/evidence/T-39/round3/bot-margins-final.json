@@ -1,0 +1,1218 @@
+[
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 808,
+    "size": 2,
+    "dishes": 7,
+    "score": 682,
+    "stars": 1,
+    "expired": 2,
+    "fullSeconds": 16.383333333333333,
+    "served": {
+      "chicken-rice": 7
+    },
+    "floor": 7,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 808,
+    "size": 4,
+    "dishes": 14,
+    "score": 1411,
+    "stars": 2,
+    "expired": 2,
+    "fullSeconds": 14.65,
+    "served": {
+      "chicken-rice": 14
+    },
+    "floor": 14,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 808,
+    "size": 8,
+    "dishes": 15,
+    "score": 1432,
+    "stars": 1,
+    "expired": 5,
+    "fullSeconds": 14.55,
+    "served": {
+      "chicken-rice": 15
+    },
+    "floor": 16,
+    "margin": -1
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 809,
+    "size": 2,
+    "dishes": 7,
+    "score": 683,
+    "stars": 1,
+    "expired": 2,
+    "fullSeconds": 16.05,
+    "served": {
+      "chicken-rice": 7
+    },
+    "floor": 7,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 809,
+    "size": 4,
+    "dishes": 14,
+    "score": 1411,
+    "stars": 2,
+    "expired": 2,
+    "fullSeconds": 12.783333333333333,
+    "served": {
+      "chicken-rice": 14
+    },
+    "floor": 14,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 809,
+    "size": 8,
+    "dishes": 16,
+    "score": 1558,
+    "stars": 1,
+    "expired": 4,
+    "fullSeconds": 18.783333333333335,
+    "served": {
+      "chicken-rice": 16
+    },
+    "floor": 14,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 810,
+    "size": 2,
+    "dishes": 7,
+    "score": 684,
+    "stars": 1,
+    "expired": 2,
+    "fullSeconds": 15.716666666666667,
+    "served": {
+      "chicken-rice": 7
+    },
+    "floor": 7,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 810,
+    "size": 4,
+    "dishes": 13,
+    "score": 1298,
+    "stars": 2,
+    "expired": 2,
+    "fullSeconds": 14.766666666666667,
+    "served": {
+      "chicken-rice": 13
+    },
+    "floor": 13,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 810,
+    "size": 8,
+    "dishes": 16,
+    "score": 1597,
+    "stars": 1,
+    "expired": 3,
+    "fullSeconds": 14.5,
+    "served": {
+      "chicken-rice": 16
+    },
+    "floor": 16,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 811,
+    "size": 8,
+    "dishes": 16,
+    "score": 1587,
+    "stars": 1,
+    "expired": 3,
+    "fullSeconds": 15.3,
+    "served": {
+      "chicken-rice": 16
+    },
+    "floor": 16,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 808,
+    "size": 2,
+    "dishes": 8,
+    "score": 474,
+    "stars": 1,
+    "expired": 4,
+    "fullSeconds": 19.766666666666666,
+    "served": {
+      "chicken-rice": 3,
+      "kopi-teh": 5
+    },
+    "floor": 8,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 808,
+    "size": 4,
+    "dishes": 19,
+    "score": 937,
+    "stars": 1,
+    "expired": 3,
+    "fullSeconds": 9.566666666666666,
+    "served": {
+      "chicken-rice": 3,
+      "kopi-teh": 16
+    },
+    "floor": 15,
+    "margin": 4
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 808,
+    "size": 8,
+    "dishes": 18,
+    "score": 721,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 15.233333333333333,
+    "served": {
+      "chicken-rice": 2,
+      "kopi-teh": 16
+    },
+    "floor": 11,
+    "margin": 7
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 809,
+    "size": 2,
+    "dishes": 6,
+    "score": 387,
+    "stars": 1,
+    "expired": 4,
+    "fullSeconds": 24.616666666666667,
+    "served": {
+      "chicken-rice": 3,
+      "kopi-teh": 3
+    },
+    "floor": 4,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 809,
+    "size": 4,
+    "dishes": 13,
+    "score": 595,
+    "stars": 0,
+    "expired": 6,
+    "fullSeconds": 21.916666666666668,
+    "served": {
+      "kopi-teh": 10,
+      "chicken-rice": 3
+    },
+    "floor": 13,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 809,
+    "size": 8,
+    "dishes": 16,
+    "score": 581,
+    "stars": 0,
+    "expired": 10,
+    "fullSeconds": 20.066666666666666,
+    "served": {
+      "chicken-rice": 2,
+      "kopi-teh": 14
+    },
+    "floor": 17,
+    "margin": -1
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 810,
+    "size": 8,
+    "dishes": 15,
+    "score": 729,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 14.966666666666667,
+    "served": {
+      "chicken-rice": 4,
+      "kopi-teh": 11
+    },
+    "floor": 12,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 811,
+    "size": 8,
+    "dishes": 15,
+    "score": 648,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 20.783333333333335,
+    "served": {
+      "chicken-rice": 3,
+      "kopi-teh": 12
+    },
+    "floor": 12,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 808,
+    "size": 2,
+    "dishes": 8,
+    "score": 680,
+    "stars": 1,
+    "expired": 3,
+    "fullSeconds": 27.266666666666666,
+    "served": {
+      "kopi-teh": 1,
+      "chicken-rice": 5,
+      "char-kway-teow": 2
+    },
+    "floor": 5,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 808,
+    "size": 4,
+    "dishes": 12,
+    "score": 890,
+    "stars": 1,
+    "expired": 6,
+    "fullSeconds": 26.633333333333333,
+    "served": {
+      "kopi-teh": 3,
+      "chicken-rice": 6,
+      "char-kway-teow": 3
+    },
+    "floor": 10,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 808,
+    "size": 8,
+    "dishes": 10,
+    "score": 529,
+    "stars": 0,
+    "expired": 10,
+    "fullSeconds": 36.8,
+    "served": {
+      "kopi-teh": 5,
+      "chicken-rice": 3,
+      "char-kway-teow": 2
+    },
+    "floor": 12,
+    "margin": -2
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 809,
+    "size": 2,
+    "dishes": 8,
+    "score": 529,
+    "stars": 1,
+    "expired": 3,
+    "fullSeconds": 16.816666666666666,
+    "served": {
+      "chicken-rice": 1,
+      "kopi-teh": 3,
+      "char-kway-teow": 4
+    },
+    "floor": 8,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 809,
+    "size": 4,
+    "dishes": 12,
+    "score": 851,
+    "stars": 1,
+    "expired": 7,
+    "fullSeconds": 20.416666666666668,
+    "served": {
+      "chicken-rice": 4,
+      "kopi-teh": 3,
+      "char-kway-teow": 5
+    },
+    "floor": 11,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 809,
+    "size": 8,
+    "dishes": 14,
+    "score": 926,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 21.866666666666667,
+    "served": {
+      "chicken-rice": 3,
+      "kopi-teh": 4,
+      "char-kway-teow": 7
+    },
+    "floor": 13,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 810,
+    "size": 8,
+    "dishes": 4,
+    "score": 100,
+    "stars": 0,
+    "expired": 16,
+    "fullSeconds": 28.15,
+    "served": {
+      "char-kway-teow": 2,
+      "chicken-rice": 2
+    },
+    "floor": 12,
+    "margin": -8
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 811,
+    "size": 8,
+    "dishes": 14,
+    "score": 734,
+    "stars": 0,
+    "expired": 9,
+    "fullSeconds": 22.683333333333334,
+    "served": {
+      "kopi-teh": 7,
+      "char-kway-teow": 6,
+      "chicken-rice": 1
+    },
+    "floor": 11,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 808,
+    "size": 2,
+    "dishes": 6,
+    "score": 409,
+    "stars": 1,
+    "expired": 4,
+    "fullSeconds": 26.783333333333335,
+    "served": {
+      "char-kway-teow": 1,
+      "satay": 2,
+      "kopi-teh": 2,
+      "chicken-rice": 1
+    },
+    "floor": 4,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 808,
+    "size": 4,
+    "dishes": 7,
+    "score": 271,
+    "stars": 0,
+    "expired": 9,
+    "fullSeconds": 28.333333333333332,
+    "served": {
+      "char-kway-teow": 2,
+      "kopi-teh": 4,
+      "satay": 1
+    },
+    "floor": 7,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 808,
+    "size": 8,
+    "dishes": 12,
+    "score": 603,
+    "stars": 0,
+    "expired": 11,
+    "fullSeconds": 19.05,
+    "served": {
+      "char-kway-teow": 5,
+      "kopi-teh": 5,
+      "chicken-rice": 1,
+      "satay": 1
+    },
+    "floor": 11,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 809,
+    "size": 2,
+    "dishes": 5,
+    "score": 403,
+    "stars": 1,
+    "expired": 5,
+    "fullSeconds": 28.483333333333334,
+    "served": {
+      "chicken-rice": 2,
+      "char-kway-teow": 1,
+      "satay": 2
+    },
+    "floor": 4,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 809,
+    "size": 4,
+    "dishes": 10,
+    "score": 685,
+    "stars": 1,
+    "expired": 7,
+    "fullSeconds": 19.2,
+    "served": {
+      "chicken-rice": 2,
+      "char-kway-teow": 4,
+      "satay": 2,
+      "kopi-teh": 2
+    },
+    "floor": 5,
+    "margin": 5
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 809,
+    "size": 8,
+    "dishes": 10,
+    "score": 562,
+    "stars": 0,
+    "expired": 10,
+    "fullSeconds": 19.05,
+    "served": {
+      "chicken-rice": 1,
+      "char-kway-teow": 3,
+      "satay": 3,
+      "kopi-teh": 3
+    },
+    "floor": 11,
+    "margin": -1
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 810,
+    "size": 8,
+    "dishes": 11,
+    "score": 490,
+    "stars": 0,
+    "expired": 11,
+    "fullSeconds": 19.866666666666667,
+    "served": {
+      "kopi-teh": 6,
+      "char-kway-teow": 4,
+      "satay": 1
+    },
+    "floor": 8,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 811,
+    "size": 8,
+    "dishes": 9,
+    "score": 406,
+    "stars": 0,
+    "expired": 12,
+    "fullSeconds": 20.95,
+    "served": {
+      "chicken-rice": 1,
+      "char-kway-teow": 4,
+      "kopi-teh": 3,
+      "satay": 1
+    },
+    "floor": 8,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 808,
+    "size": 2,
+    "dishes": 5,
+    "score": 361,
+    "stars": 1,
+    "expired": 4,
+    "fullSeconds": 32.4,
+    "served": {
+      "kopi-teh": 1,
+      "satay": 1,
+      "chicken-rice": 1,
+      "char-kway-teow": 2
+    },
+    "floor": 0,
+    "margin": 5
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 808,
+    "size": 4,
+    "dishes": 16,
+    "score": 1332,
+    "stars": 2,
+    "expired": 2,
+    "fullSeconds": 15.416666666666666,
+    "served": {
+      "kopi-teh": 2,
+      "satay": 3,
+      "laksa": 5,
+      "char-kway-teow": 4,
+      "chicken-rice": 2
+    },
+    "floor": 13,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 808,
+    "size": 8,
+    "dishes": 21,
+    "score": 1653,
+    "stars": 1,
+    "expired": 4,
+    "fullSeconds": 18.383333333333333,
+    "served": {
+      "kopi-teh": 4,
+      "satay": 3,
+      "laksa": 7,
+      "char-kway-teow": 4,
+      "chicken-rice": 3
+    },
+    "floor": 17,
+    "margin": 4
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 809,
+    "size": 2,
+    "dishes": 5,
+    "score": 287,
+    "stars": 0,
+    "expired": 5,
+    "fullSeconds": 32.4,
+    "served": {
+      "char-kway-teow": 1,
+      "satay": 1,
+      "kopi-teh": 2,
+      "chicken-rice": 1
+    },
+    "floor": 1,
+    "margin": 4
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 809,
+    "size": 4,
+    "dishes": 15,
+    "score": 1020,
+    "stars": 1,
+    "expired": 4,
+    "fullSeconds": 12.1,
+    "served": {
+      "char-kway-teow": 4,
+      "kopi-teh": 6,
+      "laksa": 2,
+      "chicken-rice": 2,
+      "satay": 1
+    },
+    "floor": 11,
+    "margin": 4
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 809,
+    "size": 8,
+    "dishes": 17,
+    "score": 1203,
+    "stars": 1,
+    "expired": 6,
+    "fullSeconds": 21.533333333333335,
+    "served": {
+      "char-kway-teow": 3,
+      "laksa": 4,
+      "kopi-teh": 5,
+      "satay": 3,
+      "chicken-rice": 2
+    },
+    "floor": 17,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 810,
+    "size": 8,
+    "dishes": 18,
+    "score": 1425,
+    "stars": 1,
+    "expired": 5,
+    "fullSeconds": 21.366666666666667,
+    "served": {
+      "char-kway-teow": 4,
+      "chicken-rice": 3,
+      "kopi-teh": 3,
+      "satay": 3,
+      "laksa": 5
+    },
+    "floor": 15,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 811,
+    "size": 8,
+    "dishes": 19,
+    "score": 1426,
+    "stars": 1,
+    "expired": 6,
+    "fullSeconds": 14.833333333333334,
+    "served": {
+      "char-kway-teow": 7,
+      "laksa": 3,
+      "kopi-teh": 4,
+      "satay": 4,
+      "chicken-rice": 1
+    },
+    "floor": 16,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 808,
+    "size": 2,
+    "dishes": 4,
+    "score": 304,
+    "stars": 0,
+    "expired": 5,
+    "fullSeconds": 26.2,
+    "served": {
+      "laksa": 1,
+      "char-kway-teow": 1,
+      "satay": 1,
+      "rojak": 1
+    },
+    "floor": 3,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 808,
+    "size": 4,
+    "dishes": 8,
+    "score": 670,
+    "stars": 1,
+    "expired": 6,
+    "fullSeconds": 19.766666666666666,
+    "served": {
+      "laksa": 1,
+      "char-kway-teow": 1,
+      "satay": 5,
+      "rojak": 1
+    },
+    "floor": 7,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 808,
+    "size": 8,
+    "dishes": 13,
+    "score": 1007,
+    "stars": 0,
+    "expired": 9,
+    "fullSeconds": 22.7,
+    "served": {
+      "laksa": 3,
+      "char-kway-teow": 2,
+      "satay": 4,
+      "kopi-teh": 1,
+      "chicken-rice": 3
+    },
+    "floor": 10,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 809,
+    "size": 2,
+    "dishes": 4,
+    "score": 291,
+    "stars": 0,
+    "expired": 4,
+    "fullSeconds": 30.616666666666667,
+    "served": {
+      "chicken-rice": 1,
+      "char-kway-teow": 1,
+      "kopi-teh": 1,
+      "rojak": 1
+    },
+    "floor": 4,
+    "margin": 0
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 809,
+    "size": 4,
+    "dishes": 10,
+    "score": 759,
+    "stars": 1,
+    "expired": 5,
+    "fullSeconds": 19.583333333333332,
+    "served": {
+      "chicken-rice": 1,
+      "kopi-teh": 2,
+      "char-kway-teow": 4,
+      "rojak": 2,
+      "laksa": 1
+    },
+    "floor": 8,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 809,
+    "size": 8,
+    "dishes": 13,
+    "score": 919,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 17.25,
+    "served": {
+      "kopi-teh": 3,
+      "chicken-rice": 4,
+      "char-kway-teow": 3,
+      "rojak": 1,
+      "laksa": 1,
+      "satay": 1
+    },
+    "floor": 12,
+    "margin": 1
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 810,
+    "size": 8,
+    "dishes": 11,
+    "score": 986,
+    "stars": 0,
+    "expired": 7,
+    "fullSeconds": 20.4,
+    "served": {
+      "char-kway-teow": 4,
+      "rojak": 4,
+      "chicken-rice": 2,
+      "satay": 1
+    },
+    "floor": 9,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 811,
+    "size": 8,
+    "dishes": 13,
+    "score": 942,
+    "stars": 0,
+    "expired": 6,
+    "fullSeconds": 16.583333333333332,
+    "served": {
+      "laksa": 4,
+      "kopi-teh": 3,
+      "char-kway-teow": 2,
+      "chicken-rice": 1,
+      "rojak": 3
+    },
+    "floor": 11,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 808,
+    "size": 2,
+    "dishes": 3,
+    "score": 213,
+    "stars": 0,
+    "expired": 5,
+    "fullSeconds": 47.4,
+    "served": {
+      "rojak": 1,
+      "char-kway-teow": 1,
+      "satay": 1
+    },
+    "floor": 4,
+    "margin": -1
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 808,
+    "size": 4,
+    "dishes": 7,
+    "score": 582,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 24.166666666666668,
+    "served": {
+      "char-kway-teow": 2,
+      "rojak": 2,
+      "laksa": 1,
+      "kaya-toast": 1,
+      "satay": 1
+    },
+    "floor": 5,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 808,
+    "size": 8,
+    "dishes": 12,
+    "score": 962,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 22.083333333333332,
+    "served": {
+      "char-kway-teow": 2,
+      "rojak": 3,
+      "kopi-teh": 2,
+      "satay": 3,
+      "chicken-rice": 1,
+      "laksa": 1
+    },
+    "floor": 13,
+    "margin": -1
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 809,
+    "size": 2,
+    "dishes": 4,
+    "score": 316,
+    "stars": 0,
+    "expired": 4,
+    "fullSeconds": 29.883333333333333,
+    "served": {
+      "satay": 1,
+      "kaya-toast": 1,
+      "char-kway-teow": 2
+    },
+    "floor": 1,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 809,
+    "size": 4,
+    "dishes": 12,
+    "score": 1036,
+    "stars": 1,
+    "expired": 6,
+    "fullSeconds": 19.583333333333332,
+    "served": {
+      "satay": 3,
+      "kaya-toast": 1,
+      "laksa": 2,
+      "char-kway-teow": 5,
+      "rojak": 1
+    },
+    "floor": 5,
+    "margin": 7
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 809,
+    "size": 8,
+    "dishes": 14,
+    "score": 1152,
+    "stars": 1,
+    "expired": 7,
+    "fullSeconds": 15.166666666666666,
+    "served": {
+      "char-kway-teow": 6,
+      "satay": 4,
+      "laksa": 3,
+      "kaya-toast": 1
+    },
+    "floor": 12,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 810,
+    "size": 8,
+    "dishes": 15,
+    "score": 1103,
+    "stars": 1,
+    "expired": 7,
+    "fullSeconds": 18.583333333333332,
+    "served": {
+      "char-kway-teow": 3,
+      "laksa": 5,
+      "kaya-toast": 1,
+      "satay": 1,
+      "kopi-teh": 3,
+      "chicken-rice": 1,
+      "rojak": 1
+    },
+    "floor": 13,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 811,
+    "size": 8,
+    "dishes": 12,
+    "score": 908,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 31.383333333333333,
+    "served": {
+      "kaya-toast": 1,
+      "satay": 4,
+      "rojak": 2,
+      "kopi-teh": 3,
+      "chicken-rice": 1,
+      "char-kway-teow": 1
+    },
+    "floor": 8,
+    "margin": 4
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 808,
+    "size": 2,
+    "dishes": 3,
+    "score": 246,
+    "stars": 0,
+    "expired": 6,
+    "fullSeconds": 32.85,
+    "served": {
+      "rojak": 1,
+      "kaya-toast": 1,
+      "satay": 1
+    },
+    "floor": 1,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 808,
+    "size": 4,
+    "dishes": 8,
+    "score": 667,
+    "stars": 1,
+    "expired": 7,
+    "fullSeconds": 24.166666666666668,
+    "served": {
+      "rojak": 1,
+      "char-kway-teow": 1,
+      "kaya-toast": 2,
+      "kopi-teh": 1,
+      "laksa": 1,
+      "satay": 1,
+      "chicken-rice": 1
+    },
+    "floor": 2,
+    "margin": 6
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 808,
+    "size": 8,
+    "dishes": 11,
+    "score": 963,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 32.25,
+    "served": {
+      "rojak": 3,
+      "char-kway-teow": 1,
+      "kopi-teh": 1,
+      "satay": 3,
+      "chicken-rice": 1,
+      "kaya-toast": 1,
+      "laksa": 1
+    },
+    "floor": 13,
+    "margin": -2
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 809,
+    "size": 2,
+    "dishes": 0,
+    "score": 0,
+    "stars": 0,
+    "expired": 8,
+    "fullSeconds": 32.4,
+    "served": {},
+    "floor": 1,
+    "margin": -1
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 809,
+    "size": 4,
+    "dishes": 8,
+    "score": 608,
+    "stars": 0,
+    "expired": 6,
+    "fullSeconds": 27.183333333333334,
+    "served": {
+      "char-kway-teow": 3,
+      "satay": 2,
+      "laksa": 2,
+      "kaya-toast": 1
+    },
+    "floor": 5,
+    "margin": 3
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 809,
+    "size": 8,
+    "dishes": 11,
+    "score": 884,
+    "stars": 0,
+    "expired": 10,
+    "fullSeconds": 23.85,
+    "served": {
+      "char-kway-teow": 4,
+      "satay": 3,
+      "laksa": 2,
+      "kaya-toast": 1,
+      "rojak": 1
+    },
+    "floor": 9,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 810,
+    "size": 8,
+    "dishes": 11,
+    "score": 655,
+    "stars": 0,
+    "expired": 10,
+    "fullSeconds": 17.233333333333334,
+    "served": {
+      "char-kway-teow": 4,
+      "laksa": 3,
+      "satay": 1,
+      "kopi-teh": 2,
+      "chicken-rice": 1
+    },
+    "floor": 9,
+    "margin": 2
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 811,
+    "size": 8,
+    "dishes": 8,
+    "score": 631,
+    "stars": 0,
+    "expired": 9,
+    "fullSeconds": 32.7,
+    "served": {
+      "kaya-toast": 1,
+      "satay": 3,
+      "rojak": 3,
+      "kopi-teh": 1
+    },
+    "floor": 12,
+    "margin": -4
+  }
+]

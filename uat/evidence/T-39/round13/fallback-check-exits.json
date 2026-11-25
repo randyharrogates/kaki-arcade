@@ -1,0 +1,10 @@
+[
+  {
+    "gate": "probes",
+    "exit": 0
+  },
+  {
+    "gate": "movement",
+    "exit": 0
+  }
+]

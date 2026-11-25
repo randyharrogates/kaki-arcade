@@ -1,0 +1,16 @@
+
+it('TR-022 round11 isolated trace', () => {
+ const level = map(['##############', '#.....##.....#', '#............#', '#.....##.....#', '##############']);
+ const fixture = {"before": {"id": "p2", "x": 4.121187476010893, "y": 3.2486630957013043, "vx": 2.0413916897960007, "vy": 0.8507971270009875, "facing": 1, "targetTile": null, "traffic": {"blocked": 0, "lastStepBlocked": false, "x": 0.6804638965986669, "y": 0.2835990423336625, "intentX": 0.6804638965986669, "intentY": 0.2835990423336625, "aim": 1}}, "blocker": {"id": "p3", "x": 4.222707973098507, "y": 2.8867945094214074, "vx": 0, "vy": 0, "facing": 6, "targetTile": null, "traffic": {"blocked": 20, "lastStepBlocked": true, "x": 0.12084170803427696, "y": -0.44180313777178526, "intentX": 0.12084170803427696, "intentY": -0.44180313777178526, "aim": 6}}, "end": {"id": "p2", "x": 4.262357939104972, "y": 3.0800178182533196, "vx": 1.9256420999757573, "vy": -2.300413550386322, "facing": 7, "targetTile": null, "traffic": {"blocked": 120, "lastStepBlocked": false, "x": -0.7435996271669865, "y": -0.6224562306888402, "intentX": -0.7435996271669865, "intentY": -0.6224562306888402, "aim": 5}}, "axes": [-0.7435996271669865, -0.6224562306888402, 0, 0]};
+ for (const phase of [0,1]) {
+ let probe: readonly Cook[] = [fixture.before as Cook, fixture.blocker as Cook];
+ const held = createTick({ frames: new Map([[fixture.before.id, frame(fixture.axes[0]!, fixture.axes[1]!) ]]) });
+ for(let step=0;step<120;step++) {
+ const previous = probe;
+ probe = moveCooks(level, probe, held, phase+step);
+ process.stdout.write(JSON.stringify({trace:true,phase,step,stick:fixture.axes, cooks:probe.map((c,i)=>({id:c.id,x:c.x,y:c.y,dx:c.x-previous[i]!.x,dy:c.y-previous[i]!.y,lastStepBlocked:c.traffic?.lastStepBlocked}))}) + "\n");
+ invariants(level,probe);
+ }
+ process.stdout.write(JSON.stringify({result:true,phase,progress:(probe[0]!.x-fixture.before.x)*fixture.axes[0]+(probe[0]!.y-fixture.before.y)*fixture.axes[1]}) + "\n");
+ }
+});

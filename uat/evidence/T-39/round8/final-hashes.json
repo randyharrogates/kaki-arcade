@@ -1,0 +1,10 @@
+{
+  "games/tabao-rush/src/rules/movement.ts": {
+    "backup": "a4fb4ec8c74e54b3fd9cb50a113cc31940553bacc16458626c8a883c3c8df8ed",
+    "final": "a4fb4ec8c74e54b3fd9cb50a113cc31940553bacc16458626c8a883c3c8df8ed"
+  },
+  "games/tabao-rush/src/rules/movement.test.ts": {
+    "backup": "fd68aad931a7e548e20241ac5643e2dad404ba10ae04c27e902266bf402b7e95",
+    "final": "db6819ec35cfa4521c40442c1c8feb54db8e4fb16939835a245542b948f064f7"
+  }
+}

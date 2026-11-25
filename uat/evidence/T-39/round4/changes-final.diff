@@ -1,0 +1,622 @@
+--- /tmp/claude-502-t39-r4-pre/docs/slices/T-39.md
++++ docs/slices/T-39.md
+@@ -140,3 +140,124 @@
+ ### Round 2 Close-out and Requests
+ 
+ Implementation and the requested Node/static checks are complete and prepared for independent integrator review. The initial 105-file run exposed the two findings documented above; the final 21-file affected rerun resolves both and passes. The existing `bots.test.ts` expected failure remains unchanged; it is not a new exception. No git operation, browser, server, DOM test, UAT or deployment was performed. Review and visual acceptance are not claimed. The integrator owns the main-branch UAT batch, screenshot inspection and any D-486 seat-7 decision. Run the caller sweep above in that batch and retain the corrected per-seat native counts with the evidence.
++
++## Round 4 — isolate changes from committed round 2 (draft for integrator)
++
++Requirements: TR-006/020/021/022/033/053 and PERF-040 diagnostics. The supplied start is HEAD `4d85d5dd`, round 2 with main merged; no git command was run to inspect or change it. Each edited source/test/note/script was backed up under `/tmp/claude-502-t39-r4-pre/` before its first edit. The new shared module has an `.absent` marker. Evidence is in `uat/evidence/T-39/round4/`. No assertion, floor, seed, sample rule, timeout or performance gate was loosened. No DOM tests, browser, UAT, server, dependency installation, commit, push or merge was run.
++
++### Measured sequence
++
++The 81-case corridor matrix lives in `tools/uat/wok-coverage.test.ts`, beside the named movement tests. Its 1,200 steps, every original cadence/phase/recorded-gap fixture, 0.355 separation floor and ≥6 cooks clearing the throat are unchanged. Every Vitest command uses `VITEST_MAX_WORKERS=2` and explicit named files.
++
++1. **Round 2 baseline.** `baseline-movement.log`: corridor 81/81; all 27 pre-existing movement tests pass; two newly added non-contact probes expose the expected defect (exit 1 overall, 122 passed / 2 failed). A human holding east with a same-direction cook 3 tiles ahead and 0.7 aside moves `(0.04951708733371607, 0.006932392226720374)` in one step. The far-ahead crossing probe has the same drift. Beside and stationary-off-path probes have dy exactly 0. `baseline-matrix.log`: all 66 original bot floors pass (exit 0).
++2. **First trigger candidate, rejected.** `step2-movement.log`: all four non-contact probes become exactly zero, but only 59/81 corridor cases pass and a seeded stationary-blocker contact escape fails (23 failures / 101 passed overall). This candidate unnecessarily narrowed the separate `nearCross`/blocked-slide context as well. Its source is retained outside the worktree at `/tmp/t39-r4-step2-first.ts`; it is not the submitted implementation.
++3. **Trigger narrowed only where requested.** `step2b-movement.log`: **124/124 pass**, including corridor **81/81**, exact-zero dy in all four non-contact probes, the original free-ahead ≥0.99 gate, seeded contact escape and human direction/real-velocity/speed checks. The other cook must be oncoming (its selected velocity has a component against this stick) or stationary. Closest approach under relative velocity must predict a lateral gap smaller than `MIN_SEPARATION` within 1.5 tiles of this cook's held path. Same-direction and perpendicular crossing cooks cannot trigger the anticipatory bias. The 0.14 side-bias magnitude and existing capped combined step are unchanged. Round 2's independent near-contact and blocked-slide handling remains.
++4. **Restore main's bot movement.** `main-matrix.log` imports main's game, picker fixture and catalogue by absolute path, read-only; the temporary imports in the named matrix test were then restored. SHA-256 fingerprints of main's movement/bots/game modules are recorded before/after. Main passes all 66 floors; only 53/66 complete records equal round 2 (`baseline-v-main.log`). `step3-matrix.log` passes all 66 floors and matches **all 66 main records exactly** (`step3-main-correspondence.log`), including dishes, scores, stars, expiries, longest full-board durations and served-dish maps. Those independently measured records are now an additional exact-equality assertion in the existing matrix file; original floors remain. `step3-movement.log`: human corridor **81/81** and zero-drift/free-ahead gates hold; 123 pass / 1 fails because the existing self-routed-bot test also imposes a 0.05-tile displacement cap. The restored main path exceeds that cap through its existing soft push (first observed displacement 0.05000032960776109). The assertion is retained unchanged.
++
++Bot simulation now follows main's axis sweeps, contact side-step, dash and unconditional soft separation; there is no production bot-steering retreat and no new bot speed cap. A separate forecast uses that same main path for every cook, as main does. Published bot velocity/facing still describe physical displacement; private intent/aim supply the planner with main's requested velocity/facing. This preserves exact main matrix records without changing the human blocked slide. `bot-steering.ts` remains as unused legacy code with its existing tests; no production module imports it. Its test assertions are not deleted or relaxed to conceal incompatibility with the restored path.
++
++### Independent round 3 improvements
++
++Each following source change was applied only after the previous measured movement/matrix runs completed. Every matrix run checks the additional exact main-record assertions as well as all original floors. The fixture cleanup removes a redundant loop over crew sizes which were never passed to the geometry functions; all geometry assertions, including the text-origin equality, remain. This deliberately retains the assertion that the saved round 3 patch removed.
++
++| Independent step | Corridor / human probes / free-ahead | Movement + helper result | Bot floors / exact main records | Logs |
++|---|---|---|---|---|
++| Shared sweep + immutable per-level obstacle-grid cache | 81/81; four exact-zero dy probes; ≥0.99 held | 123 passed / unchanged bot-cap failure; exit 1 | 66/66 floors; 66/66 equal main; exit 0 | `step4a-sweep-movement.log`, `step4a-sweep-matrix.log`, `step4a-sweep-correspondence.log` |
++| Remove per-vector and combined-lane callback allocations | 81/81; four exact-zero dy probes; ≥0.99 held | 123 passed / unchanged bot-cap failure; exit 1 | 66/66 floors; 66/66 equal main; exit 0 | `step4b-allocation-movement.log`, `step4b-allocation-matrix.log`, `step4b-allocation-correspondence.log` |
++| Remove redundant crew-size geometry iterations; keep all assertions | 81/81; four exact-zero dy probes; ≥0.99 held | 123 passed / unchanged bot-cap failure; exit 1 | 66/66 floors; 66/66 equal main; exit 0 | `step4c-fixture-movement.log`, `step4c-fixture-matrix.log`, `step4c-fixture-correspondence.log` |
++| Derive glow width from TILE + 2 × space[21] | 81/81; four exact-zero dy probes; ≥0.99 held | 123 passed / unchanged bot-cap failure; exit 1 | 66/66 floors; 66/66 equal main; exit 0 | `step4d-glow-movement.log`, `step4d-glow-matrix.log`, `step4d-glow-correspondence.log` |
++
++The sweep extraction preserves the existing sweep arithmetic and tolerances. The grid cache is a WeakMap keyed by the immutable collision level; trolley layouts use their distinct collision-level objects. Both human and bot axis sweeps use the shared module. The allocation-only step moves lane checks to a loop without closures; removing production bot steering in step 3 also removes its per-step path/obstacle-array construction. The fixture and glow steps do not change gameplay; each was nevertheless followed by the complete movement/helper and 66-cell matrix checks requested in this brief.
++
++### Soft separation and main correspondence
++
++Human soft separation is unchanged from round 2: idle cooks can separate; a held cook retains the bounded movement path. Narrowing the trigger passes every human contact/corridor/free-ahead gate without changing separation, so there is no reason to change it. Bots use main's existing unconditional separation as explicitly requested in item 3. Main's independent speed probe from round 3 records **3.010434782608691 tiles/s**, already present in main (movement SHA-256 `99c4b176733b422a70d85297709406ff1ef91fd0ad1a6600e86f6528d620ee83`). There is no new cap or retreat. The unchanged legacy bot-cap assertion remains a failure rather than being weakened.
++
++Final main-record correspondence preserves all floors, including the pinned level 2/809/8 count of 17. Level 4 and 8 margins:
++
++| Level | Seed | Crew | Dishes | Unchanged floor | Margin |
++|---|---|---|---|---|---|
++| 4 | 808 | 2 | 6 | 4 | 2 |
++| 4 | 808 | 4 | 12 | 7 | 5 |
++| 4 | 808 | 8 | 12 | 11 | 1 |
++| 4 | 809 | 2 | 5 | 4 | 1 |
++| 4 | 809 | 4 | 10 | 5 | 5 |
++| 4 | 809 | 8 | 12 | 11 | 1 |
++| 4 | 810 | 8 | 12 | 8 | 4 |
++| 4 | 811 | 8 | 11 | 8 | 3 |
++| 8 | 808 | 2 | 3 | 1 | 2 |
++| 8 | 808 | 4 | 10 | 2 | 8 |
++| 8 | 808 | 8 | 13 | 13 | 0 |
++| 8 | 809 | 2 | 4 | 1 | 3 |
++| 8 | 809 | 4 | 10 | 5 | 5 |
++| 8 | 809 | 8 | 10 | 9 | 1 |
++| 8 | 810 | 8 | 14 | 9 | 5 |
++| 8 | 811 | 8 | 13 | 12 | 1 |
++
++### Isolated seed-808 timing (diagnostic, not the merge-batch PERF-040 assessment)
++
++Before and after select exactly the named `bots-every-level.test.ts` whole-round seed-808 cases for levels 1, 3, 6 and 8. Each case keeps all 12,600 step samples, sorts them and reports p95/p99. No samples are discarded and no seed, gate or retry rule changes. The after run starts only after all other checks launched by this round finish, and waits for the one-minute uptime load to be <6. Uptime was recorded before both runs and after the final run. The baseline log was copied to `timing-before-final.log` without remeasurement. These timings compare round 2 with the final gameplay state, not an allocation-only microbenchmark.
++
++Before uptime: `5:38  5 users, load averages: 5.90 5.37 9.11`.
++
++After uptime record:
++
++```text
++6:14  5 users, load averages: 3.88 4.59 5.82
++ 6:14  5 users, load averages: 3.60 4.50 5.78
++```
++
++| Level / seed / crew | Before p95 ms | Before p99 ms | After p95 ms | After p99 ms |
++|---|---|---|---|---|
++| 1 / 808 / 8 | 0.518666 | 1.247708 | 0.218458 | 0.304542 |
++| 3 / 808 / 8 | 0.586791 | 1.844709 | 0.284083 | 0.538583 |
++| 6 / 808 / 8 | 0.837250 | 2.422708 | 0.382916 | 0.475917 |
++| 8 / 808 / 8 | 0.829083 | 2.297959 | 0.482167 | 0.578625 |
++
++Logs: `timing-before-final.log`, `timing-after-final.log`; exits 0 / 0. The formal `pnpm perf` measurement remains the integrator's merge-batch responsibility.
++
++### Final checks and retained failures
++
++`tests-list-final.log` gives the explicit 13-file Node list: movement, legacy bot-steering, bots, every-level bots, bot matrix, game conformance/stick integration, rules and host tutorial, items, stations, Wok coverage and UAT observer. No DOM files are selected. Final source/static checks:
++
++| Check | Log | Exit |
++|---|---|---|
++| Explicit Node list (VITEST_MAX_WORKERS=2) | `tests-final.log` | 1 |
++| node --check on changed .mjs | `syntax-final.log` | 0 |
++| pnpm exec tsc -b | `tsc-final.log` | 0 |
++| pnpm exec tsc -b tsconfig.build.json | `tsc-build-final.log` | 0 |
++| ESLint on all eight changed source/test/script files | `eslint-final.log` | 0 |
++| Design lint | `design-final.log` | 0 |
++
++```text
++Test Files  3 failed | 10 passed (13)
++Tests  3 failed | 400 passed | 1 expected fail (404)
++```
++
++Failures retained for integrator review:
++
++- `FAIL  games/tabao-rush/src/rules/bot-steering.test.ts > TR-020 invalidates prepared movement when the selected stick changes`
++- `FAIL  games/tabao-rush/src/rules/movement.test.ts > TR-020/TR-022 held cooks never move against the stick and report real displacement (self-routed=true)`
++- `FAIL  games/tabao-rush/src/rules/stations.test.ts > TR-007 TR-008 TR-010 TR-030 seeded 210-second conservation, conditions, indexes and reload: 8 cooks`
++
++The `it.fails` marker in `bots.test.ts` is unchanged. **At the final state its body still fails as expected** (the final run reports one expected failure), unlike round 3's “Expect test to fail” report. It is not one of the three unexpected failures. Existing assertions in the movement and bot-steering tests are likewise retained. There is no passing-all-tests claim while those failures remain. The matrix's additional main-record assertions and original dish floors, the entire human corridor, the zero-drift probes and the free-ahead gate are separately assessed above.
++
++The three retained failures have distinct causes:
++
++- `movement.test.ts:549`: the self-routed-bot branch imposes the human 0.05-tile step cap; main's existing soft push produces 0.05000032960776109 in the first failing sample. Applying a new cap would contradict item 3 of the brief.
++- `bot-steering.test.ts:59`: the unused legacy planner fixture expects requested vx = −3, but published vx now reports the real main-path displacement, **−3.010434782608691**. This independently confirms the final local path preserves main's pre-existing speed. The production planner no longer imports bot-steering; the assertion remains unchanged.
++- `stations.test.ts:262`: the narrowed human trigger changes the seeded walk trajectory, exposing an existing fire-cleanup transition not accepted by this assertion. At tick 3060, dish **id 7** on plating tile **21**, containing cooked rice id 5, becomes an empty dirty plate. `stations.ts`'s existing `ignite()` does exactly this for a dish/container when fire spreads. The test's transition branches handle dish assembly, chopping, washing and burning, then default to requiring `cooked`; they do not admit `dish → dirty-plate`. `stations-diagnostic.log` reproduces the same failure. `stations-transition-diagnostic.log` records the prior/current item and station; its temporary diagnostic print was removed and the file restored byte-for-byte. No station production code, assertion or fire rule was changed. These two exact-case reruns were justified by the new unresolved final-run failure; no broader test files were added.
++
++All eight every-level whole-pass performance diagnostics pass **on their first pass**, retaining 37,800 measured samples per level and the original p95 ≤1.67 ms / p99 ≤3.34 ms gates. Their largest p99 is **0.714042 ms** (level 7). `whole-pass-perf-final.json` retains all eight complete records. This diagnostic success does not replace the integrator's formal `pnpm perf`. The final full-run bot records also match main 66/66 (`matrix-correspondence-final.log`).
++
++### Draft replacement for D-498 “Amended (T-39 review)” — integrator only
++
++> **Amended (T-39 review):** For a cook driven by a player's stick, a soft collision may include the existing small perpendicular lane bias when an oncoming cook, or a stationary cook in the path, is predicted to make contact within a short horizon (1.5 tiles of the held path). A cook merely ahead, beside, crossing safely ahead or stationary off the path does not trigger that bias. The bias never has a component against the stick and its step stays at or below the walk step. At a blockage, retain the swept perpendicular slide and normal forward/wall slide when clear; never retreat against the player's stick. There is no acceleration, smoothing or delayed input. Published vx/vy and facing describe real displacement. Bots use main's established movement, including its existing soft-separation impulse; this amendment introduces neither bot retreat nor a new bot speed cap. Main's pre-existing 3.0104 tiles/s soft-push example is not a new speed introduced by T-39. Keep the ≥6-crossing and 0.355 separation gates, the ≥0.99 free-ahead gate and all original TR-006 dish floors. Compare every bot-matrix record with main. The measured human non-contact probes have exactly zero drift, the corridor passes 81/81 and the bot matrix matches all 66 main records.
++
++This is a draft to replace the amendment on the integrator's main checkout, not a change to DECISIONS. The submitted round-2 snapshot contains D-498's original choice but not that later amendment. The draft supersedes round 3's unproven strict-contact-only human rule and its bot-retreat/cap claims.
++
++### Round 4 Close-out and Requests
++
++Independent measurements and bounded checks are recorded, with unresolved failures kept visible. Do not treat the full Node run as passing if its exit is nonzero. Integrator: review the restored main bot path and the three retained assertion failures, and apply the corrected D-498 draft. The unchanged `it.fails` marker still represents an expected failure at this final state. The existing native seat-7/D-486 hold and the round-2 DOM/UAT caller list remain for the integrator's combined main-branch batch. No review-clean or visual-acceptance claim is made. All original floors, seeds, sample rules and gates remain binding.
++
++`backups-final.log` records original/final source hashes and confirms the diagnostic station test was restored. `changes-final.diff` is generated without git; `changed-files-final.log` inventories the nine changed files. `assertion-audit-final.log` shows all original movement, bot-floor, every-level and UAT assertion lines retained. The only changed fixture assertion line removes its redundant crew-size diagnostic message while retaining `toBeGreaterThanOrEqual(0)`; every geometry predicate and floor remains. `check-exits-final.log` inventories all measured command exits.
+--- /tmp/claude-502-t39-r4-pre/games/tabao-rush/src/rules/bots-every-level.test.ts
++++ games/tabao-rush/src/rules/bots-every-level.test.ts
+@@ -82,7 +82,7 @@
+     if (seed !== 808) measured.push(...costs);
+     process.stdout.write(JSON.stringify({ level: ordinal, seed, dishes: k.completed, score: k.score,
+       expired: k.expired, stars: k.thresholds.filter(t => k.score >= t).length, longest: longest / 60,
+-      p95: costs[Math.floor(costs.length * 0.95)], served: [...served] }) + '\n');
++      p95: costs[Math.floor(costs.length * 0.95)], p99: costs[Math.floor(costs.length * 0.99)], served: [...served] }) + '\n');
+     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(seed)}`).toBeGreaterThanOrEqual(8);
+     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed)}`).toBeLessThanOrEqual(600);
+   }, 120000);
+--- /tmp/claude-502-t39-r4-pre/games/tabao-rush/src/rules/bots-round2-matrix.test.ts
++++ games/tabao-rush/src/rules/bots-round2-matrix.test.ts
+@@ -4,6 +4,76 @@
+ import { chooseSize, takeCooks } from './picker.fixture';
+ import { LEVELS } from '../levels/catalogue';
+ import type { TabaoState } from './state';
++
++// Read-only main module probe, round 4; all 66 records, with original floors retained.
++const MAIN_RECORDS: Readonly<Record<string, unknown>> = {
++  "1/808/2": {"matrix": true, "level": 1, "seed": 808, "size": 2, "dishes": 8, "score": 819, "stars": 2, "expired": 1, "fullSeconds": 22.783333333333335, "served": {"chicken-rice": 8}},
++  "1/808/4": {"matrix": true, "level": 1, "seed": 808, "size": 4, "dishes": 15, "score": 1558, "stars": 2, "expired": 1, "fullSeconds": 13.2, "served": {"chicken-rice": 15}},
++  "1/808/8": {"matrix": true, "level": 1, "seed": 808, "size": 8, "dishes": 17, "score": 1705, "stars": 1, "expired": 3, "fullSeconds": 11.383333333333333, "served": {"chicken-rice": 17}},
++  "1/809/2": {"matrix": true, "level": 1, "seed": 809, "size": 2, "dishes": 8, "score": 793, "stars": 2, "expired": 2, "fullSeconds": 22.983333333333334, "served": {"chicken-rice": 8}},
++  "1/809/4": {"matrix": true, "level": 1, "seed": 809, "size": 4, "dishes": 15, "score": 1536, "stars": 2, "expired": 2, "fullSeconds": 12.916666666666666, "served": {"chicken-rice": 15}},
++  "1/809/8": {"matrix": true, "level": 1, "seed": 809, "size": 8, "dishes": 17, "score": 1699, "stars": 1, "expired": 3, "fullSeconds": 14.516666666666667, "served": {"chicken-rice": 17}},
++  "1/810/2": {"matrix": true, "level": 1, "seed": 810, "size": 2, "dishes": 8, "score": 788, "stars": 2, "expired": 2, "fullSeconds": 22.583333333333332, "served": {"chicken-rice": 8}},
++  "1/810/4": {"matrix": true, "level": 1, "seed": 810, "size": 4, "dishes": 14, "score": 1421, "stars": 2, "expired": 2, "fullSeconds": 12.633333333333333, "served": {"chicken-rice": 14}},
++  "1/810/8": {"matrix": true, "level": 1, "seed": 810, "size": 8, "dishes": 17, "score": 1688, "stars": 1, "expired": 3, "fullSeconds": 14.5, "served": {"chicken-rice": 17}},
++  "1/811/8": {"matrix": true, "level": 1, "seed": 811, "size": 8, "dishes": 16, "score": 1585, "stars": 1, "expired": 3, "fullSeconds": 14.516666666666667, "served": {"chicken-rice": 16}},
++  "2/808/2": {"matrix": true, "level": 2, "seed": 808, "size": 2, "dishes": 10, "score": 584, "stars": 1, "expired": 3, "fullSeconds": 16.233333333333334, "served": {"chicken-rice": 3, "kopi-teh": 7}},
++  "2/808/4": {"matrix": true, "level": 2, "seed": 808, "size": 4, "dishes": 19, "score": 945, "stars": 1, "expired": 3, "fullSeconds": 12.2, "served": {"chicken-rice": 3, "kopi-teh": 16}},
++  "2/808/8": {"matrix": true, "level": 2, "seed": 808, "size": 8, "dishes": 18, "score": 773, "stars": 0, "expired": 8, "fullSeconds": 18.933333333333334, "served": {"chicken-rice": 3, "kopi-teh": 15}},
++  "2/809/2": {"matrix": true, "level": 2, "seed": 809, "size": 2, "dishes": 8, "score": 488, "stars": 1, "expired": 2, "fullSeconds": 25.516666666666666, "served": {"chicken-rice": 3, "kopi-teh": 5}},
++  "2/809/4": {"matrix": true, "level": 2, "seed": 809, "size": 4, "dishes": 16, "score": 832, "stars": 1, "expired": 4, "fullSeconds": 12.5, "served": {"kopi-teh": 12, "chicken-rice": 4}},
++  "2/809/8": {"matrix": true, "level": 2, "seed": 809, "size": 8, "dishes": 17, "score": 715, "stars": 0, "expired": 9, "fullSeconds": 14.116666666666667, "served": {"chicken-rice": 3, "kopi-teh": 14}},
++  "2/810/8": {"matrix": true, "level": 2, "seed": 810, "size": 8, "dishes": 13, "score": 526, "stars": 0, "expired": 11, "fullSeconds": 19.016666666666666, "served": {"chicken-rice": 3, "kopi-teh": 10}},
++  "2/811/8": {"matrix": true, "level": 2, "seed": 811, "size": 8, "dishes": 16, "score": 704, "stars": 0, "expired": 7, "fullSeconds": 18.833333333333332, "served": {"chicken-rice": 3, "kopi-teh": 13}},
++  "3/808/2": {"matrix": true, "level": 3, "seed": 808, "size": 2, "dishes": 9, "score": 758, "stars": 2, "expired": 1, "fullSeconds": 18.216666666666665, "served": {"kopi-teh": 2, "chicken-rice": 5, "char-kway-teow": 2}},
++  "3/808/4": {"matrix": true, "level": 3, "seed": 808, "size": 4, "dishes": 13, "score": 931, "stars": 1, "expired": 5, "fullSeconds": 16.433333333333334, "served": {"kopi-teh": 4, "chicken-rice": 6, "char-kway-teow": 3}},
++  "3/808/8": {"matrix": true, "level": 3, "seed": 808, "size": 8, "dishes": 14, "score": 856, "stars": 0, "expired": 9, "fullSeconds": 23.5, "served": {"kopi-teh": 5, "char-kway-teow": 5, "chicken-rice": 4}},
++  "3/809/2": {"matrix": true, "level": 3, "seed": 809, "size": 2, "dishes": 9, "score": 624, "stars": 1, "expired": 2, "fullSeconds": 29.5, "served": {"chicken-rice": 1, "kopi-teh": 3, "char-kway-teow": 5}},
++  "3/809/4": {"matrix": true, "level": 3, "seed": 809, "size": 4, "dishes": 12, "score": 856, "stars": 1, "expired": 5, "fullSeconds": 16.25, "served": {"chicken-rice": 3, "kopi-teh": 3, "char-kway-teow": 6}},
++  "3/809/8": {"matrix": true, "level": 3, "seed": 809, "size": 8, "dishes": 16, "score": 1048, "stars": 0, "expired": 8, "fullSeconds": 24.75, "served": {"chicken-rice": 3, "kopi-teh": 5, "char-kway-teow": 8}},
++  "3/810/8": {"matrix": true, "level": 3, "seed": 810, "size": 8, "dishes": 12, "score": 842, "stars": 0, "expired": 9, "fullSeconds": 23.6, "served": {"char-kway-teow": 5, "chicken-rice": 5, "kopi-teh": 2}},
++  "3/811/8": {"matrix": true, "level": 3, "seed": 811, "size": 8, "dishes": 13, "score": 692, "stars": 0, "expired": 9, "fullSeconds": 14.05, "served": {"kopi-teh": 6, "char-kway-teow": 6, "chicken-rice": 1}},
++  "4/808/2": {"matrix": true, "level": 4, "seed": 808, "size": 2, "dishes": 6, "score": 402, "stars": 1, "expired": 4, "fullSeconds": 20.983333333333334, "served": {"char-kway-teow": 1, "satay": 2, "kopi-teh": 2, "chicken-rice": 1}},
++  "4/808/4": {"matrix": true, "level": 4, "seed": 808, "size": 4, "dishes": 12, "score": 658, "stars": 1, "expired": 6, "fullSeconds": 14.95, "served": {"char-kway-teow": 4, "satay": 2, "kopi-teh": 6}},
++  "4/808/8": {"matrix": true, "level": 4, "seed": 808, "size": 8, "dishes": 12, "score": 613, "stars": 0, "expired": 11, "fullSeconds": 21.9, "served": {"char-kway-teow": 5, "kopi-teh": 5, "satay": 2}},
++  "4/809/2": {"matrix": true, "level": 4, "seed": 809, "size": 2, "dishes": 5, "score": 403, "stars": 1, "expired": 5, "fullSeconds": 27.766666666666666, "served": {"chicken-rice": 2, "char-kway-teow": 1, "satay": 2}},
++  "4/809/4": {"matrix": true, "level": 4, "seed": 809, "size": 4, "dishes": 10, "score": 681, "stars": 1, "expired": 7, "fullSeconds": 20.416666666666668, "served": {"chicken-rice": 1, "char-kway-teow": 4, "satay": 3, "kopi-teh": 2}},
++  "4/809/8": {"matrix": true, "level": 4, "seed": 809, "size": 8, "dishes": 12, "score": 691, "stars": 0, "expired": 10, "fullSeconds": 14.9, "served": {"chicken-rice": 1, "char-kway-teow": 4, "satay": 3, "kopi-teh": 4}},
++  "4/810/8": {"matrix": true, "level": 4, "seed": 810, "size": 8, "dishes": 12, "score": 524, "stars": 0, "expired": 10, "fullSeconds": 17.3, "served": {"kopi-teh": 7, "char-kway-teow": 5}},
++  "4/811/8": {"matrix": true, "level": 4, "seed": 811, "size": 8, "dishes": 11, "score": 635, "stars": 0, "expired": 10, "fullSeconds": 28.15, "served": {"chicken-rice": 1, "kopi-teh": 3, "char-kway-teow": 5, "satay": 2}},
++  "5/808/2": {"matrix": true, "level": 5, "seed": 808, "size": 2, "dishes": 6, "score": 419, "stars": 1, "expired": 4, "fullSeconds": 24.333333333333332, "served": {"kopi-teh": 1, "satay": 1, "laksa": 1, "chicken-rice": 1, "char-kway-teow": 2}},
++  "5/808/4": {"matrix": true, "level": 5, "seed": 808, "size": 4, "dishes": 19, "score": 1581, "stars": 2, "expired": 1, "fullSeconds": 19.883333333333333, "served": {"kopi-teh": 3, "satay": 3, "laksa": 6, "char-kway-teow": 5, "chicken-rice": 2}},
++  "5/808/8": {"matrix": true, "level": 5, "seed": 808, "size": 8, "dishes": 17, "score": 1238, "stars": 1, "expired": 7, "fullSeconds": 14.616666666666667, "served": {"kopi-teh": 4, "satay": 2, "laksa": 4, "chicken-rice": 3, "char-kway-teow": 4}},
++  "5/809/2": {"matrix": true, "level": 5, "seed": 809, "size": 2, "dishes": 7, "score": 506, "stars": 1, "expired": 5, "fullSeconds": 27.4, "served": {"char-kway-teow": 1, "satay": 2, "kopi-teh": 2, "chicken-rice": 1, "laksa": 1}},
++  "5/809/4": {"matrix": true, "level": 5, "seed": 809, "size": 4, "dishes": 15, "score": 1058, "stars": 1, "expired": 3, "fullSeconds": 15.733333333333333, "served": {"char-kway-teow": 4, "laksa": 3, "kopi-teh": 5, "satay": 2, "chicken-rice": 1}},
++  "5/809/8": {"matrix": true, "level": 5, "seed": 809, "size": 8, "dishes": 17, "score": 1172, "stars": 1, "expired": 8, "fullSeconds": 22.483333333333334, "served": {"char-kway-teow": 4, "laksa": 4, "kopi-teh": 5, "satay": 2, "chicken-rice": 2}},
++  "5/810/8": {"matrix": true, "level": 5, "seed": 810, "size": 8, "dishes": 18, "score": 1456, "stars": 1, "expired": 6, "fullSeconds": 15, "served": {"chicken-rice": 6, "char-kway-teow": 4, "kopi-teh": 3, "satay": 2, "laksa": 3}},
++  "5/811/8": {"matrix": true, "level": 5, "seed": 811, "size": 8, "dishes": 16, "score": 1217, "stars": 1, "expired": 7, "fullSeconds": 15.783333333333333, "served": {"char-kway-teow": 4, "laksa": 3, "kopi-teh": 3, "satay": 5, "chicken-rice": 1}},
++  "6/808/2": {"matrix": true, "level": 6, "seed": 808, "size": 2, "dishes": 5, "score": 406, "stars": 1, "expired": 5, "fullSeconds": 18.6, "served": {"laksa": 1, "char-kway-teow": 1, "satay": 2, "rojak": 1}},
++  "6/808/4": {"matrix": true, "level": 6, "seed": 808, "size": 4, "dishes": 9, "score": 700, "stars": 1, "expired": 7, "fullSeconds": 18.216666666666665, "served": {"laksa": 1, "char-kway-teow": 1, "satay": 4, "rojak": 1, "chicken-rice": 1, "kopi-teh": 1}},
++  "6/808/8": {"matrix": true, "level": 6, "seed": 808, "size": 8, "dishes": 12, "score": 999, "stars": 0, "expired": 8, "fullSeconds": 32.7, "served": {"laksa": 1, "satay": 4, "char-kway-teow": 2, "chicken-rice": 2, "kopi-teh": 1, "rojak": 2}},
++  "6/809/2": {"matrix": true, "level": 6, "seed": 809, "size": 2, "dishes": 5, "score": 392, "stars": 1, "expired": 5, "fullSeconds": 33.6, "served": {"chicken-rice": 1, "char-kway-teow": 1, "kopi-teh": 1, "rojak": 2}},
++  "6/809/4": {"matrix": true, "level": 6, "seed": 809, "size": 4, "dishes": 12, "score": 894, "stars": 1, "expired": 5, "fullSeconds": 19.583333333333332, "served": {"chicken-rice": 2, "kopi-teh": 3, "char-kway-teow": 4, "rojak": 1, "satay": 1, "laksa": 1}},
++  "6/809/8": {"matrix": true, "level": 6, "seed": 809, "size": 8, "dishes": 14, "score": 1032, "stars": 0, "expired": 6, "fullSeconds": 15.883333333333333, "served": {"kopi-teh": 4, "chicken-rice": 1, "char-kway-teow": 3, "rojak": 3, "laksa": 2, "satay": 1}},
++  "6/810/8": {"matrix": true, "level": 6, "seed": 810, "size": 8, "dishes": 10, "score": 834, "stars": 0, "expired": 9, "fullSeconds": 23.6, "served": {"char-kway-teow": 3, "rojak": 3, "laksa": 1, "satay": 2, "chicken-rice": 1}},
++  "6/811/8": {"matrix": true, "level": 6, "seed": 811, "size": 8, "dishes": 13, "score": 1055, "stars": 0, "expired": 6, "fullSeconds": 24.95, "served": {"laksa": 3, "kopi-teh": 2, "char-kway-teow": 2, "chicken-rice": 2, "rojak": 3, "satay": 1}},
++  "7/808/2": {"matrix": true, "level": 7, "seed": 808, "size": 2, "dishes": 4, "score": 251, "stars": 0, "expired": 5, "fullSeconds": 33.6, "served": {"rojak": 1, "char-kway-teow": 1, "kopi-teh": 1, "satay": 1}},
++  "7/808/4": {"matrix": true, "level": 7, "seed": 808, "size": 4, "dishes": 9, "score": 868, "stars": 1, "expired": 7, "fullSeconds": 28.15, "served": {"rojak": 2, "char-kway-teow": 1, "kaya-toast": 2, "laksa": 1, "satay": 2, "chicken-rice": 1}},
++  "7/808/8": {"matrix": true, "level": 7, "seed": 808, "size": 8, "dishes": 13, "score": 939, "stars": 0, "expired": 8, "fullSeconds": 15.9, "served": {"rojak": 1, "char-kway-teow": 2, "laksa": 3, "kopi-teh": 3, "satay": 2, "kaya-toast": 1, "chicken-rice": 1}},
++  "7/809/2": {"matrix": true, "level": 7, "seed": 809, "size": 2, "dishes": 4, "score": 335, "stars": 0, "expired": 5, "fullSeconds": 27.4, "served": {"satay": 2, "kaya-toast": 1, "char-kway-teow": 1}},
++  "7/809/4": {"matrix": true, "level": 7, "seed": 809, "size": 4, "dishes": 9, "score": 754, "stars": 1, "expired": 6, "fullSeconds": 17.716666666666665, "served": {"satay": 4, "kaya-toast": 1, "char-kway-teow": 3, "laksa": 1}},
++  "7/809/8": {"matrix": true, "level": 7, "seed": 809, "size": 8, "dishes": 15, "score": 1241, "stars": 1, "expired": 5, "fullSeconds": 23.15, "served": {"char-kway-teow": 7, "satay": 4, "laksa": 3, "chicken-rice": 1}},
++  "7/810/8": {"matrix": true, "level": 7, "seed": 810, "size": 8, "dishes": 13, "score": 958, "stars": 0, "expired": 9, "fullSeconds": 11.65, "served": {"char-kway-teow": 6, "laksa": 3, "satay": 1, "rojak": 2, "kopi-teh": 1}},
++  "7/811/8": {"matrix": true, "level": 7, "seed": 811, "size": 8, "dishes": 9, "score": 731, "stars": 0, "expired": 10, "fullSeconds": 28.866666666666667, "served": {"kaya-toast": 2, "satay": 3, "rojak": 2, "chicken-rice": 1, "kopi-teh": 1}},
++  "8/808/2": {"matrix": true, "level": 8, "seed": 808, "size": 2, "dishes": 3, "score": 197, "stars": 0, "expired": 6, "fullSeconds": 33.6, "served": {"rojak": 1, "char-kway-teow": 1, "satay": 1}},
++  "8/808/4": {"matrix": true, "level": 8, "seed": 808, "size": 4, "dishes": 10, "score": 922, "stars": 1, "expired": 6, "fullSeconds": 19.016666666666666, "served": {"rojak": 2, "char-kway-teow": 1, "kaya-toast": 2, "satay": 3, "kopi-teh": 1, "laksa": 1}},
++  "8/808/8": {"matrix": true, "level": 8, "seed": 808, "size": 8, "dishes": 13, "score": 974, "stars": 0, "expired": 9, "fullSeconds": 19.7, "served": {"rojak": 2, "char-kway-teow": 2, "kopi-teh": 3, "satay": 2, "kaya-toast": 1, "chicken-rice": 1, "laksa": 2}},
++  "8/809/2": {"matrix": true, "level": 8, "seed": 809, "size": 2, "dishes": 4, "score": 312, "stars": 0, "expired": 4, "fullSeconds": 30.616666666666667, "served": {"satay": 1, "kaya-toast": 1, "char-kway-teow": 2}},
++  "8/809/4": {"matrix": true, "level": 8, "seed": 809, "size": 4, "dishes": 10, "score": 776, "stars": 1, "expired": 5, "fullSeconds": 22.133333333333333, "served": {"char-kway-teow": 5, "satay": 3, "laksa": 2}},
++  "8/809/8": {"matrix": true, "level": 8, "seed": 809, "size": 8, "dishes": 10, "score": 724, "stars": 0, "expired": 9, "fullSeconds": 27.583333333333332, "served": {"char-kway-teow": 5, "satay": 2, "laksa": 2, "kaya-toast": 1}},
++  "8/810/8": {"matrix": true, "level": 8, "seed": 810, "size": 8, "dishes": 14, "score": 1060, "stars": 1, "expired": 6, "fullSeconds": 19.45, "served": {"char-kway-teow": 4, "laksa": 4, "kaya-toast": 1, "kopi-teh": 2, "satay": 1, "chicken-rice": 2}},
++  "8/811/8": {"matrix": true, "level": 8, "seed": 811, "size": 8, "dishes": 13, "score": 1129, "stars": 1, "expired": 7, "fullSeconds": 26.883333333333333, "served": {"kaya-toast": 1, "satay": 5, "rojak": 3, "kopi-teh": 2, "char-kway-teow": 1, "chicken-rice": 1}}
++};
+ 
+ const human = { id: 'human', name: 'H', seat: 1, colour: 'seat-1' as const };
+ function initial(ordinal: number, size: number, seed: number) {
+@@ -45,5 +115,7 @@
+     if(baseline!==undefined && k.completed<(pinned ?? baseline-1)) process.stdout.write(JSON.stringify({regression:true,level,seed,size,cooks:s.cooks,inventory:s.inventory,stations:s.stations,jobs:s.botJobs,plans:s.botPlans,orders:k.orders})+'\n');
+     // D-363: a pinned cell keeps an exact floor at its round-4 count; any further drop still fails. T-16 revisits it.
+     if(baseline!==undefined) expect.soft(k.completed,`level ${String(level)}, seed ${String(seed)}, team ${String(size)}`).toBeGreaterThanOrEqual(pinned ?? baseline-1);
+-    process.stdout.write(JSON.stringify({matrix:true,level,seed,size,dishes:k.completed,score:k.score,stars:k.thresholds.filter(t=>k.score>=t).length,expired:k.expired,fullSeconds:longestFull/STEPS_PER_SECOND,served})+'\n');
++    const record = {matrix:true,level,seed,size,dishes:k.completed,score:k.score,stars:k.thresholds.filter(t=>k.score>=t).length,expired:k.expired,fullSeconds:longestFull/STEPS_PER_SECOND,served};
++    process.stdout.write(JSON.stringify(record)+'\n');
++    expect.soft(record, 'TR-006 exact main record').toEqual(MAIN_RECORDS[`${String(level)}/${String(seed)}/${String(size)}`]);
+ }, 60000);
+--- /tmp/claude-502-t39-r4-pre/games/tabao-rush/src/rules/bots.ts
++++ games/tabao-rush/src/rules/bots.ts
+@@ -5,7 +5,7 @@
+ import { itemPress, THROW_STEPS } from './items';
+ import { FACING_X, FACING_Y, facingFor, targetTile } from './target';
+ import { clearOfWalls } from './level';
+-import { steerBots, previewBotTraffic } from './bot-steering';
++import { previewMainMovement } from './movement';
+ import { COOK_RADIUS, DASH_DISTANCE, SOFT_SEPARATION, WALK_SPEED, items } from './state';
+ import type { Cook, Facing, Station, TabaoState } from './state';
+ 
+@@ -800,7 +800,7 @@
+     if((x || y) && nearbyIdle.length) {
+       const previewFrames=new Map(frames);
+       previewFrames.set(cook.id,{axes:[x,y,0,0],held:mask,pressed:mask & ~(previous?.pressed ?? 0),released:0,age:0,seq:state.tick});
+-      const moved=previewBotTraffic(state.level,state.cooks,{...inputs,frames:previewFrames},state.tick);
++      const moved=previewMainMovement(state.level,state.cooks,{...inputs,frames:previewFrames},state.tick);
+       if(nearbyIdle.some(h=>{const next=moved.find(c=>c.id===h.id);return next && Math.hypot(next.x-h.x,next.y-h.y)>1e-9;})) {x=0;y=0;mask &= ~(1<<BUTTON.FACE_LEFT);}
+     }
+     frames.set(cook.id, { axes: [x,y,0,0], held: mask, pressed: mask & ~(state.botPlans?.[cook.id]?.pressed ?? 0), released: 0, age: 0, seq: state.tick });
+@@ -856,9 +856,9 @@
+   return { state: next, inputs: driven };
+ }
+ 
+-/** TR-053 / D-498: route planning reads stick intent, while the published cook
+- * velocity and facing describe real movement. The planner chooses bot sticks;
+- * authoritative movement applies them without moving against those sticks. */
++/** TR-053 / D-498: route planning reads requested intent, while published cook
++ * velocity and facing describe real movement. Bot collision movement follows
++ * main's established path, including its existing soft-separation impulse. */
+ export function botInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
+   if (!state.players.some(p => p.bot)) return chooseBotInputs(state, inputs);
+   const intent = { ...state, cooks: state.cooks.map(cook => ({ ...cook,
+@@ -867,9 +867,5 @@
+     facing: cook.traffic?.aim ?? cook.facing,
+   })) };
+   const driven = chooseBotInputs(intent, inputs);
+-  const steered = steerBots(driven.state, driven.inputs);
+-  return { state: { ...steered.state, cooks: steered.state.cooks.map((cook, i) => {
+-    const physical = state.cooks[i]; if (!physical) throw Error('Missing physical cook');
+-    return state.players.find(p => p.id === cook.id)?.bot && cook.traffic ? { ...physical, traffic: cook.traffic } : physical;
+-  }) }, inputs: steered.inputs };
+-}
++  return { state: { ...driven.state, cooks: state.cooks }, inputs: driven.inputs };
++}
+--- /tmp/claude-502-t39-r4-pre/games/tabao-rush/src/rules/movement.test.ts
++++ games/tabao-rush/src/rules/movement.test.ts
+@@ -550,3 +550,18 @@
+     }
+   }
+ });
++
++// Round-4 diagnostic: baseline may report drift; the narrowed trigger must be exact.
++it.each([
++  {name:'same direction ahead', dx:3, dy:0.7, ox:1, oy:0},
++  {name:'beside', dx:0, dy:0.7, ox:1, oy:0},
++  {name:'crossing far ahead', dx:3, dy:0.7, ox:0, oy:-1},
++  {name:'stationary off path', dx:1, dy:0.7, ox:0, oy:0},
++])('TR-020 round4 non-contact probe $name', ({name,dx,dy,ox,oy}) => {
++  const level = map(Array<string>(10).fill('....................'));
++  const cooks = [cook(4,4), cook(4+dx,4+dy,'p2')];
++  const frames = new Map([['p1',frame(1,0)],['p2',frame(ox,oy)]]);
++  const moved = required(moveCooks(level,cooks,createTick({frames}),0)[0]);
++  process.stdout.write(JSON.stringify({probe:name,dx:moved.x-4,dy:moved.y-4})+'\n');
++  expect(moved.y-4).toBe(0);
++});
+--- /tmp/claude-502-t39-r4-pre/games/tabao-rush/src/rules/movement.ts
++++ games/tabao-rush/src/rules/movement.ts
+@@ -1,7 +1,7 @@
+ import { normaliseAxes, wasPressed } from '@kaki/sim-core';
+ import { BUTTON, STEPS_PER_SECOND } from '@kaki/platform';
+ import type { StepInputs } from '@kaki/platform';
+-import { clearOfWalls } from './level';
++import { clearOfWalls, sweepPositions } from './movement-sweep';
+ import {
+   DASH_DISTANCE, DASH_COOLDOWN, MIN_SEPARATION, SOFT_PUSH, SOFT_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED,
+ } from './state';
+@@ -40,27 +40,8 @@
+     ...(traffic.slide === undefined ? {} : { slide: traffic.slide }) };
+ }
+ 
+-/** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
+-function clearSweep(
+-  level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number,
+-): 'wall' | 'cook' | null {
+-  if (!clearOfWalls(level, x + dx, y + dy) || !clearOfWalls(level, x + dx, y) || !clearOfWalls(level, x, y + dy)) return 'wall';
+-  const lengthSquared = dx * dx + dy * dy;
+-  if (lengthSquared === 0) return null;
+-  for (let j = 0; j < count; j += 1) {
+-    if (j === i) continue;
+-    const ox = (scratch.x[j] ?? 0) - x;
+-    const oy = (scratch.y[j] ?? 0) - y;
+-    const approach = ox * dx + oy * dy;
+-    // Separation never decreases along this segment. A rounded contact at
+-    // t=0 must allow walking away; otherwise every direction can stay blocked.
+-    if (approach <= 0) continue;
+-    const t = Math.min(1, approach / lengthSquared);
+-    const nearX = ox - dx * t;
+-    const nearY = oy - dy * t;
+-    if (nearX * nearX + nearY * nearY < MIN_SQUARED - 1e-12) return 'cook';
+-  }
+-  return null;
++function clearSweep(level: Level, i: number, count: number, x: number, y: number, dx: number, dy: number): 'wall' | 'cook' | null {
++  return sweepPositions(level, scratch.x, scratch.y, i, count, x, y, dx, dy);
+ }
+ 
+ /** Move one axis up to contact. Short sweeps cannot jump across a cook or wall. */
+@@ -87,19 +68,26 @@
+   return blockedBy;
+ }
+ 
++/** Same lane checks without allocating a closure on every swept vector. */
++function safeLane(level: Level, x: number, y: number, laneX: number, laneY: number, dx: number, dy: number, stickX: number, stickY: number): boolean {
++  if (stickX === 0 && stickY === 0) return true;
++  for (const ahead of LANE_LOOK_AHEAD) {
++    if (clearOfWalls(level, x + laneX * ahead, y + laneY * ahead) &&
++        !clearOfWalls(level, x + laneX * ahead + dx, y + laneY * ahead + dy)) return false;
++  }
++  return true;
++}
++
+ /** Sweep a vector as one segment so a clipped side-step remains perpendicular. */
+ function vectorMove(level: Level, i: number, count: number, dx: number, dy: number, stickX = 0, stickY = 0): void {
+   const x = scratch.x[i] ?? 0, y = scratch.y[i] ?? 0;
+   const laneX = Math.abs(stickX) >= Math.abs(stickY) ? Math.sign(stickX) : 0;
+   const laneY = Math.abs(stickY) > Math.abs(stickX) ? Math.sign(stickY) : 0;
+-  const laneSafe = (fraction: number) => stickX === 0 && stickY === 0 || LANE_LOOK_AHEAD.every(ahead =>
+-    !clearOfWalls(level, x + laneX * ahead, y + laneY * ahead) ||
+-    clearOfWalls(level, x + laneX * ahead + dx * fraction, y + laneY * ahead + dy * fraction));
+   let low = 0, high = 1;
+-  if (clearSweep(level, i, count, x, y, dx, dy) === null && laneSafe(1)) low = 1;
++  if (clearSweep(level, i, count, x, y, dx, dy) === null && safeLane(level, x, y, laneX, laneY, dx, dy, stickX, stickY)) low = 1;
+   else for (let n = 0; n < 16; n++) {
+     const middle = (low + high) / 2;
+-    if (clearSweep(level, i, count, x, y, dx * middle, dy * middle) === null && laneSafe(middle)) low = middle;
++    if (clearSweep(level, i, count, x, y, dx * middle, dy * middle) === null && safeLane(level, x, y, laneX, laneY, dx * middle, dy * middle, stickX, stickY)) low = middle;
+     else high = middle;
+   }
+   scratch.x[i] = x + dx * low;
+@@ -171,15 +159,28 @@
+       // Bots already select a swept give-way stick around the human path.
+       // Keep physical collision checks, but do not countersteer that human.
+       if (other.traffic?.preparedAt === tick && other.traffic.path) continue;
++      if (other.id === cook.id) continue;
+       const axes = inputs.frames.get(other.id)?.axes;
+       const dx = other.x - cook.x, dy = other.y - cook.y;
+       const otherMagnitude = Math.hypot(axes?.[0] ?? 0, axes?.[1] ?? 0);
+-      const cross = other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE &&
++      const otherScale = otherMagnitude > 1 ? 1 / otherMagnitude : 1;
++      const ox = otherMagnitude > STICK_DEAD_ZONE ? (axes?.[0] ?? 0) * otherScale : 0;
++      const oy = otherMagnitude > STICK_DEAD_ZONE ? (axes?.[1] ?? 0) * otherScale : 0;
++      // Only an oncoming cook (or a stationary obstacle) can reserve a lane.
++      // Relative velocity predicts contact within 1.5 tiles of our held path.
++      const oncoming = ox * x + oy * y < 0 || ox === 0 && oy === 0;
++      const rx = x - ox, ry = y - oy, relativeSquared = rx * rx + ry * ry;
++      const time = relativeSquared > 0 ? (dx * rx + dy * ry) / relativeSquared : -1;
++      const gapX = dx - rx * time, gapY = dy - ry * time;
++      const collisionCourse = oncoming && dx * x + dy * y > 0 && time >= 0 &&
++        time * magnitude <= 1.5 && gapX * gapX + gapY * gapY < MIN_SQUARED;
++      const distanceSquared = dx * dx + dy * dy;
++      if (distanceSquared < (MIN_SEPARATION + 0.16) ** 2) pressured = true;
++      const cross = otherMagnitude > STICK_DEAD_ZONE &&
+         x * (axes?.[0] ?? 0) + y * (axes?.[1] ?? 0) < magnitude * otherMagnitude * Math.SQRT1_2 && dx * x + dy * y > 0;
+-      if (other.id !== cook.id && dx * dx + dy * dy < (MIN_SEPARATION + 0.16) ** 2) pressured = true;
+-      if (cross && dx * dx + dy * dy < 16 && Math.abs(dx * y - dy * x) < magnitude * (MIN_SEPARATION + 0.04)) crossApproaching = true;
+-      if (other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && dx * dx + dy * dy <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
+-      approaching ||= other.id !== cook.id && otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && dx * dx + dy * dy < 16;
++      if (cross && distanceSquared < 16 && Math.abs(dx * y - dy * x) < magnitude * (MIN_SEPARATION + 0.04)) crossApproaching = true;
++      if (otherMagnitude > STICK_DEAD_ZONE && dx * x + dy * y > 0 && Math.abs(dx * y - dy * x) < magnitude * MIN_SEPARATION && distanceSquared <= (MIN_SEPARATION + 0.16) ** 2) nearCross = true;
++      approaching ||= collisionCourse;
+     }
+     const stepX = vx / STEPS_PER_SECOND, stepY = vy / STEPS_PER_SECOND;
+     const sideX = magnitude > STICK_DEAD_ZONE ? -y / magnitude * SIDESTEP * 0.14 : 0;
+@@ -189,14 +190,13 @@
+     const combinedX = (stepX + sideX) * combinedScale, combinedY = (stepY + sideY) * combinedScale;
+     const wallBlocked = automaticLanes && clearSweep(level, i, cooks.length, startX, startY, Math.abs(x) >= Math.abs(y) ? stepX : 0, Math.abs(y) > Math.abs(x) ? stepY : 0) === 'wall';
+     if (wallBlocked) nearCross = false;
+-    const yielding = !wallBlocked && pressured && crossApproaching;
++    const yielding = !wallBlocked && pressured && crossApproaching && approaching;
+     if (yielding) vectorMove(level, i, cooks.length, -y / magnitude * SIDESTEP, x / magnitude * SIDESTEP, x / magnitude, y / magnitude);
+     const yielded = Math.hypot((scratch.x[i] ?? 0) - startX, (scratch.y[i] ?? 0) - startY) > SIDESTEP * 0.25;
+     if (yielding && !yielded) { scratch.x[i] = startX; scratch.y[i] = startY; }
+     const laneX = Math.abs(x) >= Math.abs(y) ? Math.sign(x) : 0;
+     const laneY = Math.abs(y) > Math.abs(x) ? Math.sign(y) : 0;
+-    const laneSafe = approaching && LANE_LOOK_AHEAD.every(ahead => !clearOfWalls(level, startX + laneX * ahead, startY + laneY * ahead) ||
+-      clearOfWalls(level, startX + laneX * ahead + sideX, startY + laneY * ahead + sideY));
++    const laneSafe = approaching && safeLane(level, startX, startY, laneX, laneY, sideX, sideY, x, y);
+     const combined = laneSafe && !yielding && approaching && !nearCross && clearSweep(level, i, cooks.length, startX, startY, combinedX, combinedY) === null;
+     if (combined) vectorMove(level, i, cooks.length, combinedX, combinedY);
+     const heldAtLane = nearCross;
+@@ -254,6 +254,62 @@
+   return next;
+ }
+ 
++/** TR-006: main's bot collision path, including its existing soft push. */
++function moveBotCook(level: Level, cooks: readonly Cook[], i: number, inputs: StepInputs, tick: number, publishReal = true): Cook {
++  const cook = cooks[i];
++  if (cook === undefined) throw new Error('Missing cook');
++  const frame = inputs.frames.get(cook.id);
++  let [x, y] = normaliseAxes(frame?.axes[0] ?? 0, frame?.axes[1] ?? 0, scratch.axes);
++  const magnitude = Math.hypot(x, y);
++  if (magnitude <= STICK_DEAD_ZONE) {
++    x = 0;
++    y = 0;
++  }
++  const vx = x * WALK_SPEED;
++  const vy = y * WALK_SPEED;
++  const aim = cook.traffic?.aim ?? cook.facing;
++  const priorVx = (cook.traffic?.intentX ?? cook.vx / WALK_SPEED) * WALK_SPEED;
++  const priorVy = (cook.traffic?.intentY ?? cook.vy / WALK_SPEED) * WALK_SPEED;
++  const facing = x === 0 && y === 0 ? aim : facingFor(x, y, priorVx !== 0 || priorVy !== 0 ? aim : undefined);
++  const startX = scratch.x[i] ?? 0;
++  const startY = scratch.y[i] ?? 0;
++  const blockedX = axisMove(level, i, cooks.length, vx / STEPS_PER_SECOND, 'x');
++  const blockedY = axisMove(level, i, cooks.length, vy / STEPS_PER_SECOND, 'y');
++  const forward = ((scratch.x[i] ?? 0) - startX) * x + ((scratch.y[i] ?? 0) - startY) * y;
++  const dominantBlock = Math.abs(x) >= Math.abs(y) ? blockedX : blockedY;
++  if (dominantBlock === 'cook' && magnitude > STICK_DEAD_ZONE &&
++      forward < (x * x + y * y) * SIDESTEP * 0.25) {
++    // Right-hand passing: opposite sticks yield opposite lateral directions.
++    // Cook contact on the dominant axis permits passing while leaning on a wall;
++    // each lateral sweep still stops at walls. Solo cooks are never steered.
++    axisMove(level, i, cooks.length, -y * SIDESTEP, 'x');
++    axisMove(level, i, cooks.length, x * SIDESTEP, 'y');
++  }
++  const dash = frame && wasPressed(frame, BUTTON.FACE_LEFT) && tick >= (cook.dashReadyAt ?? 0);
++  if (dash) {
++    // Small swept segments reuse walk collision checks, including other cooks.
++    const angle = facing * Math.PI / 4;
++    const length = Math.hypot(x, y);
++    const dx = (length ? x / length : Math.cos(angle)) * DASH_DISTANCE / 20;
++    const dy = (length ? y / length : Math.sin(angle)) * DASH_DISTANCE / 20;
++    for (let segment = 0; segment < 20; segment++) {
++      axisMove(level, i, cooks.length, dx, 'x');
++      axisMove(level, i, cooks.length, dy, 'y');
++    }
++  }
++  separate(level, i, cooks.length, vx, vy);
++  const nextX = scratch.x[i] ?? 0;
++  const nextY = scratch.y[i] ?? 0;
++  const target = targetTile(level, nextX, nextY, facing);
++  const actualVx = nextX === startX + vx / STEPS_PER_SECOND ? vx : (nextX - startX) * STEPS_PER_SECOND;
++  const actualVy = nextY === startY + vy / STEPS_PER_SECOND ? vy : (nextY - startY) * STEPS_PER_SECOND;
++  const actualFacing = actualVx === 0 && actualVy === 0 ? facing : facingFor(actualVx, actualVy, cook.vx !== 0 || cook.vy !== 0 ? cook.facing : undefined);
++  return { ...cook, ...(dash ? { dashReadyAt: tick + DASH_COOLDOWN } : {}), x: nextX, y: nextY,
++    vx: publishReal ? actualVx : vx, vy: publishReal ? actualVy : vy,
++    facing: publishReal ? actualFacing : facing, targetTile: target,
++    ...(publishReal ? { traffic: { blocked: 0, until: 0, back: 0, x, y, intentX: x, intentY: y, aim: facing } } : {}) };
++}
++
+ export function moveCooks(
+   level: Level, cooks: readonly Cook[], inputs: StepInputs, tick: number,
+   participants?: readonly Pick<Participant, 'id' | 'bot'>[],
+@@ -267,7 +323,9 @@
+   // Rotate priority each step; array/frame insertion order never decides traffic priority.
+   for (let offset = 0; offset < cooks.length; offset += 1) {
+     const i = (tick + offset) % cooks.length;
+-    const next = moveCook(level, cooks, i, inputs, tick, !participants?.find(p => p.id === cooks[i]?.id)?.bot);
++    const next = participants?.find(p => p.id === cooks[i]?.id)?.bot
++      ? moveBotCook(level, cooks, i, inputs, tick)
++      : moveCook(level, cooks, i, inputs, tick, true);
+     if (next !== cooks[i]) {
+       changed ??= cooks.slice();
+       changed[i] = next;
+@@ -275,3 +333,14 @@
+   }
+   return changed ?? cooks;
+ }
++
++/** Bot forecasts retain main's path for every cook, before human-only recovery. */
++export function previewMainMovement(level: Level, cooks: readonly Cook[], inputs: StepInputs, tick: number): readonly Cook[] {
++  for (let i = 0; i < cooks.length; i++) { scratch.x[i] = cooks[i]?.x ?? 0; scratch.y[i] = cooks[i]?.y ?? 0; }
++  const moved = cooks.slice();
++  for (let offset = 0; offset < cooks.length; offset++) {
++    const i = (tick + offset) % cooks.length;
++    moved[i] = moveBotCook(level, cooks, i, inputs, tick, false);
++  }
++  return moved;
++}
+--- /tmp/claude-502-t39-r4-pre/tools/uat/wok-coverage.test.ts
++++ tools/uat/wok-coverage.test.ts
+@@ -148,16 +148,16 @@
+   expect(Math.hypot(after.x - goal.x, after.y - goal.y)).toBeLessThanOrEqual(0.2);
+ });
+ 
+-it('TR-021 fixture reference geometry equals production for every fixture target and crew size', async () => {
++it('TR-021 fixture reference geometry equals production for every fixture target in both kitchens and fits', async () => {
+   const { fixturePlaqueReference } = await import('./wok-coverage');
+   const { targetPlaque } = await import('../../games/tabao-rush/host/target-highlight');
+   const { stationLabel } = await import('../../games/tabao-rush/src/rules/route');
+   const { PLAQUE_Y } = await import('../../games/tabao-rush/host/plaque-layout');
+   const { FULL_KITCHEN, FIRST_KITCHEN } = await import('../../games/tabao-rush/src/levels/catalogue');
+-  for (const count of [1, 2, 8]) for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {
++  for (const definition of [FULL_KITCHEN, FIRST_KITCHEN]) {
+     const level = compileLevel(definition);
+     const tile = level.tiles.findIndex((t, at) => t.kind === 'station' && !!targetPlaque(level, at, false));
+-    expect(tile, `fixture crew ${String(count)}`).toBeGreaterThanOrEqual(0);
++    expect(tile).toBeGreaterThanOrEqual(0);
+     for (const [at] of level.tiles.entries()) {
+       const word = stationLabel(level, at); if (!word) continue;
+       for (const versus of [false, true]) {
+--- /tmp/claude-502-t39-r4-pre/uat/slices/T-19-wok-coverage.mjs
++++ uat/slices/T-19-wok-coverage.mjs
+@@ -17,10 +17,10 @@
+ import {targetRect,targetPlaque,targetPixels,TARGET_RESTORE_BAND} from '../../games/tabao-rush/host/target-highlight';
+ import {stationLabel} from '../../games/tabao-rush/src/rules/route';
+ import {COUNTER_FRONT_HEIGHT} from '../../games/tabao-rush/host/cook-drawing';
+-import {projectY} from '../../games/tabao-rush/host/model';
++import {projectY,TILE} from '../../games/tabao-rush/host/model';
+ import {coverageObstacles,roomCreationPacer,corridorWaypoint,fixturePlaqueReference,nativeFramePixels} from '../../tools/uat/wok-coverage';
+ import {duration} from '../../packages/ui/src/motion-tokens';
+-import {EDGE_WIDTH} from '../../packages/ui/src/scale';
++import {EDGE_WIDTH,space} from '../../packages/ui/src/scale';
+ import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
+ 
+ /** TR-004/008/009/010/021/022/023/033/035/036/042/050/054/057, DATA-002.
+@@ -433,14 +433,14 @@
+     await check('Exactly accepting stations glow',()=>{assert.ok(expected.length);assert.deepEqual(glows.map(g=>g.tile).sort((a,b)=>a-b),expected);});
+     await check('Numbered acceptance discs preserve their prepainted colours',()=> { assert.ok(glows.length&&glows.every(g=>g.tint===0xffffff)); });await evidence(h,'held-item-acceptance-glows');
+     const png=await h.host.screenshot({type:'png'});await writeFile(join(h.evidence,'glow-pixels.png'),png);
+-    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,lanes,laneInset,bracket})=>{
++    const counts=await h.host.evaluate(async({data,glows,colour,ink,lane,lanes,laneInset,bracket,rasterWidth})=>{
+       const img=new Image();img.src=`data:image/png;base64,${data}`;await img.decode();
+       const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+       const ctx=canvas.getContext('2d');if(!ctx)throw Error('No pixel reader');ctx.drawImage(img,0,0);
+       const pixels=ctx.getImageData(0,0,img.width,img.height).data;
+       const rgb=(/** @type {string} */ value)=>[1,3,5].map(i=>parseInt(value.slice(i,i+2),16));
+       return glows.map(g=>{
+-        let disc=0,numeral=0;const arms=[0,0,0,0];const scale=g.width/162;
++        let disc=0,numeral=0;const arms=[0,0,0,0];const scale=g.width/rasterWidth;
+         for(let y=Math.max(0,Math.floor(g.y));y<Math.min(img.height,g.y+g.height);y++)for(let x=Math.max(0,Math.floor(g.x));x<Math.min(img.width,g.x+g.width);x++){
+           const sx=(x+.5-g.x)/scale,sy=(y+.5-g.y)/scale,at=(y*img.width+x)*4;
+           const matches=(/** @type {number[]} */ value)=>value.every((c,i)=>Math.abs((pixels[at+i]??-255)-c)<=2);
+@@ -455,7 +455,7 @@
+           }
+         }return {disc,numeral,arms};
+       });
+-    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),lanes:Array.from({length:8},(_,i)=>acceptanceLane(i)),laneInset:(EDGE_WIDTH-1)/2,bracket:acceptanceBracket});
++    },{data:png.toString('base64'),glows,colour:token.colour,ink:SEAT_NUMERAL,lane:acceptanceLane((player?.seat??1)-1),lanes:Array.from({length:8},(_,i)=>acceptanceLane(i)),laneInset:(EDGE_WIDTH-1)/2,bracket:acceptanceBracket,rasterWidth:TILE+2*space[21]});
+     await check('Every accepting station has seat-coloured disc, contrasting numeral and whole-station bracket pixels',()=> { assert.ok(counts.length&&counts.every(n=>n.disc>=3&&n.numeral>=3&&n.arms.every(corner=>corner>=3)),JSON.stringify(counts)); });
+   });
+   await scenario('4 TR-021 pre-press target highlight and action',async()=>{
+--- /dev/null
++++ games/tabao-rush/src/rules/movement-sweep.ts
+@@ -0,0 +1,51 @@
++import { COOK_RADIUS, MIN_SEPARATION } from './state';
++import type { Level } from './state';
++
++const MIN_SQUARED = MIN_SEPARATION * MIN_SEPARATION;
++const grids = new WeakMap<Level, Uint8Array>();
++/** One immutable obstacle grid per collision layout, reused by both movement passes. */
++export function clearOfWalls(level: Level, x: number, y: number): boolean {
++  let grid = grids.get(level);
++  if (!grid) { grid = Uint8Array.from(level.tiles, t => Number(t.kind === 'floor')); grids.set(level, grid); }
++  const r = COOK_RADIUS - 1e-10;
++  for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) {
++    for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++) {
++      if (tx < 0 || ty < 0 || tx >= level.width || ty >= level.height || grid[ty * level.width + tx] !== 1) return false;
++    }
++  }
++  return true;
++}
++
++/** Closest point on this short axis segment: near-tangent contacts must not tunnel. */
++export function sweepPositions(
++  level: Level, positionsX: Float64Array, positionsY: Float64Array, i: number, count: number, x: number, y: number, dx: number, dy: number,
++): 'wall' | 'cook' | null {
++  if (!clearOfWalls(level, x + dx, y + dy) || !clearOfWalls(level, x + dx, y) || !clearOfWalls(level, x, y + dy)) return 'wall';
++  const lengthSquared = dx * dx + dy * dy;
++  if (lengthSquared === 0) return null;
++  for (let j = 0; j < count; j += 1) {
++    if (j === i) continue;
++    const ox = (positionsX[j] ?? 0) - x;
++    const oy = (positionsY[j] ?? 0) - y;
++    const approach = ox * dx + oy * dy;
++    // Separation never decreases along this segment. A rounded contact at
++    // t=0 must allow walking away; otherwise every direction can stay blocked.
++    if (approach <= 0) continue;
++    const t = Math.min(1, approach / lengthSquared);
++    const nearX = ox - dx * t;
++    const nearY = oy - dy * t;
++    if (nearX * nearX + nearY * nearY < MIN_SQUARED - 1e-12) return 'cook';
++  }
++  return null;
++}
++
++
++/** Test the route and, when a wall clips it, its available wall-slide axes. */
++export function forwardSweepPositions(
++  level: Level, positionsX: Float64Array, positionsY: Float64Array, i: number, count: number, x: number, y: number, dx: number, dy: number,
++): 'wall' | 'cook' | null {
++  const full = sweepPositions(level, positionsX, positionsY, i, count, x, y, dx, dy);
++  if (full !== 'wall') return full;
++  return sweepPositions(level, positionsX, positionsY, i, count, x, y, dx, 0) === 'cook' ||
++    sweepPositions(level, positionsX, positionsY, i, count, x, y, 0, dy) === 'cook' ? 'cook' : 'wall';
++}
