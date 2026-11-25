@@ -269,6 +269,12 @@ export interface Results {
   readonly score?: number;
   /** Per-game extras for the results screen: stars, the best hand, a new personal best. */
   readonly extras?: JsonValue;
+  /**
+   * Whether this finished match counts as the room's first run of the game, so later starts get
+   * `firstInRoom: false`. Absent means true. A game sets false for a mode its first-run teaching
+   * does not cover (TR-055, D-402 amended). Game-neutral: the host never interprets the mode.
+   */
+  readonly clearsFirstRun?: boolean;
 }
 /**
  * Something a view must not show. `owner` is the one player allowed to see it, or null when

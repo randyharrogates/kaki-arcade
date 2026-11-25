@@ -28,6 +28,31 @@ function reopened() {
 }
 
 describe('PLAT-009 bounded host persistence and strict restore', () => {
+  it('TR-055 first-run history and Results.clearsFirstRun round-trip; malformed values reject', () => {
+    const r = setup();
+    r.store.write({ ...r.input, firstRunDone: ['test-game'],
+      results: [{ mode: 'players', clearsFirstRun: false, players: [{ id: 'seat-1', place: 1, score: 83, joinedMidGame: false }] }] });
+    const read = r.store.read();
+    expect(read?.firstRunDone).toEqual(['test-game']);
+    expect(read?.results[0]?.clearsFirstRun).toBe(false);
+    // A snapshot written before the field existed still restores, with no history.
+    const legacy = setup(); legacy.store.write(legacy.input);
+    expect(legacy.store.read()?.firstRunDone).toBeUndefined();
+    const original = r.storage.getItem(HOST_STORAGE_KEY); if (!original) throw new Error('Missing snapshot');
+    const probes = [
+      (v: Record<string, unknown>) => { v.firstRunDone = 'test-game'; },
+      (v: Record<string, unknown>) => { v.firstRunDone = ['Test Game']; },
+      (v: Record<string, unknown>) => { v.firstRunDone = ['test-game', 'test-game']; },
+      (v: Record<string, unknown>) => { v.firstRunDone = Array.from({ length: 33 }, (_, i) => `g${String(i)}`); },
+      (v: Record<string, unknown>) => { (v.results as Record<string, unknown>[])[0] = { ...(v.results as Record<string, unknown>[])[0], clearsFirstRun: 'no' }; },
+    ];
+    for (const mutate of probes) {
+      const value = JSON.parse(original) as Record<string, unknown>; mutate(value);
+      r.storage.data.set(HOST_STORAGE_KEY, JSON.stringify(value)); expect(r.store.read()).toBeNull();
+    }
+    // Control: the unmutated snapshot still restores, so each probe fails on its own field.
+    r.storage.data.set(HOST_STORAGE_KEY, original); expect(r.store.read()?.firstRunDone).toEqual(['test-game']);
+  });
   it('loads legacy numeric totals without assigning mixed-game scores to a game', async () => {
     const r = setup(); expect(r.store.write(r.input)).toBe(true);
     const legacy = JSON.parse(r.storage.getItem(HOST_STORAGE_KEY) ?? '{}') as Record<string, unknown>;

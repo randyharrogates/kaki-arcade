@@ -22,6 +22,8 @@ export interface HostSnapshotInput {
   scores: Readonly<Record<string, Readonly<Record<string, number>>>>;
   results: readonly Results[];
   selection: { id: string; settings: JsonValue; saved: JsonValue } | null;
+  /** Game module ids whose first run this room has completed (Results.clearsFirstRun; TR-055). */
+  firstRunDone?: readonly string[];
 }
 export interface HostSnapshot extends HostSnapshotInput {
   version: typeof HOST_SNAPSHOT_VERSION;
@@ -78,7 +80,8 @@ function validResults(value: unknown): boolean {
     !value.players.every((p: unknown) => resultEntry(p, false))) return false;
   const ids = value.players.map((p: { id: string }) => p.id);
   if (new Set(ids).size !== ids.length) return false;
-  const fields = ['mode', 'players', ...('extras' in value ? ['extras'] : [])];
+  const fields = ['mode', 'players', ...('extras' in value ? ['extras'] : []), ...('clearsFirstRun' in value ? ['clearsFirstRun'] : [])];
+  if ('clearsFirstRun' in value && typeof value.clearsFirstRun !== 'boolean') return false;
   if (value.mode === 'teams') {
     fields.push('teams');
     if (!Array.isArray(value.teams) || value.teams.length < 2 || value.teams.length > 4 ||
@@ -91,7 +94,11 @@ function validResults(value: unknown): boolean {
 export type ValidateSelection = (id: string, settings: JsonValue) => boolean;
 function valid(value: unknown, now: number, selection: ValidateSelection): value is HostSnapshot {
   if (!safeJson(value) || !object(value) || !keys(value, ['version', 'writtenAt', 'createdAt',
-    'credentials', 'room', 'scores', 'results', 'selection', ...('musicRotation' in value ? ['musicRotation'] : [])]) ||
+    'credentials', 'room', 'scores', 'results', 'selection', ...('musicRotation' in value ? ['musicRotation'] : []),
+    ...('firstRunDone' in value ? ['firstRunDone'] : [])]) ||
+    (value.firstRunDone !== undefined && (!Array.isArray(value.firstRunDone) || value.firstRunDone.length > 32 ||
+      !value.firstRunDone.every((id: unknown) => typeof id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) ||
+      new Set(value.firstRunDone).size !== value.firstRunDone.length)) ||
     (value.musicRotation !== undefined && (!object(value.musicRotation) || Object.keys(value.musicRotation).length > 64 || !Object.entries(value.musicRotation).every(([id, n]) => /^[a-z0-9-]+$/.test(id) && natural(n)))) ||
     value.version !== HOST_SNAPSHOT_VERSION || !natural(value.writtenAt) ||
     !natural(value.createdAt) || value.createdAt > value.writtenAt || value.writtenAt > now + 5000 ||
@@ -121,6 +128,7 @@ function persistable(input: HostSnapshotInput, now: number): HostSnapshot {
         ...(p.seatKey ? { seatKey: p.seatKey } : {}), ...(p.tokenRotated !== undefined ? { tokenRotated: p.tokenRotated } : {}), ...(p.formerClaimers ? { formerClaimers: p.formerClaimers } : {}), ...(p.browserId ? { browserId: p.browserId } : {}), ...(p.claimedBy ? { claimedBy: p.claimedBy } : {}), seatToken: p.seatToken, deviceId: '', connectionId: '', disconnectedAt: p.disconnectedAt,
         midGameJoin: p.midGameJoin, team: p.team, quality: null })) },
     ...(input.musicRotation ? { musicRotation: input.musicRotation } : {}),
+    ...(input.firstRunDone ? { firstRunDone: [...input.firstRunDone] } : {}),
     scores: input.scores, results, selection };
 }
 export function createHostSnapshotStore(o: {

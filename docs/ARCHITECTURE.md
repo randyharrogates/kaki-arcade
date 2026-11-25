@@ -109,7 +109,7 @@ interface GameModule<State, Settings, View> {
   privateView(state: State, player: PlayerId): PrivateView | null;       // carries a revision; may carry headerBadge {text ≤ 13, colour token}, shown beside the name in the phone header (D-283)
   controllerLayout(state: State, player: PlayerId): ControllerLayout;    // carries a revision
   isOver(state: State): boolean;
-  results(state: State): Results;                 // callable at any step; marks joinedMidGame
+  results(state: State): Results;                 // callable at any step; marks joinedMidGame; optional clearsFirstRun (absent = true) says whether the finished match ends the room's first run (TR-055)
   assets(state: State): AssetManifest;            // everything loaded before the first step
   secrets(state: State): Secret[];
   scrambleSecrets?(state: State, viewer: PlayerId | null, salt: number): State;
