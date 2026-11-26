@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
 import { expect, it } from 'vitest';
 
 it('TR-058 observes the published flight between screenshot reads, never inferring one from a landing', () => {
@@ -29,8 +30,9 @@ it('TR-058 observes the published flight between screenshot reads, never inferri
 
 it('TR-005 finish reports interval deltas and drift, preserving D-466 errors if clock evidence disappears', async () => {
   const source = readFileSync(new URL('../../uat/slices/X-13-wok-kaki-versus.mjs', import.meta.url), 'utf8');
-  const body = source.split('async function finish(h,bots=false,noSabo=false) {')[1]?.split('\n/** @param {Harness} h */')[0];
-  if (!body) throw new Error('Missing finish observer');
+  const file = ts.createSourceFile('X-13-wok-kaki-versus.mjs', source, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
+  const finishDeclaration = file.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'finish');
+  if (!finishDeclaration) throw new Error('Missing finish observer');
   for (const unavailable of ['none', 'closed', 'undefined']) {
     const clock = { frames: 100, elapsedMs: 1000, advanceMs: 200, maxFrameMs: 999, maxAdvanceMs: 999, droppedMs: 10, resyncs: 1, debtAtCap: 2, steps: [0, 100, 0, 0, 0, 0, 0] };
     const window = { __kakiClock: clock as typeof clock | undefined };
@@ -42,7 +44,7 @@ it('TR-005 finish reports interval deltas and drift, preserving D-466 errors if 
       if (evaluations === 3 && unavailable === 'undefined') window.__kakiClock = undefined;
       return Promise.resolve(callback());
     } };
-    const finish = runInNewContext(`(async function(h,bots=false,noSabo=false) {${body})`, {
+    const finish = runInNewContext(`(${finishDeclaration.getText(file)})`, {
       window, performance: { now: () => now }, activePhones: [],
       clockInstalled: () => true, assertClockRunning: () => Promise.resolve(),
       view: () => Promise.resolve({ timer: { remaining: 12600 } }),
