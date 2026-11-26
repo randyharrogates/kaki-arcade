@@ -591,7 +591,8 @@ class PipelineTests(unittest.TestCase):
     def test_items_render_contract(self):
         import json
         config = json.loads((p.ROOT/'assets/src/pipeline.json').read_text())
-        job = next(j for j in config['renders'] if j['script'] == 'items.py')
+        job = next(j for j in config['renders'] if j['id'] == 'items')
+        self.assertEqual(job['script'], 'servings/items.py')
         self.assertEqual(job['inputs'], ['tools/blender/items.py', 'tools/blender/kalib.py', 'pipeline.json'])
         frames = next(g for g in config['sets'] if g['id'] == 'tabao-rush-items')['frames']
         self.assertEqual(set(job['outputs']), {f['file'] for f in frames} | {'tabao-rush/items/render-validation.json'})
@@ -615,7 +616,7 @@ class PipelineTests(unittest.TestCase):
             p.render({'renders': [job]}, self.source)
         self.assertEqual(len(calls), 1)
         args, kwargs = calls[0]
-        self.assertEqual(Path(args[args.index('-P')+1]), p.ROOT/'tools/blender/items.py')
+        self.assertEqual(Path(args[args.index('-P')+1]), p.ROOT/'tools/blender/servings/items.py')
         self.assertEqual(kwargs['cwd'], self.source)
         self.assertEqual((kwargs['cwd']/args[args.index('--out')+1]).resolve(),
                          (self.source/'tabao-rush/items').resolve())

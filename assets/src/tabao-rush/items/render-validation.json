@@ -16,8 +16,8 @@
     "luminanceVariance": 0.02720389766393341
   },
   "item-chicken-chopped": {
-    "opaquePixels": 1827,
-    "luminanceVariance": 0.024591476693356897
+    "opaquePixels": 1551,
+    "luminanceVariance": 0.03763931212105081
   },
   "item-cucumber-raw": {
     "opaquePixels": 1355,
@@ -157,7 +157,7 @@
   },
   "dish-chicken-rice-plated": {
     "opaquePixels": 4725,
-    "luminanceVariance": 0.021809149806144068
+    "luminanceVariance": 0.021458101230051707
   },
   "dish-char-kway-teow-plated": {
     "opaquePixels": 4725,
@@ -184,8 +184,8 @@
     "luminanceVariance": 0.05557756141573421
   },
   "icon-chicken-rice": {
-    "opaquePixels": 1130,
-    "luminanceVariance": 0.04490930706334001
+    "opaquePixels": 1131,
+    "luminanceVariance": 0.04955518073373949
   },
   "icon-char-kway-teow": {
     "opaquePixels": 946,
@@ -216,8 +216,8 @@
     "luminanceVariance": 0.007989325517545814
   },
   "portion-chicken-chopped": {
-    "opaquePixels": 679,
-    "luminanceVariance": 0.00628644319456063
+    "opaquePixels": 566,
+    "luminanceVariance": 0.009339321689128963
   },
   "portion-cucumber-chopped": {
     "opaquePixels": 386,
@@ -299,7 +299,7 @@
   "compositionColour": {
     "chicken-rice": {
       "meanAbsoluteRGBA": [
-        0.0,
+        0.00021164021164021165,
         0.0,
         0.0,
         0.0
@@ -309,8 +309,8 @@
       "dropPortionRejected": true,
       "shiftPortionRejected": true,
       "visiblePortionShares": [
-        0.18390270571554693,
-        0.13218300653594772,
+        0.19373488340870118,
+        0.10897174021387784,
         0.07021807241415084
       ]
     },
