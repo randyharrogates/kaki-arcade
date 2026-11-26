@@ -253,7 +253,7 @@ Every other browser slice passed in batches 3–16 (see the STATUS.md "Known gap
    Rows involved:
    - **Wok Kaki:** TR-009, TR-010, TR-021, TR-032, TR-033, TR-034, TR-035, TR-036, TR-042, TR-050, TR-054, TR-057, TR-063
    - **Controller:** CTRL-001, CTRL-002, CTRL-007, CTRL-009
-   - **Platform:** PLAT-034 (its T-30–T-32 notes lack `Review: clean`, and it needs the C-29 console perf run)
+   - **Platform:** PLAT-034. T-30 and T-31 have retrospective clean reviews. The room-code portion of T-32 passed independent review. C-29 ran the eight-phone console scenario; its PERF-001 frame result was unassessed. Physical QR rejoin evidence is still open
    - **Perf:** PERF-023
    - **Rabakz:** RZ-025
 
