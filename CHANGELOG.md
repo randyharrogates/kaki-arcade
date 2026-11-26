@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-26 — Local v1 integration
 
+- Full verification passed on the merged A-18, T-56 and X-47 build. All 538 files passed with 7,585 tests passing and one skipped. The controller measured 272,267 bytes gzip, the shell 948,495, and the largest Wok Kaki level 7,396,035. [Verification results](uat/evidence/A-18-rice-vessels/merged-1126/verify.txt)
+
 - T-56 merged the numbered tabs for occupied stations. Sixteen mounted scenarios passed with the A-18 artwork across both screen widths and detail modes. See D-560 and the T-56 board.
 
 - A-18 and X-47 merged locally. D-559 selects distinct cooked rice, plates and bowls. The Rabakz question timer passed its focused Chromium test after rounding fractional wake delays up. C-29d must now capture foreground Wok Kaki Results and the resumed Rabakz finals.

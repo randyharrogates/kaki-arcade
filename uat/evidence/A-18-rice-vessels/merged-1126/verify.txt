@@ -1,0 +1,14 @@
+Local main ce59f19b1, 26 November 2026
+VITEST_MAX_WORKERS=2 pnpm verify
+workspace check passed: 13 folder(s)
+design lint passed: 850 file(s) scanned
+Test Files  538 passed (538)
+Tests  7585 passed | 1 skipped (7586)
+Duration  1851.51s (transform 6.11s, setup 0ms, import 57.46s, tests 3591.53s, environment 34ms)
+PERF-020 controller (shared entry): 1014173 bytes raw, 272267 bytes gzip / 300000
+PERF-022 shell (landing to lobby, one menu encoding): 948495 bytes gzip / 1500000
+PERF-023 tabao-rush: 7396035 bytes gzip / 8000000 (largest round: zi-char-test-kitchen)
+PERF-023 peek-poker: 4046949 bytes gzip / 8000000
+PERF-023 rabakz: 7545179 bytes gzip / 8000000
+PERF-023/024 passed: 32 atlases; manifest 509720 bytes
+trace check passed
