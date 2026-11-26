@@ -23,3 +23,5 @@ The mounted Chromium test placed a cook immediately north of Arena 1’s souther
 ## Requests
 
 T-62 owns the kitchen bakes and modeled ingredient stock. T-64 owns the ticket presentation. The integrator owns independent review and the combined main UAT, including Pasar rojak night and all three arenas at both TV sizes.
+
+Review: clean. Validated pantry stock, trolley targeting, missing-art fallback and the final southern cooker depth fix.

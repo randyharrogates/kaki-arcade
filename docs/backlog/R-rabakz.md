@@ -53,6 +53,7 @@ Plan: `../plans/rabakz-fact-graph.md` (as amended by D-525 to D-530). Content to
 | R-28 | Light facts for the base in-house questions (reduced, D-527; as built: 270 of 392 linked on real-world nodes, D-543, D-548; 65 entities resolved to Wikidata, the rest listed for a person, D-545, D-546): subject, relation and object for each of the 392 base in-house questions, marked base and unsourced, entities resolved to Wikidata where they exist (D-529); no sources, no verdicts; collisions listed in `review/base-facts.json` | RZ-028 | R-25, R-27 | 4 | review clean, not merged (D-528) |
 | R-29 | Sampling and error bound: `facts:sample`, `facts:bound`, review-sheet format, batch acceptance rule (proved on fixtures; no batch is accepted on this branch, D-530) | RZ-029 | R-26 | 4 | review clean, not merged (D-528) |
 | R-30 | Audit and stats: `facts:audit` with `--refetch`; `stats` additions (plan §6.2) | RZ-027, RZ-036 | R-24 | 4 | review clean, not merged (D-528) |
+| R-33 | Keep the focused category visible in the host setup list at fractional viewport scales | PLAT-025 | R-04 | — | merged, UAT pending |
 
 ## Carried from reviews
 

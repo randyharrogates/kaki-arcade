@@ -13,3 +13,5 @@ The focused coverage suite passed 93 tests. Both TypeScript builds and changed-f
 ## Requests
 
 Run both paired-room acceptance slices on the combined artwork, signs, tickets and kitchen framing. Inspect actual stock appearance and the moving trolley in the captured images. The earlier arena acceptance evidence used the preceding kitchen assets.
+
+Review: clean. Validated the pantry comparison, projected trolley position, fallback lettering fixture and the native hint pixel check.

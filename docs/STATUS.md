@@ -4,10 +4,12 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-26 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+**Last updated:** 2026-11-27 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
+
+- The Timber rollout merged locally across all 13 authored kitchen backgrounds. The combined renderer shows stocked ingredient bins, compact team tickets, action progress and the corrected tutorial checklist at 720p and 1080p. The full project verification and paired-room acceptance for this revision are pending. [Integrated captures](../uat/evidence/timber-kitchens-final/)
 
 - The first chicken-rice shift uses the Timber stall. Rice, chicken and cucumber are visible in their bins. Station symbols match the smaller written recipe steps. Facing a reachable station shows its name. Three combined Chromium checks passed, and the 720p and 1080p captures were inspected. The paired browser cook served the dish for 106 points, and all eight cooks moved after replay. Physical TV readability remains pending. [Combined kitchen](../uat/evidence/T-61-timber-playtest/combined-chromium/facing-chop.png)
 
