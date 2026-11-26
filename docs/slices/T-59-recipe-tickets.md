@@ -38,3 +38,5 @@ instructions. Inspect the merged first shift with T-58 station symbols, actual
 orders and the TV room code during main-batch UAT. Physical reading distance
 remains unverified. The approved board’s step-completion styling would require
 authoritative progress for each individual order.
+
+Review: clean at `84556c8a`. Integrated locally with the combined first-shift browser checks.

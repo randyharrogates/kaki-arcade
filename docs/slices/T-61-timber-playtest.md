@@ -11,3 +11,5 @@ T-19 now checks contextual words and action signs on the Timber level. Its other
 ## Requests
 
 Run the slice on the merged kitchen and inspect both captures for ingredient recognition, correspondence between station and ticket symbols, and legibility during play.
+
+Review: clean at `292ae0dd`. Integrated locally with the combined first-shift browser checks.

@@ -25,3 +25,5 @@ and both TypeScript builds.
 Run `apps/web/src/game-setup-host.dom.test.ts` with T-58 and T-60 together in
 the integrator's browser window. Review the R-04 setup stills in the main UAT
 batch. Independent review and the shared trackers belong to the integrator.
+
+Review: clean at `c179cb8a`. Integrated locally with the combined first-shift browser checks.

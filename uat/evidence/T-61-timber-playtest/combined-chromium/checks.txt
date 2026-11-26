@@ -1,0 +1,12 @@
+
+ RUN  v4.1.12 /private/tmp/kaki-arcade-timber-integration
+
+transforming...
+✓ 1002 modules transformed.
+rendering chunks...
+
+ Test Files  3 passed (3)
+      Tests  3 passed (3)
+   Start at  18:17:56
+   Duration  28.87s (transform 103ms, setup 0ms, import 608ms, tests 28.04s, environment 0ms)
+

@@ -15,3 +15,5 @@ The focused browser test checks first-shift symbols and accessibility text, tuto
 ## Requests
 
 The integrator owns independent review, combined ticket/station evidence at both TV sizes, the T-17/T-19 paired-phone checks, batch verify and main UAT. T-60 owns shell navigation and restoring the preference from older room snapshots.
+
+Review: clean at `9409577d6`. Integrated locally with the combined first-shift browser checks.

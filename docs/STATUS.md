@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- The first chicken-rice shift uses the Timber stall. Rice, chicken and cucumber are visible in their bins. Station symbols match the smaller written recipe steps. Facing a reachable station shows its name. Three combined Chromium checks passed, and the 720p and 1080p captures were inspected. The paired-phone cook-and-serve run and physical TV readability check remain pending. [Combined kitchen](../uat/evidence/T-61-timber-playtest/combined-chromium/facing-chop.png)
+
 - Closed PERF-023 on the batch 20 production run. The host and all three phones recorded zero app requests through the eight-cook kitchen’s 988-point Results screen. Rabakz resumed and reached its final podium. T-55 cleared the six station-marker occlusions. T-57 merged the Timber first-shift art and kitchen picker image.
 
 - Full verification passed on the merged A-18, T-56 and X-47 build. All 538 files passed with 7,585 tests passing and one skipped. The controller measured 272,267 bytes gzip, the shell 948,495, and the largest Wok Kaki level 7,396,035. [Verification results](../uat/evidence/A-18-rice-vessels/merged-1126/verify.txt)

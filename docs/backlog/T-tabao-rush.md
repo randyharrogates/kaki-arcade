@@ -67,6 +67,11 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-54 | Keep both moving trolley wheels clear of the trolley name plaque | TR-050 | D-346 | — | merged, UAT pending |
 | T-55 | Capture reachable item states at stations and in cooks’ hands | TR-042 | A-16 | — | merged, UAT pending |
 | T-56 | Keep numbered acceptance indicators clear of visible food on occupied worktops | TR-033, TR-036, TR-042 | T-55 | — | in progress |
+| T-57 | Build the selected Timber stall for the first chicken-rice shift | TR-036, TR-041, TR-042 | D-561 | — | merged, UAT pending |
+| T-58 | Show station symbols and a small name when a cook faces a reachable station | TR-032, TR-036, TR-041, TR-042 | T-57 | — | merged, UAT pending |
+| T-59 | Match recipe symbols to the kitchen and retain smaller written steps | TR-032, TR-036 | T-57 | — | merged, UAT pending |
+| T-60 | Offer station hints for later shifts and restore historical Wok settings | TR-036, DATA-002 | T-58 | — | merged, UAT pending |
+| T-61 | Check first-shift signage while cooking with a paired phone | TR-032, TR-036, TR-042 | T-58, T-59 | — | merged, UAT pending |
 
 ## Carried from reviews
 
