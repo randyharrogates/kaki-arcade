@@ -1,3 +1,5 @@
+import { duration } from '../../packages/ui/src/motion-tokens';
+import { isDeepStrictEqual } from 'node:util';
 import { waitForRoundEnd } from '../../tools/uat/round-end';
 import { coopResults, postconditions } from '../../tools/uat/postconditions';
 import { writeFile } from 'node:fs/promises';
@@ -11,7 +13,7 @@ import { focusSetting, waitSettingsSettled, remotePress } from '../../tools/uat/
 import { floorRoute, walkPoints, stationWorkDone } from '../../tools/uat/walk';
 import { chooseLevel, joinPhones, view, stick } from './T-17-one-level.mjs';
 
-/** TR-052, TR-053, TR-056, TR-058; D-358/368/374/376.
+/** TR-052, TR-053, TR-056, TR-057, TR-058; D-358/368/374/376.
  * Integrator: --phones 8 --timeout-min 50 --max-mb 128 --frames.
  * Nine real-time, seed-808 rounds; no simulation/state replacement or host-only fast-forward.
  * T-16 must be integrated before running the level-7 regression.
@@ -486,13 +488,104 @@ async function finish(h,bots=false,noSabo=false) {
   return {completed,trolleyMoved};
 }
 
+/** Read the mounted Pixi sprite and the enclosing canvas in the same browser frame.
+ * @param {Page} host */
+async function levelFitSample(host) {
+  return host.locator('canvas[aria-label="Wok Kaki kitchen"]:visible').evaluate(canvas => {
+    const root = canvas.closest('[data-tr-texture-bytes]');
+    if (!root) throw Error('Visible kitchen has no renderer');
+    const { __trView: state, __trObserve } = /** @type {{__trView:View,__trObserve:()=>{kitchen:ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>}}} */ (/** @type {unknown} */ (root));
+    const { x, y, width, height } = canvas.getBoundingClientRect();
+    const kitchen = __trObserve().kitchen;
+    return {
+      level: state.level.id, phase: state.phase, tick: state.tick, hostTime: performance.now(),
+      cooks: state.cooks.map(({ id, x, y }) => ({ id, x, y })),
+      viewport: [innerWidth, innerHeight], document: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
+      scroll: [scrollX, scrollY], canvas: { x, y, width, height },
+      kitchen: { x: kitchen.x, y: kitchen.y, width: kitchen.width, height: kitchen.height, visible: kitchen.visible, alpha: kitchen.alpha },
+    };
+  });
+}
+
+/** TR-057. Collect fit evidence separately from the original arena parking drive.
+ * @param {Harness} h @param {ReturnType<typeof postconditions>} check
+ * @param {string} level @param {string} name @param {()=>Promise<void>} [parkPlayers] */
+export async function captureLevelFit(h, check, level, name, parkPlayers) {
+  /** @type {Map<number, Awaited<ReturnType<typeof levelFitSample>>>} */ const samples = new Map();
+  try {
+    for (const [width, height] of /** @type {const} */ ([[1920,1080],[1280,720]])) {
+      const label = `TR-057 ${name} at ${String(width)}`;
+      await check(`${label}: viewport`, async () => {
+        await resizeViewport(h.host, { width, height });
+        assert.deepEqual(h.host.viewportSize(), { width, height });
+      });
+      if (!isDeepStrictEqual(h.host.viewportSize(), { width, height })) continue;
+      await check(`${label}: rendered kitchen settles`, async () => {
+        /** @type {Awaited<ReturnType<typeof levelFitSample>> | undefined} */ let first;
+        // The DOM rail can finish its exit before the Pixi kitchen completes its pan.
+        await h.until(async () => {
+          const sample = await levelFitSample(h.host);
+          assert.equal(sample.level, level); assert.equal(sample.phase, 'play');
+          if (!first || !isDeepStrictEqual(sample.kitchen, first.kitchen)) first = sample;
+          if (sample.hostTime - first.hostTime < duration.slow || sample.tick <= first.tick) return false;
+          samples.set(width, sample);
+          return true;
+        }, { label: `${label}: stable Pixi bounds`, timeoutMs: 5000 });
+      });
+      /** @type {string | undefined} */ let screenshot;
+      await check(`${label}: screenshot`, async () => {
+        screenshot = (await h.shot(width === 1920 ? name : `${name}-1280`)).file;
+      });
+      const sample = samples.get(width);
+      if (!sample) continue; // The settle check recorded why this geometry is unavailable.
+      await check(`${label}: fit record`, () => writeFile(join(h.evidence, `${name}-${String(width)}-fit.json`), JSON.stringify({ screenshot, ...sample }, null, 2)));
+      await check(`${label}: whole active kitchen fits, no scroll`, () => {
+        assert.deepEqual(sample.viewport, [width, height]); assert.deepEqual(sample.document, sample.viewport);
+        assert.deepEqual(sample.scroll, [0, 0]);
+        const canvas = sample.canvas, kitchen = sample.kitchen;
+        assert.deepEqual(canvas, { x: 0, y: 0, width, height }, 'Board canvas fills the 16:9 viewport');
+        assert.ok(kitchen.visible && kitchen.alpha > 0 && kitchen.width > 0 && kitchen.height > 0, 'Kitchen sprite is visible with nonzero area');
+        assert.ok(kitchen.x >= 0 && kitchen.y >= 0 && kitchen.x + kitchen.width <= 1920 && kitchen.y + kitchen.height <= 1080, JSON.stringify(kitchen));
+      });
+    }
+    // Original gameplay remains a hard dependency and runs even if either evidence capture failed.
+    if (parkPlayers) await parkPlayers();
+    const full = samples.get(1920), small = samples.get(1280);
+    if (small) {
+      await check(`TR-057 ${name}: camera stays fixed as cooks move`, async () => {
+        const after = await h.until(async () => {
+          const now = await levelFitSample(h.host);
+          assert.equal(now.level, level); assert.equal(now.phase, 'play');
+          return now.tick > small.tick && now.cooks.some(cook => {
+            const old = small.cooks.find(other => other.id === cook.id);
+            return old && Math.hypot(cook.x - old.x, cook.y - old.y) > 0.05;
+          }) && now;
+        }, { label: `${name} cook movement`, timeoutMs: 5000 });
+        assert.ok(after);
+        await check(`TR-057 ${name}: movement record`, () => writeFile(join(h.evidence, `${name}-after-movement.json`), JSON.stringify(after, null, 2)));
+        if (full) assert.deepEqual(small.kitchen, full.kitchen);
+        assert.deepEqual(after.kitchen, small.kitchen);
+        assert.deepEqual(after.canvas, small.canvas); assert.deepEqual(after.scroll, [0, 0]);
+      });
+    }
+  } finally {
+    const original = { width: 1920, height: 1080 };
+    for (let attempt = 0; attempt < 2 && !isDeepStrictEqual(h.host.viewportSize(), original); attempt++) {
+      await check(`TR-057 ${name}: restore 1920 viewport`, async () => {
+        await resizeViewport(h.host, original);
+        assert.deepEqual(h.host.viewportSize(), original);
+      });
+    }
+  }
+}
+
 /** @param {Harness} h */
 export default async function versusUat(h) {
   /** @type {Error[]} */ const appFaults = [];
   const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones,8,'Use --phones 8 (four humans plus a late watcher; co-op has seven bots)');
   await resizeViewport(h.host, {width:1920,height:1080});
-  h.coverage='TR-052/053/056/058, seed 808. Real paired controllers, full and half detail. T-16 integration required for level 7. Automated bot scores do not establish human playtest/star fairness (D-376). Every still and strip awaits integrator visual review.';
+  h.coverage='TR-052/053/056/057/058, seed 808. Real paired controllers, full and half detail. T-16 integration required for level 7. Automated bot scores do not establish human playtest/star fairness (D-376). Every still and strip awaits integrator visual review.';
   /** @type {Page[]} */ let phones=[];
   for(const detail of /** @type {const} */ (['full','half']))for(const arena of [1,2,3]) {
     const name=`arena-${String(arena)}-${detail}-2v2`;
@@ -503,7 +596,7 @@ export default async function versusUat(h) {
       await h.shot(`tv-${name}-cook-picker`);await ready(h,phones);
       const v=await view(h.host);assert.equal(v.versus,true,'TR-052: versus HUD public view is active');assert.equal(v.kitchens.length,2,'TR-052: two kitchen score HUDs');await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.level.id,`arena-${String(arena)}`); });await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.cooks.length,4); });
       await check('X-13-wok-kaki-versus post-condition 330', () => { assert.deepEqual([0,1].map(t=>v.players.filter(p=>p.team===t).length),[2,2]); });
-      await h.shot(`tv-${name}-score-chips-and-centre`);await park(h,phones);
+      await captureLevelFit(h, check, `arena-${String(arena)}`, `tv-${name}-score-chips-and-centre`, () => park(h,phones));
       const p=phones[0];assert.ok(p);
       if(arena===2) {
         await face(h,p,1,station(await view(h.host),1,'crate','cucumber'));await cross(h,p,1);
@@ -615,7 +708,7 @@ export default async function versusUat(h) {
     assert.equal((await own()).cursor,gridCursor,'Return to exact saved cook after neutral');
     await h.shot(`tv-${level}-${String(size)}-cook-bot-picker`);await ready(h,phones);
     await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).cooks.length,size); });await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).players.filter(p=>p.bot).length,size-1); });
-    await h.shot(`tv-${level}-bots-round-start`);
+    await captureLevelFit(h, check, level, `tv-${level}-bots-round-start`);
     const trolley=new Set();
     await h.frameStrip(`tv-${level}-bots-${size===8?'moving-trolley':'two-workers-serving'}`,h.host,{frames:8,everyMs:1000,checkFrame:async()=>{const v=await view(h.host);if(v.trolley)trolley.add(v.trolley.tile);}});
     const result=await finish(h,true);assert.ok(result.completed>0,'Bots must serve dishes while human stays idle');
