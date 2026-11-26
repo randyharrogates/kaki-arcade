@@ -31,7 +31,12 @@ component data, layer counts and 1920×1080 board bounds to
 `item-states.json`. A failed page is reported independently so later pages
 can still be inspected.
 
-Seven targeted fixture tests passed. Both TypeScript builds, changed-file
+Both published copies must also match the independent recipe sample in full,
+including ordered process history, container, portions, and nested drink cup.
+The comparison omits instance IDs and placements. Regression tests deliberately
+remove rojak’s mix step and substitute kopi for teh in a side cup.
+
+Eight targeted fixture tests passed. Both TypeScript builds, changed-file
 ESLint and design lint passed. A read-only check against the current packed
 manifest found all 69 cases supplied their minimum number of food layers.
 Main-batch capture and recognisability review remain pending.

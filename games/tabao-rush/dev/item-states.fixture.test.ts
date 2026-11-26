@@ -1,3 +1,4 @@
+import { assertAppearance } from '../../../tools/uat/item-appearance';
 import { expect, it } from 'vitest';
 import { FULL_KITCHEN } from '../src/levels/catalogue';
 import { loadLevel } from '../src/levels/loader';
@@ -40,11 +41,28 @@ it('publishes each sample on a distinct worktop and in the matching cook’s han
       const station = view.stations.find(s => s.tile === e.tile)?.contents;
       expect(held?.place).toEqual({ kind: 'held', cook: players[e.seat - 1]?.id });
       expect(station?.id).toBe(e.stationId);
-      expect(station?.kind).toBe(held?.kind);
-      expect(station?.ingredient).toBe(held?.ingredient);
-      expect(station?.contents?.map(f => f.ingredient)).toEqual(held?.contents?.map(f => f.ingredient));
+      const expected = ITEM_CASES[seen.length];
+      if (!held || !station || !expected) throw Error('Missing case ' + e.name);
+      assertAppearance(held, expected, 'in hand');
+      assertAppearance(station, expected, 'on station');
       seen.push(e.name);
     }
   }
   expect(seen).toEqual(ITEM_CASES.map(c => c.name));
+});
+
+it('rejects an unmixed rojak or a changed nested drink even when the two copies agree', () => {
+  const place = { kind: 'held' as const, cook: 'p0' };
+  const rojak = ITEM_CASES.find(entry => entry.name === 'rojak-finished');
+  const toast = ITEM_CASES.find(entry => entry.name === 'kaya-toast-teh-finished');
+  if (!rojak || !toast?.sample.cup?.contents?.length) throw Error('Missing assembly cases');
+  expect(rojak.sample.processes).toEqual(['mix']);
+  expect(toast.sample.cup.contents[0]?.ingredient).toBe('teh');
+  const unmixed = { ...rojak.sample, id: 123, place, processes: [] };
+  const wrongDrink = { ...toast.sample, id: 456, place, cup: { ...toast.sample.cup,
+    contents: toast.sample.cup.contents.map(food => ({ ...food, ingredient: 'kopi' })) } };
+  for (const location of ['in hand', 'on station']) {
+    expect(() => { assertAppearance(unmixed, rojak, location); }).toThrow(/rojak-finished/);
+    expect(() => { assertAppearance(wrongDrink, toast, location); }).toThrow(/kaya-toast-teh-finished/);
+  }
 });

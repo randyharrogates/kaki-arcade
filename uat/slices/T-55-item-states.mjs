@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { CASES_PER_PAGE, ITEM_CASES } from '../../games/tabao-rush/dev/item-states.fixture';
+import { assertAppearance } from '../../tools/uat/item-appearance.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 
 /** @typedef {ReturnType<typeof import('../../games/tabao-rush/dev/item-states.fixture').itemStatePage>['ledger']} Entries */
@@ -57,12 +59,20 @@ export default async function itemStates(h) {
       return review.__trItemStates.pages;
     }, page);
     const pages = await show(0);
-    assert.ok(Number.isInteger(pages) && pages > 0);
+    assert.equal(pages, Math.ceil(ITEM_CASES.length / CASES_PER_PAGE));
     for (let page = 0; page < pages; page++) await h.step('Item states ' + detail + ' page ' + String(page + 1), async () => {
       await show(page);
       await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const { file } = await h.shot(detail + '-item-states-' + String(page + 1));
       const entries = await h.host.evaluate(observePage);
+      const expected = ITEM_CASES.slice(page * CASES_PER_PAGE, (page + 1) * CASES_PER_PAGE);
+      assert.deepEqual(entries.map(entry => entry.name), expected.map(sample => sample.name));
+      for (const [i, sample] of expected.entries()) {
+        const entry = entries[i];
+        assert.ok(entry);
+        assertAppearance(entry.held.item, sample, 'in hand');
+        assertAppearance(entry.stationItem.item, sample, 'on station');
+      }
       assert.equal(await h.host.locator('[data-tr-pool-overflow]').getAttribute('data-tr-pool-overflow'), '0');
       records.push({ file, width, height, detail, page: page + 1, entries });
     }, undefined, { independent: true });
