@@ -21,3 +21,5 @@ Each placement draws the existing cart and one name plaque. The shelf uses a sin
 ## Requests
 
 Integrator to log the shelf placement and board under rule 10. In the X-13 main-branch batch, inspect the level-8 moving-trolley strip immediately before and after the first move. Check the name, canopy, cups and both wheel hubs together. Inspect the level-6 trolley alongside the south counters in T-19 when that slice next runs.
+
+Review: clean. The independent reviewer checked all twelve route positions and both detail levels. The shelf sign clears the cup rims, wheel hubs and neighbouring counter contents. The shipped DM Sans label measured 107.928 px across the 110 px text band.
