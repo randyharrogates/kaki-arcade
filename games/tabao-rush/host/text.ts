@@ -119,7 +119,9 @@ export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string,width=HU
 /** Drawn station pictograms: no font glyph or platform emoji dependency. */
 export function drawStationIcon(ctx:CanvasRenderingContext2D,operation:string,x:number,y:number) {
   ctx.beginPath();
-  if(operation==='serving'){ctx.moveTo(x+5,y+26);ctx.lineTo(x+17,y+5);ctx.lineTo(x+29,y+26);}
+  if(operation==='serving'){ctx.arc(x+17,y+22,12,Math.PI,Math.PI*2);ctx.lineTo(x+5,y+22);ctx.moveTo(x+2,y+27);ctx.lineTo(x+32,y+27);ctx.moveTo(x+17,y+10);ctx.lineTo(x+17,y+6);}
+  else if(operation==='sink'){ctx.moveTo(x+3,y+20);ctx.lineTo(x+31,y+20);ctx.lineTo(x+27,y+29);ctx.lineTo(x+7,y+29);ctx.closePath();ctx.moveTo(x+8,y+20);ctx.lineTo(x+8,y+10);ctx.arc(x+13,y+10,5,Math.PI,0);}
+  else if(operation==='bin'){ctx.rect(x+8,y+10,18,20);ctx.moveTo(x+4,y+8);ctx.lineTo(x+30,y+8);ctx.moveTo(x+12,y+4);ctx.lineTo(x+22,y+4);}
   else if(operation==='chop'){ctx.rect(x+5,y+21,26,8);ctx.moveTo(x+8,y+18);ctx.lineTo(x+26,y+5);}
   else if(operation==='grill'){ctx.rect(x+5,y+8,26,21);for(let i=0;i<3;i++){ctx.moveTo(x+10+i*8,y+8);ctx.lineTo(x+10+i*8,y+29);}}
   else if(operation==='rice'){ctx.rect(x+5,y+13,26,16);ctx.moveTo(x+5,y+13);ctx.lineTo(x+17,y+5);ctx.lineTo(x+31,y+13);ctx.moveTo(x+13,y+21);ctx.lineTo(x+23,y+21);}
