@@ -147,7 +147,7 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
       lastTick=view.tick;
       for(let i=0;i<TARGET_CAPACITY;i++){
         const cook=view.cooks[i];let seat=-1;
-        for(let p=0;p<view.players.length;p++){const player=view.players[p];if(player?.id===cook?.id&&player){seat=player.seat;break;}}
+        for(let p=0;p<view.players.length;p++){const player=view.players[p];if(player?.id===cook?.id&&player){seat=player.botSeat??player.seat;break;}}
         const tile=cook?.targetTile??-1;
         if(tiles[i]!==tile||seats[i]!==seat){changed=true;tiles[i]=tile;seats[i]=seat;}
       }

@@ -9,6 +9,7 @@ import { ARENAS, FIRST_KITCHEN } from '../levels/catalogue';
 import { compileLevel, loadLevel } from '../levels/loader';
 import { validateLevel } from '../levels/validator';
 import { createRound, tabaoRush } from './game';
+import { takeCooks } from './picker.fixture';
 import { advanceVersus, GOLD_INTERVAL, PANTRY_REFILL, SABO_FLIGHT, versusResults } from './versus';
 import { inventory } from './state';
 import { ageOrders } from './orders';
@@ -145,6 +146,19 @@ it('TR-052 TR-056 oversized team keeps excess players watching', () => {
   expect(checkResults(result, players)).toEqual([]);
   expect(result.players.find(p => p.id === watcher.id)).toMatchObject({ score: 0, place: 8 });
   expect(result.players.filter(p => p.score === 100).map(p => p.place)).toEqual([5, 5, 5]);
+});
+it('TR-053 TR-056 keeps the displayed bot number through successive watcher joins', () => {
+  const players = people.slice(0, 4).map((p, i): typeof people[number] => ({ ...p, team: i < 3 ? 0 : 1 }));
+  const game = createRound({ versus: true, levelId: 'arena-3' });
+  const ready = takeCooks(game.init(808, players, {}, context), players.map(p => p.id), game);
+  const bot = required(ready.players.find(p => p.bot && p.seat === 5));
+  const first = game.join(ready, { ...required(people[4]), team: 1 });
+  const second = game.join(first, { ...required(people[6]), team: 1 });
+  expect(first.players.find(p => p.id === bot.id)).toMatchObject({ seat: 7, botSeat: 5 });
+  expect(second.players.find(p => p.id === bot.id)).toMatchObject({ seat: 8, botSeat: 5 });
+  expect(second.cooks).toEqual(ready.cooks);
+  expect(second.players.filter(p => p.spectating).map(p => p.seat)).toEqual([5, 7]);
+  expect(new Set(second.players.map(p => p.seat)).size).toBe(second.players.length);
 });
 it('TR-052 late leave uses time averaged cooks; equal half-up scores draw', () => {
   let s = setup();

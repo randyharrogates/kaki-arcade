@@ -120,7 +120,10 @@ export const tabaoRush: GameModule<TabaoState> = {
       if (replaced) state = tabaoRush.leave(state, replaced.id);
       if (state.versus && state.players.some(p => p.bot && p.seat === player.seat)) {
         const spare = Array.from({ length: state.players.length + 1 }, (_, i) => i + 1).find(seat => seat !== player.seat && !state.players.some(p => p.seat === seat));
-        if (spare !== undefined) state = { ...state, players: state.players.map(p => p.bot && p.seat === player.seat ? { ...p, seat: spare, colour: spare <= 8 ? `seat-${String(spare)}` as typeof p.colour : p.colour } : p) };
+        if (spare !== undefined) state = { ...state, players: state.players.map(p => p.bot && p.seat === player.seat ? {
+          ...p, seat: spare, botSeat: p.botSeat ?? p.seat,
+          colour: spare <= 8 ? `seat-${String(spare)}` as typeof p.colour : p.colour,
+        } : p) };
       }
     }
     if (state.versus && (player.team === undefined || state.cooks.filter(c => c.kitchen === state.level.kitchenIds?.[player.team ?? 0] && !state.players.some(p => p.id === c.id && p.bot)).length >= 4)) {

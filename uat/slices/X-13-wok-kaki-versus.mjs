@@ -574,6 +574,11 @@ export default async function versusUat(h) {
     }
     for (const fault of appFaults) await check('Late watcher / versus clock app fault', () => { assert.fail(fault); });
     const joined=await view(h.host);await check('X-13-wok-kaki-versus post-condition 401', () => { assert.equal(joined.cooks.length,6); });await check('X-13-wok-kaki-versus post-condition 401', () => { assert.equal(joined.players.filter(p=>p.bot).length,2); });
+    await check('TR-053 late watcher preserves current-round bot badge numbers', () => {
+      const badges = (/** @type {typeof before} */ round) => round.players.filter(p=>p.bot)
+        .map(p=>[p.id,p.botSeat ?? p.seat]).sort();
+      assert.deepEqual(badges(joined),badges(before));
+    });
     const watcher=joined.players.find(p=>p.name==='Late watcher');
     assert.ok(watcher?.spectating);
     assert.equal(watcher.team,1,'D-439: late watcher joins the side with fewer humans');

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /private/tmp/kaki-arcade-T-51
+
+
+ Test Files  2 passed (2)
+      Tests  94 passed (94)
+   Start at  12:07:29
+   Duration  486.88s (transform 1.07s, setup 0ms, import 1.47s, tests 484.98s, environment 0ms)
+
