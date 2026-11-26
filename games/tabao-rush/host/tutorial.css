@@ -5,6 +5,9 @@
 .tr-tutorial-titles { position:relative; height:var(--ka-space-144); }
 .tr-tutorial-titles h1 { position:absolute; inset:0; margin:0; font:var(--ka-type-89) var(--ka-font-display); }
 .tr-tutorial-instruction { margin:0; font:var(--ka-type-34) var(--ka-font-body); min-height:var(--ka-space-144); }
+.tr-tutorial-route { align-self:flex-start; height:auto; max-width:100%; }
+.tr-tutorial-rail:has(.tr-tutorial-route) { gap:var(--ka-space-13); }
+.tr-tutorial-rail:has(.tr-tutorial-route) .tr-tutorial-titles { height:calc(var(--ka-space-89) + var(--ka-space-21)); }
 .tr-tutorial-steps { list-style:none; margin:0; padding:var(--ka-space-21) 0 0; border-top:var(--ka-panel-edge); display:grid; gap:var(--ka-space-13); font:var(--ka-type-34) var(--ka-font-body); }
 .tr-tutorial-steps li { display:flex; gap:var(--ka-space-21); border-left:var(--ka-space-5) solid transparent; padding-left:var(--ka-space-8); color:var(--ka-panel-secondary); }
 .tr-tutorial-number { font-family:var(--ka-font-mono); width:var(--ka-space-34); }

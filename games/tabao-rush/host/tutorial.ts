@@ -2,6 +2,7 @@ import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, s
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
+import { dishRoute } from '../src/rules/route';
 import { isolatedTutorialCrate } from './crate-label';
 import tutorialCss from './tutorial.css?inline';
 export const TUTORIAL_OFFSET = TV_PRIMARY_OFFSET;
@@ -32,7 +33,7 @@ export function tutorialRingPoint(base: { x: number; y: number }, transform: { m
   return { x: base.x + transform.m41, y: base.y + transform.m42 };
 }
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */
-export function createTutorial(root: HTMLElement, onHidden: () => void = () => undefined) {
+export function createTutorial(root: HTMLElement, onHidden: () => void = () => undefined, route?: HTMLCanvasElement) {
   const styles = document.createElement('style'); styles.textContent = tutorialCss; root.append(styles);
   const layer = document.createElement('section'); layer.className = 'tr-tutorial';
   layer.style.setProperty('--tr-tutorial-kitchen-width', `${String(TV_PRIMARY_WIDTH)}px`);
@@ -51,6 +52,11 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
   });
   const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Leader: Skip at the top of your phone';
   rail.append(count, titles, instruction, list, hint);
+  if (route) {
+    route.className = 'tr-tutorial-route';
+    route.setAttribute('role', 'img');
+    route.setAttribute('aria-label', dishRoute('satay'));
+  }
   const ring = document.createElement('div'); ring.className = 'tr-tutorial-ring'; ring.setAttribute('aria-hidden', 'true');
   ring.classList.add('tr-tutorial-main');
   layer.append(ring, rail); root.append(layer);
@@ -80,7 +86,10 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
       if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip at the top of your phone'; }
       if (visible !== wasVisible) {
         wasVisible = visible;
-        if (visible) layer.hidden = false;
+        if (visible) {
+          layer.hidden = false;
+          if (route) rail.insertBefore(route, list);
+        } else route?.remove();
         const distance = space[34];
         animate(rail, { keyframes: visible ? [{ opacity: 0, transform: `translateX(${String(distance)}px)` }, { opacity: 1, transform: 'translateX(0)' }] : [{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${String(distance)}px)` }], options: { duration: reducedMotion() ? 0 : visible ? duration.base : exitDuration('base'), delay: 0, easing: easing.out, fill: 'both' }, style: {} }, () => { if (!wasVisible) { layer.hidden = true; onHidden(); } });
       }

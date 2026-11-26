@@ -177,6 +177,8 @@ export default async function tabaoScreen(h){
       const titleChecks=await h.host.evaluate(async base=>{
         const textModule=/** @type {unknown} */(await import(`${base}text.ts`));
         const text=/** @type {typeof import('../../games/tabao-rush/host/text')} */(textModule);
+        const ticketModule=/** @type {unknown} */(await import(`${base}timber-ticket.ts`));
+        const ticket=/** @type {typeof import('../../games/tabao-rush/host/timber-ticket')} */(ticketModule);
         const modelModule=/** @type {unknown} */(await import(`${base}view-model.ts`));
         const model=/** @type {typeof import('../../games/tabao-rush/host/view-model')} */(modelModule);
         const layoutModule=/** @type {unknown} */(await import(`${base}card-layout.ts`));
@@ -191,11 +193,11 @@ export default async function tabaoScreen(h){
           const recipe=model.RECIPE_LABELS.get(order.dish);if(!recipe)throw new Error(`Unknown recipe ${order.dish}`);
           inkFits=true;
           const words=/** @type {string[]} */([]);ctx.fillText=(value,x,_y,maxWidth)=>{words.push(value);inkFits &&= maxWidth===undefined&&x>=8&&x+ctx.measureText(value).width<=card.width-8;};
-          text.fittedText(ctx,recipe.name,8,34,34,card.width-16,false,34,1);
-          const route=text.routeChipLayout(ctx,order.dish,card.width,2,card.height-89);
+          text.fittedText(ctx,recipe.name,55,34,34,card.width-55-8-42,true,34,1);
+          const route=ticket.ticketLayout(ctx,order.dish,card.width);
           return {dish:order.dish,name:recipe.name,icons:recipe.icons,title:words.join(' '),
             fits:inkFits,
-            rowFits:route.every(stop=>stop.y-34+stop.height<=card.height-89)};
+            rowFits:route.every(stop=>stop.lines.length<=2 && stop.centre-stop.width/2>=8 && stop.centre+stop.width/2<=card.width-8)};
         }));
       },`${h.origin}/@fs${new URL('../../games/tabao-rush/host/',import.meta.url).pathname}`);
       assert.equal(titleChecks.length,2,'both versus kitchens are visible');
