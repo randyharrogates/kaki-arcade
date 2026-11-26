@@ -2,11 +2,8 @@
 
 This file hands the rest of v1 from Claude (integrator) to Codex. It records where the repo stands,
 what is done, what is left, how to run everything, and the traps that cost time before.
-`docs/HANDOFF.md` is the original planning handoff from 2026-11-16. Leave it alone. This file is
-the live one.
 
-Read this first, then `CLAUDE.md` (rules 1–13), `AGENTS.md`, `docs/WORKFLOW.md`, `docs/UAT.md`,
-`docs/PERFORMANCE.md`, and the last 60 entries of `docs/DECISIONS.md`.
+Follow the startup and role instructions in `AGENTS.md`.
 
 ---
 
@@ -52,13 +49,11 @@ Never add GitHub Actions.
 **Rule 10. Every other choice:** decide by your own recommendation. Log it in `docs/DECISIONS.md`
 with the options and the reason, then carry on. A design or graphics choice also needs an option
 board (rule 5) with real rendered options, a golden-ratio variant, and each option's cost against
-PERFORMANCE.md. The next free decision number is **D-551**. Open questions go to
-`docs/OPEN-QUESTIONS.md` (next free number **OQ-079**).
+PERFORMANCE.md. Use the next free decision number in `docs/DECISIONS.md`. Open questions go to
+`docs/OPEN-QUESTIONS.md`.
 
-**Role change for this handoff.** Codex is now the lead as well as the builder. The AGENTS.md
-ban on editing the shared trackers (`TRACEABILITY.md`, `STATUS.md`, `CHANGELOG.md`, backlog,
-DECISIONS, OPEN-QUESTIONS) is lifted for you, because someone has to close rows. The bans on the
-Randy-owned files above still apply.
+**Role change for this handoff.** Codex is the lead as well as the builder. `AGENTS.md` spells
+out the responsibilities of the integrator on `main` and the builder in an issue worktree.
 
 **Never loosen anything.** No threshold, tolerance, floor, control, assertion or perf budget is
 ever relaxed to make a check pass. Fix the cause. Earlier layout rounds tried to loosen things:
@@ -138,7 +133,7 @@ For any other slice, take the phone count and flags from the slice's own asserts
 ### Perf
 
 - `pnpm perf`: PERF-040 seeded-bot simulation. Needs a **quiet** machine (load < 8) and at least 10,000 samples.
-- `pnpm perf -- <scenario> --phones 8 --build production --host-browser chrome`: the PERF-001 milestone run. It is assessed only when macOS reports every display at 59.94–60.06 Hz at the start and end. This Mac reports no fixed rate (OQ-074), so close the lid and use an external 60 Hz display or the TV.
+- `pnpm perf -- <scenario> --phones 8 --build production --host-browser chrome`: the PERF-001 milestone run. It is assessed only when macOS reports every display at 59.94–60.06 Hz at the start and end. On 2026-11-26 macOS reported both online displays, LG FULL HD and S27H85x, at 60.00 Hz. The timed runs remain open (OQ-074).
 - `pnpm perf -- controller`: PERF-020 cold start.
 
 ### Hard-won pitfalls
@@ -283,7 +278,7 @@ R-19, A-02b knife and extinguisher facing) are lower priority.
 | Budget | State | What to do |
 |---|---|---|
 | PERF-040 game step ≤ 3.34 ms | Never assessed quiet (F-10 ran at load 20) | Bare `pnpm perf` at load < 8. It must say pass with ≥ 10,000 samples per game |
-| PERF-001 frame p95 ≤ 16.7 ms | Not assessed. Diagnostic runs show p95 ~18.0 ms on Wok Kaki and Ali Bomb (dev and production) | Needs a 60 Hz display (OQ-074, Randy). If a valid run still fails, profile the round-end frame (C-110) and fix the cause |
+| PERF-001 frame p95 ≤ 16.7 ms | Open. Prior diagnostics show p95 ~18.0 ms on Wok Kaki and Ali Bomb | Run on the confirmed 60 Hz displays (OQ-074). Profile and fix any assessed failure |
 | Tutorial perf (TR-055) | Diagnostic only (p95 18.2, 1,199 frames) | Rerun under the PERF-001 conditions |
 | PERF-012, PERF-020, PERF-021 | In progress | PERF-020 passes emulated (174 ms, 165 KB). Real mid-range phone needed |
 | PERF-022 TV shell ≤ 1.5 MB | 1,494,443 B, about 5.5 KB headroom | Any shell change must free bytes first |
@@ -310,11 +305,9 @@ R-19, A-02b knife and extinguisher facing) are lower priority.
 ### P4 — open questions waiting on Randy (do not decide these)
 
 - **Randy-owned:**
-  - OQ-071: Wok Kaki star crew factors (TR-006 stays `partial` until answered);
-  - OQ-077: may a cook leave its stick line just before a bump? (TR-022, DESIGN §3);
   - OQ-078: a Rabakz "report this question" control;
   - OQ-076: the chosen lettering (DM Serif Display) never ships;
-  - OQ-074: 60 Hz display for PERF-001.
+  - OQ-074: PERF-001 timer resolution, if the assessed run still fails on p95.
 - **Older:** OQ-006, 029, 030, 031, 032, 036, 037, 041, 042, 043, 044, 045, 050, 051, 054, 055, 056, 064, 073.
 
   Rule 10 lets you close any that are not Randy-owned by your own recommendation, logged. Leave product rules and anything in PRD, DESIGN §1–4 or games/*.md to Randy.
@@ -322,8 +315,7 @@ R-19, A-02b knife and extinguisher facing) are lower priority.
 ### Last — whole-project rows
 
 NN-1 to NN-9 and NFR-* close only when everything above is done. NN-3 (no lag) depends on
-PERF-001, PERF-002 and PERF-010/011. NN-9 is "built by Claude"; ask Randy how to record it now that
-Codex finishes the work.
+PERF-001, PERF-002 and PERF-010/011. Randy approved the updated NN-9 in D-551.
 
 ---
 
@@ -333,7 +325,7 @@ Codex finishes the work.
 |---|---|
 | Requirement → status → code → tests → evidence | `docs/TRACEABILITY.md` |
 | What works, perf numbers, known gaps (long log) | `docs/STATUS.md` |
-| Every decision (append only, next D-551) | `docs/DECISIONS.md` |
+| Every decision (append only) | `docs/DECISIONS.md` |
 | Recent decisions to know | D-486 (restored-ink check), D-501 (Metal WebGL in UAT), D-507 (versus brackets: own kitchen + centre), D-508 (D-480 station choice), D-509 (versus pop-up = chip delta), D-510 (halo = round dilation of in-band ink, radius `space[8]/2`, built at preparation in `games/tabao-rush/host/restore-halo.ts`), D-511 (route layout preference order; main's pinned layouts in `games/tabao-rush/host/route-main.fixture.json`), D-525–D-549 (fact graph), D-550 (merge) |
 | Design boards for D-510 / D-511 | Artifact boards linked in those DECISIONS entries |
 | Slice notes with review results | `docs/slices/` |

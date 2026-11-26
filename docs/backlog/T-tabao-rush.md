@@ -60,6 +60,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-24 | The tutorial kitchen (TUTORIAL_LEVEL) has no baked background, so the first screen new players see draws brown placeholder tiles and word labels (rerun 2026-11-22, T-17 01-host-failure.png). Give it a Blender bake like the eight levels (A-06b pipeline) | TR-055, TR-041 | T-21 | — | merged 5d78a381 (UAT in the batch) |
 | T-25 | Team versus cannot be started: Wok Kaki meta has `teams: 'none'` and the level select always starts co-op (`teams: false`); make Teams optional (2 teams of up to 4) and let the TV level select offer the 3 arenas with teams on (X-14 r28, X-13) | TR-052, TR-058, TR-061, PLAT-025 | — | — | merged, UAT pending (X-13 rerun 6) |
 | T-26 | Recipe guidance (D-450): order card route in station words with arrows; accepting stations glow in the holder's colour; guided first-dish tutorial; plain-word station labels. Board first (rule 5) | TR-032, TR-033, TR-036, TR-055 | — | 3 | in progress |
+| T-50 | Apply Randy's approved separate star crew factors and verify earned stars at natural round end and after reload (D-552) | TR-005, TR-006, TR-054 | T-16 | — | in progress |
 
 ## Carried from reviews
 

@@ -59,7 +59,7 @@ These came directly from Randy and override convenience.
 | **NN-6** | Visual and art direction is chosen by Randy from artifact option boards **before** anything visible is built: no shell UI, game screen, controller styling or final art until the design gate closes (`DESIGN.md` §5). Code that draws nothing (rules, protocol, netcode, pairing server, tooling) may be written while the gate is open (amended 2026-11-16, D-039). |
 | **NN-7** | Implementation is tracked against this PRD in local repo docs at all times (`TRACEABILITY.md`). |
 | **NN-8** | Work proceeds in the loop **code → verify → test (UAT with screenshots) → review → code** (`WORKFLOW.md`). |
-| **NN-9** | Built by Claude. Codex is used only for image generation or for a task Claude cannot do (`AGENTS.md`). |
+| **NN-9** | Claude led the initial build. Codex leads and completes the remainder of v1 under the Claude-to-Codex handoff (`AGENTS.md`, D-551). |
 
 ---
 

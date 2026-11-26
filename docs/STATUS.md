@@ -292,6 +292,14 @@ None run yet (`UAT.md` §5).
 
 ## Known gaps and risks
 
+**Batch 18 close-out (2026-11-26)**
+
+- Batch 17 fixes carry into batch 18: matched versus serve delta and score chip, restored label ink with halo, and order-card icon spacing (D-509–D-511).
+- Batch 18 on `8bdc5d8f6` passed 24 tutorial, 150 production room-code, 60 versus and 278 Wok Kaki coverage steps. All 228 images were reviewed. The stills and strips show extinguishing, reachable acceptance brackets, readable label restoration and a clear 1280 HUD. Nine Wok Kaki rows closed. See `docs/slices/batch18-review.md`.
+- Follow-ups include a bot badge changing after a watcher joins, the hanging results separator, the wrapped trolley notice and picker title, and the spacing between HUD labels and values. The trolley moves north in strip 113. The strip lacks the per-frame tile geometry needed to diagnose the earlier drawing report.
+- Still open: active production asset requests, playback of kitchen effects and both music loops, and the real-TV three-metre check. Batch 18 was captured before the Rabakz fact-graph merge.
+- Randy approved the separate Wok Kaki star thresholds. T-50 applies D-552 while keeping the current order cadence. Browser and human playtest evidence still need to be collected for the revised thresholds.
+
 **Everywhere**
 - Real phones (Android and iPhone, incl. home-screen installs and vibration), a real TV and its
   browser at 3 m, a real game pad and remote (OK key), real Wi-Fi and a relay: none tested

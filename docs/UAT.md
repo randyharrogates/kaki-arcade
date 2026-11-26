@@ -65,8 +65,8 @@ strip before recording acceptance.
 
 A green Playwright run only proves the script did not throw. For every slice:
 
-1. Claude opens each screenshot and frame strip.
-2. Claude checks it against the acceptance statements **and** the checklist in `DESIGN.md` §6.
+1. The integrator opens each screenshot and frame strip.
+2. The integrator checks it against the acceptance statements **and** the checklist in `DESIGN.md` §6.
 3. Dense areas are cropped and enlarged before judging: HUD text, order cards, controller
    labels.
 4. Anything wrong in a picture is a failure even when every assertion passed.
@@ -82,7 +82,7 @@ A green Playwright run only proves the script did not throw. For every slice:
 ## 5. Real-device checks (milestones)
 
 Emulation cannot prove touch feel, sensors or the TV. At the end of each milestone Randy and
-Claude run the checklist below on real hardware and record results in `STATUS.md`.
+the integrator run the checklist below on real hardware and record results in `STATUS.md`.
 
 - [ ] iPhone (Safari): join by QR, controller fills the screen, no scroll or zoom, screen stays awake.
 - [ ] Android phone (Chrome): same, plus vibration feedback.

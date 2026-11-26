@@ -4,8 +4,8 @@ A browser games platform: one big screen shows the game, phones are the controll
 players. v1 ships three original games, **Wok Kaki** (co-op hawker-centre cooking),
 **Ali Bomb** (memory poker) and **Rabakz** (trivia night). Owner: Randy.
 
-**New to this repo? Read `docs/HANDOFF.md` first**: it carries the planning context, Randy's
-own words, environment facts and the first task.
+**New to this repo? Read the root `HANDOFF.md` first.** It has the v1 audit, remaining work and
+local run commands. Codex starts with `AGENTS.md`.
 
 Read before any work: `docs/PRD.md`, `docs/WORKFLOW.md`, `docs/PLAN.md`, `docs/STATUS.md`. Read before any UI
 or art work: `docs/DESIGN.md`. This file is the short binding version; the docs hold the detail.
@@ -18,8 +18,8 @@ or art work: `docs/DESIGN.md`. This file is the short binding version; the docs 
 2. **Track everything.** Every requirement has a row in `docs/TRACEABILITY.md`. Update it,
    `docs/STATUS.md` and `CHANGELOG.md` in the same slice as the change. A row is `done` only
    with code, an automated test, UAT evidence you have looked at, and a clean review.
-3. **Work in the loop.** Plan → code → verify → test (UAT with screenshots) → review → back to
-   code until review is clean → close. Details in `docs/WORKFLOW.md`. Start with `/slice`.
+3. **Work in the loop.** Use `docs/WORKFLOW.md` to plan, build, verify, review, run UAT with
+   screenshots and close the slice. Follow rule 13 for the order in the remainder of v1.
 4. **Look, don't infer.** Open every UAT screenshot and frame strip before saying something
    works. A passing script is not a pass.
 5. **The design gate comes first.** Nothing visible (shell UI, game screens, controller styling,
@@ -35,13 +35,13 @@ or art work: `docs/DESIGN.md`. This file is the short binding version; the docs 
    one is exceeded. Fix the cause; never loosen a threshold.
 7. **Originality.** Wok Kaki is an original game. Do not copy the name, characters, art,
    music, levels or look of any existing game. Ali Bomb has no betting or real-money element.
-8. **Claude leads and reviews; Codex implements.** Claude plans, briefs, integrates and merges.
-   Implementation is done by Codex only (Randy, 2026-11-16, D-055), one issue each, in git
-   worktrees, under the lane rules and the loop. Every issue is reviewed by a Claude reviewer,
-   UAT is run and looked at by Claude, and only the integrator merges. The integrator may make
-   a small fix directly at merge. Codex also does image generation (`AGENTS.md`). If you are an
-   issue agent: stay inside the paths your issue owns, never edit the shared trackers, the PRD,
-   the contracts or the lockfile, and never merge (`docs/PLAN.md` §5).
+8. **Codex leads and implements.** Under the v1 handoff, Codex plans, briefs, integrates and
+   merges. Build one issue per git worktree under the lane rules. An independent reviewer
+   reviews each issue in a fresh context, and the integrator runs and looks at UAT. Only the
+   integrator merges and edits shared trackers. The integrator may make a small fix directly
+   at merge under rule 13. Issue builders stay in their owned paths and leave the PRD,
+   shared trackers, contracts and lockfile to their owners (`docs/PLAN.md` §5). See `AGENTS.md`
+   for the Codex workflow and image generation rules.
 9. **Stop at human gates.** Anything that costs money, publishes publicly, deploys or touches
    DNS; making the repo public or pushing main; and changes to the files only Randy changes
    (rule 1). Everything else is decided under rule 10.
@@ -190,4 +190,4 @@ Not all exist yet; they are created in M2 and M3. Keep this list true.
 | `docs/ARCHITECTURE.md` | Structure, game interface, networking |
 | `docs/DECISIONS.md` | Append-only decision log |
 | `docs/OPEN-QUESTIONS.md` | Waiting on Randy; unconfirmed assumptions |
-| `docs/HANDOFF.md` | Planning context, Randy's words, environment facts, first task |
+| `HANDOFF.md` | Live v1 handoff, audit, local run commands and remaining work |

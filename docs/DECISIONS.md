@@ -3045,3 +3045,9 @@ That makes six reverted in all, and 66 Wikidata ids kept. The record is in `revi
 - **No true-false questions in new batches.** The runbook's rule stands as policy for authored batches. A true-false question tests one claim with a coin-flip answer, so repeat and distractor checks cannot judge it. Base true-false questions stay (RZ-036).
 
 **D-550 · 2026-11-26 · Randy, in chat** (RZ-027 to RZ-036; R-24 to R-30; closes D-528's hold) — "Merge all worktrees into main and prune them now." The fact-graph branch `issue/R-24-fact-graph` is merged to main and its worktree removed. At the merge its decisions D-500 to D-524 were renumbered to D-525 to D-549 (see the renumbering note), and its open question OQ-077 became OQ-078. Both clashed with main's own numbers.
+
+**D-551 · 2026-11-26 · Randy, in chat** (NN-9) — Approved updating NN-9 to record that Claude led the initial build and Codex leads and completes the remainder of v1. This reflects the Claude-to-Codex handoff. NN-9 stays open until v1 is complete.
+
+**D-552 · 2026-11-26 · Randy, in chat** (TR-005, TR-006; OQ-071; T-50) — Approved T-16's star factors for 1 to 8 cooks: 1.50, 2.60, 2.80, 3.00, 3.05, 3.10, 3.15, 3.20. The existing order arrival factors stay in use. The active-crew bot matrix with the approved factors earns two stars on level 1 at all four measured crew sizes. Human playtest calibration remains open.
+
+**D-553 · 2026-11-26 · Randy, in chat** (TR-022; OQ-077; confirms D-498) — "Keep the give-way step." Retain the bounded lateral movement before contact in the D-498 implementation. It preserves forward input and walking speed and passed the 81-case corridor regression. The existing movement rules and tests stay in force.

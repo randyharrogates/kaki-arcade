@@ -1,13 +1,12 @@
 # Kaki Arcade — Build Plan (concurrent agents, git worktrees)
 
-**Status: agreed by Randy; build started 2026-11-16 on his go (D-043).** His standing orders for
-the build: Claude leads and integrates; issues are built by Claude sub-agents or, from 2026-11-16, by Codex (D-052); Codex also generates images; concurrent sub-agents where they help;
-check free memory before every sub-agent; run every issue through the loop; a 10-minute watch
-that no sub-process is stuck; keep going until v1 is playable.
+**Status: build started 2026-11-16 on Randy's go (D-043).** Codex now leads and builds the
+remainder of v1 under the root `HANDOFF.md`. Check free memory before starting an agent, run
+every issue through the loop and check for stuck subprocesses every ten minutes.
 
 How v1 gets built: the three games, the controller and the console are broken into stories and
-issues in `docs/backlog/`, and several Claude agents work issues at the same time, each in its
-own git worktree, until everything in `docs/TRACEABILITY.md` is `done`.
+issues in `docs/backlog/`. Each issue has its own git worktree, and independent issues can
+run concurrently.
 
 `ROADMAP.md` says what is demonstrated and when Randy is asked. `WORKFLOW.md` is the loop every
 issue goes round. This file is how many of those loops run side by side without colliding.
@@ -70,19 +69,13 @@ is not started before that spike reports: T-07 waits for S-04, A-02 waits for S-
 
 ## 4. Roles
 
-- **Integrator** — the main Claude session, on `main` in the primary checkout. The only one
-  that talks to Randy, opens gates, changes a contract, adds a dependency, merges, edits
-  the shared trackers, and runs performance measurements. Holds the plan.
-- **Issue agent** — one Claude agent per issue, in its own worktree and branch. Builds exactly
-  one issue through the loop and hands back a branch and a slice note. Never merges.
-- **`uat-runner` and `reviewer`** — the existing agents (`.claude/agents/`), run per issue with
-  a fresh context, inside that issue's worktree.
-
-Per `CLAUDE.md` rule 8 (as changed by D-052 and D-055) the builder is Codex only. Codex
-is run by the integrator as `codex exec -m gpt-6.1-sol -s workspace-write` inside the issue's
-worktree, with the same brief an `issue-builder` gets; it follows `AGENTS.md`. Reviewers and
-the UAT runner are always Claude, and never the agent that built the issue. Opus 5.5 may be
-used for Claude sub-agents where it fits.
+- **Integrator** — the lead Codex session on `main` in the primary checkout. It plans the
+  work, coordinates with Randy, handles contract changes, merges, edits the shared trackers,
+  runs and reviews batch UAT and runs performance measurements.
+- **Issue builder** — Codex in the issue's worktree and branch. Builds the brief under
+  `AGENTS.md` and hands back the branch and slice note. The integrator owns merges.
+- **Reviewer** — an independent reviewer in a fresh context, using the checklist in
+  `WORKFLOW.md` §4. The reviewer did not build the issue.
 
 ## 5. Worktree rules
 
@@ -107,10 +100,10 @@ used for Claude sub-agents where it fits.
   that part: a contract change, a new dependency, a fix in another track, a requirement the
   PRD does not state. The integrator makes the change on `main`; the agent rebases.
 - **Ports.** Each worktree runs its own dev server and pairing server on ports derived from the
-  issue (a helper from F-09 prints them), so parallel UAT runs do not clash.
+  issue (a helper from F-09 prints them), so parallel development servers do not clash.
 - **Heavy jobs take turns.** One Blender render job at a time, and one `pnpm perf` run at a
   time with nothing else running: frame-time numbers taken on a busy machine are not evidence.
-  Per-issue UAT may run in parallel; the performance column in `STATUS.md` is filled only from
+  Run one UAT slice at a time on `main`. The performance column in `STATUS.md` is filled from
   the integrator's quiet-machine runs.
 - **Check memory before every start (Randy, D-039).** Before launching an agent, a UAT run, a
   render or a performance run, the integrator checks free memory (`memory_pressure` and
@@ -123,19 +116,16 @@ used for Claude sub-agents where it fits.
 
 ## 6. The loop, per issue
 
-`WORKFLOW.md` steps 0 to 4 run inside the worktree, unchanged: plan (slice note) → code →
-`pnpm verify` → UAT with screenshots the agent has looked at → `reviewer` until clean. A slice
-is an issue. Step 5 (close) is split:
+Use `WORKFLOW.md` with `CLAUDE.md` rules 11 and 13:
 
-1. **Agent hands back:** branch name, slice note with a filled "Close-out" block (requirement
-   IDs with code paths, test names and evidence links, plus any Requests), and the evidence
-   folder. Three review rounds without converging: stop and report.
-2. **Integrator merges:** rebase on `main`, run `pnpm verify` on the result, open the evidence
-   and look, merge (a real two-parent merge; D-475 guards main) with a Conventional Commit naming the issue and requirement IDs, then
-   update `TRACEABILITY.md`, `STATUS.md`, `CHANGELOG.md` and the backlog status in the same
-   commit. Merge in dependency order.
-3. **After each batch of merges:** an integration UAT across tracks on `main` (a full room
-   session: host, phones, each finished game), and a quiet-machine `pnpm perf`.
+1. **Builder:** plan, code and run the targeted checks. Hand back the branch and a slice
+   note with **Close-out**, **Requests**, test names and any available evidence paths.
+2. **Integrator:** run the affected browser tests and obtain a clean independent review.
+   Type-check the merge batch with `tsconfig.build.json`, then use two-parent merges in
+   dependency order. Use Conventional Commits naming the issue and requirement IDs.
+3. **After each merge batch:** run full `pnpm verify` once and one UAT batch on `main`. Run
+   applicable performance checks on a quiet machine. Close tracker rows after reviewing
+   their evidence against `WORKFLOW.md` §5.
 
 Nothing is pushed to GitHub until the whole of v1 is done (D-033). Commits stay local.
 

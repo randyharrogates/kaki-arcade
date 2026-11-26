@@ -2,6 +2,13 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-26 — Wok Kaki batch 17 fixes and batch 18 visual review
+
+- Restored station-label ink now has a dark halo where it crosses the seat-colour frame. Order cards keep their route icons and arrows in separate lanes (TR-021, TR-032, TR-036, TR-041; D-510/D-511).
+- Versus acceptance brackets appear on reachable stations, and the gold-serve pop-up uses the same per-cook score as the chip (TR-033, TR-052, TR-058; D-507/D-509).
+- Batch 18 passed 512 automated steps across the tutorial, production room-code chip, versus and Wok Kaki coverage. All 228 images were reviewed. Nine Wok Kaki requirements closed with their test, evidence and review links (TR-009, TR-010, TR-021, TR-032, TR-033, TR-035, TR-036, TR-050, TR-054). See `docs/slices/batch18-review.md` for remaining visual findings and verification gaps.
+- Randy approved recording the Claude-to-Codex v1 handoff in NN-9 (D-551).
+
 ## 2026-11-25 — T-44, T-45, T-46 and X-39 merged (batch 16 pending on main)
 
 - From the batch 15 visual review of every T-19 and X-13 still.

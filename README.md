@@ -10,13 +10,14 @@ v1 ships three original games:
 - **Ali Bomb** — a memory game scored with poker hands.
 - **Rabakz** — a trivia night where everyone answers at once on their phone.
 
-**Status:** planning complete, no application code yet. See [`docs/STATUS.md`](docs/STATUS.md).
+**Status:** all three games are playable in the browser. See [`docs/STATUS.md`](docs/STATUS.md)
+for v1 progress and remaining checks.
 
 ## Start here
 
 | If you want to know | Read |
 |---|---|
-| Picking this project up cold | [`docs/HANDOFF.md`](docs/HANDOFF.md) |
+| Picking up the v1 handoff | [`HANDOFF.md`](HANDOFF.md) |
 | What is being built | [`docs/PRD.md`](docs/PRD.md), [`docs/games/`](docs/games/) |
 | What works today | [`docs/STATUS.md`](docs/STATUS.md) |
 | What comes next | [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/PLAN.md`](docs/PLAN.md), [`docs/backlog/`](docs/backlog/) |
@@ -27,7 +28,7 @@ v1 ships three original games:
 | Why a choice was made | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | What is waiting on Randy | [`docs/OPEN-QUESTIONS.md`](docs/OPEN-QUESTIONS.md) |
 
-Rules for coding agents: [`CLAUDE.md`](CLAUDE.md) and [`AGENTS.md`](AGENTS.md).
+Codex starts with [`AGENTS.md`](AGENTS.md). The shared project rules are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Today
 
