@@ -133,3 +133,9 @@ Reviewed the rule implementations and their assertions against the T-19 evidence
 | TR-022 | Stills 120 and 134 and strip 133 cover the eight-cook corridor. The test checked motion and opposing groups passing the one-tile throat over at least 1,200 simulation ticks, with the pairwise overlap bound enforced. D-553 settles the pre-contact steering question raised by the independent T-39 review. |
 
 Review: clean. The rules, automated checks and observed T-19 outcomes cover TR-004, TR-008, TR-023 and TR-022.
+
+## Knife and extinguisher visibility
+
+A follow-up compared A-02b round-seven pose boards and the current packed body sprites with batch 18. The southeast chopping pose exposes the blade on frames 1 and 2. On the other four frames the cap covers it. The east-facing extinguisher leaves a small strip of red exposed. The props are present on the body sprites, and the renderer draws the head above the body. See `uat/evidence/A-02b-cook-alternatives/round7/chop-composed-light-1x.jpg` and `extinguish-composed-light-1x.jpg`.
+
+T-19 stills 111, 112 and 114 show a north-facing cook after processing. The fire strip 40 shows the extinguisher held overhead after the fire is out. The two active poses at game size are still unverified in this batch. D-177 retains the existing poses subject to Randy’s review.
