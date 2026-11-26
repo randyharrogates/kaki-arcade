@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-27 — Rabakz question review
+
+- RZ-023. All 2,734 current questions and 74 photographs have all-ages screening evidence. The review covers legacy starter questions and revised wording in the imported trivia bank. [Review and bank fingerprint](uat/evidence/R-11-otdb-import/current-bank-all-ages-review.md)
+
 ## 2026-11-27 — Timber playtest
 
 - TR-030, TR-031, TR-032, TR-036, TR-042 and TR-055. The Timber kitchens now show stocked ingredients across co-op shifts and versus arenas. Working stations use the matching recipe symbol and a filling gold strip. Team tickets stay with their kitchen and the Satay tutorial highlights the cucumber step before plating. Four mounted Chromium regressions passed. [Integrated gameplay captures](uat/evidence/timber-kitchens-final/)

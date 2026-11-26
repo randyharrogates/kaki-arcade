@@ -571,3 +571,7 @@ warnings. `pnpm verify` passes (23 files, 898 tests); full output in
 `uat/evidence/R-11-otdb-import/verify.txt`. Left uncommitted for independent review.
 Existing Close-out and Requests remain applicable; round 3 is incomplete pending the
 prompt-length conflict above.
+
+### Integrated bank audience review · 27 November
+
+Review: clean. The all-ages review covers all 2,734 current questions and all 74 photographs. The integrator reproduced the combined SHA-256 over the 90 source files and reran all 16 screening tests. The report distinguishes matches to the original reading sheets from later wording that received a fresh review. [Screening report](../../uat/evidence/R-11-otdb-import/current-bank-all-ages-review.md)
