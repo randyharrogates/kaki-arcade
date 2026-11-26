@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Server } from 'node:http';
 import { chromium } from 'playwright';
 import { expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { cardLayout, cardPosition } from './card-layout';
 import { loadFixtureFonts } from '../../../tools/uat/fixture-fonts';
 
@@ -16,7 +16,7 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
     createServer: (options: unknown) => Promise<{ listen(): Promise<unknown>; close(): Promise<void>; httpServer: Server }>;
   };
   const server = await createServer({ configFile: false, root,
-    server: { host: '127.0.0.1', port: 0 } });
+    server: { host: '127.0.0.1', port: 0, fs: { allow: [root, realpathSync(join(root, 'assets/dist'))] } } });
   await server.listen();
   const browser = await chromium.launch();
   try {
