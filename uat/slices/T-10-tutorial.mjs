@@ -1,3 +1,6 @@
+import { observePhoneWire, phoneWire, assertControllerMessages } from './X-23-wire.mjs';
+import { checkLayout } from '../../packages/platform/src/game/layout';
+import { decodeHostMessage } from '../../packages/protocol/src/channel';
 import { waitForRoundEnd } from '../../tools/uat/round-end';
 import { TUTORIAL_STEPS } from '../../games/tabao-rush/src/rules/tutorial';
 import { readyPhones } from '../../tools/uat/cook-picker';
@@ -79,6 +82,7 @@ export default async function tutorial(h) {
   /** @type {Page[]} */ const phones = [];
   for (let index = 0; index < 3; index++) {
     const phone = await h.newPhone(); phones.push(phone); await resizeViewport(phone, { width: 844, height: 390 });
+    await phone.addInitScript(observePhoneWire);
     await h.openJoin(phone, `Cook ${String(index + 1)}`); await phone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(phone, `Cook ${String(index + 1)}`);
   }
   const leaderPhone = phones[0], otherPhone = phones[1];
@@ -206,6 +210,45 @@ export default async function tutorial(h) {
     await crossUntil(h,leader,'seat-1',false,'serve satay',async()=>(await view(h.host)).phase==='play');
     await lessonAdvanced(9);await h.shot('tv-first-real-round');
   },120000);
+  await h.step('NET-001 phones receive Wok Kaki controls during the first dish', async () => {
+    for (const [index, phone] of phones.entries()) {
+      await h.check(`Seat ${String(index + 1)} exchanges inputs and controller messages`, async () => {
+        const wire = await phoneWire(phone);
+        assertControllerMessages(wire.received);
+        assert.ok(wire.inputs > 0, 'A real phone input reached the data channel');
+        let kitchenLayouts = 0;
+        let nullViews = 0;
+        for (const raw of wire.received) {
+          const packet = decodeHostMessage(raw);
+          assert.ok(packet.ok);
+          if (packet.value.t !== 'layout' && packet.value.t !== 'view') continue;
+          // Inspect nested payloads too: the protocol intentionally treats them as JSON.
+          assert.ok(typeof raw === 'string');
+          assert.doesNotMatch(raw, /"(?:cooks|stations|kitchens|orderEvents|inventory|botPlans|rng)"\s*:/);
+          if (packet.value.t === 'view') {
+            const view = packet.value.view;
+            if (view === null) nullViews++;
+            // assertControllerMessages has already validated the shell view kind.
+            else assert.ok(typeof view === 'object' && !Array.isArray(view) && 'kind' in view,
+              'Wok Kaki never sends a non-null game private view');
+            continue;
+          }
+          const layout = packet.value.layout;
+          assert.deepEqual(checkLayout(layout), []);
+          if (layout && typeof layout === 'object' && !Array.isArray(layout)
+            && Array.isArray(layout.controls) && layout.controls.some(control => control
+              && typeof control === 'object' && !Array.isArray(control) && control.id === 'wok-toss')) kitchenLayouts++;
+        }
+        assert.ok(nullViews > 0, 'Phone received the empty game private view');
+        assert.ok(kitchenLayouts > 0, 'Capture includes a Wok Kaki gameplay layout');
+        const seat = `Wok Kaki seat ${String(index + 1)}`;
+        h.note(`${seat} input messages`, wire.inputs);
+        h.note(`${seat} control messages`, wire.received.length);
+        h.note(`${seat} kitchen layouts`, kitchenLayouts);
+        h.note(`${seat} empty private views`, nullViews);
+      });
+    }
+  });
   await h.step('After a completed real round the same room has no tutorial', async () => {
     await waitForRoundEnd(h.host, phones, () => view(h.host), 240000);
     await tvAction(h, leader, 'Play again');
