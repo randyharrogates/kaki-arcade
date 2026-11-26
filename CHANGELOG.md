@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-27 — Timber playtest
+
+- TR-032, TR-036 and TR-042. A paired browser phone served the first chicken-rice order for 106 points. All eight phones joined the replay. The controller build measured 272,363 bytes gzip and the first shift 7,324,858 bytes gzip. [Playtest evidence](uat/evidence/T-17-one-level/timber-integrated-1126/REPORT.md)
+
 ## 2026-11-26 — Local v1 integration
 
 - The first chicken-rice shift uses the Timber stall. Rice, chicken and cucumber are visible in their bins. Station symbols match the smaller written recipe steps. Facing a reachable station shows its name. Three combined Chromium checks passed, and the 720p and 1080p captures were inspected. The paired-phone cook-and-serve run and physical TV readability check remain pending. [Combined kitchen](uat/evidence/T-61-timber-playtest/combined-chromium/facing-chop.png)

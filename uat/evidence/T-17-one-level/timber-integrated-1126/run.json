@@ -1,0 +1,1456 @@
+{
+  "slice": "T-17-one-level",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs T-17-one-level --phones 8 --timeout-min 30 --max-mb 64 --out timber-integrated-1126",
+  "commit": "2277d7c82ef6b8006dcb4bc9eafce1dea03a9069",
+  "viewports": [
+    "1920×1080",
+    "844×390",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1190.472541,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 424.3224170000003,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 171.10883299999932,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 163.71429199999966,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 164.90104099999917,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 122.50895800000035,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Solo level 1, tutorial skipped",
+      "ms": 4722.380249999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Cook and serve chicken rice using the paired phone",
+      "ms": 41327.093333000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Solo results",
+      "ms": 169181.382334,
+      "status": "completed",
+      "notes": {
+        "Round completion game seconds per real second": 0.998587879873416,
+        "Round completion longest host frame gap ms": 19,
+        "Round completion long-task count": 0,
+        "Round completion frame gaps over 50 ms": -1,
+        "Round completion count source: longtask": 1,
+        "Round completion realSeconds": 5.057141291,
+        "Round completion tick": 2831,
+        "Round completion remaining": 9769,
+        "Round completion visibility: visible": 1,
+        "Round completion browserNow": 51745,
+        "Round completion game seconds per real second #2": 0.9997675540436839,
+        "Round completion longest host frame gap ms #2": 23,
+        "Round completion long-task count #2": 0,
+        "Round completion frame gaps over 50 ms #2": -1,
+        "Round completion count source: longtask #2": 1,
+        "Round completion realSeconds #2": 5.051174125000005,
+        "Round completion tick #2": 3134,
+        "Round completion remaining #2": 9466,
+        "Round completion visibility: visible #2": 1,
+        "Round completion browserNow #2": 56795,
+        "Round completion game seconds per real second #3": 1.0002991569928936,
+        "Round completion longest host frame gap ms #3": 19,
+        "Round completion long-task count #3": 0,
+        "Round completion frame gaps over 50 ms #3": -1,
+        "Round completion count source: longtask #3": 1,
+        "Round completion realSeconds #3": 5.048489709000001,
+        "Round completion tick #3": 3437,
+        "Round completion remaining #3": 9163,
+        "Round completion visibility: visible #3": 1,
+        "Round completion browserNow #3": 61844,
+        "Round completion game seconds per real second #4": 1.0004557257492486,
+        "Round completion longest host frame gap ms #4": 18,
+        "Round completion long-task count #4": 0,
+        "Round completion frame gaps over 50 ms #4": -1,
+        "Round completion count source: longtask #4": 1,
+        "Round completion realSeconds #4": 5.064358707999999,
+        "Round completion tick #4": 3741,
+        "Round completion remaining #4": 8859,
+        "Round completion visibility: visible #4": 1,
+        "Round completion browserNow #4": 66909,
+        "Round completion game seconds per real second #5": 0.9981088391076387,
+        "Round completion longest host frame gap ms #5": 18,
+        "Round completion long-task count #5": 0,
+        "Round completion frame gaps over 50 ms #5": -1,
+        "Round completion count source: longtask #5": 1,
+        "Round completion realSeconds #5": 5.059568457999994,
+        "Round completion tick #5": 4044,
+        "Round completion remaining #5": 8556,
+        "Round completion visibility: visible #5": 1,
+        "Round completion browserNow #5": 71968,
+        "Round completion game seconds per real second #6": 1.0009695739657187,
+        "Round completion longest host frame gap ms #6": 19,
+        "Round completion long-task count #6": 0,
+        "Round completion frame gaps over 50 ms #6": -1,
+        "Round completion count source: longtask #6": 1,
+        "Round completion realSeconds #6": 5.061758916999999,
+        "Round completion tick #6": 4348,
+        "Round completion remaining #6": 8252,
+        "Round completion visibility: visible #6": 1,
+        "Round completion browserNow #6": 77030,
+        "Round completion game seconds per real second #7": 1.000736978380712,
+        "Round completion longest host frame gap ms #7": 19,
+        "Round completion long-task count #7": 0,
+        "Round completion frame gaps over 50 ms #7": -1,
+        "Round completion count source: longtask #7": 1,
+        "Round completion realSeconds #7": 5.046281000000002,
+        "Round completion tick #7": 4651,
+        "Round completion remaining #7": 7949,
+        "Round completion visibility: visible #7": 1,
+        "Round completion browserNow #7": 82076,
+        "Round completion game seconds per real second #8": 1.001346761986315,
+        "Round completion longest host frame gap ms #8": 19,
+        "Round completion long-task count #8": 0,
+        "Round completion frame gaps over 50 ms #8": -1,
+        "Round completion count source: longtask #8": 1,
+        "Round completion realSeconds #8": 5.059852249999996,
+        "Round completion tick #8": 4955,
+        "Round completion remaining #8": 7645,
+        "Round completion visibility: visible #8": 1,
+        "Round completion browserNow #8": 87136,
+        "Round completion game seconds per real second #9": 0.999102110494454,
+        "Round completion longest host frame gap ms #9": 20,
+        "Round completion long-task count #9": 0,
+        "Round completion frame gaps over 50 ms #9": -1,
+        "Round completion count source: longtask #9": 1,
+        "Round completion realSeconds #9": 5.054538417000003,
+        "Round completion tick #9": 5258,
+        "Round completion remaining #9": 7342,
+        "Round completion visibility: visible #9": 1,
+        "Round completion browserNow #9": 92191,
+        "Round completion game seconds per real second #10": 0.9984240799193601,
+        "Round completion longest host frame gap ms #10": 19,
+        "Round completion long-task count #10": 0,
+        "Round completion frame gaps over 50 ms #10": -1,
+        "Round completion count source: longtask #10": 1,
+        "Round completion realSeconds #10": 5.057970958000006,
+        "Round completion tick #10": 5561,
+        "Round completion remaining #10": 7039,
+        "Round completion visibility: visible #10": 1,
+        "Round completion browserNow #10": 97248,
+        "Round completion game seconds per real second #11": 1.0024411337671881,
+        "Round completion longest host frame gap ms #11": 18,
+        "Round completion long-task count #11": 0,
+        "Round completion frame gaps over 50 ms #11": -1,
+        "Round completion count source: longtask #11": 1,
+        "Round completion realSeconds #11": 5.054328374999997,
+        "Round completion tick #11": 5865,
+        "Round completion remaining #11": 6735,
+        "Round completion visibility: visible #11": 1,
+        "Round completion browserNow #11": 102303,
+        "Round completion game seconds per real second #12": 0.9989940163884479,
+        "Round completion longest host frame gap ms #12": 19,
+        "Round completion long-task count #12": 0,
+        "Round completion frame gaps over 50 ms #12": -1,
+        "Round completion count source: longtask #12": 1,
+        "Round completion realSeconds #12": 5.055085332999996,
+        "Round completion tick #12": 6168,
+        "Round completion remaining #12": 6432,
+        "Round completion visibility: visible #12": 1,
+        "Round completion browserNow #12": 107358,
+        "Round completion game seconds per real second #13": 0.9986880107059349,
+        "Round completion longest host frame gap ms #13": 18,
+        "Round completion long-task count #13": 0,
+        "Round completion frame gaps over 50 ms #13": -1,
+        "Round completion count source: longtask #13": 1,
+        "Round completion realSeconds #13": 5.056634250000003,
+        "Round completion tick #13": 6471,
+        "Round completion remaining #13": 6129,
+        "Round completion visibility: visible #13": 1,
+        "Round completion browserNow #13": 112415,
+        "Round completion game seconds per real second #14": 1.0001624685699653,
+        "Round completion longest host frame gap ms #14": 18,
+        "Round completion long-task count #14": 0,
+        "Round completion frame gaps over 50 ms #14": -1,
+        "Round completion count source: longtask #14": 1,
+        "Round completion realSeconds #14": 5.049179667000004,
+        "Round completion tick #14": 6774,
+        "Round completion remaining #14": 5826,
+        "Round completion visibility: visible #14": 1,
+        "Round completion browserNow #14": 117464,
+        "Round completion game seconds per real second #15": 0.9990531004388892,
+        "Round completion longest host frame gap ms #15": 19,
+        "Round completion long-task count #15": 0,
+        "Round completion frame gaps over 50 ms #15": -1,
+        "Round completion count source: longtask #15": 1,
+        "Round completion realSeconds #15": 5.054786374999996,
+        "Round completion tick #15": 7077,
+        "Round completion remaining #15": 5523,
+        "Round completion visibility: visible #15": 1,
+        "Round completion browserNow #15": 122518,
+        "Round completion game seconds per real second #16": 1.0021210270629637,
+        "Round completion longest host frame gap ms #16": 18,
+        "Round completion long-task count #16": 0,
+        "Round completion frame gaps over 50 ms #16": -1,
+        "Round completion count source: longtask #16": 1,
+        "Round completion realSeconds #16": 5.055942874999993,
+        "Round completion tick #16": 7381,
+        "Round completion remaining #16": 5219,
+        "Round completion visibility: visible #16": 1,
+        "Round completion browserNow #16": 127574,
+        "Round completion game seconds per real second #17": 0.9989685566569987,
+        "Round completion longest host frame gap ms #17": 19,
+        "Round completion long-task count #17": 0,
+        "Round completion frame gaps over 50 ms #17": -1,
+        "Round completion count source: longtask #17": 1,
+        "Round completion realSeconds #17": 5.055214166999998,
+        "Round completion tick #17": 7684,
+        "Round completion remaining #17": 4916,
+        "Round completion visibility: visible #17": 1,
+        "Round completion browserNow #17": 132629,
+        "Round completion game seconds per real second #18": 1.000019655057366,
+        "Round completion longest host frame gap ms #18": 19,
+        "Round completion long-task count #18": 0,
+        "Round completion frame gaps over 50 ms #18": -1,
+        "Round completion count source: longtask #18": 1,
+        "Round completion realSeconds #18": 5.066567083000002,
+        "Round completion tick #18": 7988,
+        "Round completion remaining #18": 4612,
+        "Round completion visibility: visible #18": 1,
+        "Round completion browserNow #18": 137696,
+        "Round completion game seconds per real second #19": 0.9996226754968289,
+        "Round completion longest host frame gap ms #19": 19,
+        "Round completion long-task count #19": 0,
+        "Round completion frame gaps over 50 ms #19": -1,
+        "Round completion count source: longtask #19": 1,
+        "Round completion realSeconds #19": 5.051906208,
+        "Round completion tick #19": 8291,
+        "Round completion remaining #19": 4309,
+        "Round completion visibility: visible #19": 1,
+        "Round completion browserNow #19": 142748,
+        "Round completion game seconds per real second #20": 1.001720174181115,
+        "Round completion longest host frame gap ms #20": 18,
+        "Round completion long-task count #20": 0,
+        "Round completion frame gaps over 50 ms #20": -1,
+        "Round completion count source: longtask #20": 1,
+        "Round completion realSeconds #20": 5.0579660840000145,
+        "Round completion tick #20": 8595,
+        "Round completion remaining #20": 4005,
+        "Round completion visibility: visible #20": 1,
+        "Round completion browserNow #20": 147806,
+        "Round completion game seconds per real second #21": 0.9993019151875877,
+        "Round completion longest host frame gap ms #21": 21,
+        "Round completion long-task count #21": 0,
+        "Round completion frame gaps over 50 ms #21": -1,
+        "Round completion count source: longtask #21": 1,
+        "Round completion realSeconds #21": 5.0535277910000005,
+        "Round completion tick #21": 8898,
+        "Round completion remaining #21": 3702,
+        "Round completion visibility: visible #21": 1,
+        "Round completion browserNow #21": 152859,
+        "Round completion game seconds per real second #22": 1.0016669268499816,
+        "Round completion longest host frame gap ms #22": 18,
+        "Round completion long-task count #22": 0,
+        "Round completion frame gaps over 50 ms #22": -1,
+        "Round completion count source: longtask #22": 1,
+        "Round completion realSeconds #22": 5.058234958999994,
+        "Round completion tick #22": 9202,
+        "Round completion remaining #22": 3398,
+        "Round completion visibility: visible #22": 1,
+        "Round completion browserNow #22": 157918,
+        "Round completion game seconds per real second #23": 0.9969250128302745,
+        "Round completion longest host frame gap ms #23": 19,
+        "Round completion long-task count #23": 0,
+        "Round completion frame gaps over 50 ms #23": -1,
+        "Round completion count source: longtask #23": 1,
+        "Round completion realSeconds #23": 5.065576582999987,
+        "Round completion tick #23": 9505,
+        "Round completion remaining #23": 3095,
+        "Round completion visibility: visible #23": 1,
+        "Round completion browserNow #23": 162984,
+        "Round completion game seconds per real second #24": 0.9999262635953492,
+        "Round completion longest host frame gap ms #24": 19,
+        "Round completion long-task count #24": 0,
+        "Round completion frame gaps over 50 ms #24": -1,
+        "Round completion count source: longtask #24": 1,
+        "Round completion realSeconds #24": 5.067040292000019,
+        "Round completion tick #24": 9809,
+        "Round completion remaining #24": 2791,
+        "Round completion visibility: visible #24": 1,
+        "Round completion browserNow #24": 168050,
+        "Round completion game seconds per real second #25": 1.0028273795629488,
+        "Round completion longest host frame gap ms #25": 19,
+        "Round completion long-task count #25": 0,
+        "Round completion frame gaps over 50 ms #25": -1,
+        "Round completion count source: longtask #25": 1,
+        "Round completion realSeconds #25": 5.052381666000001,
+        "Round completion tick #25": 10113,
+        "Round completion remaining #25": 2487,
+        "Round completion visibility: visible #25": 1,
+        "Round completion browserNow #25": 173103,
+        "Round completion game seconds per real second #26": 0.9985199987986785,
+        "Round completion longest host frame gap ms #26": 19,
+        "Round completion long-task count #26": 0,
+        "Round completion frame gaps over 50 ms #26": -1,
+        "Round completion count source: longtask #26": 1,
+        "Round completion realSeconds #26": 5.057485083999985,
+        "Round completion tick #26": 10416,
+        "Round completion remaining #26": 2184,
+        "Round completion visibility: visible #26": 1,
+        "Round completion browserNow #26": 178160,
+        "Round completion game seconds per real second #27": 0.9999672701801846,
+        "Round completion longest host frame gap ms #27": 18,
+        "Round completion long-task count #27": 0,
+        "Round completion frame gaps over 50 ms #27": -1,
+        "Round completion count source: longtask #27": 1,
+        "Round completion realSeconds #27": 5.050165291000012,
+        "Round completion tick #27": 10719,
+        "Round completion remaining #27": 1881,
+        "Round completion visibility: visible #27": 1,
+        "Round completion browserNow #27": 183211,
+        "Round completion game seconds per real second #28": 1.000823829820073,
+        "Round completion longest host frame gap ms #28": 19,
+        "Round completion long-task count #28": 0,
+        "Round completion frame gaps over 50 ms #28": -1,
+        "Round completion count source: longtask #28": 1,
+        "Round completion realSeconds #28": 5.045843083999992,
+        "Round completion tick #28": 11022,
+        "Round completion remaining #28": 1578,
+        "Round completion visibility: visible #28": 1,
+        "Round completion browserNow #28": 188257,
+        "Round completion game seconds per real second #29": 0.9995215161850717,
+        "Round completion longest host frame gap ms #29": 19,
+        "Round completion long-task count #29": 0,
+        "Round completion frame gaps over 50 ms #29": -1,
+        "Round completion count source: longtask #29": 1,
+        "Round completion realSeconds #29": 5.05241750000001,
+        "Round completion tick #29": 11325,
+        "Round completion remaining #29": 1275,
+        "Round completion visibility: visible #29": 1,
+        "Round completion browserNow #29": 193309,
+        "Round completion game seconds per real second #30": 0.998355548212392,
+        "Round completion longest host frame gap ms #30": 22,
+        "Round completion long-task count #30": 0,
+        "Round completion frame gaps over 50 ms #30": -1,
+        "Round completion count source: longtask #30": 1,
+        "Round completion realSeconds #30": 5.041624041000003,
+        "Round completion tick #30": 11627,
+        "Round completion remaining #30": 973,
+        "Round completion visibility: visible #30": 1,
+        "Round completion browserNow #30": 198350,
+        "Round completion game seconds per real second #31": 1.0025307552648728,
+        "Round completion longest host frame gap ms #31": 18,
+        "Round completion long-task count #31": 0,
+        "Round completion frame gaps over 50 ms #31": -1,
+        "Round completion count source: longtask #31": 1,
+        "Round completion realSeconds #31": 5.053876541999983,
+        "Round completion tick #31": 11931,
+        "Round completion remaining #31": 669,
+        "Round completion visibility: visible #31": 1,
+        "Round completion browserNow #31": 203405,
+        "Round completion game seconds per real second #32": 0.9965064611771327,
+        "Round completion longest host frame gap ms #32": 19,
+        "Round completion long-task count #32": 0,
+        "Round completion frame gaps over 50 ms #32": -1,
+        "Round completion count source: longtask #32": 1,
+        "Round completion realSeconds #32": 5.050979125000013,
+        "Round completion tick #32": 12233,
+        "Round completion remaining #32": 367,
+        "Round completion visibility: visible #32": 1,
+        "Round completion browserNow #32": 208455,
+        "Round completion game seconds per real second #33": 1.0033877455707791,
+        "Round completion longest host frame gap ms #33": 30,
+        "Round completion long-task count #33": 0,
+        "Round completion frame gaps over 50 ms #33": -1,
+        "Round completion count source: longtask #33": 1,
+        "Round completion realSeconds #33": 5.049560041999998,
+        "Round completion tick #33": 12537,
+        "Round completion remaining #33": 63,
+        "Round completion visibility: visible #33": 1,
+        "Round completion browserNow #33": 213505
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 862.1269169999869,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 583.1520420000015,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 196.61966699999175,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 211.22445900001912,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 234.4735000000219,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 123.61441600002581,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 131.11904200000572,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 117.50854199999594,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Results play again",
+      "ms": 225.1657089999644,
+      "status": "completed",
+      "notes": {
+        "Results play again presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 114.18191699997988,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 115.26933300000383,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 118.13179199997103,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 131.12570799997775,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 5 with own Circle",
+      "ms": 115.47737500001676,
+      "status": "completed",
+      "notes": {
+        "seat 5 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 6 with own Circle",
+      "ms": 133.39516700000968,
+      "status": "completed",
+      "notes": {
+        "seat 6 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 7 with own Circle",
+      "ms": 126.86170800001128,
+      "status": "completed",
+      "notes": {
+        "seat 7 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 8 with own Circle",
+      "ms": 127.90958300000057,
+      "status": "completed",
+      "notes": {
+        "seat 8 Circle presses": 1
+      }
+    },
+    {
+      "name": "New room: three cooks, fourth phone joins mid-round, eight phones connected",
+      "ms": 221453.17208299998,
+      "status": "completed",
+      "notes": {
+        "Round completion game seconds per real second": 0.9959035058543191,
+        "Round completion longest host frame gap ms": 20,
+        "Round completion long-task count": 0,
+        "Round completion frame gaps over 50 ms": -1,
+        "Round completion count source: longtask": 1,
+        "Round completion realSeconds": 5.054037167000002,
+        "Round completion tick": 570,
+        "Round completion remaining": 12030,
+        "Round completion visibility: visible": 1,
+        "Round completion browserNow": 230884,
+        "Round completion game seconds per real second #2": 1.0022668208683452,
+        "Round completion longest host frame gap ms #2": 19,
+        "Round completion long-task count #2": 0,
+        "Round completion frame gaps over 50 ms #2": -1,
+        "Round completion count source: longtask #2": 1,
+        "Round completion realSeconds #2": 5.055207416999997,
+        "Round completion tick #2": 874,
+        "Round completion remaining #2": 11726,
+        "Round completion visibility: visible #2": 1,
+        "Round completion browserNow #2": 235939,
+        "Round completion game seconds per real second #3": 1.0015446098629261,
+        "Round completion longest host frame gap ms #3": 20,
+        "Round completion long-task count #3": 0,
+        "Round completion frame gaps over 50 ms #3": -1,
+        "Round completion count source: longtask #3": 1,
+        "Round completion realSeconds #3": 5.0422117499999874,
+        "Round completion tick #3": 1177,
+        "Round completion remaining #3": 11423,
+        "Round completion visibility: visible #3": 1,
+        "Round completion browserNow #3": 240981,
+        "Round completion game seconds per real second #4": 0.99958109139954,
+        "Round completion longest host frame gap ms #4": 20,
+        "Round completion long-task count #4": 0,
+        "Round completion frame gaps over 50 ms #4": -1,
+        "Round completion count source: longtask #4": 1,
+        "Round completion realSeconds #4": 5.052116375000012,
+        "Round completion tick #4": 1480,
+        "Round completion remaining #4": 11120,
+        "Round completion visibility: visible #4": 1,
+        "Round completion browserNow #4": 246033,
+        "Round completion game seconds per real second #5": 0.9980224006289873,
+        "Round completion longest host frame gap ms #5": 20,
+        "Round completion long-task count #5": 0,
+        "Round completion frame gaps over 50 ms #5": -1,
+        "Round completion count source: longtask #5": 1,
+        "Round completion realSeconds #5": 5.060006666000001,
+        "Round completion tick #5": 1783,
+        "Round completion remaining #5": 10817,
+        "Round completion visibility: visible #5": 1,
+        "Round completion browserNow #5": 251094,
+        "Round completion game seconds per real second #6": 0.9999501262498937,
+        "Round completion longest host frame gap ms #6": 19,
+        "Round completion long-task count #6": 0,
+        "Round completion frame gaps over 50 ms #6": -1,
+        "Round completion count source: longtask #6": 1,
+        "Round completion realSeconds #6": 5.050251874999987,
+        "Round completion tick #6": 2086,
+        "Round completion remaining #6": 10514,
+        "Round completion visibility: visible #6": 1,
+        "Round completion browserNow #6": 256143,
+        "Round completion game seconds per real second #7": 1.0014571200437707,
+        "Round completion longest host frame gap ms #7": 20,
+        "Round completion long-task count #7": 0,
+        "Round completion frame gaps over 50 ms #7": -1,
+        "Round completion count source: longtask #7": 1,
+        "Round completion realSeconds #7": 5.059294667000039,
+        "Round completion tick #7": 2390,
+        "Round completion remaining #7": 10210,
+        "Round completion visibility: visible #7": 1,
+        "Round completion browserNow #7": 261203,
+        "Round completion game seconds per real second #8": 1.0002251908975464,
+        "Round completion longest host frame gap ms #8": 20,
+        "Round completion long-task count #8": 0,
+        "Round completion frame gaps over 50 ms #8": -1,
+        "Round completion count source: longtask #8": 1,
+        "Round completion realSeconds #8": 5.048863041999983,
+        "Round completion tick #8": 2693,
+        "Round completion remaining #8": 9907,
+        "Round completion visibility: visible #8": 1,
+        "Round completion browserNow #8": 266252,
+        "Round completion game seconds per real second #9": 0.998293831826586,
+        "Round completion longest host frame gap ms #9": 19,
+        "Round completion long-task count #9": 0,
+        "Round completion frame gaps over 50 ms #9": -1,
+        "Round completion count source: longtask #9": 1,
+        "Round completion realSeconds #9": 5.058630874999974,
+        "Round completion tick #9": 2996,
+        "Round completion remaining #9": 9604,
+        "Round completion visibility: visible #9": 1,
+        "Round completion browserNow #9": 271310,
+        "Round completion game seconds per real second #10": 0.9996437738729639,
+        "Round completion longest host frame gap ms #10": 20,
+        "Round completion long-task count #10": 0,
+        "Round completion frame gaps over 50 ms #10": -1,
+        "Round completion count source: longtask #10": 1,
+        "Round completion realSeconds #10": 5.051799583000014,
+        "Round completion tick #10": 3299,
+        "Round completion remaining #10": 9301,
+        "Round completion visibility: visible #10": 1,
+        "Round completion browserNow #10": 276362,
+        "Round completion game seconds per real second #11": 1.002378737067422,
+        "Round completion longest host frame gap ms #11": 20,
+        "Round completion long-task count #11": 0,
+        "Round completion frame gaps over 50 ms #11": -1,
+        "Round completion count source: longtask #11": 1,
+        "Round completion realSeconds #11": 5.054642999999982,
+        "Round completion tick #11": 3603,
+        "Round completion remaining #11": 8997,
+        "Round completion visibility: visible #11": 1,
+        "Round completion browserNow #11": 281417,
+        "Round completion game seconds per real second #12": 0.9972790245019871,
+        "Round completion longest host frame gap ms #12": 20,
+        "Round completion long-task count #12": 0,
+        "Round completion frame gaps over 50 ms #12": -1,
+        "Round completion count source: longtask #12": 1,
+        "Round completion realSeconds #12": 5.063778417000023,
+        "Round completion tick #12": 3906,
+        "Round completion remaining #12": 8694,
+        "Round completion visibility: visible #12": 1,
+        "Round completion browserNow #12": 286481,
+        "Round completion game seconds per real second #13": 1.0016483459283023,
+        "Round completion longest host frame gap ms #13": 20,
+        "Round completion long-task count #13": 0,
+        "Round completion frame gaps over 50 ms #13": -1,
+        "Round completion count source: longtask #13": 1,
+        "Round completion realSeconds #13": 5.058328791000007,
+        "Round completion tick #13": 4210,
+        "Round completion remaining #13": 8390,
+        "Round completion visibility: visible #13": 1,
+        "Round completion browserNow #13": 291539,
+        "Round completion game seconds per real second #14": 0.9992078474091496,
+        "Round completion longest host frame gap ms #14": 20,
+        "Round completion long-task count #14": 0,
+        "Round completion frame gaps over 50 ms #14": -1,
+        "Round completion count source: longtask #14": 1,
+        "Round completion realSeconds #14": 5.054003541999962,
+        "Round completion tick #14": 4513,
+        "Round completion remaining #14": 8087,
+        "Round completion visibility: visible #14": 1,
+        "Round completion browserNow #14": 296593,
+        "Round completion game seconds per real second #15": 0.9998480593270952,
+        "Round completion longest host frame gap ms #15": 20,
+        "Round completion long-task count #15": 0,
+        "Round completion frame gaps over 50 ms #15": -1,
+        "Round completion count source: longtask #15": 1,
+        "Round completion realSeconds #15": 5.050767417000024,
+        "Round completion tick #15": 4816,
+        "Round completion remaining #15": 7784,
+        "Round completion visibility: visible #15": 1,
+        "Round completion browserNow #15": 301643,
+        "Round completion game seconds per real second #16": 1.0014595862343814,
+        "Round completion longest host frame gap ms #16": 20,
+        "Round completion long-task count #16": 0,
+        "Round completion frame gaps over 50 ms #16": -1,
+        "Round completion count source: longtask #16": 1,
+        "Round completion realSeconds #16": 5.059282208000019,
+        "Round completion tick #16": 5120,
+        "Round completion remaining #16": 7480,
+        "Round completion visibility: visible #16": 1,
+        "Round completion browserNow #16": 306703,
+        "Round completion game seconds per real second #17": 0.9978209057523568,
+        "Round completion longest host frame gap ms #17": 20,
+        "Round completion long-task count #17": 0,
+        "Round completion frame gaps over 50 ms #17": -1,
+        "Round completion count source: longtask #17": 1,
+        "Round completion realSeconds #17": 5.061028457999986,
+        "Round completion tick #17": 5423,
+        "Round completion remaining #17": 7177,
+        "Round completion visibility: visible #17": 1,
+        "Round completion browserNow #17": 311764,
+        "Round completion game seconds per real second #18": 1.0044772431105116,
+        "Round completion longest host frame gap ms #18": 20,
+        "Round completion long-task count #18": 0,
+        "Round completion frame gaps over 50 ms #18": -1,
+        "Round completion count source: longtask #18": 1,
+        "Round completion realSeconds #18": 5.060675458999991,
+        "Round completion tick #18": 5728,
+        "Round completion remaining #18": 6872,
+        "Round completion visibility: visible #18": 1,
+        "Round completion browserNow #18": 316825,
+        "Round completion game seconds per real second #19": 0.9954951866318386,
+        "Round completion longest host frame gap ms #19": 20,
+        "Round completion long-task count #19": 0,
+        "Round completion frame gaps over 50 ms #19": -1,
+        "Round completion count source: longtask #19": 1,
+        "Round completion realSeconds #19": 5.056110166000027,
+        "Round completion tick #19": 6030,
+        "Round completion remaining #19": 6570,
+        "Round completion visibility: visible #19": 1,
+        "Round completion browserNow #19": 321881,
+        "Round completion game seconds per real second #20": 1.0025544525492838,
+        "Round completion longest host frame gap ms #20": 20,
+        "Round completion long-task count #20": 0,
+        "Round completion frame gaps over 50 ms #20": -1,
+        "Round completion count source: longtask #20": 1,
+        "Round completion realSeconds #20": 5.053757083999982,
+        "Round completion tick #20": 6334,
+        "Round completion remaining #20": 6266,
+        "Round completion visibility: visible #20": 1,
+        "Round completion browserNow #20": 326934,
+        "Round completion game seconds per real second #21": 1.0010187589187303,
+        "Round completion longest host frame gap ms #21": 19,
+        "Round completion long-task count #21": 0,
+        "Round completion frame gaps over 50 ms #21": -1,
+        "Round completion count source: longtask #21": 1,
+        "Round completion realSeconds #21": 5.061510208000022,
+        "Round completion tick #21": 6638,
+        "Round completion remaining #21": 5962,
+        "Round completion visibility: visible #21": 1,
+        "Round completion browserNow #21": 331996,
+        "Round completion game seconds per real second #22": 0.9982357008273627,
+        "Round completion longest host frame gap ms #22": 19,
+        "Round completion long-task count #22": 0,
+        "Round completion frame gaps over 50 ms #22": -1,
+        "Round completion count source: longtask #22": 1,
+        "Round completion realSeconds #22": 5.058925457999983,
+        "Round completion tick #22": 6941,
+        "Round completion remaining #22": 5659,
+        "Round completion visibility: visible #22": 1,
+        "Round completion browserNow #22": 337055,
+        "Round completion game seconds per real second #23": 0.999136950053066,
+        "Round completion longest host frame gap ms #23": 20,
+        "Round completion long-task count #23": 0,
+        "Round completion frame gaps over 50 ms #23": -1,
+        "Round completion count source: longtask #23": 1,
+        "Round completion realSeconds #23": 5.054362167000014,
+        "Round completion tick #23": 7244,
+        "Round completion remaining #23": 5356,
+        "Round completion visibility: visible #23": 1,
+        "Round completion browserNow #23": 342109,
+        "Round completion game seconds per real second #24": 1.0031154381712726,
+        "Round completion longest host frame gap ms #24": 20,
+        "Round completion long-task count #24": 0,
+        "Round completion frame gaps over 50 ms #24": -1,
+        "Round completion count source: longtask #24": 1,
+        "Round completion realSeconds #24": 5.067545707999962,
+        "Round completion tick #24": 7549,
+        "Round completion remaining #24": 5051,
+        "Round completion visibility: visible #24": 1,
+        "Round completion browserNow #24": 347177,
+        "Round completion game seconds per real second #25": 0.9991957957798052,
+        "Round completion longest host frame gap ms #25": 19,
+        "Round completion long-task count #25": 0,
+        "Round completion frame gaps over 50 ms #25": -1,
+        "Round completion count source: longtask #25": 1,
+        "Round completion realSeconds #25": 5.054064500000036,
+        "Round completion tick #25": 7852,
+        "Round completion remaining #25": 4748,
+        "Round completion visibility: visible #25": 1,
+        "Round completion browserNow #25": 352231,
+        "Round completion game seconds per real second #26": 0.9961571346817483,
+        "Round completion longest host frame gap ms #26": 20,
+        "Round completion long-task count #26": 0,
+        "Round completion frame gaps over 50 ms #26": -1,
+        "Round completion count source: longtask #26": 1,
+        "Round completion realSeconds #26": 5.069481333999953,
+        "Round completion tick #26": 8155,
+        "Round completion remaining #26": 4445,
+        "Round completion visibility: visible #26": 1,
+        "Round completion browserNow #26": 357301,
+        "Round completion game seconds per real second #27": 1.0036260696925114,
+        "Round completion longest host frame gap ms #27": 18,
+        "Round completion long-task count #27": 0,
+        "Round completion frame gaps over 50 ms #27": -1,
+        "Round completion count source: longtask #27": 1,
+        "Round completion realSeconds #27": 5.048360958000004,
+        "Round completion tick #27": 8459,
+        "Round completion remaining #27": 4141,
+        "Round completion visibility: visible #27": 1,
+        "Round completion browserNow #27": 362349,
+        "Round completion game seconds per real second #28": 0.9994317917570281,
+        "Round completion longest host frame gap ms #28": 20,
+        "Round completion long-task count #28": 0,
+        "Round completion frame gaps over 50 ms #28": -1,
+        "Round completion count source: longtask #28": 1,
+        "Round completion realSeconds #28": 5.052871083000035,
+        "Round completion tick #28": 8762,
+        "Round completion remaining #28": 3838,
+        "Round completion visibility: visible #28": 1,
+        "Round completion browserNow #28": 367402,
+        "Round completion game seconds per real second #29": 0.9965212581288766,
+        "Round completion longest host frame gap ms #29": 20,
+        "Round completion long-task count #29": 0,
+        "Round completion frame gaps over 50 ms #29": -1,
+        "Round completion count source: longtask #29": 1,
+        "Round completion realSeconds #29": 5.050904125000001,
+        "Round completion tick #29": 9064,
+        "Round completion remaining #29": 3536,
+        "Round completion visibility: visible #29": 1,
+        "Round completion browserNow #29": 372452,
+        "Round completion game seconds per real second #30": 1.002006699700261,
+        "Round completion longest host frame gap ms #30": 20,
+        "Round completion long-task count #30": 0,
+        "Round completion frame gaps over 50 ms #30": -1,
+        "Round completion count source: longtask #30": 1,
+        "Round completion realSeconds #30": 5.056519749999977,
+        "Round completion tick #30": 9368,
+        "Round completion remaining #30": 3232,
+        "Round completion visibility: visible #30": 1,
+        "Round completion browserNow #30": 377509,
+        "Round completion game seconds per real second #31": 0.9999664284538214,
+        "Round completion longest host frame gap ms #31": 20,
+        "Round completion long-task count #31": 0,
+        "Round completion frame gaps over 50 ms #31": -1,
+        "Round completion count source: longtask #31": 1,
+        "Round completion realSeconds #31": 5.050169541999988,
+        "Round completion tick #31": 9671,
+        "Round completion remaining #31": 2929,
+        "Round completion visibility: visible #31": 1,
+        "Round completion browserNow #31": 382559,
+        "Round completion game seconds per real second #32": 0.9989846705554976,
+        "Round completion longest host frame gap ms #32": 20,
+        "Round completion long-task count #32": 0,
+        "Round completion frame gaps over 50 ms #32": -1,
+        "Round completion count source: longtask #32": 1,
+        "Round completion realSeconds #32": 5.055132625000027,
+        "Round completion tick #32": 9974,
+        "Round completion remaining #32": 2626,
+        "Round completion visibility: visible #32": 1,
+        "Round completion browserNow #32": 387614,
+        "Round completion game seconds per real second #33": 1.0029402728862218,
+        "Round completion longest host frame gap ms #33": 20,
+        "Round completion long-task count #33": 0,
+        "Round completion frame gaps over 50 ms #33": -1,
+        "Round completion count source: longtask #33": 1,
+        "Round completion realSeconds #33": 5.051812957999995,
+        "Round completion tick #33": 10278,
+        "Round completion remaining #33": 2322,
+        "Round completion visibility: visible #33": 1,
+        "Round completion browserNow #33": 392666,
+        "Round completion game seconds per real second #34": 0.9990881917569938,
+        "Round completion longest host frame gap ms #34": 20,
+        "Round completion long-task count #34": 0,
+        "Round completion frame gaps over 50 ms #34": -1,
+        "Round completion count source: longtask #34": 1,
+        "Round completion realSeconds #34": 5.054608834000013,
+        "Round completion tick #34": 10581,
+        "Round completion remaining #34": 2019,
+        "Round completion visibility: visible #34": 1,
+        "Round completion browserNow #34": 397721,
+        "Round completion game seconds per real second #35": 1.0012828195043881,
+        "Round completion longest host frame gap ms #35": 20,
+        "Round completion long-task count #35": 0,
+        "Round completion frame gaps over 50 ms #35": -1,
+        "Round completion count source: longtask #35": 1,
+        "Round completion realSeconds #35": 5.060175374999992,
+        "Round completion tick #35": 10885,
+        "Round completion remaining #35": 1715,
+        "Round completion visibility: visible #35": 1,
+        "Round completion browserNow #35": 402781,
+        "Round completion game seconds per real second #36": 0.9984639719227959,
+        "Round completion longest host frame gap ms #36": 20,
+        "Round completion long-task count #36": 0,
+        "Round completion frame gaps over 50 ms #36": -1,
+        "Round completion count source: longtask #36": 1,
+        "Round completion realSeconds #36": 5.057768875000009,
+        "Round completion tick #36": 11188,
+        "Round completion remaining #36": 1412,
+        "Round completion visibility: visible #36": 1,
+        "Round completion browserNow #36": 407839,
+        "Round completion game seconds per real second #37": 0.9990410114329508,
+        "Round completion longest host frame gap ms #37": 20,
+        "Round completion long-task count #37": 0,
+        "Round completion frame gaps over 50 ms #37": -1,
+        "Round completion count source: longtask #37": 1,
+        "Round completion realSeconds #37": 5.054847540999996,
+        "Round completion tick #37": 11491,
+        "Round completion remaining #37": 1109,
+        "Round completion visibility: visible #37": 1,
+        "Round completion browserNow #37": 412894,
+        "Round completion game seconds per real second #38": 1.0009453005782123,
+        "Round completion longest host frame gap ms #38": 20,
+        "Round completion long-task count #38": 0,
+        "Round completion frame gaps over 50 ms #38": -1,
+        "Round completion count source: longtask #38": 1,
+        "Round completion realSeconds #38": 5.061881667000009,
+        "Round completion tick #38": 11795,
+        "Round completion remaining #38": 805,
+        "Round completion visibility: visible #38": 1,
+        "Round completion browserNow #38": 417956,
+        "Round completion game seconds per real second #39": 1.000454001469352,
+        "Round completion longest host frame gap ms #39": 19,
+        "Round completion long-task count #39": 0,
+        "Round completion frame gaps over 50 ms #39": -1,
+        "Round completion count source: longtask #39": 1,
+        "Round completion realSeconds #39": 5.047708332999958,
+        "Round completion tick #39": 12098,
+        "Round completion remaining #39": 502,
+        "Round completion visibility: visible #39": 1,
+        "Round completion browserNow #39": 423003,
+        "Round completion game seconds per real second #40": 0.9986802999492612,
+        "Round completion longest host frame gap ms #40": 20,
+        "Round completion long-task count #40": 0,
+        "Round completion frame gaps over 50 ms #40": -1,
+        "Round completion count source: longtask #40": 1,
+        "Round completion realSeconds #40": 5.0566732920000215,
+        "Round completion tick #40": 12401,
+        "Round completion remaining #40": 199,
+        "Round completion visibility: visible #40": 1,
+        "Round completion browserNow #40": 428060
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-tv-solo-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone-1-solo-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-tv-plate-ready.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-phone-1-plate-ready.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-tv-timber-rice-hint-1080.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-tv-timber-rice-hint-720.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-tv-rice-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-phone-1-rice-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-tv-chicken-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-phone-1-chicken-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-tv-cucumber-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-phone-1-cucumber-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-dish-served-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-dish-served-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-dish-served-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-dish-served-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-dish-served-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-dish-served-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-dish-served-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-dish-served-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-tv-served.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-phone-1-served.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-tv-solo-results.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone1-phone-1-solo-results.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-tv-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-phone1-phone-1-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone2-phone-2-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-phone3-phone-3-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-tv-fourth-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-phone4-phone-1-fourth-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-cooks-moving-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-cooks-moving-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-cooks-moving-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-cooks-moving-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-cooks-moving-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-host-cooks-moving-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-host-cooks-moving-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-host-cooks-moving-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-host-tv-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-phone1-phone-1-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-phone2-phone-2-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-phone3-phone-3-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-phone4-phone-4-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-phone5-phone-5-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-phone6-phone-6-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-phone7-phone-7-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-phone8-phone-8-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-host-eight-cooks-moving-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-host-eight-cooks-moving-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-host-eight-cooks-moving-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-host-eight-cooks-moving-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-host-eight-cooks-moving-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-eight-cooks-moving-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-host-eight-cooks-moving-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-host-eight-cooks-moving-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-host-tv-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "60-phone1-phone-1-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-phone2-phone-2-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-phone3-phone-3-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-phone4-phone-4-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-phone5-phone-5-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-phone6-phone-6-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "66-phone7-phone-7-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-phone8-phone-8-play-again-eight-cooks.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-tv-solo-start.jpg",
+    "02-phone1-phone-1-solo-start.jpg",
+    "03-host-tv-plate-ready.jpg",
+    "04-phone1-phone-1-plate-ready.jpg",
+    "05-host-tv-timber-rice-hint-1080.jpg",
+    "06-host-tv-timber-rice-hint-720.jpg",
+    "07-host-tv-rice-added.jpg",
+    "08-phone1-phone-1-rice-added.jpg",
+    "09-host-tv-chicken-added.jpg",
+    "10-phone1-phone-1-chicken-added.jpg",
+    "11-host-tv-cucumber-added.jpg",
+    "12-phone1-phone-1-cucumber-added.jpg",
+    "21-strip-dish-served.jpg",
+    "22-host-tv-served.jpg",
+    "23-phone1-phone-1-served.jpg",
+    "24-host-tv-solo-results.jpg",
+    "25-phone1-phone-1-solo-results.jpg",
+    "26-host-tv-three-cooks.jpg",
+    "27-phone1-phone-1-three-cooks.jpg",
+    "28-phone2-phone-2-three-cooks.jpg",
+    "29-phone3-phone-3-three-cooks.jpg",
+    "30-host-tv-fourth-watching.jpg",
+    "31-phone4-phone-1-fourth-watching.jpg",
+    "40-strip-cooks-moving.jpg",
+    "41-host-tv-eight-phones-five-watching.jpg",
+    "42-phone1-phone-1-eight-phones-five-watching.jpg",
+    "43-phone2-phone-2-eight-phones-five-watching.jpg",
+    "44-phone3-phone-3-eight-phones-five-watching.jpg",
+    "45-phone4-phone-4-eight-phones-five-watching.jpg",
+    "46-phone5-phone-5-eight-phones-five-watching.jpg",
+    "47-phone6-phone-6-eight-phones-five-watching.jpg",
+    "48-phone7-phone-7-eight-phones-five-watching.jpg",
+    "49-phone8-phone-8-eight-phones-five-watching.jpg",
+    "58-strip-eight-cooks-moving.jpg",
+    "59-host-tv-play-again-eight-cooks.jpg",
+    "60-phone1-phone-1-play-again-eight-cooks.jpg",
+    "61-phone2-phone-2-play-again-eight-cooks.jpg",
+    "62-phone3-phone-3-play-again-eight-cooks.jpg",
+    "63-phone4-phone-4-play-again-eight-cooks.jpg",
+    "64-phone5-phone-5-play-again-eight-cooks.jpg",
+    "65-phone6-phone-6-play-again-eight-cooks.jpg",
+    "66-phone7-phone-7-play-again-eight-cooks.jpg",
+    "67-phone8-phone-8-play-again-eight-cooks.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-tv-solo-start.jpg",
+      "bytes": 248516
+    },
+    {
+      "file": "02-phone1-phone-1-solo-start.jpg",
+      "bytes": 151395
+    },
+    {
+      "file": "03-host-tv-plate-ready.jpg",
+      "bytes": 249119
+    },
+    {
+      "file": "04-phone1-phone-1-plate-ready.jpg",
+      "bytes": 151408
+    },
+    {
+      "file": "05-host-tv-timber-rice-hint-1080.jpg",
+      "bytes": 248656
+    },
+    {
+      "file": "06-host-tv-timber-rice-hint-720.jpg",
+      "bytes": 131760
+    },
+    {
+      "file": "07-host-tv-rice-added.jpg",
+      "bytes": 248781
+    },
+    {
+      "file": "08-phone1-phone-1-rice-added.jpg",
+      "bytes": 151418
+    },
+    {
+      "file": "09-host-tv-chicken-added.jpg",
+      "bytes": 268583
+    },
+    {
+      "file": "10-phone1-phone-1-chicken-added.jpg",
+      "bytes": 151415
+    },
+    {
+      "file": "11-host-tv-cucumber-added.jpg",
+      "bytes": 268278
+    },
+    {
+      "file": "12-phone1-phone-1-cucumber-added.jpg",
+      "bytes": 151415
+    },
+    {
+      "file": "21-strip-dish-served.jpg",
+      "bytes": 2084872
+    },
+    {
+      "file": "22-host-tv-served.jpg",
+      "bytes": 253419
+    },
+    {
+      "file": "23-phone1-phone-1-served.jpg",
+      "bytes": 151415
+    },
+    {
+      "file": "24-host-tv-solo-results.jpg",
+      "bytes": 159399
+    },
+    {
+      "file": "25-phone1-phone-1-solo-results.jpg",
+      "bytes": 151692
+    },
+    {
+      "file": "26-host-tv-three-cooks.jpg",
+      "bytes": 254238
+    },
+    {
+      "file": "27-phone1-phone-1-three-cooks.jpg",
+      "bytes": 151395
+    },
+    {
+      "file": "28-phone2-phone-2-three-cooks.jpg",
+      "bytes": 152408
+    },
+    {
+      "file": "29-phone3-phone-3-three-cooks.jpg",
+      "bytes": 152531
+    },
+    {
+      "file": "30-host-tv-fourth-watching.jpg",
+      "bytes": 253832
+    },
+    {
+      "file": "31-phone4-phone-1-fourth-watching.jpg",
+      "bytes": 148058
+    },
+    {
+      "file": "40-strip-cooks-moving.jpg",
+      "bytes": 2065907
+    },
+    {
+      "file": "41-host-tv-eight-phones-five-watching.jpg",
+      "bytes": 254612
+    },
+    {
+      "file": "42-phone1-phone-1-eight-phones-five-watching.jpg",
+      "bytes": 151395
+    },
+    {
+      "file": "43-phone2-phone-2-eight-phones-five-watching.jpg",
+      "bytes": 152375
+    },
+    {
+      "file": "44-phone3-phone-3-eight-phones-five-watching.jpg",
+      "bytes": 152531
+    },
+    {
+      "file": "45-phone4-phone-4-eight-phones-five-watching.jpg",
+      "bytes": 148181
+    },
+    {
+      "file": "46-phone5-phone-5-eight-phones-five-watching.jpg",
+      "bytes": 148567
+    },
+    {
+      "file": "47-phone6-phone-6-eight-phones-five-watching.jpg",
+      "bytes": 149210
+    },
+    {
+      "file": "48-phone7-phone-7-eight-phones-five-watching.jpg",
+      "bytes": 148379
+    },
+    {
+      "file": "49-phone8-phone-8-eight-phones-five-watching.jpg",
+      "bytes": 148863
+    },
+    {
+      "file": "58-strip-eight-cooks-moving.jpg",
+      "bytes": 2168390
+    },
+    {
+      "file": "59-host-tv-play-again-eight-cooks.jpg",
+      "bytes": 267953
+    },
+    {
+      "file": "60-phone1-phone-1-play-again-eight-cooks.jpg",
+      "bytes": 151395
+    },
+    {
+      "file": "61-phone2-phone-2-play-again-eight-cooks.jpg",
+      "bytes": 152408
+    },
+    {
+      "file": "62-phone3-phone-3-play-again-eight-cooks.jpg",
+      "bytes": 152531
+    },
+    {
+      "file": "63-phone4-phone-4-play-again-eight-cooks.jpg",
+      "bytes": 151631
+    },
+    {
+      "file": "64-phone5-phone-5-play-again-eight-cooks.jpg",
+      "bytes": 152262
+    },
+    {
+      "file": "65-phone6-phone-6-play-again-eight-cooks.jpg",
+      "bytes": 152665
+    },
+    {
+      "file": "66-phone7-phone-7-play-again-eight-cooks.jpg",
+      "bytes": 151870
+    },
+    {
+      "file": "67-phone8-phone-8-play-again-eight-cooks.jpg",
+      "bytes": 152373
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 82223
+    },
+    {
+      "file": "run.json",
+      "bytes": 58617
+    }
+  ],
+  "totalBytes": 13648378,
+  "maxBytes": 67108864
+}
