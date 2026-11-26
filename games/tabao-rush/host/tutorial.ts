@@ -1,5 +1,5 @@
 import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space, PULSE_SCALE, TV_PRIMARY_WIDTH, TV_PRIMARY_OFFSET } from '../../../packages/ui/src/index';
-import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
+import { TUTORIAL_CHECKLIST, TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 import { dishRoute } from '../src/rules/route';
@@ -44,8 +44,7 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
   const titles = document.createElement('div'); titles.className = 'tr-tutorial-titles';
   const instruction = document.createElement('p'); instruction.className = 'tr-tutorial-instruction';
   const list = document.createElement('ol'); list.className = 'tr-tutorial-steps';
-  const groups = ['Pick up satay', 'Chop', 'Grill', 'Plate', 'Serve'];
-  const rows = groups.map((rowText, index) => {
+  const rows = TUTORIAL_CHECKLIST.map((rowText, index) => {
     const row = document.createElement('li');
     const number = document.createElement('span'); number.className = 'tr-tutorial-number'; number.textContent = String(index + 1);
     row.append(number, document.createTextNode(rowText)); list.append(row); return row;

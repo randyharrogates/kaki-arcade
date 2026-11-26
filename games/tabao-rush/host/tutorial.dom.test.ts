@@ -67,6 +67,13 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
           try {
             expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});
           } finally { await probeStyle.evaluate(node => node.parentNode?.removeChild(node)); }
+          const checklist = page.locator('.tr-tutorial-steps li');
+          const labels = ['Pick up and chop satay', 'Grill satay', 'Pick up and chop cucumber', 'Plate', 'Serve'];
+          const current = [0, 0, 1, 2, 2, 3, 3, 3, 4][step];
+          if (current === undefined) throw Error('Missing checklist expectation for lesson ' + String(step));
+          expect(await checklist.evaluateAll(rows => rows.map(row => [row.lastChild?.textContent, row.getAttribute('data-state')]))).toEqual(
+            labels.map((label, index) => [label, index < current ? 'done' : index === current ? 'current' : 'next'])
+          );
           expect(result.hint).toBe(localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip at the top of your phone');
           // DESIGN §6: the visible TV step counter is required in-play text.
           expect(result.size).toBe('34px'); expect(result.count).toBe('34px');
