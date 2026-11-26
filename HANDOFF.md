@@ -270,8 +270,7 @@ round with a Node or DOM test, without loosening any check:
 5. A bot's number changes after a late watcher joins (should stay stable).
 6. Strip 113: the trolley is drawn wrong in that frame. Find it in T-19 batch 17/18 strips.
 
-The older polish items in STATUS.md "Known gaps" (Ali Bomb markers OQ-043, Rabakz reveal label
-R-19, A-02b knife and extinguisher facing) are lower priority.
+D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the remaining A-02b knife and extinguisher occlusion are lower-priority visual checks.
 
 ### P2 — performance (needs a quiet machine; some need Randy's hardware)
 
@@ -308,7 +307,7 @@ R-19, A-02b knife and extinguisher facing) are lower priority.
   - OQ-078: a Rabakz "report this question" control;
   - OQ-076 was resolved in D-554. A-17 is implementing the three approved self-hosted fonts.
   - OQ-074: PERF-001 timer resolution, if the assessed run still fails on p95.
-- **Older:** OQ-006, 029, 030, 031, 032, 036, 037, 041, 042, 043, 044, 045, 050, 051, 054, 055, 056, 064, 073.
+- **Older questions with outstanding action:** deployment (OQ-030), human tuning (OQ-032), real-device browser and motion checks (OQ-051/064), lobby text comparison (OQ-054), and the backgrounded-TV playtest (OQ-073). See each decision in `docs/OPEN-QUESTIONS.md` for its current scope.
 
   Rule 10 lets you close any that are not Randy-owned by your own recommendation, logged. Leave product rules and anything in PRD, DESIGN §1–4 or games/*.md to Randy.
 

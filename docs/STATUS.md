@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- Wok Kaki awards service points and tips, returns dirty plates for washing and supports counter handoffs. Eight cooks passed through the narrow corridor under opposing inputs (T-19 batch 18, TR-004/008/022/023).
+
 - Rabakz picture questions use credited photographs. The R-13 browser run confirmed that selected pictures loaded before play and credits appeared on reveal (RZ-025).
 
 - The standard phone controller and its private-pick exceptions passed cross-game review (CTRL-001/002). See `docs/slices/controller-cross-game-review.md`.
@@ -345,7 +347,7 @@ None run yet (`UAT.md` §5).
 - A tap made just before a pause ends can still land as play restarts (F-03).
 
 **Ali Bomb**
-- When five or more players pick one card, markers cover the lower half of its face (OQ-043).
+- When five or more players pick one card, both marker rows remain visible and the corner rank and suit stay readable. D-241 accepted that layout (OQ-043).
   Late join and an all-locked early end are not covered by UAT (P-07).
 
 **Rabakz**
@@ -365,6 +367,6 @@ None run yet (`UAT.md` §5).
 - No 3 m TV check of stations, effects, step icons, dishes (chicken look, cup contents) or the
   level looks; Randy has not chosen the level look; Golden differs only by a counter band (A-06).
 - The knife hides behind the cap facing SE and the E-facing extinguisher is mostly hidden (A-02b);
-  two cook art points await Randy (D-167). Makcik's face and uncle's band keep cut edges (A-03).
+  D-172 selected the side-raise chop and one-handed extinguisher. D-177 records the remaining occlusion. Makcik's face and uncle's band keep cut edges (A-03).
 - Spray rotation and nozzle fit untested; some grain in steam and spray (A-07b). Step icons on
   light cards only; spread is the weakest (A-11). Baked plates on racks (OQ-055).

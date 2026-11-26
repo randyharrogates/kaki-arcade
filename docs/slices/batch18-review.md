@@ -45,7 +45,7 @@ the bracket, fire, trolley and 1280 px HUD regions at native scale.
 | 114–115 | Cucumber slices at Chop and in hand. Both cucumber crops preserve the green ring and pale interior. |
 | 116–117 | Plated chicken rice on Plate and in hand. Both plated crops show the three components, with part of the station view occluded by the cook. |
 | 118–119 | The burnt form is dark at the cooker and in hand. Both burnt crops show the altered silhouette or scorch detail. |
-| 120, strip 133, 134 | Eight cooks enter by two routes and converge on the east corridor. The strip shows motion and a cluster at the common destination. The manual decision on pre-contact steering, OQ-077, remains open. |
+| 120, strip 133, 134 | Eight cooks enter by two routes and converge on the east corridor. The strip shows motion and a cluster at the common destination. Randy approved the pre-contact give-way step in D-553. |
 | 135–137 | Cucumber plaque remains readable in the single-, two- and eight-seat frames. The native crops show the dark halo behind restored letters where the lower strokes enter the seat-colour band. The separate `rice-{1,2,8}-cooks.png` captures preserve the plain Rice word. |
 | 138 | Unlabelled counter uses a plain coloured frame. Its matching crop has no text or restoration halo. |
 | `empty-hand-ring-3x.png`, `carrying-ring-3x.png` | Target frame and foreground cook remain legible through the empty-hand and carrying states. |
@@ -117,3 +117,17 @@ play and scoring presentation. Human star calibration remains open under OQ-071.
 The capture proves the chip layout before the Rabakz merge. The production
 request evidence samples an idle cooking round. Active gameplay request coverage
 for PERF-023 and an audio playback check still need their own evidence.
+
+
+## Gameplay requirements carried over from earlier batches
+
+Reviewed the rule implementations and their assertions against the T-19 evidence.
+
+| Requirement | Browser observation and assertion |
+|---|---|
+| TR-004 | Stills 103–105 show the serve and separate tip, the expiry deduction and the reason for refusal. The scenario also checks that refusal leaves the incomplete dish in hand. |
+| TR-008 | Stills 68–70 follow a served plate back to the return, a refused dirty plate and its reuse. The assertions track the same plate ID through washing and adding prepared food. |
+| TR-023 | Stills 101–102 show the counter handoff. The second player's held item has the original ID. |
+| TR-022 | Stills 120 and 134 and strip 133 cover the eight-cook corridor. The test checked motion and opposing groups passing the one-tile throat over at least 1,200 simulation ticks, with the pairwise overlap bound enforced. D-553 settles the pre-contact steering question raised by the independent T-39 review. |
+
+Review: clean. The rules, automated checks and observed T-19 outcomes cover TR-004, TR-008, TR-023 and TR-022.
