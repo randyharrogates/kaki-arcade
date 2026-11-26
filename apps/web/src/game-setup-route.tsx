@@ -86,8 +86,12 @@ function TVMultiChoices({ field, option }: { field: Extract<FieldView, { kind: '
     const reveal = () => {
       const focused = el.querySelector<HTMLElement>('[data-focused="true"]');
       if (!focused) return;
-      const top = focused.offsetTop;
-      el.scrollTop = Math.max(top + focused.offsetHeight - el.clientHeight, Math.min(el.scrollTop, top));
+      const row = focused.getBoundingClientRect();
+      const viewport = el.getBoundingClientRect();
+      const scale = Number(getComputedStyle(el).getPropertyValue('--screen-scale')) || 1;
+      // Scroll offsets are in unscaled CSS pixels. Round outward to reveal the whole border.
+      if (row.bottom > viewport.bottom) el.scrollTop += Math.ceil((row.bottom - viewport.bottom) / scale);
+      else if (row.top < viewport.top) el.scrollTop -= Math.ceil((viewport.top - row.top) / scale);
     };
     reveal();
     const observer = new ResizeObserver(reveal); observer.observe(el);

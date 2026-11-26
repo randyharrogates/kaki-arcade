@@ -70,6 +70,8 @@ fieldset.setup-teams-row { border: 0; padding: 0; margin: 0; min-width: 0; }
 .tv-setting-tabs { display: flex; gap: var(--ka-space-21); }
 .tv-setting-tabs [aria-selected="true"] { text-decoration: underline; font-weight: bold; }
 .tv-setting-list { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: auto; }
+/* Leave room to scroll the final border past a fractional viewport edge. */
+.tv-setting-option:last-child { margin-block-end: var(--ka-space-5); }
 .tv-setting-option { box-sizing: border-box; min-height: var(--ka-space-55); border: var(--ka-space-5) solid transparent; padding-inline: var(--ka-space-5); line-height: var(--ka-line-body); }
 .tv-setting-option[data-focused="true"] { border-color: var(--ka-ink); }
 
