@@ -4,8 +4,8 @@ import { space } from '../../../packages/ui/src/scale';
 import { TILE } from './model';
 /** Preparation-time compensation, independent of outer viewport scaling. */
 export function worldTypeSize(fit: number): number {
-  if (!(fit > 0 && fit <= 1)) throw new Error('Invalid kitchen fit');
-  return Math.ceil(tvType.body / fit);
+  if (!Number.isFinite(fit) || fit <= 0) throw new Error('Invalid kitchen fit');
+  return Math.ceil(tvType.body / Math.min(1, fit));
 }
 /** Whole words only; an oversized word retains its own line for follow-up review. */
 export function wordLines(value: string, width: number, measure: (word: string) => number): string[] {

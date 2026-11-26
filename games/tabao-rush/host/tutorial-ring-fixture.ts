@@ -2,6 +2,7 @@
 export function tutorialRingFixture(path: (value: string) => string): string {
   return `
       import {createTutorial,TUTORIAL_OFFSET} from '${path('../../../games/tabao-rush/host/tutorial.ts')}';
+      import {tutorialKitchenFit,kitchenDrawnBounds} from '${path('../../../games/tabao-rush/host/content-bounds.ts')}';
       import {TUTORIAL_LEVEL,TUTORIAL_STEPS} from '${path('../../../games/tabao-rush/src/rules/tutorial.ts')}';
       import {projectX,projectY,TILE} from '${path('../../../games/tabao-rush/host/model.ts')}';
       import {nameText,labelOrigin} from '${path('../../../games/tabao-rush/host/text.ts')}';
@@ -15,7 +16,11 @@ export function tutorialRingFixture(path: (value: string) => string): string {
       // production fitter, neighbour insets and camera, including the TV shift.
       window.draw=async(step,peak=false)=>{
         tv.destroy();tv=createTutorial(document.body);
-        labels.replaceChildren();
+        const field=document.createElement('div');
+        const fit=tutorialKitchenFit(kitchenDrawnBounds(TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.height));
+        field.style.transformOrigin='0 0';
+        field.style.transform='translate('+(fit.x+TUTORIAL_OFFSET*fit.scale)+'px,'+fit.y+'px) scale('+fit.scale+')';
+        labels.replaceChildren(field);
         const scale=Math.min(innerWidth/1920,innerHeight/1080);
         labels.style.transform='translateX(-50%) scale('+scale+')';
         labels.style.top=((innerHeight-1080*scale)/2)+'px';
@@ -28,7 +33,7 @@ export function tutorialRingFixture(path: (value: string) => string): string {
             const fit=maxWidth===undefined?1:Math.min(1,maxWidth/m.width);
             node.dataset.tile=String(tile);node.dataset.label=value;
             node.style.cssText='position:absolute;left:'+(l-m.actualBoundingBoxLeft*fit)+'px;top:'+(t-m.actualBoundingBoxAscent)+'px;width:'+(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*fit+'px;height:'+(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+'px';
-            labels.append(node);
+            field.append(node);
           };
           const origin=labelOrigin(TUTORIAL_LEVEL,tile,cell.kind==='counter'?'counter':cell.ingredient?'ingredient':'station');
           nameText(ctx,cell.kind==='counter'?cell.label:stationLabel(TUTORIAL_LEVEL,tile),x+origin.x,y+origin.y,origin.width,origin.maxLines);
