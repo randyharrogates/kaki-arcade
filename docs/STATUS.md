@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- Closed NET-001 after observing all three Wok Kaki phones during the complete tutorial, alongside the reviewed Ali Bomb and Rabakz privacy runs.
+
 - DATA-002 passed the production host reload check. The paired phone changed all three preferences and the TV restored them from its local record. Full merged verification passed with 7,583 tests and one skip.
 
 - The first combined verification found two test faults. X-46 fixes extraction of the real X-13 observer. K-23 waits for the phone’s visual viewport before measuring an unchanged confirmation column. The original stability and clock assertions pass in their targeted runs. X-45 adds a production check of host preference persistence across a real reload.

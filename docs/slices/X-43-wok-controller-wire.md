@@ -16,3 +16,7 @@ Review: clean. Independent re-review confirmed each seat must receive a null gam
 ## Requests
 
 Run T-10 with three phones in the next main batch and inspect its NET-001 checks.
+
+## Main acceptance
+
+All three seats passed through the first served dish in T-10. Their input counts were 2,300, 80 and 314. Each received ten Wok Kaki layouts and three empty game views. The complete tutorial, repeat-room and skip paths passed 25 steps. Codex reviewed the 32 stills in `uat/evidence/T-10-tutorial/codex-batch19-3p-1126/`.
