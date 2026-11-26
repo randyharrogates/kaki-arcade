@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-26 — Local v1 integration
 
+- Closed RZ-027. The merged build enforces source-backed fact records on new in-house questions, and the intake dry run and trusted base passed review.
+
 - Closed CTRL-003 and CTRL-005 after reviewing optional phone controls, simultaneous stick and button input, and 55 px target measurements at both supported landscape widths.
 
 - Shipped the three approved self-hosted fonts and their licence notices. Fixed fallback loading and fitted the Satay route at both font widths (A-17, T-52).

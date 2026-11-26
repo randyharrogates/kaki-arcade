@@ -348,3 +348,7 @@ test is left for the integrator. All other 189 tests pass; final logs distinguis
 the full run from the passing sandbox-supported run. Bank hash matches, 0 errors.
 
 Round 4 (security) review: clean with R-29/R-30 (same reviewer, 2026-11-24).
+
+## RZ-027 acceptance on merged main
+
+Review: clean. Codex independently checked the build rejections for a missing fact, unquoted source and missing validity dates. The R-26 round-four fixture admitted two candidates, referred twelve and rejected three without changing the bank. The merged build reproduces all 2,734 original questions and their digest. No in-house additions have entered the bank since the cutoff. The first real batch will still require its RZ-029 checks and human sample.
