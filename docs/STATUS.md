@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- Rabakz picture questions use credited photographs. The R-13 browser run confirmed that selected pictures loaded before play and credits appeared on reveal (RZ-025).
+
 - The standard phone controller and its private-pick exceptions passed cross-game review (CTRL-001/002). See `docs/slices/controller-cross-game-review.md`.
 
 ### Platform and console

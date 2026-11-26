@@ -1,0 +1,62 @@
+{
+  "clock": "Node performance.now() milliseconds",
+  "boundary": 32080.583,
+  "pictures": [
+    {
+      "file": "/rabakz/pictures/70eb9f8b30af/view-0063.jpg",
+      "requests": [
+        {
+          "page": "tv",
+          "url": "http://127.0.0.1:6700/rabakz/pictures/70eb9f8b30af/view-0063.jpg",
+          "duringPlay": false,
+          "finished": true,
+          "finishedAt": 32072.344041,
+          "finishRelativeToBoundary": -8.238958999998431
+        }
+      ]
+    },
+    {
+      "file": "/rabakz/pictures/98894f6550f2/view-0016.jpg",
+      "requests": [
+        {
+          "page": "tv",
+          "url": "http://127.0.0.1:6700/rabakz/pictures/98894f6550f2/view-0016.jpg",
+          "duringPlay": false,
+          "finished": true,
+          "finishedAt": 32073.902958,
+          "finishRelativeToBoundary": -6.680041999999958
+        }
+      ]
+    },
+    {
+      "file": "/rabakz/pictures/3c49000a7fe5/view-0003.jpg",
+      "requests": [
+        {
+          "page": "tv",
+          "url": "http://127.0.0.1:6700/rabakz/pictures/3c49000a7fe5/view-0003.jpg",
+          "duringPlay": false,
+          "finished": true,
+          "finishedAt": 32076.071666,
+          "finishRelativeToBoundary": -4.511333999998897
+        }
+      ]
+    },
+    {
+      "file": "/rabakz/pictures/bf3be5cc0f57/view-0032.jpg",
+      "requests": [
+        {
+          "page": "tv",
+          "url": "http://127.0.0.1:6700/rabakz/pictures/bf3be5cc0f57/view-0032.jpg",
+          "duringPlay": false,
+          "finished": true,
+          "finishedAt": 32077.855166,
+          "finishRelativeToBoundary": -2.7278339999975287
+        }
+      ]
+    }
+  ],
+  "timelineDiagnostic": {
+    "start": 29956,
+    "resources": []
+  }
+}
