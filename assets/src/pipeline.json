@@ -623,7 +623,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/cook_poses.py"
+        "tools/blender/cook_poses.py",
+        "tools/blender/cook.py"
       ],
       "id": "cook-body-chop",
       "inputs": [],
@@ -727,7 +728,7 @@
         "tabao-rush/cook-body/chop/frames.json",
         "tabao-rush/cook-body/chop/render-validation.json"
       ],
-      "script": "cook.py",
+      "script": "cook_tools.py",
       "timeoutSeconds": 360
     },
     {
@@ -1235,7 +1236,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/cook_poses.py"
+        "tools/blender/cook_poses.py",
+        "tools/blender/cook.py"
       ],
       "id": "cook-body-extinguish",
       "inputs": [],
@@ -1307,7 +1309,7 @@
         "tabao-rush/cook-body/extinguish/frames.json",
         "tabao-rush/cook-body/extinguish/render-validation.json"
       ],
-      "script": "cook.py",
+      "script": "cook_tools.py",
       "timeoutSeconds": 240
     },
     {

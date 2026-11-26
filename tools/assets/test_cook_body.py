@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 import pipeline as p
 sys.path.insert(0, str(p.ROOT/'tools/blender'))
+import cook_tools
 import cook_gait as gait
 import cook_poses as c
 
@@ -15,7 +16,7 @@ import cook_poses as c
 class CookBodyTests(unittest.TestCase):
     def test_plan(self):
         data = p.read_json(p.ROOT/'assets/src/pipeline.json')
-        self.assertEqual([j for j in data['renders'] if j['script'] in ('cook.py', 'cook_walk.py')],gait.jobs())
+        self.assertEqual([j for j in data['renders'] if j['script'] in ('cook.py', 'cook_walk.py', 'cook_tools.py')],cook_tools.jobs(gait.jobs()))
         body = next(g for g in data['sets'] if g['id']=='tabao-rush-cook-body')
         self.assertEqual(body,dict(id='tabao-rush-cook-body',encoding='lossless',anchors=['root','head','hands'],metadata=['handsInFront'],frameFiles=['tabao-rush/cook-body/'+a+'/frames.json' for a in c.ACTIONS],animations=c.animations()))
         head = next(g for g in data['sets'] if g['id']=='tabao-rush-cook-heads')
@@ -23,6 +24,36 @@ class CookBodyTests(unittest.TestCase):
         self.assertEqual(data['rounds']['tabao-rush'],['tabao-rush-items','tabao-rush-cook-body','tabao-rush-cook-heads','tabao-rush-effects','tabao-rush-stations','tabao-rush-step-icons'])
         self.assertNotIn('cook-spike',json.dumps(data))
         self.assertFalse((p.ROOT/'assets/src/tabao-rush/cook-spike').exists())
+
+    def test_work_tools_clear_all_registered_heads(self):
+        from PIL import Image
+        root = p.ROOT / 'assets/src/tabao-rush'
+        for action, direction, count in [('chop', 'se', 6), ('extinguish', 'e', 4)]:
+            folder = root / 'cook-body' / action
+            records = {r['id']: r for r in p.read_json(folder / 'frames.json')}
+            for frame in range(count):
+                ident = f'{action}-{direction}-{frame}'
+                record = records[ident]
+                # The landmark is the projected centre of the actual steel blade
+                # or red tank mesh. Require opaque tool ink at that location.
+                centre = record['toolCentre']
+                with Image.open(folder / (ident+'.png')) as body:
+                    pixel = body.convert('RGBA').getpixel(tuple(map(round, centre)))
+                self.assertGreater(pixel[3], 240, ident)
+                if action == 'extinguish':
+                    self.assertGreater(pixel[0], pixel[2]*1.5, ident)
+                    self.assertGreater(record['anchors']['nozzle'][0], record['anchors']['throwHand'][0], ident)
+                else:
+                    self.assertLess(max(pixel[:3])-min(pixel[:3]), 45, ident)
+                for head_dir in (root / 'cook-heads').iterdir():
+                    head_id = f'head-{head_dir.name}-{direction}'
+                    head = next(r for r in p.read_json(head_dir / 'frames.json') if r['id']==head_id)
+                    u, v = [round(pos-a+b) for pos,a,b in zip(centre,record['anchors']['head'],head['anchor'])]
+                    with Image.open(head_dir / (head_id+'.png')) as image:
+                        alpha = image.convert('RGBA').getchannel('A')
+                        # Half-res needs more than an isolated full-res pixel.
+                        self.assertLess(alpha.crop((u-2,v-2,u+3,v+3)).getextrema()[1], 16,
+                                        (ident,head_id))
 
     def test_pose_socket_contract(self):
         text = (p.ROOT/'tools/blender/cook.py').read_text()
@@ -147,7 +178,7 @@ class CookDecisionJobTests(unittest.TestCase):
             self.assertEqual(p.stale_reason(outputs, stamp, changed_digest), 'content stamp differs')
         for job in config['renders']:
             # Every non-cook render must have valid outputs and a current stamp.
-            if job['script'] not in ('cook.py', 'cook_walk.py'):
+            if job['script'] not in ('cook.py', 'cook_walk.py', 'cook_tools.py'):
                 _, outputs, stamp, digest, _ = p.render_job(job, source)
                 with self.subTest(job=job['id']):
                     self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
