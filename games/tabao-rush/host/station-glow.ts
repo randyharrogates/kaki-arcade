@@ -134,7 +134,7 @@ export function createStationGlows(stage: Container, capacity: number) {
             const player=playerFor(view,cook.id);
             const palette=player?.team===undefined?(player?.seat ?? ci+1)-1:8+player.team;
             if(first>=0&&first!==palette)mixed=true;
-            const seat=player?.seat ?? ci+1;
+            const seat=player?.botSeat ?? player?.seat ?? ci+1;
             if(seat<lowestSeat){lowestSeat=seat;first=palette;}
           }
           bracket.visible=first>=0;
@@ -149,7 +149,7 @@ export function createStationGlows(stage: Container, capacity: number) {
         for (let ci = 0; ci < row.length; ci++) {
           const sprite = row[ci], cook = view.cooks[ci]; if (!sprite) continue;
           sprite.visible = false; if (!station || !cook) continue;
-          const player=playerFor(view,cook.id), seat=player?.seat ?? ci+1;
+          const player=playerFor(view,cook.id), seat=player?.botSeat ?? player?.seat ?? ci+1;
           const texture=rasters[(player?.team === undefined ? 0 : (player.team === 0 ? 1 : 2)*8)+seat-1] ?? rasters[ci];
           if(texture)sprite.texture=texture;
           if(reset)sprite.zIndex=plaqueDepth(Math.floor(station.tile/view.level.width),view.level.height,view.versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0)-0.05;

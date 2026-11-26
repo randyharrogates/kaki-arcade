@@ -1,0 +1,46 @@
+
+ RUN  v4.1.12 /private/tmp/kaki-arcade-T-51
+
+Seat pixels {"height":34,"count":1,"pixels":[2208],"maxDeviation":0}
+Seat pixels {"height":55,"count":1,"pixels":[2544],"maxDeviation":0}
+Seat pixels {"height":47,"count":1,"pixels":[2416],"maxDeviation":0}
+Seat pixels {"height":48,"count":1,"pixels":[2432],"maxDeviation":0}
+Seat pixels {"height":49,"count":1,"pixels":[2448],"maxDeviation":0}
+Seat pixels {"height":94,"count":1,"pixels":[3168],"maxDeviation":0}
+Seat pixels {"height":96,"count":1,"pixels":[3200],"maxDeviation":0}
+Seat pixels {"height":98,"count":1,"pixels":[3232],"maxDeviation":0}
+Seat pixels {"height":34,"count":2,"pixels":[1102,1106],"maxDeviation":0.0018115942028985507}
+Seat pixels {"height":55,"count":2,"pixels":[1270,1274],"maxDeviation":0.0015723270440251573}
+Seat pixels {"height":47,"count":2,"pixels":[1206,1210],"maxDeviation":0.0016556291390728477}
+Seat pixels {"height":48,"count":2,"pixels":[1214,1218],"maxDeviation":0.001644736842105263}
+Seat pixels {"height":49,"count":2,"pixels":[1222,1226],"maxDeviation":0.0016339869281045752}
+Seat pixels {"height":94,"count":2,"pixels":[1582,1586],"maxDeviation":0.0012626262626262627}
+Seat pixels {"height":96,"count":2,"pixels":[1598,1602],"maxDeviation":0.00125}
+Seat pixels {"height":98,"count":2,"pixels":[1614,1618],"maxDeviation":0.0012376237623762376}
+Seat pixels {"height":34,"count":3,"pixels":[740,736,732],"maxDeviation":0.005434782608695652}
+Seat pixels {"height":55,"count":3,"pixels":[852,848,844],"maxDeviation":0.0047169811320754715}
+Seat pixels {"height":47,"count":3,"pixels":[812,800,804],"maxDeviation":0.00827814569536419}
+Seat pixels {"height":48,"count":3,"pixels":[812,816,804],"maxDeviation":0.00822368421052627}
+Seat pixels {"height":49,"count":3,"pixels":[820,816,812],"maxDeviation":0.004901960784313725}
+Seat pixels {"height":94,"count":3,"pixels":[1060,1056,1052],"maxDeviation":0.003787878787878788}
+Seat pixels {"height":96,"count":3,"pixels":[1068,1072,1060],"maxDeviation":0.006250000000000071}
+Seat pixels {"height":98,"count":3,"pixels":[1084,1072,1076],"maxDeviation":0.006188118811881259}
+Seat pixels {"height":34,"count":8,"pixels":[276,280,272,274,278,280,272,276],"maxDeviation":0.014492753623188406}
+Seat pixels {"height":55,"count":8,"pixels":[324,312,320,314,326,312,320,316],"maxDeviation":0.025157232704402517}
+Seat pixels {"height":47,"count":8,"pixels":[308,296,310,292,310,296,310,294],"maxDeviation":0.033112582781456956}
+Seat pixels {"height":48,"count":8,"pixels":[308,304,307,295,310,304,307,297],"maxDeviation":0.029605263157894735}
+Seat pixels {"height":49,"count":8,"pixels":[308,304,313,297,310,304,313,299],"maxDeviation":0.029411764705882353}
+Seat pixels {"height":94,"count":8,"pixels":[396,400,392,394,398,400,392,396],"maxDeviation":0.010101010101010102}
+Seat pixels {"height":96,"count":8,"pixels":[404,400,400,394,406,400,400,396],"maxDeviation":0.015}
+Seat pixels {"height":98,"count":8,"pixels":[404,408,400,402,406,408,400,404],"maxDeviation":0.009900990099009901}
+{"textureBytes":15764640,"sprites":16}
+T-07 pixel-centre margins (px): {"raw":{"frame marker":44.03498170528883,"frame cap":7.547492331004918,"frame HUD borders":542.4567302361681,"frame HUD crop":521.4567302361681,"rim marker":7.237480134530799,"rim cap":10.70286801936652,"rim HUD borders":585.0543020290497,"rim HUD crop":564.0543020290497},"visibleAfterOpaqueCap":{"frame marker":52.02273252841199,"frame cap":8.2779872121817,"frame HUD borders":542.4567302361681,"frame HUD crop":521.4567302361681,"rim marker":7.237480134530799,"rim cap":25.09656065666868,"rim HUD borders":585.0543020290497,"rim HUD crop":564.0543020290497}}
+Restored ink contrast: [{"seat":1,"raw":4.250631793334128,"outlined":8.467752384203369,"outlineWidth":8},{"seat":2,"raw":4.09546394410463,"outlined":8.467752384203369,"outlineWidth":8},{"seat":3,"raw":1.881815977907567,"outlined":8.467752384203369,"outlineWidth":8},{"seat":4,"raw":3.032013583858787,"outlined":8.467752384203369,"outlineWidth":8},{"seat":5,"raw":4.60788631772326,"outlined":8.467752384203369,"outlineWidth":8},{"seat":6,"raw":2.755346087650289,"outlined":8.467752384203369,"outlineWidth":8},{"seat":7,"raw":2.968979144194133,"outlined":8.467752384203369,"outlineWidth":8},{"seat":8,"raw":3.5307053748198554,"outlined":8.467752384203369,"outlineWidth":8}]
+default V1-phi-fallback: {"iterations":28008,"C1":0,"C2":0,"C3":0,"C4":84,"C5":8642}
+Negative controls: {"round3":{"iterations":325,"C1":0,"C2":1,"C3":0,"C4":0,"C5":0},"badFrame":{"iterations":1,"C1":1,"C2":0,"C3":0,"C4":0,"C5":0}}
+
+ Test Files  2 passed (2)
+      Tests  31 passed (31)
+   Start at  12:09:29
+   Duration  55.73s (transform 1.61s, setup 0ms, import 12.20s, tests 43.12s, environment 0ms)
+

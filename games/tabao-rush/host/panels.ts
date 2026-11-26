@@ -355,7 +355,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       markerCount++;
     }
     for(let i=0;i<seats.length;i++){const r=seats[i],cook=view.cooks[i];if(!r)continue;r.sprite.visible=!!cook;if(!cook)continue;
-      const player=playerFor(view,cook.id),colour=colourFor(view,i),seat=player?.seat ?? i+1;
+      const player=playerFor(view,cook.id),colour=colourFor(view,i),seat=player?.botSeat ?? player?.seat ?? i+1;
       if(colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot){
         const width=space[89]+2*space[13],center=player?.bot ? width/2 : 55/2;
         r.ctx.clearRect(0,0,width,55);r.ctx.fillStyle=colour;r.ctx.beginPath();

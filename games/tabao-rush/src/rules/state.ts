@@ -84,6 +84,8 @@ export interface Cook {
 
 export interface Participant {
   readonly bot?: boolean;
+  /** Original bot badge number when a phone has claimed its simulation seat. */
+  readonly botSeat?: number;
   readonly team?: NonNullable<PlayerInfo['team']>;
   readonly id: string;
   readonly seat: number;
