@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chopping progress · Wok Kaki</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1420px;padding:clamp(16px,4vw,54px);background:#eee8de;color:#30271f;font:16px system-ui}h1,h2{font-family:Georgia,serif}h1{margin:0 0 22px}h2{margin:0 0 10px;font-size:22px}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}canvas{display:block;width:100%;border-radius:8px;background:#e9e3d9}footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}input{width:min(230px,40vw);accent-color:#8d3826}button{font:inherit;padding:6px 12px;color:inherit;background:#fffaf1;border:1px solid #9a8879;border-radius:5px}@media(max-width:700px){main{grid-template-columns:1fr}}
+</style>
+<h1>Chopping progress</h1>
+<main><section><h2>A · Tool ring</h2><canvas width="560" height="300" aria-label="Gold progress ring around the cleaver"></canvas></section><section><h2>B · Counter gauge</h2><canvas width="560" height="300" aria-label="Gold progress gauge beside the cleaver on the counter edge"></canvas></section></main>
+<footer><label for="progress">Action progress</label><input id="progress" type="range" min="0" max="8" value="5"><output for="progress"></output><button type="button">Replay</button></footer>
+<script>
+const scene=new Image(), slider=document.querySelector('input'), output=document.querySelector('output');
+let timer;
+function render(){
+ const step=Number(slider.value), fraction=step/8;
+ output.value=String(Math.round(100*fraction))+'%';
+ document.querySelectorAll('canvas').forEach((canvas,i)=>{
+  const c=canvas.getContext('2d');c.clearRect(0,0,560,300);
+  c.drawImage(scene,584,4,560,300,0,0,560,300);
+  // Replace the resting state marker with the neighbouring run of the same back rail.
+  c.drawImage(scene,760,69,48,47,840-24-584,69-4,48,47);
+  const cx=840-584,cy=92-4;
+  function disk(x,y,r,fill){c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fill()}
+  function tool(x,y){c.save();c.translate(x,y);c.fillStyle='#fff0d3';c.fillRect(-9,-6,12,8);c.fillRect(3,-6,7,3);c.fillRect(-9,6,18,2);c.restore()}
+  const ink='#543725',gold=step===8?'#ffe59a':'#eab657';
+  if(i===0){
+   disk(cx,cy,23,'#bba17d');disk(cx,cy,21,ink);
+   c.lineWidth=4;c.strokeStyle='#816449';c.beginPath();c.arc(cx,cy,17,0,Math.PI*2);c.stroke();
+   if(step){c.strokeStyle=gold;c.lineCap='round';c.beginPath();c.arc(cx,cy,17,-Math.PI/2,-Math.PI/2+fraction*2*Math.PI);c.stroke()}
+   tool(cx,cy);
+  }else{
+   const y=230-4,x=cx-48;
+   c.drawImage(scene,776,208,46,45,cx-23,204,46,45);c.fillStyle=ink;c.beginPath();c.roundRect(x,y-13,96,26,8);c.fill();
+   tool(x+15,y);c.fillStyle='#897055';c.beginPath();c.roundRect(x+31,y-3,57,6,3);c.fill();
+   if(step){c.fillStyle=gold;c.beginPath();c.roundRect(x+31,y-3,57*fraction,6,3);c.fill()}
+  }
+ });
+}
+scene.onload=render;scene.src='../../uat/evidence/timber-kitchens-final/first-shift-1920.png';
+slider.oninput=()=>{clearInterval(timer);render()};
+document.querySelector('button').onclick=()=>{clearInterval(timer);slider.value=0;render();timer=setInterval(()=>{slider.stepUp();render();if(Number(slider.value)===8)clearInterval(timer)},300)};
+</script>
+</html>
