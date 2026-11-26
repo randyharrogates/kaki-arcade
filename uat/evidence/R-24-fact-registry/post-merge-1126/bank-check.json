@@ -1,0 +1,11 @@
+{
+  "base": "0e852d47",
+  "reviewCommit": "b0a325f3776545ab033ffbfa367495c65474d4c7",
+  "baseQuestionTree": "6e4e2fd81111fba6776a994bf08d32d117490400",
+  "currentQuestionTree": "6e4e2fd81111fba6776a994bf08d32d117490400",
+  "count": 2734,
+  "categoryFiles": 16,
+  "manifestSha256": "1a58c5be165c4cc283bbeb2f28855f79e951e6863faf184627ffc351f24f81f6",
+  "build": "Rabakz bank built: 2734 question(s) in 16 chunk(s), 74 picture(s), 0 error(s), 37 warning(s)",
+  "generatedAggregateSha256": "49ded74f93c6e20cdad83951ed8756046bcbb6e7b08add5c378923bcdde215dc"
+}

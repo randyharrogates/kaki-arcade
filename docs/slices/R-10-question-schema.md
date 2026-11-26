@@ -330,3 +330,16 @@ None.
   years with the same answer). It is a warning for that reason.
 - The index shape changed in this round but the format number is still 1, since nothing has
   shipped. From the first release on, a change of shape must raise it.
+
+## Post-merge bank review, 26 November 2026
+
+The production build accepted 2,734 questions across 16 categories with 74
+pictures. It reported zero errors and 37 warnings. The R-10 invalid-bank
+evidence includes a 122-character prompt, a 41-character option and an answer
+absent from its options. Each fails with a question ID and its validation rule.
+The validator checks effective source, question type, difficulty, options and keyed
+answer. The R-13 browser evidence shows validated questions displayed on the TV
+and their options on the phones. See `docs/slices/C-111.md` and
+`uat/evidence/R-24-fact-registry/post-merge-1126/bank-check.json`.
+
+Review: clean. The production build and its negative cases cover RZ-022.

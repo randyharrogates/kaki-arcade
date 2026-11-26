@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- The merged Rabakz validator builds the 2,734-question bank. The base source tree and generated bank digest match their baselines (RZ-022/036).
+
 - Wok Kaki awards service points and tips, returns dirty plates for washing and supports counter handoffs. Eight cooks passed through the narrow corridor under opposing inputs (T-19 batch 18, TR-004/008/022/023).
 
 - Rabakz picture questions use credited photographs. The R-13 browser run confirmed that selected pictures loaded before play and credits appeared on reveal (RZ-025).

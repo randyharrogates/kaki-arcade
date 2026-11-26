@@ -215,3 +215,15 @@ No new decision is needed: D-531/D-532 decide the policy changes. Integrator to 
 round 2 diff, move logs, and commit. No additional uncertainty affects this slice.
 
 Review: clean (Claude reviewer, Opus, 2026-11-24, round 2; should-fix A/B/C carried into R-25)
+
+## Post-merge base preservation, 26 November 2026
+
+The fact-graph build on main reproduced the original generated bank hash.
+The 2,734 sorted IDs independently match the manifest and its SHA-256, and
+the Git tree for all source question files is identical to that at the base
+commit. No prompt, option or answer was edited. The build's negative tests
+reject a missing ID, a modified count and a modified manifest digest. The
+standing base-correction policy requires a recorded human decision. The
+R-13 browser captures in `docs/slices/C-111.md` display pictures with the
+same content hashes produced by this build. Evidence is in
+`uat/evidence/R-24-fact-registry/post-merge-1126/bank-check.json`.
