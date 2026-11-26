@@ -33,7 +33,8 @@ window.check=async({count,name})=>{
   const bc=base.getContext('2d');if(!bc)throw Error('No plaque canvas');
   drawPlaque(bc,level,tile,reference.name,PLAQUE_Y-plaque.top,false);
   const baseTexture=Texture.from(base),panel=new Sprite(baseTexture);panel.position.set(rect.x,rect.y);stage.addChild(panel);
-  const highlights=createTargetHighlights(stage,[level],false);
+  // This fixture deliberately draws the word shown when the raw ingredient frame is missing.
+  const highlights=createTargetHighlights(stage,[level],false,(_,index)=>index===tile);
   const view=tabaoRush.publicView(state);
   highlights.update({...view,versus:false,cooks:view.cooks.slice(0,count).map(c=>({...c,targetTile:tile}))},true);
   app.render();

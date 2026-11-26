@@ -334,9 +334,12 @@ export default async function coverage(h) {
     if(pixels&&plaque){
       const hint=r.stationHints.find(mark=>mark.tile===tile&&mark.visible);
       assert.ok(hint,'A focused named station must have a visible hint in this fixture');
+      assert.deepEqual(viewport,{width:1920,height:1080},'Native hint sampling requires the reference viewport');
+      assert.deepEqual(canvas,{x:0,y:0,width:1920,height:1080},'Reference canvas has a one-to-one projection');
       const capture=await h.host.screenshot({type:'png'});
-      const sample=await h.host.evaluate(async({data,hint,scale,font,ink})=>{
+      const sample=await h.host.evaluate(async({data,hint,ring,scale,font,ink})=>{
         const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        if(image.width!==1920 || image.height!==1080)throw Error('Expected a native 1920 by 1080 screenshot');
         const actual=document.createElement('canvas');actual.width=image.width;actual.height=image.height;
         const ctx=actual.getContext('2d');if(!ctx)throw Error('No screenshot context');
         ctx.drawImage(image,0,0);
@@ -352,15 +355,24 @@ export default async function coverage(h) {
         world.drawImage(stencil,hint.x,hint.y,hint.width,hint.height);
         const mask=world.getImageData(0,0,image.width,image.height).data;
         const rgb=[1,3,5].map(i=>parseInt(ink.slice(i,i+2),16));
-        let solid=0,matching=0;
+        let solid=0,matching=0,shifted=0;
         for(let i=0;i<mask.length;i+=4)if((mask[i+3]??0)>=250){
           solid++;
           if(rgb.every((value,c)=>Math.abs((pixels[i+c]??-255)-value)<=25))matching++;
+          if(rgb.every((value,c)=>Math.abs((pixels[i+4*5+c]??-255)-value)<=25))shifted++;
         }
-        return {solid,matching};
-      },{data:capture.toString('base64'),hint,scale,font:'bold '+String(space[21])+'px '+fontStack.body,ink:THEMES['tabao-rush'].panel.ink});
+        const left=Math.max(0,Math.floor(Math.min(hint.x,ring.x))),top=Math.max(0,Math.floor(Math.min(hint.y,ring.y)));
+        const right=Math.min(image.width,Math.ceil(Math.max(hint.x+hint.width,ring.x+ring.width)));
+        const bottom=Math.min(image.height,Math.ceil(Math.max(hint.y+hint.height,ring.y+ring.height)));
+        const crop=document.createElement('canvas');crop.width=(right-left)*3;crop.height=(bottom-top)*3;
+        const enlarged=crop.getContext('2d');if(!enlarged)throw Error('No crop context');
+        enlarged.imageSmoothingEnabled=false;enlarged.drawImage(image,left,top,right-left,bottom-top,0,0,crop.width,crop.height);
+        return {solid,matching,shifted,crop:crop.toDataURL('image/png').split(',')[1]};
+      },{data:capture.toString('base64'),hint,ring,scale,font:'bold '+String(space[21])+'px '+fontStack.body,ink:THEMES['tabao-rush'].panel.ink});
+      assert.ok(sample.crop);await writeFile(join(h.evidence,name+'-3x.png'),Buffer.from(sample.crop,'base64'));
       await check(name+' contextual glyph pixels survive every seat frame',()=>{
-        assert.ok(sample.solid>0 && sample.matching/sample.solid>=.95,JSON.stringify(sample));
+        const {solid,matching,shifted}=sample;
+        assert.ok(solid>=25 && matching/solid>=.95 && shifted/solid<.95,JSON.stringify({solid,matching,shifted}));
       });
     }
   }

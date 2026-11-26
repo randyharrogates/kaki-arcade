@@ -1,3 +1,5 @@
+import { kitchenFit } from '../../games/tabao-rush/host/content-bounds';
+import { TILE, DEPTH, projectX, projectY } from '../../games/tabao-rush/host/model';
 import { duration } from '../../packages/ui/src/motion-tokens';
 import { isDeepStrictEqual } from 'node:util';
 import { waitForRoundEnd } from '../../tools/uat/round-end';
@@ -46,7 +48,7 @@ async function kitchenSigns(host) {
       expected:(state.level.twists ?? []).filter(t=>t.kind==='shared-pantry').flatMap(t=>
         (t.tiles ?? []).map((tile,index)=>({tile,ingredient:index===0?t.ingredient:'plates',stock:index===0?state.pantry?.ingredient:state.pantry?.plates}))),
       pantry:observed.twistSymbols.filter(s=>s.kind==='shared-pantry'),
-      trolleyTile:state.trolley?.tile ?? null,trolley:observed.trolleySymbol,
+      columns:state.level.width,rows:state.level.height,trolleyTile:state.trolley?.tile ?? null,trolley:observed.trolleySymbol,
     };
   });
 }
@@ -734,7 +736,12 @@ export default async function versusUat(h) {
     await h.frameStrip(`tv-${level}-bots-${size===8?'moving-trolley':'two-workers-serving'}`,h.host,{frames:8,everyMs:1000,checkFrame:async()=>{if(size!==8)return;
       const signs=await kitchenSigns(h.host);
       assert.ok(signs.trolley?.visible&&signs.trolley.width>0&&signs.trolley.height>0,'Moving trolley has a visible sign');
-      assert.equal(signs.trolley.tile,signs.trolleyTile,'Trolley sign follows its current tile');
+      const tile=signs.trolleyTile;assert.ok(tile!==null);
+      const fit=kitchenFit(signs.columns,signs.rows);
+      const centreX=projectX(tile%signs.columns+0.5,signs.columns)*fit.scale+fit.x;
+      const centreY=projectY(Math.floor(tile/signs.columns)+0.5,signs.rows)*fit.scale+fit.y;
+      assert.ok(Math.abs(signs.trolley.x+signs.trolley.width/2-centreX)<TILE*fit.scale/8,'Trolley sign remains centred on its column');
+      assert.ok(Math.abs(signs.trolley.y+signs.trolley.height/2-centreY)<TILE*DEPTH*fit.scale/3,'Trolley sign remains on its shelf in the current row');
       trolley.add(signs.trolleyTile);}});
     const result=await finish(h,true);assert.ok(result.completed>0,'Bots must serve dishes while human stays idle');
     if(size===8)assert.ok(trolley.size>1||result.trolleyMoved,'Level 8 trolley moves');
