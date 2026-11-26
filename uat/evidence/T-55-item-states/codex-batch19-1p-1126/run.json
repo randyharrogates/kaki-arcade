@@ -1,0 +1,592 @@
+{
+  "slice": "T-55-item-states",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs T-55-item-states --phones 1 --timeout-min 20 --max-mb 64 --out codex-batch19-1p-1126",
+  "commit": "73a8ec0b1f960707d5a4db62949c40432166e11b",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Item states full page 1",
+      "ms": 518.1549999999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 2",
+      "ms": 124.91929099999925,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 3",
+      "ms": 116.29504199999974,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 4",
+      "ms": 121.73512500000015,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 5",
+      "ms": 120.94716700000026,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 6",
+      "ms": 119.96616699999959,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 7",
+      "ms": 116.57633299999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 8",
+      "ms": 114.03325000000041,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 9",
+      "ms": 115.79633300000023,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 10",
+      "ms": 115.32429199999933,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 11",
+      "ms": 113.68658400000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 12",
+      "ms": 116.64016699999956,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 13",
+      "ms": 116.30391700000018,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 14",
+      "ms": 115.93712499999947,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 15",
+      "ms": 115.45441699999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 16",
+      "ms": 117.56395800000064,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 17",
+      "ms": 118.73133299999972,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states full page 18",
+      "ms": 121.15170800000033,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 1",
+      "ms": 488.33795800000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 2",
+      "ms": 119.16287499999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 3",
+      "ms": 109.03004099999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 4",
+      "ms": 102.5604170000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 5",
+      "ms": 119.55329200000051,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 6",
+      "ms": 116.12558399999944,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 7",
+      "ms": 115.0737079999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 8",
+      "ms": 113.77962500000103,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 9",
+      "ms": 118.32333299999846,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 10",
+      "ms": 112.95741699999962,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 11",
+      "ms": 116.68704100000105,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 12",
+      "ms": 115.72100000000137,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 13",
+      "ms": 116.02774999999929,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 14",
+      "ms": 113.0330410000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 15",
+      "ms": 112.32308300000113,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 16",
+      "ms": 119.28491700000086,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 17",
+      "ms": 113.51974999999948,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Item states half page 18",
+      "ms": 112.59820799999943,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-full-item-states-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-full-item-states-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-full-item-states-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-full-item-states-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-full-item-states-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-full-item-states-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-full-item-states-7.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-full-item-states-8.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-full-item-states-9.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-full-item-states-10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-full-item-states-11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-full-item-states-12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-full-item-states-13.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-full-item-states-14.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-full-item-states-15.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-full-item-states-16.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-full-item-states-17.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-full-item-states-18.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-half-item-states-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-half-item-states-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-half-item-states-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-half-item-states-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-half-item-states-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-half-item-states-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-half-item-states-7.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-half-item-states-8.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-half-item-states-9.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-half-item-states-10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-half-item-states-11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-half-item-states-12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-half-item-states-13.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-half-item-states-14.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-half-item-states-15.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-half-item-states-16.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-half-item-states-17.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-half-item-states-18.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-full-item-states-1.jpg",
+    "02-host-full-item-states-2.jpg",
+    "03-host-full-item-states-3.jpg",
+    "04-host-full-item-states-4.jpg",
+    "05-host-full-item-states-5.jpg",
+    "06-host-full-item-states-6.jpg",
+    "07-host-full-item-states-7.jpg",
+    "08-host-full-item-states-8.jpg",
+    "09-host-full-item-states-9.jpg",
+    "10-host-full-item-states-10.jpg",
+    "11-host-full-item-states-11.jpg",
+    "12-host-full-item-states-12.jpg",
+    "13-host-full-item-states-13.jpg",
+    "14-host-full-item-states-14.jpg",
+    "15-host-full-item-states-15.jpg",
+    "16-host-full-item-states-16.jpg",
+    "17-host-full-item-states-17.jpg",
+    "18-host-full-item-states-18.jpg",
+    "19-host-half-item-states-1.jpg",
+    "20-host-half-item-states-2.jpg",
+    "21-host-half-item-states-3.jpg",
+    "22-host-half-item-states-4.jpg",
+    "23-host-half-item-states-5.jpg",
+    "24-host-half-item-states-6.jpg",
+    "25-host-half-item-states-7.jpg",
+    "26-host-half-item-states-8.jpg",
+    "27-host-half-item-states-9.jpg",
+    "28-host-half-item-states-10.jpg",
+    "29-host-half-item-states-11.jpg",
+    "30-host-half-item-states-12.jpg",
+    "31-host-half-item-states-13.jpg",
+    "32-host-half-item-states-14.jpg",
+    "33-host-half-item-states-15.jpg",
+    "34-host-half-item-states-16.jpg",
+    "35-host-half-item-states-17.jpg",
+    "36-host-half-item-states-18.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-full-item-states-1.jpg",
+      "bytes": 342391
+    },
+    {
+      "file": "02-host-full-item-states-2.jpg",
+      "bytes": 340177
+    },
+    {
+      "file": "03-host-full-item-states-3.jpg",
+      "bytes": 345207
+    },
+    {
+      "file": "04-host-full-item-states-4.jpg",
+      "bytes": 343786
+    },
+    {
+      "file": "05-host-full-item-states-5.jpg",
+      "bytes": 342430
+    },
+    {
+      "file": "06-host-full-item-states-6.jpg",
+      "bytes": 341378
+    },
+    {
+      "file": "07-host-full-item-states-7.jpg",
+      "bytes": 340340
+    },
+    {
+      "file": "08-host-full-item-states-8.jpg",
+      "bytes": 341766
+    },
+    {
+      "file": "09-host-full-item-states-9.jpg",
+      "bytes": 342349
+    },
+    {
+      "file": "10-host-full-item-states-10.jpg",
+      "bytes": 341897
+    },
+    {
+      "file": "11-host-full-item-states-11.jpg",
+      "bytes": 343015
+    },
+    {
+      "file": "12-host-full-item-states-12.jpg",
+      "bytes": 344588
+    },
+    {
+      "file": "13-host-full-item-states-13.jpg",
+      "bytes": 343175
+    },
+    {
+      "file": "14-host-full-item-states-14.jpg",
+      "bytes": 343444
+    },
+    {
+      "file": "15-host-full-item-states-15.jpg",
+      "bytes": 343682
+    },
+    {
+      "file": "16-host-full-item-states-16.jpg",
+      "bytes": 344741
+    },
+    {
+      "file": "17-host-full-item-states-17.jpg",
+      "bytes": 345319
+    },
+    {
+      "file": "18-host-full-item-states-18.jpg",
+      "bytes": 333087
+    },
+    {
+      "file": "19-host-half-item-states-1.jpg",
+      "bytes": 175822
+    },
+    {
+      "file": "20-host-half-item-states-2.jpg",
+      "bytes": 174929
+    },
+    {
+      "file": "21-host-half-item-states-3.jpg",
+      "bytes": 177038
+    },
+    {
+      "file": "22-host-half-item-states-4.jpg",
+      "bytes": 176639
+    },
+    {
+      "file": "23-host-half-item-states-5.jpg",
+      "bytes": 175713
+    },
+    {
+      "file": "24-host-half-item-states-6.jpg",
+      "bytes": 175721
+    },
+    {
+      "file": "25-host-half-item-states-7.jpg",
+      "bytes": 175052
+    },
+    {
+      "file": "26-host-half-item-states-8.jpg",
+      "bytes": 175720
+    },
+    {
+      "file": "27-host-half-item-states-9.jpg",
+      "bytes": 176317
+    },
+    {
+      "file": "28-host-half-item-states-10.jpg",
+      "bytes": 175696
+    },
+    {
+      "file": "29-host-half-item-states-11.jpg",
+      "bytes": 176206
+    },
+    {
+      "file": "30-host-half-item-states-12.jpg",
+      "bytes": 177020
+    },
+    {
+      "file": "31-host-half-item-states-13.jpg",
+      "bytes": 176169
+    },
+    {
+      "file": "32-host-half-item-states-14.jpg",
+      "bytes": 176460
+    },
+    {
+      "file": "33-host-half-item-states-15.jpg",
+      "bytes": 176416
+    },
+    {
+      "file": "34-host-half-item-states-16.jpg",
+      "bytes": 177072
+    },
+    {
+      "file": "35-host-half-item-states-17.jpg",
+      "bytes": 177323
+    },
+    {
+      "file": "36-host-half-item-states-18.jpg",
+      "bytes": 171280
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 5381
+    },
+    {
+      "file": "item-states.json",
+      "bytes": 240954
+    },
+    {
+      "file": "run.json",
+      "bytes": 13405
+    }
+  ],
+  "totalBytes": 9589142,
+  "maxBytes": 67108864
+}
