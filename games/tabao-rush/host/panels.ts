@@ -6,6 +6,7 @@ import { createTargetHighlights } from './target-highlight';
 import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
 import { stationLabel } from '../src/rules/route';
+import { trolleyFrame, trolleyPlaqueOffset } from './trolley-sprite';
 import { createStationGlows } from './station-glow';
 import { heldBadgeY } from './cook-drawing';
 import { stationLayers } from './station-art';
@@ -199,10 +200,17 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let currentHeldTops:readonly number[]|undefined;
   let bounds=levelBox(1,1),band=-Infinity;
   let level:View['level']|undefined;
+  const cart = trolleyFrame(assets);
   const trolleyPlaques=new Map<number,ReturnType<typeof raster>>();
   for(const candidateLevel of levels) for(const twist of candidateLevel.twists ?? []) if(twist.kind==='moving-trolley') for(const tile of twist.path ?? []) {
     if(trolleyPlaques.has(tile))continue;
-    const plaque=raster(STATION_WIDTH,TILE*DEPTH);sizePlaqueRaster(plaque,candidateLevel,tile,'Trolley',versusPrepared);drawPlaque(plaque.ctx,candidateLevel,tile,'Trolley',PLAQUE_Y,versusPrepared);plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
+    const plaque=raster(STATION_WIDTH,TILE*DEPTH);sizePlaqueRaster(plaque,candidateLevel,tile,'Trolley',versusPrepared);drawPlaque(plaque.ctx,candidateLevel,tile,'Trolley',PLAQUE_Y,versusPrepared);
+    if (cart) {
+      const fit = kitchenFit(candidateLevel.width, candidateLevel.height, versusPrepared).scale;
+      const top = PLAQUE_Y + plaqueNameLayout(candidateLevel, tile, 'Trolley', fit).top;
+      plaque.sprite.pivot.y -= trolleyPlaqueOffset(cart.frame, top);
+    }
+    plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
   }
   const trolleyPlaque=raster(STATION_WIDTH,PLAQUE_HEIGHT);
   stage.addChild(trolleyPlaque.sprite);trolleyPlaque.sprite.visible=false;

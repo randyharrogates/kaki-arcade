@@ -372,6 +372,49 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   expect(labels.every(n=>!n.visible)).toBe(true);
   screen?.destroy();
 });
+it.each([1,2])('TR-050 moves the cart and its readable plaque together with clear wheels at divisor %i', async divisor => {
+  const manifest = JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json', import.meta.url),'utf8')) as AssetManifest;
+  const frame = required(manifest.atlases.find(a => a.frames['station-trolley'])?.frames['station-trolley']);
+  const {Texture} = await import('pixi.js');
+  const texture = new Texture();
+  assetConfig.override = { frames: new Map([['station-trolley',{frame, texture, divisor}]]), animations: new Map(), portraits: new Map(), divisor, destroy(){} };
+  const ctx = new Proxy({measureText:() => ({width:34}), ...imageReadback, createLinearGradient:() => ({addColorStop(){}})},
+    {get:(target,key) => key in target ? target[key as keyof typeof target] : () => {}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[], ready:Promise.resolve()}, createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));
+  vi.spyOn(performance,'now').mockReturnValue(0);
+  let render:FrameRequestCallback = () => {};
+  vi.stubGlobal('requestAnimationFrame',(fn:FrameRequestCallback)=>{render=fn;return 1;});
+  vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {LEVELS} = await import('../src/levels/catalogue');
+  const {createScreen} = await import('./screen');
+  const {kitchenFit} = await import('./content-bounds');
+  const {plaqueNameLayout} = await import('./text');
+  const {PLAQUE_Y} = await import('./plaque-layout');
+  for (const level of LEVELS.filter(level => level.twists.some(t => t.kind === 'moving-trolley'))) {
+    const path = level.twists.find(t => t.kind === 'moving-trolley')?.path;
+    if (!path) throw Error('Trolley path required');
+    const state = required(loadLevel(level,808,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state);
+    const view = {...tabaoRush.publicView(state) as View,phase:'play' as const,roundLevelId:level.id};
+    const root = {append(){},dataset:{},style:{}} as unknown as HTMLElement;
+    const screen = required(await createScreen(root,{view,width:1920,height:1080,detail:divisor===1?'full':'half'},()=>false));
+    const stage = apps.stages.at(-1)?.children[1] as unknown as {children:Pixi.Sprite[]};
+    const fit = kitchenFit(level.width,level.height).scale;
+    for (const [index,tile] of path.entries()) {
+      screen.update({view:{...view,trolley:{index,tile}},width:1920,height:1080});
+      render(performance.now()); // Sample the move immediately, including its first display frame.
+      const body = required(stage.children.find(child=>child.visible && child.texture===texture));
+      const plaque = required(stage.children.find(child=>child.visible && child.zIndex===30000));
+      const top = plaque.y - plaque.pivot.y + PLAQUE_Y + plaqueNameLayout(view.level,tile,'Trolley',fit).top;
+      expect(body.x).toBeCloseTo(projectX(tile%level.width+0.5,level.width)+frame.trim[0]-frame.anchor[0]);
+      expect(body.y).toBeCloseTo(projectY(Math.floor(tile/level.width)+0.5,level.height)+frame.trim[1]-frame.anchor[1]);
+      expect(plaque.x).toBe(projectX(tile%level.width,level.width));
+      expect(top - (body.y+frame.rect[3])).toBeCloseTo(8);
+    }
+    screen.destroy();
+  }
+});
+
 it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on remount and trolley is announced', async () => {
   const words: string[] = [];
   const ctx = new Proxy({ fillText: (word: string) => words.push(word), measureText: () => ({width:0}), ...imageReadback,createLinearGradient: () => ({addColorStop(){}}) }, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
