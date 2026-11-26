@@ -1,0 +1,348 @@
+# HANDOFF.md — Kaki Arcade v1, Claude → Codex (2026-11-26)
+
+This file hands the rest of v1 from Claude (integrator) to Codex. It records where the repo stands,
+what is done, what is left, how to run everything, and the traps that cost time before.
+`docs/HANDOFF.md` is the original planning handoff from 2026-11-16. Leave it alone. This file is
+the live one.
+
+Read this first, then `CLAUDE.md` (rules 1–13), `AGENTS.md`, `docs/WORKFLOW.md`, `docs/UAT.md`,
+`docs/PERFORMANCE.md`, and the last 60 entries of `docs/DECISIONS.md`.
+
+---
+
+## 1. State of the repo right now
+
+| Item | State |
+|---|---|
+| Branch | `main` only. HEAD `101135127` ("Merge branch 'issue/R-24-fact-graph' … D-550") |
+| Worktrees | None besides the main checkout. `../kaki-arcade-wt/` holds only `_briefs/` (old Codex briefs and notes) |
+| Remote | `origin` = private GitHub repo. **Main has never been pushed and must not be (D-033).** Two stale remote branches (`origin/issue/C-21-late-joiner-team`, `origin/issue/T-19-ready-first-tap`) are left over from the cloud-verify pilot. Ignore them. |
+| Uncommitted | Only untracked `uat/evidence/*/batch*` folders from UAT batches 2–18. They are evidence. Do not delete them. Commit the ones a tracker row cites. |
+| Hold flags | `/tmp/claude-502-hold` and `/tmp/claude-502-batch-stop` exist. Claude's old gate scripts stop while they exist. You are not using those scripts, so the flags do not matter to you. Delete both if you ever reuse the scratchpad gates. |
+| Background jobs | None. Claude's cron loop is cancelled and every verify, UAT and Codex run is stopped. |
+| `trace_check` | Passes: 170 requirements; 94 done, 20 merged/UAT pending, 48 in progress, 6 not started, 1 partial, 1 later |
+| Backups (`/tmp`) | `claude-502-R-24-backup.bundle` (2.1 GB, fact graph pre-merge), `claude-502-T-10-tutorial.bundle`, `claude-502-C-76-host-heap-growth.bundle`, `claude-502-S-03-stress-page.bundle` (needed for S-03b, the real-TV stress page). Restore with `git fetch <bundle> <branch>:<branch>`. They are in `/tmp`, so a reboot wipes them. |
+
+### What landed in the last session (newest first)
+
+| Commit | What |
+|---|---|
+| `101135127` | Merge of the Rabakz fact graph (R-24–R-30, RZ-027/028/029/036). Its decisions were renumbered D-500–D-524 → **D-525–D-549**. D-550 records Randy's merge order. |
+| `8bdc5d8f6` | Docs: D-509 (versus pop-up uses the chip's scale), D-510 (restoration halo), D-511 (order-card icon layout), batch 17 cosmetic list |
+| `63168d180` | integrator-fix: the extinguisher placement test stub gets `getImageData` (T-48's halo needs it) |
+| `14ca53c6b` | T-49 order-card route polish (D-511) |
+| T-48 merge | Restored-ink halo on labels (D-510) |
+| T-47 merge | D-480 tests the station with the most band ink (D-508); versus score chip/results agree |
+| X-41, X-40 merges | Versus acceptance brackets only on reachable stations (D-507); TR-033 bracket sampler fix |
+| `cb067e158` | X-13's final-view expiry note made a soft check (D-466 order) |
+
+---
+
+## 2. Binding rules (short form — full text in CLAUDE.md)
+
+**Human gates. Stop and ask Randy:**
+- anything that costs money, publishes, deploys, or touches DNS or Cloudflare;
+- pushing `main`, or making the repo public;
+- editing `docs/PRD.md`, `docs/DESIGN.md` §1–4, any budget in `docs/PERFORMANCE.md`, or the rules in `docs/games/*.md`;
+- downloads from the internet;
+- stopping Randy's own `pnpm dev`.
+
+Never add GitHub Actions.
+
+**Rule 10. Every other choice:** decide by your own recommendation. Log it in `docs/DECISIONS.md`
+with the options and the reason, then carry on. A design or graphics choice also needs an option
+board (rule 5) with real rendered options, a golden-ratio variant, and each option's cost against
+PERFORMANCE.md. The next free decision number is **D-551**. Open questions go to
+`docs/OPEN-QUESTIONS.md` (next free number **OQ-079**).
+
+**Role change for this handoff.** Codex is now the lead as well as the builder. The AGENTS.md
+ban on editing the shared trackers (`TRACEABILITY.md`, `STATUS.md`, `CHANGELOG.md`, backlog,
+DECISIONS, OPEN-QUESTIONS) is lifted for you, because someone has to close rows. The bans on the
+Randy-owned files above still apply.
+
+**Never loosen anything.** No threshold, tolerance, floor, control, assertion or perf budget is
+ever relaxed to make a check pass. Fix the cause. Earlier layout rounds tried to loosen things:
+they merged floors, turned gap checks into overlap checks, deleted DOM checks and squeezed text to
+fit. All were rejected.
+
+**A row is `done` only with all four:**
+1. code paths;
+2. an automated test;
+3. UAT evidence whose stills you have **opened and looked at** (rule 4);
+4. a slice note containing a `Review: clean` line.
+
+`trace_check.py` refuses a newly done row without the `Review: clean` line.
+
+**Batch UAT on main (rule 13, D-318/D-475):**
+- no UAT on issue branches; `pnpm uat` refuses a worktree without `--branch-ok "<reason>"`;
+- reviewed issues merge **together**, then one UAT batch runs on main;
+- a non-merge code commit on main needs `integrator-fix: <reason>` in its message (the commit-msg hook in `tools/git-hooks` enforces this).
+
+**Tests once per layer (rule 11):**
+- **Builder:** tests for changed files and their importers, `tsc -b`, ESLint on changed files, and the design lint.
+- **Reviewer:** at most one targeted test file.
+- **Merge batch:** one full `pnpm verify` on main.
+
+**Design rules** (DESIGN.md, binding):
+- Spacing only from 5 · 8 · 13 · 21 · 34 · 55 · 89 px.
+- Splits are 1.618 : 1.
+- No flat backgrounds: one subtle treatment per surface.
+- Motion: ease-out entrances, no overshoot, track 1:1 while held, respect `prefers-reduced-motion`.
+- Tokens come from `packages/ui` only.
+- **D-355, the phone is a controller:** selections happen on the TV with stick or D-pad plus ○/✕. The only phone-side choices are Rabakz answers and the Ali Bomb grid.
+
+**Architecture:**
+- The host is authoritative.
+- `step(state, inputs, dt)` is pure: no DOM, timers or `Math.random`.
+- No game code in `packages/platform`, `packages/netcode` or `packages/controller-kit`.
+- Secrets never appear in `publicView`.
+- Nothing loads during play.
+
+**Commits:** Conventional Commits that name the requirement IDs. British English in docs and UI copy.
+
+---
+
+## 3. How to run things
+
+```sh
+pnpm install --offline            # new worktree; tools/agents/worktree.sh does NOT install
+pnpm dev                          # host + controller + pairing server; KAKI_HOST=<LAN IP> for real phones
+pnpm verify                       # full check (~25–40 min). Run once per merge batch, on a quiet machine
+python3 tools/trace_check.py      # tracker vs PRD
+tools/agents/worktree.sh <ID> <slug>   # issue worktree + ports
+tools/agents/memcheck.sh <agent|uat|render|perf>   # run before any heavy job
+```
+
+### UAT (one at a time, on main)
+
+Run `node tools/uat/run.mjs <slice> --phones N --timeout-min T --max-mb M --out <name>`
+(`pnpm uat -- <slice> …` is the same thing). Evidence goes to `uat/evidence/<slice>/<out>/`:
+`run.json` (steps, softFailures, independentFailures), `REPORT.md`, stills and frame strips. A run
+ending `completed-awaiting-visual-review` passed its automated steps. **It is not done until you
+have opened the stills.**
+
+Settings for the slices still in play:
+
+| Slice | Phones | --timeout-min | --max-mb | Extra |
+|---|---|---|---|---|
+| T-09 | 4 | 20 | 32 | |
+| T-10-tutorial | 3 | 30 | 48 | |
+| C-29d-production-chip | 3 | 60 | 32 | `--production --frames` |
+| X-13-wok-kaki-versus | 8 | 50 | 64 (128 with `--frames`) | |
+| T-19-wok-coverage | 8 | 90 | 192 | |
+| X-11 | 8 | 25 | 64 | |
+| X-12 | 8 | 20 | 32 | |
+
+For any other slice, take the phone count and flags from the slice's own asserts in `uat/slices/<slice>.mjs`, not from old evidence.
+
+### Perf
+
+- `pnpm perf`: PERF-040 seeded-bot simulation. Needs a **quiet** machine (load < 8) and at least 10,000 samples.
+- `pnpm perf -- <scenario> --phones 8 --build production --host-browser chrome`: the PERF-001 milestone run. It is assessed only when macOS reports every display at 59.94–60.06 Hz at the start and end. This Mac reports no fixed rate (OQ-074), so close the lid and use an external 60 Hz display or the TV.
+- `pnpm perf -- controller`: PERF-020 cold start.
+
+### Hard-won pitfalls
+
+Each of these broke a run before.
+
+**Concurrency**
+- **One UAT at a time.** Two runs kill the second run's pairing server.
+- No DOM tests and no verify beside a UAT: they slow the game clock and fail its ≥0.95 real-time check.
+- Never merge while a verify runs.
+- Before an 8-phone slice, wait until macOS memory pressure has been at level 1 for 5 minutes (`memory_pressure`).
+
+**Running tests**
+- Vitest: `VITEST_MAX_WORKERS=2`, always with an **explicit file list**. An empty `$(ls glob)` list runs the whole suite. Build the list first and refuse an empty one.
+- Never pipe a test run through `| grep` before checking its exit code. Log to a file and check `exit=$?`. C-95 merged on a hidden failure this way.
+- macOS here has no `timeout` command. A wrapped command exits 127 and looks like a silent pass.
+- Run `tsc -b tsconfig.build.json` as well as root `tsc -b` at every merge. The root build missed errors that broke `pnpm typecheck`.
+
+**Browser and DOM tests**
+- `*.dom.test.ts` files run real Chromium. In the Codex sandbox, Chromium crashes and the crash reports flood the CPU, so run them outside the sandbox.
+- **Headless Chromium draws WebGL on the CPU (SwiftShader)** unless given `--use-angle=metal`. The UAT runner already passes it (D-501). Check `hostWebglRenderer` in run.json before blaming the app for slow frames.
+- In DOM tests, read Vite lib-build output with `(Array.isArray(bundle) ? bundle[0] : bundle) as {output:{type:string;code:string}[]}`.
+- DOM tests write evidence only with `KAKI_WRITE_EVIDENCE=1` (and `KAKI_EVIDENCE_DIR` in restoration-outline.dom.test.ts). Console logs may be swallowed, so write JSON instead.
+- Canvas stubs in `games/tabao-rush/host/*.test.ts` need `...imageReadback` (getImageData/createImageData). D-510's halo reads pixels at preparation time.
+
+**Merging and git**
+- Before deleting "added" code at merge, run `git show <merge-base>:<file> | grep` to check it isn't already on main. The T-44 close deleted D-491's rule this way.
+- When DOM text or classes change, grep `apps/ games/ uat/ tools/` for consumers.
+- Back up a file to `/tmp` before a trial edit. A `git checkout` once wiped uncommitted work.
+- Before `git worktree remove --force`, copy untracked `uat/evidence`.
+
+**Processes and disk**
+- Kill only by an explicit, inspected PID list. `pkill -f` once matched a shared shell line and killed a queued UAT.
+- Disk runs near full. Keep at least 3 GB free before a gate.
+- `$TMPDIR/node-compile-cache` grows about 2 GB from worktrees. Trim files older than 6 h.
+- A stale `pnpm dev` on a vanished LAN IP filled every local port (X-27 now makes dev.mjs exit).
+- Blender renders run outside the Codex sandbox. They cannot pass memcheck inside it, and the 300 s render timeout keeps counting through a pause.
+
+---
+
+## 4. Audit — what is done
+
+Source: `docs/TRACEABILITY.md` at `101135127`.
+
+| Area | Done | Other |
+|---|---|---|
+| Ali Bomb (memory poker) | **21 / 21** | Complete |
+| Platform (rooms, picker, interface) | 21 / 24 | 2 in progress, 1 UAT pending |
+| Rabakz (trivia) | 24 / 33 | 8 in progress (fact-graph rows, bank screening, readability, sound), 1 UAT pending |
+| Wok Kaki (co-op cooking + versus) | 17 / 38 | 13 UAT pending, 7 in progress, 1 partial |
+| Controller kit | 1 / 9 | 4 UAT pending, 4 in progress |
+| Networking | 1 / 7 | 4 in progress, 1 not started (HTTPS), 1 later |
+| Data / privacy | 3 / 5 | 2 in progress |
+| Public release | 2 / 6 | deploy rows not started (human gate) |
+| Performance budgets | 4 / 12 | 6 in progress, 1 not started, 1 UAT pending |
+| Quality (NFR) | 0 / 6 | all in progress (whole-project rows; close last) |
+| Non-negotiables | 0 / 9 | 7 in progress, 2 not started (whole-project rows; close last) |
+
+### What works today, end to end, in a browser
+
+**All three games:**
+- **Ali Bomb:** done.
+- **Rabakz:** 2,734-question bank, teams, timing, results.
+- **Wok Kaki:**
+  - tutorial;
+  - 8 co-op levels with level select and stars;
+  - versus in 3 arenas;
+  - bots filling a short-handed crew;
+  - throws on arcs, fires and the extinguisher, dirty plates;
+  - Blender-baked levels and cooks;
+  - sound and music.
+
+**The console:**
+- QR join;
+- lobby;
+- picker on the TV (D-355);
+- rejoin to the same seat;
+- room-code chip;
+- results;
+- keyboard or pad as an extra controller.
+
+**Last automated proof on main** (batch 18, at `8bdc5d8f6`, the code before the fact-graph merge):
+T-10, C-29d, X-13 and T-19 all `completed-awaiting-visual-review` with no step, soft or
+independent failures:
+- `uat/evidence/T-10-tutorial/batch18-3p-1126/`
+- `uat/evidence/C-29d-production-chip/batch18-3p-1126/`
+- `uat/evidence/X-13-wok-kaki-versus/batch18-8p-1126/`
+- `uat/evidence/T-19-wok-coverage/batch18-8p-1126/` (278/278 steps)
+
+Every other browser slice passed in batches 3–16 (see the STATUS.md "Known gaps" log and
+`../kaki-arcade-wt/_briefs/batch-uat-notes.md`). The 30-minute soak passed PERF-030 (soak30q).
+
+---
+
+## 5. Audit — what is left, in order
+
+### P0 — close the batch that is already run (no new code)
+
+1. **Look at batch 18's stills** (rule 4).
+   - X-13 was only partly reviewed, and T-19's 278-step stills are unreviewed.
+   - Check what batches 15–17 flagged:
+     - TR-033 brackets on all four arms, and only on reachable stations in versus (D-507);
+     - D-480/D-486 restored ink and halo on labels (D-510);
+     - the versus chip matching the results (D-509);
+     - order-card icons (D-511);
+     - fires out after the extinguisher;
+     - no ghost order card over the HUD at 1280.
+   - Record what you saw, still by still, in `../kaki-arcade-wt/_briefs/batch-uat-notes.md` or a new `docs/slices/batch18-review.md`.
+2. **Re-run one quick slice on HEAD** to prove the fact-graph merge broke nothing visible: R-19 or X-12, and C-29d (3 phones, production).
+   - Before it, run one full `pnpm verify` on main at `101135127`. This is the merge batch's single full check; the fact-graph merge has not had one on main.
+3. **Reconcile the trackers.** For each of the 20 `merged, UAT pending` rows:
+   - find the batch that passed it, and check its stills were seen;
+   - check that its slice notes have `Review: clean`.
+   
+   If both hold, move the row to `done` with the evidence path. If not, write down what is missing.
+
+   Rows involved:
+   - **Wok Kaki:** TR-009, TR-010, TR-021, TR-032, TR-033, TR-034, TR-035, TR-036, TR-042, TR-050, TR-054, TR-057, TR-063
+   - **Controller:** CTRL-001, CTRL-002, CTRL-007, CTRL-009
+   - **Platform:** PLAT-034 (its T-30–T-32 notes lack `Review: clean`, and it needs the C-29 console perf run)
+   - **Perf:** PERF-023
+   - **Rabakz:** RZ-025
+
+   Update `docs/STATUS.md` and `CHANGELOG.md` for batches 17 and 18 in the same commit. They have not been written yet.
+
+### P1 — cosmetic list from batch 17 (D-509–D-511 entry in DECISIONS)
+
+These are small layout faults Claude saw in stills. None blocks a row. Fix each in one issue
+round with a Node or DOM test, without loosening any check:
+1. The trolley notice wraps badly.
+2. The results line ends with a hanging "·" separator.
+3. HUD chips are too tight (spacing tokens).
+4. The level or cook picker label wraps.
+5. A bot's number changes after a late watcher joins (should stay stable).
+6. Strip 113: the trolley is drawn wrong in that frame. Find it in T-19 batch 17/18 strips.
+
+The older polish items in STATUS.md "Known gaps" (Ali Bomb markers OQ-043, Rabakz reveal label
+R-19, A-02b knife and extinguisher facing) are lower priority.
+
+### P2 — performance (needs a quiet machine; some need Randy's hardware)
+
+| Budget | State | What to do |
+|---|---|---|
+| PERF-040 game step ≤ 3.34 ms | Never assessed quiet (F-10 ran at load 20) | Bare `pnpm perf` at load < 8. It must say pass with ≥ 10,000 samples per game |
+| PERF-001 frame p95 ≤ 16.7 ms | Not assessed. Diagnostic runs show p95 ~18.0 ms on Wok Kaki and Ali Bomb (dev and production) | Needs a 60 Hz display (OQ-074, Randy). If a valid run still fails, profile the round-end frame (C-110) and fix the cause |
+| Tutorial perf (TR-055) | Diagnostic only (p95 18.2, 1,199 frames) | Rerun under the PERF-001 conditions |
+| PERF-012, PERF-020, PERF-021 | In progress | PERF-020 passes emulated (174 ms, 165 KB). Real mid-range phone needed |
+| PERF-022 TV shell ≤ 1.5 MB | 1,494,443 B, about 5.5 KB headroom | Any shell change must free bytes first |
+| PERF-002 TV-class device, PERF-011 relay | Need the TCL TV and a Cloudflare TURN account | Human gate |
+
+### P3 — needs Randy, his devices or money (do not do these alone)
+
+- **Real devices:**
+  - K-07: real iPhone and Android, tilt and shake over HTTPS (OQ-064);
+  - S-03b: real-TV stress page (bundle in `/tmp`);
+  - S-05;
+  - X-09: TV at 3 m, autoplay, pad;
+  - REL-005: TCL Q65 browser.
+- **Deploy:**
+  - REL-001: Cloudflare under the leeseidon.com subdomain;
+  - NET-006: HTTPS;
+  - pairing server on the edge and a real TURN relay (C-02, OQ-030).
+
+  All are rule 9 gates.
+- **Rabakz:**
+  - the first AI-written batch waits for Randy's seeded sample (D-539, `.claude/commands/rabakz-write.md`);
+  - the Singapore pack spot-check (R-12, R-14).
+
+### P4 — open questions waiting on Randy (do not decide these)
+
+- **Randy-owned:**
+  - OQ-071: Wok Kaki star crew factors (TR-006 stays `partial` until answered);
+  - OQ-077: may a cook leave its stick line just before a bump? (TR-022, DESIGN §3);
+  - OQ-078: a Rabakz "report this question" control;
+  - OQ-076: the chosen lettering (DM Serif Display) never ships;
+  - OQ-074: 60 Hz display for PERF-001.
+- **Older:** OQ-006, 029, 030, 031, 032, 036, 037, 041, 042, 043, 044, 045, 050, 051, 054, 055, 056, 064, 073.
+
+  Rule 10 lets you close any that are not Randy-owned by your own recommendation, logged. Leave product rules and anything in PRD, DESIGN §1–4 or games/*.md to Randy.
+
+### Last — whole-project rows
+
+NN-1 to NN-9 and NFR-* close only when everything above is done. NN-3 (no lag) depends on
+PERF-001, PERF-002 and PERF-010/011. NN-9 is "built by Claude"; ask Randy how to record it now that
+Codex finishes the work.
+
+---
+
+## 6. Where to look
+
+| Need | File |
+|---|---|
+| Requirement → status → code → tests → evidence | `docs/TRACEABILITY.md` |
+| What works, perf numbers, known gaps (long log) | `docs/STATUS.md` |
+| Every decision (append only, next D-551) | `docs/DECISIONS.md` |
+| Recent decisions to know | D-486 (restored-ink check), D-501 (Metal WebGL in UAT), D-507 (versus brackets: own kitchen + centre), D-508 (D-480 station choice), D-509 (versus pop-up = chip delta), D-510 (halo = round dilation of in-band ink, radius `space[8]/2`, built at preparation in `games/tabao-rush/host/restore-halo.ts`), D-511 (route layout preference order; main's pinned layouts in `games/tabao-rush/host/route-main.fixture.json`), D-525–D-549 (fact graph), D-550 (merge) |
+| Design boards for D-510 / D-511 | Artifact boards linked in those DECISIONS entries |
+| Slice notes with review results | `docs/slices/` |
+| Batch run log and per-slice watch-list | `../kaki-arcade-wt/_briefs/batch-uat-notes.md`, `batch-triage.md` |
+| Old Codex briefs (style reference) | `../kaki-arcade-wt/_briefs/*.md` |
+| Backlog issues per track | `docs/backlog/*.md` |
+| UAT slice scripts | `uat/slices/*.mjs` (69 slices); runner `tools/uat/run.mjs` |
+| Game rules (Randy-owned) | `docs/games/tabao-rush.md` (Wok Kaki), `peek-poker.md` (Ali Bomb), `rabakz.md` |
+
+**Definition of v1 finished:** every MUST row in TRACEABILITY is `done` (or `later` by Randy's
+decision), `pnpm verify` and `trace_check` pass on main, PERF-001 and PERF-040 pass under their
+stated conditions, and every game is playable end to end with the finished Blender art.
