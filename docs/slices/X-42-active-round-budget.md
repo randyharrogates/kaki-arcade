@@ -16,3 +16,5 @@ The script retains the picker and Results screenshots, score text, bot rows and 
 Integrator to run the existing C-29d production slice on main, inspect the picker and natural Results captures, confirm the positive score, and review the 1920 request log through Results.
 
 Review: clean. Independent reviewer verified production picker actions, ready bot rows, natural Results score, viewports and continuous request observation across all four pages.
+
+Main acceptance passed for PERF-023. The largest Wok Kaki level was 7,390,558 bytes gzip. The scored 1080p round produced zero app requests across four pages during 219.630 seconds, including tutorial, play and Results. The near-end still and the subsequent Results DOM score both read 988. The second 720p transition produced zero requests over 13.136 seconds. The later Rabakz clock timeout is tracked by X-47. Both reviewers inspected the images. Evidence is in `uat/evidence/C-29d-production-chip/codex-batch19-3p-1126/`.

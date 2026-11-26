@@ -1,0 +1,17 @@
+{
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "humans": 3,
+  "botRows": [
+    "4\nBot 4 · Makcik · ✓ Ready",
+    "5\nBot 5 · Bun · ✓ Ready",
+    "6\nBot 6 · Specs · ✓ Ready",
+    "7\nBot 7 · Turban · ✓ Ready",
+    "8\nBot 8 · Songkok · ✓ Ready"
+  ],
+  "scoreText": "988 points",
+  "score": 988,
+  "requests": "perf023-requests-1920.json"
+}
