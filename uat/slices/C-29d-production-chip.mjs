@@ -278,17 +278,25 @@ export default async function productionChip(h) {
               await budgetStep(h, 'production round clock is running', () => assertClockRunning(h.host, 'PERF-023'), 15000);
               const results = h.host.locator(activeResults);
               const prepared = h.host.locator('[data-prepared] main[aria-label="Results"]');
-              let capturedEnd = false;
+              const foregroundKitchen = () => h.host.evaluate(selector =>
+                !document.querySelector(selector)
+                && document.querySelector('canvas[aria-label="Wok Kaki kitchen"]:not([inert], [inert] *)')?.checkVisibility() === true,
+              activeResults);
+              let attemptedEndShot = false;
               await h.until(async () => {
                 if (await results.isVisible()) return true;
-                if (!capturedEnd && await prepared.isVisible()) {
-                  await h.shot('production-round-end-1920');
-                  capturedEnd = true;
+                if (!attemptedEndShot && await prepared.isVisible()) {
+                  attemptedEndShot = true;
+                  await h.check('PERF-023 near-end still shows the foreground kitchen throughout capture', async () => {
+                    assert.ok(await foregroundKitchen(), 'Kitchen active before the near-end still');
+                    await h.shot('production-round-end-1920', h.host, undefined, false);
+                    assert.ok(await foregroundKitchen(), 'Kitchen active after the near-end still');
+                  });
                 }
                 return false;
               }, { label: 'PERF-023 full production round ends', stepMs: 1000, timeoutMs: 900000 });
               const wallMs = Date.now() - startedAt;
-              await h.check('PERF-023 near-end kitchen captured', () => { assert.ok(capturedEnd); });
+              await h.check('PERF-023 near-end capture window observed', () => { assert.ok(attemptedEndShot); });
               const scoreLabel = results.locator('.winner-score .coop-score-phrase').first();
               await scoreLabel.waitFor();
               const scoreText = await scoreLabel.innerText();

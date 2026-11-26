@@ -24,6 +24,10 @@ inert attribute. Its request observer now treats a prepared or outgoing
 Results layer under an inert ancestor as part of play. The runner keeps the
 near-end still, awaits active Results within the original natural-round budget,
 reads the positive score there and captures it before ending request observation.
+The near-end still uses immediate capture. A visible, active kitchen canvas and
+the absence of active Results must hold on both sides of the screenshot. A missed
+window, screenshot failure or transition during capture records a soft failure
+and the runner continues collecting the score, Results screenshot and requests.
 
 The three targeted native test files passed (153 tests total), along with the
 TypeScript build, changed-file ESLint and design lint.
