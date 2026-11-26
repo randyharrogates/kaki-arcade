@@ -7,7 +7,13 @@ Follow the startup and role instructions in `AGENTS.md`.
 
 ---
 
-## 1. State of the repo right now
+## Codex integration update · 26 November
+
+Codex leads local integration under Randy’s handoff. The fact-graph baseline passed full verification, followed by the three-phone R-19 and production C-29d runs. Codex inspected all 26 R-19 images and 44 C-29d images. C-29d’s final-labelled Rabakz capture showed the question-five scoreboard. X-44 adds distinct coverage of the scoreboard, final round and podium.
+
+A-17, T-50 through T-55 and X-42 through X-44 are integrated locally. The three-game eight-player simulation assessment passed. See `docs/STATUS.md`, `docs/TRACEABILITY.md` and the slice notes for current acceptance status.
+
+## 1. Repository snapshot when Claude handed off
 
 | Item | State |
 |---|---|
@@ -243,7 +249,7 @@ Every other browser slice passed in batches 3–16 (see the STATUS.md "Known gap
      - no ghost order card over the HUD at 1280.
    - Record what you saw, still by still, in `../kaki-arcade-wt/_briefs/batch-uat-notes.md` or a new `docs/slices/batch18-review.md`.
 2. **Re-run one quick slice on HEAD** to prove the fact-graph merge broke nothing visible: R-19 or X-12, and C-29d (3 phones, production).
-   - Before it, run one full `pnpm verify` on main at `101135127`. This is the merge batch's single full check; the fact-graph merge has not had one on main.
+   - Before it, run one full `pnpm verify` on main at `101135127`. Codex completed this full check on the same application code. See `uat/evidence/R-19-rabakz-phone-polish/codex-baseline-3p-1126/baseline-verify.txt`.
 3. **Reconcile the trackers.** For each of the 20 `merged, UAT pending` rows:
    - find the batch that passed it, and check its stills were seen;
    - check that its slice notes have `Review: clean`.

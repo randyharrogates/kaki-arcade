@@ -64,8 +64,8 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-51 | Preserve each bot’s badge when a watcher claims its former seat | TR-053, TR-056 | X-13 | — | merged, UAT pending |
 | T-52 | Fit HUD feedback, picker text, results and two-row recipes with the approved fonts | TR-005, TR-032, TR-050, TR-064, PLAT-025, NFR-A11Y | A-17 | — | merged, UAT pending |
 | T-53 | Verify the live kitchen and camera at both TV sizes on the remaining layouts | TR-057 | X-13 | — | merged, UAT pending |
-| T-54 | Keep both moving trolley wheels clear of the trolley name plaque | TR-050 | D-346 | — | in progress |
-| T-55 | Capture reachable item states at stations and in cooks’ hands | TR-042 | A-16 | — | in progress |
+| T-54 | Keep both moving trolley wheels clear of the trolley name plaque | TR-050 | D-346 | — | merged, UAT pending |
+| T-55 | Capture reachable item states at stations and in cooks’ hands | TR-042 | A-16 | — | merged, UAT pending |
 
 ## Carried from reviews
 

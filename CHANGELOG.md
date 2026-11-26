@@ -6,6 +6,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 - Shipped the three approved self-hosted fonts and their licence notices. Fixed fallback loading and fitted the Satay route at both font widths (A-17, T-52).
 - Wok Kaki now uses the approved star factors, keeps bot badges stable after a watcher joins, and fits concurrent trolley and score feedback (T-50 to T-52).
+- Moved the trolley name onto its front shelf so both wheel hubs and neighbouring counter items remain visible (T-54, TR-050). Added paired render checks for 69 carried and worktop item states (T-55, TR-042) and three distinct Rabakz scoreboard, final-round and podium checks (X-44, PLAT-034).
 - Extended main-batch acceptance for camera fit, Wok Kaki phone messages and production requests during an eight-cook round (T-53, X-42, X-43). Post-merge acceptance is pending.
 
 ## 2026-11-26 — Wok Kaki batch 17 fixes and batch 18 visual review

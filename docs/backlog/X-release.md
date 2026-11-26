@@ -30,7 +30,8 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | X-16 | T-07 versus fixture pins its dishes (font-independent); P-07 secrecy allowlist knows action receipts (D-442/D-445) | TR-030, TR-031, PP-020 | X-15 | — | merged (T-07 and P-07 pass) |
 | X-42 | Measure production requests through an eight-cook round with a served order | PERF-023 | C-29d | — | merged, UAT pending |
 | X-43 | Check the control channel of every tutorial phone against the Wok Kaki private-view contract | NET-001 | X-23 | — | merged, UAT pending |
-| X-44 | Exercise the actual final Rabakz podium and live room-code visibility in the production check | PLAT-034 | X-42 | — | in progress |
+| X-44 | Exercise the actual final Rabakz podium and live room-code visibility in the production check | PLAT-034 | X-42 | — | merged, UAT pending |
+| X-45 | Verify that changed sound and detail settings survive a real TV reload and remain host-local | DATA-002 | C-13b | — | in progress |
 
 ### X-02 review follow-ups for X-01 (2026-11-18)
 
