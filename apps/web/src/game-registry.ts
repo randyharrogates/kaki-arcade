@@ -1,7 +1,7 @@
 import type * as TabaoModule from '../../../games/tabao-rush/src/index';
 import { THEMES } from '@kaki/ui';
 import { createRng, nextFloat } from '@kaki/sim-core';
-import { settingsSchema, validateSettings } from '@kaki/platform';
+import { defaultSettings, settingsSchema, validateSettings } from '@kaki/platform';
 import type { GameModule, GameMeta, JsonValue, InitContext, SoundCue } from '@kaki/platform';
 // The registry is the sole app-level knowledge of installed modules (PLAT-020).
 import { meta as tabaoRush } from '../../../games/tabao-rush/src/meta';
@@ -42,8 +42,13 @@ function register<State, Settings extends object, View>(game: GameModule<State, 
 function selectionCheck<State, Settings extends object, View>(game: GameModule<State, Settings, View>) {
   return (id: string, settings: JsonValue): boolean => {
     if (id !== game.meta.id) return false;
-    try { return validateSettings(settingsSchema(game, { firstInRoom: false, data: {}, saved: null, teams: false }), settings).ok; }
-    catch { return false; }
+    try {
+      const schema = settingsSchema(game, { firstInRoom: false, data: {}, saved: null, teams: false });
+      // Wok selections saved before the later-shift hint setting held an empty object.
+      const legacyWok = id === tabaoRush.id && settings !== null && typeof settings === 'object' &&
+        !Array.isArray(settings) && Object.keys(settings).length === 0;
+      return validateSettings(schema, legacyWok ? defaultSettings(schema) : settings).ok;
+    } catch { return false; }
   };
 }
 // C-09 persists no selection. Unloaded settings fail closed on room restoration.

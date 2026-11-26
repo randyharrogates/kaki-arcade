@@ -68,7 +68,7 @@ export default async function imagery(h) {
     if (game === 'peek-poker') await tvAction(h, phone, 'Select');
     else await motion(`${game}-select-1920`, 'Select');
     await h.host.locator(`[data-game="${game}"][data-expanded="true"]`).waitFor();
-    if (game !== 'tabao-rush') await h.host.locator('.game-setup-mirror').waitFor();
+    await h.host.locator('.game-setup-mirror').waitFor();
     if (game === 'rabakz') {
       await h.host.locator('.setup-mirror-row').filter({ hasText: 'Difficulty' }).waitFor();
       assert.equal(await h.host.locator('.setup-mirror-row[data-field]').count(), 4);

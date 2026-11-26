@@ -537,7 +537,7 @@ export default async function tvSelection(h) {
     await h.host.keyboard.press('Enter');
     await until(async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'keyboard start screen');
     await check('X-11-tv-selection post-condition 333', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s); });
-    // D-404: Wok Kaki now exposes Teams, Start and Back; await the settled rows.
+    // Capture the loaded hint, Teams, Start and Back rows.
     await waitSettingsSettled(h);
     await h.shot('04-keyboard-leader-start-enter-hints-tv-1920');
     await room(8); await openGame('rabakz');

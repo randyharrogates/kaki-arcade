@@ -5,7 +5,9 @@ import { Clock, MemoryStorage, CODE, SECRET } from './testing.fixture';
 import { createHost } from './host';
 import type { DialCallbacks } from './host';
 import { validGameSelection, loadGame } from './game-registry';
-import { settingsSchema, mergeSettings } from '@kaki/platform';
+import { mergeSettings, type JsonValue } from '@kaki/platform';
+import { prepareMatch, prepareSetup } from './session-loading';
+import type { LoadedGame } from './session-adapter';
 
 it.each(['picker', 'start', 'starting'] as const)('PLAT-009 restores the room to lobby after reload from %s', async screen => {
   const clock = new Clock(); const storage = new MemoryStorage(); let cb: DialCallbacks | undefined;
@@ -27,18 +29,27 @@ it.each(['picker', 'start', 'starting'] as const)('PLAT-009 restores the room to
   expect(session.start).toHaveBeenCalledTimes(screen === 'starting' ? 1 : 0);
   host.stop();
 });
-it('PLAT-020 validates stored selections against installed module schemas', async () => {
+it('PLAT-020/DATA-002 restores old and current Wok selections against the installed schema', async () => {
   expect(validGameSelection('unknown', {})).toBe(false);
-  await loadGame('tabao-rush');
-  const { tabaoRush: game } = await import('../../../games/tabao-rush/src/index');
-  expect(validGameSelection(game.meta.id, { unknown: 'bad' })).toBe(false);
-  const schema = settingsSchema(game, { firstInRoom: false, data: {}, saved: null, teams: false });
-  const settings = mergeSettings(schema, {});
+  const game = await loadGame('tabao-rush');
+  const invalidSettings: JsonValue[] = [null, [], false, { stationHints: 'yes' }, { unknown: 'bad' }];
+  for (const invalid of invalidSettings) {
+    expect(validGameSelection(game.meta.id, invalid)).toBe(false);
+  }
+  const loaded = game as unknown as LoadedGame;
+  const setup = await prepareSetup(loaded);
+  const settings = mergeSettings(setup.schema, {}) as Record<string, JsonValue>;
   expect(validGameSelection(game.meta.id, settings)).toBe(true);
   const clock = new Clock(); const storage = new MemoryStorage();
   const store = createHostSnapshotStore({ clock, storage, validateSelection: validGameSelection });
-  expect(store.write({ credentials: { code: CODE, hostToken: SECRET }, createdAt: clock.now(), room: createRoom(), scores: {}, results: [], selection: { id: game.meta.id, settings, saved: null } })).toBe(true);
-  expect(store.read()?.selection?.id).toBe(game.meta.id);
+  for (const savedSettings of [settings, {}]) {
+    const selection = { id: game.meta.id, settings: savedSettings, saved: null };
+    expect(store.write({ credentials: { code: CODE, hostToken: SECRET }, createdAt: clock.now(), room: createRoom(), scores: {}, results: [], selection }, true)).toBe(true);
+    const restored = store.read()?.selection;
+    expect(restored).toEqual(selection);
+    if (!restored) throw new Error('Wok selection missing after reload');
+    expect((await prepareMatch(loaded, 42, setup, restored.settings as object)).settings).toEqual(settings);
+  }
 });
 
 it('PLAT-020 coalesces flooded inputs without immediate publishing and recovers a failed loader on both screens', async () => {

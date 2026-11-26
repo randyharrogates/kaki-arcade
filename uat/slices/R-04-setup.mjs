@@ -98,7 +98,10 @@ export default async function setup(h) {
     await click('Back'); await click('Previous'); await click('Select');
     // D-355: Wok Kaki's ready screen is on the TV.
     await h.host.locator('.game-tile[data-game="tabao-rush"][data-expanded="true"]').waitFor();
-    await size(leader, 844); await shot(`${ids[0]?.split('-')[0] ?? ''}-no-settings-leader-844`, leader);
+    await settingRow(h, 'Hints in later shifts').locator('dd').filter({ hasText: /^Off$/ }).waitFor();
+    await changeSetting(h, leader, 'Hints in later shifts', 'On', ['Off', 'On']);
+    await shot('wok-later-shift-hints-on-tv', h.host);
+    await size(leader, 844); await shot(`${ids[0]?.split('-')[0] ?? ''}-settings-remote-844`, leader);
     await check("R-04-setup.mjs assertion 102", async () => { assert.equal(await leader.locator('.phone-game-setup').count(), 0); });
     await click('Back'); await click('Next'); await click('Next'); await click('Select');
     await settingRow(h, 'Questions').locator('dd').filter({ hasText: /^10$/ }).waitFor();
