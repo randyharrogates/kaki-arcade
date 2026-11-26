@@ -1,10 +1,9 @@
-import { TIMBER_LEVEL } from './station-hints';
 import { restoreHalo } from './restore-halo';
 import { versusProjectY } from './versus-model';
 import { targetPlaque, targetRect, type TargetRect, type TargetPlaque } from './target-geometry';
 export { targetPlaque, targetRect, TARGET_PLAQUE_TOP, TARGET_PLAQUE_HEIGHT, type TargetRect, type TargetPlaque } from './target-geometry';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Fixed storage on publication and animation paths (PERF-001). */
-import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
+import { PLAQUE_Y } from './plaque-layout';
 import { Sprite, Texture, type Container } from 'pixi.js';
 import { ON_COLOUR, PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -15,8 +14,7 @@ import { TILE, projectY, type View } from './model';
 import { plaqueDepth } from './plaque-depth';
 import { counterDepth } from './cook-drawing';
 import { stationLabel } from '../src/rules/route';
-import { stationPlaqueText, displayName } from './text';
-import { PANTRY_STOCK } from '../src/rules/versus';
+import { stationPlaqueText } from './text';
 import type { Level } from '../src/rules/state';
 import { COUNTER_FRONT_HEIGHT as FRONT_HEIGHT } from './cook-drawing';
 
@@ -62,7 +60,7 @@ export function targetDepth(row:number,height:number,shift:number,plaque:boolean
 }
 export interface TargetObservation { tile:number|null; visible:boolean; lane:number; colour:string; count:number; plaque:boolean }
 /** Eight frame/rim sprites plus eight prepared glyph restoration sprites. */
-export function createTargetHighlights(stage:Container,levels:readonly Level[]=[],versusPrepared?:boolean) {
+export function createTargetHighlights(stage:Container,levels:readonly Level[]=[],versusPrepared?:boolean, fallbackName:(level:Level,tile:number)=>boolean=()=>false) {
   const geometry:TargetRect={x:0,y:0,width:0,height:0,radius:0};
   const textures:Texture[]=[];let textureBytes=0;
   function raster(width:number,height:number,paint:(ctx:CanvasRenderingContext2D)=>void){
@@ -81,54 +79,45 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
       for(const p of targetPixels(lane,count,plaque))ctx.fillRect(p.x-.5,p.y-.5+(height?0:-Math.floor(-FRONT_HEIGHT)),1,1);
     }));
   }
-  interface Prepared {plaque:TargetPlaque; glyphs:Texture[]; pantry:number}
+  interface Prepared {plaque:TargetPlaque; glyph?:Texture}
   const prepared=new Map<string,(Prepared|undefined)[]>();
   for(const level of levels){
     const entries:(Prepared|undefined)[]=[];prepared.set(level.id,entries);
     for(let tile=0;tile<level.tiles.length;tile++){
       const plaque=targetPlaque(level,tile,versusPrepared??!!level.kitchenIds?.length);if(!plaque)continue;
-      const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile);
-      const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,versusPrepared??!!level.kitchenIds?.length));
-      const entry:Prepared={plaque,glyphs:[],pantry:twist?.kind==='shared-pantry'?(twist.tiles?.indexOf(tile)===0?1:2):0};entries[tile]=entry;
-      if(level.id===TIMBER_LEVEL)continue; // Preserve the interaction frame without restoring removed lettering.
-      for(let stock=0;stock<(!name&&twist?.kind==='shared-pantry'?PANTRY_STOCK+1:1);stock++){
-        entry.glyphs.push(raster(TILE,plaque.height,ctx=>{
-          // Restore only ink which the frame can cover; other antialiased glyph edges
-          // remain in their original plaque texture and are never drawn twice.
-          const band=TARGET_RESTORE_BAND;
-          ctx.beginPath();ctx.rect(0,0,TILE,band);ctx.rect(0,plaque.height-band,TILE,band);
-          ctx.rect(0,band,band,plaque.height-2*band);ctx.rect(TILE-band,band,band,plaque.height-2*band);ctx.clip();
-          ctx.fillStyle=ON_COLOUR;
-          const fit=kitchenFit(level.width,level.height,versusPrepared??!!level.kitchenIds?.length).scale;
-          // Restore every neighbouring name intersecting this frame's stencil.
-          for(let neighbour=Math.max(0,tile-2);neighbour<=Math.min(level.tiles.length-1,tile+2);neighbour++){
-            if(Math.floor(neighbour/level.width)!==Math.floor(tile/level.width))continue;
-            const neighbourName=neighbour===level.extinguisherTile?'Extinguisher':stationLabel(level,neighbour);
-            if(!neighbourName)continue;
-            ctx.save();ctx.translate((neighbour-tile)*TILE,PLAQUE_Y-plaque.top);
-            stationPlaqueText(ctx,level,neighbour,neighbourName,0,fit);ctx.restore();
-          }
-          if(!name&&twist){
-            const word=twist.kind==='shared-pantry'?displayName(twist.tiles?.indexOf(tile)===0?twist.ingredient??'':'plates'):twist.kind==='gold-order'?'Gold order':twist.kind==='trade-across'?'Throw across':'Sabo hatch';
-            stationPlaqueText(ctx,level,tile,word,PLAQUE_Y-plaque.top,fit);
-          }
-          // D-510: dilate only the clipped ink, never an out-of-band word.
-          // Readback and dilation happen once during preparation, never in update/render.
-          const ink=ctx.getImageData(0,0,TILE,plaque.height);
-          const halo=ctx.createImageData(TILE,plaque.height);
-          restoreHalo(ink.data,halo.data,TILE,plaque.height,band,RESTORE_OUTLINE_WIDTH/2,THEMES.console.chip.fill);
-          // putImageData ignores the clip; restoreHalo applies that same band itself.
-          ctx.putImageData(halo,0,0);
-        }));
-      }
-  }
+      const entry:Prepared={plaque};entries[tile]=entry;
+      if(!fallbackName(level,tile))continue;
+      entry.glyph=raster(TILE,plaque.height,ctx=>{
+        // Restore only ink which the frame can cover; other antialiased glyph edges
+        // remain in their original plaque texture and are never drawn twice.
+        const band=TARGET_RESTORE_BAND;
+        ctx.beginPath();ctx.rect(0,0,TILE,band);ctx.rect(0,plaque.height-band,TILE,band);
+        ctx.rect(0,band,band,plaque.height-2*band);ctx.rect(TILE-band,band,band,plaque.height-2*band);ctx.clip();
+        ctx.fillStyle=ON_COLOUR;
+        const fit=kitchenFit(level.width,level.height,versusPrepared??!!level.kitchenIds?.length).scale;
+        // Restore every neighbouring name intersecting this frame's stencil.
+        for(let neighbour=Math.max(0,tile-2);neighbour<=Math.min(level.tiles.length-1,tile+2);neighbour++){
+          if(Math.floor(neighbour/level.width)!==Math.floor(tile/level.width)||!fallbackName(level,neighbour))continue;
+          const neighbourName=neighbour===level.extinguisherTile?'Extinguisher':stationLabel(level,neighbour);
+          if(!neighbourName)continue;
+          ctx.save();ctx.translate((neighbour-tile)*TILE,PLAQUE_Y-plaque.top);
+          stationPlaqueText(ctx,level,neighbour,neighbourName,0,fit);ctx.restore();
+        }
+        // D-510: dilate only the clipped ink, never an out-of-band word.
+        // Readback and dilation happen once during preparation, never in update/render.
+        const ink=ctx.getImageData(0,0,TILE,plaque.height);
+        const halo=ctx.createImageData(TILE,plaque.height);
+        restoreHalo(ink.data,halo.data,TILE,plaque.height,band,RESTORE_OUTLINE_WIDTH/2,THEMES.console.chip.fill);
+        // putImageData ignores the clip; restoreHalo applies that same band itself.
+        ctx.putImageData(halo,0,0);
+      });
+    }
   }
   function pool(){return Array.from({length:TARGET_CAPACITY},()=>{const sprite=new Sprite(textures[0]);sprite.visible=false;stage.addChild(sprite);return sprite;});}
   const sprites=pool(),textSprites=pool();
   const observations:TargetObservation[]=Array.from({length:TARGET_CAPACITY},()=>({tile:null,visible:false,lane:0,colour:'',count:0,plaque:false}));
   const tiles=new Int32Array(TARGET_CAPACITY).fill(-1),seats=new Int32Array(TARGET_CAPACITY).fill(-1);
   const starts=new Float64Array(TARGET_CAPACITY),fromAlpha=new Float64Array(TARGET_CAPACITY),fromScale=new Float64Array(TARGET_CAPACITY),transitions=new Int8Array(TARGET_CAPACITY);
-  let pantryIngredient:number|undefined,pantryPlates:number|undefined;
   let level:View['level']|undefined,versus:boolean|undefined,active=false,writes=0,lastTick=-Infinity;
   function render(nowTick:number,reduced:boolean){
     lastTick=nowTick;
@@ -145,7 +134,7 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
   }
   return {sprites,textSprites,textures,variants,heights,observations,get textureBytes(){return textureBytes;},get spriteCount(){return sprites.length+textSprites.length;},get geometryWrites(){return writes;},
     update(view:View,reduced:boolean){
-      const reset=level!==view.level||versus!==!!view.versus||view.tick<lastTick;let changed=reset||pantryIngredient!==view.pantry?.ingredient||pantryPlates!==view.pantry?.plates;pantryIngredient=view.pantry?.ingredient;pantryPlates=view.pantry?.plates;
+      const reset=level!==view.level||versus!==!!view.versus||view.tick<lastTick;let changed=reset;
       lastTick=view.tick;
       for(let i=0;i<TARGET_CAPACITY;i++){
         const cook=view.cooks[i];let seat=-1;
@@ -174,8 +163,7 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
         if(visible!==observation.visible){starts[i]=view.tick;fromAlpha[i]=sprite.visible?sprite.alpha:0;fromScale[i]=sprite.visible?sprite.scale.x:PRESS_SCALE;transitions[i]=visible?1:-1;active=true;if(visible)sprite.visible=true;}
         const textSprite=textSprites[i];
         if(textSprite&&visible){
-          const stock=entry?.pantry===1?view.pantry?.ingredient??0:entry?.pantry===2?view.pantry?.plates??0:0;
-          const glyph=entry?.glyphs[stock];
+          const glyph=entry?.glyph;
           textSprite.visible=lane===0&&!!plaque&&!!glyph;
           if(glyph){textSprite.texture=glyph;textSprite.pivot.set(TILE/2,(plaque?.height??0)/2);textSprite.position.set(sprite.position.x,sprite.position.y);textSprite.scale.set(1);textSprite.zIndex=sprite.zIndex+TARGET_TEXT_DEPTH;}
         }

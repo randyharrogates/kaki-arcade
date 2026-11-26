@@ -1,3 +1,4 @@
+import { ingredientName } from '../src/rules/ingredient-names';
 import { Sprite, Texture, type Container } from 'pixi.js';
 import { space } from '../../../packages/ui/src/scale';
 import { fontStack } from '../../../packages/ui/src/type';
@@ -9,11 +10,18 @@ import { PLAQUE_Y } from './plaque-layout';
 import { versusProjectY } from './versus-model';
 
 export const TIMBER_LEVEL = 'kopitiam-first-shift';
-interface Hint { sprite: Sprite; name: string; tile: number }
+interface Hint { sprite: Sprite; name: string; tile: number; trolley: boolean }
 const theme = THEMES['tabao-rush'].panel;
 
 export function stationName(level: Level, tile: number) {
-  return tile === level.extinguisherTile ? 'Extinguisher' : stationLabel(level, tile);
+  if(tile===level.extinguisherTile)return 'Extinguisher';
+  const twist=level.twists?.find(t=>t.tiles?.includes(tile));
+  if(twist?.kind==='shared-pantry')return twist.tiles?.[0]===tile?ingredientName(twist.ingredient??'Ingredient'):'Plates';
+  if(twist?.kind==='pass-counter')return 'Pass counter';
+  if(twist?.kind==='sabo')return 'Sabo hatch';
+  if(twist?.kind==='trade-across')return 'Throw across';
+  if(twist?.kind==='gold-order')return 'Gold order';
+  return stationLabel(level,tile);
 }
 
 /** Reuse the simulation's first-boundary, facing-and-reach target. All lettering is
@@ -29,8 +37,10 @@ export function createStationHints(stage: Container, levels: readonly Level[], l
     if (!laterShifts && level.id !== TIMBER_LEVEL && level.id !== 'tutorial') continue;
     const tiles = new Map<number, Hint>();
     entries.set(level.id, tiles);
+    const trolleyPath=level.twists?.find(t=>t.kind==='moving-trolley')?.path;
     for (const [tile] of level.tiles.entries()) {
-      const name = stationName(level, tile);
+      const trolley=trolleyPath?.includes(tile)===true;
+      const name = trolley?'Trolley':stationName(level, tile);
       if (!name) continue;
       let texture = textures.get(name);
       if (!texture) {
@@ -53,10 +63,10 @@ export function createStationHints(stage: Container, levels: readonly Level[], l
       const right = centre + space[21];
       const width = texture.source.pixelWidth;
       const x = right+width <= projectX(level.width,level.width) ? right : centre-space[21]-width;
-      const lift = level.id === TIMBER_LEVEL ? space[13] : space[34]+space[5];
+      const lift = space[13];
       sprite.position.set(x, (versus ? versusProjectY : projectY)(Math.floor(tile/level.width), level.height)+PLAQUE_Y-lift);
       sprite.zIndex = 20001;
-      stage.addChild(sprite); tiles.set(tile, { sprite, name, tile });
+      stage.addChild(sprite); tiles.set(tile, { sprite, name, tile, trolley });
     }
   }
   const active: Hint[] = [];
@@ -68,7 +78,8 @@ export function createStationHints(stage: Container, levels: readonly Level[], l
       const current = view.phase === 'play' || view.phase === 'tutorial' ? entries.get(view.level.id) : undefined;
       let changed = previous !== current;
       for (let index=0;index<targets.length;index++) {
-        const tile = current ? view.cooks[index]?.targetTile ?? -1 : -1;
+        const target = current ? view.cooks[index]?.targetTile ?? -1 : -1;
+        const tile = current?.get(target)?.trolley && target!==view.trolley?.tile ? -1 : target;
         if (targets[index] !== tile) { targets[index]=tile; changed=true; }
       }
       if (!changed) return;

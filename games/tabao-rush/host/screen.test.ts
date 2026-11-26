@@ -347,13 +347,14 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true},
   if(missingAnchors){
     expect(background?.texture).not.toBe(texture);
     const fallback=canvases.find(c=>c.width===1920&&c.images.includes(riceImage));
-    expect(fallback?.words.join(' ').replace(/- /g,'')).toBe('Chicken Cucumber');
+    expect(fallback).toBeDefined();
+    expect((root as unknown as {__trObserve():{labels:{text:string}[]}}).__trObserve().labels.map(sign=>sign.text)).toEqual(['Chicken','Cucumber']);
     screen?.destroy();return;
   }
   if(stale){expect(view.roundLevelId).toBeUndefined();expect(view.level.id).toBe('zi-char-test-kitchen');expect(background?.texture).not.toBe(texture);expect(background?.scale.x).toBe(1);screen?.destroy();return;}
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
   expect(background?.position).toMatchObject({x:13,y:21});
-  const labels=stage.children.filter(n=>n.pivot.y===68&&n.zIndex>0&&n.zIndex<20000&&n.texture?.source.pixelHeight===104);
+  const labels=stage.children.filter(n=>n.visible&&n.pivot.y===68&&n.zIndex>0&&n.zIndex<20000&&n.texture?.source.pixelHeight===104);
   expect(labels).toHaveLength(0);
   for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===104).some(c=>c.words.includes(word))).toBe(false);
   const observed=(root as unknown as {__trObserve():{stationSymbols:{operation:string}[];labels:unknown[]}}).__trObserve();
@@ -420,8 +421,6 @@ it.each([1,2])('TR-050 keeps its cart sign between the cups and wheels and clear
   vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {LEVELS} = await import('../src/levels/catalogue');
   const {createScreen} = await import('./screen');
-  const {kitchenFit} = await import('./content-bounds');
-  const {worldTypeSize} = await import('./type-layout');
   for (const level of LEVELS.filter(level => level.twists.some(t => t.kind === 'moving-trolley'))) {
     const path = level.twists.find(t => t.kind === 'moving-trolley')?.path;
     if (!path) throw Error('Trolley path required');
@@ -436,13 +435,7 @@ it.each([1,2])('TR-050 keeps its cart sign between the cups and wheels and clear
     const root = {append(){},dataset:{},style:{}} as unknown as HTMLElement;
     const screen = required(await createScreen(root,{view,width:1920,height:1080,detail:divisor===1?'full':'half'},()=>false));
     const stage = apps.stages.at(-1)?.children[1] as unknown as {children:Pixi.Sprite[]};
-    const fit = kitchenFit(level.width,level.height).scale;
-    expect(trolleyText.length).toBeGreaterThan(0);
-    for (const text of trolleyText) {
-      expect(text.font.startsWith(String(worldTypeSize(fit))+'px ')).toBe(true);
-      expect(text.baseline-27).toBeGreaterThan(0);
-      expect(text.baseline+8).toBeLessThan(42);
-    }
+    expect(trolleyText).toEqual([]);
     for (const [index,tile] of path.entries()) {
       screen.update({view:{...view,trolley:{index,tile}},width:1920,height:1080});
       render(performance.now()); // Sample the move immediately, including its first display frame.
@@ -561,7 +554,7 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   expect(pantryIndex).toBeGreaterThanOrEqual(0);
   const pantry=panels.pieces[pantryIndex];if(!pantry)throw new Error('Missing pantry plaque');
   const pantryWords=recorded.get(pantry.canvas)?.map(run=>run.value);
-  expect(pantryWords).toEqual(['Chicken','Chicken','Chicken','Chicken','0','0']);expect(drawn.map(d=>d.value)).toContain('Gold · 200');
+  expect(pantryWords).toEqual(['0','0']);expect(drawn.map(d=>d.value)).toContain('Gold · 200');
   for(const value of ['Chicken rice','Gold · 200'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
   panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeLessThan(1);
@@ -969,8 +962,9 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
   const {createScreen}=await import('./screen');
   const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
   const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
-  const tagCount=view.level.twists?.reduce((n,t)=>n+(t.tiles?.length ?? 0),0) ?? 0;
-  const expected=view.level.tiles.filter((t,i)=>(t.kind==='counter'&&!!t.label)||i===view.level.extinguisherTile||(t.kind==='station'&&!!t.ingredient)).length+view.stations.length;
+  const {floorTagRun}=await import('./floor-tags');
+  const tagCount=view.level.twists?.flatMap(t=>t.tiles??[]).filter(tile=>floorTagRun(view.level,tile)?.first===tile).length ?? 0;
+  const expected=Number(view.level.extinguisherTile!==undefined)+view.stations.filter(s=>s.type!=='dish-rack'&&s.type!=='return-counter').length;
   const floorLayer=stage.children.find(s=>s.zIndex===FLOOR_TAG_DEPTH);
   expect(floorLayer).toBeDefined();
   const decals=(floorLayer as unknown as Pixi.Container).children.filter(s=>s.visible);
@@ -981,7 +975,7 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
   const keys=Array.from({length:view.level.height},(_,row)=>camera(row+1,view.level.height)*10+0.25);
   const plaques=stage.children.filter(s=>s.visible&&keys.some(key=>Math.abs(key-s.zIndex)<.001));
   expect(plaques).toHaveLength(expected);
-  expect(expected).toBeGreaterThan(20);
+  expect(expected).toBeGreaterThan(0);
   const fronts=stage.children.filter(s=>s.visible&&s.zIndex>0&&s.zIndex<10000);
   expect(fronts.length).toBeGreaterThan(20);
   for(const plaque of plaques){
@@ -991,7 +985,7 @@ it.each([false,true])('TR-035 retains every row plaque above its own counter cro
     if(!front)throw new Error('Missing tile crop');
     expect(stage.children.indexOf(plaque)).toBeGreaterThan(stage.children.indexOf(front));
   }
-  for(const name of ['Chop','Serve','Plates'])expect(words).toContain(name);
+  expect(words.filter(word=>word==='Throw across'||word==='Sabo hatch'||word==='Gold order')).toEqual([]);
   screen?.update({view:{...view,tick:view.tick+1},width:1920,height:1080});
   expect(stage.children.filter(s=>s.visible&&keys.some(key=>Math.abs(key-s.zIndex)<.001))).toHaveLength(expected);
   screen?.destroy();
