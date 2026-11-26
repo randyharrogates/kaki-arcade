@@ -1,0 +1,13 @@
+# R-35 Paired reveal assertion during crossfade
+
+RZ-031, PLAT-022 · R-34
+
+## Close-out
+
+In the paired R-19 free-for-all, the transition from Locked out to Wrong briefly contained two spans reading “Your answer: Monkey”. Playwright reported two matches and identified the incoming one inside the accessible “Private display” region. The controller marks outgoing layout copies and private blocks inert and hidden from accessibility, then removes them when the fade ends. The settled [Wrong](../../uat/evidence/R-19-rabakz-phone-polish/reveal-3p-1127/06-phone1-ffa-wrong.jpg) and [Right](../../uat/evidence/R-19-rabakz-phone-polish/reveal-3p-1127/07-phone2-ffa-right.jpg) captures each show one labelled answer.
+
+The paired check now scopes the exact answer to the accessible private region and its direct live blocks on each responding phone. Strict element resolution and visibility still apply, including during the pulse. Three focused controller crossfade tests, the script syntax check, TypeScript, ESLint, design lint and the whitespace check passed.
+
+## Requests
+
+Retry paired R-19 on main after integration to verify the assertion in both game modes.
