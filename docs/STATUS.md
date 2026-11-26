@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- The first combined verification found two test faults. X-46 fixes extraction of the real X-13 observer. K-23 waits for the phone’s visual viewport before measuring an unchanged confirmation column. The original stability and clock assertions pass in their targeted runs. X-45 adds a production check of host preference persistence across a real reload.
+
 - Closed RZ-028 under D-558. Rabakz screens new additions against the entire bank and preserves the trusted base. In-game reporting is deferred beyond v1 (D-557).
 
 - Closed RZ-027. The merged build enforces source-backed fact records on new in-house questions, and the intake dry run and trusted base passed review.

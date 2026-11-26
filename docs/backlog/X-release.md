@@ -31,7 +31,8 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | X-42 | Measure production requests through an eight-cook round with a served order | PERF-023 | C-29d | — | merged, UAT pending |
 | X-43 | Check the control channel of every tutorial phone against the Wok Kaki private-view contract | NET-001 | X-23 | — | merged, UAT pending |
 | X-44 | Exercise the actual final Rabakz podium and live room-code visibility in the production check | PLAT-034 | X-42 | — | merged, UAT pending |
-| X-45 | Verify that changed sound and detail settings survive a real TV reload and remain host-local | DATA-002 | C-13b | — | in progress |
+| X-45 | Verify that changed sound and detail settings survive a real TV reload and remain host-local | DATA-002 | C-13b | — | merged, UAT pending |
+| X-46 | Keep X-13 final-round observer regression tied to the intended function | TR-005, NFR-TEST | T-53 | — | merged, UAT pending |
 
 ### X-02 review follow-ups for X-01 (2026-11-18)
 
