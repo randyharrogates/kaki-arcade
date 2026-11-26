@@ -157,7 +157,29 @@ class ItemPolishTests(unittest.TestCase):
         self.assertEqual(len(calls), len(chunks)*3)
         self.assertEqual({args[2] for _,args,_ in calls}, {m.TURNIP_EDGE,m.TURNIP_FACE,m.TURNIP_SKIN})
 
-    def test_chicken_has_five_parallel_pieces_and_skin(self):
+    def test_finished_chicken_has_tapered_cut_faces_at_both_item_sizes(self):
+        # The production cooked-meat renderer tapers each cut. The old straight
+        # bars had only 2 px of variation along the bottom of either silhouette.
+        # Exclude the outermost two columns to measure the cuts, not antialiasing.
+        root = item_sheet.ROOT/'assets/src/tabao-rush/items'
+        for ident, min_top, min_bottom in [('item-chicken-chopped', 18, 10),
+                                            ('portion-chicken-chopped', 10, 6)]:
+            with Image.open(root/(ident+'.png')) as image:
+                alpha = image.convert('RGBA').getchannel('A')
+                columns = [[y for y in range(image.height) if alpha.getpixel((x,y)) > 160]
+                           for x in range(image.width)]
+            inside = [column for column in columns if column][2:-2]
+            top, bottom = ([edge(column) for column in inside] for edge in (min,max))
+            self.assertGreaterEqual(max(top)-min(top), min_top, ident)
+            self.assertGreaterEqual(max(bottom)-min(bottom), min_bottom, ident)
+            # An unbroken sloping edge could still give those ranges. Both
+            # exposed middle cuts must rise back above their neighbouring tips.
+            valleys = [max(bottom[max(0,i-6):i])-v >= 2 and max(bottom[i+1:i+7])-v >= 2
+                       for i,v in enumerate(bottom[1:-1],1)]
+            distinct = sum(1 for valley,_ in itertools.groupby(valleys) if valley)
+            self.assertGreaterEqual(distinct, 2, ident)
+
+    def test_original_chicken_rig_has_five_parallel_pieces_and_skin(self):
         slices = m.chicken_slices()
         self.assertEqual(len(slices), 5)
         # D-453 option A: parallel pieces, exact spacing and low descending stack.
