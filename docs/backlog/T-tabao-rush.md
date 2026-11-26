@@ -72,6 +72,9 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-59 | Match recipe symbols to the kitchen and retain smaller written steps | TR-032, TR-036 | T-57 | — | merged, UAT pending |
 | T-60 | Offer station hints for later shifts and restore historical Wok settings | TR-036, DATA-002 | T-58 | — | merged, UAT pending |
 | T-61 | Check first-shift signage while cooking with a paired phone | TR-032, TR-036, TR-042 | T-58, T-59 | — | merged, UAT pending |
+| T-62 | Timber stations and recognizable stocked bins across kitchens | TR-036, TR-041, TR-042 | D-562 | — | doing |
+| T-63 | Contextual station names and small action symbols across kitchens | TR-032, TR-036 | D-562 | — | doing |
+| T-64 | Compact, readable recipe routes for every dish and team layout | TR-032, TR-036 | D-562 | — | doing |
 
 ## Carried from reviews
 
