@@ -1,0 +1,134 @@
+{
+  "slice": "X-45-settings-reload",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs X-45-settings-reload --production --phones 1 --timeout-min 5 --max-mb 12 --out codex-batch19-1p-1126",
+  "commit": "73a8ec0b1f960707d5a4db62949c40432166e11b",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 973.8747920000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Cloud Noodle",
+      "ms": 370.6572079999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Choose Full detail",
+      "ms": 172.11954100000003,
+      "status": "completed",
+      "notes": {
+        "Choose Full detail presses": 1
+      }
+    },
+    {
+      "name": "Select Music",
+      "ms": 169.73883399999977,
+      "status": "completed",
+      "notes": {
+        "Select Music presses": 1
+      }
+    },
+    {
+      "name": "Raise Music to 60%",
+      "ms": 186.94058300000052,
+      "status": "completed",
+      "notes": {
+        "Raise Music to 60% presses": 1
+      }
+    },
+    {
+      "name": "Select Effects",
+      "ms": 176.35291599999982,
+      "status": "completed",
+      "notes": {
+        "Select Effects presses": 1
+      }
+    },
+    {
+      "name": "Lower Effects to 65%",
+      "ms": 183.06808300000012,
+      "status": "completed",
+      "notes": {
+        "Lower Effects to 65% presses": 1
+      }
+    },
+    {
+      "name": "Edit all three TV preferences using the leader phone",
+      "ms": 1428.2567499999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Restore the same room and all three preferences from host storage",
+      "ms": 1654.6972500000002,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [
+    {
+      "name": "Cloud Noodle",
+      "ms": 251.8426669999999
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-changed-host-preferences.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-restored-host-preferences.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-changed-host-preferences.jpg",
+    "02-host-restored-host-preferences.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-changed-host-preferences.jpg",
+      "bytes": 164545
+    },
+    {
+      "file": "02-host-restored-host-preferences.jpg",
+      "bytes": 165563
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1863
+    },
+    {
+      "file": "run.json",
+      "bytes": 3017
+    }
+  ],
+  "totalBytes": 335025,
+  "maxBytes": 12582912
+}

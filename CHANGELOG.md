@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-26 — Local v1 integration
 
+- DATA-002 passed the production host reload check. The paired phone changed all three preferences and the TV restored them from its local record. Full merged verification passed with 7,583 tests and one skip.
+
 - Closed RZ-028 under D-558. Rabakz screens new additions against the entire bank and preserves the trusted base. In-game reporting is deferred beyond v1 (D-557).
 
 - Closed RZ-027. The merged build enforces source-backed fact records on new in-house questions, and the intake dry run and trusted base passed review.

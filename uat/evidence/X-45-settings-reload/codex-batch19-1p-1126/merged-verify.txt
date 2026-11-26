@@ -1,0 +1,7 @@
+Merged application commit 5feeccdb4; VITEST_MAX_WORKERS=2 pnpm verify; exit 0.
+Test Files  537 passed (537)
+Tests  7583 passed | 1 skipped (7584)
+PERF-020 controller (shared entry): 1014173 bytes raw, 272258 bytes gzip / 300000
+PERF-022 shell (landing to lobby, one menu encoding): 948487 bytes gzip / 1500000
+PERF-023/024 passed: 32 atlases; manifest 509720 bytes
+trace check passed
