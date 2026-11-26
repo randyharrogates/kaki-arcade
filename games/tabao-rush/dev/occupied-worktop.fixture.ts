@@ -1,4 +1,5 @@
 import { advanceStations, COOK_STEPS, stationCross } from '../src/rules/stations';
+import { targetTile } from '../src/rules/target';
 import { inventory, type Item, type TabaoState } from '../src/rules/state';
 
 /** Put a partial dish or a finished broth on its real station through Cross. */
@@ -7,7 +8,12 @@ export function occupiedWorktop(base:TabaoState,scenario:number) {
   const station=scenario===2 ? Object.values(base.stations ?? {}).find(s=>s.type==='pot') : plating[scenario===3 ? 1 : scenario];
   const cook=base.cooks[0];
   if(!station || !cook)throw Error('Missing occupied worktop fixture');
-  const target={...cook,targetTile:station.tile};
+  const westBank=station.tile%base.level.width===0;
+  const x=station.tile%base.level.width+(westBank?1.5:0.5);
+  const y=Math.floor(station.tile/base.level.width)+(westBank?0.5:-0.5);
+  const facing=westBank ? 4 as const : 2 as const;
+  const target={...cook,x,y,facing,targetTile:targetTile(base.level,x,y,facing)};
+  if(target.targetTile!==station.tile)throw Error('Cook must face the occupied station within reach');
   const place={kind:'held' as const,cook:cook.id};
   function put(state:TabaoState,item:Item) {
     return stationCross({...state,inventory:inventory([item])},target);
@@ -33,6 +39,6 @@ export function occupiedWorktop(base:TabaoState,scenario:number) {
       {kind:'raw',ingredient:'noodles'}:{kind:'chopped',ingredient:'cucumber',processes:['chop']})
   }));
   const view:TabaoState={...state,tick:600+scenario,inventory:inventory(items),phase:'play',
-    cooks:base.cooks.map((c,i)=>({...c,x:2+i*1.4,y:2.5,targetTile:i===0?station.tile:null}))};
+    cooks:base.cooks.map((c,i)=>i===0 ? target : {...c,x:2+i*1.4,y:2.5,targetTile:null})};
   return {state:view,tile:station.tile};
 }
