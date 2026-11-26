@@ -1,0 +1,1253 @@
+{
+  "slice": "K-04-layout-engine",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs K-04-layout-engine --phones 1 --timeout-min 30 --max-mb 64 --out batch7i-1p-1124",
+  "commit": "a07d2037dbb64b61481755344751405d08736b9e",
+  "viewports": [
+    "844×390",
+    "667×375",
+    "390×844",
+    "932×430"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 883.1046659999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "CTRL-005 console standard live layout",
+      "ms": 2562.4552089999997,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 477.08349999999996
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 838.1867499999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 146.72991600000023,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 300.7447919999995,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 190.52529099999992,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 233.30504199999996,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-005 tabao-rush standard live layout",
+      "ms": 7727.821875,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 41.612333000000035
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 831.9605419999989,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 148.9925830000011,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 189.07745799999975,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 288.31604100000004,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 174.71729199999936,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 195.1201659999988,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 238.69366699999955,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-005 peek-poker standard live layout",
+      "ms": 24230.365957999995,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 61.96595900000102
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 830.7087079999983,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 148.39720900000248,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 184.28120800000033,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 202.19187500000407,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 232.9427499999947,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 175.84512499999983,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 196.28149999999732,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 189.23441699999967,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 188.37975000000006,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 198.0729169999977,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 171.07512499999575,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-005 rabakz standard live layout",
+      "ms": 4790.013915999996,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 52.92462499999965
+      }
+    },
+    {
+      "name": "stick-faces-667x375",
+      "ms": 207.20508300000074,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "options-667x375",
+      "ms": 187.1832080000022,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "peek-pick-667x375",
+      "ms": 239.6260420000035,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-667x375",
+      "ms": 240.19108399999823,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "dpad-only-667x375",
+      "ms": 172.02429200000188,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "text-only-667x375",
+      "ms": 220.5844169999982,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "cards-667x375",
+      "ms": 237.4028330000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "hidden-cards-667x375",
+      "ms": 204.60874999999942,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "readonly-hidden-cards-667x375",
+      "ms": 169.7125840000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "long-answer-667x375",
+      "ms": 285.9770000000062,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "shoulders-667x375",
+      "ms": 220.15400000000227,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "disabled-options-667x375",
+      "ms": 219.34312499999942,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "disabled-faces-667x375",
+      "ms": 223.43904199999815,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "every-667x375",
+      "ms": 287.45962499999587,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "stick-faces-844x390",
+      "ms": 198.04525000000285,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "options-844x390",
+      "ms": 226.21287499999744,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "peek-pick-844x390",
+      "ms": 225.73454100000527,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-844x390",
+      "ms": 224.3984169999967,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "dpad-only-844x390",
+      "ms": 222.41387499999837,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "text-only-844x390",
+      "ms": 208.11308300000383,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "cards-844x390",
+      "ms": 226.16329200000473,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "hidden-cards-844x390",
+      "ms": 225.44741599999543,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "readonly-hidden-cards-844x390",
+      "ms": 192.51729100000375,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "long-answer-844x390",
+      "ms": 225.83320799999638,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "shoulders-844x390",
+      "ms": 225.08529100000305,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "disabled-options-844x390",
+      "ms": 229.314750000005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "disabled-faces-844x390",
+      "ms": 231.45433400000184,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "every-844x390",
+      "ms": 279.7797500000015,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "stick-faces-932x430",
+      "ms": 197.83841699999903,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "options-932x430",
+      "ms": 231.65587500000402,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "peek-pick-932x430",
+      "ms": 250.6376670000027,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "picker-932x430",
+      "ms": 227.53862499999377,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "dpad-only-932x430",
+      "ms": 244.5167919999949,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "text-only-932x430",
+      "ms": 227.71179100000154,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "cards-932x430",
+      "ms": 224.88045799999963,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "hidden-cards-932x430",
+      "ms": 227.04191600000195,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "readonly-hidden-cards-932x430",
+      "ms": 229.32204199999978,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "long-answer-932x430",
+      "ms": 230.8025409999973,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "shoulders-932x430",
+      "ms": 193.73983399999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "disabled-options-932x430",
+      "ms": 225.609375,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "disabled-faces-932x430",
+      "ms": 226.83091699999932,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "every-932x430",
+      "ms": 262.70645800000057,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "held face emits press and release with revision",
+      "ms": 160.0697500000024,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "stick vector and neutral carry revision",
+      "ms": 32.03900000000431,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "removed held control releases at its original revision",
+      "ms": 516.6683750000011,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "surviving disabled face retains press revision across layout change",
+      "ms": 666.9552919999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "state-only grid update advances the wire revision",
+      "ms": 126.53604199999972,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "grid index and Lock in id",
+      "ms": 142.58112500000425,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "D-pad direction press and release",
+      "ms": 159.44395800000348,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "card id and disabled card",
+      "ms": 192.7435420000038,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "answer choice transitions to Watch the TV without a blank frame",
+      "ms": 2745.3461670000033,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "reduced motion keeps state changes and omits transition animations",
+      "ms": 311.7915409999987,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-CTRL-005-console-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-CTRL-005-console-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-CTRL-005-console-390x844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-CTRL-005-tabao-rush-844-motion-prompt.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone1-CTRL-005-tabao-rush-667-motion-prompt.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-CTRL-005-tabao-rush-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone1-CTRL-005-three-fingers.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-CTRL-005-tabao-rush-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone1-CTRL-005-tabao-rush-portrait-rotate.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-CTRL-005-peek-poker-844x390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-CTRL-005-peek-poker-667x375.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-CTRL-005-peek-poker-portrait-rotate.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-phone1-CTRL-005-rabakz-844x390.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "14-phone1-CTRL-005-rabakz-667x375.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "15-phone1-CTRL-005-rabakz-portrait-rotate.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "16-phone1-stick-faces-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-phone1-options-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone1-peek-pick-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone1-picker-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-phone1-dpad-only-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-text-only-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-phone1-cards-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-hidden-cards-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-phone1-readonly-hidden-cards-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone1-long-answer-667-label.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone1-long-answer-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-phone1-shoulders-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone1-disabled-options-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-phone1-disabled-faces-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-phone1-every-667-motion-prompt.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-phone1-every-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-phone1-stick-faces-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone1-options-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-phone1-peek-pick-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-phone1-picker-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-phone1-dpad-only-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-phone1-text-only-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-phone1-cards-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-phone1-hidden-cards-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-phone1-readonly-hidden-cards-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-phone1-long-answer-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-phone1-shoulders-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-phone1-disabled-options-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-phone1-disabled-faces-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-phone1-every-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-phone1-stick-faces-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-phone1-options-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-phone1-peek-pick-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-phone1-picker-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-phone1-dpad-only-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-phone1-text-only-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-phone1-cards-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-phone1-hidden-cards-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-phone1-readonly-hidden-cards-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-phone1-long-answer-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-phone1-shoulders-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-phone1-disabled-options-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-phone1-disabled-faces-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-phone1-every-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "60-phone1-removed-mid-hold.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-phone1-disabled-face-feedback.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-phone1-answer-transition-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-phone1-answer-transition-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-phone1-answer-transition-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-phone1-answer-transition-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "66-phone1-answer-transition-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-phone1-answer-transition-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "68-phone1-answer-transition-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "69-phone1-answer-transition-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "70-phone1-answer-transition-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "71-phone1-answer-transition-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "72-phone1-answer-transition-frame11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "73-phone1-answer-transition-frame12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "75-phone1-answer-return-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "76-phone1-answer-return-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "77-phone1-answer-return-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "78-phone1-answer-return-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "79-phone1-answer-return-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "80-phone1-answer-return-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "81-phone1-answer-return-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "82-phone1-answer-return-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "83-phone1-answer-return-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "84-phone1-answer-return-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "85-phone1-answer-return-frame11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "86-phone1-answer-return-frame12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "88-phone1-reduced-motion-watch.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "89-phone1-reduced-motion.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-CTRL-005-console-844x390.jpg",
+    "02-phone1-CTRL-005-console-667x375.jpg",
+    "03-phone1-CTRL-005-console-390x844.jpg",
+    "04-phone1-CTRL-005-tabao-rush-844-motion-prompt.jpg",
+    "05-phone1-CTRL-005-tabao-rush-667-motion-prompt.jpg",
+    "06-phone1-CTRL-005-tabao-rush-844x390.jpg",
+    "07-phone1-CTRL-005-three-fingers.jpg",
+    "08-phone1-CTRL-005-tabao-rush-667x375.jpg",
+    "09-phone1-CTRL-005-tabao-rush-portrait-rotate.jpg",
+    "10-phone1-CTRL-005-peek-poker-844x390.jpg",
+    "11-phone1-CTRL-005-peek-poker-667x375.jpg",
+    "12-phone1-CTRL-005-peek-poker-portrait-rotate.jpg",
+    "13-phone1-CTRL-005-rabakz-844x390.jpg",
+    "14-phone1-CTRL-005-rabakz-667x375.jpg",
+    "15-phone1-CTRL-005-rabakz-portrait-rotate.jpg",
+    "16-phone1-stick-faces-667.jpg",
+    "17-phone1-options-667.jpg",
+    "18-phone1-peek-pick-667.jpg",
+    "19-phone1-picker-667.jpg",
+    "20-phone1-dpad-only-667.jpg",
+    "21-phone1-text-only-667.jpg",
+    "22-phone1-cards-667.jpg",
+    "23-phone1-hidden-cards-667.jpg",
+    "24-phone1-readonly-hidden-cards-667.jpg",
+    "25-phone1-long-answer-667-label.jpg",
+    "26-phone1-long-answer-667.jpg",
+    "27-phone1-shoulders-667.jpg",
+    "28-phone1-disabled-options-667.jpg",
+    "29-phone1-disabled-faces-667.jpg",
+    "30-phone1-every-667-motion-prompt.jpg",
+    "31-phone1-every-667.jpg",
+    "32-phone1-stick-faces-844.jpg",
+    "33-phone1-options-844.jpg",
+    "34-phone1-peek-pick-844.jpg",
+    "35-phone1-picker-844.jpg",
+    "36-phone1-dpad-only-844.jpg",
+    "37-phone1-text-only-844.jpg",
+    "38-phone1-cards-844.jpg",
+    "39-phone1-hidden-cards-844.jpg",
+    "40-phone1-readonly-hidden-cards-844.jpg",
+    "41-phone1-long-answer-844.jpg",
+    "42-phone1-shoulders-844.jpg",
+    "43-phone1-disabled-options-844.jpg",
+    "44-phone1-disabled-faces-844.jpg",
+    "45-phone1-every-844.jpg",
+    "46-phone1-stick-faces-932.jpg",
+    "47-phone1-options-932.jpg",
+    "48-phone1-peek-pick-932.jpg",
+    "49-phone1-picker-932.jpg",
+    "50-phone1-dpad-only-932.jpg",
+    "51-phone1-text-only-932.jpg",
+    "52-phone1-cards-932.jpg",
+    "53-phone1-hidden-cards-932.jpg",
+    "54-phone1-readonly-hidden-cards-932.jpg",
+    "55-phone1-long-answer-932.jpg",
+    "56-phone1-shoulders-932.jpg",
+    "57-phone1-disabled-options-932.jpg",
+    "58-phone1-disabled-faces-932.jpg",
+    "59-phone1-every-932.jpg",
+    "60-phone1-removed-mid-hold.jpg",
+    "61-phone1-disabled-face-feedback.jpg",
+    "74-strip-answer-transition.jpg",
+    "87-strip-answer-return.jpg",
+    "88-phone1-reduced-motion-watch.jpg",
+    "89-phone1-reduced-motion.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-CTRL-005-console-844x390.jpg",
+      "bytes": 152594
+    },
+    {
+      "file": "02-phone1-CTRL-005-console-667x375.jpg",
+      "bytes": 128769
+    },
+    {
+      "file": "03-phone1-CTRL-005-console-390x844.jpg",
+      "bytes": 144566
+    },
+    {
+      "file": "04-phone1-CTRL-005-tabao-rush-844-motion-prompt.jpg",
+      "bytes": 150180
+    },
+    {
+      "file": "05-phone1-CTRL-005-tabao-rush-667-motion-prompt.jpg",
+      "bytes": 132647
+    },
+    {
+      "file": "06-phone1-CTRL-005-tabao-rush-844x390.jpg",
+      "bytes": 151508
+    },
+    {
+      "file": "07-phone1-CTRL-005-three-fingers.jpg",
+      "bytes": 166371
+    },
+    {
+      "file": "08-phone1-CTRL-005-tabao-rush-667x375.jpg",
+      "bytes": 128692
+    },
+    {
+      "file": "09-phone1-CTRL-005-tabao-rush-portrait-rotate.jpg",
+      "bytes": 92054
+    },
+    {
+      "file": "10-phone1-CTRL-005-peek-poker-844x390.jpg",
+      "bytes": 404998
+    },
+    {
+      "file": "11-phone1-CTRL-005-peek-poker-667x375.jpg",
+      "bytes": 318188
+    },
+    {
+      "file": "12-phone1-CTRL-005-peek-poker-portrait-rotate.jpg",
+      "bytes": 384413
+    },
+    {
+      "file": "13-phone1-CTRL-005-rabakz-844x390.jpg",
+      "bytes": 219710
+    },
+    {
+      "file": "14-phone1-CTRL-005-rabakz-667x375.jpg",
+      "bytes": 157136
+    },
+    {
+      "file": "15-phone1-CTRL-005-rabakz-portrait-rotate.jpg",
+      "bytes": 100607
+    },
+    {
+      "file": "16-phone1-stick-faces-667.jpg",
+      "bytes": 118783
+    },
+    {
+      "file": "17-phone1-options-667.jpg",
+      "bytes": 147156
+    },
+    {
+      "file": "18-phone1-peek-pick-667.jpg",
+      "bytes": 319790
+    },
+    {
+      "file": "19-phone1-picker-667.jpg",
+      "bytes": 150837
+    },
+    {
+      "file": "20-phone1-dpad-only-667.jpg",
+      "bytes": 79390
+    },
+    {
+      "file": "21-phone1-text-only-667.jpg",
+      "bytes": 75226
+    },
+    {
+      "file": "22-phone1-cards-667.jpg",
+      "bytes": 76141
+    },
+    {
+      "file": "23-phone1-hidden-cards-667.jpg",
+      "bytes": 171826
+    },
+    {
+      "file": "24-phone1-readonly-hidden-cards-667.jpg",
+      "bytes": 172705
+    },
+    {
+      "file": "25-phone1-long-answer-667-label.jpg",
+      "bytes": 135810
+    },
+    {
+      "file": "26-phone1-long-answer-667.jpg",
+      "bytes": 135810
+    },
+    {
+      "file": "27-phone1-shoulders-667.jpg",
+      "bytes": 126529
+    },
+    {
+      "file": "28-phone1-disabled-options-667.jpg",
+      "bytes": 125047
+    },
+    {
+      "file": "29-phone1-disabled-faces-667.jpg",
+      "bytes": 112402
+    },
+    {
+      "file": "30-phone1-every-667-motion-prompt.jpg",
+      "bytes": 70363
+    },
+    {
+      "file": "31-phone1-every-667.jpg",
+      "bytes": 131600
+    },
+    {
+      "file": "32-phone1-stick-faces-844.jpg",
+      "bytes": 139655
+    },
+    {
+      "file": "33-phone1-options-844.jpg",
+      "bytes": 156403
+    },
+    {
+      "file": "34-phone1-peek-pick-844.jpg",
+      "bytes": 406213
+    },
+    {
+      "file": "35-phone1-picker-844.jpg",
+      "bytes": 165564
+    },
+    {
+      "file": "36-phone1-dpad-only-844.jpg",
+      "bytes": 94046
+    },
+    {
+      "file": "37-phone1-text-only-844.jpg",
+      "bytes": 89411
+    },
+    {
+      "file": "38-phone1-cards-844.jpg",
+      "bytes": 88672
+    },
+    {
+      "file": "39-phone1-hidden-cards-844.jpg",
+      "bytes": 198128
+    },
+    {
+      "file": "40-phone1-readonly-hidden-cards-844.jpg",
+      "bytes": 198128
+    },
+    {
+      "file": "41-phone1-long-answer-844.jpg",
+      "bytes": 186256
+    },
+    {
+      "file": "42-phone1-shoulders-844.jpg",
+      "bytes": 148897
+    },
+    {
+      "file": "43-phone1-disabled-options-844.jpg",
+      "bytes": 133711
+    },
+    {
+      "file": "44-phone1-disabled-faces-844.jpg",
+      "bytes": 130676
+    },
+    {
+      "file": "45-phone1-every-844.jpg",
+      "bytes": 167291
+    },
+    {
+      "file": "46-phone1-stick-faces-932.jpg",
+      "bytes": 155396
+    },
+    {
+      "file": "47-phone1-options-932.jpg",
+      "bytes": 174939
+    },
+    {
+      "file": "48-phone1-peek-pick-932.jpg",
+      "bytes": 482973
+    },
+    {
+      "file": "49-phone1-picker-932.jpg",
+      "bytes": 178347
+    },
+    {
+      "file": "50-phone1-dpad-only-932.jpg",
+      "bytes": 107899
+    },
+    {
+      "file": "51-phone1-text-only-932.jpg",
+      "bytes": 100541
+    },
+    {
+      "file": "52-phone1-cards-932.jpg",
+      "bytes": 97563
+    },
+    {
+      "file": "53-phone1-hidden-cards-932.jpg",
+      "bytes": 244585
+    },
+    {
+      "file": "54-phone1-readonly-hidden-cards-932.jpg",
+      "bytes": 244585
+    },
+    {
+      "file": "55-phone1-long-answer-932.jpg",
+      "bytes": 204973
+    },
+    {
+      "file": "56-phone1-shoulders-932.jpg",
+      "bytes": 165386
+    },
+    {
+      "file": "57-phone1-disabled-options-932.jpg",
+      "bytes": 151252
+    },
+    {
+      "file": "58-phone1-disabled-faces-932.jpg",
+      "bytes": 147061
+    },
+    {
+      "file": "59-phone1-every-932.jpg",
+      "bytes": 191935
+    },
+    {
+      "file": "60-phone1-removed-mid-hold.jpg",
+      "bytes": 100541
+    },
+    {
+      "file": "61-phone1-disabled-face-feedback.jpg",
+      "bytes": 147061
+    },
+    {
+      "file": "74-strip-answer-transition.jpg",
+      "bytes": 1613396
+    },
+    {
+      "file": "87-strip-answer-return.jpg",
+      "bytes": 2133347
+    },
+    {
+      "file": "88-phone1-reduced-motion-watch.jpg",
+      "bytes": 100541
+    },
+    {
+      "file": "89-phone1-reduced-motion.jpg",
+      "bytes": 174939
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 11430
+    },
+    {
+      "file": "run.json",
+      "bytes": 28741
+    }
+  ],
+  "totalBytes": 14242367,
+  "maxBytes": 67108864
+}

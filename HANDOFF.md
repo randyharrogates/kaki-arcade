@@ -306,7 +306,7 @@ R-19, A-02b knife and extinguisher facing) are lower priority.
 
 - **Randy-owned:**
   - OQ-078: a Rabakz "report this question" control;
-  - OQ-076: the chosen lettering (DM Serif Display) never ships;
+  - OQ-076 was resolved in D-554. A-17 is implementing the three approved self-hosted fonts.
   - OQ-074: PERF-001 timer resolution, if the assessed run still fails on p95.
 - **Older:** OQ-006, 029, 030, 031, 032, 036, 037, 041, 042, 043, 044, 045, 050, 051, 054, 055, 056, 064, 073.
 

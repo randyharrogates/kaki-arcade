@@ -4,10 +4,12 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-25 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+**Last updated:** 2026-11-26 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
+
+- The standard phone controller and its private-pick exceptions passed cross-game review (CTRL-001/002). See `docs/slices/controller-cross-game-review.md`.
 
 ### Platform and console
 - Landing: title, Host a game, the three games, a picture and links to Put this on your TV,

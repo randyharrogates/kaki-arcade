@@ -1,0 +1,241 @@
+{
+  "commit": "581b45bf246e4726a447597eb4f27b33daf57cb2",
+  "browser": "156.0.8078.4",
+  "rate": 48000,
+  "cues": {
+    "pickup": {
+      "startSeconds": 0,
+      "peak": 0.05287975072860718,
+      "rms": 0.0036583151329030415,
+      "lastActiveSeconds": 0.149375,
+      "pcm16sha256": "15d0d4106395957cc04da8d1e146fd2a5dae33062fe5d5717f03314c2769fbb6"
+    },
+    "putdown": {
+      "startSeconds": 1.2,
+      "peak": 0.04877803847193718,
+      "rms": 0.002984317242743086,
+      "lastActiveSeconds": 0.1495,
+      "pcm16sha256": "341761643e3ae55067655077edbedc5e8d698a02e2ba1cf719a646664c59d3e9"
+    },
+    "throw": {
+      "startSeconds": 2.4,
+      "peak": 0.049398619681596756,
+      "rms": 0.0029647076173891424,
+      "lastActiveSeconds": 0.14877083333333332,
+      "pcm16sha256": "5ead7ae7059c54fa05f1028ac6c3d51abda2b77e563040cc192edc871e520499"
+    },
+    "catch": {
+      "startSeconds": 3.5999999999999996,
+      "peak": 0.12039446085691452,
+      "rms": 0.007385041281229534,
+      "lastActiveSeconds": 0.21977083333333333,
+      "pcm16sha256": "80855d9c29ee2bdad28edc576509c4fae8b41b6ad280cf4f0e88ae9745e6ca5a"
+    },
+    "dash": {
+      "startSeconds": 4.8,
+      "peak": 0.04374675080180168,
+      "rms": 0.0029373688533732923,
+      "lastActiveSeconds": 0.14485416666666667,
+      "pcm16sha256": "abdaf3ba34af874e06f6e6458820e5575444b451007c1a85e7d005e79e254a76"
+    },
+    "chop": {
+      "startSeconds": 6,
+      "peak": 0.04687856510281563,
+      "rms": 0.00297312414023379,
+      "lastActiveSeconds": 0.1481875,
+      "pcm16sha256": "01078f3565e7fc3e45c7f4fae4b6da9dce446da5ace6a2ee6d91599c4642bfa2"
+    },
+    "chopped": {
+      "startSeconds": 7.199999999999999,
+      "peak": 0.12292817234992981,
+      "rms": 0.0074234528679884915,
+      "lastActiveSeconds": 0.2198125,
+      "pcm16sha256": "9659b011b4af5e7cabdbdd06324701ebc1547d55e08a4d289ca41064034c3890"
+    },
+    "cooking": {
+      "startSeconds": 8.4,
+      "peak": 0.07728474587202072,
+      "rms": 0.006426511063093605,
+      "lastActiveSeconds": 0.2893125,
+      "pcm16sha256": "b650ffb0ebf65e003c4876747201bb1bca554028d5bda5e43ba35e2038cf77af"
+    },
+    "cooked": {
+      "startSeconds": 9.6,
+      "peak": 0.10302925109863281,
+      "rms": 0.008025172341082897,
+      "lastActiveSeconds": 0.28925,
+      "pcm16sha256": "c1cfa366bfe1d38ae41d42ded1d12d3ac5f667d552cbcd6a0ac8410ab07d6d1e"
+    },
+    "warning": {
+      "startSeconds": 10.799999999999999,
+      "peak": 0.10191769152879715,
+      "rms": 0.007981791232233571,
+      "lastActiveSeconds": 0.2890625,
+      "pcm16sha256": "853470da4fd8277651a4dbbedd2bad3a97b03b5d3be34413c5e4a24c13c00c42"
+    },
+    "fire": {
+      "startSeconds": 12,
+      "peak": 0.0759117528796196,
+      "rms": 0.006425235368149573,
+      "lastActiveSeconds": 0.28679166666666667,
+      "pcm16sha256": "8b22eb2ca6e53a100b51934504caebf568d0cc0caba5d1a52506daf049be0d0c"
+    },
+    "extinguish": {
+      "startSeconds": 13.2,
+      "peak": 0.07304555177688599,
+      "rms": 0.006436089585591963,
+      "lastActiveSeconds": 0.2853541666666667,
+      "pcm16sha256": "6a350147a7156bff3c60287deb26a9a30391ad11a4619729e5555dd367019208"
+    },
+    "wash": {
+      "startSeconds": 14.399999999999999,
+      "peak": 0.11277026683092117,
+      "rms": 0.0060022363954200615,
+      "lastActiveSeconds": 0.21927083333333333,
+      "pcm16sha256": "8031ded979730386d04bb873355a1d3e6e022174550178aa89a687aaeee90d33"
+    },
+    "plate": {
+      "startSeconds": 15.6,
+      "peak": 0.12509839236736298,
+      "rms": 0.007321899181113588,
+      "lastActiveSeconds": 0.21945833333333334,
+      "pcm16sha256": "b2a84aef6e312973507f10430d28d309c9d8029485775260c2a381f1507b4ad1"
+    },
+    "served": {
+      "startSeconds": 16.8,
+      "peak": 0.10597109794616699,
+      "rms": 0.007991152173169928,
+      "lastActiveSeconds": 0.2893541666666667,
+      "pcm16sha256": "0c967fba77e1aa7f0ff7c4a7585bd45c91be1dc817b794e243cc40a877c9ca1b"
+    },
+    "wrong": {
+      "startSeconds": 18,
+      "peak": 0.08863178640604019,
+      "rms": 0.0059812759802357835,
+      "lastActiveSeconds": 0.21885416666666666,
+      "pcm16sha256": "0f46b30f02bcd2130f315b0eb283b4bf213fd3a4bb721a461603cbf934400a49"
+    },
+    "order": {
+      "startSeconds": 19.2,
+      "peak": 0.12445030361413956,
+      "rms": 0.007397093552033594,
+      "lastActiveSeconds": 0.2195625,
+      "pcm16sha256": "7df0c48a9423795767a8bf8d2328cd96926656d5a09c176e48f1289bcecee28f"
+    },
+    "impatient": {
+      "startSeconds": 20.4,
+      "peak": 0.0983581468462944,
+      "rms": 0.00798554855300907,
+      "lastActiveSeconds": 0.288875,
+      "pcm16sha256": "c1401cd42d7039997c1c30d57539fa74ece06d0614def67e0c4486f51f05f288"
+    },
+    "expired": {
+      "startSeconds": 21.599999999999998,
+      "peak": 0.07536906003952026,
+      "rms": 0.006434622516985709,
+      "lastActiveSeconds": 0.2887708333333333,
+      "pcm16sha256": "4a9e247e456424017f5eddf087e50f72e44b52f5679ec6531f7349a40d915842"
+    },
+    "trolley": {
+      "startSeconds": 22.8,
+      "peak": 0.09162596613168716,
+      "rms": 0.008026427510714513,
+      "lastActiveSeconds": 0.28941666666666666,
+      "pcm16sha256": "3211536c42d8e41726b673fd1782dae19f03fbe7aaf44a0431e6ccad026b5b46"
+    },
+    "blocked": {
+      "startSeconds": 24,
+      "peak": 0.10670509934425354,
+      "rms": 0.006146450879862439,
+      "lastActiveSeconds": 0.2186875,
+      "pcm16sha256": "043e00db7434be5e41b445c6de2c449895a36297984129ebdefe3517893e23d7"
+    },
+    "rush": {
+      "startSeconds": 25.2,
+      "peak": 0.10533192753791809,
+      "rms": 0.009585703977379857,
+      "lastActiveSeconds": 0.3594583333333333,
+      "pcm16sha256": "cc1eaf198f3d7fef3bb267f1a68cacd54266440941ab1931ac10c39a09cc1c4a"
+    },
+    "countdown": {
+      "startSeconds": 26.4,
+      "peak": 0.05344333499670029,
+      "rms": 0.0036647662973056604,
+      "lastActiveSeconds": 0.14929166666666666,
+      "pcm16sha256": "d8f6e1035d8d8bd19f357fb54889ce097ee71a35118da9c82f2a94816068254f"
+    },
+    "finished": {
+      "startSeconds": 27.599999999999998,
+      "peak": 0.08812860399484634,
+      "rms": 0.011476257745193735,
+      "lastActiveSeconds": 0.8004583333333334,
+      "pcm16sha256": "10b233ef6afa19e90ba98366d683f7f432dd76fe9f91d8252ccfc6c2f1d77bc1"
+    },
+    "stars": {
+      "startSeconds": 28.799999999999997,
+      "peak": 0.109241783618927,
+      "rms": 0.01557951679089381,
+      "lastActiveSeconds": 0.945625,
+      "pcm16sha256": "056229c001cad2e0d8834a9c3854a32bee95ee1cebb209f71001ad2414699ef4"
+    },
+    "start": {
+      "startSeconds": 30,
+      "peak": 0.10533194243907928,
+      "rms": 0.009585703980348028,
+      "lastActiveSeconds": 0.3594583333333333,
+      "pcm16sha256": "cc1eaf198f3d7fef3bb267f1a68cacd54266440941ab1931ac10c39a09cc1c4a"
+    },
+    "burnt": {
+      "startSeconds": 31.2,
+      "peak": 0.08863178640604019,
+      "rms": 0.005981275981187655,
+      "lastActiveSeconds": 0.21885416666666666,
+      "pcm16sha256": "0f46b30f02bcd2130f315b0eb283b4bf213fd3a4bb721a461603cbf934400a49"
+    },
+    "fireOut": {
+      "startSeconds": 32.4,
+      "peak": 0.12039446830749512,
+      "rms": 0.007385041272763156,
+      "lastActiveSeconds": 0.21977083333333333,
+      "pcm16sha256": "80855d9c29ee2bdad28edc576509c4fae8b41b6ad280cf4f0e88ae9745e6ca5a"
+    }
+  },
+  "rounds": [
+    {
+      "track": "music-b-arcade",
+      "file": "music-b-arcade.017fcb15208db372.webm",
+      "peak": 0.29347488284111023,
+      "rms": 0.0721706778660558,
+      "lastActiveSeconds": 1.9999791666666666,
+      "pcm16sha256": "88d4e510de9e2c8ede4fca65a779eadd247a546a31bbee625e0f48e007f88a2a"
+    },
+    {
+      "track": "music-c-gamelan",
+      "file": "music-c-gamelan.5d1afca8e9a82c9b.webm",
+      "peak": 0.3057774007320404,
+      "rms": 0.07263613422055928,
+      "lastActiveSeconds": 1.9999791666666666,
+      "pcm16sha256": "e8471b54c73ebb9874e7bd554a7732b0f1e7dfb7d36a14e558b0d761d242e475"
+    },
+    {
+      "track": "music-b-arcade",
+      "file": "music-b-arcade.017fcb15208db372.webm",
+      "peak": 0.29347488284111023,
+      "rms": 0.0721706778660558,
+      "lastActiveSeconds": 1.9999791666666666,
+      "pcm16sha256": "88d4e510de9e2c8ede4fca65a779eadd247a546a31bbee625e0f48e007f88a2a"
+    }
+  ],
+  "eightSimultaneousPickups": {
+    "peak": 0.05287975072860718,
+    "rms": 0.0036583151385434147,
+    "lastActiveSeconds": 0.149375,
+    "pcm16sha256": "15d0d4106395957cc04da8d1e146fd2a5dae33062fe5d5717f03314c2769fbb6"
+  },
+  "eightSimultaneousPickupsMuted": {
+    "peak": 0,
+    "rms": 0,
+    "lastActiveSeconds": -0.000020833333333333333,
+    "pcm16sha256": "d8b443032200e143b1c49820b6d78c32d519553a3f63a38f48e8bc31da084f0a"
+  }
+}

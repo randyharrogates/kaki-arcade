@@ -3051,3 +3051,5 @@ That makes six reverted in all, and 66 Wikidata ids kept. The record is in `revi
 **D-552 · 2026-11-26 · Randy, in chat** (TR-005, TR-006; OQ-071; T-50) — Approved T-16's star factors for 1 to 8 cooks: 1.50, 2.60, 2.80, 3.00, 3.05, 3.10, 3.15, 3.20. The existing order arrival factors stay in use. The active-crew bot matrix with the approved factors earns two stars on level 1 at all four measured crew sizes. Human playtest calibration remains open.
 
 **D-553 · 2026-11-26 · Randy, in chat** (TR-022; OQ-077; confirms D-498) — "Keep the give-way step." Retain the bounded lateral movement before contact in the D-498 implementation. It preserves forward input and walking speed and passed the 81-case corridor regression. The existing movement rules and tests stay in force.
+
+**D-554 · 2026-11-26 · Randy, in chat** (NN-6, NFR-A11Y, OQ-076) — Ship the three typefaces chosen in DESIGN §4.2 with their SIL Open Font License notices. Randy approved the free, open-source files and the notice requirement. A-17 will check production loading, transfer sizes and layout. The alternative was to use installed fonts.
