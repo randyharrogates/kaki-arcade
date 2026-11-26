@@ -5,12 +5,12 @@ argument-hint: "<category> [count, default 10]"
 
 Run one authoring batch for $ARGUMENTS. Require a valid category; default count is 10.
 This implements RZ-021, RZ-027, RZ-028, RZ-029 and RZ-036. Read plan §8,
-`content/rabakz/README.md`, `AGENTS.md`'s Rabakz section and D-500 onwards first.
-Use current README/CLI syntax; older plan examples are superseded by D-509–D-515.
+`content/rabakz/README.md`, `AGENTS.md`'s Rabakz section and D-525 onwards first.
+Use current README/CLI syntax; older plan examples are superseded by D-534–D-540.
 This command describes future authoring, not permission to add real questions on the
-R-24 implementation branch (D-505). No play-time generation (RZ-021).
+R-24 implementation branch (D-530). No play-time generation (RZ-021).
 
-1. **Set up the batch (D-514).** Choose an unused id `batch-<yyyy-mm-dd>-<letter>`
+1. **Set up the batch (D-539).** Choose an unused id `batch-<yyyy-mm-dd>-<letter>`
    using the Singapore date. Create a worktree and branch `batch/<id>` from main;
    work only there. Use the repository's worktree procedure to create a sibling
    worktree from main with branch `batch/<id>`, then install from the existing offline
@@ -20,7 +20,7 @@ R-24 implementation branch (D-505). No play-time generation (RZ-021).
    Do not reuse a worktree with another batch or silently use an issue branch. If main
    lacks the reviewed fact tools, stop for integration. Do not add dependencies or
    alter the lockfile. Provision the offline MiniLM model once in this worktree with
-   `pnpm --filter @kaki/content-rabakz facts:fetch-model` (D-524); if it fails, that is a
+   `pnpm --filter @kaki/content-rabakz facts:fetch-model` (D-549); if it fails, that is a
    blocker, not a reason to skip similarity. All following shell examples run from the **batch repository root**.
    Set `category` to the requested category. Package-relative paths below the commands
    are under `content/rabakz/`; pnpm runs the scripts in that package.
@@ -34,7 +34,7 @@ R-24 implementation branch (D-505). No play-time generation (RZ-021).
    Pick gap entities. Avoid entities at cap 3 per category, and avoid a fourth use of
    the same correct answer. Do not fill the count with repeated facts.
 
-3. **Write each question from evidence.** Resolve **every entity first** (D-504/D-513):
+3. **Write each question from evidence.** Resolve **every entity first** (D-529/D-538):
 
    ```sh
    pnpm --filter @kaki/content-rabakz facts:resolve "<entity name>"
@@ -51,7 +51,7 @@ R-24 implementation branch (D-505). No play-time generation (RZ-021).
    full sentence character for character from the readable page text into `quote`;
    do not paraphrase, splice fragments, change punctuation or use an ellipsis. Intake
    collapses whitespace and normalises quote marks, removes inline tags, and spaces
-   block/break tags (D-513); that is not permission to alter the sentence.
+   block/break tags (D-538); that is not permission to alter the sentence.
    A tier-1 source suffices; all-tier-2 evidence needs another approved domain from
    a different organisation (`org`), with its own matching quote.
 
@@ -88,7 +88,7 @@ R-24 implementation branch (D-505). No play-time generation (RZ-021).
    reason for a person or a rewrite; a reason does not bypass intake. Use the overall
    similarity verdict, not just its first k matches: cosine ≥0.95 rejects; ≥0.80
    reviews; overlap/reverse reviews; answer-leak reviews only with cosine ≥0.70
-   (D-509/D-510). Do not change thresholds to get a candidate through.
+   (D-534/D-535). Do not change thresholds to get a candidate through.
 
 5. **Save the candidates file.** Write `content/rabakz/candidates.json` as the README's
    intake **array**, with unique slug `candidateId` values. This structural template
@@ -184,11 +184,11 @@ R-24 implementation branch (D-505). No play-time generation (RZ-021).
    ```
 
    Read the output and `review/<batch>.bound.json`. Only the seeded sheet's recorded
-   human verdicts count; unsure counts as wrong (D-515). If nothing is wrong and at
+   human verdicts count; unsure counts as wrong (D-540). If nothing is wrong and at
    least 30 were sampled, report the exact one-sided 95% upper error bound and ask
    Randy whether to merge `batch/<id>`. A clean census of fewer than 30 accepted
    questions also passes: report “census: all n read, none wrong” rather than a bound.
-   Merging to main is Randy's call under D-503/D-514; do not merge automatically or
+   Merging to main is Randy's call under D-528/D-539; do not merge automatically or
    push. If anything is wrong, do not merge: list every wrong question and return to
    step 3 for that batch. Preserve the failed sample and verdict history. Because
    intake never edits accepted questions, a corrected replacement batch may need a

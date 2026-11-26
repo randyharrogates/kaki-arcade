@@ -4,7 +4,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-24 — Rabakz fact graph built on its branch (not merged)
 
-- Story R3, R-24 to R-30, on `issue/R-24-fact-graph` (RZ-027, RZ-028, RZ-029, RZ-036; D-500 to D-520):
+- Story R3, R-24 to R-30, on `issue/R-24-fact-graph` (RZ-027, RZ-028, RZ-029, RZ-036; D-525 to D-545):
   - a fact graph kept as plain files (`content/rabakz/facts/`), with a manifest of the 2,734 base questions that the build protects;
   - fact build checks;
   - search tools with local MiniLM embeddings and calibrated thresholds;
@@ -13,7 +13,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
   - audit and stats;
   - the `/rabakz-write` runbook;
   - light facts for 270 of the 392 base in-house questions (65 entities resolved to Wikidata).
-- The generated bank is byte-identical to main's. Waiting for Randy's check before merge (D-503).
+- The generated bank is byte-identical to main's. Waiting for Randy's check before merge (D-528).
 
 ## 2026-11-24 — batch 6 UAT on main; tracker brought up to date
 

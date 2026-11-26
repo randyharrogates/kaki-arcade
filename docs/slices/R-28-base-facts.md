@@ -1,16 +1,16 @@
 # R-28 — Base light facts (Story R3)
 
-Requirements: RZ-027, RZ-028, RZ-036; D-502, D-504, D-507, D-511, D-516.
+Requirements: RZ-027, RZ-028, RZ-036; D-527, D-529, D-532, D-536, D-541.
 
 Built optional `facts/base-links.json` loading (absent, blank or empty object), pure effective-fact lookup and `base-link-bad` / `base-link-double` errors. Build validation, check-fact, coverage, explain, audit and stats use the effective id. Distractors already operates on fact ids and now sees the linked registry without a question-file edit. New bad-link cases live beside the unchanged bad-facts bank.
 
 Added `facts:resolve-entities [--dry-run]`: sequential committed Wikidata search with shared polite fetch and manual redirects; one exact label-or-alias candidate only; description/type and canonical-type checks; pure simultaneous reference rewriting and alias merging. All files are staged before per-file atomic renames, with rollback on a write failure. The pure question rewrite refuses any mixed file containing base questions. Dry runs write no bank or review data. Search failures and all uncertain matches retain local ids and candidates for `review/base-entities.json`.
 
-The live resolver was deliberately **not run**. All 507 content entities remain `kaki:` for the integrator to resolve under D-504. Recorded Canberra and chwee-kueh searches test ambiguity; a focused subset of the Canberra recording tests a successful rewrite. No machine verdicts or factual correctness judgements were made.
+The live resolver was deliberately **not run**. All 507 content entities remain `kaki:` for the integrator to resolve under D-529. Recorded Canberra and chwee-kueh searches test ambiguity; a focused subset of the Canberra recording tests a successful rewrite. No machine verdicts or factual correctness judgements were made.
 
 ## Content and coverage
 
-327/392 linked (83.4%): 267/318 multiple-choice and 60/74 pictures. There are 327 unsourced `base-<questionId>` facts, 507 shared entities and 38 added relations. All base facts omit dates under D-502. The 65 unlinked questions comprise 51 singleton relations and 14 generic picture-recognition questions. Every unlinked id and its specific relation/reason is in [base-facts.json](../../content/rabakz/review/base-facts.json). Named picture subjects use a photograph node and `depicts`; generic instruments and everyday object/building classes stay unlinked.
+327/392 linked (83.4%): 267/318 multiple-choice and 60/74 pictures. There are 327 unsourced `base-<questionId>` facts, 507 shared entities and 38 added relations. All base facts omit dates under D-527. The 65 unlinked questions comprise 51 singleton relations and 14 generic picture-recognition questions. Every unlinked id and its specific relation/reason is in [base-facts.json](../../content/rabakz/review/base-facts.json). Named picture subjects use a photograph node and `depicts`; generic instruments and everyday object/building classes stay unlinked.
 
 Names are shared through canonical labels and aliases, including Stamford Raffles, Singapore River, Pulau Ubin, City Hall / Municipal Building, Hainanese chicken rice / Chicken rice, Ice kachang / Ice kacang and Ondeh-ondeh / Ondeh ondeh. Explicit qualifiers are retained in event, record and part labels where needed; the graph does not infer unrelated claims from clue text.
 
@@ -30,7 +30,7 @@ Names are shared through canonical labels and aliases, including Stamford Raffle
 
 ## Added relations
 
-Each added relation has at least two base uses. Each declares `inverse: null`: no separately used reverse vocabulary was invented. The existing reciprocal capital relations are unchanged. Object types are explicit type lists (D-511), or a value kind; no type parent map was introduced. Multi-valued predicates allow genuinely multiple names, meanings, materials, locations or participants. Historical years and calendar dates are single-valued for the named event.
+Each added relation has at least two base uses. Each declares `inverse: null`: no separately used reverse vocabulary was invented. The existing reciprocal capital relations are unchanged. Object types are explicit type lists (D-536), or a value kind; no type parent map was introduced. Multi-valued predicates allow genuinely multiple names, meanings, materials, locations or participants. Historical years and calendar dates are single-valued for the named event.
 
 | Relation | Uses | Rationale |
 |---|---:|---|
@@ -73,7 +73,7 @@ Each added relation has at least two base uses. Each declares `inverse: null`: n
 | `symbolises` | 2 | Captures a flag part’s stated symbolism. |
 | `wrapped-in` | 2 | Captures the leaf used to wrap a dish. |
 
-Volatile base facts intentionally carry no dates (D-502):
+Volatile base facts intentionally carry no dates (D-527):
 
 `base-geo-0003`, `base-geo-0004`, `base-geo-0005`, `base-sg-arts-0003`, `base-sg-arts-0009`, `base-sg-arts-0012`, `base-sg-arts-0013`, `base-sg-arts-0017`, `base-sg-arts-0037`, `base-sg-arts-0038`, `base-sg-arts-0043`, `base-sg-arts-0049`, `base-sg-arts-0050`, `base-sg-arts-0051`, `base-sg-hist-0005`, `base-sg-hist-0006`, `base-sg-hist-0014`, `base-sg-hist-0019`, `base-sg-hist-0024`, `base-sg-hist-0031`, `base-sg-hist-0043`, `base-sg-life-0001`, `base-sg-life-0018`, `base-sg-life-0036`, `base-sg-life-0038`, `base-sg-nat-0042`, `base-sg-nat-0044`, `base-sg-place-0001`, `base-sg-place-0004`, `base-sg-place-0010`, `base-sg-place-0039`, `base-sg-place-0043`, `base-sg-place-0044`, `base-sg-place-0045`, `base-sg-place-0049`.
 
@@ -152,13 +152,13 @@ Implementation and content are ready for integrator review; all authorised check
 - Exact label matches do not outrank another exact alias in bulk resolution. Both committed recordings are ambiguous under that rule; descriptions with unknown specific types also require review. `other` accepts a non-empty description.
 - Atomicity is per file with staged writes and rollback, not a crash-safe multi-file transaction. Run resolution with no concurrent registry writer.
 - Confirm the 38 shared relation choices and conservative volatile classifications; record any changes before integration.
-- Retain the listed singleton and generic-picture exemptions under D-502/D-516. Do not change base questions when reviewing them.
+- Retain the listed singleton and generic-picture exemptions under D-527/D-541. Do not change base questions when reviewing them.
 - Review the Sentosa entity-overuse warning and the empty repeat/conflict/suspect lists. Existing bank warnings remain for Randy.
 
 
-## Round 2 — real-world nodes (D-518)
+## Round 2 — real-world nodes (D-543)
 
-Requirements: RZ-027, RZ-028, RZ-036; D-502, D-504, D-516, D-518.
+Requirements: RZ-027, RZ-028, RZ-036; D-527, D-529, D-541, D-543.
 
 Before editing, copied `facts/`, `review/` and this slice note to `/tmp/claude-502-r28-r2-pre/`. That is the unchanged round 1 snapshot. No git, install, resolver, verify or question-file edit was performed.
 
@@ -177,7 +177,7 @@ Counts use distinct fact references: an entity used at both endpoints of one fac
 | Entities used once | 472 | 372 |
 | Facts whose subject is used only by that fact | 287 | 227 |
 
-The build produces **0 errors, 37 warnings**: 34 existing same-options warnings, the existing picture-credit warning, Sentosa used four times in Singapore Places, and Singapore now used seven times in Singapore Nature. The last is newly exposed by unifying formerly separate habitat/location nodes. No fact is unsourced in error under D-502.
+The build produces **0 errors, 37 warnings**: 34 existing same-options warnings, the existing picture-credit warning, Sentosa used four times in Singapore Places, and Singapore now used seven times in Singapore Nature. The last is newly exposed by unifying formerly separate habitat/location nodes. No fact is unsourced in error under D-527.
 
 `review/base-facts.json` contains the build’s complete repeat and conflict lists: both empty. Its `relatedAssertions` separately records `his-0003` / `sg-hist-0009`, which share the founding event but test different predicates. This is an expected topic/fact-family overlap, **not** an exact or inverse triple repeat under the current implementation. No warning was fabricated. Detecting that pair automatically as a repeat would require an additional rule beyond the current exact-triple check; this content pass does not add one. `suspect` remains empty because no factual error in the trusted keys was identified; this is not a fresh factual verification.
 
@@ -216,7 +216,7 @@ Earlier failed attempts are retained: initial Vitest exit 1 (one content object-
 
 ### Every remaining single-use subject
 
-Each line identifies its fact and why the subject exists independently. Photograph files are necessarily individual works under D-516. One-off real places, people, words and dishes remain useful canonical subjects for future candidates; frequency alone does not make them invented.
+Each line identifies its fact and why the subject exists independently. Photograph files are necessarily individual works under D-541. One-off real places, people, words and dishes remain useful canonical subjects for future candidates; frequency alone does not make them invented.
 
 | Fact | Subject | Why it is a real thing |
 |---|---|---|
@@ -224,66 +224,66 @@ Each line identifies its fact and why the subject exists independently. Photogra
 | `base-food-0004` | Saffron | An independently recognised food, drink or dish. |
 | `base-his-0001` | Independence of Singapore | An independently named event or observance. |
 | `base-his-0005` | Lighthouse of Alexandria | An independently named place, building or transport line. |
-| `base-pic-0001` | Photograph view-0001.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0002` | Photograph view-0002.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0003` | Photograph view-0003.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0004` | Photograph view-0004.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0005` | Photograph view-0005.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0006` | Photograph view-0006.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0007` | Photograph view-0007.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0008` | Photograph view-0008.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0009` | Photograph view-0009.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0010` | Photograph view-0010.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0011` | Photograph view-0011.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0012` | Photograph view-0012.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0013` | Photograph view-0013.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0014` | Photograph view-0014.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0015` | Photograph view-0015.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0016` | Photograph view-0016.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0017` | Photograph view-0017.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0018` | Photograph view-0018.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0019` | Photograph view-0019.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0020` | Photograph view-0020.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0021` | Photograph view-0021.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0022` | Photograph view-0022.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0023` | Photograph view-0023.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0024` | Photograph view-0024.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0025` | Photograph view-0025.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0031` | Photograph view-0031.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0032` | Photograph view-0032.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0033` | Photograph view-0033.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0034` | Photograph view-0034.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0035` | Photograph view-0035.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0036` | Photograph view-0036.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0037` | Photograph view-0037.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0038` | Photograph view-0038.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0039` | Photograph view-0039.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0040` | Photograph view-0040.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0041` | Photograph view-0041.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0042` | Photograph view-0042.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0043` | Photograph view-0043.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0044` | Photograph view-0044.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0045` | Photograph view-0045.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0046` | Photograph view-0046.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0047` | Photograph view-0047.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0048` | Photograph view-0048.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0049` | Photograph view-0049.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0050` | Photograph view-0050.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0051` | Photograph view-0051.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0052` | Photograph view-0052.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0053` | Photograph view-0053.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0054` | Photograph view-0054.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0055` | Photograph view-0055.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0056` | Photograph view-0056.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0057` | Photograph view-0057.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0058` | Photograph view-0058.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0059` | Photograph view-0059.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0060` | Photograph view-0060.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0061` | Photograph view-0061.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0062` | Photograph view-0062.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0063` | Photograph view-0063.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0064` | Photograph view-0064.jpg | An existing photograph file, retained under D-516. |
-| `base-pic-0065` | Photograph view-0065.jpg | An existing photograph file, retained under D-516. |
+| `base-pic-0001` | Photograph view-0001.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0002` | Photograph view-0002.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0003` | Photograph view-0003.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0004` | Photograph view-0004.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0005` | Photograph view-0005.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0006` | Photograph view-0006.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0007` | Photograph view-0007.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0008` | Photograph view-0008.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0009` | Photograph view-0009.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0010` | Photograph view-0010.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0011` | Photograph view-0011.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0012` | Photograph view-0012.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0013` | Photograph view-0013.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0014` | Photograph view-0014.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0015` | Photograph view-0015.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0016` | Photograph view-0016.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0017` | Photograph view-0017.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0018` | Photograph view-0018.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0019` | Photograph view-0019.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0020` | Photograph view-0020.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0021` | Photograph view-0021.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0022` | Photograph view-0022.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0023` | Photograph view-0023.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0024` | Photograph view-0024.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0025` | Photograph view-0025.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0031` | Photograph view-0031.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0032` | Photograph view-0032.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0033` | Photograph view-0033.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0034` | Photograph view-0034.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0035` | Photograph view-0035.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0036` | Photograph view-0036.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0037` | Photograph view-0037.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0038` | Photograph view-0038.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0039` | Photograph view-0039.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0040` | Photograph view-0040.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0041` | Photograph view-0041.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0042` | Photograph view-0042.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0043` | Photograph view-0043.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0044` | Photograph view-0044.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0045` | Photograph view-0045.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0046` | Photograph view-0046.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0047` | Photograph view-0047.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0048` | Photograph view-0048.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0049` | Photograph view-0049.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0050` | Photograph view-0050.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0051` | Photograph view-0051.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0052` | Photograph view-0052.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0053` | Photograph view-0053.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0054` | Photograph view-0054.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0055` | Photograph view-0055.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0056` | Photograph view-0056.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0057` | Photograph view-0057.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0058` | Photograph view-0058.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0059` | Photograph view-0059.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0060` | Photograph view-0060.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0061` | Photograph view-0061.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0062` | Photograph view-0062.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0063` | Photograph view-0063.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0064` | Photograph view-0064.jpg | An existing photograph file, retained under D-541. |
+| `base-pic-0065` | Photograph view-0065.jpg | An existing photograph file, retained under D-541. |
 | `base-sci-0001` | Mars | An independently used word, term, object, material, practice or office; its label does not encode the question. |
 | `base-sg-arts-0002` | Singapore national football team | An independently existing organisation or institution. |
 | `base-sg-arts-0003` | Fandi Ahmad | An independently named person. |
@@ -450,12 +450,12 @@ Each line identifies its fact and why the subject exists independently. Photogra
 
 ### Round 2 close-out and requests
 
-Content and the necessary test fixture migrations are ready for independent review. No commit, push, merge or tracker edit was made. Local entity ids remain for the integrator’s D-504 resolution workflow; no live resolver ran.
+Content and the necessary test fixture migrations are ready for independent review. No commit, push, merge or tracker edit was made. Local entity ids remain for the integrator’s D-529 resolution workflow; no live resolver ran.
 
 Review the 52 removed and three added links, the 35 general predicates and the Singapore cap warning. Review the Raffles related-assertion entry separately from the empty exact-repeat list. If cross-property overlaps must themselves produce graph diagnostics, specify and review that code change independently rather than mislabelling these different triples as an exact repeat. Preserve all unlinked reasons and the unchanged bank when integrating.
 
 
-## Round 3 — code-review fixes (RZ-027, RZ-028, RZ-036; D-519)
+## Round 3 — code-review fixes (RZ-027, RZ-028, RZ-036; D-544)
 
 Every existing file edited in this round was first copied, with its relative path,
 to `/tmp/claude-502-r28-r3-pre/`. Rounds 1 and 2 remain uncommitted.
@@ -479,13 +479,13 @@ real facts JSONL, relations.json or base-links.json was edited.
   real fact-id fixtures. It checks question bytes, link bytes, dry-run behaviour,
   idempotence, refusal without writes, merge review and report-id updates.
   One corrected bug assertion is
-  `descriptionFits('other', 'capital city of Australia')`: now **false**, per D-519.
+  `descriptionFits('other', 'capital city of Australia')`: now **false**, per D-544.
   Other changed assertions are fully listed in Round 4 below; the earlier sole-assertion claim was incorrect.
   The tests also prove simultaneous substitution of distinct subject and object
   entities while preserving fact ids, links and the input registry.
 - The FULL recorded Canberra response selects Q3114 in the pure chooser.
   That recording also contains `search-continue: 7`; resolver orchestration
-  therefore reviews the full truncated response, as D-519 requires. The test
+  therefore reviews the full truncated response, as D-544 requires. The test
   retains every recorded candidate. A non-truncated response exercises writing.
   Chwee kueh remains ambiguous and goes to review.
 - `base-links.test.ts`: pins the R-28 round 2 counts (278 links, 114 unlinked
@@ -555,16 +555,16 @@ Source questions and round 2 registry content are unchanged. No assertion or
 threshold was weakened; the named `other` assertion corrects the approved bug.
 No git command, install, verify, commit, push or live resolver run was made.
 
-Integrator: review and run live entity resolution under D-519. Its report lists
+Integrator: review and run live entity resolution under D-544. Its report lists
 ambiguous, truncated and merge cases without silently applying them; a no-change
 run returns the review list but writes no review file. Check the full-recording
 Canberra chooser/truncation distinction described above. No additional policy
-decision is proposed beyond D-519.
+decision is proposed beyond D-544.
 
-Review: clean (Claude reviewer, Opus, 2026-11-24, code review of round 1; rounds 2–3 and the live resolve read by the integrator: content uses real nodes per D-518; 66 Wikidata ids kept, 6 reverted (D-520, D-521))
+Review: clean (Claude reviewer, Opus, 2026-11-24, code review of round 1; rounds 2–3 and the live resolve read by the integrator: content uses real nodes per D-543; 66 Wikidata ids kept, 6 reverted (D-545, D-546))
 
 
-## Round 4 — final review findings (RZ-028, RZ-036; D-518–D-523)
+## Round 4 — final review findings (RZ-028, RZ-036; D-543–D-548)
 
 Status: **resolved by the integrator (see "Round 4 — integrator close-out" below); review clean**.
 Every edited file was backed up first, retaining its repository-relative path under
@@ -582,7 +582,7 @@ unlinked originals change **114 → 122** (392 originals, 60 linked pictures).
   values. The new relation is single-valued and non-volatile, with no inverse.
 - Sungei Buloh's mangrove forest is now the subject of `located-in`, with the
   reserve as object. Migratory birds use `observed-in` with the same reserve;
-  the unused `habitat-for` relation is removed. The D-522 seeds remain.
+  the unused `habitat-for` relation is removed. The D-547 seeds remain.
 - Unlinked: sg-arts-0004 (kicking action omitted), sg-life-0023 (invented general
   laundry claim), sg-place-0017 (eastern end omitted), sg-food-0018 (ice/topping
   omitted). The wider audit also unlinks sg-arts-0024 (board material and holes
@@ -605,14 +605,14 @@ review. Review output is refreshed even with zero replacements (including dry
 runs); registry data still changes only for applied replacements. Partial-fetch
 failure is tested independently of all-fetch failure. Intake distinguishes
 `somevalue`/`novalue` claims from malformed values. The shared-relation test now
-iterates every registry relation except the five D-522 seeds.
+iterates every registry relation except the five D-547 seeds.
 
 Correction to Round 3's assertion account, using the pre-Round-4 line numbers in
 `resolve-entities.test.ts`:
 
-- :33: the chooser rejection matrix changed for D-519's type-filtered exact
+- :33: the chooser rejection matrix changed for D-544's type-filtered exact
   label/alias matching; competing fitting matches still require review.
-- :37: `other` changed to false, as D-519 requires.
+- :37: `other` changed to false, as D-544 requires.
 - :58: Round 3 asserted no review directory on zero replacements; Round 4
   requires persisted review equality and explicitly asserts Canberra's
   `truncated search`. Chwee kueh now resolves to Q997361 (integrator edit, below); the ambiguity reason is asserted through the full run by a separate two-fitting-candidates test.
@@ -623,14 +623,14 @@ Correction to Round 3's assertion account, using the pre-Round-4 line numbers in
   partial-failure case asserting successful resolution plus the saved error code.
 
 The dry-run review-directory assertion and merge-review directory assertions also
-now check the actual saved review JSON under D-523. No thresholds were loosened.
+now check the actual saved review JSON under D-548. No thresholds were loosened.
 
 ### Blocker (resolved) — unchanged recording versus requested ambiguity
 
 The full recorded Chwee kueh search contains Serabi (exact alias) with description
 `Indonesian traditional of rice pancake`, and Chwee kueh (exact label) with
 `Chinese steamed rice cake`. Under the requested head boundary, Serabi's head is
-`Indonesian traditional`; it contains no dish type. Only Chwee kueh fits. D-519's
+`Indonesian traditional`; it contains no dish type. Only Chwee kueh fits. D-544's
 exactly-one-fitting-exact-match rule therefore resolves it, but the requested
 Round 4 assertion requires ambiguity. The targeted test deliberately retains the
 requested ambiguity expectation and currently fails on this case. Treating words
@@ -665,23 +665,23 @@ recorded in `final-checks.log`. Question hashes are checked against the snapshot
 
 Integrator: resolve the Chwee kueh ambiguity-versus-head-rule conflict before
 acceptance; either explicitly revise the expected outcome for this recording or
-approve a documented additional uncertainty rule consistent with D-519.
+approve a documented additional uncertainty rule consistent with D-544.
 Review all content removals and entity changes. Round 4 is incomplete until the
 conflicting test can pass under an agreed rule. No clean-review claim is made.
 
 ### Round 4 — integrator close-out (2026-11-25)
 
-- **The blocker was the brief's mistake, not the code's.** With D-523's head-only type check, Serabi's description head ("Indonesian traditional") fits no type, so the recorded chwee kueh search has exactly one fitting exact match and resolves to Q997361, the right item. `resolve-entities.test.ts` now asserts that replacement, with an empty review. Canberra stays the truncated-search review case, and a new full-run test with two candidates that both fit asserts the ambiguity reason. The final reviewer confirmed the edit.
-- **Dry runs write nothing** (D-519). The review file is guarded with `if (!dryRun)`, and the dry-run test asserts that no review file exists. This restores the strength of the round-3 assertion that round 4 had flipped.
+- **The blocker was the brief's mistake, not the code's.** With D-548's head-only type check, Serabi's description head ("Indonesian traditional") fits no type, so the recorded chwee kueh search has exactly one fitting exact match and resolves to Q997361, the right item. `resolve-entities.test.ts` now asserts that replacement, with an empty review. Canberra stays the truncated-search review case, and a new full-run test with two candidates that both fit asserts the ambiguity reason. The final reviewer confirmed the edit.
+- **Dry runs write nothing** (D-544). The review file is guarded with `if (!dryRun)`, and the dry-run test asserts that no review file exists. This restores the strength of the round-3 assertion that round 4 had flipped.
 - **Entities:**
   - 12 entities no fact used any more were removed (bamboo poles, Changi, chapteh, congkak, congkak board, dhobi, Dhoby Ghaut, feathered shuttlecock, laundry, Milo beverage, soy sauce, and the Milo dinosaur Wikidata node), leaving 402 entities;
-  - the "Orang utan (Malay)" alias was removed (D-523);
+  - the "Orang utan (Malay)" alias was removed (D-548);
   - the base-links count comment now names round 4.
 - **Final checks:**
   - 134 tests pass in resolve-entities, resolve, base-links, facts, graph, intake and cli (`uat/evidence/R-28-base-facts/round4/integrator-final-tests.log`);
   - `tsc -b tsconfig.build.json` and ESLint are clean;
   - the real build has 0 errors and 37 warnings, and the bank hash is unchanged;
-  - linked base questions: 270 of 392; 402 entities, 65 of them Wikidata ids (66 kept by D-521, less the unused Milo dinosaur node).
+  - linked base questions: 270 of 392; 402 entities, 65 of them Wikidata ids (66 kept by D-546, less the unused Milo dinosaur node).
   - `review/base-entities.json` is the resolver's review list as of run 2 (2026-11-25, before round 4). The next real resolver run rewrites it.
 
 Review: clean (Claude reviewer, Opus, 2026-11-25, final re-review of round 4; its must-fix (this note) and should-fixes 2 to 5 were applied by the integrator above).

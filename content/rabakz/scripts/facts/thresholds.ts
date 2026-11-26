@@ -1,4 +1,4 @@
-// Authoring similarity thresholds (RZ-028, D-509).
+// Authoring similarity thresholds (RZ-028, D-534).
 export const COSINE_REJECT = 0.95;
 export const COSINE_REVIEW = 0.80;
 export const CALIBRATION_MIN = 0.75;

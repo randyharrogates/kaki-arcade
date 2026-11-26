@@ -10,4 +10,4 @@ The accepted exhibit and capital seed create facts for later repeat, inverse, co
 and wrong-option cases on a temporary copy. Similarity uses independent deterministic
 vectors in unit tests; the evidence dry run uses the existing real offline MiniLM model.
 The gold/Au candidate deliberately reverses a bank question to exercise answer-leak
-above D-510's floor. See the slice note for measured real-model scores and outcomes.
+above D-535's floor. See the slice note for measured real-model scores and outcomes.

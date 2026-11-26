@@ -1,7 +1,7 @@
 # R-24 — Fact registry and build checks
 
 Goal: provide the committed fact graph and deterministic build checks for RZ-027, RZ-028
-and RZ-036, following plan §§4/6.1 as amended by D-500–D-505. This covers the registry and
+and RZ-036, following plan §§4/6.1 as amended by D-525–D-530. This covers the registry and
 build checks only; authoring, verification verdicts, similarity search and real light facts
 remain for later issues. No question source file was edited.
 
@@ -150,7 +150,7 @@ body/university approvals cover specific domains, not every body or university i
 
 ## Round 2
 
-RZ-027, RZ-028, RZ-036; review changes under D-506 and D-507. This section supersedes
+RZ-027, RZ-028, RZ-036; review changes under D-531 and D-532. This section supersedes
 round 1's optional pure-builder input and partial base-source exemption descriptions.
 All existing files changed in this round were backed up before their first edit under
 `/tmp/claude-502-r24-r2-pre/`, preserving repository-relative paths. New files are the
@@ -211,7 +211,7 @@ integrator review. Work remains uncommitted as requested; no issue-branch UAT wa
 
 ### Requests
 
-No new decision is needed: D-506/D-507 decide the policy changes. Integrator to review the
+No new decision is needed: D-531/D-532 decide the policy changes. Integrator to review the
 round 2 diff, move logs, and commit. No additional uncertainty affects this slice.
 
 Review: clean (Claude reviewer, Opus, 2026-11-24, round 2; should-fix A/B/C carried into R-25)

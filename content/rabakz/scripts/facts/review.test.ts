@@ -129,7 +129,7 @@ it('prints stats additions after the unchanged existing report', () => {
 });
 it('does not fetch without refetch and refuses a bound for a batch with no accepted questions', async () => {
   const dir = copy();
-  // D-515: a batch with no accepted questions is refused, never reported as a bound.
+  // D-540: a batch with no accepted questions is refused, never reported as a bound.
   expect(() => bound(dir, 'no-batch')).toThrow('No accepted questions');
   const report = await writeAudit(dir, '2026-11-24', false, undefined, { fetch: () => { throw new Error('Unexpected network call'); } });
   expect(report.sourceFailures).toEqual([]); expect(report.refetched).toBe(false);

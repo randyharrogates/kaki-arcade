@@ -198,7 +198,7 @@ its inverse) and `authoring: {batch, writer}`. These fields never enter generate
 chunks or the index; `BANK_FORMAT` remains 1. The registry is build-only and is outside the
 runtime import graph.
 
-RZ-036 / D-502 protect the base bank through `facts/base-manifest.json`: sorted ids, count and
+RZ-036 / D-527 protect the base bank through `facts/base-manifest.json`: sorted ids, count and
 SHA-256 of ids joined by `"\n"` with no final newline. To generate it from the current source
 files, run `node --import ./content/rabakz/scripts/register.ts
 content/rabakz/scripts/base-manifest.ts` from the repository root (on one line). It refuses an
@@ -223,7 +223,7 @@ package's `facts/`. Fixture banks supply their own registry. Every disk build en
 checks, including stats and Vite's bank build. Callers validating standalone
 source snippets use `buildSnippet`; `BuildInput.facts` is required for whole-bank callers.
 
-D-506/D-507 additions:
+D-531/D-532 additions:
 
 | Code | Level | Rule |
 |---|---|---|
@@ -257,14 +257,14 @@ including OTDB, independently of graph coverage.
 | distractors | `pnpm facts:distractors fact-000123 --n 6` | Deterministically sorted entities of the answer's exact type, excluding every true object on either direction of the relation. Requires a mapped entity-valued fact. |
 | calibrate | `pnpm facts:calibrate --out .facts-cache/calibration.json` | Every unordered bank pair; every overlap/reverse or answer-leak pair with its cosine, plus prompts for scores ≥0.75 (including all ≥0.80), cosine histogram and counts of the current bank's overlap/reverse matches at 0.75, 0.80 and 0.95. Writes the report as JSON. |
 
-Starting thresholds are named constants in `scripts/facts/thresholds.ts` (D-509): cosine **≥0.95
+Starting thresholds are named constants in `scripts/facts/thresholds.ts` (D-534): cosine **≥0.95
 rejects**; **≥0.80 reviews**; a shared overlap/reverse match or answer-leak (a normalised answer of at least 3 characters in the other prompt as whole words) also reviews; other pairs are
 `ok`. The shared OTDB check retains its thresholds: same answer with Jaccard overlap ≥0.5,
-or ≥0.3 with the same option set, plus reverse-answer matching. The cosine bands and answer-leak follow the integrator’s real-bank calibration in D-509.
+or ≥0.3 with the same option set, plus reverse-answer matching. The cosine bands and answer-leak follow the integrator’s real-bank calibration in D-534.
 
 MiniLM is loaded only on an explicit similarity or calibration command through dynamic
 `import()`. It uses `Xenova/all-MiniLM-L6-v2`, fp32 weights, mean pooling and unit normalisation, with
-remote model downloads disabled. Provision it once per worktree with `pnpm facts:fetch-model`, the only command allowed to download (D-524); it fills `.facts-cache/models/` and checks an offline load.
+remote model downloads disabled. Provision it once per worktree with `pnpm facts:fetch-model`, the only command allowed to download (D-549); it fills `.facts-cache/models/` and checks an offline load.
 Bank vectors live in `.facts-cache/embeddings.<URL-encoded-model>.json`, keyed by SHA-256 of
 `promptKey(prompt) + "\n" + optionKey(answer)`. Unchanged text reuses its vector. Unit tests
 use deterministic fake embeddings and recorded HTTP fixtures; they never download models
@@ -285,7 +285,7 @@ same decisions without writing the bank or review queue. `--bank <dir>` selects 
 content/rabakz-shaped folder, with `src/questions/`, `facts/` (including `facts/verdicts/`) and `review/`.
 The default is this package. Only the CLI reads today's date; tests supply it explicitly.
 No LLM is called. MiniLM uses the existing offline model and similarity thresholds,
-including the **0.70 cosine floor** for answer-leak (D-510).
+including the **0.70 cosine floor** for answer-leak (D-535).
 
 The input is an array. Each candidate has a batch-unique slug `candidateId`, a `question`
 with the SourceQuestion fields except id (and the target `category`), an `authoring`
@@ -350,12 +350,12 @@ no embedding index is written. Source evidence stores the supplied date and SHA-
 extracted text. The hidden `--http-fixtures <dir>` option uses `intake-routes.json` to map
 exact URLs to recorded status/body files and refuses unrecorded requests; it never uses
 live network. Hidden `--verdicts <file>` is allowed only beside `--http-fixtures`, for fixture evidence outside the real bank. `fixtures/intake/` includes explicitly synthetic source material and test
-verdicts; none of it is authorised as real question-bank content (D-505).
+verdicts; none of it is authorised as real question-bank content (D-530).
 
 ## Sampling and the error bound
 
 RZ-029 review commands use the same `--bank <dir>` layout as intake. No real batch is
-added on this branch (D-505); exercise these commands against a fixture copy.
+added on this branch (D-530); exercise these commands against a fixture copy.
 
 - `pnpm facts:sample <batch> --n 30 --seed <seed>` samples only questions with that
   `authoring.batch`, without replacement, using a seeded PRNG. It writes
@@ -406,9 +406,9 @@ stored quote report `no quote recorded` rather than claim a successful quote mat
 Present malformed Wikidata claim properties are fetch faults; absent properties mean
 no claim. A sample recording is unique by `sampleQuestion`; queue human reviews do
 not block it. Reviewer names must differ from the writer and machine verdict models,
-but may match earlier human-review names (D-517).
+but may match earlier human-review names (D-542).
 
-## Base light facts (R-28; D-502, D-504, D-516)
+## Base light facts (R-28; D-527, D-529, D-541)
 
 `facts/base-links.json` is an optional object mapping a manifest question id to an existing
 fact id. An absent file, blank file or `{}` means no links. `base-link-bad` is an error for an id outside

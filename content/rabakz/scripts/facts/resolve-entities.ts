@@ -1,4 +1,4 @@
-// RZ-028, D-504: authoring-time resolution only. Never imported by the build.
+// RZ-028, D-529: authoring-time resolution only. Never imported by the build.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';

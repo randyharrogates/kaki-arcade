@@ -93,17 +93,17 @@ Decisions for the integrator to log:
 1. Preserve generated sample sheets rather than overwrite them; refuse duplicate
    human-review records rather than count a second review as another sample.
 2. Record the bound in `review/<batch>.bound.json`, leaving intake's report intact.
-   Empty batches are refused; a census below 30 passes when every accepted question is read and none is wrong (D-514/D-515), reporting the census instead of a bound.
-3. Use candidate ids in appended verdicts, matching committed intake and D-512.
-   Do not alter unrelated legacy decision/code differences: D-502 mentions a
+   Empty batches are refused; a census below 30 passes when every accepted question is read and none is wrong (D-539/D-540), reporting the census instead of a bound.
+3. Use candidate ids in appended verdicts, matching committed intake and D-537.
+   Do not alter unrelated legacy decision/code differences: D-527 mentions a
    missing-base-fact warning, while committed validation deliberately emits none
-   for an unmapped base question. This round follows that code. D-510's parent-map
-   wording is already corrected by D-511; relation type lists remain unchanged.
+   for an unmapped base question. This round follows that code. D-535's parent-map
+   wording is already corrected by D-536; relation type lists remain unchanged.
 
 
 ## Round 2
 
-RZ-029; D-514/D-515. Backups of every changed/deleted existing file are in
+RZ-029; D-539/D-540. Backups of every changed/deleted existing file are in
 `/tmp/claude-502-r2930-r2-pre/` (also copied to the security brief's backup folder).
 
 - Bound counts exactly one human-review row per seeded sheet question via
@@ -111,7 +111,7 @@ RZ-029; D-514/D-515. Backups of every changed/deleted existing file are in
   do not count. Unsure is wrong. Changed accepted counts and empty batches are refused.
 - Clean censuses below 30 report `census: all n read, none wrong`, with no statistical
   bound. Non-census samples below 30 still fail the sampling rule. Decision 2 above
-  now follows D-514/D-515.
+  now follows D-539/D-540.
 - Sampling uses code-point ordering; the seed `seed` pins all 30 drawn ids on the
   51-question test graph. Sheet rows omit neighbours; recording compares only question,
   fact, sources and verdicts. Names are trimmed, plain, and distinct from writer/models.
@@ -119,7 +119,7 @@ RZ-029; D-514/D-515. Backups of every changed/deleted existing file are in
 - Deleted the 109-file fixture-bank evidence copy; tests create and remove temporary
   banks. Prior narrative examples above are historical, superseded by this round.
 
-Assertion changes: both authorised assertions changed under D-515: line 77's
+Assertion changes: both authorised assertions changed under D-540: line 77's
 census-below-30 expectation now requires a passing census and null bound; lines
 125–128's empty-batch assertion was changed by the integrator to expect refusal.
 A separate non-census test preserves minimum-size coverage. Every assertion remains
@@ -139,7 +139,7 @@ No git, install, pnpm verify, dependency or tracker edits. No new decisions requ
 
 ## Round 3
 
-RZ-027–029; D-517. Every changed existing file was backed up under
+RZ-027–029; D-542. Every changed existing file was backed up under
 `/tmp/claude-502-r2930-r3-pre/` before editing. R-27's three concurrent files
 were left untouched.
 

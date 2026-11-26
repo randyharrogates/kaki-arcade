@@ -42,17 +42,17 @@ Content work. It needs no code from other tracks and starts in Wave 0.
 
 ## Story R3 — Every question can be traced, and none repeats
 
-Plan: `../plans/rabakz-fact-graph.md` (as amended by D-500 to D-505). Content tooling only, in `content/rabakz/**`; no screen, so evidence is CLI output and reports. All seven issues are built stacked on one branch, `issue/R-24-fact-graph` (worktree `kaki-arcade-wt/R-24`), and are not merged until Randy has checked them (D-503).
+Plan: `../plans/rabakz-fact-graph.md` (as amended by D-525 to D-530). Content tooling only, in `content/rabakz/**`; no screen, so evidence is CLI output and reports. All seven issues are built stacked on one branch, `issue/R-24-fact-graph` (worktree `kaki-arcade-wt/R-24`), and are not merged until Randy has checked them (D-528).
 
 | ID | Issue | Requirements | Depends on | Wave | Status |
 |---|---|---|---|---|---|
-| R-24 | Fact registry and build checks: `facts/` files and types (plan §4); loader; `SourceQuestion` fields `factId`, `variantOf`, `authoring`; the base manifest of the 2,734 base ids (RZ-036); the build checks of plan §6.1 with base exemptions (D-502); `fixtures/bad-facts/`; README section. No network, no embeddings | RZ-027, RZ-028, RZ-036 | — | 4 | review clean, not merged (D-503) |
-| R-25 | Search CLI: `facts:coverage`, `resolve`, `check-fact`, `similar`, `explain`, `distractors`; shared `similarity.ts` moved out of `otdb-map.ts` with OTDB tests unchanged; local embeddings dependency (P4); threshold calibration report | RZ-028 | R-24 | 4 | review clean, not merged (D-503) |
-| R-26 | Intake: `facts:intake` with the seven steps of plan §5.2; `review/` output; dry run; idempotent; Wikidata cross-check; fetch cache; recorded HTTP fixtures | RZ-027, RZ-028, RZ-029, RZ-036 | R-25 | 4 | review clean, not merged (D-503) |
-| R-27 | Authoring runbook: `.claude/commands/rabakz-write.md` and an `AGENTS.md` note, with the four verifier briefs and the model-separation rule | RZ-029 | R-26 | 4 | review clean, not merged (D-503) |
-| R-28 | Light facts for the base in-house questions (reduced, D-502; as built: 270 of 392 linked on real-world nodes, D-518, D-523; 65 entities resolved to Wikidata, the rest listed for a person, D-520, D-521): subject, relation and object for each of the 392 base in-house questions, marked base and unsourced, entities resolved to Wikidata where they exist (D-504); no sources, no verdicts; collisions listed in `review/base-facts.json` | RZ-028 | R-25, R-27 | 4 | review clean, not merged (D-503) |
-| R-29 | Sampling and error bound: `facts:sample`, `facts:bound`, review-sheet format, batch acceptance rule (proved on fixtures; no batch is accepted on this branch, D-505) | RZ-029 | R-26 | 4 | review clean, not merged (D-503) |
-| R-30 | Audit and stats: `facts:audit` with `--refetch`; `stats` additions (plan §6.2) | RZ-027, RZ-036 | R-24 | 4 | review clean, not merged (D-503) |
+| R-24 | Fact registry and build checks: `facts/` files and types (plan §4); loader; `SourceQuestion` fields `factId`, `variantOf`, `authoring`; the base manifest of the 2,734 base ids (RZ-036); the build checks of plan §6.1 with base exemptions (D-527); `fixtures/bad-facts/`; README section. No network, no embeddings | RZ-027, RZ-028, RZ-036 | — | 4 | review clean, not merged (D-528) |
+| R-25 | Search CLI: `facts:coverage`, `resolve`, `check-fact`, `similar`, `explain`, `distractors`; shared `similarity.ts` moved out of `otdb-map.ts` with OTDB tests unchanged; local embeddings dependency (P4); threshold calibration report | RZ-028 | R-24 | 4 | review clean, not merged (D-528) |
+| R-26 | Intake: `facts:intake` with the seven steps of plan §5.2; `review/` output; dry run; idempotent; Wikidata cross-check; fetch cache; recorded HTTP fixtures | RZ-027, RZ-028, RZ-029, RZ-036 | R-25 | 4 | review clean, not merged (D-528) |
+| R-27 | Authoring runbook: `.claude/commands/rabakz-write.md` and an `AGENTS.md` note, with the four verifier briefs and the model-separation rule | RZ-029 | R-26 | 4 | review clean, not merged (D-528) |
+| R-28 | Light facts for the base in-house questions (reduced, D-527; as built: 270 of 392 linked on real-world nodes, D-543, D-548; 65 entities resolved to Wikidata, the rest listed for a person, D-545, D-546): subject, relation and object for each of the 392 base in-house questions, marked base and unsourced, entities resolved to Wikidata where they exist (D-529); no sources, no verdicts; collisions listed in `review/base-facts.json` | RZ-028 | R-25, R-27 | 4 | review clean, not merged (D-528) |
+| R-29 | Sampling and error bound: `facts:sample`, `facts:bound`, review-sheet format, batch acceptance rule (proved on fixtures; no batch is accepted on this branch, D-530) | RZ-029 | R-26 | 4 | review clean, not merged (D-528) |
+| R-30 | Audit and stats: `facts:audit` with `--refetch`; `stats` additions (plan §6.2) | RZ-027, RZ-036 | R-24 | 4 | review clean, not merged (D-528) |
 
 ## Carried from reviews
 

@@ -33,7 +33,7 @@ it('chooses only one exact label OR alias and refuses contradictions and uncerta
   for (const candidates of [[], [candidate, { ...candidate, id: 'wd:Q2973482' }], [candidate, { ...candidate, exactLabel: false, exactAlias: true }], [{ ...candidate, description: 'airport in Canberra, Australia' }], [{ ...candidate, description: '' }], [{ ...candidate, exactLabel: false }], [{ ...candidate, id: 'wd:invalid' }]]) expect(chooseEntity(city, candidates)).toBeUndefined();
   expect(descriptionFits('country', 'capital city of Australia')).toBe(false);
   expect(descriptionFits('person', 'British botanist')).toBe(true);
-  // D-519 rejects type other; see the slice note for every migrated assertion.
+  // D-544 rejects type other; see the slice note for every migrated assertion.
   expect(descriptionFits('other', 'capital city of Australia')).toBe(false);
 });
 it('rewrites both fact endpoints and links simultaneously, merges aliases and preserves input', () => {
@@ -48,7 +48,7 @@ it('rewrites both fact endpoints and links simultaneously, merges aliases and pr
   expect(() => rewriteEntities({ ...registry, entities: [city, { ...city, id: 'wd:Q3114', type: 'country' }] }, { [city.id]: 'wd:Q3114' })).toThrow('Conflicting entity types');
   expect(() => rewriteEntities(registry, { [city.id]: 'invalid' })).toThrow('Invalid entity replacement');
 });
-// Integrator fix (R-28 round 4, D-523): with the head-only type check, Serabi's description
+// Integrator fix (R-28 round 4, D-548): with the head-only type check, Serabi's description
 // ("Indonesian … pancake …" head) no longer fits a dish named chwee kueh, so the recording now
 // resolves uniquely to the right item instead of going to review.
 it('resolves the recorded chwee kueh search to Q997361, never the first hit Serabi', async () => {
@@ -91,7 +91,7 @@ it('applies an unambiguous recorded candidate atomically, leaves base bytes inta
   const dry = await resolveEntities(dir, true, fetch, config);
   expect(dry.replacements).toEqual({ [city.id]: 'wd:Q3114' });
   expect(readFacts(join(dir, 'facts')).registry.entities).toEqual([city, { id: 'wd:Q408', label: 'Australia', aliases: [], type: 'country' }]);
-  // D-519: a dry run writes nothing, the review file included.
+  // D-544: a dry run writes nothing, the review file included.
   expect(existsSync(join(dir, 'review/base-entities.json'))).toBe(false);
   await resolveEntities(dir, false, fetch, config);
   expect(readFacts(join(dir, 'facts')).registry.entities[0]?.id).toBe('wd:Q3114');

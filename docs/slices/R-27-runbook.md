@@ -52,9 +52,9 @@ an environment warning about being unable to create PATH aliases, then printed h
 
 ## Review and open points for the integrator
 
-- D-512/D-513 supersede plan §8's old verdict folder and first-hit resolution assumptions:
+- D-537/D-538 supersede plan §8's old verdict folder and first-hit resolution assumptions:
   verdicts go under `content/rabakz/facts/verdicts/`, and `question` is candidateId.
-- D-515 makes the small-batch case explicit: default count 10 can pass a clean census,
+- D-540 makes the small-batch case explicit: default count 10 can pass a clean census,
   without pretending it has a 30-question statistical bound. Any wrong sends it back.
 - Intake is append-only and sampling sheets are preserved. The runbook flags that a
   failed accepted batch may need a replacement id/worktree from main; it does not
@@ -64,7 +64,7 @@ an environment warning about being unable to create PATH aliases, then printed h
   a genuinely isolated blind-solver context must be available at authoring time; the
   safe documented outcome when unavailable is `unsure`, not a fabricated pass.
 - Main must contain the reviewed tools and the batch worktree needs the existing offline
-  MiniLM model cache before actual authoring. D-505 prohibits a real batch on this issue branch.
+  MiniLM model cache before actual authoring. D-530 prohibits a real batch on this issue branch.
 
 ## Close-out
 

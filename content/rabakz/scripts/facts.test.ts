@@ -28,7 +28,7 @@ const syntheticRelations = { ...fixtureRelations, 'located-in': { ...fixtureLoca
 const registry: FactsRegistry = { ...loaded.registry, relations: syntheticRelations, baseLinks: {}, entities: [ { id: 'kaki:a', label: 'A', aliases: [], type: 'country' }, { id: 'kaki:b', label: 'B', aliases: [], type: 'city' }, { id: 'kaki:place', label: 'Place', aliases: [], type: 'place' }, { id: 'kaki:c', label: 'C', aliases: [], type: 'city' } ], facts: [f] };
 const check = (bank: FactQuestion[], ids: string[], r = registry) => validateFacts(bank, r, makeManifest(ids), sha256);
 
-describe('base protection (D-502, RZ-036)', () => {
+describe('base protection (D-527, RZ-036)', () => {
   it('pins the trusted 2,734 ids independently of self-declared metadata', () => {
     expect(loaded.manifest.count).toBe(2734);
     expect(loaded.manifest.sha256).toBe('1a58c5be165c4cc283bbeb2f28855f79e951e6863faf184627ffc351f24f81f6');
@@ -181,7 +181,7 @@ describe('disk fixtures and authoring metadata', () => {
   });
 });
 
-describe('round 2 registry rules (D-506, D-507)', () => {
+describe('round 2 registry rules (D-531, D-532)', () => {
   const source = { url: 'https://en.wikipedia.org/wiki/Test', quote: 'Test.', tier: 2 as const, fetchedAt: '2026-11-24', sha256: 'a'.repeat(64) };
   it('exempts base facts entirely, and revokes exemption with one new reference', () => {
     for (const sources of [[source], [{ ...source, quote: '' }]]) {

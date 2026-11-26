@@ -183,7 +183,7 @@ RZ-028 is not marked done by this slice note.
 
 ## Round 2
 
-RZ-028; applies D-509. This section supersedes round 1’s threshold, option/answer,
+RZ-028; applies D-534. This section supersedes round 1’s threshold, option/answer,
 HTTP-fixture and exit-code descriptions above. Before editing, every existing file touched
 was copied, preserving its relative path, to `/tmp/claude-502-r25-r2-pre/` (including the
 removed hand-made fixture). New source: `scripts/facts/thresholds.ts`. No git, install,
@@ -191,7 +191,7 @@ removed hand-made fixture). New source: `scripts/facts/thresholds.ts`. No git, i
 
 | Review item | Change | Test/evidence |
 |---|---|---|
-| 1 — D-509 | All similarity thresholds in `facts/thresholds.ts`: reject ≥0.95, review ≥0.80, unchanged overlap thresholds; one-way whole-word answer-leak with minimum folded length 3 reviews. Similarity rows expose the `answer-leak` signal. | `embeddings.test.ts`: all three named Raffles/1819, Au/Gold and Vatican/Italy pairs review with answer-leak at cosine 0; existing ranking/overlap assertions retained. |
+| 1 — D-534 | All similarity thresholds in `facts/thresholds.ts`: reject ≥0.95, review ≥0.80, unchanged overlap thresholds; one-way whole-word answer-leak with minimum folded length 3 reviews. Similarity rows expose the `answer-leak` signal. | `embeddings.test.ts`: all three named Raffles/1819, Au/Gold and Vatican/Italy pairs review with answer-leak at cosine 0; existing ranking/overlap assertions retained. |
 | 2 — no hidden flags | `similar` returns `{verdict,matches}`; verdict examines the whole bank and matches include every flagged row beyond `k`. | `embeddings.test.ts`: five-row fixture at `k=4`, fifth-row overlap match retained, overall review. Existing reject and ranked-row assertions migrated to `matches`. |
 | 3 — shared rate limit | Domain timestamp file in `.facts-cache/ratelimit/<domain>`, `wx` exclusive lock, stale recovery after 30 s, timestamp written before request start. Resolve accepts several names. | `resolve.test.ts`: independent limiter instances concurrently share one directory and start at 0/1000/2000; persisted timestamp, stale lock, lock removal and multi-name tests. Clock/sleep injected, no real rate-limit waits in tests. |
 | 4 — valueKind | `Relation.objectType` optional when valueKind supplied; loader permits and validates this shape; entities on valueKind relations yield `fact-object-type`. | `facts.test.ts`: caption `{valueKind:'text'}` with entity object errors, and loader accepts the omitted objectType. Existing literal and legacy-type assertions preserved. |
@@ -204,7 +204,7 @@ removed hand-made fixture). New source: `scripts/facts/thresholds.ts`. No git, i
 | 11 — duplicate nodes | Distractors exclude label/alias keys belonging to every forbidden object, including inverse claims. | `graph.test.ts`: duplicate node aliased Canberra excluded; original inverse Sydney exclusion retained. |
 | 12 — folded names | Entity lookup/index uses promptKey to fold Latin accents and apostrophe styles. Literal values retain optionKey. | `graph.test.ts`: Cote d'Ivoire resolves Côte d’Ivoire; existing literal-text test unchanged. |
 | 13 — vector cache | Write only when missing texts were embedded; unique temporary sibling file followed by rename. | `embeddings.test.ts`: unchanged cache mtime and no temporary siblings; existing model/text invalidation assertions retained. |
-| 14 — calibration | Header policy includes D-509 bands and answer-leak minimum. Pairs include every sameQuestion or answer-leak match at any score and all scores ≥0.75 (thus all ≥0.80), with cosine and both flags. | `embeddings.test.ts`: flagged pair at cosine 0 listed with both flags and policy; original histogram/count assertions retained. |
+| 14 — calibration | Header policy includes D-534 bands and answer-leak minimum. Pairs include every sameQuestion or answer-leak match at any score and all scores ≥0.75 (thus all ≥0.80), with cosine and both flags. | `embeddings.test.ts`: flagged pair at cosine 0 listed with both flags and policy; original histogram/count assertions retained. |
 | 15 — recorded HTTP | Removed `wikidata-canberra.json`; use integrator’s two recorded responses. Every candidate has label/description and exactLabel/exactAlias flags. `exactMatches` prefers exact labels over aliases and never selects the first hit. | `resolve.test.ts`: all 7 Canberra candidates, exact request URL and User-Agent; both chwee kueh candidates retained, Q997361 exact label preferred over Q5162437’s alias. CLI fixture migrated. |
 | 16 — small items | Shared `ENTITY_CAP=3` in pure facts module and graph coverage; replaced localeCompare with deterministic code-point comparisons for new tool ids. | Existing overuse/coverage/deterministic ordering tests retained. Earlier `vitest-final.log` failure documented below. |
 
@@ -220,7 +220,7 @@ Round-2 checks use explicit non-empty file lists, browser exclusion,
 
 ### Decisions for the integrator to log
 
-- Apply D-509’s 0.95/0.80 bands and answer-leak, preserving the original OTDB overlap/reverse rules.
+- Apply D-534’s 0.95/0.80 bands and answer-leak, preserving the original OTDB overlap/reverse rules.
 - A (round 1, corrected here): valueKind independently declares a literal relation;
   objectType is optional and entity objects are rejected even if objectType is supplied.
   Preserve legacy literal objectType declarations for R-24 compatibility.
@@ -239,7 +239,7 @@ Round-2 checks use explicit non-empty file lists, browser exclusion,
   let independent caller tests exercise the same filesystem locking without real waits.
 - Retain round 1’s offline cached fp32 model, URL-encoded cache filenames and optional
   `facts/verdicts/` location. No model calibration rerun was required to apply the integrator’s
-  already recorded D-509 calibration.
+  already recorded D-534 calibration.
 
 ### Round-2 check results
 
@@ -260,7 +260,7 @@ The final lint fixes preserve emitted data and diagnostic text; the limiter rele
 file lock before invoking HTTP, keeping the lock scoped to request-start accounting.
 
 The reject fixture uses 0.96: Float32 storage of a nominal unit-vector component 0.95
-produces an actual cosine of 0.9499999991371346, below D-509’s exact boundary. The reject
+produces an actual cosine of 0.9499999991371346, below D-534’s exact boundary. The reject
 assertion remains mandatory; no numerical tolerance was added to the production threshold.
 
 Final `pnpm exec tsc -b`: **exit 0**, `tsc-lint-fix.log` (earlier full typecheck runs
@@ -279,7 +279,7 @@ threshold module.
 
 ## Round 3
 
-RZ-028, D-510 follow-up: answer-leak contributes a review signal only at cosine
+RZ-028, D-535 follow-up: answer-leak contributes a review signal only at cosine
 ≥0.70 (`ANSWER_LEAK_MIN_COSINE`). Calibration retains raw whole-word leaks and
 counts them in four bands: below 0.70, [0.70, 0.80), [0.80, 0.90), and ≥0.90.
 Its policy also records the floor. Restored the reverse-pair minimum comment and
@@ -297,12 +297,12 @@ Files changed: `scripts/facts/{thresholds,similarity,embeddings,calibrate,resolv
 `content/rabakz/`), and this slice note. Every pre-existing changed file was copied
 with its relative path to `/tmp/claude-502-r25-r3-pre/` before editing.
 
-Regression coverage includes the three D-509 pairs at 0.851/0.796/0.907, a leak
+Regression coverage includes the three D-534 pairs at 0.851/0.796/0.907, a leak
 at 0.65 returning ok, Rome/Romeo whole-word exclusion, Au minimum length,
 0.92 review and ≥0.95 rejection without other signals, and every calibration band.
 The nominal 0.95 fixture rounds its Float32 component upwards to stay above the
-exact production boundary; no production tolerance was added. Existing D-509
-zero-cosine expectations were migrated to the real cosines required by D-510,
+exact production boundary; no production tolerance was added. Existing D-534
+zero-cosine expectations were migrated to the real cosines required by D-535,
 with explicit score assertions. Other assertions remain intact.
 Limiter tests inject clock and sleep (no real waits), cover future/non-finite
 timestamps, stale-lock contention, ownership-preserving release and sequential names.
@@ -330,6 +330,6 @@ helper, preserving its error behaviour, before the final checks.
 ### Round-3 close-out and requests
 
 No git, install, pnpm verify, browser tests, dependency or bank-content changes.
-Integrator review remains pending. No further decisions requested beyond D-510.
+Integrator review remains pending. No further decisions requested beyond D-535.
 
-Review: clean (Claude reviewer, Opus, 2026-11-24, round 2; round 3 follow-ups A–E and D-510 checked by the integrator)
+Review: clean (Claude reviewer, Opus, 2026-11-24, round 2; round 3 follow-ups A–E and D-535 checked by the integrator)

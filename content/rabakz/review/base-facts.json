@@ -1,5 +1,5 @@
 {
-  "scope": "D-502 light assertions transcribed from keyed base questions; no correctness judgement or source verification.",
+  "scope": "D-527 light assertions transcribed from keyed base questions; no correctness judgement or source verification.",
   "suspect": [],
   "repeats": [],
   "conflicts": [],
@@ -84,72 +84,72 @@
     {
       "question": "pic-0026",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0027",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0028",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0030",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0066",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0068",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0069",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0070",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0071",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0072",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0073",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0074",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0075",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "pic-0076",
       "reason": "picture-recognition",
-      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-516)."
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
     },
     {
       "question": "sci-0003",
@@ -431,7 +431,7 @@
     {
       "question": "sg-life-0015",
       "reason": "no-clean-shared-triple",
-      "detail": "Relation involves has only one remaining user after real-node rewriting (D-502)."
+      "detail": "Relation involves has only one remaining user after real-node rewriting (D-527)."
     },
     {
       "question": "sg-life-0016",
@@ -442,7 +442,7 @@
     {
       "question": "sg-life-0018",
       "reason": "no-clean-shared-triple",
-      "detail": "Relation prohibits has only one remaining user after real-node rewriting (D-502)."
+      "detail": "Relation prohibits has only one remaining user after real-node rewriting (D-527)."
     },
     {
       "question": "sg-life-0020",
@@ -796,361 +796,361 @@
       "fact": "base-pic-0001",
       "entity": "kaki:photograph-view-0001-jpg",
       "label": "Photograph view-0001.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0002",
       "entity": "kaki:photograph-view-0002-jpg",
       "label": "Photograph view-0002.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0003",
       "entity": "kaki:photograph-view-0003-jpg",
       "label": "Photograph view-0003.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0004",
       "entity": "kaki:photograph-view-0004-jpg",
       "label": "Photograph view-0004.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0005",
       "entity": "kaki:photograph-view-0005-jpg",
       "label": "Photograph view-0005.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0006",
       "entity": "kaki:photograph-view-0006-jpg",
       "label": "Photograph view-0006.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0007",
       "entity": "kaki:photograph-view-0007-jpg",
       "label": "Photograph view-0007.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0008",
       "entity": "kaki:photograph-view-0008-jpg",
       "label": "Photograph view-0008.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0009",
       "entity": "kaki:photograph-view-0009-jpg",
       "label": "Photograph view-0009.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0010",
       "entity": "kaki:photograph-view-0010-jpg",
       "label": "Photograph view-0010.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0011",
       "entity": "kaki:photograph-view-0011-jpg",
       "label": "Photograph view-0011.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0012",
       "entity": "kaki:photograph-view-0012-jpg",
       "label": "Photograph view-0012.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0013",
       "entity": "kaki:photograph-view-0013-jpg",
       "label": "Photograph view-0013.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0014",
       "entity": "kaki:photograph-view-0014-jpg",
       "label": "Photograph view-0014.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0015",
       "entity": "kaki:photograph-view-0015-jpg",
       "label": "Photograph view-0015.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0016",
       "entity": "kaki:photograph-view-0016-jpg",
       "label": "Photograph view-0016.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0017",
       "entity": "kaki:photograph-view-0017-jpg",
       "label": "Photograph view-0017.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0018",
       "entity": "kaki:photograph-view-0018-jpg",
       "label": "Photograph view-0018.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0019",
       "entity": "kaki:photograph-view-0019-jpg",
       "label": "Photograph view-0019.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0020",
       "entity": "kaki:photograph-view-0020-jpg",
       "label": "Photograph view-0020.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0021",
       "entity": "kaki:photograph-view-0021-jpg",
       "label": "Photograph view-0021.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0022",
       "entity": "kaki:photograph-view-0022-jpg",
       "label": "Photograph view-0022.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0023",
       "entity": "kaki:photograph-view-0023-jpg",
       "label": "Photograph view-0023.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0024",
       "entity": "kaki:photograph-view-0024-jpg",
       "label": "Photograph view-0024.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0025",
       "entity": "kaki:photograph-view-0025-jpg",
       "label": "Photograph view-0025.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0031",
       "entity": "kaki:photograph-view-0031-jpg",
       "label": "Photograph view-0031.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0032",
       "entity": "kaki:photograph-view-0032-jpg",
       "label": "Photograph view-0032.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0033",
       "entity": "kaki:photograph-view-0033-jpg",
       "label": "Photograph view-0033.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0034",
       "entity": "kaki:photograph-view-0034-jpg",
       "label": "Photograph view-0034.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0035",
       "entity": "kaki:photograph-view-0035-jpg",
       "label": "Photograph view-0035.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0036",
       "entity": "kaki:photograph-view-0036-jpg",
       "label": "Photograph view-0036.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0037",
       "entity": "kaki:photograph-view-0037-jpg",
       "label": "Photograph view-0037.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0038",
       "entity": "kaki:photograph-view-0038-jpg",
       "label": "Photograph view-0038.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0039",
       "entity": "kaki:photograph-view-0039-jpg",
       "label": "Photograph view-0039.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0040",
       "entity": "kaki:photograph-view-0040-jpg",
       "label": "Photograph view-0040.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0041",
       "entity": "kaki:photograph-view-0041-jpg",
       "label": "Photograph view-0041.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0042",
       "entity": "kaki:photograph-view-0042-jpg",
       "label": "Photograph view-0042.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0043",
       "entity": "kaki:photograph-view-0043-jpg",
       "label": "Photograph view-0043.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0044",
       "entity": "kaki:photograph-view-0044-jpg",
       "label": "Photograph view-0044.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0045",
       "entity": "kaki:photograph-view-0045-jpg",
       "label": "Photograph view-0045.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0046",
       "entity": "kaki:photograph-view-0046-jpg",
       "label": "Photograph view-0046.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0047",
       "entity": "kaki:photograph-view-0047-jpg",
       "label": "Photograph view-0047.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0048",
       "entity": "kaki:photograph-view-0048-jpg",
       "label": "Photograph view-0048.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0049",
       "entity": "kaki:photograph-view-0049-jpg",
       "label": "Photograph view-0049.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0050",
       "entity": "kaki:photograph-view-0050-jpg",
       "label": "Photograph view-0050.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0051",
       "entity": "kaki:photograph-view-0051-jpg",
       "label": "Photograph view-0051.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0052",
       "entity": "kaki:photograph-view-0052-jpg",
       "label": "Photograph view-0052.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0053",
       "entity": "kaki:photograph-view-0053-jpg",
       "label": "Photograph view-0053.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0054",
       "entity": "kaki:photograph-view-0054-jpg",
       "label": "Photograph view-0054.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0055",
       "entity": "kaki:photograph-view-0055-jpg",
       "label": "Photograph view-0055.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0056",
       "entity": "kaki:photograph-view-0056-jpg",
       "label": "Photograph view-0056.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0057",
       "entity": "kaki:photograph-view-0057-jpg",
       "label": "Photograph view-0057.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0058",
       "entity": "kaki:photograph-view-0058-jpg",
       "label": "Photograph view-0058.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0059",
       "entity": "kaki:photograph-view-0059-jpg",
       "label": "Photograph view-0059.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0060",
       "entity": "kaki:photograph-view-0060-jpg",
       "label": "Photograph view-0060.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0061",
       "entity": "kaki:photograph-view-0061-jpg",
       "label": "Photograph view-0061.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0062",
       "entity": "kaki:photograph-view-0062-jpg",
       "label": "Photograph view-0062.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0063",
       "entity": "kaki:photograph-view-0063-jpg",
       "label": "Photograph view-0063.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0064",
       "entity": "kaki:photograph-view-0064-jpg",
       "label": "Photograph view-0064.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-pic-0065",
       "entity": "kaki:photograph-view-0065-jpg",
       "label": "Photograph view-0065.jpg",
-      "reason": "An existing photograph file, retained under D-516."
+      "reason": "An existing photograph file, retained under D-541."
     },
     {
       "fact": "base-sci-0001",

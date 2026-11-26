@@ -56,7 +56,7 @@ it.each([
   ['In which year did Stamford Raffles land in Singapore?', '1819', 'Which British official set up a trading post in Singapore in 1819?', 'Sir Stamford Raffles', 0.851],
   ['What is the chemical symbol for gold?', 'Au', 'Au on the Periodic Table refers to which element?', 'Gold', 0.796],
   ['What is the smallest country in the world?', 'Vatican City', 'Vatican City, the smallest country in the world, is fully enclosed by which country?', 'Italy', 0.907],
-])('reviews D-509 answer leaks at real cosines: %s', async (prompt, answer, other, otherAnswer, score) => {
+])('reviews D-534 answer leaks at real cosines: %s', async (prompt, answer, other, otherAnswer, score) => {
   const result = await similar([q('pair', other, otherAnswer)], [new Float32Array([score, Math.sqrt(1 - score * score)])], { model: 'fake', embed: () => Promise.resolve([new Float32Array([1,0])]) }, prompt, [], 1, answer);
   expect(result).toMatchObject({ verdict: 'review', matches: [{ answerLeak: true, verdict: 'review' }] });
   expect(result.matches[0]?.cosine).toBeCloseTo(score, 6);

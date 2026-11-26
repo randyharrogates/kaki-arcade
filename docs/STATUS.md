@@ -204,7 +204,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Does not exist yet
 
-- Rabakz fact graph and verified question intake (R-24 to R-30, RZ-027, RZ-028, RZ-029, RZ-036). Built and reviewed on branch `issue/R-24-fact-graph`, not merged: it waits for Randy's check (D-503). No AI-written question has entered the bank yet; the first batch waits for Randy's seeded sample (D-514).
+- Rabakz fact graph and verified question intake (R-24 to R-30, RZ-027, RZ-028, RZ-029, RZ-036). Built and reviewed on branch `issue/R-24-fact-graph`, not merged: it waits for Randy's check (D-528). No AI-written question has entered the bank yet; the first batch waits for Randy's seeded sample (D-539).
 
 - Music playback, styles chosen (A-12; D-314); tilt, shake and swipe
   (rest of CTRL-003).

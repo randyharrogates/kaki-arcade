@@ -1,4 +1,4 @@
-// One-time provisioning of the offline MiniLM model into .facts-cache/models (D-524).
+// One-time provisioning of the offline MiniLM model into .facts-cache/models (D-549).
 // The similarity tools themselves never download (allowRemoteModels stays false there);
 // this explicit command is the only place a model download is allowed. Never imported by a build.
 import { resolve } from 'node:path';

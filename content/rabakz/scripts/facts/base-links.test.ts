@@ -82,7 +82,7 @@ it('partitions all 392 originals and keeps every new relation shared by at least
   expect([...links.map(([q]) => q), ...report.unlinked.map((u) => u.question)].sort()).toEqual(originals.map((q) => q.id).sort());
   expect(originals.filter((q) => q.type === 'picture' && effectiveFactId(q, r))).toHaveLength(60);
   for (const [id, factId] of links) expect(factId).toBe(`base-${id}`);
-  // R-28 round 4 content (D-523): 270 linked facts, 122 unlinked originals, 60 pictures.
+  // R-28 round 4 content (D-548): 270 linked facts, 122 unlinked originals, 60 pictures.
   const baseFacts = r.facts.filter((f) => f.id.startsWith('base-'));
   expect(baseFacts).toHaveLength(270);
   for (const fact of baseFacts) {

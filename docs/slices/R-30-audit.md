@@ -14,7 +14,7 @@ browser tests. Existing tests and assertions are unchanged.
   Recorded HTTP routes use intake's fail-closed fixture fetcher.
 - `scripts/facts/review-cli.ts`: registered `facts:audit` with `--today`,
   `--refetch`, `--bank` and hidden `--http-fixtures`. Current date is read only in
-  CLI wrappers and defaults to Asia/Singapore, matching D-512.
+  CLI wrappers and defaults to Asia/Singapore, matching D-537.
 - `scripts/stats.ts`: existing report and warnings remain byte-for-byte as before;
   appends distinct facts per category, with/without factId, tier-1 fact share,
   base/post-base question counts, and volatile facts due within 90 days.
@@ -106,12 +106,12 @@ Decisions for the integrator to log:
 2. An empty registry prints tier-1 share `0/0 (0.0%)` without NaN or division errors.
 3. Reuse committed validator diagnostics for base repeat/conflict reporting, keeping
    its inverse and many-valued semantics. The tool reports only and never edits
-   the bank. Unrelated D-502/code wording differences are noted in R-29's slice.
+   the bank. Unrelated D-527/code wording differences are noted in R-29's slice.
 
 
 ## Round 2
 
-RZ-027, RZ-036; D-515. All existing files were backed up before editing to
+RZ-027, RZ-036; D-540. All existing files were backed up before editing to
 `/tmp/claude-502-r2930-r2-pre/` and the security backup folder.
 
 Audit refetch refuses unapproved URLs as `source-domain` before any fetch, uses

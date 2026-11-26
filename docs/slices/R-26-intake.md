@@ -10,7 +10,7 @@ current Wikidata claim selection, canonical entity resolution and deterministic 
 The gates take observations, validation context, date and hash function as arguments;
 they read no filesystem, clock or network and make no LLM calls. They reuse `checkFact`,
 `coverage`, `similar`, the existing entity decoder, build fact checks, entity cap and
-D-509/D-510 thresholds. Each applicable gate runs even when another gate fails. Unusable
+D-534/D-535 thresholds. Each applicable gate runs even when another gate fails. Unusable
 input envelopes report their shape faults; recoverable envelope and question faults
 continue through the dependent gates safely.
 
@@ -79,13 +79,13 @@ while independently asserting the intended reason for each candidate.
 | structure | review | review | Existing question validation fails |
 
 The final answer-leak candidate is “The Latin word aurum gave which metal its symbol Au?”
-(answer Gold). Against `sci-0003` it scores **0.7972**, above D-510's **0.70** floor but
+(answer Gold). Against `sci-0003` it scores **0.7972**, above D-535's **0.70** floor but
 below cosine review **0.80**. It therefore demonstrates answer-leak specifically rather
 than a cosine-only review or reject. Thresholds and every existing assertion stayed intact.
 The authentic Wikipedia recording separately proves “Canberra is the capital city of
 Australia” fails (pronunciation intervenes), while the exact longer quoted substring passes.
 
-## Dry-run evidence (D-505)
+## Dry-run evidence (D-530)
 
 Logs and machine-readable evidence: `content/rabakz/.r26-logs/` (integrator to retain/move).
 The command, starting uptime, complete JSON report and exit code are recorded:
@@ -158,12 +158,12 @@ bank content edit was performed. The integrator commits and handles integration.
 - R-25's committed `explain` loader reads `facts/verdicts/`; R-26 uses the root
   `verdicts/<batch>.jsonl` path explicitly requested here. R-25 is left unchanged. The README
   states each command's current path; any later unification belongs to the integrator.
-- Follow committed objectType lists/valueKind compatibility, not a parent type map (D-511).
+- Follow committed objectType lists/valueKind compatibility, not a parent type map (D-536).
   No other carry-over wording difference required an R-26 workaround or a hard-constraint stop.
 
 ## Round 2
 
-D-512 and the independent review supersede the round-1 descriptions above wherever
+D-537 and the independent review supersede the round-1 descriptions above wherever
 this section differs. Existing files were copied, before editing or deletion, to
 `/tmp/claude-502-r26-r2-pre/`, retaining their repository-relative paths.
 
@@ -176,7 +176,7 @@ this section differs. Existing files were copied, before editing or deletion, to
 | S2 | Write entities, facts, questions in that order. Recover a same-batch orphan fact after interrupted writes. | Failure injected after facts; rerun completes question without another fact, then builds. |
 | S3 | Similarity bank grows only after an acceptance. | Rejected fixture candidates never occur as synthetic comparison records; rerun evidence. |
 | S4 | Approved-domain check precedes all source fetching. | Fetch spy never sees unapproved.example; source-domain fault remains. |
-| S5 | Intake-specific extractor; generated HTML5 named-entity data from Python's WHATWG-derived standard-library table, one decoding pass, spaces for D-513 block/break tags and no insertion for inline tags, unclosed active content discarded. | Named/numeric/nested entities, unclosed script/style, inline boundaries; OTDB function and test file unchanged. |
+| S5 | Intake-specific extractor; generated HTML5 named-entity data from Python's WHATWG-derived standard-library table, one decoding pass, spaces for D-538 block/break tags and no insertion for inline tags, unclosed active content discarded. | Named/numeric/nested entities, unclosed script/style, inline boundaries; OTDB function and test file unchanged. |
 | S6 | Inspect accepted question, first key, provenance, complete fact evidence and review contents. Hash every questions/facts file in dry-run; full byte equality for untouched RZ-036 files. | Corroboration both ways, missing/error Wikidata claims, invalid candidateId validate test, stronger existing output assertions. |
 | S7 | Separate missing/fail/unsure/same-model verdict reasons; human-review fail/unsure blocks. Unknown candidate verdicts stop the whole batch. | Reason-specific tests and explicit whole-batch rejection reason. |
 | S8 | Attribute preflight errors to candidate question/candidate id or fact id, remove only those staged additions, then rebuild remaining additions. | Injected preflight errors separately by question and fact; other candidate accepted; final build passes. |
@@ -241,15 +241,15 @@ All ten review groups are addressed for RZ-027, RZ-028, RZ-029 and RZ-036. The r
 remains unchanged and builds at the required hash with zero errors. No dependencies,
 existing OTDB assertions, shared trackers or decision files changed. No git, install,
 pnpm verify, push, deployment or issue-branch UAT was run. Review remains pending the
-integrator's independent review; there are no new decisions requested beyond D-512.
+integrator's independent review; there are no new decisions requested beyond D-537.
 
 ## Round 3
 
-RZ-027, RZ-028, RZ-029 and RZ-036; D-513. Before editing, all seven changed
+RZ-027, RZ-028, RZ-029 and RZ-036; D-538. Before editing, all seven changed
 files were copied with their relative paths into `/tmp/claude-502-r26-r3-pre/`.
 Rounds 1 and 2 remain uncommitted; no git, install or `pnpm verify` was run.
 
-- `scripts/facts/intake.ts`: D-513 block/break tags insert a space; inline tags
+- `scripts/facts/intake.ts`: D-538 block/break tags insert a space; inline tags
   insert nothing. Unapproved sources stop at `source-domain` without a fetch fault.
 - `scripts/facts/graph.ts`: no fact or no fact verdict batch falls back to verdict
   rows keyed by the question id. Batch-scoped candidate lookup stays scoped.
@@ -262,7 +262,7 @@ Rounds 1 and 2 remain uncommitted; no git, install or `pnpm verify` was run.
   no duplicate fetch fault, and A introducing `kaki:x` then B reusing it. Both reach
   preflight; after A is blamed, B receives `entity-unknown` with the exact existing
   reason `subject or object entity is undeclared`; the CLI returns 0 and errors is empty.
-- README gate 2 and the S5 row above now describe D-513 extraction correctly.
+- README gate 2 and the S5 row above now describe D-538 extraction correctly.
 
 The **only existing assertion changed** is the specifically authorised inline-tag
 expectation: `<span>one</span><em>two</em>` now expects `onetwo`, replacing `one two`.
@@ -298,7 +298,7 @@ Final checks after the last TypeScript edit:
 
 ### Round 3 Close-out and Requests
 
-All five round-3 items are addressed. No new decision is requested beyond D-513.
+All five round-3 items are addressed. No new decision is requested beyond D-538.
 Integrator review remains pending; logs are left in the requested round-3 folder.
 
 Review: clean (Claude reviewer, Opus, 2026-11-24, round 2 re-review; round 3 N1–N5 checked by the integrator: real Wikipedia lead extracts with no space before punctuation; only the authorised span/em assertion changed)
@@ -337,12 +337,12 @@ Close-out: security changes ready for independent review. No existing intake
 assertion changed. Requests: the combined R-29 empty-batch assertion conflict
 is documented in its Round 2 section. No git, install or pnpm verify commands used.
 
-Round 3 follow-up (items 3–6, D-517): manual Wikidata claims/search redirects fail
+Round 3 follow-up (items 3–6, D-542): manual Wikidata claims/search redirects fail
 closed; malformed present claim values are wikidata-fetch faults; Node real-fetch
 loopback coverage checks exposed 302/Location without following; unparseable source
 Locations name the raw target in source-fetch refusals. Backups and final check logs
 are in `/tmp/claude-502-r2930-r3-pre/` and `content/rabakz/.r29-logs/round3/`.
-The earlier R-29 empty-batch assertion conflict was resolved by the integrator under D-515.
+The earlier R-29 empty-batch assertion conflict was resolved by the integrator under D-540.
 Loopback test execution is blocked here by `listen EPERM ... 127.0.0.1`; the enabled
 test is left for the integrator. All other 189 tests pass; final logs distinguish
 the full run from the passing sandbox-supported run. Bank hash matches, 0 errors.

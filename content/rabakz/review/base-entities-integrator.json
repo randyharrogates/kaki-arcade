@@ -1,5 +1,5 @@
 {
-  "note": "Integrator review of the live facts:resolve-entities runs, 2026-11-24/25 (D-520, D-521). Every one of the 72 automatic matches was read against its Wikidata description (two wbgetentities calls); six were wrong or unconfirmed and were reverted to kaki: ids; 66 were kept.",
+  "note": "Integrator review of the live facts:resolve-entities runs, 2026-11-24/25 (D-545, D-546). Every one of the 72 automatic matches was read against its Wikidata description (two wbgetentities calls); six were wrong or unconfirmed and were reverted to kaki: ids; 66 were kept.",
   "rejected": [
     {
       "entity": "kaki:christ-the-redeemer",
