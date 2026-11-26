@@ -11,10 +11,12 @@ describe('TR-035 floor-contact depth', () => {
     }
   });
 });
-it('TR-041 keeps the Timber cooker visible and preserves other tall appliance silhouettes', () => {
-  expect(occludingAppliance('rice', 'tabao-rush-level-kopitiam-first-shift')).toBe(false);
-  expect(occludingAppliance('rice', 'tabao-rush-level-hawker-wok-line')).toBe(true);
-  expect(occludingAppliance('wok', 'tabao-rush-level-hawker-wok-line')).toBe(true);
+it('TR-036 preserves authored equipment on the north edge and depth for a walkable tile behind it',()=>{
+  for(const kind of ['pot','rice','grill','wok']){
+    expect(occludingAppliance(kind,false)).toBe(false);
+    expect(occludingAppliance(kind,true)).toBe(true);
+  }
+  expect(occludingAppliance('chop',true)).toBe(false);
 });
 it('TR-041/TR-042 D-453 fixes option A presentation dimensions', () => {
   expect(ITEM_PRESENTATION).toEqual({width:89,height:55,heldHeight:89});

@@ -1,0 +1,17 @@
+# T-63 Station signs across Wok Kaki kitchens
+
+TR-032, TR-036, TR-041, TR-042, TR-050, TR-055, TR-058 · D-561
+
+## Close-out
+
+Action stations use the ticket symbols in every co-op shift, the tutorial and all three arenas. The cabinet front carries a compact sign. Ingredient bins and dish supplies show their contents. An unbaked co-op kitchen uses the preloaded raw ingredient art. If a raw frame is also unavailable, the affected bin retains its ingredient name.
+
+The tutorial and first shift show a short hint for a cook’s interaction target. Later shifts and arenas use the TV setup preference. Pass counters, the extinguisher and the moving trolley have distinct signs. A trolley-path cell can show “Trolley” only while the cart occupies that cell and a cook targets it. Accessible kitchen descriptions include the authored stations, twist counters and moving trolley. Only a visible fallback ingredient label can restore lettering over the target frame.
+
+Shared pantries show the ingredient or plate symbol and their remaining stock. Gold order, trade-across and sabo counters have distinct pictograms. These signs use the existing floor-marker clearance, depth and mirrored positions. A multi-tile trade counter shows its markers once per connected run. Cooks, station feedback, work in progress and the trolley warning retain their existing rendering paths.
+
+The focused checks cover normal and missing kitchen art, target frames, pantry stock, equipment depth and trolley movement across occupied counters. The T-10 UAT step now reads the tutorial’s rendered symbols and matches every visible hint to a cook’s current target.
+
+## Requests
+
+T-62 owns the kitchen bakes and modeled ingredient stock. T-64 owns the ticket presentation. The integrator owns independent review and the combined main UAT, including Pasar rojak night and all three arenas at both TV sizes.

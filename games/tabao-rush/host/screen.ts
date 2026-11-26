@@ -17,12 +17,11 @@ import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { displayName } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { createStationHints, stationName, TIMBER_LEVEL } from './station-hints';
-import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels, drawPlaque } from './panels';
+import { createStationHints, stationName } from './station-hints';
+import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
@@ -81,7 +80,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   });
   const levels = [...new Map([TUTORIAL_LEVEL, selectedLevel, (initial.view as View).level].map(level=>[level.id,level])).values()];
   const hints = createStationHints(stage,levels,!!(initial.view as View).stationHints,!!(initial.view as View).versus);
-  const descriptions = new Map(levels.map(level=>[level.id, 'Kitchen stations: ' + [...new Set(level.tiles.map((_,tile)=>stationName(level,tile)).filter(Boolean))].join(', ')]));
+  const descriptions = new Map(levels.map(level=>[level.id, 'Kitchen stations: ' + [...new Set(level.tiles.map((_,tile)=>stationName(level,tile)).filter(Boolean))].concat(level.twists?.some(t=>t.kind==='moving-trolley')?['Moving trolley']:[]).join(', ')]));
   let describedLevel: string | undefined;
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),levels,!!(initial.view as View).versus);
   app.stage.addChild(panels.layer);
@@ -155,7 +154,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
       // A missing bake/anchor sidecar leaves only the generated counter. Use the
       // prepared raw portion in each Timber bin (or its name if that frame is absent).
-      if (level.id===TIMBER_LEVEL && tile.kind==='station' && tile.ingredient) {
+      if (tile.kind==='station' && tile.ingredient) {
         const ingredient = assets.frames.get('item-'+tile.ingredient+'-raw');
         const image = ingredient?.texture.source.resource as CanvasImageSource | undefined;
         if (ingredient && image) {
@@ -164,11 +163,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
           const width = rect.width*scale, height = rect.height*scale;
           ctx.drawImage(image,rect.x,rect.y,rect.width,rect.height,
             x+(TILE-width)/2,y+(PLAQUE_Y-height)/2,width,height);
-          continue;
         }
       }
-      const name=tile.kind==='counter'&&tile.label?tile.label:i===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?tile.ingredient==='rice'?'Rice':displayName(tile.ingredient):'';
-      if(name){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
     }
     return Texture.from(canvas);
   }
@@ -422,7 +418,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root',1,undefined,true);
     for(let i=0;i<stationBodies.length;i++){
       const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
-      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type,baked.set));
+      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type,!!station&&view.level.tiles[station.tile-view.level.width]?.kind==='floor'));
       if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width))*10;}
     }
     drawItems();drawSabo();
@@ -474,8 +470,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       brackets: panels.glows.brackets.map((sprite,si)=>({tile:view.stations[si]?.tile ?? -1,...observeSprite(sprite)})),
       glows: panels.glows.sprites.flatMap((row,si)=>row.map((sprite,ci)=>({tile:view.stations[si]?.tile ?? -1,cook:view.cooks[ci]?.id ?? '',...observeSprite(sprite)}))),
       stationHints: hints.active.map(({tile,name,sprite})=>({tile,text:name,...observeSprite(sprite)})),
-      stationSymbols: view.level.id===TIMBER_LEVEL ? panels.stations.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,operation:entry.type,...observeSprite(entry.sprite)})) : [],
-      labels: [...panels.stations.filter(entry=>entry.sprite.visible && entry.drawnName).map(entry=>({tile:entry.tile,text:entry.drawnName,...observeSprite(entry.sprite)})),...panels.labels.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.name,...observeSprite(entry.sprite)}))],
+      stationSymbols: [...panels.stations.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,operation:entry.type,...observeSprite(entry.sprite)})),...panels.labels.filter(entry=>entry.sprite.visible&&!entry.name).map(entry=>({tile:entry.tile,operation:entry.operation,...observeSprite(entry.sprite)}))],
+      twistSymbols: panels.versus.pieces.slice(0,panels.versus.count).flatMap((piece,index)=>{
+        const sprite=panels.pieces[index]?.sprite;
+        return sprite?.visible?[{tile:piece.tile,kind:piece.kind,stock:piece.kind==='shared-pantry'?piece.stock:null,ingredient:piece.label||null,...observeSprite(sprite)}]:[];
+      }),
+      trolleySymbol: view.trolley&&panels.trolleySign.visible?{tile:view.trolley.tile,...observeSprite(panels.trolleySign)}:null,
+      labels: panels.labels.filter(entry=>entry.sprite.visible&&entry.name).map(entry=>({tile:entry.tile,text:entry.name,...observeSprite(entry.sprite)})),
     };
   }});
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trClock(ms:number|undefined){pinned=ms;},__trDonePlaque(){

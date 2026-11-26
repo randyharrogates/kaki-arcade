@@ -120,6 +120,12 @@ export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string,width=HU
 export function drawStationIcon(ctx:CanvasRenderingContext2D,operation:string,x:number,y:number) {
   ctx.beginPath();
   if(operation==='serving'){ctx.arc(x+17,y+22,12,Math.PI,Math.PI*2);ctx.lineTo(x+5,y+22);ctx.moveTo(x+2,y+27);ctx.lineTo(x+32,y+27);ctx.moveTo(x+17,y+10);ctx.lineTo(x+17,y+6);}
+  else if(operation==='trolley'){ctx.moveTo(x+3,y+5);ctx.lineTo(x+8,y+5);ctx.lineTo(x+12,y+22);ctx.lineTo(x+27,y+22);ctx.lineTo(x+31,y+10);ctx.lineTo(x+10,y+10);for(const wheel of [13,26]){ctx.moveTo(x+wheel+2,y+28);ctx.arc(x+wheel,y+28,2,0,Math.PI*2);}}
+  else if(operation==='extinguisher'){ctx.roundRect(x+11,y+12,13,19,3);ctx.moveTo(x+17,y+12);ctx.lineTo(x+17,y+6);ctx.lineTo(x+25,y+4);ctx.moveTo(x+17,y+7);ctx.lineTo(x+10,y+7);ctx.lineTo(x+6,y+18);}
+  else if(operation==='trade-across'){ctx.moveTo(x+3,y+10);ctx.lineTo(x+29,y+10);ctx.lineTo(x+22,y+4);ctx.moveTo(x+31,y+24);ctx.lineTo(x+5,y+24);ctx.lineTo(x+12,y+30);}
+  else if(operation==='sabo'){ctx.rect(x+5,y+18,24,12);ctx.moveTo(x+17,y+2);ctx.lineTo(x+17,y+22);ctx.lineTo(x+11,y+15);ctx.moveTo(x+17,y+22);ctx.lineTo(x+23,y+15);}
+  else if(operation==='gold-order'){for(let i=0;i<10;i++){const angle=i*Math.PI/5-Math.PI/2,r=i%2?7:15,px=x+17+Math.cos(angle)*r,py=y+17+Math.sin(angle)*r;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();}
+  else if(operation==='pantry'){ctx.rect(x+4,y+12,26,17);ctx.moveTo(x+4,y+12);ctx.lineTo(x+10,y+5);ctx.lineTo(x+26,y+5);ctx.lineTo(x+30,y+12);ctx.moveTo(x+13,y+18);ctx.lineTo(x+21,y+18);}
   else if(operation==='sink'){ctx.moveTo(x+3,y+20);ctx.lineTo(x+31,y+20);ctx.lineTo(x+27,y+29);ctx.lineTo(x+7,y+29);ctx.closePath();ctx.moveTo(x+8,y+20);ctx.lineTo(x+8,y+10);ctx.arc(x+13,y+10,5,Math.PI,0);}
   else if(operation==='bin'){ctx.rect(x+8,y+10,18,20);ctx.moveTo(x+4,y+8);ctx.lineTo(x+30,y+8);ctx.moveTo(x+12,y+4);ctx.lineTo(x+22,y+4);}
   else if(operation==='chop'){ctx.rect(x+5,y+21,26,8);ctx.moveTo(x+8,y+18);ctx.lineTo(x+26,y+5);}

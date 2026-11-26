@@ -2,6 +2,7 @@ import { observePhoneWire, phoneWire, assertControllerMessages } from './X-23-wi
 import { checkLayout } from '../../packages/platform/src/game/layout';
 import { decodeHostMessage } from '../../packages/protocol/src/channel';
 import { waitForRoundEnd } from '../../tools/uat/round-end';
+import { stationLabel } from '../../games/tabao-rush/src/rules/route';
 import { TUTORIAL_STEPS } from '../../games/tabao-rush/src/rules/tutorial';
 import { readyPhones } from '../../tools/uat/cook-picker';
 import { resizeViewport } from '../../tools/uat/viewport';
@@ -104,7 +105,7 @@ export default async function tutorial(h) {
     // Move seat 2 into the alcove first; occupied tiles include cooks still at spawn.
     for (let index=1;index<phones.length;index++) {
       const goal=waiting[index-1];assert.ok(goal!==undefined);
-      // Cook 3 waits in the open middle, clear of the Serve and Chop plaques.
+      // Cook 3 waits in the open middle, clear of the Serve and Chop symbols.
       await park(index, index === 2 ? 28 : goal);
     }
   }
@@ -123,6 +124,16 @@ export default async function tutorial(h) {
     if (step === 5) await park(2, 28);
     await h.host.locator(`.tr-tutorial[data-step="${String(step)}"]:not([hidden])`).waitFor();
     await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
+    const signs=await h.host.evaluate(()=>{
+      const root=/** @type {{__trView:import('../../games/tabao-rush/host/model.ts').View,__trObserve:()=>{labels:unknown[],stationHints:{text:string,tile:number}[],stationSymbols:{operation:string}[]}}} */ (/** @type {unknown} */ (document.querySelector('.tr-tutorial')?.parentElement));
+      const {labels,stationHints,stationSymbols}=root.__trObserve();
+      return {labels,hints:stationHints,operations:stationSymbols.map(s=>s.operation),level:root.__trView.level,targets:root.__trView.cooks.map(c=>c.targetTile)};
+    });
+    assert.equal(signs.labels.length,0,'Tutorial bins and action stations have no permanent words');
+    for(const operation of ['chop','grill','plating','serving'])assert.ok(signs.operations.includes(operation),operation+' station symbol');
+    const expected=new Set(signs.targets.filter(tile=>tile!==null&&stationLabel(signs.level,tile)));
+    assert.deepEqual(new Set(signs.hints.map(hint=>hint.tile)),expected,'Hints follow only the tiles within reach and ahead of a cook');
+    for(const hint of signs.hints)assert.equal(hint.text,stationLabel(signs.level,hint.tile));
     // TR-055: the shipped tutorial has a right-hand DOM panel and a kitchen target.
     const lesson = TUTORIAL_STEPS[step - 1]; assert.ok(lesson);
     const panel = h.host.locator('.tr-tutorial-rail');

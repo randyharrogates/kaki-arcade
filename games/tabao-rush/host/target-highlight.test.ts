@@ -49,8 +49,10 @@ function setup(levels?:readonly View['level'][]){
   vi.stubGlobal('document',{createElement:()=>{const canvas={width:0,height:0,pixels:[] as number[][],clips:[] as number[][],images:[] as Uint8ClampedArray[],getContext:()=>transformedCanvas({...ctx,putImageData(image:{data:Uint8ClampedArray}){metrics.writes++;canvas.images.push(image.data.slice());},rect(x:number,y:number,w:number,h:number){canvas.clips.push([x,y,w,h]);},fillRect(x:number,y:number,w:number,h:number){metrics.writes++;canvas.pixels.push([x,y,w,h]);}})};canvases.push(canvas);return canvas;}});
   const state=tabaoRush.init(1,[{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}],{},EMPTY_SETUP);
   const view=tabaoRush.publicView(state) as View;
-  const tile=view.level.tiles.findIndex(t=>t.kind==='station');
-  return {view:{...view,cooks:view.cooks.map(c=>({...c,targetTile:tile})),tick:0},tile,canvases,highlights:createTargetHighlights(new Container(),levels??[view.level])};
+  const tile=view.level.tiles.findIndex(t=>t.kind==='station'&&!!t.ingredient);
+  return {view:{...view,cooks:view.cooks.map(c=>({...c,targetTile:tile})),tick:0},tile,canvases,highlights:createTargetHighlights(new Container(),levels??[view.level],undefined,(level,tile)=>{
+    const cell=level.tiles[tile];return cell?.kind==='station'&&!!cell.ingredient;
+  })};
 }
 it('uses the own plaque fill rect and an inside 8 px frame in either camera (TR-021)',()=>{
   for(const versus of [false,true]){
@@ -243,7 +245,7 @@ it('measures prepared texture bytes and pooled sprites before any update (PERF-0
 });
 
 it('keeps frame and restored word above a northern cook, below southern cooks and clear of neighbours (TR-021, TR-035, TR-036)',()=>{
-  const {view,highlights}=setup(),tile=view.level.tiles.findIndex(t=>t.kind==='station'),row=Math.floor(tile/view.level.width);
+  const {view,highlights}=setup(),tile=view.level.tiles.findIndex(t=>t.kind==='station'&&!!t.ingredient),row=Math.floor(tile/view.level.width);
   for(const versus of [false,true]){
     const project=versus?versusProjectY:projectY,shift=project(0,view.level.height)-projectY(0,view.level.height);
     highlights.update({...view,versus,cooks:[{...required(view.cooks[0]),targetTile:tile}]},true);
@@ -279,7 +281,8 @@ it('uses the no-plaque frame and no restoration for tagged pantry at every stock
     expect(required(highlights.textSprites[0]).visible).toBe(false);
     expect(highlights.observations[0]).toMatchObject({plaque:false,tile});
     expect(required(highlights.sprites[0]).texture).toBe(highlights.variants[2]?.[0]?.[0]);
-    expect(canvases).toHaveLength(count);expect(metrics.writes).toBeGreaterThan(before);
+    expect(canvases).toHaveLength(count);
+    if(stock===0)expect(metrics.writes).toBeGreaterThan(before);else expect(metrics.writes).toBe(before);
   }
 });
 
