@@ -69,7 +69,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.append(app.canvas); app.canvas.setAttribute('aria-label', 'Wok Kaki kitchen');
   root.style.position = 'relative';
   const picker = createCookPicker(root, assets.portraits);
-  const tutorial = createTutorial(root, () => { if (boundsReady) currentBounds?.(measureContent); });
   const backdrop = new Sprite(); app.stage.addChild(backdrop);
   const stage = new Container(); stage.sortableChildren=false; app.stage.addChild(stage);
   const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
@@ -84,6 +83,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const descriptions = new Map(levels.map(level=>[level.id, 'Kitchen stations: ' + [...new Set(level.tiles.map((_,tile)=>stationName(level,tile)).filter(Boolean))].join(', ')]));
   let describedLevel: string | undefined;
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),levels,!!(initial.view as View).versus);
+  const tutorial = createTutorial(root, () => { if (boundsReady) currentBounds?.(measureContent); }, panels.routeRows.get('satay')?.canvas);
   app.stage.addChild(panels.layer);
   const emptyPlaqueKeys:readonly number[]=[];
   const plaqueKeys=new WeakMap<Sprite,number>();

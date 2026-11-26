@@ -755,11 +755,11 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
   const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
   expect(panels.routeRows.size).toBe(7);
-  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===cardLayout(versus).width&&texture.source.pixelHeight===cardLayout(versus).height);
+  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===cardLayout(versus).width&&texture.source.pixelHeight===178);
   expect(cardTextures).toHaveLength(12);
-  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*cardLayout(versus).width*cardLayout(versus).height*4);
+  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*cardLayout(versus).width*178*4);
   for(const row of panels.routeRows.values()){
-    expect(row.canvas.width).toBe(cardLayout(versus).width);expect(row.canvas.height).toBe(cardLayout(versus).height-55-34);
+    expect(row.canvas.width).toBe(cardLayout(versus).width);expect(row.canvas.height).toBe(178-68);
   }
   expect(draws.every(calls=>calls.length===0)).toBe(true);
   if(!versus){
@@ -785,7 +785,7 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
 });
 
 it.each([false,true])('PERF-001 patience-only card updates preserve titles without text measurement (versus=%s)',async versus=>{
-  const fillText=vi.fn(),measureText=vi.fn(()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}));
+  const fillText=vi.fn(),measureText=vi.fn((word:string)=>({width:word==='→'?21:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}));
   const ctx=new Proxy({fillText,measureText,...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels');const {Container}=await import('pixi.js');
@@ -1135,7 +1135,7 @@ it.each([1920,1280])('TR-032 co-op HUD chips draw above every order card through
 });
 
 it('TR-034 D-272 keeps bot pills centred on their cooks through nearby cue and cook updates',async()=>{
-  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  const ctx=new Proxy({measureText:(word:string)=>({width:word==='→'?21:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const base=tabaoRush.publicView(required(loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}]).state)) as View;
   const {Container}=await import('pixi.js'),{createPanels,MARKER_OUTER_RADIUS}=await import('./panels');
@@ -1159,7 +1159,7 @@ it('TR-034 D-272 keeps bot pills centred on their cooks through nearby cue and c
 
 
 it.each([false,true])('TR-035 rejection obstacles track each team pop (versus=%s)',async versusMode=>{
-  const ctx=new Proxy({measureText:()=>({width:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
+  const ctx=new Proxy({measureText:(word:string)=>({width:word==='→'?21:55,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get:(t,k)=>k in t?t[k as keyof typeof t]:()=>{}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const cue=await import('./station-cue'),original=cue.rejectionBox;
   let captured:{x:number;y:number;width:number;height:number}[]=[];

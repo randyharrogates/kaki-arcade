@@ -21,7 +21,8 @@ it('TR-032 TR-058 complete titles and routes fit the real co-op and versus cards
   const bundle=await build({configFile:false,build:{write:false,target:'esnext',minify:false,rolldownOptions:{output:{codeSplitting:false}},lib:{entry,formats:['es']}},plugins:[{
     name:'text-cards-fixture',resolveId:(id:string)=>id===entry?id:undefined,
     load:(id:string)=>id===entry?`
-      import {plaqueNameLayout,nameText,fittedText,routeChipLayout,paintOrderRoute} from './text';
+      import {plaqueNameLayout,nameText,fittedText} from './text';
+      import {ticketLayout, paintTimberRoute, TIMBER_TICKET_HEIGHT, TIMBER_ROUTE_Y} from './timber-ticket';
       import {cardLayout} from './card-layout';
       import {fontStack} from '../../../packages/ui/src/type';
       import {TV_TEXT_MIN_WIDTH} from '../../../packages/ui/src/tv-text';
@@ -44,18 +45,19 @@ it('TR-032 TR-058 complete titles and routes fit the real co-op and versus cards
             if(!value||x<8||maxWidth!==undefined||ctx.getTransform().e+(x+ctx.measureText(value).width)*ctx.getTransform().a>card.width-8)throw Error('Title outside card');
             if(ctx.getTransform().f+y*ctx.getTransform().d!==34||parseFloat(ctx.font)!==34||ctx.getTransform().a<TV_TEXT_MIN_WIDTH)throw Error('Title band changed');title.push(value);
           };
-          fittedText(ctx,recipe.name,8,34,34,card.width-16,false,34,1);
-          const route=routeChipLayout(ctx,dish,card.width,2,card.height-89);
-          if(route.some(chip=>!chip.icons || chip.row>=2))throw Error('Incomplete route layout: '+dish);
+          fittedText(ctx,recipe.name,55,34,34,card.width-55-8-42,true,34,1);
+          const route=ticketLayout(ctx,dish,card.width);
           let arrows=0;
           ctx.fillText=(value,x,y)=>{
             if(value==='→')arrows++;
-            if(parseFloat(ctx.font)!==34||ctx.getTransform().a<TV_TEXT_MIN_WIDTH||ctx.getTransform().d!==1)throw Error('Route type changed: '+dish);
-            if(!value||x<8||ctx.getTransform().e+(x+ctx.measureText(value).width)*ctx.getTransform().a>card.width-8||y+8>card.height-89)throw Error('Route outside band');
+            const m=ctx.measureText(value);
+            if(!ctx.font.includes('21px')||ctx.getTransform().a!==1||ctx.getTransform().d!==1)throw Error('Route type changed: '+dish);
+            if(!value||x-m.actualBoundingBoxLeft<8||x+m.actualBoundingBoxRight>card.width-8||
+               y-m.actualBoundingBoxAscent<0||y+m.actualBoundingBoxDescent>TIMBER_TICKET_HEIGHT-TIMBER_ROUTE_Y)throw Error('Route outside band');
           };
-          paintOrderRoute(ctx,dish,card.width,card.height);
+          paintTimberRoute(ctx,{frames:new Map()},dish,card.width);
           if(arrows!==route.length-1)throw Error('Incomplete route arrows: '+dish);
-          results.push({name:recipe.name,title:title.join(' '),route:route.map(s=>s.lines.join(' ')),dish});
+          results.push({name:recipe.name,title:title.join(' '),route:route.map(s=>s.word),dish});
         }}return results;
       };`:undefined,
   }]});

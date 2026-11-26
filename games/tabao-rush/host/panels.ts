@@ -5,7 +5,6 @@ import { plaqueTypeLayout, condensedText, rejectionTypeSize, seatTypeSize } from
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { paintTimberRoute, TIMBER_ROUTE_Y, TIMBER_BAR_Y, TIMBER_TICKET_HEIGHT } from './timber-ticket';
-import { FIRST_KITCHEN } from '../src/levels/catalogue';
 import { createTargetHighlights } from './target-highlight';
 import { cardLayout, cardPosition, scorePopPlacement, coopNoticeSlot, roomSlot } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
@@ -18,7 +17,7 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { VersusModel, teamTheme, versusProjectY, hatchPosition } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { nameText, paintOrderRoute, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
+import { nameText, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
 import { type Box, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -91,21 +90,18 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const hudLayer=versusPrepared?layer:new Container();
   if(!versusPrepared){layer.sortableChildren=true;hudLayer.zIndex=1;}
   const layout=cardLayout(versusPrepared),cardWidth=layout.width,cardY=layout.y;
-  const timber = !versusPrepared && levels.some(level => level.id === FIRST_KITCHEN.id);
-  const cardHeight = timber ? TIMBER_TICKET_HEIGHT : layout.height;
-  const routeY = timber ? TIMBER_ROUTE_Y : space[55];
-  const barY = timber ? TIMBER_BAR_Y : cardHeight - space[21];
-  const barHeight = timber ? space[8] : space[13];
+  const cardHeight = TIMBER_TICKET_HEIGHT;
+  const routeY = TIMBER_ROUTE_Y;
   const orderBox={x:55,y:cardY,width:cardWidth,height:cardHeight};
   const cardX=(ki:number,index:number)=>cardPosition(versusPrepared,ki,index);
   const badgeWidth=55;
   const glows=createStationGlows(stage,stationCount);
   const targetHighlights=createTargetHighlights(stage,levels,versusPrepared);
   const routeRows=new Map<string,ReturnType<typeof raster>>();
-  for (const dish of timber ? FIRST_KITCHEN.allowedDishes : RECIPE_LABELS.keys()) {
-    const route = raster(cardWidth, cardHeight - routeY - (timber ? 0 : space[34]));
-    if (timber) paintTimberRoute(route.ctx, assets, dish, cardWidth);
-    else paintOrderRoute(route.ctx, dish, cardWidth, cardHeight);
+  const firstShift = !versusPrepared && levels.length > 0 && levels.every(level => level.id === TIMBER_LEVEL || level.id === 'tutorial');
+  for (const dish of firstShift ? ['chicken-rice', 'satay'] : RECIPE_LABELS.keys()) {
+    const route = raster(cardWidth, cardHeight - routeY);
+    paintTimberRoute(route.ctx, assets, dish, cardWidth);
     route.texture.source.update();
     routeRows.set(dish, route);
   }
@@ -294,14 +290,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         if(card.patience===-1||card.urgency!==urgency){
           paper(card.ctx,cardWidth,cardHeight);if(versusPrepared){card.ctx.strokeStyle=teamTheme(ki).colour;card.ctx.lineWidth=space[5];card.ctx.beginPath();card.ctx.roundRect(3,3,cardWidth-6,cardHeight-6,13);card.ctx.stroke();}const recipe=RECIPE_LABELS.get(order.dish);
           card.ctx.fillStyle=theme.panel.ink;
-          let titleX: number = space[8];
-          if (timber) {
-            card.ctx.font = 'bold ' + String(space[21]) + 'px ' + fontStack.mono;
-            card.ctx.fillText(String(order.id + 1).padStart(2, '0'), space[13], space[34]);
-            titleX = space[55];
-            card.ctx.fillStyle = THEMES.console.panel.ink;
-          }
-          fittedText(card.ctx,recipe?.name ?? order.dish,titleX,34,34,cardWidth-titleX-space[8]-(urgency===2?42:0),timber,34,1);
+          card.ctx.font = 'bold ' + String(space[21]) + 'px ' + fontStack.mono;
+          card.ctx.fillText(String(order.id + 1).padStart(2, '0'), space[13], space[34]);
+          card.ctx.fillStyle = THEMES.console.panel.ink;
+          fittedText(card.ctx,recipe?.name ?? order.dish,space[55],34,34,cardWidth-space[55]-space[8]-(urgency===2?42:0),true,34,1);
           for(let si=0;si<card.steps.length;si++){
             const sprite=card.steps[si],cached=si===0?routeRows.get(order.dish):undefined;
             if(!sprite)continue;sprite.visible=!!cached;
@@ -309,9 +301,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
           }
           if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=5;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
         }
-        card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,barY,cardWidth-16,barHeight);
+        card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,TIMBER_BAR_Y,cardWidth-16,space[8]);
         card.ctx.fillStyle=urgency===2?SHAPE_BUTTONS.cross.colour:urgency===1?SHAPE_BUTTONS.square.colour:SHAPE_BUTTONS.triangle.colour;
-        card.ctx.fillRect(8,barY,(cardWidth-16)*patience/89,barHeight);
+        card.ctx.fillRect(8,TIMBER_BAR_Y,(cardWidth-16)*patience/89,space[8]);
         card.texture.source.update();card.patience=patience;card.warning=order.warning;card.urgency=urgency;
       }
     }
