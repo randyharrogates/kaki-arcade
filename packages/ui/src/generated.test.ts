@@ -126,3 +126,18 @@ describe('specimen.html', () => {
     expect(data.reduced.count.values).toEqual([1250]);
   });
 });
+
+it('ships the three token families with Latin WOFF2 files and their OFL notices', () => {
+  const faces = read('fonts/fonts.css').split('@font-face').slice(1);
+  for (const [family, file, weights] of [
+    ['DM Sans', 'dmsans', '400 700'],
+    ['DM Serif Display', 'dmserifdisplay', '400'],
+    ['JetBrains Mono', 'jetbrainsmono', '400 700'],
+  ] as const) {
+    const face = faces.find(block => block.includes(`font-family: "${family}";`));
+    expect(face).toContain(`url("./${file}.woff2")`);
+    expect(face).toContain(`font-weight: ${weights};`);
+    expect(read(`fonts/${file}.woff2`).slice(0, 4)).toBe('wOF2');
+    expect(read(`fonts/${file}-OFL.txt`)).toContain('SIL OPEN FONT LICENSE Version 1.1');
+  }
+});

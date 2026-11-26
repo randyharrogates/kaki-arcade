@@ -14,7 +14,7 @@ export const TABLE_GLYPHS = '0123456789 Swapped Picked Picking Next round Memori
 /** Deck creation has already awaited every atlas decode. Upload every restored
  * sprite/face and load every screen font before exercising mounted phase paint. */
 export async function prepareTable(deck:CardDeck, warm:()=>Promise<void>) {
-  await Promise.all(TABLE_FONTS.map(font=>document.fonts.load(font,TABLE_GLYPHS)));
+  await Promise.allSettled(TABLE_FONTS.map(font=>document.fonts.load(font,TABLE_GLYPHS)));
   await document.fonts.ready;
   const canvas=document.createElement('canvas');
   const ctx=must(canvas.getContext('2d'));

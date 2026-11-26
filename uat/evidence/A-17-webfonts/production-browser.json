@@ -1,0 +1,408 @@
+{
+  "browser": "156.0.8078.4",
+  "routes": [
+    {
+      "path": "/",
+      "width": 1920,
+      "height": 1080,
+      "requests": [
+        "/assets/dmserifdisplay-2QCSM2z4.woff2",
+        "/assets/dmsans-CwMReqGs.woff2",
+        "/assets/jetbrainsmono-Db4Uuiha.woff2"
+      ],
+      "actualFonts": {
+        ".landing-copy h1": [
+          "DM Serif Display"
+        ],
+        ".landing-copy p": [
+          "DM Sans 9pt"
+        ],
+        ".landing-copy a.ka-panel": [
+          "DM Sans 9pt"
+        ]
+      },
+      "faces": [
+        [
+          "DM Sans",
+          "400 700",
+          "loaded"
+        ],
+        [
+          "DM Serif Display",
+          "400",
+          "loaded"
+        ],
+        [
+          "JetBrains Mono",
+          "400 700",
+          "loaded"
+        ]
+      ],
+      "before": {
+        ".landing-copy h1": {
+          "x": 55,
+          "y": 289.21875,
+          "width": 771.703125,
+          "height": 144,
+          "scrollWidth": 772,
+          "clientWidth": 772
+        },
+        ".landing-copy p": {
+          "x": 55,
+          "y": 467.21875,
+          "width": 743.84375,
+          "height": 44.1875,
+          "scrollWidth": 744,
+          "clientWidth": 744
+        },
+        ".landing-copy a.ka-panel": {
+          "x": 55,
+          "y": 545.40625,
+          "width": 261.328125,
+          "height": 89,
+          "scrollWidth": 255,
+          "clientWidth": 255
+        }
+      },
+      "after": {
+        ".landing-copy h1": {
+          "x": 55,
+          "y": 289.21875,
+          "width": 778.1875,
+          "height": 144,
+          "scrollWidth": 778,
+          "clientWidth": 778
+        },
+        ".landing-copy p": {
+          "x": 55,
+          "y": 467.21875,
+          "width": 792.03125,
+          "height": 44.1875,
+          "scrollWidth": 792,
+          "clientWidth": 792
+        },
+        ".landing-copy a.ka-panel": {
+          "x": 55,
+          "y": 545.40625,
+          "width": 270.625,
+          "height": 89,
+          "scrollWidth": 265,
+          "clientWidth": 265
+        }
+      }
+    },
+    {
+      "path": "/",
+      "width": 1280,
+      "height": 720,
+      "requests": [
+        "/assets/dmserifdisplay-2QCSM2z4.woff2",
+        "/assets/dmsans-CwMReqGs.woff2",
+        "/assets/jetbrainsmono-Db4Uuiha.woff2"
+      ],
+      "actualFonts": {
+        ".landing-copy h1": [
+          "DM Serif Display"
+        ],
+        ".landing-copy p": [
+          "DM Sans 9pt"
+        ],
+        ".landing-copy a.ka-panel": [
+          "DM Sans 9pt"
+        ]
+      },
+      "faces": [
+        [
+          "DM Sans",
+          "400 700",
+          "loaded"
+        ],
+        [
+          "DM Serif Display",
+          "400",
+          "loaded"
+        ],
+        [
+          "JetBrains Mono",
+          "400 700",
+          "loaded"
+        ]
+      ],
+      "before": {
+        ".landing-copy h1": {
+          "x": 36.66666793823242,
+          "y": 192.8125,
+          "width": 514.46875,
+          "height": 96,
+          "scrollWidth": 772,
+          "clientWidth": 772
+        },
+        ".landing-copy p": {
+          "x": 36.66666793823242,
+          "y": 311.47918701171875,
+          "width": 495.8958435058594,
+          "height": 29.45831298828125,
+          "scrollWidth": 744,
+          "clientWidth": 744
+        },
+        ".landing-copy a.ka-panel": {
+          "x": 36.66666793823242,
+          "y": 363.60418701171875,
+          "width": 174.21875,
+          "height": 59.33331298828125,
+          "scrollWidth": 255,
+          "clientWidth": 255
+        }
+      },
+      "after": {
+        ".landing-copy h1": {
+          "x": 36.66666793823242,
+          "y": 192.8125,
+          "width": 518.7916870117188,
+          "height": 96,
+          "scrollWidth": 778,
+          "clientWidth": 778
+        },
+        ".landing-copy p": {
+          "x": 36.66666793823242,
+          "y": 311.47918701171875,
+          "width": 528.0208129882812,
+          "height": 29.45831298828125,
+          "scrollWidth": 792,
+          "clientWidth": 792
+        },
+        ".landing-copy a.ka-panel": {
+          "x": 36.66666793823242,
+          "y": 363.60418701171875,
+          "width": 180.4166717529297,
+          "height": 59.33331298828125,
+          "scrollWidth": 265,
+          "clientWidth": 265
+        }
+      }
+    },
+    {
+      "path": "/play",
+      "width": 390,
+      "height": 844,
+      "requests": [
+        "/assets/dmserifdisplay-2QCSM2z4.woff2",
+        "/assets/dmsans-CwMReqGs.woff2",
+        "/assets/jetbrainsmono-Db4Uuiha.woff2"
+      ],
+      "actualFonts": {
+        ".phone-intro h1": [
+          "DM Serif Display"
+        ],
+        ".phone-intro p": [
+          "DM Sans 9pt"
+        ],
+        ".phone-code": [
+          "JetBrains Mono"
+        ],
+        ".phone-name-row button": [
+          "DM Sans 9pt"
+        ]
+      },
+      "faces": [
+        [
+          "DM Sans",
+          "400 700",
+          "loaded"
+        ],
+        [
+          "DM Serif Display",
+          "400",
+          "loaded"
+        ],
+        [
+          "JetBrains Mono",
+          "400 700",
+          "loaded"
+        ]
+      ],
+      "before": {
+        ".phone-intro h1": {
+          "x": 45,
+          "y": 240.421875,
+          "width": 300,
+          "height": 34,
+          "scrollWidth": 300,
+          "clientWidth": 300
+        },
+        ".phone-intro p": {
+          "x": 45,
+          "y": 282.421875,
+          "width": 300,
+          "height": 27.296875,
+          "scrollWidth": 300,
+          "clientWidth": 300
+        },
+        ".phone-code": {
+          "x": 45,
+          "y": 360.609375,
+          "width": 300,
+          "height": 68,
+          "scrollWidth": 294,
+          "clientWidth": 294
+        },
+        ".phone-name-row button": {
+          "x": 259.546875,
+          "y": 501.390625,
+          "width": 85.453125,
+          "height": 59.296875,
+          "scrollWidth": 79,
+          "clientWidth": 79
+        }
+      },
+      "after": {
+        ".phone-intro h1": {
+          "x": 45,
+          "y": 240.421875,
+          "width": 300,
+          "height": 34,
+          "scrollWidth": 300,
+          "clientWidth": 300
+        },
+        ".phone-intro p": {
+          "x": 45,
+          "y": 282.421875,
+          "width": 300,
+          "height": 27.296875,
+          "scrollWidth": 300,
+          "clientWidth": 300
+        },
+        ".phone-code": {
+          "x": 45,
+          "y": 360.609375,
+          "width": 300,
+          "height": 68,
+          "scrollWidth": 294,
+          "clientWidth": 294
+        },
+        ".phone-name-row button": {
+          "x": 256.921875,
+          "y": 501.390625,
+          "width": 88.078125,
+          "height": 59.296875,
+          "scrollWidth": 82,
+          "clientWidth": 82
+        }
+      }
+    },
+    {
+      "path": "/play",
+      "width": 844,
+      "height": 390,
+      "requests": [
+        "/assets/dmserifdisplay-2QCSM2z4.woff2",
+        "/assets/dmsans-CwMReqGs.woff2",
+        "/assets/jetbrainsmono-Db4Uuiha.woff2"
+      ],
+      "actualFonts": {
+        ".phone-intro h1": [
+          "DM Serif Display"
+        ],
+        ".phone-intro p": [
+          "DM Sans 9pt"
+        ],
+        ".phone-code": [
+          "JetBrains Mono"
+        ],
+        ".phone-name-row button": [
+          "DM Sans 9pt"
+        ]
+      },
+      "faces": [
+        [
+          "DM Sans",
+          "400 700",
+          "loaded"
+        ],
+        [
+          "DM Serif Display",
+          "400",
+          "loaded"
+        ],
+        [
+          "JetBrains Mono",
+          "400 700",
+          "loaded"
+        ]
+      ],
+      "before": {
+        ".phone-intro h1": {
+          "x": 37,
+          "y": 82.5625,
+          "width": 286.09375,
+          "height": 34,
+          "scrollWidth": 286,
+          "clientWidth": 286
+        },
+        ".phone-intro p": {
+          "x": 37,
+          "y": 124.5625,
+          "width": 286.09375,
+          "height": 27.296875,
+          "scrollWidth": 286,
+          "clientWidth": 286
+        },
+        ".phone-code": {
+          "x": 344.09375,
+          "y": 104.453125,
+          "width": 462.90625,
+          "height": 68,
+          "scrollWidth": 457,
+          "clientWidth": 457
+        },
+        ".phone-name-row button": {
+          "x": 721.546875,
+          "y": 221.234375,
+          "width": 85.453125,
+          "height": 59.296875,
+          "scrollWidth": 79,
+          "clientWidth": 79
+        }
+      },
+      "after": {
+        ".phone-intro h1": {
+          "x": 37,
+          "y": 82.5625,
+          "width": 286.09375,
+          "height": 34,
+          "scrollWidth": 286,
+          "clientWidth": 286
+        },
+        ".phone-intro p": {
+          "x": 37,
+          "y": 124.5625,
+          "width": 286.09375,
+          "height": 27.296875,
+          "scrollWidth": 286,
+          "clientWidth": 286
+        },
+        ".phone-code": {
+          "x": 344.09375,
+          "y": 104.453125,
+          "width": 462.90625,
+          "height": 68,
+          "scrollWidth": 457,
+          "clientWidth": 457
+        },
+        ".phone-name-row button": {
+          "x": 718.921875,
+          "y": 221.234375,
+          "width": 88.078125,
+          "height": 59.296875,
+          "scrollWidth": 82,
+          "clientWidth": 82
+        }
+      }
+    }
+  ],
+  "licences": [
+    "/assets/dmsans-OFL-MF9ATIvi.txt",
+    "/assets/dmserifdisplay-OFL-934GZ3HD.txt",
+    "/assets/jetbrainsmono-OFL-DuSdqbtl.txt"
+  ]
+}

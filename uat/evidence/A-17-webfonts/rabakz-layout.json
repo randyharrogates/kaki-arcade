@@ -1,0 +1,250 @@
+[
+  {
+    "w": 1920,
+    "h": 1080,
+    "state": "longest-text",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1920,
+    "h": 1080,
+    "state": "longest-reveal",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1920,
+    "h": 1080,
+    "state": "question-teams-wide",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1920,
+    "h": 1080,
+    "state": "scoreboard-unicode",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1920,
+    "h": 1080,
+    "state": "podium-unicode",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "state": "longest-text",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "state": "longest-reveal",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "state": "question-teams-wide",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "state": "scoreboard-unicode",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 1280,
+    "h": 720,
+    "state": "podium-unicode",
+    "faces": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback",
+      "JetBrains Mono Fallback"
+    ],
+    "fit": [
+      "fits"
+    ],
+    "overflow": []
+  },
+  {
+    "w": 667,
+    "h": 375,
+    "state": "open",
+    "faces": [
+      "DM Sans",
+      "DM Sans Fallback"
+    ],
+    "labels": [
+      {
+        "text": "Another long reply with forty characters",
+        "width": 219,
+        "contentWidth": 219,
+        "height": 54.59375,
+        "lineHeight": 27.3
+      },
+      {
+        "text": "A lovely hot bowl of noodles with prawns",
+        "width": 213,
+        "contentWidth": 213,
+        "height": 54.59375,
+        "lineHeight": 27.3
+      },
+      {
+        "text": "These words fill the last lengthy option",
+        "width": 199,
+        "contentWidth": 199,
+        "height": 54.59375,
+        "lineHeight": 27.3
+      },
+      {
+        "text": "The top place to meet friends for dinner",
+        "width": 168,
+        "contentWidth": 168,
+        "height": 81.890625,
+        "lineHeight": 27.3
+      }
+    ]
+  },
+  {
+    "w": 844,
+    "h": 390,
+    "state": "open",
+    "faces": [
+      "DM Sans",
+      "DM Sans Fallback"
+    ],
+    "labels": [
+      {
+        "text": "Another long reply with forty characters",
+        "width": 296,
+        "contentWidth": 296,
+        "height": 54.59375,
+        "lineHeight": 27.3
+      },
+      {
+        "text": "A lovely hot bowl of noodles with prawns",
+        "width": 286,
+        "contentWidth": 286,
+        "height": 54.59375,
+        "lineHeight": 27.3
+      },
+      {
+        "text": "These words fill the last lengthy option",
+        "width": 242,
+        "contentWidth": 242,
+        "height": 54.59375,
+        "lineHeight": 27.3
+      },
+      {
+        "text": "The top place to meet friends for dinner",
+        "width": 304,
+        "contentWidth": 304,
+        "height": 54.59375,
+        "lineHeight": 27.3
+      }
+    ]
+  }
+]

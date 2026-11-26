@@ -1,0 +1,47 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("./dmsans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("./dmserifdisplay.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./jetbrainsmono.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Match the Latin faces' x-height (the fixed cell width for mono) and line metrics. */
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial");
+  size-adjust: 97.193%;
+  ascent-override: 102.065%;
+  descent-override: 31.895%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "DM Serif Display Fallback";
+  src: local("Georgia");
+  size-adjust: 99.908%;
+  ascent-override: 103.696%;
+  descent-override: 33.531%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Courier New");
+  size-adjust: 99.984%;
+  ascent-override: 102.017%;
+  descent-override: 30.005%;
+  line-gap-override: 0%;
+}

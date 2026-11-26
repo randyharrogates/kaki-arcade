@@ -1,16 +1,6 @@
 // Lettering: three font stacks and the type sizes (docs/DESIGN.md §4.2).
-//
-// HOW THE FONTS WILL BE BUNDLED
-// Nothing here loads a font from a CDN, and nothing may. DM Serif Display, DM Sans and
-// JetBrains Mono are all under the SIL Open Font License, so they can be self-hosted. The
-// plan, for the issue that builds the first real page (C track), is: woff2 files in
-// `packages/ui/fonts/` (Latin subset; DM Serif Display 400, DM Sans 400/500/700, JetBrains
-// Mono 500/700, about 120 KB together), a generated `fonts.css` with one `@font-face` per file
-// using the family names below and `font-display: swap`, and a `<link rel="preload">` for the
-// two files the first screen needs. Until those files are added every stack below falls back
-// to fonts already on the device, so the layout works and only the letterforms differ.
 
-/** Family names, as `@font-face` will declare them. */
+/** Family names shared with packages/ui/fonts/fonts.css. */
 export const fontFamily = {
   display: 'DM Serif Display',
   body: 'DM Sans',
@@ -20,11 +10,11 @@ export const fontFamily = {
 /** Complete `font-family` values with real fallbacks. */
 export const fontStack = {
   /** Headings. */
-  display: '"DM Serif Display", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif',
+  display: '"DM Serif Display", "DM Serif Display Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif',
   /** Everything else. */
-  body: '"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  body: '"DM Sans", "DM Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   /** Codes and numbers. */
-  mono: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
+  mono: '"JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
 } as const;
 export type FontRole = keyof typeof fontStack;
 

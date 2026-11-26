@@ -43,9 +43,9 @@
   --ka-tv-safe-margin: 55px;
   --ka-phone-width: 844px;
   --ka-phone-height: 390px;
-  --ka-font-display: "DM Serif Display", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
-  --ka-font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --ka-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ka-font-display: "DM Serif Display", "DM Serif Display Fallback", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --ka-font-body: "DM Sans", "DM Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ka-font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --ka-weight-regular: 400;
   --ka-weight-medium: 500;
   --ka-weight-bold: 700;

@@ -6,7 +6,7 @@ import { pulse, fontStack } from '../../../packages/ui/src/index';
 
 const deferred=()=>{let resolve!:()=>void;const promise=new Promise<void>(r=>{resolve=r;});return {promise,resolve};};
 afterEach(()=>vi.unstubAllGlobals());
-it('PP-003 readiness awaits every atlas decode, font load, sprite upload and mounted warm-up',async()=>{
+it.each([false, true])('PP-003 readiness awaits atlas decode, font settlement, sprite upload and mounted warm-up (font failure: %s)',async(fontFailure)=>{
   const ids=['card-back',...Array.from({length:5},(_,i)=>`card-flip-${String(i)}`),...'a23456789tjqk'.split('').flatMap(r=>'shdc'.split('').map(s=>`card-${r==='t'?'10':r}${s}`))];
   const frame={sourceSize:[176,231],rect:[0,0,176,231],trim:[0,0],anchors:{centre:[88,115]},anchor:[88,115]};
   const atlases=[ids.slice(0,30),ids.slice(30)].map((keys,i)=>({set:'peek-poker-cards',full:{file:`atlas-${String(i)}.webp`},frames:Object.fromEntries(keys.map(id=>[id,frame]))}));
@@ -16,6 +16,7 @@ it('PP-003 readiness awaits every atlas decode, font load, sprite upload and mou
   vi.stubGlobal('Image',class {src='';decode(){return decodes[count++]?.promise;}});
   const draws=vi.fn(),loadGates=TABLE_FONTS.map(()=>deferred());
   const load=vi.fn((...args:[string,string])=>loadGates[TABLE_FONTS.indexOf(args[0] as typeof TABLE_FONTS[number])]?.promise);
+  if (fontFailure) load.mockRejectedValueOnce(new Error('Font unavailable'));
   const fontsReady=deferred();
   vi.stubGlobal('document',{fonts:{load,ready:fontsReady.promise},createElement:()=>({width:0,height:0,getContext:()=>({drawImage:draws,getImageData:()=>({data:new Uint8ClampedArray(4)}),putImageData:vi.fn(),fillText:vi.fn()})})});
   const warmGate=deferred(),warm=vi.fn(()=>warmGate.promise),dataset:DOMStringMap={};

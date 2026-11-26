@@ -7,7 +7,9 @@
   "sideEffects": ["*.css"],
   "exports": {
     ".": "./src/index.ts",
-    "./tokens.css": "./tokens.css"
+    "./tokens.css": "./tokens.css",
+    "./fonts.css": "./fonts/fonts.css",
+    "./fonts/*-OFL.txt": "./fonts/*-OFL.txt"
   },
   "scripts": {
     "build:tokens": "node scripts/build.mjs",

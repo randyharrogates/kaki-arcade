@@ -59,6 +59,15 @@ vi.mock('./assets',async()=>{
   return {preload:async(...args:unknown[])=>{preloadCalls(...args);return assetConfig.override ?? ({frames:new Map(['body','head-cap-e','head-cap-e-mask','item-chicken-raw','fire-0'].map(id=>[id,packed])),animations:new Map([['tabao-rush-effects:fire',{fps:1,frames:['fire-0']}],['tabao-rush-cook-body:idle',{action:'idle',fps:1,loop:true,directions:{e:['body']}}],['tabao-rush-cook-body:carry-walk',{action:'carry-walk',fps:1,loop:true,directions:{e:['body']}}]]),divisor:1,destroy(){}});}};
 });
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();assetConfig.override=undefined;});
+it('TR-030 continues to atlas preparation after a font failure and propagates an atlas error', async () => {
+  const load = vi.fn().mockRejectedValueOnce(new Error('Font unavailable')).mockResolvedValue([]);
+  vi.stubGlobal('document', { fonts: { load, ready: Promise.resolve() } });
+  preloadCalls.mockImplementationOnce(() => { throw new Error('Atlas unavailable'); });
+  const { createScreen } = await import('./screen');
+  const options = { view: { phase: 'tutorial' }, width: 1920, height: 1080 };
+  await expect(createScreen({} as HTMLElement, options, () => false)).rejects.toThrow('Atlas unavailable');
+  expect(load).toHaveBeenCalledTimes(3);
+});
 it('drives the mounted update through changing cooks, items, station progress and panels without growing render storage (PERF-001)',async()=>{
   const drawn:string[]=[];
   const ctx=new Proxy({fillText:(value:string)=>{drawn.push(value);},measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),...imageReadback,createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
