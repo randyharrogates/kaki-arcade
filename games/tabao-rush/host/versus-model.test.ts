@@ -3,7 +3,8 @@ import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { tvHudPlacement } from './content-bounds';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { TILE, DEPTH } from './model';
-import { VERSUS_PLAQUE_Y } from './panels';
+import { VERSUS_PLAQUE_Y, panelContentReservations } from './panels';
+import { coopNoticeSlot, roomSlot } from './card-layout';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tabaoRush, createRound } from '../src/rules/game';
@@ -89,12 +90,26 @@ it('places the actual top HUD inside the safe margin and hides co-op-only parts 
   const box={x:0,y:0,width:0,height:0,visible:true};
   tvHudPlacement(true,0,box);expect(box).toEqual({x:Math.round((1920-185)/2),y:55,width:185,height:55,visible:true});
   for(const i of [1,2])expect(tvHudPlacement(true,i,box).visible).toBe(false);
-  for(const i of [0,1,2]){
-    tvHudPlacement(false,i,box);
-    expect(box).toEqual({x:[1482,1688,1414][i],y:i===2?842:748,width:[185,177,191][i],height:89,visible:true});
-  }
   const v=view(),left=hatchPosition(v,v.kitchens[0]?.id ?? '',{x:0,y:0}),right=hatchPosition(v,v.kitchens[1]?.id ?? '',{x:0,y:0});
   expect(left.x).toBeLessThan(960);expect(right.x).toBeGreaterThan(960);expect(left.y).toBe(right.y);
+});
+it('TR-031 reserves the compact co-op HUD beside the ticket row',()=>{
+  const chip=(index:number)=>tvHudPlacement(false,index,{x:0,y:0,width:0,height:0,visible:false});
+  const clock=chip(0), score=chip(1), stars=chip(2);
+  expect(clock).toEqual({x:1482,y:782,width:185,height:89,visible:true});
+  expect(score).toEqual({x:1688,y:782,width:177,height:89,visible:true});
+  expect(stars).toEqual({x:1414,y:876,width:191,height:55,visible:true});
+
+  // The optional +N chip occupies the beginning of the clock row, directly above the stars.
+  expect(panelContentReservations(false)).toContainEqual({x:stars.x,y:clock.y,width:55,height:55});
+  expect(clock.x-(stars.x+55)).toBe(13);
+  expect(score.x-(clock.x+clock.width)).toBe(21);
+  expect(1920-(score.x+score.width)).toBe(55);
+  expect(stars.y-(clock.y+clock.height)).toBe(5);
+  expect(stars.width).toBe(13+3*55+13);
+  expect(coopNoticeSlot).toEqual({x:stars.x+stars.width+21,y:stars.y,width:239,height:stars.height});
+  expect(roomSlot().y-(stars.y+stars.height)).toBe(5);
+  expect(1080-(roomSlot().y+roomSlot().height)).toBe(55);
 });
 it('keeps pantry identity when twist tiles move',()=>{
   const v=view(),model=new VersusModel();
