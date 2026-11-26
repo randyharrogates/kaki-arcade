@@ -48,20 +48,18 @@ class ArenaPropsTests(unittest.TestCase):
         self.assertEqual(A.twist_props(coop), [])
         self.assertEqual(A.trim_colour(coop, 1, L.VENUE_JADE), L.VENUE_JADE)
 
-    def test_only_arena_jobs_use_arena_entry_point(self):
-        config = json.loads((SOURCE.parents[1]/'pipeline.levels.json').read_text())
-        arenas = []
-        for job in config['renders']:
-            if job['id'].startswith('level-arena-'):
-                arenas.append(job['id'])
-                self.assertEqual(job['script'], 'arena_props.py')
-                for name in ('levels.py', 'station_geometry.py', 'kalib.py'):
-                    self.assertIn('tools/blender/'+name, job['extraInputs'])
-            elif job['id'] == 'level-kopitiam-first-shift-terrazzo':
-                self.assertEqual(job['script'], 'timber_first_shift.py')
-                self.assertIn('design-gate/wok-kaki-kitchen-preview/B-kitchen.blend', job['extraInputs'])
-                self.assertNotIn('tools/blender/arena_props.py', job['extraInputs'])
-            else:
+    def test_all_playable_bakes_use_timber_and_track_twist_geometry(self):
+        jobs = []
+        for name in ('pipeline.levels.json', 'pipeline.tutorial.json'):
+            jobs.extend(json.loads((SOURCE.parents[1]/name).read_text())['renders'])
+        played = set()
+        for job in jobs:
+            if job['args'][-1] != 'terrazzo':
                 self.assertEqual(job['script'], 'levels.py')
-                self.assertNotIn('tools/blender/arena_props.py', job['extraInputs'])
-        self.assertEqual(len(arenas), 3)
+                continue
+            played.add(job['args'][1])
+            self.assertEqual(job['script'], 'timber_first_shift.py')
+            for name in ('levels.py', 'items.py', 'arena_props.py', 'station_geometry.py', 'kalib.py'):
+                self.assertIn('tools/blender/' + name, job['extraInputs'])
+            self.assertIn('design-gate/wok-kaki-kitchen-preview/B-kitchen.blend', job['extraInputs'])
+        self.assertEqual(played, {p.stem for p in SOURCE.glob('*.json')})

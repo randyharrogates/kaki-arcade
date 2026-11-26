@@ -2,7 +2,7 @@
   "renders": [
     {
       "id": "level-tutorial-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "tutorial",
@@ -13,6 +13,10 @@
         "tabao-rush/levels/tutorial.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"

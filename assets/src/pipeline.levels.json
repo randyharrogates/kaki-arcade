@@ -13,8 +13,10 @@
         "tabao-rush/levels/kopitiam-first-shift.json"
       ],
       "extraInputs": [
-        "tools/blender/levels.py",
         "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -76,7 +78,7 @@
     },
     {
       "id": "level-zi-char-test-kitchen-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "zi-char-test-kitchen",
@@ -87,6 +89,10 @@
         "tabao-rush/levels/zi-char-test-kitchen.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -148,7 +154,7 @@
     },
     {
       "id": "level-kopitiam-coffee-break-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "kopitiam-coffee-break",
@@ -159,6 +165,10 @@
         "tabao-rush/levels/kopitiam-coffee-break.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -172,7 +182,7 @@
     },
     {
       "id": "level-hawker-wok-line-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "hawker-wok-line",
@@ -183,6 +193,10 @@
         "tabao-rush/levels/hawker-wok-line.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -196,7 +210,7 @@
     },
     {
       "id": "level-hawker-satay-supper-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "hawker-satay-supper",
@@ -207,6 +221,10 @@
         "tabao-rush/levels/hawker-satay-supper.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -220,7 +238,7 @@
     },
     {
       "id": "level-pasar-laksa-lane-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "pasar-laksa-lane",
@@ -231,6 +249,10 @@
         "tabao-rush/levels/pasar-laksa-lane.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -244,7 +266,7 @@
     },
     {
       "id": "level-pasar-rojak-night-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "pasar-rojak-night",
@@ -255,6 +277,10 @@
         "tabao-rush/levels/pasar-rojak-night.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -268,7 +294,7 @@
     },
     {
       "id": "level-zi-char-toast-shift-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "zi-char-toast-shift",
@@ -279,6 +305,10 @@
         "tabao-rush/levels/zi-char-toast-shift.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -292,7 +322,7 @@
     },
     {
       "id": "level-zi-char-full-house-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "zi-char-full-house",
@@ -303,6 +333,10 @@
         "tabao-rush/levels/zi-char-full-house.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
+        "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -316,7 +350,7 @@
     },
     {
       "id": "level-arena-1-terrazzo",
-      "script": "arena_props.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "arena-1",
@@ -327,7 +361,10 @@
         "tabao-rush/levels/arena-1.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
         "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -341,7 +378,7 @@
     },
     {
       "id": "level-arena-2-terrazzo",
-      "script": "arena_props.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "arena-2",
@@ -352,7 +389,10 @@
         "tabao-rush/levels/arena-2.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
         "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"
@@ -366,7 +406,7 @@
     },
     {
       "id": "level-arena-3-terrazzo",
-      "script": "arena_props.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "arena-3",
@@ -377,7 +417,10 @@
         "tabao-rush/levels/arena-3.json"
       ],
       "extraInputs": [
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
         "tools/blender/levels.py",
+        "tools/blender/arena_props.py",
+        "tools/blender/items.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"

@@ -33,7 +33,7 @@ class LevelPipelineTests(unittest.TestCase):
             self.assertNotIn('pipeline.json', job['inputs'])
             dependencies = ['levels.py', 'kalib.py', 'station_geometry.py']
             if job['script'] == 'timber_first_shift.py':
-                dependencies.append('B-kitchen.blend')
+                dependencies.extend(('B-kitchen.blend', 'items.py', 'arena_props.py'))
             for filename in dependencies:
                 def edited(path):
                     return path.read_bytes() + (b' ' if path.name == filename else b'')
