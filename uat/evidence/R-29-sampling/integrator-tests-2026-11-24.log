@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/source-page.test.ts (8 tests | 1 failed) 28ms
+   × Node fetch exposes a real 302 and Location through the source-page fetch path 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/source-page.test.ts > Node fetch exposes a real 302 and Location through the source-page fetch path
+AssertionError: expected [Function] to throw error including 'source-fetch: refused redirect to htt…' but got 'fetch failed'
+
+Expected: "source-fetch: refused redirect to https://evil.test/followed"
+Received: "fetch failed"
+
+ ❯ content/rabakz/scripts/facts/source-page.test.ts:48:80
+     46|     };
+     47|     // The real transport is loopback; source-page still validates the…
+     48|     await expect(fetchSourcePage('https://example.org/start', sources,…
+       |                                                                                ^
+     49|     expect(requests).toEqual(['/start']);
+     50|   } finally { if (server.listening) await new Promise<void>((done, rej…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 67 passed (68)
+   Start at  22:08:43
+   Duration  15.15s (transform 200ms, setup 0ms, import 295ms, tests 27.08s, environment 0ms)
+

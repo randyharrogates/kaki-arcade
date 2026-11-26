@@ -1,0 +1,20 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { intake, fixtureFetch } from '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/intake-io.ts';
+import { loadGraph } from '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/load.ts';
+import { runReview } from '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/review-cli.ts';
+import { embeddingText } from '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/embeddings.ts';
+const root = process.cwd() + '/content/rabakz'; const dir = join(root, '.r29-logs/fixture-bank');
+mkdirSync(dir, {recursive:true});
+for (const path of ['src/questions','facts','pictures','blocklist.txt']) if(existsSync(join(root,path))) cpSync(join(root,path),join(dir,path),{recursive:true});
+const c = JSON.parse(readFileSync(join(root,'fixtures/intake/candidates.json'),'utf8')).find(c=>c.candidateId==='accepted');
+const verdicts=readFileSync(join(root,'fixtures/intake/verdicts/r26-fixture.jsonl'),'utf8').split('\n').filter(s=>s&&JSON.parse(s).question===c.candidateId).join('\n')+'\n';
+mkdirSync(join(dir,'facts/verdicts'),{recursive:true});writeFileSync(join(dir,'facts/verdicts/r26-fixture.jsonl'),verdicts);
+const texts=new Map(loadGraph(dir).questions.map((q,i)=>[embeddingText(q.prompt,q.answer),i]));let time=0;
+const result=await intake([c],{bank:dir,batch:'r26-fixture',today:'2026-11-24',dryRun:false},{fetch:fixtureFetch(join(root,'fixtures/http')),rate:{dir:join(dir,'.rate'),now:()=>time,wait:ms=>{time+=ms;return Promise.resolve();}},embedder:{model:'fixture',embed:values=>Promise.resolve(values.map(s=>{const v=new Float32Array(texts.size+1);v[texts.get(s)??texts.size]=1;return v;}))}});
+writeFileSync(join(root,'.r29-logs/intake-example.json'),JSON.stringify(result,null,2));
+for(const [name,args] of [['sample',['sample','r26-fixture','--n','30','--seed','123']],['record-review',['record-review',join(dir,'review/r26-fixture.sample.json'),'--reviewer','Fixture reviewer']],['bound',['bound','r26-fixture']],['audit',['audit','--today','2026-11-24','--refetch','--http-fixtures',join(root,'fixtures/http')]]]){
+ if(name==='record-review'){const path=join(dir,'review/r26-fixture.sample.json');const sheet=JSON.parse(readFileSync(path,'utf8'));sheet.rows.forEach(r=>{r.mark='correct';r.note='Synthetic fixture demonstration only';});writeFileSync(path,JSON.stringify(sheet,null,2)+'\n');}
+ const out=await runReview([...args,'--bank',dir]);writeFileSync(join(root,name==='audit'?'.r30-logs':'.r29-logs',name+'-example.log'),out.text+'Exit: '+out.code+'\n');if(out.code)throw Error(out.text);
+}
+console.log('Fixture intake accepted '+result.counts.accepted+'; sample, record-review, bound and refetch audit exited 0.');

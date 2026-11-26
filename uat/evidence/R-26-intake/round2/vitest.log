@@ -1,0 +1,10 @@
+PLAYWRIGHT_BROWSERS_PATH=/nonexistent VITEST_MAX_WORKERS=2 pnpm exec vitest run content/rabakz/scripts/facts/intake.test.ts content/rabakz/scripts/facts/graph.test.ts content/rabakz/scripts/facts/embeddings.test.ts content/rabakz/scripts/facts/cli.test.ts content/rabakz/scripts/facts.test.ts content/rabakz/scripts/otdb-map.test.ts content/rabakz/src/validate.test.ts content/rabakz/src/build.test.ts content/rabakz/scripts/build.test.ts --exclude '**/*.dom.test.ts'
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+
+ Test Files  9 passed (9)
+      Tests  246 passed (246)
+   Start at  18:50:45
+   Duration  16.76s (transform 410ms, setup 0ms, import 1.79s, tests 21.86s, environment 1ms)
+

@@ -18,6 +18,9 @@ import {
   validateSourceFile,
   wordFold,
 } from '../src/tools';
+import { sameQuestion, worded } from './facts/similarity';
+import type { Worded } from './facts/similarity';
+export { overlap, NEAR_DUPLICATE_OVERLAP, NEAR_DUPLICATE_OVERLAP_SAME_OPTIONS } from './facts/similarity';
 import { EXCLUDED_CATEGORIES, screenQuestion } from './otdb-screen';
 
 /** A category as the dataset lists it. */
@@ -288,11 +291,6 @@ export const ITS_FIXES: ReadonlySet<string> = new Set([
   'otdb-3d6a46d4f825',
 ]);
 
-/** Two prompts with the same answer are one question when their words overlap this much. */
-export const NEAR_DUPLICATE_OVERLAP = 0.5;
-/** ... or this much when they also offer the same four options. */
-export const NEAR_DUPLICATE_OVERLAP_SAME_OPTIONS = 0.3;
-
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', shy: '\u00AD',
   lrm: '\u200E', rlm: '\u200F', ndash: '–', mdash: '—', hellip: '…',
@@ -413,28 +411,6 @@ export interface ImportResult {
   readonly redundant: readonly string[];
 }
 
-const STOP_WORDS = new Set(
-  'a an the of in on at to for from by with and or is are was were be been which what who whom whose when where why how does do did has have had this that these those it its as into than then following one name called known'.split(
-    ' ',
-  ),
-);
-
-function contentWords(prompt: string): Set<string> {
-  return new Set(
-    wordFold(prompt)
-      .split(' ')
-      .filter((word) => word.length > 0 && !STOP_WORDS.has(word)),
-  );
-}
-
-/** Shared words over all words (Jaccard), 0 to 1. */
-export function overlap(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
-  if (a.size === 0 || b.size === 0) return 0;
-  let shared = 0;
-  for (const word of a) if (b.has(word)) shared += 1;
-  return shared / (a.size + b.size - shared);
-}
-
 /** The id of an imported question: from its prompt and its correct answer, so it is stable. */
 export function questionId(
   prompt: string,
@@ -448,55 +424,8 @@ function isDifficulty(value: string): value is Difficulty {
   return (DIFFICULTIES as readonly string[]).includes(value);
 }
 
-interface Worded {
-  readonly question: SourceQuestion;
-  readonly words: ReadonlySet<string>;
-  /** The option set, whatever its order. */
-  readonly options: string;
-  /** The prompt and the answer as whole folded words, padded with spaces. */
-  readonly prompt: string;
-  readonly answer: string;
-}
-
 interface Candidate extends ImportedQuestion, Worded {
   readonly corrections: readonly Correction[];
-}
-
-const optionSet = (question: SourceQuestion): string =>
-  question.options.map(optionKey).sort().join('\u0000');
-
-function worded(question: SourceQuestion): Worded {
-  return {
-    question,
-    words: contentWords(question.prompt),
-    options: optionSet(question),
-    prompt: ` ${wordFold(question.prompt)} `,
-    answer: wordFold(question.answer),
-  };
-}
-
-/** An answer this short is too likely to turn up in another prompt by chance. */
-const REVERSE_PAIR_MIN_ANSWER = 4;
-
-/**
- * True when two questions ask the same thing: the same answer and mostly the same words, or
- * each one's answer named in the other's prompt ("What is the capital of Estonia?" and
- * "Tallinn is the capital of which country?").
- */
-function sameQuestion(a: Worded, b: Worded): boolean {
-  if (a.answer === b.answer) {
-    const shared = overlap(a.words, b.words);
-    return (
-      shared >= NEAR_DUPLICATE_OVERLAP ||
-      (a.options === b.options && shared >= NEAR_DUPLICATE_OVERLAP_SAME_OPTIONS)
-    );
-  }
-  return (
-    a.answer.length >= REVERSE_PAIR_MIN_ANSWER &&
-    b.answer.length >= REVERSE_PAIR_MIN_ANSWER &&
-    a.prompt.includes(` ${b.answer} `) &&
-    b.prompt.includes(` ${a.answer} `)
-  );
 }
 
 /** Review rounds 2 and 3 text corrections, keyed by the unchanged downloaded id (RZ-023). */

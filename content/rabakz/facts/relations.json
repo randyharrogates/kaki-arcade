@@ -1,0 +1,312 @@
+{
+  "associated-festival": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "event"
+  },
+  "calendar-date": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": false,
+    "valueKind": "text"
+  },
+  "capable-of": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
+  "capital": {
+    "inverse": "capital-of",
+    "objectType": "city",
+    "wikidata": "P36",
+    "volatile": false,
+    "manyValued": false
+  },
+  "capital-of": {
+    "inverse": "capital",
+    "objectType": "country",
+    "wikidata": "P1376",
+    "volatile": false,
+    "manyValued": false
+  },
+  "colour": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
+  "connects-to": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": [
+      "city",
+      "country",
+      "place"
+    ]
+  },
+  "cooked-in": {
+    "inverse": null,
+    "objectType": "dish",
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true
+  },
+  "cooking-method": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
+  "creator": {
+    "inverse": null,
+    "objectType": "person",
+    "wikidata": "P170",
+    "volatile": false,
+    "manyValued": true
+  },
+  "depicts": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": [
+      "dish",
+      "other",
+      "person",
+      "place",
+      "species"
+    ]
+  },
+  "feeds-on": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "species"
+  },
+  "filled-with": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "dish"
+  },
+  "first-office-holder": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": true,
+    "manyValued": false,
+    "objectType": "person"
+  },
+  "flower-colour": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
+  "former-use": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "other"
+  },
+  "formerly-known-as": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
+  "founded-by": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": [
+      "other",
+      "person"
+    ]
+  },
+  "founding-member-of": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "organisation"
+  },
+  "inception-year": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": false,
+    "valueKind": "year"
+  },
+  "independence-date": {
+    "inverse": null,
+    "objectType": "year",
+    "wikidata": "P571",
+    "volatile": false,
+    "manyValued": false
+  },
+  "instance-of": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": [
+      "other",
+      "species"
+    ]
+  },
+  "known-as": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
+  "language": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "other"
+  },
+  "located-in": {
+    "inverse": null,
+    "objectType": [
+      "place",
+      "city",
+      "country"
+    ],
+    "wikidata": "P131",
+    "volatile": false,
+    "manyValued": true
+  },
+  "made-from": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": [
+      "dish",
+      "other",
+      "species"
+    ]
+  },
+  "means": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "valueKind": "text"
+  },
+  "named-after": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": [
+      "other",
+      "person"
+    ]
+  },
+  "national-symbol-of": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "country"
+  },
+  "observed-in": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": [
+      "country",
+      "place"
+    ]
+  },
+  "occurred-in-year": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": false,
+    "valueKind": "year"
+  },
+  "opened-in-year": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": false,
+    "valueKind": "year"
+  },
+  "performed-with": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "other"
+  },
+  "played-with": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "other"
+  },
+  "served-with": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "dish"
+  },
+  "sport": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "other"
+  },
+  "tallest-building": {
+    "inverse": "tallest-building-in",
+    "objectType": "place",
+    "wikidata": null,
+    "volatile": true,
+    "manyValued": false
+  },
+  "tallest-building-in": {
+    "inverse": "tallest-building",
+    "objectType": "country",
+    "wikidata": null,
+    "volatile": true,
+    "manyValued": false
+  },
+  "wrapped-in": {
+    "inverse": null,
+    "wikidata": null,
+    "volatile": false,
+    "manyValued": true,
+    "objectType": "other"
+  },
+  "abbreviation": {
+    "valueKind": "text",
+    "inverse": null,
+    "wikidata": null,
+    "manyValued": false,
+    "volatile": false
+  }
+}

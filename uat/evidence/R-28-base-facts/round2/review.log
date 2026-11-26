@@ -1,0 +1,13 @@
+22:41  5 users, load averages: 6.17 6.05 6.21
+{
+  "errors": [],
+  "warnings": {
+    "same-options": 34,
+    "picture": 1,
+    "entity-overuse": 2
+  },
+  "repeats": [],
+  "conflicts": []
+}
+
+Exit code: 0

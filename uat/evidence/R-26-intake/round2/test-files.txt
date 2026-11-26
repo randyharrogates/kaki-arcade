@@ -1,0 +1,9 @@
+content/rabakz/scripts/facts/intake.test.ts
+content/rabakz/scripts/facts/graph.test.ts
+content/rabakz/scripts/facts/embeddings.test.ts
+content/rabakz/scripts/facts/cli.test.ts
+content/rabakz/scripts/facts.test.ts
+content/rabakz/scripts/otdb-map.test.ts
+content/rabakz/src/validate.test.ts
+content/rabakz/src/build.test.ts
+content/rabakz/scripts/build.test.ts

@@ -1,0 +1,5 @@
+pnpm exec tsc -b tsconfig.build.json
+content/rabakz/scripts/facts/intake-io.ts(163,35): error TS2379: Argument of type '{ source: QuestionSource | undefined; factId?: string; variantOf?: string; authoring?: { readonly batch: string; readonly writer: string; readonly candidateId?: string; }; ... 7 more ...; picture?: Picture; }' is not assignable to parameter of type 'SourceQuestion' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'source' are incompatible.
+    Type 'QuestionSource | undefined' is not assignable to type 'QuestionSource'.
+      Type 'undefined' is not assignable to type 'QuestionSource'.

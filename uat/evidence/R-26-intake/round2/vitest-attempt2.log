@@ -1,0 +1,38 @@
+PLAYWRIGHT_BROWSERS_PATH=/nonexistent VITEST_MAX_WORKERS=2 pnpm exec vitest run content/rabakz/scripts/facts/intake.test.ts content/rabakz/scripts/facts/graph.test.ts content/rabakz/scripts/facts/embeddings.test.ts content/rabakz/scripts/facts/cli.test.ts content/rabakz/scripts/facts.test.ts content/rabakz/scripts/otdb-map.test.ts content/rabakz/src/validate.test.ts content/rabakz/src/build.test.ts content/rabakz/scripts/build.test.ts --exclude '**/*.dom.test.ts'
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts (24 tests | 1 failed) 17156ms
+   × requires corroboration for two tier-2 organisations but not a tier-1 source; distinguishes verdict reasons and human failures 53ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > requires corroboration for two tier-2 organisations but not a tier-1 source; distinguishes verdict reasons and human failures
+AssertionError: expected [] to deep equally contain { check: 'verdict', …(2) }
+
+- Expected:
+{
+  "check": "verdict",
+  "outcome": "review",
+  "reason": "corroboration: missing",
+}
+
++ Received:
+[]
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:218:31
+    216|   expect(run(c).outcome).toBe('accepted');
+    217|   const tierTwo = { ...c, sources: [{ url: 'https://en.wikipedia.org/w…
+    218|   expect(run(tierTwo).faults).toContainEqual({ check: 'verdict', reaso…
+       |                               ^
+    219|   expect(run(tierTwo).faults.some((f) => f.check === 'source-tier')).t…
+    220|   const row = passes(c)[0]; if (!row) throw new Error('missing verdict…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 245 passed (246)
+   Start at  18:50:03
+   Duration  17.42s (transform 370ms, setup 0ms, import 1.63s, tests 22.32s, environment 1ms)
+

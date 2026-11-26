@@ -1,0 +1,2114 @@
+{
+  "scope": "D-527 light assertions transcribed from keyed base questions; no correctness judgement or source verification.",
+  "suspect": [],
+  "repeats": [],
+  "conflicts": [],
+  "coverage": {
+    "total": 392,
+    "linked": 270,
+    "unlinked": 122,
+    "byReason": {
+      "singleton-relation": 48,
+      "no-clean-shared-triple": 60,
+      "picture-recognition": 14
+    },
+    "byCategory": {
+      "general-knowledge": {
+        "total": 3,
+        "linked": 2
+      },
+      "geography": {
+        "total": 23,
+        "linked": 20
+      },
+      "history": {
+        "total": 4,
+        "linked": 4
+      },
+      "music": {
+        "total": 9,
+        "linked": 0
+      },
+      "science-and-nature": {
+        "total": 18,
+        "linked": 16
+      },
+      "singapore-arts-and-sport": {
+        "total": 47,
+        "linked": 26
+      },
+      "singapore-food": {
+        "total": 67,
+        "linked": 63
+      },
+      "singapore-history": {
+        "total": 50,
+        "linked": 26
+      },
+      "singapore-life": {
+        "total": 56,
+        "linked": 38
+      },
+      "singapore-nature": {
+        "total": 51,
+        "linked": 33
+      },
+      "singapore-places": {
+        "total": 64,
+        "linked": 42
+      }
+    }
+  },
+  "unlinked": [
+    {
+      "question": "food-0003",
+      "reason": "singleton-relation",
+      "relation": "coloured-by",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "geo-0003",
+      "reason": "no-clean-shared-triple",
+      "detail": "The highest-natural-point qualifier needs a singleton relation; located-in would lose the tested claim."
+    },
+    {
+      "question": "geo-0004",
+      "reason": "no-clean-shared-triple",
+      "detail": "Most time zones including overseas territories needs its own singleton relation."
+    },
+    {
+      "question": "geo-0005",
+      "reason": "no-clean-shared-triple",
+      "detail": "Oldest reservoir needs a singleton relation."
+    },
+    {
+      "question": "pic-0026",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0027",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0028",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0030",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0066",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0068",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0069",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0070",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0071",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0072",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0073",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0074",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0075",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "pic-0076",
+      "reason": "picture-recognition",
+      "detail": "Recognises a generic instrument or everyday object/building class, rather than a named dish, taxon or place (D-541)."
+    },
+    {
+      "question": "sci-0003",
+      "reason": "singleton-relation",
+      "relation": "chemical-symbol",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sci-0005",
+      "reason": "singleton-relation",
+      "relation": "atomic-number",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-arts-0001",
+      "reason": "no-clean-shared-triple",
+      "detail": "The first Singapore Olympic gold recipient cannot be represented by a general award relation without the national/order qualifier."
+    },
+    {
+      "question": "sg-arts-0004",
+      "reason": "no-clean-shared-triple",
+      "detail": "The keyed action (keep it in the air by kicking) cannot be expressed by played-with; an action-specific relation would be a singleton."
+    },
+    {
+      "question": "sg-arts-0006",
+      "reason": "no-clean-shared-triple",
+      "detail": "The colour is of fictional Phua Chu Kang’s boots; no independently named garment node or shared boot-colour relation."
+    },
+    {
+      "question": "sg-arts-0009",
+      "reason": "no-clean-shared-triple",
+      "detail": "Dancers per lion requires a singleton performer-count relation, not an unqualified count."
+    },
+    {
+      "question": "sg-arts-0014",
+      "reason": "no-clean-shared-triple",
+      "detail": "Rubber bands form the game’s rope; made-from on the game would misstate the claim."
+    },
+    {
+      "question": "sg-arts-0015",
+      "reason": "singleton-relation",
+      "relation": "begins-with",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-arts-0017",
+      "reason": "no-clean-shared-triple",
+      "detail": "The women’s team silver in 2008 is a qualified achievement, not an independently named event or team supplied by the question."
+    },
+    {
+      "question": "sg-arts-0019",
+      "reason": "singleton-relation",
+      "relation": "associated-venue",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-arts-0020",
+      "reason": "no-clean-shared-triple",
+      "detail": "First Formula One night race needs a singleton relation; instance-of loses the first qualifier."
+    },
+    {
+      "question": "sg-arts-0024",
+      "reason": "no-clean-shared-triple",
+      "detail": "Congkak board does not state the keyed wooden board with holes; those defining properties need more than this triple."
+    },
+    {
+      "question": "sg-arts-0027",
+      "reason": "singleton-relation",
+      "relation": "about",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-arts-0029",
+      "reason": "no-clean-shared-triple",
+      "detail": "Wax is used as dye resist in batik, not a constituent material of the finished cloth; uses-material would have only one user."
+    },
+    {
+      "question": "sg-arts-0033",
+      "reason": "singleton-relation",
+      "relation": "honours-field",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-arts-0036",
+      "reason": "no-clean-shared-triple",
+      "detail": "The UNESCO inscription year needs a singleton inscribed-in-year relation, not a fabricated listing node."
+    },
+    {
+      "question": "sg-arts-0037",
+      "reason": "no-clean-shared-triple",
+      "detail": "Oldest museum needs a singleton relation."
+    },
+    {
+      "question": "sg-arts-0039",
+      "reason": "no-clean-shared-triple",
+      "detail": "First national championship win needs a singleton relation; the team did not start in 1998."
+    },
+    {
+      "question": "sg-arts-0040",
+      "reason": "singleton-relation",
+      "relation": "performed-by",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-arts-0041",
+      "reason": "no-clean-shared-triple",
+      "detail": "The film’s award at Cannes in 2013 needs an award-year qualifier; a generic award node loses it."
+    },
+    {
+      "question": "sg-arts-0043",
+      "reason": "no-clean-shared-triple",
+      "detail": "Erhu string count needs a singleton string-count relation."
+    },
+    {
+      "question": "sg-arts-0044",
+      "reason": "singleton-relation",
+      "relation": "style",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-arts-0051",
+      "reason": "no-clean-shared-triple",
+      "detail": "The 200 metres athletics event needs a singleton competes-in relation; it is not a sport entity."
+    },
+    {
+      "question": "sg-food-0018",
+      "reason": "no-clean-shared-triple",
+      "detail": "Milo beverage omits the keyed ice and Milo-powder topping; these are defining properties, not aliases."
+    },
+    {
+      "question": "sg-food-0025",
+      "reason": "singleton-relation",
+      "relation": "topped-with",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-food-0042",
+      "reason": "no-clean-shared-triple",
+      "detail": "A conjunction of three different foods is not one real-world subject; splitting it would require multiple fact links."
+    },
+    {
+      "question": "sg-food-0057",
+      "reason": "no-clean-shared-triple",
+      "detail": "Soft-boiled eggs served-with soy sauce generalises a question specifically about eggs in a kaya toast set."
+    },
+    {
+      "question": "sg-hist-0002",
+      "reason": "no-clean-shared-triple",
+      "detail": "The naming legend is not independently named in this question; Singapore involves Lion would misstate it."
+    },
+    {
+      "question": "sg-hist-0006",
+      "reason": "no-clean-shared-triple",
+      "detail": "Flag star count needs a singleton star-count relation."
+    },
+    {
+      "question": "sg-hist-0011",
+      "reason": "singleton-relation",
+      "relation": "separated-from",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0013",
+      "reason": "singleton-relation",
+      "relation": "named-by",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0015",
+      "reason": "no-clean-shared-triple",
+      "detail": "Joining Malaysia needs a singleton joined-in-year relation; no invented joining node."
+    },
+    {
+      "question": "sg-hist-0018",
+      "reason": "singleton-relation",
+      "relation": "employed-by",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0022",
+      "reason": "no-clean-shared-triple",
+      "detail": "Crescent symbolism needs a singleton crescent-symbolises relation without a fabricated flag-part node."
+    },
+    {
+      "question": "sg-hist-0024",
+      "reason": "no-clean-shared-triple",
+      "detail": "The airport before Changi needs a historical-role qualifier, not a made-up main-airport node."
+    },
+    {
+      "question": "sg-hist-0026",
+      "reason": "no-clean-shared-triple",
+      "detail": "The Redhill legend attack is not an independently named event."
+    },
+    {
+      "question": "sg-hist-0027",
+      "reason": "singleton-relation",
+      "relation": "merged-with-in-1980",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0029",
+      "reason": "singleton-relation",
+      "relation": "funded",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0030",
+      "reason": "singleton-relation",
+      "relation": "duration",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0032",
+      "reason": "no-clean-shared-triple",
+      "detail": "Internal self-government year needs a singleton relation, not a fabricated attainment event."
+    },
+    {
+      "question": "sg-hist-0034",
+      "reason": "no-clean-shared-triple",
+      "detail": "The surrender location needs a surrender-site relation with the British side qualified; generic located-in loses the claim."
+    },
+    {
+      "question": "sg-hist-0035",
+      "reason": "no-clean-shared-triple",
+      "detail": "The September 1945 signing site needs a qualified surrender-signing relation."
+    },
+    {
+      "question": "sg-hist-0038",
+      "reason": "singleton-relation",
+      "relation": "signed-by",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0039",
+      "reason": "no-clean-shared-triple",
+      "detail": "Crown Colony status year needs a singleton relation, not a fabricated becoming event."
+    },
+    {
+      "question": "sg-hist-0040",
+      "reason": "no-clean-shared-triple",
+      "detail": "White-field symbolism needs a singleton white-symbolises relation."
+    },
+    {
+      "question": "sg-hist-0042",
+      "reason": "no-clean-shared-triple",
+      "detail": "Currency issue year needs a singleton first-issued-in-year relation."
+    },
+    {
+      "question": "sg-hist-0043",
+      "reason": "no-clean-shared-triple",
+      "detail": "Public housing responsibility before 1960 needs a historical-role qualifier."
+    },
+    {
+      "question": "sg-hist-0044",
+      "reason": "no-clean-shared-triple",
+      "detail": "The river mouth is the Stone’s original site, not its current location; formerly-located-in has only one user."
+    },
+    {
+      "question": "sg-hist-0045",
+      "reason": "no-clean-shared-triple",
+      "detail": "The Singapore Stone throwing legend is not independently named in the question."
+    },
+    {
+      "question": "sg-hist-0048",
+      "reason": "singleton-relation",
+      "relation": "historically-part-of",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-hist-0052",
+      "reason": "no-clean-shared-triple",
+      "detail": "Buried-in is a singleton relation; located-in on a deceased person is misleading."
+    },
+    {
+      "question": "sg-life-0001",
+      "reason": "no-clean-shared-triple",
+      "detail": "Official-language count needs a singleton language-count relation."
+    },
+    {
+      "question": "sg-life-0015",
+      "reason": "no-clean-shared-triple",
+      "detail": "Relation involves has only one remaining user after real-node rewriting (D-527)."
+    },
+    {
+      "question": "sg-life-0016",
+      "reason": "singleton-relation",
+      "relation": "telephone-number",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-life-0018",
+      "reason": "no-clean-shared-triple",
+      "detail": "Relation prohibits has only one remaining user after real-node rewriting (D-527)."
+    },
+    {
+      "question": "sg-life-0020",
+      "reason": "singleton-relation",
+      "relation": "official-language",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-life-0023",
+      "reason": "no-clean-shared-triple",
+      "detail": "Laundry performed-with bamboo poles invents a general claim from an older-HDB-flat laundry-hanging question."
+    },
+    {
+      "question": "sg-life-0024",
+      "reason": "singleton-relation",
+      "relation": "national-language",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-life-0034",
+      "reason": "singleton-relation",
+      "relation": "position",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-life-0035",
+      "reason": "singleton-relation",
+      "relation": "follows",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-life-0036",
+      "reason": "no-clean-shared-triple",
+      "detail": "Public holiday duration needs a singleton duration relation, not count on a fabricated set."
+    },
+    {
+      "question": "sg-life-0038",
+      "reason": "no-clean-shared-triple",
+      "detail": "Singapore’s chewing gum rule concerns import and sale; prohibits would imply a broader ban."
+    },
+    {
+      "question": "sg-life-0043",
+      "reason": "singleton-relation",
+      "relation": "mascot-of",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-life-0050",
+      "reason": "singleton-relation",
+      "relation": "standard-time",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0003",
+      "reason": "singleton-relation",
+      "relation": "ancestor-of",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0004",
+      "reason": "singleton-relation",
+      "relation": "climate",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0007",
+      "reason": "singleton-relation",
+      "relation": "managed-by",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0009",
+      "reason": "singleton-relation",
+      "relation": "native-to",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0014",
+      "reason": "singleton-relation",
+      "relation": "height",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0020",
+      "reason": "singleton-relation",
+      "relation": "has-feature",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0022",
+      "reason": "singleton-relation",
+      "relation": "historically-lived-in",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0026",
+      "reason": "singleton-relation",
+      "relation": "heart-of",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0031",
+      "reason": "no-clean-shared-triple",
+      "detail": "Horseshoe crab blood colour needs a singleton blood-colour relation; the animal itself is not blue."
+    },
+    {
+      "question": "sg-nat-0035",
+      "reason": "no-clean-shared-triple",
+      "detail": "National-flower selection year needs a singleton selected-in-year relation."
+    },
+    {
+      "question": "sg-nat-0037",
+      "reason": "singleton-relation",
+      "relation": "poll-winner",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0038",
+      "reason": "singleton-relation",
+      "relation": "returned-to",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0039",
+      "reason": "singleton-relation",
+      "relation": "brings",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0042",
+      "reason": "no-clean-shared-triple",
+      "detail": "Nature-reserve count needs a singleton reserve-count relation."
+    },
+    {
+      "question": "sg-nat-0043",
+      "reason": "singleton-relation",
+      "relation": "protects",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0044",
+      "reason": "no-clean-shared-triple",
+      "detail": "Most-common myna needs a qualified singleton relation."
+    },
+    {
+      "question": "sg-nat-0048",
+      "reason": "singleton-relation",
+      "relation": "promoted-crop",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-nat-0049",
+      "reason": "singleton-relation",
+      "relation": "grew",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0001",
+      "reason": "no-clean-shared-triple",
+      "detail": "Main international airport is a singleton airport-role relation."
+    },
+    {
+      "question": "sg-place-0003",
+      "reason": "no-clean-shared-triple",
+      "detail": "Merlion’s fish body needs a body-form relation; the statue also has a lion head."
+    },
+    {
+      "question": "sg-place-0004",
+      "reason": "no-clean-shared-triple",
+      "detail": "Best-known shopping street is a subjective superlative, not a named record node."
+    },
+    {
+      "question": "sg-place-0005",
+      "reason": "no-clean-shared-triple",
+      "detail": "Supertree Grove names the grove, not the individual structures asked for; known-as conflates different things."
+    },
+    {
+      "question": "sg-place-0009",
+      "reason": "singleton-relation",
+      "relation": "nicknamed-after",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0010",
+      "reason": "no-clean-shared-triple",
+      "detail": "Hotel tower count needs a singleton tower-count relation."
+    },
+    {
+      "question": "sg-place-0011",
+      "reason": "singleton-relation",
+      "relation": "flows-past",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0015",
+      "reason": "singleton-relation",
+      "relation": "south-of",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0016",
+      "reason": "singleton-relation",
+      "relation": "latitude",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0017",
+      "reason": "no-clean-shared-triple",
+      "detail": "Located-in Changi omits the keyed eastern end; a directional qualifier needs a singleton relation."
+    },
+    {
+      "question": "sg-place-0022",
+      "reason": "singleton-relation",
+      "relation": "separates",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0027",
+      "reason": "singleton-relation",
+      "relation": "inspired-by",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0028",
+      "reason": "singleton-relation",
+      "relation": "heritage-listed-in-year",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0032",
+      "reason": "singleton-relation",
+      "relation": "associated-brand",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0037",
+      "reason": "no-clean-shared-triple",
+      "detail": "The answer describes Singapore’s position off the peninsula’s southern tip; located-in would wrongly place it on the peninsula."
+    },
+    {
+      "question": "sg-place-0039",
+      "reason": "no-clean-shared-triple",
+      "detail": "Longest river needs a singleton relation."
+    },
+    {
+      "question": "sg-place-0041",
+      "reason": "singleton-relation",
+      "relation": "beside-reservoir",
+      "detail": "Only one base question uses this relation; no broader relation preserves the keyed assertion."
+    },
+    {
+      "question": "sg-place-0043",
+      "reason": "no-clean-shared-triple",
+      "detail": "Oldest standing fire station needs a singleton relation."
+    },
+    {
+      "question": "sg-place-0044",
+      "reason": "no-clean-shared-triple",
+      "detail": "Oldest bridge still in original form needs a qualified singleton relation."
+    },
+    {
+      "question": "sg-place-0045",
+      "reason": "no-clean-shared-triple",
+      "detail": "Last surviving mainland kampong needs a qualified singleton relation."
+    },
+    {
+      "question": "sg-place-0049",
+      "reason": "no-clean-shared-triple",
+      "detail": "First satellite town needs a singleton relation."
+    },
+    {
+      "question": "sg-place-0052",
+      "reason": "no-clean-shared-triple",
+      "detail": "Dhobi names the people, not the keyed work washing clothes; named-after does not state that answer."
+    }
+  ],
+  "warnings": {
+    "before": 36,
+    "after": 37,
+    "afterByCode": {
+      "same-options": 34,
+      "picture": 1,
+      "entity-overuse": 2
+    },
+    "new": [
+      {
+        "rule": "entity-overuse",
+        "severity": "warning",
+        "file": "src/questions",
+        "message": "[\"singapore-nature\",\"kaki:singapore\"] used by 7 questions (cap 3)"
+      },
+      {
+        "rule": "entity-overuse",
+        "severity": "warning",
+        "file": "src/questions",
+        "message": "[\"singapore-places\",\"kaki:sentosa\"] used by 4 questions (cap 3)"
+      }
+    ]
+  },
+  "round2Counts": {
+    "before": {
+      "facts": 327,
+      "entities": 507,
+      "entitiesUsedOnce": 472,
+      "factsWithSingleUseSubject": 287
+    },
+    "after": {
+      "facts": 278,
+      "entities": 414,
+      "entitiesUsedOnce": 372,
+      "factsWithSingleUseSubject": 227
+    }
+  },
+  "suspectReason": "No factual error identified in the trusted keyed answers; unlinked items are representational limitations, not correctness findings.",
+  "relatedAssertions": [
+    {
+      "questions": [
+        "his-0003",
+        "sg-hist-0009"
+      ],
+      "subject": "kaki:founding-of-modern-singapore",
+      "reason": "Both ask about the founding of modern Singapore: its year and its founder. These share a real event node; they are not identical subject/predicate/object assertions. The current build only warns on exact or inverse triples, so it emits no fact-repeat for this pair."
+    }
+  ],
+  "singleUseSubjects": [
+    {
+      "fact": "base-food-0001",
+      "entity": "wd:Q6431091",
+      "label": "Kopi o",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-food-0004",
+      "entity": "kaki:saffron",
+      "label": "Saffron",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-his-0001",
+      "entity": "kaki:independence-of-singapore",
+      "label": "Independence of Singapore",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-his-0005",
+      "entity": "kaki:lighthouse-of-alexandria",
+      "label": "Lighthouse of Alexandria",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-pic-0001",
+      "entity": "kaki:photograph-view-0001-jpg",
+      "label": "Photograph view-0001.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0002",
+      "entity": "kaki:photograph-view-0002-jpg",
+      "label": "Photograph view-0002.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0003",
+      "entity": "kaki:photograph-view-0003-jpg",
+      "label": "Photograph view-0003.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0004",
+      "entity": "kaki:photograph-view-0004-jpg",
+      "label": "Photograph view-0004.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0005",
+      "entity": "kaki:photograph-view-0005-jpg",
+      "label": "Photograph view-0005.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0006",
+      "entity": "kaki:photograph-view-0006-jpg",
+      "label": "Photograph view-0006.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0007",
+      "entity": "kaki:photograph-view-0007-jpg",
+      "label": "Photograph view-0007.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0008",
+      "entity": "kaki:photograph-view-0008-jpg",
+      "label": "Photograph view-0008.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0009",
+      "entity": "kaki:photograph-view-0009-jpg",
+      "label": "Photograph view-0009.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0010",
+      "entity": "kaki:photograph-view-0010-jpg",
+      "label": "Photograph view-0010.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0011",
+      "entity": "kaki:photograph-view-0011-jpg",
+      "label": "Photograph view-0011.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0012",
+      "entity": "kaki:photograph-view-0012-jpg",
+      "label": "Photograph view-0012.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0013",
+      "entity": "kaki:photograph-view-0013-jpg",
+      "label": "Photograph view-0013.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0014",
+      "entity": "kaki:photograph-view-0014-jpg",
+      "label": "Photograph view-0014.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0015",
+      "entity": "kaki:photograph-view-0015-jpg",
+      "label": "Photograph view-0015.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0016",
+      "entity": "kaki:photograph-view-0016-jpg",
+      "label": "Photograph view-0016.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0017",
+      "entity": "kaki:photograph-view-0017-jpg",
+      "label": "Photograph view-0017.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0018",
+      "entity": "kaki:photograph-view-0018-jpg",
+      "label": "Photograph view-0018.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0019",
+      "entity": "kaki:photograph-view-0019-jpg",
+      "label": "Photograph view-0019.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0020",
+      "entity": "kaki:photograph-view-0020-jpg",
+      "label": "Photograph view-0020.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0021",
+      "entity": "kaki:photograph-view-0021-jpg",
+      "label": "Photograph view-0021.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0022",
+      "entity": "kaki:photograph-view-0022-jpg",
+      "label": "Photograph view-0022.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0023",
+      "entity": "kaki:photograph-view-0023-jpg",
+      "label": "Photograph view-0023.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0024",
+      "entity": "kaki:photograph-view-0024-jpg",
+      "label": "Photograph view-0024.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0025",
+      "entity": "kaki:photograph-view-0025-jpg",
+      "label": "Photograph view-0025.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0031",
+      "entity": "kaki:photograph-view-0031-jpg",
+      "label": "Photograph view-0031.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0032",
+      "entity": "kaki:photograph-view-0032-jpg",
+      "label": "Photograph view-0032.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0033",
+      "entity": "kaki:photograph-view-0033-jpg",
+      "label": "Photograph view-0033.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0034",
+      "entity": "kaki:photograph-view-0034-jpg",
+      "label": "Photograph view-0034.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0035",
+      "entity": "kaki:photograph-view-0035-jpg",
+      "label": "Photograph view-0035.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0036",
+      "entity": "kaki:photograph-view-0036-jpg",
+      "label": "Photograph view-0036.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0037",
+      "entity": "kaki:photograph-view-0037-jpg",
+      "label": "Photograph view-0037.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0038",
+      "entity": "kaki:photograph-view-0038-jpg",
+      "label": "Photograph view-0038.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0039",
+      "entity": "kaki:photograph-view-0039-jpg",
+      "label": "Photograph view-0039.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0040",
+      "entity": "kaki:photograph-view-0040-jpg",
+      "label": "Photograph view-0040.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0041",
+      "entity": "kaki:photograph-view-0041-jpg",
+      "label": "Photograph view-0041.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0042",
+      "entity": "kaki:photograph-view-0042-jpg",
+      "label": "Photograph view-0042.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0043",
+      "entity": "kaki:photograph-view-0043-jpg",
+      "label": "Photograph view-0043.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0044",
+      "entity": "kaki:photograph-view-0044-jpg",
+      "label": "Photograph view-0044.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0045",
+      "entity": "kaki:photograph-view-0045-jpg",
+      "label": "Photograph view-0045.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0046",
+      "entity": "kaki:photograph-view-0046-jpg",
+      "label": "Photograph view-0046.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0047",
+      "entity": "kaki:photograph-view-0047-jpg",
+      "label": "Photograph view-0047.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0048",
+      "entity": "kaki:photograph-view-0048-jpg",
+      "label": "Photograph view-0048.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0049",
+      "entity": "kaki:photograph-view-0049-jpg",
+      "label": "Photograph view-0049.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0050",
+      "entity": "kaki:photograph-view-0050-jpg",
+      "label": "Photograph view-0050.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0051",
+      "entity": "kaki:photograph-view-0051-jpg",
+      "label": "Photograph view-0051.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0052",
+      "entity": "kaki:photograph-view-0052-jpg",
+      "label": "Photograph view-0052.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0053",
+      "entity": "kaki:photograph-view-0053-jpg",
+      "label": "Photograph view-0053.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0054",
+      "entity": "kaki:photograph-view-0054-jpg",
+      "label": "Photograph view-0054.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0055",
+      "entity": "kaki:photograph-view-0055-jpg",
+      "label": "Photograph view-0055.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0056",
+      "entity": "kaki:photograph-view-0056-jpg",
+      "label": "Photograph view-0056.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0057",
+      "entity": "kaki:photograph-view-0057-jpg",
+      "label": "Photograph view-0057.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0058",
+      "entity": "kaki:photograph-view-0058-jpg",
+      "label": "Photograph view-0058.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0059",
+      "entity": "kaki:photograph-view-0059-jpg",
+      "label": "Photograph view-0059.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0060",
+      "entity": "kaki:photograph-view-0060-jpg",
+      "label": "Photograph view-0060.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0061",
+      "entity": "kaki:photograph-view-0061-jpg",
+      "label": "Photograph view-0061.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0062",
+      "entity": "kaki:photograph-view-0062-jpg",
+      "label": "Photograph view-0062.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0063",
+      "entity": "kaki:photograph-view-0063-jpg",
+      "label": "Photograph view-0063.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0064",
+      "entity": "kaki:photograph-view-0064-jpg",
+      "label": "Photograph view-0064.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-pic-0065",
+      "entity": "kaki:photograph-view-0065-jpg",
+      "label": "Photograph view-0065.jpg",
+      "reason": "An existing photograph file, retained under D-541."
+    },
+    {
+      "fact": "base-sci-0001",
+      "entity": "kaki:mars",
+      "label": "Mars",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0002",
+      "entity": "wd:Q239528",
+      "label": "Singapore national football team",
+      "reason": "An independently existing organisation or institution."
+    },
+    {
+      "fact": "base-sg-arts-0003",
+      "entity": "kaki:fandi-ahmad",
+      "label": "Fandi Ahmad",
+      "reason": "An independently named person."
+    },
+    {
+      "fact": "base-sg-arts-0005",
+      "entity": "kaki:five-stones",
+      "label": "Five stones",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0007",
+      "entity": "kaki:lion-dance",
+      "label": "Lion dance",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0008",
+      "entity": "kaki:marina-bay-street-circuit",
+      "label": "Marina Bay Street Circuit",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-arts-0011",
+      "entity": "kaki:wayang-kulit",
+      "label": "Wayang kulit",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0012",
+      "entity": "wd:Q20687848",
+      "label": "Loh Kean Yew",
+      "reason": "An independently named person."
+    },
+    {
+      "fact": "base-sg-arts-0013",
+      "entity": "kaki:yip-pin-xiu",
+      "label": "Yip Pin Xiu",
+      "reason": "An independently named person."
+    },
+    {
+      "fact": "base-sg-arts-0021",
+      "entity": "kaki:sepak-takraw",
+      "label": "Sepak takraw",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0023",
+      "entity": "kaki:gasing",
+      "label": "Gasing",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0025",
+      "entity": "kaki:2010-summer-youth-olympics",
+      "label": "2010 Summer Youth Olympics",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-arts-0026",
+      "entity": "kaki:home",
+      "label": "Home",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-arts-0028",
+      "entity": "kaki:under-one-roof",
+      "label": "Under One Roof",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-arts-0030",
+      "entity": "kaki:kompang",
+      "label": "Kompang",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0031",
+      "entity": "kaki:angklung",
+      "label": "Angklung",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0032",
+      "entity": "kaki:chingay-parade",
+      "label": "Chingay Parade",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-arts-0034",
+      "entity": "kaki:di-tanjong-katong",
+      "label": "Di Tanjong Katong",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-arts-0035",
+      "entity": "kaki:bharatanatyam",
+      "label": "Bharatanatyam",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0038",
+      "entity": "kaki:tan-howe-liang",
+      "label": "Tan Howe Liang",
+      "reason": "An independently named person."
+    },
+    {
+      "fact": "base-sg-arts-0042",
+      "entity": "kaki:sarong-kebaya-singapore-airlines-uniform",
+      "label": "Sarong kebaya (Singapore Airlines uniform)",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-arts-0045",
+      "entity": "kaki:munnaeru-vaalibaa",
+      "label": "Munnaeru Vaalibaa",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-arts-0046",
+      "entity": "kaki:dikir-barat",
+      "label": "Dikir barat",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-arts-0047",
+      "entity": "wd:Q107639321",
+      "label": "Emily of Emerald Hill",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-arts-0048",
+      "entity": "kaki:ulysses-by-the-merlion",
+      "label": "Ulysses by the Merlion",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-arts-0049",
+      "entity": "kaki:wong-peng-soon",
+      "label": "Wong Peng Soon",
+      "reason": "An independently named person."
+    },
+    {
+      "fact": "base-sg-arts-0050",
+      "entity": "wd:Q4761866",
+      "label": "Ang Peng Siong",
+      "reason": "An independently named person."
+    },
+    {
+      "fact": "base-sg-food-0001",
+      "entity": "kaki:durian",
+      "label": "Durian",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-food-0002",
+      "entity": "kaki:nasi-malay",
+      "label": "Nasi (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0007",
+      "entity": "kaki:pandan-chiffon-cake",
+      "label": "Pandan chiffon cake",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0008",
+      "entity": "kaki:peng-drinks-order",
+      "label": "Peng (drinks order)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0009",
+      "entity": "kaki:ikan-bilis",
+      "label": "Ikan bilis",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0010",
+      "entity": "kaki:ayam-malay",
+      "label": "Ayam (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0011",
+      "entity": "kaki:goreng-malay",
+      "label": "Goreng (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0013",
+      "entity": "kaki:bandung",
+      "label": "Bandung",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0014",
+      "entity": "kaki:curry-puff",
+      "label": "Curry puff",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0015",
+      "entity": "kaki:kaya-toast-set",
+      "label": "Kaya toast set",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0016",
+      "entity": "kaki:sambal",
+      "label": "Sambal",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0017",
+      "entity": "kaki:mooncakes",
+      "label": "Mooncakes",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0020",
+      "entity": "kaki:tarik-malay",
+      "label": "Tarik (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0021",
+      "entity": "kaki:kachang-malay",
+      "label": "Kachang (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0022",
+      "entity": "kaki:kopi-c",
+      "label": "Kopi C",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0023",
+      "entity": "kaki:kosong-drinks-order",
+      "label": "Kosong (drinks order)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0024",
+      "entity": "kaki:gao-drinks-order",
+      "label": "Gao (drinks order)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0026",
+      "entity": "kaki:chai-tow-kway",
+      "label": "Chai tow kway",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0031",
+      "entity": "wd:Q983160",
+      "label": "Bak kut teh",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0032",
+      "entity": "wd:Q517283",
+      "label": "Bangkuang",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-food-0033",
+      "entity": "kaki:singapore-hokkien-mee",
+      "label": "Singapore Hokkien mee",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0034",
+      "entity": "wd:Q877957",
+      "label": "Kway teow",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0035",
+      "entity": "kaki:otah",
+      "label": "Otah",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0037",
+      "entity": "wd:Q1520778",
+      "label": "Ketupat",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0038",
+      "entity": "wd:Q713466",
+      "label": "Bak chang",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0039",
+      "entity": "kaki:lo-hei",
+      "label": "Lo hei",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-food-0040",
+      "entity": "wd:Q170662",
+      "label": "Mangosteen",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-food-0041",
+      "entity": "kaki:rojak",
+      "label": "Rojak",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0043",
+      "entity": "kaki:hainan",
+      "label": "Hainan",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-food-0045",
+      "entity": "kaki:belacan",
+      "label": "Belacan",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0046",
+      "entity": "kaki:penyet-malay",
+      "label": "Penyet (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-food-0047",
+      "entity": "kaki:katong-laksa",
+      "label": "Katong laksa",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0048",
+      "entity": "kaki:kueh-tutu",
+      "label": "Kueh tutu",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0049",
+      "entity": "wd:Q7370537",
+      "label": "Roti john",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0050",
+      "entity": "kaki:buah-keluak",
+      "label": "Buah keluak",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0051",
+      "entity": "kaki:thosai",
+      "label": "Thosai",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0052",
+      "entity": "wd:Q5454639",
+      "label": "Fish head curry",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0053",
+      "entity": "kaki:tau-sar-piah",
+      "label": "Tau sar piah",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0054",
+      "entity": "wd:Q1683716",
+      "label": "Lontong",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0055",
+      "entity": "wd:Q1587123",
+      "label": "Murtabak",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-food-0056",
+      "entity": "wd:Q1886310",
+      "label": "Mee siam",
+      "reason": "An independently recognised food, drink or dish."
+    },
+    {
+      "fact": "base-sg-hist-0001",
+      "entity": "kaki:singapura",
+      "label": "Singapura",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0003",
+      "entity": "kaki:temasek",
+      "label": "Temasek",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0004",
+      "entity": "kaki:singapore-national-day",
+      "label": "Singapore National Day",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-hist-0005",
+      "entity": "kaki:prime-minister-of-singapore",
+      "label": "Prime Minister of Singapore",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0010",
+      "entity": "kaki:flag-of-singapore",
+      "label": "Flag of Singapore",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-hist-0014",
+      "entity": "kaki:president-of-singapore",
+      "label": "President of Singapore",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0016",
+      "entity": "kaki:japanese-occupation-of-singapore",
+      "label": "Japanese Occupation of Singapore",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-hist-0017",
+      "entity": "kaki:total-defence-day",
+      "label": "Total Defence Day",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-hist-0019",
+      "entity": "kaki:british-resident-of-singapore",
+      "label": "British Resident of Singapore",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0020",
+      "entity": "wd:Q3244528",
+      "label": "Raffles Institution",
+      "reason": "An independently existing organisation or institution."
+    },
+    {
+      "fact": "base-sg-hist-0028",
+      "entity": "kaki:the-straits-times",
+      "label": "The Straits Times",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-hist-0031",
+      "entity": "kaki:chief-minister-of-singapore",
+      "label": "Chief Minister of Singapore",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0033",
+      "entity": "kaki:syonan-to",
+      "label": "Syonan-to",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0036",
+      "entity": "kaki:penang",
+      "label": "Penang",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-hist-0037",
+      "entity": "kaki:jackson-plan",
+      "label": "Jackson Plan",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-hist-0041",
+      "entity": "wd:Q6353550",
+      "label": "Kallang Airport",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-hist-0047",
+      "entity": "kaki:television-in-singapore",
+      "label": "Television in Singapore",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-hist-0049",
+      "entity": "kaki:malacca",
+      "label": "Malacca",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-hist-0050",
+      "entity": "wd:Q27965162",
+      "label": "The Chinese High School",
+      "reason": "An independently existing organisation or institution."
+    },
+    {
+      "fact": "base-sg-hist-0051",
+      "entity": "wd:Q8053845",
+      "label": "Yishun",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-life-0005",
+      "entity": "wd:Q1934365",
+      "label": "Housing and Development Board",
+      "reason": "An independently existing organisation or institution."
+    },
+    {
+      "fact": "base-sg-life-0006",
+      "entity": "kaki:east-west-line",
+      "label": "East-West Line",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-life-0007",
+      "entity": "kaki:void-deck",
+      "label": "Void deck",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-life-0008",
+      "entity": "kaki:chope",
+      "label": "Chope",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-life-0009",
+      "entity": "kaki:shiok-singlish",
+      "label": "Shiok (Singlish)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0012",
+      "entity": "kaki:tabao-singlish",
+      "label": "Tabao (Singlish)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0013",
+      "entity": "kaki:ang-bao",
+      "label": "Ang bao",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0014",
+      "entity": "wd:Q10244",
+      "label": "Deepavali",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-life-0021",
+      "entity": "kaki:primary-school-leaving-examination",
+      "label": "Primary School Leaving Examination",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-life-0022",
+      "entity": "kaki:singapore-two-dollar-note",
+      "label": "Singapore two-dollar note",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-life-0025",
+      "entity": "kaki:ez-link",
+      "label": "EZ-Link",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0027",
+      "entity": "kaki:north-east-line",
+      "label": "North East Line",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-life-0028",
+      "entity": "kaki:paiseh-singlish",
+      "label": "Paiseh (Singlish)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0029",
+      "entity": "kaki:kaypoh-singlish",
+      "label": "Kaypoh (Singlish)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0030",
+      "entity": "kaki:bo-jio-singlish",
+      "label": "Bo jio (Singlish)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0031",
+      "entity": "kaki:atas-singlish",
+      "label": "Atas (Singlish)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0032",
+      "entity": "kaki:tiam-hokkien-in-kopitiam",
+      "label": "Tiam (Hokkien)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0037",
+      "entity": "kaki:portrait-series-banknotes",
+      "label": "Portrait Series banknotes",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-life-0039",
+      "entity": "kaki:co-curricular-activity",
+      "label": "Co-Curricular Activity",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0041",
+      "entity": "kaki:newater",
+      "label": "NEWater",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0045",
+      "entity": "kaki:gostan-singlish",
+      "label": "Gostan (Singlish)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0046",
+      "entity": "kaki:singapore-national-pledge",
+      "label": "Singapore National Pledge",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-life-0047",
+      "entity": "wd:Q868398",
+      "label": "Racial Harmony Day",
+      "reason": "An independently named event or observance."
+    },
+    {
+      "fact": "base-sg-life-0048",
+      "entity": "kaki:national-service-in-singapore",
+      "label": "National Service in Singapore",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0051",
+      "entity": "kaki:certificate-of-entitlement",
+      "label": "Certificate of Entitlement",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-life-0053",
+      "entity": "kaki:singapore-five-dollar-note",
+      "label": "Singapore five-dollar note",
+      "reason": "An independently named work or created object."
+    },
+    {
+      "fact": "base-sg-life-0054",
+      "entity": "wd:Q1053963",
+      "label": "Central Provident Fund",
+      "reason": "An independently existing organisation or institution."
+    },
+    {
+      "fact": "base-sg-nat-0005",
+      "entity": "kaki:ah-meng",
+      "label": "Ah Meng",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-nat-0006",
+      "entity": "kaki:mudskipper",
+      "label": "Mudskipper",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0010",
+      "entity": "kaki:otters",
+      "label": "Otters",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0013",
+      "entity": "wd:Q301676",
+      "label": "Long-tailed macaque",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0019",
+      "entity": "kaki:inuka",
+      "label": "Inuka",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-nat-0021",
+      "entity": "wd:Q979014",
+      "label": "Angsana",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0023",
+      "entity": "wd:Q269728",
+      "label": "Sunda pangolin",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0025",
+      "entity": "kaki:dugong",
+      "label": "Dugong",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0027",
+      "entity": "kaki:treetop-walk",
+      "label": "TreeTop Walk",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-nat-0028",
+      "entity": "kaki:rambut-malay",
+      "label": "Rambut (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-nat-0029",
+      "entity": "kaki:rafflesia",
+      "label": "Rafflesia",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0032",
+      "entity": "wd:Q74092",
+      "label": "Black-naped oriole",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0036",
+      "entity": "kaki:raffles-banded-langur",
+      "label": "Raffles' banded langur",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0040",
+      "entity": "wd:Q42627",
+      "label": "Leopard cat",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0041",
+      "entity": "wd:Q182599",
+      "label": "Estuarine crocodile",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0045",
+      "entity": "wd:Q17244180",
+      "label": "Tempinis",
+      "reason": "An independently recognised species or biological group."
+    },
+    {
+      "fact": "base-sg-nat-0050",
+      "entity": "kaki:buloh-malay",
+      "label": "Buloh (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0002",
+      "entity": "wd:Q1186714",
+      "label": "Universal Studios Singapore",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0007",
+      "entity": "kaki:pulau-malay",
+      "label": "Pulau (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0008",
+      "entity": "kaki:bukit-malay",
+      "label": "Bukit (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0012",
+      "entity": "kaki:singapore-cable-car",
+      "label": "Singapore Cable Car",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0014",
+      "entity": "kaki:night-safari",
+      "label": "Night Safari",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0018",
+      "entity": "wd:Q6974666",
+      "label": "National Orchid Garden",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0019",
+      "entity": "wd:Q3521764",
+      "label": "East Coast Park",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0021",
+      "entity": "kaki:malaysia-singapore-second-link",
+      "label": "Malaysia–Singapore Second Link",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0023",
+      "entity": "kaki:pasir-malay",
+      "label": "Pasir (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0026",
+      "entity": "kaki:chek-jawa",
+      "label": "Chek Jawa",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0029",
+      "entity": "wd:Q7452693",
+      "label": "Serangoon Road",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0030",
+      "entity": "kaki:arab-street",
+      "label": "Arab Street",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0031",
+      "entity": "kaki:fullerton-building",
+      "label": "Fullerton Building",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0033",
+      "entity": "wd:Q7697795",
+      "label": "Lau Pa Sat",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0034",
+      "entity": "kaki:padang-malay",
+      "label": "Padang (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0035",
+      "entity": "kaki:rain-vortex",
+      "label": "Rain Vortex",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0036",
+      "entity": "kaki:kusu-island",
+      "label": "Kusu Island",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0040",
+      "entity": "kaki:bukit-larangan",
+      "label": "Bukit Larangan",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0042",
+      "entity": "kaki:national-gallery-singapore",
+      "label": "National Gallery Singapore",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0046",
+      "entity": "kaki:raffles-lighthouse",
+      "label": "Raffles Lighthouse",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0047",
+      "entity": "kaki:mount-faber",
+      "label": "Mount Faber",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0048",
+      "entity": "wd:Q1018484",
+      "label": "Haw Par Villa",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0050",
+      "entity": "wd:Q2734905",
+      "label": "Toa Payoh",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0051",
+      "entity": "kaki:st-john-s-island",
+      "label": "St John's Island",
+      "reason": "An independently named place, building or transport line."
+    },
+    {
+      "fact": "base-sg-place-0053",
+      "entity": "kaki:tanjong-malay",
+      "label": "Tanjong (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    },
+    {
+      "fact": "base-sg-place-0054",
+      "entity": "kaki:telok-malay",
+      "label": "Telok (Malay)",
+      "reason": "An independently used word, term, object, material, practice or office; its label does not encode the question."
+    }
+  ],
+  "round4Counts": {
+    "before": {
+      "linked": 278,
+      "unlinked": 114
+    },
+    "after": {
+      "linked": 270,
+      "unlinked": 122
+    }
+  }
+}

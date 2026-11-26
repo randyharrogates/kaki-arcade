@@ -1,0 +1,31 @@
+19:33  5 users, load averages: 4.01 3.86 4.99
+Command: ['env', 'PLAYWRIGHT_BROWSERS_PATH=/nonexistent', 'VITEST_MAX_WORKERS=2', 'pnpm', 'exec', 'vitest', 'run', 'content/rabakz/scripts/facts/review.test.ts', 'content/rabakz/scripts/facts/intake.test.ts', 'content/rabakz/scripts/facts/cli.test.ts', 'content/rabakz/scripts/facts/source-page.test.ts', 'content/rabakz/src/stats.test.ts', 'content/rabakz/scripts/otdb-map.test.ts', 'content/rabakz/src/validate.test.ts', 'content/rabakz/src/build.test.ts', 'content/rabakz/scripts/build.test.ts', '--exclude', '**/*.dom.test.ts']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/review.test.ts (17 tests | 1 failed) 15929ms
+   × does not fetch without refetch and handles an empty review without claiming a bound 38ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > does not fetch without refetch and handles an empty review without claiming a bound
+Error: No accepted questions
+ ❯ bound content/rabakz/scripts/facts/review-io.ts:55:31
+     53|   const graph = loadGraph(bank);
+     54|   const accepted = graph.questions.filter((q) => q.authoring?.batch ==…
+     55|   if (!accepted.length) throw new Error('No accepted questions');
+       |                               ^
+     56|   const sheet = JSON.parse(readFileSync(join(bank, 'review', `${batch}…
+     57|   if (accepted.length !== sheet.accepted) throw new Error('Accepted co…
+ ❯ content/rabakz/scripts/facts/review.test.ts:127:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 223 passed (224)
+   Start at  19:33:18
+   Duration  21.33s (transform 299ms, setup 0ms, import 1.30s, tests 40.28s, environment 1ms)
+
+
+Exit code: 1

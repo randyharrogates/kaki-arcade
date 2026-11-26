@@ -1,0 +1,22 @@
+19:43  5 users, load averages: 5.42 4.32 4.58
+COMMAND: ['pnpm', 'exec', 'vitest', 'run', 'content/rabakz/scripts/facts/review.test.ts', 'content/rabakz/scripts/facts/source-page.test.ts', 'content/rabakz/scripts/facts/intake.test.ts', 'content/rabakz/scripts/facts/resolve.test.ts', 'content/rabakz/scripts/facts/cli.test.ts', 'content/rabakz/src/validate.test.ts', 'content/rabakz/src/build.test.ts', 'content/rabakz/scripts/build.test.ts', '--exclude', '**/*.dom.test.ts']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/source-page.test.ts (8 tests | 1 failed) 25ms
+   × Node fetch exposes a real 302 and Location through the source-page fetch path 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/source-page.test.ts > Node fetch exposes a real 302 and Location through the source-page fetch path
+Error: listen EPERM: operation not permitted 127.0.0.1
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 189 passed (190)
+   Start at  19:43:53
+   Duration  23.73s (transform 345ms, setup 0ms, import 1.00s, tests 45.47s, environment 1ms)
+
+
+EXIT CODE: 1

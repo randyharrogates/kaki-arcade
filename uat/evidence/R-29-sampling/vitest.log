@@ -1,0 +1,41 @@
+19:06  5 users, load averages: 3.14 4.37 12.71
+Command: ['env', 'PLAYWRIGHT_BROWSERS_PATH=/nonexistent', 'VITEST_MAX_WORKERS=2', 'pnpm', 'exec', 'vitest', 'run', 'content/rabakz/scripts/facts/review.test.ts', 'content/rabakz/src/stats.test.ts', 'content/rabakz/src/validate.test.ts', 'content/rabakz/src/build.test.ts', 'content/rabakz/scripts/build.test.ts', '--exclude', '**/*.dom.test.ts']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/review.test.ts (6 tests | 1 failed) 3689ms
+   × reports overdue, both conflict questions and base warnings without editing any bank data 688ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/review.test.ts > reports overdue, both conflict questions and base warnings without editing any bank data
+AssertionError: expected [] to deeply equal [ 'base-a', 'base-b', 'base-c' ]
+
+- Expected
++ Received
+
+- [
+-   "base-a",
+-   "base-b",
+-   "base-c",
+- ]
++ []
+
+ ❯ content/rabakz/scripts/facts/review.test.ts:92:126
+     90|   const ids = questions.map((q) => q.id); const manifest = { ids, coun…
+     91|   const report = audit({ ...graph, questions, registry: { ...graph.reg…
+     92|   expect(report.overdue).toEqual([{ fact: f.id, recheckBy: '2026-11-23…
+       |                                                                                                                              ^
+     93|   expect(report.baseWarnings.map((p) => p.rule)).toContain('fact-repea…
+     94|   const before = snapshot(dir); let time = 0;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 125 passed (126)
+   Start at  19:07:00
+   Duration  4.38s (transform 182ms, setup 0ms, import 563ms, tests 6.39s, environment 0ms)
+
+
+Exit: 1

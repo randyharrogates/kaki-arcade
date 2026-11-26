@@ -1,0 +1,4 @@
+19:32  5 users, load averages: 7.14 4.16 5.18
+Command: ['pnpm', 'exec', 'tsc', '-b']
+
+Exit code: 0

@@ -3,3 +3,4 @@ generated/
 
 # The Open Trivia Database download (scripts/import-otdb.ts). Fetched again on demand.
 .otdb-cache/
+.facts-cache/

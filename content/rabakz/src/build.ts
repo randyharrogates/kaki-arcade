@@ -2,6 +2,8 @@
 // caller reads the files, lists the pictures and supplies the hash, so the same input always
 // gives the same bytes.
 
+import type { BaseManifest, FactQuestion, FactsRegistry } from './facts';
+import { validateFacts } from './facts';
 import { creditLeaks } from './credit-leaks';
 import type { Blocklist } from './blocklist';
 import type {
@@ -29,6 +31,8 @@ export interface TextFile {
 }
 
 export interface BuildInput {
+  /** Required for every whole-bank build. */
+  readonly facts: { readonly registry: FactsRegistry; readonly manifest: BaseManifest };
   /** Every `src/questions/*.json`, in any order. */
   readonly files: readonly TextFile[];
   readonly blocklist: Blocklist;
@@ -175,6 +179,11 @@ function unknownLicence(licence: string): never {
   throw new Error(`No licence link for ${licence}`);
 }
 export function buildBank(input: BuildInput): BuildResult {
+  if ((input as Partial<BuildInput>).facts === undefined) throw new Error('whole-bank builds require facts');
+  return build(input);
+}
+
+function build(input: Omit<BuildInput, 'facts'> & { readonly facts?: BuildInput['facts'] }): BuildResult {
   const problems: Problem[] = [];
   const context = { pictures: input.pictures, blocklist: input.blocklist };
   const files = [...input.files].sort((a, b) => compare(a.name, b.name));
@@ -186,6 +195,7 @@ export function buildBank(input: BuildInput): BuildResult {
   const credits = new Map<string, { credit: SourceCredit; questions: number }>();
   let originalQuestions = 0;
   const chunks: Chunk[] = [];
+  const factQuestions: FactQuestion[] = [];
 
   for (const file of files) {
     let data: unknown;
@@ -214,6 +224,7 @@ export function buildBank(input: BuildInput): BuildResult {
     }
     const validated = validateSourceFile(file.name, data, context);
     problems.push(...validated.problems);
+    if (validated.category !== null) factQuestions.push(...validated.questions.map((q) => ({ ...q, category: validated.category?.id ?? '', file: file.name })));
     const kept: ValidQuestion[] = [];
     for (const question of validated.questions) {
       const where = `${file.name} ${question.id}`;
@@ -312,6 +323,8 @@ export function buildBank(input: BuildInput): BuildResult {
     });
   }
 
+  if (input.facts !== undefined) problems.push(...validateFacts(factQuestions, input.facts.registry, input.facts.manifest, input.hash));
+
   // Only once the questions are sound: a picture whose question was rejected is not "unused".
   const sound = !problems.some((problem) => problem.severity === 'error');
   for (const picture of [...input.pictures.keys()].sort(compare)) {
@@ -399,4 +412,9 @@ export function buildBank(input: BuildInput): BuildResult {
     problems,
     output: { index, chunks, files: outFiles, pictures: [...usedPictures].sort(compare) },
   };
+}
+
+/** Standalone source snippets have no registry contract; never use for a whole bank. */
+export function buildSnippet(input: Omit<BuildInput, 'facts'>): BuildResult {
+  return build(input);
 }

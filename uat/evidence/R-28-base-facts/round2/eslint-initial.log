@@ -1,0 +1,9 @@
+22:39  5 users, load averages: 4.67 5.95 6.20
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts.test.ts
+  25:70  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+Exit code: 1

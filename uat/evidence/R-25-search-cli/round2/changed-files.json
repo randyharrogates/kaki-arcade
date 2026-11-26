@@ -1,0 +1,91 @@
+[
+  {
+    "path": "content/rabakz/README.md",
+    "backup_sha256": "565645afae767a110cb8f8a55d2896ffa3cc87285f6557de675a1ddac85f8619",
+    "current_sha256": "8b2ca74d8d8f0e2795174e12dfeebef0011bee7b118079ae77fa3205b377ffdc"
+  },
+  {
+    "path": "content/rabakz/facts/relations.json",
+    "backup_sha256": "62c5a06435da2ac8cdbca5d429e52ef5a04d856a1eb7728e846d6298e96ea540",
+    "current_sha256": "4a9e6018ffd2efa9c6a51cb804d7c1131d58d843ba332f1185622f4898446fbb"
+  },
+  {
+    "path": "content/rabakz/fixtures/http/wikidata-canberra.json",
+    "backup_sha256": "d8ae86af86b10f7e97a28a28f9ffc93b3381187eb321c1cce6c2af63743f2caf",
+    "current_sha256": null
+  },
+  {
+    "path": "content/rabakz/scripts/facts/calibrate.ts",
+    "backup_sha256": "85b135cdfe71df70f4e0e34c98c0a17f7d6a9b43c68c5ca82f7ad5eecfd8ce48",
+    "current_sha256": "71822bf6676d6d25b7850a3f9c896e04ced47ec6f7e36b5ef34bca1e95d5f823"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/cli.test.ts",
+    "backup_sha256": "564f124c59fe97c23fb5d71a286d03a1cd436685ecc13cc02d226167894ec571",
+    "current_sha256": "0c246e5d0c4577ca84ea29b7e41e731de57ec87e725f2eb9b2cc8dd93c8167da"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/embeddings.test.ts",
+    "backup_sha256": "94abb544f13b0efee6c7e18bf45a86bd7e79b3478870be4c6e9dacf0de6e45c4",
+    "current_sha256": "9d3e53d0ebafb54799a490a06b67d581de42701036357af5228f9f02d40274b8"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/embeddings.ts",
+    "backup_sha256": "b486bd2e7120701193577f7d274908e7a9b2580850b76acd687463abfde7528d",
+    "current_sha256": "0bca1f368a0bff9916662a95892b11f049216ee592ac034fbbd2f0952fddc778"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/graph.test.ts",
+    "backup_sha256": "7744190f1c9446c9110e92e1a7172adbea7fe27a65781c9525e10572d270804e",
+    "current_sha256": "09d5ec1700d0e7e4d620936a8373c187987d961716edd51142b7f80a14e5b18e"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/graph.ts",
+    "backup_sha256": "957dacc6dbf8b73a8a4c2417bca72ff3f857acc1d39cf4304bac0f064ee72691",
+    "current_sha256": "709ece40e15a0592f6d57bb8d91d0bbfca923f865ba3edc68ef2da4e4e9ca78b"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/resolve.test.ts",
+    "backup_sha256": "cf5cab1de4ab92ca8d5128a9f15a29914480528759f8669f96ab2ddfd1567abd",
+    "current_sha256": "cc6a6d14b9420e77031fec08eae56912a30170414e45b686f4f3653c1f5ef9d1"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/resolve.ts",
+    "backup_sha256": "f7e61a2c41a1db2e87a28ad8c15dfabdcbdc362ffb8730a8bf878b4a048f814f",
+    "current_sha256": "f3bc3c791a9f8a038abf74893e2d3739a11dc206882a48ab3d37b2d6d166a722"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/similarity.ts",
+    "backup_sha256": "8ab358a8a688e3724a69b7ed407e2eff1be2db3a9171fab3e8f5edb7823323ca",
+    "current_sha256": "f32a14af8d93cab02e71d4680215d4a196fd6a8d0137cacf7c4581a89d97cd55"
+  },
+  {
+    "path": "content/rabakz/scripts/facts-io.ts",
+    "backup_sha256": "5148c6c5aebd40e19bf8d017e50707a0c645171c05bddcc35401486e4323f3cc",
+    "current_sha256": "e4ce7069f2ac704e41376da50fc750ab8c06487e123cdb3a1cd58024936b6e32"
+  },
+  {
+    "path": "content/rabakz/scripts/facts.test.ts",
+    "backup_sha256": "35bd639ec53ac524e1d2f55c386bffe0c86591993e7f5f4f0ddbaf2040749496",
+    "current_sha256": "19aabc5242638b7fc1f45fb9387979c6d4777a40b3bf801d782664aa2f8660b3"
+  },
+  {
+    "path": "content/rabakz/scripts/facts.ts",
+    "backup_sha256": "fa7d31de67cc54366ddcf3f913a8c704fbcdcffe657eda9ca49e6dd3d397c5fe",
+    "current_sha256": "53143eb51f773defeff1180547e1040357aac9c745b1318dd94d36e3109acb1e"
+  },
+  {
+    "path": "content/rabakz/src/facts.ts",
+    "backup_sha256": "9e359f250c78afe8f82dd13ec80232c69ee342dbc9fdc2e3f03b0b0ae82d6156",
+    "current_sha256": "7202733b1b0654be139335deb8434adc9259af50508fb0416c903a2d1d9b345f"
+  },
+  {
+    "path": "docs/slices/R-25-search-cli.md",
+    "backup_sha256": "5e2fa64b2e1ed4a37646fe6a45883a217998aee4bf217b5577914bcf67b823eb",
+    "current_sha256": "f1cbee5a2ea5299db54458af938cbb89913d4ea8067ad1da66a1afa0b079efaa"
+  },
+  {
+    "path": "content/rabakz/scripts/facts/thresholds.ts",
+    "new": true
+  }
+]

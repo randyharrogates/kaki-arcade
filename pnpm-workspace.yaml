@@ -17,3 +17,7 @@ engineStrict: true
 allowBuilds:
   esbuild: true
   workerd: true
+  # D-533: refused. onnxruntime-node ships its darwin binary in the package (the script only
+  # fetches Linux CUDA builds); protobufjs's script is a version notice.
+  onnxruntime-node: false
+  protobufjs: false

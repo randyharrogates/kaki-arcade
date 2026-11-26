@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts (30 tests | 1 failed) 52043ms
+   × proves all fixture outcomes, cumulative faults, append-only preservation, manifest/build and idempotence 8456ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > proves all fixture outcomes, cumulative faults, append-only preservation, manifest/build and idempotence
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ content/rabakz/scripts/facts/intake.test.ts:79:1
+     77|   expect(candidateShape({ candidateId: '../x', question: {}, authoring…
+     78| });
+     79| it('proves all fixture outcomes, cumulative faults, append-only preser…
+       | ^
+     80|   const dir = copy();
+     81|   // Non-empty, deliberately spaced existing JSONL records make preser…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  1 failed | 251 passed (252)
+   Start at  22:47:07
+   Duration  53.83s (transform 1.19s, setup 0ms, import 3.25s, tests 102.23s, environment 1ms)
+

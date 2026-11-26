@@ -13,6 +13,23 @@
   "scripts": {
     "build": "node --import ./scripts/register.ts scripts/build.ts",
     "stats": "node --import ./scripts/register.ts scripts/stats.ts",
-    "import:otdb": "node --import ./scripts/register.ts scripts/import-otdb.ts"
+    "import:otdb": "node --import ./scripts/register.ts scripts/import-otdb.ts",
+    "facts:intake": "node --import ./scripts/register.ts scripts/facts/intake-cli.ts",
+    "facts:coverage": "node --import ./scripts/register.ts scripts/facts.ts coverage",
+    "facts:resolve": "node --import ./scripts/register.ts scripts/facts.ts resolve",
+    "facts:check-fact": "node --import ./scripts/register.ts scripts/facts.ts check-fact",
+    "facts:similar": "node --import ./scripts/register.ts scripts/facts.ts similar",
+    "facts:explain": "node --import ./scripts/register.ts scripts/facts.ts explain",
+    "facts:distractors": "node --import ./scripts/register.ts scripts/facts.ts distractors",
+    "facts:calibrate": "node --import ./scripts/register.ts scripts/facts.ts calibrate",
+    "facts:sample": "node --import ./scripts/register.ts scripts/facts/review-cli.ts sample",
+    "facts:record-review": "node --import ./scripts/register.ts scripts/facts/review-cli.ts record-review",
+    "facts:bound": "node --import ./scripts/register.ts scripts/facts/review-cli.ts bound",
+    "facts:audit": "node --import ./scripts/register.ts scripts/facts/review-cli.ts audit",
+    "facts:resolve-entities": "node --import ./scripts/register.ts scripts/facts/resolve-entities-cli.ts",
+    "facts:fetch-model": "node --import ./scripts/register.ts scripts/facts/fetch-model.ts"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.3.2"
   }
 }

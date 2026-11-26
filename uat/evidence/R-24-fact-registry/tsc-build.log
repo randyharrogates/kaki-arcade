@@ -1,0 +1,6 @@
+ 9:51  6 users, load averages: 4.50 6.93 10.31
+content/rabakz/src/facts.ts(70,15): error TS2304: Cannot find name 'URL'.
+content/rabakz/src/facts.ts(71,22): error TS2552: Cannot find name 'URL'. Did you mean 'url'?
+content/rabakz/src/facts.ts(154,145): error TS2304: Cannot find name 'URL'.
+
+EXIT CODE: 2

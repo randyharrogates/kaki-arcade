@@ -1,0 +1,12 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/resolve-entities.test.ts
+  164:26  error  Passing a string to String() does not change the type or value of the string  @typescript-eslint/no-unnecessary-type-conversion
+  164:40  error  Passing a string to String() does not change the type or value of the string  @typescript-eslint/no-unnecessary-type-conversion
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/resolve.ts
+  54:8   error  Use an `interface` instead of a `type`             @typescript-eslint/consistent-type-definitions
+  60:23  error  Unnecessary optional chain on a non-nullish value  @typescript-eslint/no-unnecessary-condition
+
+✖ 4 problems (4 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

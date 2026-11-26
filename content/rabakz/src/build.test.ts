@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { parseBlocklist } from './blocklist';
 import type { BuildInput, TextFile } from './build';
-import { buildBank, countQuestions, serialise } from './build';
+import { buildSnippet, countQuestions, serialise } from './build';
 import type { BankIndex, Chunk, PictureFile } from './schema';
 import { utf8Length } from './text';
 
@@ -95,7 +95,7 @@ const PHOTOGRAPHS = new Map<string, PictureFile>([
   ['hall.webp', { bytes: 70_000, format: 'webp' }],
 ]);
 
-function input(files: TextFile[], overrides: Partial<BuildInput> = {}): BuildInput {
+function input(files: TextFile[], overrides: Partial<Omit<BuildInput, 'facts'>> = {}): Omit<BuildInput, 'facts'> {
   return {
     files,
     blocklist: parseBlocklist(''),
@@ -106,14 +106,14 @@ function input(files: TextFile[], overrides: Partial<BuildInput> = {}): BuildInp
   };
 }
 
-function rules(files: TextFile[], overrides: Partial<BuildInput> = {}): string[] {
-  return buildBank(input(files, overrides)).problems.map(
+function rules(files: TextFile[], overrides: Partial<Omit<BuildInput, 'facts'>> = {}): string[] {
+  return buildSnippet(input(files, overrides)).problems.map(
     (problem) => `${problem.severity}:${problem.rule}`,
   );
 }
 
-describe('buildBank: output', () => {
-  const result = buildBank(input([pictures, geography]));
+describe('buildSnippet: output', () => {
+  const result = buildSnippet(input([pictures, geography]));
   const output = result.output;
 
   it('builds with no problems', () => {
@@ -222,7 +222,7 @@ describe('buildBank: output', () => {
         ],
       }),
     };
-    const result = buildBank(input([file]));
+    const result = buildSnippet(input([file]));
     expect(result.problems).toEqual([]);
     expect(result.output?.index.credits).toEqual([
       {
@@ -238,21 +238,21 @@ describe('buildBank: output', () => {
   });
 });
 
-describe('buildBank: deterministic', () => {
+describe('buildSnippet: deterministic', () => {
   it('gives the same bytes whatever order the files and questions arrive in', () => {
-    const forwards = buildBank(input([geography, pictures]));
-    const backwards = buildBank(input([pictures, geography]));
+    const forwards = buildSnippet(input([geography, pictures]));
+    const backwards = buildSnippet(input([pictures, geography]));
     expect(backwards.output?.files).toEqual(forwards.output?.files);
 
     const parsed = JSON.parse(geography.text) as { questions: unknown[] };
     const reversed = source('geography', 'Geography', [...parsed.questions].reverse());
-    const shuffled = buildBank(input([reversed, pictures]));
+    const shuffled = buildSnippet(input([reversed, pictures]));
     expect(shuffled.output?.files).toEqual(forwards.output?.files);
   });
 
   it('gives the same bytes on a second run and changes only the edited chunk', () => {
-    const first = buildBank(input([geography, pictures]));
-    const second = buildBank(input([geography, pictures]));
+    const first = buildSnippet(input([geography, pictures]));
+    const second = buildSnippet(input([geography, pictures]));
     expect(second.output?.files).toEqual(first.output?.files);
 
     const parsed = JSON.parse(geography.text) as { questions: Record<string, unknown>[] };
@@ -263,7 +263,7 @@ describe('buildBank: deterministic', () => {
         item.id === 'geo-2' ? { ...item, prompt: 'Which city is the second?' } : item,
       ),
     );
-    const third = buildBank(input([edited, pictures]));
+    const third = buildSnippet(input([edited, pictures]));
     const hashes = (index: BankIndex | undefined): (string | undefined)[] =>
       (index?.categories ?? []).map((category) => category.hash);
     expect(hashes(third.output?.index)[0]).not.toBe(hashes(first.output?.index)[0]);
@@ -271,14 +271,14 @@ describe('buildBank: deterministic', () => {
   });
 
   it('writes compact JSON with one final line break and no timestamp', () => {
-    const text = buildBank(input([geography, pictures])).output?.files[2]?.text ?? '';
+    const text = buildSnippet(input([geography, pictures])).output?.files[2]?.text ?? '';
     expect(text.endsWith('}\n')).toBe(true);
     expect(text.trimEnd()).not.toContain('\n');
     expect(serialise({ b: 1, a: [2] })).toBe('{"b":1,"a":[2]}\n');
   });
 });
 
-describe('buildBank: duplicates', () => {
+describe('buildSnippet: duplicates', () => {
   const twin = (id: string, prompt: string, options: string[] = SAME): TextFile =>
     source('history', 'History', [question({ id, prompt, options })]);
   const first = source('geography', 'Geography', [
@@ -287,7 +287,7 @@ describe('buildBank: duplicates', () => {
 
   it('rejects the same prompt with the same options, ignoring case, accents and punctuation', () => {
     for (const prompt of ['Which city is first?', 'which CITY is first', 'Which city is fírst??']) {
-      const result = buildBank(input([first, twin('his-1', prompt)]));
+      const result = buildSnippet(input([first, twin('his-1', prompt)]));
       expect(result.output).toBeNull();
       expect(result.problems).toEqual([
         {
@@ -320,7 +320,7 @@ describe('buildBank: duplicates', () => {
       question({ id: 'm-1', prompt: 'Which of these is a prime number?', options: ['4', '6', '7', '9'], answer: '7' }),
       question({ id: 'm-2', prompt: 'Which of these is a prime number?', options: ['8', '11', '12', '15'], answer: '11' }),
     ]);
-    expect(buildBank(input([file])).problems).toEqual([]);
+    expect(buildSnippet(input([file])).problems).toEqual([]);
   });
 
   it('tells apart prompts that differ only by a sign or a symbol', () => {
@@ -332,7 +332,7 @@ describe('buildBank: duplicates', () => {
       question({ id: 'm-4', prompt: 'What is 50% of 2?', options, answer: '1' }),
       question({ id: 'm-5', prompt: 'What is 50 of 2?', options: ['100', '8', '15', '1'], answer: '100' }),
     ]);
-    expect(buildBank(input([file])).problems).toEqual([]);
+    expect(buildSnippet(input([file])).problems).toEqual([]);
   });
 
   it('tells apart true-or-false statements by their prompt alone', () => {
@@ -342,7 +342,7 @@ describe('buildBank: duplicates', () => {
       statement('s-1', 'The sea is wet.'),
       statement('s-2', 'The sea is salty.'),
     ]);
-    expect(buildBank(input([file])).problems).toEqual([]);
+    expect(buildSnippet(input([file])).problems).toEqual([]);
     const twice = source('science', 'Science', [
       statement('s-1', 'The sea is wet.'),
       statement('s-2', 'the sea is wet'),
@@ -367,7 +367,7 @@ describe('buildBank: duplicates', () => {
       question({ id: 'his-2', prompt: 'When was the peace signed?', options: ['1946', '1945', '1944', '1943'], answer: '1945' }),
       question({ id: 'his-3', prompt: 'When did the war turn?', options: ['1943', '1944', '1945', '1946'], answer: '1943' }),
     ]);
-    const result = buildBank(input([file]));
+    const result = buildSnippet(input([file]));
     expect(result.problems).toEqual([
       {
         severity: 'warning',
@@ -382,7 +382,7 @@ describe('buildBank: duplicates', () => {
   });
 
   it('rejects an id used twice, in one file or across files', () => {
-    const result = buildBank(input([geography, twin('geo-1', 'Who was first?')]));
+    const result = buildSnippet(input([geography, twin('geo-1', 'Who was first?')]));
     expect(result.output).toBeNull();
     expect(result.problems.map((problem) => problem.rule)).toEqual(['duplicate-id']);
     expect(result.problems[0]?.message).toBe('the id is already used in geography.json');
@@ -401,7 +401,7 @@ describe('buildBank: duplicates', () => {
   });
 });
 
-describe('buildBank: answer balance', () => {
+describe('buildSnippet: answer balance', () => {
   const statements = (trueOnes: number, falseOnes: number): TextFile =>
     source(
       'facts',
@@ -418,7 +418,7 @@ describe('buildBank: answer balance', () => {
     );
 
   it('warns when true-or-false answers lean heavily one way', () => {
-    const result = buildBank(input([statements(14, 6)]));
+    const result = buildSnippet(input([statements(14, 6)]));
     expect(result.problems).toEqual([
       {
         severity: 'warning',
@@ -445,19 +445,19 @@ describe('buildBank: answer balance', () => {
         question({ id: `q-${String(n)}`, prompt: `What is fact number ${String(n)}?`, answer: 'Alpha' }),
       ),
     );
-    const result = buildBank(input([file]));
+    const result = buildSnippet(input([file]));
     expect(result.problems).toEqual([]);
     expect(result.output?.index.answers.sourcePositions).toEqual([30, 0, 0, 0]);
   });
 });
 
-describe('buildBank: failures', () => {
+describe('buildSnippet: failures', () => {
   it('writes nothing when any question has an error, and reports every one', () => {
     const bad = source('history', 'History', [
       question({ id: 'his-1', prompt: 'Who?' }),
       question({ id: 'his-2', prompt: 'Who was second?', answer: 'Echo' }),
     ]);
-    const result = buildBank(input([geography, bad]));
+    const result = buildSnippet(input([geography, bad]));
     expect(result.output).toBeNull();
     expect(result.problems.map((problem) => [problem.question, problem.rule])).toEqual([
       ['his-1', 'prompt'],
@@ -466,7 +466,7 @@ describe('buildBank: failures', () => {
   });
 
   it('reports a file that is not JSON', () => {
-    const result = buildBank(input([geography, { name: 'history.json', text: '{ "category": ' }]));
+    const result = buildSnippet(input([geography, { name: 'history.json', text: '{ "category": ' }]));
     expect(result.output).toBeNull();
     expect(result.problems.map((problem) => [problem.file, problem.rule])).toEqual([
       ['history.json', 'json'],
@@ -486,7 +486,7 @@ describe('buildBank: failures', () => {
   it('fails when a key appears twice in one object, naming it', () => {
     const text = geography.text.replace('"difficulty":"hard"', '"difficulty":"hard","difficulty":"easy"');
     expect(text).not.toBe(geography.text);
-    const result = buildBank(input([{ name: 'geography.json', text }]));
+    const result = buildSnippet(input([{ name: 'geography.json', text }]));
     expect(result.output).toBeNull();
     expect(result.problems).toEqual([
       {
@@ -509,7 +509,7 @@ describe('buildBank: failures', () => {
         }),
       ),
     );
-    const result = buildBank(input([many]));
+    const result = buildSnippet(input([many]));
     expect(result.output).toBeNull();
     expect(result.problems.map((problem) => `${problem.rule}:${problem.file}`)).toEqual([
       'budget:huge.json',
@@ -528,7 +528,7 @@ describe('buildBank: failures', () => {
     const file = source('science', 'Science', [
       question({ id: 'sci-1', prompt: 'What is white light?', options, answer: options[2] ?? '' }),
     ]);
-    const result = buildBank(input([file], { pictures: new Map([['spare.jpg', jpeg(5)]]) }));
+    const result = buildSnippet(input([file], { pictures: new Map([['spare.jpg', jpeg(5)]]) }));
     expect(result.problems.map((problem) => `${problem.severity}:${problem.rule}:${problem.file}`)).toEqual([
       'warning:length-giveaway:science.json',
       'warning:picture:pictures/spare.jpg',
@@ -552,6 +552,6 @@ describe('helpers', () => {
 
 it('RZ-021 counts every question reusing a photograph', () => {
   const file = source('sights', 'Sights', [1, 2].map(n => question({ id: `shared-${String(n)}`, type: 'picture', prompt: `Which sight is shown in frame ${String(n)}?`, picture: picture('shared.jpg') })));
-  const result = buildBank(input([file], { pictures: new Map([['shared.jpg', jpeg(100)]]) }));
+  const result = buildSnippet(input([file], { pictures: new Map([['shared.jpg', jpeg(100)]]) }));
   expect(result.output?.index.credits.find(c => c.photograph === 'shared.jpg')?.questions).toBe(2);
 });

@@ -227,6 +227,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Does not exist yet
 
+- Rabakz fact graph and verified question intake (R-24 to R-30, RZ-027, RZ-028, RZ-029, RZ-036). Built and reviewed on branch `issue/R-24-fact-graph`; merged to main on 2026-11-26 at Randy's request (D-550, closing D-528's hold). No AI-written question has entered the bank yet; the first batch waits for Randy's seeded sample (D-539).
+
 - Music playback, styles chosen (A-12; D-314). Tilt, shake and swipe are built (K-06) and pass
   K-06 in batch 7 after K-22; a real iPhone check is still to do (K-07, OQ-064).
 - The wok shake (T-08b)

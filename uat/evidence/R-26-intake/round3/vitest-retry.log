@@ -1,0 +1,35 @@
+PLAYWRIGHT_BROWSERS_PATH=/nonexistent VITEST_MAX_WORKERS=2 pnpm exec vitest run content/rabakz/scripts/facts/intake.test.ts content/rabakz/scripts/facts/graph.test.ts content/rabakz/scripts/facts/cli.test.ts content/rabakz/scripts/facts.test.ts content/rabakz/scripts/otdb-map.test.ts content/rabakz/src/validate.test.ts content/rabakz/src/build.test.ts content/rabakz/scripts/build.test.ts --exclude '**/*.dom.test.ts'
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts (26 tests | 1 failed) 23432ms
+   × re-evaluates a dependent entity after its introducing candidate fails preflight, with CLI success 1257ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/intake.test.ts > re-evaluates a dependent entity after its introducing candidate fails preflight, with CLI success
+AssertionError: expected false to be true // Object.is equality
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ content/rabakz/scripts/facts/intake.test.ts:337:30
+    335|   const file = join(dir, 'candidates.json'); writeFileSync(file, JSON.…
+    336|   const out = await runIntake([file, '--batch', 'r26-fixture', '--toda…
+    337|   expect(out.code, out.text).toBe(0);
+       |                              ^
+    338|   const result = JSON.parse(out.text) as { errors: string[]; candidate…
+    339|   expect(result.errors).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 233 passed (234)
+   Start at  19:00:04
+   Duration  23.75s (transform 420ms, setup 0ms, import 1.82s, tests 29.08s, environment 1ms)
+

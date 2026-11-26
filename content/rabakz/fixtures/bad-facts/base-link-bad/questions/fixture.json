@@ -1,0 +1,1 @@
+{"category": "fixture", "title": "Tests", "defaultSource": {"kind": "original", "note": "Synthetic fixture."}, "questions": [{"id": "base", "type": "true-false", "prompt": "Synthetic fixture assertion.", "options": ["True", "False"], "answer": "True", "difficulty": "easy", "region": "general"}]}

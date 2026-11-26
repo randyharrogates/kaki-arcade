@@ -1,0 +1,59 @@
+ 9:52  6 users, load averages: 3.52 6.26 9.85
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/build.test.ts (28 tests | 2 failed) 2235ms
+     × fails on a duplicate, prints where, and leaves the last good build alone 7ms
+     × checks picture files and copies the ones in use 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/build.test.ts > the build command > fails on a duplicate, prints where, and leaves the last good build alone
+AssertionError: expected 'error  sport.json sport-1  [duplicate…' to be 'error  sport.json sport-1  [duplicate…' // Object.is equality
+
+- Expected
++ Received
+
+  error  sport.json sport-1  [duplicate-question] the same prompt with the same options is already in the bank as food.json food-1
+- Rabakz bank not built: 1 error(s), 0 warning(s)
++ error  sport.json sport-1  [fact-missing] new original question needs factId
++ Rabakz bank not built: 2 error(s), 0 warning(s)
+
+
+ ❯ content/rabakz/scripts/build.test.ts:207:22
+    205|     const run = runBuild(paths);
+    206|     expect(run.code).toBe(1);
+    207|     expect(run.text).toBe(
+       |                      ^
+    208|       'error  sport.json sport-1  [duplicate-question] the same prompt…
+    209|         'Rabakz bank not built: 1 error(s), 0 warning(s)\n',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  content/rabakz/scripts/build.test.ts > the build command > checks picture files and copies the ones in use
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ content/rabakz/scripts/build.test.ts:299:34
+    297|     );
+    298|     rmSync(paths.pictures, { recursive: true });
+    299|     expect(runBuild(paths).code).toBe(0);
+       |                                  ^
+    300|     expect(unhashed(Object.keys(readAll(paths.out)))).toEqual(['index.…
+    301|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 127 passed (129)
+   Start at  09:52:33
+   Duration  2.65s (transform 133ms, setup 0ms, import 572ms, tests 2.53s, environment 0ms)
+
+
+EXIT CODE: 1

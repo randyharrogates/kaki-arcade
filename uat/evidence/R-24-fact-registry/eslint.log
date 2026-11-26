@@ -1,0 +1,16 @@
+ 9:52  6 users, load averages: 3.00 5.96 9.66
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts-io.ts
+  38:5  error  There is no `cause` attached to the symptom error being thrown  preserve-caught-error
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/src/facts.ts
+   78:7   error  Unexpected control character(s) in regular expression: \x00  no-control-regex
+  169:83  error  Unnecessary optional chain on a non-nullish value            @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/src/validate.ts
+  31:5  error  `import()` type annotations are forbidden  @typescript-eslint/consistent-type-imports
+
+✖ 4 problems (4 errors, 0 warnings)
+
+
+EXIT CODE: 1

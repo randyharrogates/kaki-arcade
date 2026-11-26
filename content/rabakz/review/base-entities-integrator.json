@@ -1,0 +1,35 @@
+{
+  "note": "Integrator review of the live facts:resolve-entities runs, 2026-11-24/25 (D-545, D-546). Every one of the 72 automatic matches was read against its Wikidata description (two wbgetentities calls); six were wrong or unconfirmed and were reverted to kaki: ids; 66 were kept.",
+  "rejected": [
+    {
+      "entity": "kaki:christ-the-redeemer",
+      "rejectedMatch": "wd:Q116373866",
+      "reason": "a bust at the Metropolitan Museum of Art, not the Rio statue"
+    },
+    {
+      "entity": "kaki:clownfish",
+      "rejectedMatch": "wd:Q114353585",
+      "reason": "'Tropical Fish', a fictional Minecraft species"
+    },
+    {
+      "entity": "kaki:uluru",
+      "rejectedMatch": "wd:Q21935946",
+      "reason": "the national park, not the rock"
+    },
+    {
+      "entity": "kaki:william-farquhar",
+      "rejectedMatch": "wd:Q76008302",
+      "reason": "an unrelated Peerage entry, not the Resident of Singapore"
+    },
+    {
+      "entity": "kaki:dick-lee",
+      "rejectedMatch": "wd:Q5273132",
+      "reason": "an American basketball player, not the Singaporean singer-songwriter"
+    },
+    {
+      "entity": "kaki:arab-street",
+      "rejectedMatch": "wd:Q16122151",
+      "reason": "a 'street' item with no location and only an Arabic Wikipedia page; cannot be confirmed as Singapore's Arab Street"
+    }
+  ]
+}

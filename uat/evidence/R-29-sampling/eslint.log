@@ -1,0 +1,30 @@
+19:07  5 users, load averages: 3.23 4.31 12.50
+Command: ['pnpm', 'exec', 'eslint', 'content/rabakz/scripts/facts/sampling.ts', 'content/rabakz/scripts/facts/review-io.ts', 'content/rabakz/scripts/facts/review-cli.ts', 'content/rabakz/scripts/facts/audit.ts', 'content/rabakz/scripts/facts/review.test.ts', 'content/rabakz/scripts/stats.ts']
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/audit.ts
+  53:152  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  54:31   error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  54:58   error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  54:120  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  54:129  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  54:227  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  54:305  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  54:433  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/review.test.ts
+   48:118  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+   91:139  error  Forbidden non-null assertion                          @typescript-eslint/no-non-null-assertion
+  107:110  error  Forbidden non-null assertion                          @typescript-eslint/no-non-null-assertion
+  107:269  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/sampling.ts
+  17:168  error  This assertion is unnecessary since the receiver accepts the original type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+  22:72   error  Invalid type "number" of template literal expression                                          @typescript-eslint/restrict-template-expressions
+  22:101  error  Invalid type "number" of template literal expression                                          @typescript-eslint/restrict-template-expressions
+  22:128  error  Invalid type "number" of template literal expression                                          @typescript-eslint/restrict-template-expressions
+
+✖ 16 problems (16 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+
+
+Exit: 1

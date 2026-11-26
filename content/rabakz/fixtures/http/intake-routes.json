@@ -1,0 +1,22 @@
+{
+  "https://www.roots.gov.sg/r26-synthetic-fixture": {
+    "status": 200,
+    "file": "r26-synthetic.html"
+  },
+  "https://unapproved.example/fixture": {
+    "status": 200,
+    "file": "r26-synthetic.html"
+  },
+  "https://en.wikipedia.org/wiki/Canberra": {
+    "status": 200,
+    "file": "wikipedia-canberra.lead.recorded.html"
+  },
+  "https://www.britannica.com/place/Canberra": {
+    "status": 403,
+    "file": "britannica-canberra.recorded.html"
+  },
+  "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q408&property=P36&format=json": {
+    "status": 200,
+    "file": "wikidata-claims-Q408-P36.recorded.json"
+  }
+}

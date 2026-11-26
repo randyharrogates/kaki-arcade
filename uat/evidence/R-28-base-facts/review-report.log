@@ -1,0 +1,78 @@
+22:28  5 users, load averages: 7.53 8.76 6.35
+{
+  "errors": 0,
+  "warnings": {
+    "before": 35,
+    "after": 36,
+    "afterByCode": {
+      "entity-overuse": 1,
+      "picture": 1,
+      "same-options": 34
+    },
+    "new": [
+      {
+        "rule": "entity-overuse",
+        "severity": "warning",
+        "file": "src/questions",
+        "message": "[\"singapore-places\",\"kaki:sentosa\"] used by 4 questions (cap 3)"
+      }
+    ]
+  },
+  "coverage": {
+    "total": 392,
+    "linked": 327,
+    "unlinked": 65,
+    "byReason": {
+      "singleton-relation": 51,
+      "picture-recognition": 14
+    },
+    "byCategory": {
+      "general-knowledge": {
+        "total": 3,
+        "linked": 2
+      },
+      "geography": {
+        "total": 23,
+        "linked": 23
+      },
+      "history": {
+        "total": 4,
+        "linked": 4
+      },
+      "music": {
+        "total": 9,
+        "linked": 0
+      },
+      "science-and-nature": {
+        "total": 18,
+        "linked": 16
+      },
+      "singapore-arts-and-sport": {
+        "total": 47,
+        "linked": 41
+      },
+      "singapore-food": {
+        "total": 67,
+        "linked": 66
+      },
+      "singapore-history": {
+        "total": 50,
+        "linked": 40
+      },
+      "singapore-life": {
+        "total": 56,
+        "linked": 43
+      },
+      "singapore-nature": {
+        "total": 51,
+        "linked": 37
+      },
+      "singapore-places": {
+        "total": 64,
+        "linked": 55
+      }
+    }
+  }
+}
+
+EXIT_CODE=0

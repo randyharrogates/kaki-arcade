@@ -1,0 +1,4 @@
+19:08  5 users, load averages: 3.17 4.14 11.96
+Command: ['pnpm', 'exec', 'eslint', 'content/rabakz/scripts/facts/sampling.ts', 'content/rabakz/scripts/facts/review-io.ts', 'content/rabakz/scripts/facts/review-cli.ts', 'content/rabakz/scripts/facts/audit.ts', 'content/rabakz/scripts/facts/review.test.ts', 'content/rabakz/scripts/stats.ts']
+
+Exit: 0

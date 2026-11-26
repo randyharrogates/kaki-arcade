@@ -1,0 +1,247 @@
+[
+  {
+    "candidateId": "accepted",
+    "outcome": "accepted",
+    "faults": []
+  },
+  {
+    "candidateId": "repeat",
+    "outcome": "rejected",
+    "faults": [
+      {
+        "check": "exists",
+        "reason": "same fact as geo-0006",
+        "outcome": "rejected"
+      }
+    ]
+  },
+  {
+    "candidateId": "capital-seed",
+    "outcome": "accepted",
+    "faults": []
+  },
+  {
+    "candidateId": "inverse-repeat",
+    "outcome": "rejected",
+    "faults": [
+      {
+        "check": "inverse-exists",
+        "reason": "same fact as geo-0007",
+        "outcome": "rejected"
+      }
+    ]
+  },
+  {
+    "candidateId": "conflict",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "conflict",
+        "reason": "conflicts with fact-000002",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "near-verbatim",
+    "outcome": "rejected",
+    "faults": [
+      {
+        "check": "similar",
+        "reason": "geo-0003: cosine 0.9999999999999005, sameQuestion",
+        "outcome": "rejected"
+      },
+      {
+        "check": "answer-leak",
+        "reason": "sg-nat-0014: cosine 0.7804673905329476, answer-leak",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "answer-leak",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "answer-leak",
+        "reason": "sci-0003: cosine 0.7972197438958014, answer-leak",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "quote-not-found",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "source-quote",
+        "reason": "https://en.wikipedia.org/wiki/Canberra: quote not found",
+        "outcome": "review"
+      },
+      {
+        "check": "source-tier",
+        "reason": "needs tier 1 or two different organisations",
+        "outcome": "review"
+      },
+      {
+        "check": "fact-tier",
+        "reason": "needs one tier 1 source or tier 2 sources on two different organisations, with matching tiers",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "domain-not-listed",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "source-domain",
+        "reason": "https://unapproved.example/fixture",
+        "outcome": "review"
+      },
+      {
+        "check": "source-tier",
+        "reason": "needs tier 1 or two different organisations",
+        "outcome": "review"
+      },
+      {
+        "check": "fact-unsourced",
+        "reason": "needs a quoted approved source, checkedAt, fetchedAt and page sha256",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "single-tier-two",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "source-tier",
+        "reason": "needs tier 1 or two different organisations",
+        "outcome": "review"
+      },
+      {
+        "check": "fact-tier",
+        "reason": "needs one tier 1 source or tier 2 sources on two different organisations, with matching tiers",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "fetch-failure",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "source-fetch",
+        "reason": "https://www.britannica.com/place/Canberra: HTTP fetch failed (non-2xx)",
+        "outcome": "review"
+      },
+      {
+        "check": "fact-unsourced",
+        "reason": "needs a quoted approved source, checkedAt, fetchedAt and page sha256",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "wrong-option",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "conflict",
+        "reason": "conflicts with fact-000002",
+        "outcome": "review"
+      },
+      {
+        "check": "wrong-option",
+        "reason": "Elora is also true",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "wikidata-mismatch",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "wikidata-mismatch",
+        "reason": "current: wd:Q3114; proposed: wd:Q3141",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "missing-verdict",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "verdict",
+        "reason": "entailment: missing",
+        "outcome": "review"
+      },
+      {
+        "check": "verdict",
+        "reason": "distractors: missing",
+        "outcome": "review"
+      },
+      {
+        "check": "verdict",
+        "reason": "blind-solve: missing",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "same-writer",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "verdict",
+        "reason": "entailment: same-model",
+        "outcome": "review"
+      },
+      {
+        "check": "verdict",
+        "reason": "distractors: same-model",
+        "outcome": "review"
+      },
+      {
+        "check": "verdict",
+        "reason": "blind-solve: same-model",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "unsure",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "verdict",
+        "reason": "entailment: unsure",
+        "outcome": "review"
+      },
+      {
+        "check": "verdict",
+        "reason": "distractors: unsure",
+        "outcome": "review"
+      },
+      {
+        "check": "verdict",
+        "reason": "blind-solve: unsure",
+        "outcome": "review"
+      }
+    ]
+  },
+  {
+    "candidateId": "structure",
+    "outcome": "review",
+    "faults": [
+      {
+        "check": "structure",
+        "reason": "prompt: prompt is 3 characters; it needs at least 8",
+        "outcome": "review"
+      }
+    ]
+  }
+]

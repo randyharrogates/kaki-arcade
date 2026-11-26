@@ -1,0 +1,141 @@
+{
+  "counts": {
+    "accepted": 2,
+    "review": 12,
+    "rejected": 3,
+    "already-accepted": 0
+  },
+  "errors": [],
+  "outcomes": [
+    {
+      "candidateId": "accepted",
+      "outcome": "accepted",
+      "reasons": []
+    },
+    {
+      "candidateId": "repeat",
+      "outcome": "rejected",
+      "reasons": [
+        "exists",
+        "fact-repeat"
+      ]
+    },
+    {
+      "candidateId": "capital-seed",
+      "outcome": "accepted",
+      "reasons": []
+    },
+    {
+      "candidateId": "inverse-repeat",
+      "outcome": "rejected",
+      "reasons": [
+        "fact-repeat",
+        "inverse-exists"
+      ]
+    },
+    {
+      "candidateId": "conflict",
+      "outcome": "review",
+      "reasons": [
+        "conflict",
+        "fact-conflict"
+      ]
+    },
+    {
+      "candidateId": "near-verbatim",
+      "outcome": "rejected",
+      "reasons": [
+        "answer-leak",
+        "similar"
+      ]
+    },
+    {
+      "candidateId": "answer-leak",
+      "outcome": "review",
+      "reasons": [
+        "answer-leak"
+      ]
+    },
+    {
+      "candidateId": "quote-not-found",
+      "outcome": "review",
+      "reasons": [
+        "fact-tier",
+        "source-quote",
+        "source-tier"
+      ]
+    },
+    {
+      "candidateId": "domain-not-listed",
+      "outcome": "review",
+      "reasons": [
+        "fact-unsourced",
+        "source-domain",
+        "source-tier"
+      ]
+    },
+    {
+      "candidateId": "single-tier-two",
+      "outcome": "review",
+      "reasons": [
+        "fact-tier",
+        "similar",
+        "source-tier"
+      ]
+    },
+    {
+      "candidateId": "fetch-failure",
+      "outcome": "review",
+      "reasons": [
+        "fact-unsourced",
+        "source-fetch"
+      ]
+    },
+    {
+      "candidateId": "wrong-option",
+      "outcome": "review",
+      "reasons": [
+        "conflict",
+        "fact-conflict",
+        "wrong-option"
+      ]
+    },
+    {
+      "candidateId": "wikidata-mismatch",
+      "outcome": "review",
+      "reasons": [
+        "wikidata-mismatch"
+      ]
+    },
+    {
+      "candidateId": "missing-verdict",
+      "outcome": "review",
+      "reasons": [
+        "verdict"
+      ]
+    },
+    {
+      "candidateId": "same-writer",
+      "outcome": "review",
+      "reasons": [
+        "similar",
+        "verdict"
+      ]
+    },
+    {
+      "candidateId": "unsure",
+      "outcome": "review",
+      "reasons": [
+        "similar",
+        "verdict"
+      ]
+    },
+    {
+      "candidateId": "structure",
+      "outcome": "review",
+      "reasons": [
+        "structure"
+      ]
+    }
+  ]
+}

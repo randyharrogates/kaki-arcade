@@ -1,0 +1,10 @@
+17:58  5 users, load averages: 7.21 7.05 7.83
+COMMAND: ['pnpm', 'exec', 'eslint', 'content/rabakz/scripts/facts/thresholds.ts', 'content/rabakz/scripts/facts/similarity.ts', 'content/rabakz/scripts/facts/embeddings.ts', 'content/rabakz/scripts/facts/embeddings.test.ts', 'content/rabakz/scripts/facts/resolve.ts', 'content/rabakz/scripts/facts/resolve.test.ts', 'content/rabakz/scripts/facts/calibrate.ts', 'content/rabakz/scripts/facts/cli.test.ts', 'content/rabakz/scripts/facts.ts']
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/facts/resolve.ts
+  31:79  error  Unsafe usage of ThrowStatement  no-unsafe-finally
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+EXIT CODE: 1

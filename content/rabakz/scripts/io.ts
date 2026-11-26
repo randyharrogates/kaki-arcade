@@ -1,6 +1,7 @@
 // The file-system half of the build: reads the sources, the blocklist and the picture folder,
 // runs the pure builder, and writes the generated folder.
 
+import { readFacts } from './facts-io';
 import { createHash } from 'node:crypto';
 import {
   closeSync,
@@ -30,6 +31,7 @@ import {
 } from '../src/tools';
 
 export interface Paths {
+  readonly facts: string;
   /** Folder of `<category>.json` source files. */
   readonly sources: string;
   /** Folder of picture files. May be absent. */
@@ -46,6 +48,7 @@ const PICTURES_FOLDER = 'pictures';
 export function packagePaths(root: string = resolve(import.meta.dirname, '..')): Paths {
   return {
     sources: join(root, 'src', 'questions'),
+    facts: join(root, 'facts'),
     pictures: join(root, PICTURES_FOLDER),
     blocklist: join(root, 'blocklist.txt'),
     out: join(root, 'generated'),
@@ -57,11 +60,11 @@ export interface Arguments {
   readonly strict: boolean;
 }
 
-const PATH_OPTIONS = ['--out', '--sources', '--pictures', '--blocklist'] as const;
+const PATH_OPTIONS = ['--out', '--sources', '--pictures', '--blocklist', '--facts'] as const;
 
 /**
  * Reads the command line of the build. Each of `--out`, `--sources`, `--pictures` and
- * `--blocklist` takes a path; `--strict` takes none. Returns a message instead when an option
+ * `--blocklist` and `--facts` take a path; `--strict` takes none. Returns a message instead when an option
  * is unknown or has no value, so a slip never turns into a path.
  */
 export function parseArguments(args: readonly string[], base: Paths): Arguments | string {
@@ -120,7 +123,7 @@ export function readInput(paths: Paths): BuildInput {
   const blocklist = parseBlocklist(
     existsSync(paths.blocklist) ? readFileSync(paths.blocklist, 'utf8') : '',
   );
-  return { files, blocklist, pictures, hash: sha256 };
+  return { files, blocklist, pictures, hash: sha256, facts: readFacts(paths.facts) };
 }
 
 /** Validates and builds in memory. Nothing is written. */
@@ -249,7 +252,9 @@ export interface RunResult {
 export function runBuild(paths: Paths, options: { readonly strict?: boolean } = {}): RunResult {
   let result: BuildResult;
   try {
-    result = buildFromDisk(paths);
+    const input = readInput(paths);
+    if (realpathSync(paths.facts) === realpathSync(packagePaths().facts) && input.facts.manifest.count !== 2734) throw new Error('real bank base manifest count must be 2,734');
+    result = buildBank(input);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     return { code: 1, text: `Rabakz bank not built: ${reason}\n` };
@@ -286,7 +291,7 @@ export function runBuildCommand(args: readonly string[], base: Paths = packagePa
   if (typeof parsed === 'string') {
     return {
       code: 1,
-      text: `Rabakz bank not built: ${parsed}\nUsage: build [--strict] [--out <folder>] [--sources <folder>] [--pictures <folder>] [--blocklist <file>]\n`,
+      text: `Rabakz bank not built: ${parsed}\nUsage: build [--strict] [--out <folder>] [--sources <folder>] [--pictures <folder>] [--blocklist <file>] [--facts <folder>]\n`,
     };
   }
   return runBuild(parsed.paths, { strict: parsed.strict });

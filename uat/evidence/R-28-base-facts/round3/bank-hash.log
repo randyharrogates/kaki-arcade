@@ -1,0 +1,5 @@
+Command: cd /tmp/claude-502-r24/r28-round3-final-20261124 && find . -type f | sort | xargs shasum -a 256 | shasum -a 256
+Starting uptime: 22:52  5 users, load averages: 5.93 7.80 7.00
+49ded74f93c6e20cdad83951ed8756046bcbb6e7b08add5c378923bcdde215dc  -
+Exit: 0
+Matches required baseline: yes

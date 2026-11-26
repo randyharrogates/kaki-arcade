@@ -1,0 +1,6 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/src/build.ts
+  182:7  error  Unnecessary conditional, value is always falsy  @typescript-eslint/no-unnecessary-condition
+
+✖ 1 problem (1 error, 0 warnings)
+

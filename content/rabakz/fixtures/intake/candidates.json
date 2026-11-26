@@ -1,0 +1,864 @@
+[
+  {
+    "candidateId": "accepted",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue houses the amber seed exhibit?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:amber-seed",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:amber-seed",
+        "label": "Amber seed exhibit",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "repeat",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which location is listed for catalogue entry AX-17?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:amber-seed",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "capital-seed",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "What place is indexed under catalogue code BR-93?",
+      "options": [
+        "Elora",
+        "Minton",
+        "Riverton",
+        "Solton"
+      ],
+      "answer": "Elora",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:arven",
+      "p": "capital",
+      "o": {
+        "entity": "kaki:elora"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:arven",
+        "label": "Arven Republic",
+        "aliases": [],
+        "type": "country"
+      },
+      {
+        "id": "kaki:elora",
+        "label": "Elora",
+        "aliases": [],
+        "type": "city"
+      },
+      {
+        "id": "kaki:minton",
+        "label": "Minton",
+        "aliases": [
+          "Mintown"
+        ],
+        "type": "city"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "inverse-repeat",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which collection uses the internal catalogue code AX-17?",
+      "options": [
+        "Arven Republic",
+        "Boreal Republic",
+        "Coastal Republic",
+        "Delta Republic"
+      ],
+      "answer": "Arven Republic",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:elora",
+      "p": "capital-of",
+      "o": {
+        "entity": "kaki:arven"
+      }
+    },
+    "entities": [],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "conflict",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which town is the seat of the fictional Arven Republic?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:arven",
+      "p": "capital",
+      "o": {
+        "entity": "kaki:minton"
+      }
+    },
+    "entities": [],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "near-verbatim",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "What is the highest natural point in Singapore?",
+      "options": [
+        "Bukit Timah Hill",
+        "Mount Faber",
+        "Bukit Batok Hill",
+        "Fort Canning Hill"
+      ],
+      "answer": "Bukit Timah Hill",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:near-verbatim",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:near-verbatim",
+        "label": "Fixture near-verbatim",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "answer-leak",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "The Latin word aurum gave which metal its symbol Au?",
+      "options": [
+        "Gold",
+        "Silver",
+        "Copper",
+        "Iron"
+      ],
+      "answer": "Gold",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:answer-leak",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:answer-leak",
+        "label": "Fixture answer-leak",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "quote-not-found",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue has the copper shell exhibit?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:quote-not-found",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:quote-not-found",
+        "label": "Fixture quote-not-found",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Canberra",
+        "quote": "Canberra is the capital city of Australia"
+      }
+    ]
+  },
+  {
+    "candidateId": "domain-not-listed",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue stores the silver leaf archive?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:domain-not-listed",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:domain-not-listed",
+        "label": "Fixture domain-not-listed",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://unapproved.example/fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "single-tier-two",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue displays the glass fern collection?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:single-tier-two",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:single-tier-two",
+        "label": "Fixture single-tier-two",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Canberra",
+        "quote": "is the capital city of Australia and the largest population centre in the Australian Capital Territory"
+      }
+    ]
+  },
+  {
+    "candidateId": "fetch-failure",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue holds the cedar bark collection?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:fetch-failure",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:fetch-failure",
+        "label": "Fixture fetch-failure",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.britannica.com/place/Canberra",
+        "quote": "Canberra, federal capital of Australia."
+      }
+    ]
+  },
+  {
+    "candidateId": "wrong-option",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue stores the dusk stone collection?",
+      "options": [
+        "Minton",
+        "Elora",
+        "Riverton",
+        "Solton"
+      ],
+      "answer": "Minton",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:arven",
+      "p": "capital",
+      "o": {
+        "entity": "kaki:minton"
+      }
+    },
+    "entities": [],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "wikidata-mismatch",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which city currently serves as the Australian capital?",
+      "options": [
+        "Melbourne",
+        "Sydney",
+        "Perth",
+        "Darwin"
+      ],
+      "answer": "Melbourne",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "wd:Q408",
+      "p": "capital",
+      "o": {
+        "entity": "wd:Q3141"
+      }
+    },
+    "entities": [
+      {
+        "id": "wd:Q408",
+        "label": "Australia",
+        "aliases": [],
+        "type": "country"
+      },
+      {
+        "id": "wd:Q3141",
+        "label": "Melbourne",
+        "aliases": [],
+        "type": "city"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "missing-verdict",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which dial controls the violet machine's airflow?",
+      "options": [
+        "North dial",
+        "South dial",
+        "East dial",
+        "West dial"
+      ],
+      "answer": "North dial",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:missing-verdict",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:missing-verdict",
+        "label": "Fixture missing-verdict",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "same-writer",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue displays the violet leaf collection?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:same-writer",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:same-writer",
+        "label": "Fixture same-writer",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "unsure",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Which venue displays the ivory shell collection?",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:unsure",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:unsure",
+        "label": "Fixture unsure",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  },
+  {
+    "candidateId": "structure",
+    "question": {
+      "category": "geography",
+      "type": "multiple-choice",
+      "prompt": "Bad",
+      "options": [
+        "Orchid Gallery",
+        "Maple Gallery",
+        "Cedar Gallery",
+        "Birch Gallery"
+      ],
+      "answer": "Orchid Gallery",
+      "region": "general",
+      "difficulty": "easy",
+      "source": {
+        "kind": "original",
+        "note": "Synthetic intake fixture, never a real bank addition."
+      }
+    },
+    "authoring": {
+      "batch": "r26-fixture",
+      "writer": "fixture-writer"
+    },
+    "fact": {
+      "s": "kaki:structure",
+      "p": "located-in",
+      "o": {
+        "entity": "kaki:orchid-gallery"
+      }
+    },
+    "entities": [
+      {
+        "id": "kaki:structure",
+        "label": "Fixture structure",
+        "aliases": [],
+        "type": "work"
+      },
+      {
+        "id": "kaki:orchid-gallery",
+        "label": "Orchid Gallery",
+        "aliases": [
+          "Orchid Hall"
+        ],
+        "type": "place"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://www.roots.gov.sg/r26-synthetic-fixture",
+        "quote": "The amber seed exhibit is housed in Orchid Gallery."
+      }
+    ]
+  }
+]

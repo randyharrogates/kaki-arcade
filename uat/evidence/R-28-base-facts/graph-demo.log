@@ -1,0 +1,38 @@
+## check-fact Singapore independence-date 1965
+$ node --import ./scripts/register.ts scripts/facts.ts check-fact -- Singapore independence-date 1965
+Unknown relation: independence-date
+[ELIFECYCLE] Command failed with exit code 1.
+
+## check-fact East-West Line colour Green
+$ node --import ./scripts/register.ts scripts/facts.ts check-fact -- 'East-West Line' colour Green
+status	exists
+facts	["base-sg-life-0006"]
+questions	["sg-life-0006"]
+
+## check-fact East-West Line colour Red (conflict expected)
+$ node --import ./scripts/register.ts scripts/facts.ts check-fact -- 'East-West Line' colour Red
+status	new
+facts	[]
+questions	[]
+
+## similar: reworded sg-life-0006
+$ node --import ./scripts/register.ts scripts/facts.ts similar -- 'On the MRT map, which colour marks the East-West Line?' --answer Green --option Green --option Red --option Blue --option Yellow --k 3
+id	cosine	overlap	signals	verdict
+sg-life-0006	0.972	0.8571428571428571	sameQuestion	reject
+sg-life-0027	0.871	0.625	-	review
+otdb-4f7c5caf2481	0.580	0.3	-	ok
+## check-fact Singapore independence-date 1965 (relation restored, D-522; base fact uses occurred-in-year)
+$ node --import ./scripts/register.ts scripts/facts.ts check-fact -- Singapore independence-date 1965
+status	new
+facts	[]
+questions	[]
+## check-fact Independence of Singapore occurred-in-year 1965
+$ node --import ./scripts/register.ts scripts/facts.ts check-fact -- 'Independence of Singapore' occurred-in-year 1965
+status	exists
+facts	["base-his-0001"]
+questions	["his-0001"]
+## check-fact Independence of Singapore occurred-in-year 1963 (conflict expected)
+$ node --import ./scripts/register.ts scripts/facts.ts check-fact -- 'Independence of Singapore' occurred-in-year 1963
+status	conflict
+facts	["base-his-0001"]
+questions	["his-0001"]

@@ -1,0 +1,2 @@
+Shared checks: ../../.r29-logs/round2/ (tests.log, tsc-build.log, tsc.log, eslint.log, real-build.log, bank-hash.log).
+Security coverage: source-page.test.ts, intake.test.ts, review.test.ts.

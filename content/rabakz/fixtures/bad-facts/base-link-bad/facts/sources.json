@@ -1,0 +1,88 @@
+[
+  {
+    "domain": "wikidata.org",
+    "tier": 1,
+    "org": "wikidata.org"
+  },
+  {
+    "domain": "britannica.com",
+    "tier": 1,
+    "org": "britannica.com"
+  },
+  {
+    "domain": "nlb.gov.sg",
+    "tier": 1,
+    "pathPrefix": "/main/article-detail",
+    "org": "nlb"
+  },
+  {
+    "domain": "biblioasia.nlb.gov.sg",
+    "tier": 1,
+    "org": "nlb"
+  },
+  {
+    "domain": "roots.gov.sg",
+    "tier": 1,
+    "org": "roots.gov.sg"
+  },
+  {
+    "domain": "*.gov.sg",
+    "tier": 1,
+    "org": "*.gov.sg"
+  },
+  {
+    "domain": "fifa.com",
+    "tier": 1,
+    "org": "fifa.com"
+  },
+  {
+    "domain": "wikipedia.org",
+    "tier": 2,
+    "org": "wikipedia.org"
+  },
+  {
+    "domain": "channelnewsasia.com",
+    "tier": 2,
+    "org": "channelnewsasia.com"
+  },
+  {
+    "domain": "straitstimes.com",
+    "tier": 2,
+    "org": "straitstimes.com"
+  },
+  {
+    "domain": "bbc.com",
+    "tier": 2,
+    "org": "bbc"
+  },
+  {
+    "domain": "bbc.co.uk",
+    "tier": 2,
+    "org": "bbc"
+  },
+  {
+    "domain": "reuters.com",
+    "tier": 2,
+    "org": "reuters.com"
+  },
+  {
+    "domain": "nus.edu.sg",
+    "tier": 2,
+    "org": "nus.edu.sg"
+  },
+  {
+    "domain": "ntu.edu.sg",
+    "tier": 2,
+    "org": "ntu.edu.sg"
+  },
+  {
+    "domain": "ox.ac.uk",
+    "tier": 2,
+    "org": "ox.ac.uk"
+  },
+  {
+    "domain": "cam.ac.uk",
+    "tier": 2,
+    "org": "cam.ac.uk"
+  }
+]

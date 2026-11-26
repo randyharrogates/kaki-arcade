@@ -2902,3 +2902,146 @@ B's clearance is thin but above zero, and the geometry test holds it in both cam
 - one bot picker line wraps;
 - a bot's number changes after a late watcher takes its seat;
 - strip 113's trolley does not visibly move (an evidence gap).
+
+**Renumbering note · 2026-11-26 · Claude, integrator (merge of issue/R-24-fact-graph)** — The Rabakz fact-graph branch (R-24 to R-30) logged its decisions as D-500 to D-524 on 24 Nov, while main later logged different decisions as D-500 to D-511. At the merge, the branch's entries and every reference to them in its files were renumbered by +25, to **D-525 to D-549** (old D-5NN → D-5(NN+25)). Evidence logs under uat/evidence and the branch's commit messages keep the old numbers as recorded.
+
+**D-525 · 2026-11-24 · Randy, in chat (rule 1)** (RZ-027, RZ-028, RZ-029, RZ-036; OQ-075) — Randy approved the plan's §3 wording for RZ-027 to RZ-029 and added two things. (1) A new rule, RZ-036: no question in the base bank (2,734 at `0e852d47`, OTDB and in-house) is ever removed by any tool; a wrong one keeps its id and may be corrected only with his approval, logged here (options: frozen with no edits, no removal by tools only, keep-and-allow-fixes; he chose keep-and-allow-fixes). (2) The base bank is trusted as already checked: RZ-027 is amended to apply to questions added after 2026-11-23 (options: full sourced back-fill, light facts only, no facts for the base; he chose light facts, D-527). OQ-075 closed.
+
+**D-526 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (RZ-027, RZ-028, RZ-029) — The decisions P1 to P8 of `docs/plans/rabakz-fact-graph.md` §2 are adopted as written: a fact graph (P1) kept as committed JSONL and JSON files loaded in memory, with no database server and no SQLite (P2; Randy confirmed this over a graph database server in chat); graph and similarity repeat checks, both required (P3); local embeddings with `@huggingface/transformers` and `Xenova/all-MiniLM-L6-v2`, added in R-25 with the lockfile change made by the integrator (P4); a CLI in `content/rabakz/scripts/` (P5); no LLM called from code, judgements recorded as verdict files (P6); a verifier model different from the writer (P7); the build stays deterministic and offline (P8).
+
+**D-527 · 2026-11-24 · Claude, integrator (D-345; from Randy's D-525 choices)** (RZ-027, RZ-028, RZ-036) — How the trusted base fits the build checks. "Base" is defined by a committed manifest (`content/rabakz/facts/base-manifest.json`) of the 2,734 ids at `0e852d47` (no question file changed between `0e852d47` and branch start `5b6e0101`), pinned by count and hash in a test, never by a self-declared flag. A fact is a base fact only when every question that points at it is in the manifest; a base fact may have no sources and is exempt from `fact-unsourced`, `fact-tier` and `fact-volatile`. `fact-missing` is an error only for an in-house question outside the manifest. `fact-repeat` and `fact-conflict` between two base questions are warnings, listed for Randy, because an error would force a removal RZ-036 forbids; they stay errors whenever a post-base question is involved. A base question that needs a relation used by no other question is left without a fact (warning only). R-28 is reduced from a sourced back-fill to these light facts. Options: errors everywhere (breaks RZ-036), a per-fact `base: true` flag (self-declared, can be abused by a new question), the manifest (chosen).
+
+**D-528 · 2026-11-24 · Randy, in chat** (RZ-027 to RZ-036; R-24 to R-30) — The fact-graph work is built only in one git worktree (`kaki-arcade-wt/R-24`, branch `issue/R-24-fact-graph`), with R-24 to R-30 stacked on that branch and the spec and tracker edits committed there, not on main. Nothing is merged to main until Randy has checked it; nothing is pushed (D-033). Track R's Story R3 coordinates with the controller and Wok Kaki session: D-525 upwards is this work's decision range.
+
+**D-529 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (RZ-028; R-28) — Base light facts resolve their entities to Wikidata ids (`wd:<QID>`) where an item exists, by a read-only search of Wikidata at authoring time, and fall back to `kaki:<slug>`. Otherwise a base fact on `kaki:canberra` and a later candidate resolved to `wd:Q3114` would be different nodes, and the graph would miss the very repeats it is there to catch. Intake also canonicalises a candidate's entities through labels and aliases before the graph lookup. Options: offline `kaki:` slugs only (misses repeats), Wikidata resolution (free, polite, authoring time only, chosen). The build never touches the network (P8).
+
+**D-530 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (RZ-029, RZ-036) — On this branch no new question enters the bank: the generated bank must stay byte-identical to the baseline built at branch start (hash recorded in the R-24 slice note) after every issue. The intake, sampling and bound pipeline is proved on fixtures and one `--dry-run` batch, saved as evidence. The first real batch waits for Randy's seeded sample (RZ-029).
+
+**D-531 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (RZ-027; R-24 review) — A question outside the base manifest may declare `source.kind: "dataset"` only when its dataset is on an approved list kept in `content/rabakz/facts/datasets.json` (today the Open Trivia Database, with the `otdb-` id prefix). Otherwise a new in-house question could escape `fact-missing` by calling itself a dataset question, the same weakness D-527 rejected for a self-declared base flag. Options: trust `source.kind` (open hole), an approved-dataset list (chosen). Adding a dataset is a reviewed edit to that file.
+
+**D-532 · 2026-11-24 · Claude, integrator (D-345 standing rule)** (RZ-028; R-24 review) — A fact's value object is compared by its normalised value, not its kind, for repeats and conflicts, and a new error code `fact-object-type` rejects an object whose entity type or value kind does not match the relation's `objectType`. `fact-conflict` is checked in both directions through `inverse`, so "Sydney is the capital of Australia" conflicts with "Australia's capital is Canberra". Tier-2 independence counts organisations, not domains (`org` key in `sources.json`). Base facts are exempt from `fact-unsourced`, `fact-tier` and `fact-volatile` entirely, as D-527 says; R-28 light facts carry no sources.
+
+**D-533 · 2026-11-24 · Claude, integrator (D-345; dependency line for P4, D-526)** (RZ-028; R-25) — Added `@huggingface/transformers` 4.3.2 (released 2026-10-27) as a devDependency of `@kaki/content-rabakz` for local sentence embeddings with `Xenova/all-MiniLM-L6-v2` (384 dimensions; the model, about 87 MB with its variants, is cached in the git-ignored `content/rabakz/.facts-cache/models/`). It brings 34 packages, including `onnxruntime-node` (113 MB, its macOS arm64 binary ships inside the package) and `sharp`. Its install scripts are refused in `pnpm-workspace.yaml` `allowBuilds` (`onnxruntime-node: false`, `protobufjs: false`): onnxruntime's script only fetches Linux CUDA builds, and protobufjs's is a version notice. Tooling only: nothing in the game, host, controller or build path imports it. Smoke test: "capital of Australia" against its reverse scored 0.942, against an unrelated question 0.017. Options: a paid embeddings API (rule 9, money), no embeddings (misses rewording, P3), local model (chosen).
+
+**D-534 · 2026-11-24 · Claude, integrator (D-345; plan §5.3 calibration)** (RZ-028; R-25) — The similarity thresholds are recalibrated on the real model over all 3,736,011 pairs of the 2,734-question base bank (`uat/evidence/R-25-search-cli/calibration-real-minilm.json`): 88 pairs score 0.75 or more, 35 score 0.80 or more, 3 score 0.90 or more. Read by the integrator, the top pairs show MiniLM measures topic, not fact. All three pairs above 0.90 test different facts: "smallest country" / "Vatican City … enclosed by", "Ingress" / "Niantic", "who painted Starry Night" / "which movement". The base bank's real repeats are reversed questions in the 0.80 to 0.85 band, mixed with ordinary same-topic pairs: Raffles landed 1819 / who set up a post in 1819 (0.851), Rhodesia both ways (0.818), Au / gold (0.796). The plan's 0.90 auto-reject would refuse new questions on a different fact. Only one sameQuestion-flagged pair is left in the bank, because the OTDB import dropped the rest, so that check cannot calibrate the threshold. Chosen:
+- **Reject** only at cosine 0.95 or more, a near-verbatim rewrite. Nothing in the base reaches it.
+- **Review** at 0.80 or more, or when the word-overlap check flags the pair.
+- **A new check, `answer-leak`**, also sends a pair to review when one question's normalised answer appears in the other's prompt (whole words, at least 3 characters). It catches all three reversed repeats above and the Vatican giveaway.
+The graph's check-fact (D-529) remains the exact catch for reversed facts. Base-against-base pairs are never acted on (RZ-036). Options: the plan's 0.90/0.80 (refuses distinct facts), cosine only at any threshold (cannot separate the reversed repeats from same-topic pairs), the bands above plus answer-leak (chosen). Recalibrate when the bank doubles.
+
+**D-535 · 2026-11-24 · Claude, integrator (D-345; R-25 review, amends D-534)** (RZ-028; R-25) — On its own, answer-leak fires far too often: 1,307 of the 2,734 base prompts contain another question's answer of 3 or more characters ("country" in 113 prompts, "year" in 104, "two" in 23). It therefore counts only when the pair's cosine is at least 0.70. The three reversed repeats it exists for score 0.796, 0.818 and 0.851, and the Vatican giveaway scores 0.907, so all of them are kept. The calibration report counts answer-leak pairs by cosine band so the floor can be rechecked. Options: a stop-word list (needs upkeep, still noisy for numbers and names), a cosine floor (chosen), dropping answer-leak (misses Au / gold at 0.796, below review). Also logged from R-25's slice note:
+- carry-over A: relations may declare `valueKind` (year, number, text) in place of an entity `objectType`;
+- carry-over B: a parent map in `types.json` (city and country are places);
+- carry-over C: Map lookups;
+- `register.ts` rewrites `.ts` specifiers only for `.ts` callers;
+- `similar` takes an explicit `--answer` and repeatable `--option`, and returns `{verdict, matches}`, with the verdict the worst over the whole bank;
+- rate-limit state is kept in `content/rabakz/.facts-cache/ratelimit/` under a `wx` lock.
+
+**D-536 · 2026-11-24 · Claude, integrator (D-345; corrects D-535)** (RZ-028; R-25) — D-535's note on carry-over B misdescribed what R-25 built. There is no parent map in `types.json`; a relation's `objectType` may be one type or a list of types (`located-in` accepts `place`, `city` and `country`), as the R-25 slice note and README say. The code is right and D-535's wording is wrong. Options: change the code to a parent map (no gain; lists are explicit per relation), or correct the log (chosen).
+
+**D-537 · 2026-11-24 · Claude, integrator (D-345; R-26 review)** (RZ-027, RZ-028, RZ-029, RZ-036; R-26) — How intake settles what the R-26 review raised:
+- **Verdicts** live in `content/rabakz/facts/verdicts/<batch>.jsonl`, as plan §4 places everything under `facts/`. Intake keys them by the candidate's `candidateId`, because a question's id does not exist until it is accepted. `explain` matches either the question id or `authoring.candidateId` within the fact's batch. This amends plan §4.6.
+- **New ids** continue the category's own prefix, never `pic-` (pictures share one sequence across the bank). A category with no in-house ids takes the prefix in `facts/id-prefixes.json`, and every new id is checked against every id in the bank and the base manifest.
+- **Within a batch,** a candidate is compared for similarity with the bank and with the candidates accepted earlier in the same run, not with rejected ones.
+- **An explicit entity id is never replaced by a different entity** that shares its label. Different explicit ids with the same label are an `entity` fault for a person to settle (Georgia the country, Georgia the US state).
+- **Writes go entities, then facts, then questions,** so an interrupted run cannot leave a question pointing at no fact.
+- **A source whose domain is not approved is never fetched.**
+- **A preflight build error is charged to its own candidate,** and the rest are preflighted again.
+- **A verdict line for an unknown candidate stops the whole batch's acceptance,** because it means the verifier and the candidates file disagree; reasons are given separately (missing, fail, unsure, same model).
+- **A dry run shares the real rate limiter** (its timestamps are not bank data) and writes nothing else but fetched pages.
+- **`--today` defaults to the date in Asia/Singapore.**
+- **`facts:intake` has its own entry point** beside `scripts/facts.ts`.
+
+**D-538 · 2026-11-24 · Claude, integrator (D-345; R-26 re-review, extends D-537)** (RZ-027, RZ-028, RZ-029; R-26, R-27) — Text extraction for quote matching:
+- **Block-level and break tags** (p, div, br, hr, li, ul, ol, tr, td, th, table, h1–h6, section, article, header, footer, blockquote, dd, dt) become a space.
+- **Inline tags** (a, b, i, em, strong, span, sup, sub, abbr, small, code and any other inline tag) are removed with nothing in their place.
+Turning every tag into a space broke whole sentences on real Wikipedia pages: "…Capital Territory." came out as "Territory .", and "Canberra's" as "Canberra 's".
+
+Settled at the same time:
+- `explain` falls back to verdict rows keyed by the question id when a fact names no batch.
+- A candidate removed at preflight makes the rest of the batch be re-evaluated without it.
+- Errors charged to a candidate do not make the run exit 1.
+- An unapproved source gets only `source-domain`.
+- Under D-537's same-label rule, a candidate that names `kaki:canberra` while the bank holds `wd:Q3114` "Canberra" goes to review. Writers therefore resolve every entity with `facts:resolve` before writing a candidate, and the R-27 runbook says so.
+
+**D-539 · 2026-11-24 · Claude, integrator (D-345)** (RZ-029; R-27) — Every authoring batch runs in its own git worktree and branch (`batch/<batch-id>`), made from main. Intake writes the accepted questions on that branch. The branch merges to main only after Randy has marked the seeded sample (at least 30, or every accepted question if fewer) and the acceptance rule passes: no wrong answer in the sample. If any is wrong, the branch is not merged; the batch goes back for checking and is re-run. Batch questions are therefore never removed from main, and RZ-036's base bank is never at risk. Options: intake straight on main and remove a failed batch afterwards (removal from main, and it mixes with other work), a staging file outside src/questions (a second path for the build to understand), one branch per batch (chosen).
+
+**D-540 · 2026-11-24 · Claude, integrator (D-345; R-29/R-30 review)** (RZ-029; R-29, R-30) — The batch acceptance rule, made exact:
+- **The bound and the decision come from the seeded sample sheet only** (`review/<batch>.sample.json`). Exactly one recorded `human-review` verdict per sheet row counts. Other human-review lines (for example, on review-queue candidates) are ignored.
+- **`unsure` counts as wrong** (plan §4.6).
+- **The batch passes** when nothing sampled is wrong and either at least 30 were sampled, or the sample is a census of every accepted question (fewer than 30 accepted, all of them read). A census reports "census: all n read, none wrong" in place of the bound. This is D-539's rule, and the code follows it.
+- **Integrity:**
+  - the batch's current accepted count must equal the sheet's, or `bound` refuses;
+  - a batch with no accepted questions is refused;
+  - the sample order uses code-point sorting, so the same seed draws the same questions on any machine;
+  - sheets compare only the question, fact, sources and verdicts, not graph neighbours.
+- **The reviewer name** is trimmed and must be a plain name. It may not equal the batch's writer or any model already in that batch's verdict file, so an agent cannot mark its own sheet.
+- **Audit `--refetch`** fetches only approved domains. Like intake, it never follows a redirect off the approved list (shared fix with R-26 round 4).
+- **A real audit output goes in `content/rabakz/review/`**; development and evidence runs go in `uat/evidence/`.
+
+**D-541 · 2026-11-24 · Claude, integrator (D-345; RZ-036)** (RZ-028, RZ-036; R-28) — Base light facts are linked to their questions through `content/rabakz/facts/base-links.json` (`{questionId: factId}`). Nothing is written into the base question files, which stay byte-for-byte as they were at `0e852d47`. Rules:
+- only ids in the base manifest may appear in the file;
+- a question may not have both a link and a `factId`;
+- the build treats a link exactly like a `factId` for the repeat, conflict, variant and type checks, with D-527's base exemptions.
+Options: write `factId` into the base files (an edit to files RZ-036 protects, though it does not change the built bank), or a separate link file (chosen). Picture questions ("Which food is shown?") test recognising an image, not a fact; they are linked only when the picture names a fact-shaped thing (a dish, a species, a place) as `depicts`-style knowledge, otherwise left unlinked (a warning only, D-527).
+
+**D-542 · 2026-11-24 · Claude, integrator (D-345; amends D-540's wording)** (RZ-029; R-29) — The reviewer name may not equal the batch's writer or any model that gave a machine verdict in that batch (entailment, corroboration, distractors, blind-solve). Earlier `human-review` lines are not machine verdicts, so Randy can record review-queue verdicts and the sample under his own name. Recording a sample row is refused only when that same sheet row was already recorded (matched through `sampleQuestion`); a human-review line written earlier on the same candidate for the review queue does not block it. Every fetch the tools make (source pages, Wikidata claims, Wikidata search) uses `redirect: 'manual'`. Wikidata endpoints follow no redirect at all: a 3xx is a fault.
+
+**D-543 · 2026-11-24 · Claude, integrator (D-345; R-28 round 1 read)** (RZ-028; R-28) — Light facts must use real-world nodes. In R-28 round 1, 287 of the 327 facts had a subject made up for that one question ("Stamford Raffles landing in Singapore", "East-West Line map colour", "Second Link Singapore end"), and 472 of the 507 entities were used once. Such nodes never meet a later candidate's resolved entities, so the graph check cannot catch a repeat. Rules:
+- **Subject and object are things that exist on their own:** a person, place, dish, species, organisation, line, building, work, named event, or a year or number value.
+- **The meaning goes in the relation.** "East-West Line | colour | Green", "Ang Peng Siong | sport | Swimming", "Second Link | connects-to | Tuas".
+- **A named event may be a node** when it has its own name (for example "Founding of modern Singapore").
+- **A question that cannot be put as one such triple stays unlinked,** with the reason (D-527).
+- **Picture questions keep `depicts` from a photograph node** (D-541); that records the object's use for caps and coverage only.
+Options: accept round 1 (graph useless against the base), n-ary facts with qualifiers (a schema change for little gain at this size), real nodes with a meaning-bearing relation (chosen).
+
+**D-544 · 2026-11-24 · Claude, integrator (D-345; R-28 code review)** (RZ-028; R-28) — `facts:resolve-entities` rules:
+- **Searches** ask for up to 50 results. A truncated result (`search-continue`) goes to review.
+- **The rule** is "exactly one exact label or alias match whose description fits the entity's type", so Canberra resolves to Q3114 (the capital), and an electoral division or an aircraft of the same name does not block it.
+- **Never accepted, for any type:** a description naming a Wikimedia meta item (disambiguation page, list, category, template, family name, given name). Type `other` always goes to review.
+- **Merges:** a replacement that lands on a QID already used by another entity, or by another replacement, is a merge. It goes to review and is never applied silently.
+- **The rewritten registry is checked with the build's fact validation before it is written.** Any new error or self-loop refuses the write.
+- **The rewrite touches entity ids only.** Fact ids and links never change, and question files are never written.
+- **A run that changes nothing writes nothing.** A run whose every fetch failed exits non-zero.
+Options for the match rule: "unique exact, then type" (D-529's own Canberra example never resolves), or "unique exact that fits the type" (chosen).
+
+**D-545 · 2026-11-24 · Claude, integrator (D-345; R-28 live resolve)** (RZ-028; R-28) — Results of the live `facts:resolve-entities` runs:
+- **Back-off fix.** Wikidata answered 429 (too many requests) to most calls at 1 request a second. The integrator added back-off at merge (`resolve.ts`): it honours Retry-After, otherwise waits 5, 10 and 15 s, and gives up after four attempts. Two new tests cover it.
+- **What resolved.** Two runs resolved 72 of the 414 base entities to Wikidata ids. The integrator read every replacement against its Wikidata description and found four wrong matches:
+  - Christ the Redeemer, matched to a bust in the Met;
+  - Clownfish, matched to a fictional Minecraft species;
+  - Uluru, matched to the national park;
+  - William Farquhar, matched to an unrelated peerage entry.
+  These four were reverted to `kaki:` ids, as recorded in `review/base-entities-integrator.json`, which leaves 68 accepted.
+- **Left for a person.** 342 entities stay `kaki:` and are listed in `review/base-entities.json`: 240 ambiguous or unmatched, 59 truncated searches, 43 malformed or rate-limited responses.
+- **Conclusion.** The type check alone is not enough. Every future resolve run's replacements are read by a person before commit, as was done here. Options: accept the tool's output (four wrong nodes out of 72), stricter keyword rules per type (still brittle), a human read of each run (chosen).
+- **Not needed for correctness.** Because intake reuses entities through labels and aliases, a `kaki:` node still meets a later candidate that uses the same name. The remaining entities can be resolved in later batches.
+
+**D-546 · 2026-11-25 · Claude, integrator (corrects D-545)** (RZ-028; R-28) — D-545 claimed every replacement had been read against its Wikidata description, but only 10 of 72 had been fetched at that point. All 72 have now been fetched and read. Two more were wrong or could not be confirmed and were reverted to `kaki:` ids:
+- Dick Lee, matched to an American basketball player;
+- Arab Street, matched to a "street" item with no location.
+That makes six reverted in all, and 66 Wikidata ids kept. The record is in `review/base-entities-integrator.json`. The other 66 descriptions match the bank's meaning (for example "Singaporean swimmer" for Ang Peng Siong and "national anthem of Singapore" for Majulah Singapura).
+
+**D-547 · 2026-11-25 · Claude, integrator (D-345; final checks)** (RZ-028; R-28) — Corrections from the final checks before hand-over:
+- **Seed relations restored.** R-28 round 2 deleted the plan's seed relations (capital, capital-of, independence-date, tallest-building, tallest-building-in), because no base fact used them. They are the relations new geography questions will need, and the intake fixtures depend on them, so they are restored. The "at least two users" rule (D-527) applies to relations added for base facts, not to the seed list. With them back, the intake fixture dry run against the real bank (now holding 278 base facts) again gives 2 accepted, 12 review and 3 rejected, and leaves every bank file unchanged (`uat/evidence/R-26-intake/dry-run-final-graph.log`).
+- **Shown on the final graph** (`uat/evidence/R-28-base-facts/graph-demo.log`):
+  - check-fact returns `exists` for "East-West Line | colour | Green" and for "Independence of Singapore | occurred-in-year | 1965";
+  - it returns `conflict` for 1963;
+  - a reworded sg-life-0006 scores 0.972 and is rejected by `similar`.
+- **Known limit 1: shape.** The same fact in a different shape ("Singapore | independence-date | 1965") is `new` to the graph and is caught only by similarity and review.
+- **Known limit 2: many-valued relations.** 30 of the 35 relations are marked many-valued, which switches off conflict checks for them (colour, located-in, made-from and others). This is deliberately cautious, since a false conflict on the base would block nothing but would add noise. Narrow it when real batches show which relations are single-valued.
+
+**D-548 · 2026-11-25 · Claude, integrator (D-345; final R-28 review)** (RZ-028; R-28) — Rules from the final review of the base light facts:
+- **Abbreviations.** A question asking what an abbreviation stands for is written as "<full name> | abbreviation | <the letters as a text value>". For example: "Mass Rapid Transit | abbreviation | MRT". It is never "X | means | X".
+- **A fact must state the keyed answer itself.** If it cannot ("keep it in the air by kicking", "eastern end"), the question stays unlinked with the reason.
+- **No made-up general claims,** such as "Laundry | performed-with | bamboo poles" from an HDB-specific question.
+- **Aliases are other names for the same thing only.** Never a definition, a description from a question, or the name of a different node.
+- **The resolver** checks the entity's type against the head of the Wikidata description (the words before the first preposition or comma), not anywhere in it. It reads `review/base-entities-integrator.json` and never re-applies a rejected match. It retries rate-limit errors that arrive in a 200 body. It always rewrites its review file.
+- **Intake** reports a Wikidata `somevalue`/`novalue` claim as such, not as malformed.
+
+**D-549 · 2026-11-25 · Claude, integrator (D-345; final checks)** (RZ-028, RZ-021; R-25, R-27, R-28) — Three settled points:
+- **Model provisioning.** The similarity tools load MiniLM with remote downloads off, so a fresh batch worktree from main could not run `similar` or intake. `pnpm facts:fetch-model` is now the one command allowed to download. It fetches `Xenova/all-MiniLM-L6-v2` (fp32) into the git-ignored `content/rabakz/.facts-cache/models/` and then checks that an offline load gives 384 dimensions. Run from an empty cache, it fetched files byte-identical to the model used for calibration (D-534, D-535). Runbook step 1 calls it. Nothing at build or play time downloads (RZ-021).
+- **Review-file writes (D-544 and D-548 made consistent).** `facts:resolve-entities --dry-run` writes nothing. A real run always rewrites `review/base-entities.json`, even with no replacements, but never registry files on zero replacements.
+- **No true-false questions in new batches.** The runbook's rule stands as policy for authored batches. A true-false question tests one claim with a coin-flip answer, so repeat and distractor checks cannot judge it. Base true-false questions stay (RZ-036).
+
+**D-550 · 2026-11-26 · Randy, in chat** (RZ-027 to RZ-036; R-24 to R-30; closes D-528's hold) — "Merge all worktrees into main and prune them now." The fact-graph branch `issue/R-24-fact-graph` is merged to main and its worktree removed. At the merge its decisions D-500 to D-524 were renumbered to D-525 to D-549 (see the renumbering note), and its open question OQ-077 became OQ-078. Both clashed with main's own numbers.

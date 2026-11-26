@@ -1,0 +1,90 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts.test.ts (21 tests | 2 failed) 67ms
+     × exempts base facts from volatile dates but enforces valid dates for new facts 9ms
+     × trips every new code exactly once at its intended location and severity 12ms
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./atlas-assets" without a file extension (apps/web/vite.config.ts:4:29). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > base protection (D-502, RZ-036) > exempts base facts from volatile dates but enforces valid dates for new facts
+AssertionError: expected [ 'entity-unknown', 'fact-volatile' ] to deeply equal [ 'fact-volatile' ]
+
+- Expected
++ Received
+
+  [
++   "entity-unknown",
+    "fact-volatile",
+  ]
+
+ ❯ content/rabakz/scripts/facts.test.ts:42:95
+     40|     if (!sourced) throw new Error('missing fixture');
+     41|     const dated = { ...sourced, id: 'test', s: 'kaki:a', asOf: '2026-0…
+     42|     expect(check([q('new', 'test')], [], { ...registry, facts: [dated]…
+       |                                                                                               ^
+     43|     expect(check([q('new', 'test')], [], { ...registry, facts: [{ ...d…
+     44|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  content/rabakz/scripts/facts.test.ts > disk fixtures and authoring metadata > trips every new code exactly once at its intended location and severity
+AssertionError: expected [ Array(19) ] to deeply equal [ Array(17) ]
+
+- Expected
++ Received
+
+@@ -54,10 +54,16 @@
+      undefined,
+    ],
+    [
+      "fact-orphan",
+      "warning",
++     "facts/facts.jsonl Bad ID",
++     undefined,
++   ],
++   [
++     "fact-orphan",
++     "warning",
+      "facts/facts.jsonl orphan",
+      undefined,
+    ],
+    [
+      "fact-repeat",
+@@ -68,10 +74,16 @@
+    [
+      "fact-tier",
+      "error",
+      "facts/facts.jsonl tier",
+      undefined,
++   ],
++   [
++     "fact-unknown",
++     "error",
++     "checks.json",
++     "bad-id",
+    ],
+    [
+      "fact-unknown",
+      "error",
+      "checks.json",
+
+ ❯ content/rabakz/scripts/facts.test.ts:105:89
+    103|     const result = buildFromDisk({ ...packagePaths(), sources: join(di…
+    104|     expect(result.output).toBeNull();
+    105|     expect(result.problems.map((p) => [p.rule, p.severity, p.file, p.q…
+       |                                                                                         ^
+    106|       ['fact-id-bad', 'error', 'facts/facts.jsonl Bad ID', undefined],
+    107|       ['fact-object-type', 'error', 'facts/facts.jsonl object-type', u…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  2 failed | 209 passed (211)
+   Start at  17:08:26
+   Duration  7.77s (transform 296ms, setup 0ms, import 978ms, tests 13.24s, environment 0ms)
+

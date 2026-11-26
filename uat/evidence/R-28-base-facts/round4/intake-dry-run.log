@@ -1,0 +1,16 @@
+$ node --import ./scripts/register.ts scripts/facts/intake-cli.ts fixtures/intake/candidates.json --batch r26-fixture --today 2026-11-25 --dry-run --http-fixtures fixtures/http --verdicts fixtures/intake/verdicts/r26-fixture.jsonl
+node:internal/modules/esm/get_format:219
+  throw new ERR_UNKNOWN_FILE_EXTENSION(ext, filepath);
+        ^
+
+TypeError [ERR_UNKNOWN_FILE_EXTENSION]: Unknown file extension ".ts" for /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24/content/rabakz/scripts/register.ts
+    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:219:9)
+    at defaultGetFormat (node:internal/modules/esm/get_format:245:36)
+    at defaultLoad (node:internal/modules/esm/load:120:22)
+    at async ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:483:32)
+    at async ModuleJob._link (node:internal/modules/esm/module_job:115:19) {
+  code: 'ERR_UNKNOWN_FILE_EXTENSION'
+}
+
+Node.js v22.13.0
+[ELIFECYCLE] Command failed with exit code 1.

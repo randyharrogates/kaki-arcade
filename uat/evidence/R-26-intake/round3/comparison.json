@@ -1,0 +1,49 @@
+{
+  "oldCounts": {
+    "accepted": 2,
+    "review": 12,
+    "rejected": 3,
+    "already-accepted": 0
+  },
+  "newCounts": {
+    "accepted": 2,
+    "review": 12,
+    "rejected": 3,
+    "already-accepted": 0
+  },
+  "oldReasons": {
+    "exists": 1,
+    "inverse-exists": 1,
+    "conflict": 2,
+    "similar": 1,
+    "answer-leak": 2,
+    "source-quote": 1,
+    "source-tier": 3,
+    "fact-tier": 2,
+    "source-domain": 1,
+    "source-fetch": 2,
+    "fact-unsourced": 2,
+    "wrong-option": 1,
+    "wikidata-mismatch": 1,
+    "verdict": 3,
+    "structure": 1
+  },
+  "newReasons": {
+    "exists": 1,
+    "inverse-exists": 1,
+    "conflict": 2,
+    "similar": 1,
+    "answer-leak": 2,
+    "source-quote": 1,
+    "source-tier": 3,
+    "fact-tier": 2,
+    "source-domain": 1,
+    "fact-unsourced": 2,
+    "source-fetch": 1,
+    "wrong-option": 1,
+    "wikidata-mismatch": 1,
+    "verdict": 3,
+    "structure": 1
+  },
+  "errors": []
+}

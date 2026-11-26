@@ -1,0 +1,14 @@
+19:09  5 users, load averages: 5.26 4.47 11.59
+Command: ['pnpm', '--filter', '@kaki/content-rabakz', 'facts:audit', '--today', '2026-11-24']
+$ node --import ./scripts/register.ts scripts/facts/review-cli.ts audit --today 2026-11-24
+{
+  "today": "2026-11-24",
+  "overdue": [],
+  "conflicts": [],
+  "questions": [],
+  "baseWarnings": [],
+  "refetched": false,
+  "sourceFailures": []
+}
+
+Exit: 0

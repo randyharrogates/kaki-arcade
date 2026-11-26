@@ -1,0 +1,35 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+ ❯ content/rabakz/scripts/facts/resolve-entities.test.ts (27 tests | 1 failed) 67ms
+   × retains every candidate from the recorded chwee-kueh search for ambiguous review 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  content/rabakz/scripts/facts/resolve-entities.test.ts > retains every candidate from the recorded chwee-kueh search for ambiguous review
+AssertionError: expected { 'kaki:chwee-kueh': 'wd:Q997361' } to deeply equal {}
+
+- Expected
++ Received
+
+- {}
++ {
++   "kaki:chwee-kueh": "wd:Q997361",
++ }
+
+ ❯ content/rabakz/scripts/facts/resolve-entities.test.ts:56:31
+     54|   const fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Pr…
+     55|   const report = await resolveEntities(dir, false, fetch, rate());
+     56|   expect(report.replacements).toEqual({});
+       |                               ^
+     57|   expect(report.review).toHaveLength(1); expect(report.review[0]?.cand…
+     58|   expect(report.review[0]?.reason).toBe(name === 'canberra' ? 'truncat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 242 passed (243)
+   Start at  01:05:41
+   Duration  14.31s (transform 227ms, setup 0ms, import 766ms, tests 17.88s, environment 0ms)
+

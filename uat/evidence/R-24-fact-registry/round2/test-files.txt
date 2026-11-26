@@ -1,0 +1,8 @@
+content/rabakz/scripts/facts.test.ts
+content/rabakz/scripts/vite-bank.test.ts
+content/rabakz/scripts/vite-config.test.ts
+content/rabakz/src/select.test.ts
+content/rabakz/src/stats.test.ts
+content/rabakz/src/validate.test.ts
+content/rabakz/src/build.test.ts
+content/rabakz/scripts/build.test.ts

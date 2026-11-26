@@ -1,0 +1,6 @@
+[
+  {"name":"post-base id", "links":{"new":"test"}, "expected":[["base-link-bad","new"]]},
+  {"name":"missing fact", "links":{"base":"missing"}, "expected":[["base-link-bad","base"]]},
+  {"name":"invalid value", "links":{"base":42}, "expected":[["base-link-bad","base"]]},
+  {"name":"double declaration", "links":{"base":"test"}, "factId":"test", "expected":[["base-link-double","base"]]}
+]

@@ -2,6 +2,7 @@
 // says which picture files exist and supplies the blocklist. Rules that need the whole bank
 // (duplicate ids, duplicate prompts) are in build.ts.
 
+import type { FactRule } from './facts';
 import type { Blocklist } from './blocklist';
 import { findBlocked } from './blocklist';
 import type {
@@ -28,6 +29,8 @@ import {
 import { containsPhrase, displayLength, optionKey, textFault, words } from './text';
 
 export type Rule =
+  | FactRule
+  | 'authoring'
   | 'json'
   | 'file'
   | 'unknown-field'
@@ -89,6 +92,9 @@ const QUESTION_FIELDS = [
   'region',
   'picture',
   'source',
+  'factId',
+  'variantOf',
+  'authoring',
 ];
 const PICTURE_FIELDS = ['file', 'alt', 'credit', 'licence', 'sourceUrl'];
 const DATASET_FIELDS = ['kind', 'dataset', 'licence', 'licenceUrl', 'url', 'notice'];
@@ -421,6 +427,22 @@ function validateQuestion(
   const extra = unknownFields(raw, QUESTION_FIELDS);
   if (extra.length > 0) report('unknown-field', `unknown field ${extra.join(', ')}`);
 
+  const metadata: { factId?: string; variantOf?: string; authoring?: { batch: string; writer: string; candidateId?: string } } = {};
+  for (const field of ['factId', 'variantOf'] as const) {
+    if (raw[field] === undefined) continue;
+    if (typeof raw[field] !== 'string' || !SLUG_PATTERN.test(raw[field]) || raw[field].length > LIMITS.id) {
+      report(field === 'factId' ? 'fact-unknown' : 'fact-variant-bad', `${field} must be a non-empty slug of at most ${String(LIMITS.id)} characters`);
+    } else metadata[field] = raw[field];
+  }
+  if (raw.authoring !== undefined) {
+    const a = raw.authoring;
+    if (!isRecord(a) || unknownFields(a, ['batch', 'writer', 'candidateId']).length > 0 ||
+        typeof a.batch !== 'string' || !a.batch.trim() || typeof a.writer !== 'string' || !a.writer.trim() ||
+        (a.candidateId !== undefined && (typeof a.candidateId !== 'string' || !SLUG_PATTERN.test(a.candidateId)))) {
+      report('authoring', 'authoring needs batch and writer strings and optional candidateId slug');
+    } else metadata.authoring = { batch: a.batch, writer: a.writer, ...(typeof a.candidateId === 'string' ? { candidateId: a.candidateId } : {}) };
+  }
+
   let type: QuestionType | null = null;
   if (includes(QUESTION_TYPES, raw.type)) type = raw.type;
   else report('type', `type must be one of ${QUESTION_TYPES.join(', ')}`);
@@ -508,7 +530,7 @@ function validateQuestion(
   ) {
     return null;
   }
-  const question = { id: validId, type, prompt, options, answer, difficulty, region, source };
+  const question = { ...metadata, id: validId, type, prompt, options, answer, difficulty, region, source };
   return picture === null ? question : { ...question, picture };
 }
 

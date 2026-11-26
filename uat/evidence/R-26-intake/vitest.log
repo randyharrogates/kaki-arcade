@@ -1,0 +1,11 @@
+18:22  5 users, load averages: 5.09 9.33 15.12
+Command: pnpm exec vitest run content/rabakz/scripts/facts/intake.test.ts content/rabakz/src/validate.test.ts content/rabakz/src/build.test.ts content/rabakz/scripts/build.test.ts --exclude **/*.dom.test.ts
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-24
+
+
+ Test Files  4 passed (4)
+      Tests  126 passed (126)
+   Start at  18:22:20
+   Duration  3.68s (transform 152ms, setup 0ms, import 501ms, tests 6.07s, environment 0ms)
+
