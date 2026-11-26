@@ -53,3 +53,5 @@ Open every native still and record the visual verdict for each station and
 hand pair by filename and case. Retain unclear or obscured appearances as
 findings. The separate TR-034 physical 3 m held-item check and TR-041
 physical-TV dish recognition remain open.
+
+Review: clean. Independent re-review confirmed both rendered appearances are checked against the named sample, including Rojak mixing and the drink in a nested cup.
