@@ -243,5 +243,5 @@ The reviewer checks every UAT screenshot against this list.
 - [ ] Entrances ease out; exits are about 20% shorter; no blank frame between states.
 - [ ] Press states scale to 0.97; touch targets are at least 55 px.
 - [ ] Players are distinguishable without colour.
-- [ ] Big-screen text is readable from 3 m (minimum 34 px at 1080p for anything players must read in play and on results and final screens).
+- [ ] Big-screen text is readable from 3 m (minimum 34 px at 1080p for anything players must read in play and on results and final screens). D-561 permits 21 px secondary recipe-step words alongside the matching icon on first-shift Timber tickets. The dish heading stays at 34 px. Check the smaller words on the physical TV.
 - [ ] `prefers-reduced-motion` drops motion and keeps state changes.

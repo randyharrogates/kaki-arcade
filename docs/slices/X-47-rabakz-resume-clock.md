@@ -40,3 +40,5 @@ main. Inspect the separate near-end kitchen and scored Results stills and the
 scoreboard, final-round card and podium captures. Batch 19 evidence is preserved.
 
 Review: clean. The independent reviewer checked the corrected fractional wake delay, foreground Results selector and strict pre/post phase checks for the immediate near-end kitchen screenshot. The integrator ran the real Chromium question-timer DOM test successfully in the issue checkout. The corrected production flow still needs C-29d on main.
+
+Production acceptance passed. See `uat/evidence/C-29d-production-chip/codex-batch20-3p-1126/REPORT.md`. All 52 captures reviewed. The scored kitchen had zero new app requests through foreground Results. Rabakz completed Resume and displayed the correct scoreboard, final-round and podium stages.

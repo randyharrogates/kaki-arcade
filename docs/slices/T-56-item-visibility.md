@@ -21,3 +21,5 @@ The T-55 item ledger now identifies whether a real Cross transfers that item dir
 Review the issue diff, option board and final A-18 crops independently. On merged main rerun T-55 and inspect all worktop/hand pairs at native size, especially chicken-rice-plated-rice, satay-plated-satay and kaya-toast-kopi-before-spread-with-cup. Record the selected board decision in the shared tracker and keep TR-042 pending the main evidence review.
 
 Review: clean. The independent reviewer inspected the final mounted board, eight-seat crop, neighbouring station and existing T-55 assertions on `2db50d7c9`. The focused Chromium test passed with four occupied-station scenarios across both widths and detail modes, using the A-18 pack. Main-batch UAT is pending.
+
+Main T-55 passed all 36 captures. Integrator and independent reviewer inspected all 69 paired states at both widths. Previous marker occlusions cleared. Physical-room recognition remains open. See `uat/evidence/T-55-item-states/codex-batch20-1p-1126/REPORT.md`.

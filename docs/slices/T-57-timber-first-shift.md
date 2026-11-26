@@ -13,3 +13,5 @@ Targeted checks cover asset generation and projection, required render dependenc
 ## Requests
 
 The integrator owns independent review, the main checkout’s asset pack, batch verify and in-game TV UAT. Inspect the rice cooker in service, items on the blocks, clean and dirty plate handling, and the complete HUD at both TV sizes before closing the requirements.
+
+Review: clean. Independent review confirmed station geometry, catalogue alignment, depth selection and packed level costs. Merged into local main and refreshed both the full/half level atlas and the level picker preview. In-game verification with the icon and ticket changes is pending.
