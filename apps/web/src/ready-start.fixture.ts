@@ -5,7 +5,6 @@ import { BUTTON, applyPhoneEvent, createRoom } from '@kaki/platform';
 import type { PhoneReconnectDial } from '@kaki/platform';
 import { tabaoRush } from '../../../games/tabao-rush/src/rules/game';
 import { createSessionAdapter } from './session-adapter';
-import type { LoadedGame } from './session-adapter';
 import { sessionLinks } from './session-links';
 import { viewChannel } from './view-channel';
 import { createPhone, phoneView } from './phone';
@@ -55,7 +54,7 @@ export async function readyStartFixture(changed: (view: PhoneView) => void = () 
     return tabaoRush.step(state, input, dt);
   } };
   const adapter = createSessionAdapter({
-    load: () => Promise.resolve({ game: game as LoadedGame }),
+    load: () => Promise.resolve({ game }),
     prepare: () => Promise.resolve({ settings: {}, context: { firstInRoom: true, teams: false, data: {}, saved: null } }),
     assets: () => { initialOutput(); return assets; }, seed: () => 42,
     display() { /* Host rendering is represented by the deferred asset gate. */ }, event() { /* No results in picker. */ },

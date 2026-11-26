@@ -28,7 +28,7 @@ it('TR-054 DATA-002 Wok Kaki uses host-only records, defaults to zero and surviv
     const game = createLevelSelect();
     const best = { ...emptyProgress(), 'hawker-wok-line': 3 };
     const state = game.init(808, makePlayers(1, false), {}, { data: {}, teams: false, saved: best });
-    await saveSession(game as LoadedGame, state, game.publicView(state));
+    await saveSession(game, state, game.publicView(state));
     expect([...values.keys()]).toEqual(['kaki.host-device.game.tabao-rush.progress-v1']);
     expect(await readSaved('tabao-rush')).toEqual(best);
     values.clear(); expect(await readSaved('tabao-rush')).toEqual(emptyProgress());
