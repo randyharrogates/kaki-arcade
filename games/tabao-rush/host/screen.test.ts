@@ -340,12 +340,11 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
   expect(background?.position).toMatchObject({x:13,y:21});
   const labels=stage.children.filter(n=>n.pivot.y===68&&n.zIndex>0&&n.zIndex<20000&&n.texture?.source.pixelHeight===104);
-  expect(labels).toHaveLength(3);
-  expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===104)).toBe(true);
-  for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===104).some(c=>c.words.join(' ').replace(/- /g,'')===word)).toBe(true);
-  const plaques=stage.children.filter(n=>n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===104&&n.zIndex<20000);
-  for(const word of ['Chop','Plate'])expect(canvases.some(c=>c.height>34&&c.words.includes(word))).toBe(true);
-  expect(plaques.filter(n=>n.visible).length).toBeGreaterThanOrEqual(view.stations.length);
+  expect(labels).toHaveLength(0);
+  for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===104).some(c=>c.words.includes(word))).toBe(false);
+  const observed=(root as unknown as {__trObserve():{stationSymbols:{operation:string}[];labels:unknown[]}}).__trObserve();
+  expect(observed.labels).toEqual([]);
+  expect(observed.stationSymbols.map(s=>s.operation)).toEqual(view.stations.filter(s=>s.type!=='dish-rack'&&s.type!=='return-counter').map(s=>s.type));
   expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(true);
   // Only console backdrop and tutorial fallback allocate full-board canvases.
   expect(canvases.filter(c=>c.width===1920&&c.height===1080)).toHaveLength(2);

@@ -8,7 +8,7 @@ import { cloneState, createInputBuffer, hashState } from '@kaki/sim-core';
 import { findSecret } from '../../../packages/platform/src/game/json';
 import { tabaoRush as game } from './rules/playing.fixture';
 
-const settings = {} as const;
+const settings = { stationHints: false } as const;
 const context = { firstInRoom: false, data: {}, saved: null, teams: false };
 
 function setup(teams = false) {

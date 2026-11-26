@@ -135,6 +135,7 @@ export interface TabaoState {
   readonly saboEvents?: readonly { readonly step: number; readonly sink: number; readonly tile: number; readonly type: 'launched' | 'landed' }[];
   readonly sabo?: readonly { readonly item: Item; readonly sink: number; readonly start: Point; readonly end: Point; readonly startStep: number; readonly due: number }[];
   readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
+  readonly stationHints?: boolean;
   readonly roundLevelId?: string | undefined;
   readonly teamSize?: number;
   readonly botTrade?: Readonly<Record<string, { readonly ingredient: string; readonly tile: number }>>;

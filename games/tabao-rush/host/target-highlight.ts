@@ -1,3 +1,4 @@
+import { TIMBER_LEVEL } from './station-hints';
 import { restoreHalo } from './restore-halo';
 import { versusProjectY } from './versus-model';
 import { targetPlaque, targetRect, type TargetRect, type TargetPlaque } from './target-geometry';
@@ -89,6 +90,7 @@ export function createTargetHighlights(stage:Container,levels:readonly Level[]=[
       const name=tile===level.extinguisherTile?'Extinguisher':stationLabel(level,tile);
       const twist=level.twists?.find(t=>t.tiles?.includes(tile)&&twistHasPlaque(level,t.kind,versusPrepared??!!level.kitchenIds?.length));
       const entry:Prepared={plaque,glyphs:[],pantry:twist?.kind==='shared-pantry'?(twist.tiles?.indexOf(tile)===0?1:2):0};entries[tile]=entry;
+      if(level.id===TIMBER_LEVEL)continue; // Preserve the interaction frame without restoring removed lettering.
       for(let stock=0;stock<(!name&&twist?.kind==='shared-pantry'?PANTRY_STOCK+1:1);stock++){
         entry.glyphs.push(raster(TILE,plaque.height,ctx=>{
           // Restore only ink which the frame can cover; other antialiased glyph edges

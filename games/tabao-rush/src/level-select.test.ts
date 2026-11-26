@@ -20,6 +20,14 @@ function step(state: TabaoState, x = 0, y = 0, button?: number, actor = leader, 
     axes: [x, y, 0, 0], held: button === undefined ? 0 : 1 << button, pressed: button === undefined ? 0 : 1 << button, released: 0, seq: 0, age: 0,
   }]]) }), STEP_MS);
 }
+it('TR-036 carries the later-shift hint choice through level selection and tutorial reset', () => {
+  for (const stationHints of [true, false]) {
+    const state = game.init(808, players, {stationHints}, {...EMPTY_SETUP, firstInRoom:true});
+    const chosen = step(step(state,1),0,0,BUTTON.FACE_RIGHT);
+    const view = game.publicView(startRound(chosen)) as {stationHints?:boolean};
+    expect(view.stationHints ?? false).toBe(stationHints);
+  }
+});
 it('TR-054 option A wraps exactly as the 4 × 2 board, with dominant axes and a dead zone', () => {
   expect(moveHighlight(0, -1, 0)).toBe(7); expect(moveHighlight(7, 1, 0)).toBe(0);
   expect(moveHighlight(3, 1, 0)).toBe(4); expect(moveHighlight(0, 0, -1)).toBe(4);

@@ -1,3 +1,4 @@
+import type { WokSettings } from './settings';
 import { standardController } from '@kaki/platform/layout';
 import { BUTTON } from '@kaki/platform';
 import type { ControllerLayout, GameModule, StepInputs } from '@kaki/platform';
@@ -34,7 +35,7 @@ function selectionStep(state: TabaoState, inputs: StepInputs): TabaoState {
     const level = selectionLevels(state.versus)[index];
     if (!level) return state;
     // Keep the established T-11 initialisation path (including tutorial and cook picker).
-    const round = createRound({ levelId: level.id, versus: state.versus === true }).init(selection.seed, state.players.filter(p => !p.bot), {}, {
+    const round = createRound({ levelId: level.id, versus: state.versus === true }).init(selection.seed, state.players.filter(p => !p.bot), { stationHints: state.stationHints === true }, {
       firstInRoom: selection.firstInRoom, teams: state.versus === true, data: {}, saved: state.progress ?? null,
     });
     return { ...round, selection: next, pickSteps: state.pickSteps ?? 1, pickRevision: (state.pickRevision ?? 0) + 1 };
@@ -53,7 +54,7 @@ export function selectionLayout(state: TabaoState): ControllerLayout {
   ] });
 }
 /** Host registry opts in; explicit dev rounds keep their existing initialisation. */
-export function createLevelSelect(highlightedLevel?: string): GameModule<TabaoState> {
+export function createLevelSelect(highlightedLevel?: string): GameModule<TabaoState, WokSettings> {
   return { ...tabaoRush,
     init(seed, players, settings, context) {
       const state = tabaoRush.init(seed, players, settings, context);
@@ -75,7 +76,7 @@ function field(view: unknown, key: string): unknown {
 export function levelBackRequested(view: unknown): boolean { return field(view, 'phase') === 'level-back'; }
 
 /** App-local hand-off; the selected module is prepared before its first step. */
-export function roundAfterSelection(view: unknown): GameModule<TabaoState> | null {
+export function roundAfterSelection(view: unknown): GameModule<TabaoState, WokSettings> | null {
   if (field(view, 'phase') !== 'pick' || !field(view, 'levelSelect')) return null;
   const id = field(view, 'roundLevelId');
   return typeof id === 'string' && [...LEVELS, ...ARENAS].some(level => level.id === id) ? createRound({ levelId: id, versus: ARENAS.some(arena => arena.id === id) }) : null;

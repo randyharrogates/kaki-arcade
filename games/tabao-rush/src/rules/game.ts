@@ -1,3 +1,4 @@
+import { wokSettings, type WokSettings } from '../settings';
 import { standardController } from '@kaki/platform/layout';
 import { readProgress, saveProgress } from '../level-progress';
 import { advanceVersus, versusResults } from './versus';
@@ -60,12 +61,12 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
   };
 }
 
-function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
+function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext, settings: WokSettings): TabaoState {
   const versus = context.teams;
   if (versus && (players.some(p => p.team === undefined) || !players.some(p => p.team === 0) || !players.some(p => p.team === 1))) throw new Error('Versus needs at least one person on each team');
   const rng = createRng(seed), level = roundLevel({ ...options, versus });
   let state: TabaoState = {
-    phase: 'pick', pickRevision: 0, progress: readProgress(context.saved),
+    phase: 'pick', ...(settings.stationHints ? { stationHints: true } : {}), pickRevision: 0, progress: readProgress(context.saved),
     ...(versus ? { versus: true } : {}),
     ...(!versus && context.firstInRoom ? { tutorial: { step: 0 } } : {}),
     inventory: inventory(),
@@ -81,12 +82,12 @@ function initialiseRound(seed: number, players: readonly PlayerInfo[], options: 
   return { ...state, picks: state.players.filter(p => !p.spectating).map(p => ({ player: p.id, head: p.seat - 1, cursor: p.seat - 1, ready: false })) };
 }
 
-export const tabaoRush: GameModule<TabaoState> = {
+export const tabaoRush: GameModule<TabaoState, WokSettings> = {
   meta,
   controllerImages,
-  settings: { fields: [] },
-  init(seed, players, _settings, context) {
-    return initialiseRound(seed, players, {}, context);
+  settings: wokSettings,
+  init(seed, players, settings, context) {
+    return initialiseRound(seed, players, {}, context, settings);
   },
   step(state, inputs) {
     if (state.phase === 'pick') return pickStep(state, inputs);
@@ -161,6 +162,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     return {
       phase: state.phase ?? 'play',
       ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], saboEvents: state.saboEvents ?? [], standings: versusResults(prepared).teams } : {}),
+      ...(state.stationHints ? { stationHints: true } : {}),
       ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
       picks: state.picks ?? [],
@@ -235,12 +237,12 @@ export const tabaoRush: GameModule<TabaoState> = {
 };
 
 /** T-11: select a round programmatically without adding a lobby setting (T-13). */
-export function createRound(options: RoundOptions = {}): GameModule<TabaoState> {
+export function createRound(options: RoundOptions = {}): GameModule<TabaoState, WokSettings> {
   // Refuse an unknown id before a session starts. Without an explicit mode the id may name a
   // kitchen or an arena: Teams chosen on the TV decides which one init compiles (C-70).
   if (options.versus !== undefined || options.levelId === undefined) roundLevel(options);
   else try { roundLevel({ ...options, versus: false }); } catch { roundLevel({ ...options, versus: true }); }
-  return { ...tabaoRush, init(seed, players, _settings, context) {
-    return initialiseRound(seed, players, options, context);
+  return { ...tabaoRush, init(seed, players, settings, context) {
+    return initialiseRound(seed, players, options, context, settings);
   } };
 }

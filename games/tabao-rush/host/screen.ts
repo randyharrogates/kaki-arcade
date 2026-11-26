@@ -21,6 +21,7 @@ import { displayName } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
+import { createStationHints, stationName, TIMBER_LEVEL } from './station-hints';
 import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels, drawPlaque } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
@@ -78,7 +79,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const pool = new FixedPool<Node>(spriteCapacity(ITEM_DRAW_CAP, stationCapacity), () => {
     const sprite = new Sprite(); return { observedItem:undefined,observedCook:undefined,observedFire:undefined,depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
-  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
+  const levels = [...new Map([TUTORIAL_LEVEL, selectedLevel, (initial.view as View).level].map(level=>[level.id,level])).values()];
+  const hints = createStationHints(stage,levels,!!(initial.view as View).stationHints,!!(initial.view as View).versus);
+  const descriptions = new Map(levels.map(level=>[level.id, 'Kitchen stations: ' + [...new Set(level.tiles.map((_,tile)=>stationName(level,tile)).filter(Boolean))].join(', ')]));
+  let describedLevel: string | undefined;
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),levels,!!(initial.view as View).versus);
   app.stage.addChild(panels.layer);
   const emptyPlaqueKeys:readonly number[]=[];
   const plaqueKeys=new WeakMap<Sprite,number>();
@@ -149,7 +154,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
       const name=tile.kind==='counter'&&tile.label?tile.label:i===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?tile.ingredient==='rice'?'Rice':displayName(tile.ingredient):'';
-      if(name){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
+      if(name && level.id!==TIMBER_LEVEL){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
     }
     return Texture.from(canvas);
   }
@@ -418,6 +423,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width+0.5)+(anchor?.[0] ?? 96)-(root?.[0] ?? 96),worldY(Math.floor(s.tile/view.level.width)+0.5)+(anchor?.[1] ?? 120)-(root?.[1] ?? 128),'origin',1,undefined,false,-10000-s.tile);
       if(fire){setDepth(fire,fireDepth(worldY(Math.floor(s.tile/view.level.width))));if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)fire.observedFire=s.tile;}
     }
+    hints.update(view);
+    if (describedLevel !== view.level.id) {
+      describedLevel = view.level.id;
+      app.canvas.setAttribute('aria-description', descriptions.get(view.level.id) ?? '');
+    }
     panels.update(view,motion.matches,heldTops);
     restorePlaqueDepths(panels.labels,panels.stations,plaqueKeys,tilePlaqueKeys.get(view.level.id) ?? emptyPlaqueKeys);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
@@ -449,7 +459,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       sprites: pool.entries.slice(0,pool.used).map(entry=>({...observeSprite(entry.sprite),fireTile:entry.observedFire ?? null,item:entry.observedItem ?? null,cook:entry.observedCook ?? null})),
       brackets: panels.glows.brackets.map((sprite,si)=>({tile:view.stations[si]?.tile ?? -1,...observeSprite(sprite)})),
       glows: panels.glows.sprites.flatMap((row,si)=>row.map((sprite,ci)=>({tile:view.stations[si]?.tile ?? -1,cook:view.cooks[ci]?.id ?? '',...observeSprite(sprite)}))),
-      labels: [...panels.stations.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.drawnName,...observeSprite(entry.sprite)})),...panels.labels.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.name,...observeSprite(entry.sprite)}))],
+      stationHints: hints.active.map(({tile,name,sprite})=>({tile,text:name,...observeSprite(sprite)})),
+      stationSymbols: view.level.id===TIMBER_LEVEL ? panels.stations.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,operation:entry.type,...observeSprite(entry.sprite)})) : [],
+      labels: [...panels.stations.filter(entry=>entry.sprite.visible && entry.drawnName).map(entry=>({tile:entry.tile,text:entry.drawnName,...observeSprite(entry.sprite)})),...panels.labels.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.name,...observeSprite(entry.sprite)}))],
     };
   }});
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trClock(ms:number|undefined){pinned=ms;},__trDonePlaque(){
@@ -519,7 +531,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       width: source.width * stage.scale.x, height: source.height * stage.scale.y };
   }
   update(initial);
-  const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
+  const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...hints.textures,...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
   const decodedBytes = uploadedTextureBytes(uploaded);
   root.dataset.trTextureBytes = String(decodedBytes);
   root.dataset.trManifestTextureBytes = String(assets.manifestDecodedBytes ?? 0);
@@ -542,5 +554,5 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   };
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); const occluderTextures = occluders.map(entry => entry.sprite.texture); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const texture of occluderTextures)texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); const occluderTextures = occluders.map(entry => entry.sprite.texture); app.destroy(true,{children:true}); panels.destroy(); hints.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const texture of occluderTextures)texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };
 }
