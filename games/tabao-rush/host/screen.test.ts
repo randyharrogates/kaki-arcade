@@ -372,14 +372,20 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   expect(labels.every(n=>!n.visible)).toBe(true);
   screen?.destroy();
 });
-it.each([1,2])('TR-050 moves the cart and its readable plaque together with clear wheels at divisor %i', async divisor => {
+it.each([1,2])('TR-050 keeps its cart sign between the cups and wheels and clear of occupied counters at divisor %i', async divisor => {
   const manifest = JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json', import.meta.url),'utf8')) as AssetManifest;
   const frame = required(manifest.atlases.find(a => a.frames['station-trolley'])?.frames['station-trolley']);
   const {Texture} = await import('pixi.js');
   const texture = new Texture();
-  assetConfig.override = { frames: new Map([['station-trolley',{frame, texture, divisor}]]), animations: new Map(), portraits: new Map(), divisor, destroy(){} };
-  const ctx = new Proxy({measureText:() => ({width:34}), ...imageReadback, createLinearGradient:() => ({addColorStop(){}})},
-    {get:(target,key) => key in target ? target[key as keyof typeof target] : () => {}});
+  const itemFrame = required(manifest.atlases.find(a => a.frames['item-chicken-raw'])?.frames['item-chicken-raw']);
+  const itemTexture = new Texture();
+  const frames = new Map([['station-trolley',{frame, texture, divisor}], ['item-chicken-raw',{frame:itemFrame, texture:itemTexture, divisor}]]);
+  assetConfig.override = { frames, animations: new Map(), portraits: new Map(), divisor, destroy(){} };
+  const trolleyText: {baseline:number;font:string}[] = [];
+  const drawing = {font:'', fillText:(word:string,_x:number,baseline:number) => {
+    if (word==='Trolley') trolleyText.push({baseline,font:drawing.font});
+  }, measureText:(word:string) => ({width:word==='Trolley'?85:34,actualBoundingBoxAscent:27,actualBoundingBoxDescent:8}), ...imageReadback, createLinearGradient:() => ({addColorStop(){}})};
+  const ctx = new Proxy(drawing,{get:(target,key) => key in target ? target[key as keyof typeof target] : () => {}});
   vi.stubGlobal('document',{fonts:{load:async()=>[], ready:Promise.resolve()}, createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:false}));
   vi.spyOn(performance,'now').mockReturnValue(0);
@@ -389,27 +395,50 @@ it.each([1,2])('TR-050 moves the cart and its readable plaque together with clea
   const {LEVELS} = await import('../src/levels/catalogue');
   const {createScreen} = await import('./screen');
   const {kitchenFit} = await import('./content-bounds');
-  const {plaqueNameLayout} = await import('./text');
-  const {PLAQUE_Y} = await import('./plaque-layout');
+  const {worldTypeSize} = await import('./type-layout');
   for (const level of LEVELS.filter(level => level.twists.some(t => t.kind === 'moving-trolley'))) {
     const path = level.twists.find(t => t.kind === 'moving-trolley')?.path;
     if (!path) throw Error('Trolley path required');
     const state = required(loadLevel(level,808,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state);
-    const view = {...tabaoRush.publicView(state) as View,phase:'play' as const,roundLevelId:level.id};
+    const initial = tabaoRush.publicView(state) as View;
+    const counterTiles = [...new Set(path.flatMap(tile=>[tile-1,tile+1,tile-level.width,tile+level.width]))]
+      .filter(tile=>initial.level.tiles[tile]?.kind==='counter');
+    if (level.ordinal===6) expect(counterTiles).toEqual(expect.arrayContaining([70,71]));
+    const items = counterTiles.map((tile,index)=>({id:index+1,kind:'raw' as const,ingredient:'chicken' as const,place:{kind:'counter' as const,tile}}));
+    const view = {...initial,items,phase:'play' as const,roundLevelId:level.id};
+    trolleyText.length=0;
     const root = {append(){},dataset:{},style:{}} as unknown as HTMLElement;
     const screen = required(await createScreen(root,{view,width:1920,height:1080,detail:divisor===1?'full':'half'},()=>false));
     const stage = apps.stages.at(-1)?.children[1] as unknown as {children:Pixi.Sprite[]};
     const fit = kitchenFit(level.width,level.height).scale;
+    expect(trolleyText.length).toBeGreaterThan(0);
+    for (const text of trolleyText) {
+      expect(text.font.startsWith(String(worldTypeSize(fit))+'px ')).toBe(true);
+      expect(text.baseline-27).toBeGreaterThan(0);
+      expect(text.baseline+8).toBeLessThan(42);
+    }
     for (const [index,tile] of path.entries()) {
       screen.update({view:{...view,trolley:{index,tile}},width:1920,height:1080});
       render(performance.now()); // Sample the move immediately, including its first display frame.
       const body = required(stage.children.find(child=>child.visible && child.texture===texture));
       const plaque = required(stage.children.find(child=>child.visible && child.zIndex===30000));
-      const top = plaque.y - plaque.pivot.y + PLAQUE_Y + plaqueNameLayout(view.level,tile,'Trolley',fit).top;
+      const top = plaque.y-plaque.pivot.y;
+      const bottom = top+plaque.texture.source.pixelHeight;
+      const bodySourceTop = body.y-frame.trim[1];
       expect(body.x).toBeCloseTo(projectX(tile%level.width+0.5,level.width)+frame.trim[0]-frame.anchor[0]);
       expect(body.y).toBeCloseTo(projectY(Math.floor(tile/level.width)+0.5,level.height)+frame.trim[1]-frame.anchor[1]);
       expect(plaque.x).toBe(projectX(tile%level.width,level.width));
-      expect(top - (body.y+frame.rect[3])).toBeCloseTo(8);
+      // Source pixels 103 and 148 are the lower cups' edge and the front wheels' upper edge.
+      expect(top-bodySourceTop).toBeGreaterThan(103);
+      expect(bottom-bodySourceTop).toBeLessThan(148);
+      const packedItems = stage.children.filter(child=>child.visible && child.texture===itemTexture);
+      expect(packedItems).toHaveLength(counterTiles.length);
+      for (const packed of packedItems) {
+        const right=packed.x+itemFrame.rect[2]/divisor*packed.scale.x;
+        const lower=packed.y+itemFrame.rect[3]/divisor*packed.scale.y;
+        expect(packed.x>=plaque.x+TILE || right<=plaque.x || packed.y>=bottom || lower<=top,
+          `Level ${String(level.ordinal)} trolley on ${String(tile)} overlaps counter item`).toBe(true);
+      }
     }
     screen.destroy();
   }
