@@ -217,6 +217,10 @@ export default async function phonePolish(h) {
         if (round === 1) {
           await panel(leader).getByText('Wrong',{exact:true}).waitFor();
           await panel(winner).getByText('Right',{exact:true}).waitFor();
+          await check('Right and Wrong reveals identify each phone’s own answer', async () => {
+            assert.ok(await panel(leader).getByText(`Your answer: ${wrong}`,{exact:true}).isVisible());
+            assert.ok(await panel(winner).getByText(`Your answer: ${right}`,{exact:true}).isVisible());
+          });
           await check('R-19-rabakz-phone-polish post-condition 217', async () => { assert.equal(await panel(winner).locator('.ka-layout-title > span').filter({hasText:'Right'}).evaluate(node => node.getAnimations().filter(animation =>
             animation.effect instanceof KeyframeEffect && animation.effect.getKeyframes().some(frame => String(frame.transform).includes('1.05'))).length),1,'Right has one success pulse'); });
           await check('R-19-rabakz-phone-polish post-condition 219', async () => { assert.equal(await panel(leader).locator('.ka-layout-title > span').filter({hasText:'Wrong'}).evaluate(node => node.getAnimations().length),0,'Wrong has no pulse'); });
