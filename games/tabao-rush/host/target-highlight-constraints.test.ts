@@ -173,8 +173,8 @@ it('enforces D-480 maximum failure counts on built geometry and depth (TR-021, T
  const built=results['V1-phi-fallback'];expect(built).toBeDefined();
  if(process.env.KAKI_WRITE_EVIDENCE==='1'){mkdirSync('uat/evidence/X-25/round12',{recursive:true});writeFileSync(new URL('../../../uat/evidence/X-25/round12/constraints-hyphen.json',import.meta.url),JSON.stringify({targets:levels.reduce((n,l)=>n+l.tiles.filter(t=>t.kind==='station'||t.kind==='counter').length,0),plaqueTargets:plaqueMaps.flat().filter(Boolean).length,unlabelledTargets:levels.reduce((n,l,i)=>n+l.tiles.filter((t,j)=>(t.kind==='station'||t.kind==='counter')&&!plaqueMaps[i]?.[j]).length,0),cookBox,standingSamples:'3 x 3 per neighbour; contact boundaries and centres, not a continuous-space proof',visibility:'C1/C2/C4 retain round4 conservative boxes; C4 and C5 exclude ink dilated by the RESTORE_OUTLINE_WIDTH/2 outline radius. C5 uses union atlas alpha at >=128, system regular reference ink (DM Sans bold fallback when SFNS is unavailable); not GPU font proof or continuous position proof',C5:'Per sampled foreground cook/item alpha union: visible highlight >= min(visible own word ink, 30 px squared); zero when no word is visible. Areas scaled by the actual kitchenFit at 1920; same sampled occluders for highlight and word.',C4:'At least 13 unoccluded pixel centres per seat outside outlined ink; TV reading remains unmeasured',results},null,2)+'\n');}
  expect(built?.C1).toBe(0);expect(built?.C2).toBe(0);expect(built?.C3).toBe(0);
- // D-510: corrected 4 px radius sweep retains these exact counts and all ceilings.
- expect(built?.C4).toBe(84);expect(built?.C5).toBe(8642);
+ // D-510 4 px radius sweep, with the A-18 cooked rice and vessel carry masks.
+ expect(built?.C4).toBe(84);expect(built?.C5).toBe(8629);
  expect(built?.C4).toBeLessThanOrEqual(84);expect(built?.C5).toBeLessThanOrEqual(9261);
  expect(built?.C5).toBeLessThanOrEqual(10689);
 
