@@ -1,5 +1,6 @@
 import { guidanceFixture } from './guidance.fixture';
 import { tutorialFixture, tutorialFixtureTick } from './tutorial.fixture';
+import { itemStatePage } from './item-states.fixture';
 import { servedDishes } from './served-dishes.fixture';
 import { ConsoleScreen } from '../host';
 import { tabaoRush } from '../src/rules/game';
@@ -50,6 +51,13 @@ function fixture(name:string,at=0){
   const previousLevel=state.level, same=fixtureName===name||name==='exit'||name==='done';fixtureName=name;
   running=false;
   const base=loadLevel(fixtureLevel,707,players).state;if(!base)throw new Error('Invalid fixture');state=same?{...base,level:previousLevel}:base;
+  if (name === 'item-states') {
+    const page = itemStatePage(base, at);
+    state = page.state;
+    Object.assign(window, { __trItemStates: { page: at, pages: page.pages, entries: page.ledger } });
+    publish();
+    return;
+  }
   const items:Item[]=[];
   state={...state,tick:120+at,cooks:state.cooks.map((c,i)=>({...c,x:2+i*1.3+((name==='walk'||name==='carry-walk')?at/60*3:0),y:3,facing:((name==='walk'||name==='carry-walk')?0:i%8) as 0|1|2|3|4|5|6|7,vx:name==='walk'?3:0,vy:0}))};
   if(versus)state={...state,cooks:state.cooks.map((c,i)=>{
