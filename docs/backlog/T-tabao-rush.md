@@ -85,6 +85,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-72 | Draw a filling ring around the current station action | TR-031, TR-042 | D-564, T-66 | — | merged, UAT pending |
 | T-73 | Expand the playable kitchen while keeping order steps and scores legible | TR-030, TR-032, TR-042, TR-057 | D-564, T-66 | — | merged, UAT pending |
 | T-74 | Show a visible pre-burn warning while food can still be collected | TR-007, TR-030 | T-72 | — | merged, UAT pending |
+| T-75 | Show available ingredients and plates on the shared pantry shelves in Versus | TR-036, TR-041, TR-058 | T-62, T-63 | — | in progress |
 
 ## Carried from reviews
 
