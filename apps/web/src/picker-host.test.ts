@@ -29,6 +29,23 @@ it.each(['picker', 'start', 'starting'] as const)('PLAT-009 restores the room to
   expect(session.start).toHaveBeenCalledTimes(screen === 'starting' ? 1 : 0);
   host.stop();
 });
+it('DATA-002 reads a Wok snapshot at cold startup before the host loads the game', async () => {
+  vi.resetModules();
+  const coldRegistry = await import('./game-registry');
+  const clock = new Clock();
+  const storage = new MemoryStorage();
+  const writer = createHostSnapshotStore({ clock, storage, validateSelection: () => true });
+  const reader = createHostSnapshotStore({ clock, storage, validateSelection: coldRegistry.validGameSelection });
+  const valid: JsonValue[] = [{}, { stationHints: false }, { stationHints: true }];
+  const invalid: JsonValue[] = [false, [], null, { stationHints: 'yes' }, { stationHints: false, unexpected: true }];
+  for (const settings of [...valid, ...invalid]) {
+    const selection = { id: 'tabao-rush', settings, saved: null };
+    const credentials = { code: CODE, hostToken: SECRET };
+    expect(writer.write({ credentials, createdAt: clock.now(), room: createRoom(), scores: {}, results: [], selection }, true)).toBe(true);
+    if (valid.includes(settings)) expect(reader.read()).toMatchObject({ credentials, selection });
+    else expect(reader.read()).toBeNull();
+  }
+});
 it('PLAT-020/DATA-002 restores old and current Wok selections against the installed schema', async () => {
   expect(validGameSelection('unknown', {})).toBe(false);
   const game = await loadGame('tabao-rush');
