@@ -77,6 +77,8 @@ export function counterOccluders(level: Level, bake: Packed): Sprite[] {
 
 /** Tall cooking vessels extend above the counter crop. Their existing alpha
  * sprite supplies the silhouette there, without copying surrounding floor. */
-export function occludingAppliance(kind: string | undefined): boolean {
+export function occludingAppliance(kind: string | undefined, bakeSet: string | undefined): boolean {
+  // Timber's steel cooker is already in the north-edge bake. No cook can walk behind it.
+  if (kind === 'rice' && bakeSet === 'tabao-rush-level-kopitiam-first-shift') return false;
   return kind === 'pot' || kind === 'rice' || kind === 'wok' || kind === 'grill';
 }

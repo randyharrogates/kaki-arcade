@@ -2,7 +2,7 @@
   "renders": [
     {
       "id": "level-kopitiam-first-shift-terrazzo",
-      "script": "levels.py",
+      "script": "timber_first_shift.py",
       "args": [
         "--level",
         "kopitiam-first-shift",
@@ -13,6 +13,8 @@
         "tabao-rush/levels/kopitiam-first-shift.json"
       ],
       "extraInputs": [
+        "tools/blender/levels.py",
+        "design-gate/wok-kaki-kitchen-preview/B-kitchen.blend",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py"

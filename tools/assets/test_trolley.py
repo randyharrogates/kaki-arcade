@@ -26,7 +26,7 @@ class TrolleyTests(unittest.TestCase):
         added = {job['id']: P.render_job(job, source)[3]
                  for job in config['renders']}
         self.assertEqual(set(added) - set(original), {'trolley'})
-        levels = [job for job in baseline['renders'] if job['script'] in ('levels.py', 'arena_props.py')]
+        levels = [job for job in baseline['renders'] if job['script'] in ('levels.py', 'arena_props.py', 'timber_first_shift.py')]
         self.assertEqual(len(levels), 17)  # includes the tutorial kitchen (T-10)
         for ident, digest in original.items():
             self.assertEqual(added[ident], digest, ident)
