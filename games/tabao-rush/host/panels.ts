@@ -1,7 +1,7 @@
 import { assemblyAction } from '../src/rules/recipes';
 import { paintTicketSymbol } from './ticket-symbol';
 import { matchingBake } from './bake';
-import { stationName } from './station-hints';
+import { TIMBER_LEVEL, stationName } from './station-hints';
 import { paintStationSymbol } from './station-symbol';
 import { FLOOR_TAG_DEPTH, plaqueFillRect, floorTagLeader, floorTagPiece, floorTagRun, floorTags } from './floor-tags';
 import { condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
