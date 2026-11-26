@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- A-18 and X-47 merged locally. D-559 selects distinct cooked rice, plates and bowls. The Rabakz question timer passed its focused Chromium test after rounding fractional wake delays up. C-29d must now capture foreground Wok Kaki Results and the resumed Rabakz finals.
+
 - The largest Wok Kaki level measured 7,390,558 bytes gzip against the 8,000,000-byte budget. The production kitchen scored 988 with zero app requests on four pages over 219.630 seconds. The final still shows three seconds left. X-47 extends observation through foreground Results and repairs the Rabakz question timer. PERF-023 remains pending.
 
 - Closed NET-001 after observing all three Wok Kaki phones during the complete tutorial, alongside the reviewed Ali Bomb and Rabakz privacy runs.

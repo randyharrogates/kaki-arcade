@@ -38,3 +38,5 @@ Independently review, run the rendered question timer test, and run C-29d on
 main. Inspect the separate near-end kitchen and scored Results stills and the
 1920 request log through foreground Results. Verify the resumed question,
 scoreboard, final-round card and podium captures. Batch 19 evidence is preserved.
+
+Review: clean. The independent reviewer checked the corrected fractional wake delay, foreground Results selector and strict pre/post phase checks for the immediate near-end kitchen screenshot. The integrator ran the real Chromium question-timer DOM test successfully in the issue checkout. The corrected production flow still needs C-29d on main.
