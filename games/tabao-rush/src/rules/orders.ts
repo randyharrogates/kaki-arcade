@@ -8,7 +8,8 @@ import type { TabaoState } from './state';
 /** D-091 / OQ-032: deterministic tuning, pending playtests. */
 export const DISH_POINTS: Readonly<Record<string, number>> = Object.fromEntries(RECIPES.map((r) => [r.id, r.basePoints]));
 export function patience(dish: string): number { return secondsToSteps(RECIPES.find((r) => r.id === dish)?.patienceSeconds ?? 60); }
-export const CREW_FACTORS = [1, 1.74, 2.41, 3.03, 3.62, 4.19, 4.74, 5.28] as const;
+const ARRIVAL_FACTORS = [1, 1.74, 2.41, 3.03, 3.62, 4.19, 4.74, 5.28] as const;
+const STAR_FACTORS = [1.5, 2.6, 2.8, 3, 3.05, 3.1, 3.15, 3.2] as const; // D-552
 export interface Order {
   readonly id: number;
   readonly dish: string;
@@ -41,13 +42,21 @@ export type OrderEvent =
   | { readonly type: 'expired'; readonly kitchen: string; readonly order: number; readonly dish: string; readonly step: number; readonly penalty: number; readonly delta: number }
   | { readonly type: 'refused'; readonly kitchen: string; readonly step: number; readonly cook: string; readonly seat: number; readonly counter: number; readonly dish: string | null; readonly reason: Rejection };
 
-export function scaling(count: number, soloBase: readonly number[] = [200, 400, 600]) {
+function crewFactor(factors: readonly number[], cooks: number): number {
+  const low = Math.floor(cooks);
+  const first = factors[low - 1] ?? 1;
+  const next = factors[low] ?? first;
+  return first + (cooks - low) * (next - first);
+}
+function starThresholds(cooks: number, bases: readonly number[] = [200, 400, 600]): number[] {
+  const factor = crewFactor(STAR_FACTORS, cooks);
+  return bases.map(base => Math.round(base * factor / 10) * 10);
+}
+export function scaling(count: number, soloBase?: readonly number[]) {
   // A kitchen with no assigned cooks scales as solo.
   const cooks = Math.max(1, Math.min(8, count));
-  const low = Math.floor(cooks), fraction = cooks - low;
-  const e = (CREW_FACTORS[low - 1] ?? 1) + fraction * ((CREW_FACTORS[Math.min(low, 7)] ?? 1) - (CREW_FACTORS[low - 1] ?? 1));
-  return { interval: secondsToSteps(24 / e), maximum: Math.min(Math.floor(cooks) + 1, 6),
-    thresholds: soloBase.map((base) => Math.round(base * e / 10) * 10) };
+  return { interval: secondsToSteps(24 / crewFactor(ARRIVAL_FACTORS, cooks)), maximum: Math.min(Math.floor(cooks) + 1, 6),
+    thresholds: starThresholds(cooks, soloBase) };
 }
 function cookCount(state: TabaoState, id: string): number {
   return state.kitchens?.length === 1 ? state.cooks.length
@@ -128,7 +137,8 @@ export function ageOrders(state: TabaoState): TabaoState {
   const events: OrderEvent[] = [...(state.orderEvents ?? [])];
   const kitchens = (state.kitchens ?? []).map((kitchen) => {
     const cookSteps = kitchen.cookSteps + cookCount(state, kitchen.id), elapsedSteps = kitchen.elapsedSteps + 1;
-    const thresholds = scaling(cookSteps / elapsedSteps, state.level.soloThresholds).thresholds;
+    const averageCooks = Math.max(1, Math.min(8, cookSteps / elapsedSteps));
+    const thresholds = starThresholds(averageCooks, state.level.soloThresholds);
     let score = kitchen.score, expired = kitchen.expired;
     const orders: Order[] = [];
     for (const order of kitchen.orders) {

@@ -18,7 +18,7 @@ it('R1 leave just before the end keeps ~8-cook thresholds', () => {
   let s = run(ensureOrders(initial(8)), ROUND_STEPS - 10);
   for (let i = 1; i < 8; i++) s = tabaoRush.leave(s, `p${String(i)}`);
   s = run(s, 20);
-  expect(K(s).thresholds).toEqual([1060, 2110, 3170]);
+  expect(K(s).thresholds).toEqual([640, 1280, 1920]);
   expect(ok(K(s).thresholds)).toBe(true);
 });
 it('R2 leave early: thresholds near solo', () => {
@@ -40,7 +40,7 @@ it('R4 late joiners spectate and retain solo thresholds', () => {
   t = run(t, 100);
   expect(t.cooks).toHaveLength(1);
   expect(tabaoRush.results(t).players).toHaveLength(8);
-  expect(K(t).thresholds).toEqual([200, 400, 600]);
+  expect(K(t).thresholds).toEqual([300, 600, 900]);
 });
 it('R5 zero cooks for a stretch: no NaN, finite thresholds', () => {
   let s = run(ensureOrders(initial(2)), 1000);
@@ -48,7 +48,7 @@ it('R5 zero cooks for a stretch: no NaN, finite thresholds', () => {
   s = run(s, 3000);
   expect(JSON.stringify(tabaoRush.publicView(s))).not.toContain('NaN');
   expect(ok(K(s).thresholds)).toBe(true);
-  expect(K(s).thresholds).toEqual([200, 400, 600]);
+  expect(K(s).thresholds).toEqual([300, 600, 900]);
   for (let x = 0; x <= 9; x += 0.01) expect(ok(scaling(x).thresholds)).toBe(true);
   let prev = [0, 0, 0];
   for (let x = 1; x <= 8.0001; x += 0.001) { const t = scaling(x).thresholds; expect(t.every((v, i) => v >= req(prev[i]))).toBe(true); prev = [...t]; }
@@ -58,9 +58,9 @@ it('R6 two-kitchen level: production code never assigns cook.kitchen', () => {
   const s = run(ensureOrders({ ...initial(8), level: two }), 10);
   expect(s.cooks.every((c) => c.kitchen === undefined)).toBe(true);
   expect(s.kitchens).toHaveLength(2);
-  for (const k of s.kitchens ?? []) expect(k).toMatchObject({ cooks: 0, maximum: 2, thresholds: [200, 400, 600] });
+  for (const k of s.kitchens ?? []) expect(k).toMatchObject({ cooks: 0, maximum: 2, thresholds: [300, 600, 900] });
   const coop = run(ensureOrders({ ...initial(8), cooks: initial(8).cooks.map((c) => ({ ...c, kitchen: 'other' })) }), 10);
-  expect(K(coop)).toMatchObject({ cooks: 8, maximum: 6, cookSteps: 80, thresholds: [1060, 2110, 3170] });
+  expect(K(coop)).toMatchObject({ cooks: 8, maximum: 6, cookSteps: 80, thresholds: [640, 1280, 1920] });
 });
 it('R7 departures preserve all cards and an already prepared dish remains ordered', () => {
   let s = run(ensureOrders({ ...initial(8), level: { ...level, allowedDishes: ['chicken-rice'] } }), 1);
