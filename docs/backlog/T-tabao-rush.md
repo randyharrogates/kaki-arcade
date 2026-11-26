@@ -66,7 +66,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-53 | Verify the live kitchen and camera at both TV sizes on the remaining layouts | TR-057 | X-13 | — | merged, UAT pending |
 | T-54 | Keep both moving trolley wheels clear of the trolley name plaque | TR-050 | D-346 | — | merged, UAT pending |
 | T-55 | Capture reachable item states at stations and in cooks’ hands | TR-042 | A-16 | — | merged, UAT pending |
-| T-56 | Keep numbered acceptance indicators clear of visible food on occupied worktops | TR-033, TR-036, TR-042 | T-55 | — | in progress |
+| T-56 | Keep numbered acceptance indicators clear of visible food on occupied worktops | TR-033, TR-036, TR-042 | T-55 | — | merged, Chromium passed |
 | T-57 | Build the selected Timber stall for the first chicken-rice shift | TR-036, TR-041, TR-042 | D-561 | — | merged, UAT pending |
 | T-58 | Show station symbols and a small name when a cook faces a reachable station | TR-032, TR-036, TR-041, TR-042 | T-57 | — | merged, UAT pending |
 | T-59 | Match recipe symbols to the kitchen and retain smaller written steps | TR-032, TR-036 | T-57 | — | merged, UAT pending |
