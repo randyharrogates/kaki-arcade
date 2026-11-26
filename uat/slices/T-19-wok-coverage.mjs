@@ -1,6 +1,6 @@
 import {sampleAcceptancePixels} from '../../tools/uat/acceptance-pixels';
 import {fireCadence} from '../../tools/uat/fire-cadence';
-import {compareRestoredInk} from '../../tools/uat/restored-ink';
+import {fontStack} from '../../packages/ui/src/type';
 import {THEMES} from '../../packages/ui/src/themes';
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
@@ -16,15 +16,15 @@ import {waitForRoundEnd} from '../../tools/uat/round-end';
 import {readyPhones,enterLevelPlay} from '../../tools/uat/cook-picker';
 import {tvAction,remoteStep} from '../../tools/uat/tv-select';
 import {acceptanceLane,acceptanceBracket} from '../../games/tabao-rush/host/acceptance-geometry';
-import {ON_COLOUR,PLAYER_COLOURS,SEAT_NUMERAL} from '../../packages/ui/src/colour';
+import {PLAYER_COLOURS,SEAT_NUMERAL} from '../../packages/ui/src/colour';
 import {COOK_RADIUS,ALLOWED_OVERLAP} from '../../games/tabao-rush/src/rules/state';
-import {targetRect,targetPlaque,targetPixels,TARGET_RESTORE_BAND} from '../../games/tabao-rush/host/target-highlight';
+import {targetRect,targetPlaque,targetPixels} from '../../games/tabao-rush/host/target-highlight';
 import {stationLabel} from '../../games/tabao-rush/src/rules/route';
 import {COUNTER_FRONT_HEIGHT} from '../../games/tabao-rush/host/cook-drawing';
 import {projectY,TILE} from '../../games/tabao-rush/host/model';
-import {coverageObstacles,roomCreationPacer,corridorWaypoint,fixturePlaqueReference,nativeFramePixels} from '../../tools/uat/wok-coverage';
+import {coverageObstacles,roomCreationPacer,corridorWaypoint,nativeFramePixels} from '../../tools/uat/wok-coverage';
 import {duration} from '../../packages/ui/src/motion-tokens';
-import {EDGE_WIDTH,space} from '../../packages/ui/src/scale';
+import {space,EDGE_WIDTH} from '../../packages/ui/src/scale';
 import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
 import {DISH_POINTS,patience,scaling} from '../../games/tabao-rush/src/rules/orders';
 
@@ -277,8 +277,8 @@ export default async function coverage(h) {
     h.note('Clock sample host load average after',loadavg()[0] ?? 0);h.note('Clock sample ticks',after.tick-before.tick);h.note('Clock sample real seconds',seconds);h.note('game seconds per real second',rate);await check('Live clock >= 0.95 game s / real s',()=> { assert.ok(rate>=0.95,`Clock rate ${String(rate)}`); });
   }
   /** D-474: inspect actual drawn sprites after the entrance has settled.
-   * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name @param {boolean} [pixels] @param {number} [predictedInkSize] */
-  async function ringEvidence(v,tile,seat,name,pixels=true,predictedInkSize) {
+   * @param {HighlightView} v @param {number} tile @param {number} seat @param {string} name @param {boolean} [pixels] */
+  async function ringEvidence(v,tile,seat,name,pixels=true) {
     const r=await observe(h.host),actor=cook(v,seat),ring=r.rings.find(s=>s.cook===actor.id);
     assert.ok(ring);assert.equal(ring.tile,tile);
     const plaque=targetPlaque(v.level,tile,!!v.versus);
@@ -291,18 +291,14 @@ export default async function coverage(h) {
       assert.equal(ring.visible,true);assert.equal(ring.alpha,1,'Frame entrance settled');
       assert.equal(ring.tint,parseInt(token.colour.slice(1),16));
       const fronts=r.fronts.filter(f=>f.tile===tile&&f.visible);assert.ok(fronts.length,'Target front exists');
-      const plaques=r.labels.filter(p=>p.tile===tile&&p.visible);
-      const timber=v.level.id==='kopitiam-first-shift';
-      if(timber && plaque){
-        assert.equal(plaques.length,0);
-        assert.ok(r.stationHints.some(hint=>hint.tile===tile&&hint.visible&&hint.text===stationLabel(v.level,tile)),'Faced station shows its contextual name');
-        assert.equal(ring.text.visible,false,'No permanent lettering on the interaction frame');
-      }else if(plaque){assert.ok(plaques.length,'Target plaque exists');
-      assert.ok(plaques.every(p=>{
-        const strip=p.height/scale<plaque.top+plaque.height,top=p.y+(strip?0:plaque.top)*scale;
-        return ring.x>=p.x-.01&&ring.x+ring.width<=p.x+p.width+.01&&ring.y>=top-.01&&ring.y+ring.height<=top+plaque.height*scale+.01;
-      }),'Observed frame bounds inside own plaque fill');
-      }else {assert.equal(shown.targetHighlight.plaque,false);assert.equal(ring.text.visible,false);}
+      assert.ok(!r.labels.some(p=>p.tile===tile&&p.visible),'Target frame has no permanent station words');
+      assert.equal(ring.text.visible,false,'Target frame does not restore permanent lettering');
+      if(!plaque)assert.equal(shown.targetHighlight.plaque,false);
+      const hint=r.stationHints.find(mark=>mark.tile===tile&&mark.visible);
+      if(plaque && (v.stationHints || v.level.id==='kopitiam-first-shift' || v.level.id==='tutorial')){
+        assert.equal(hint?.text,stationLabel(v.level,tile),'Faced station has its contextual name');
+        assert.ok(hint.zIndex>ring.zIndex,'Contextual name is above the frame');
+      }
       for(const [lane,c] of targeting.entries()){
         const player=v.players.find(p=>p.id===c.id),colour=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(colour);
         const frame=r.rings.find(p=>p.cook===c.id);assert.ok(frame);
@@ -310,8 +306,6 @@ export default async function coverage(h) {
         assert.equal(c.targetHighlight.lane,lane,'Frame segments follow targeting seats');
         assert.equal(c.targetHighlight.count,targeting.length,'Equal perimeter split count');
       }
-      if(plaque&&!timber){assert.ok(plaques.every(p=>ring.zIndex>p.zIndex),'Frame above plaque fill');
-      assert.ok(r.rings.some(p=>p.tile===tile&&p.text.visible&&p.text.zIndex>ring.zIndex),'Prepared word ink above frame');}
       const parts=r.sprites.filter(s=>s.cook===actor.id&&s.visible);assert.ok(parts.length);
       assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Frame below acting cook');
     });
@@ -338,68 +332,49 @@ export default async function coverage(h) {
     edgeCounts.forEach((count,index)=>{h.note(`${name}: seat ${String(index+1)} native canvas edge pixels`,count);});
     await check(`${name}: plaque crop contains every seat colour at its exported frame edge`,()=>{assert.ok(edgeCounts.length&&edgeCounts.every(n=>n>=13),JSON.stringify(edgeCounts));});
     if(pixels&&plaque){
-      // One screenshot pixel per native backing-store pixel; never upscale evidence.
-      assert.equal(viewport.width,1920);assert.equal(viewport.height,1080);
-      assert.equal(canvas.width,1920);assert.equal(canvas.height,1080);
-      const bracketGlow=r.glows.find(g=>g.tile===tile&&g.visible&&g.alpha>0);
+      const hint=r.stationHints.find(mark=>mark.tile===tile&&mark.visible);
+      assert.ok(hint,'A focused named station must have a visible hint in this fixture');
+      assert.deepEqual(viewport,{width:1920,height:1080},'Native hint sampling requires the reference viewport');
+      assert.deepEqual(canvas,{x:0,y:0,width:1920,height:1080},'Reference canvas has a one-to-one projection');
       const capture=await h.host.screenshot({type:'png'});
-      const samples=await h.host.evaluate(async({data,path,setPath,level,tile,geometry,band,word,scale,nativeX,nativeY,bracket,bracketX,bracketY,bracketHalfWidth,bracketVisible})=>{
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked text API.
-        const {stationPlaqueText}=/** @type {typeof import('../../games/tabao-rush/host/text')} */ (/** @type {unknown} */ (await import(path)));
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite module has the checked pure set API.
-        const {restoredInkSet}=/** @type {typeof import('../../tools/uat/restored-ink')} */ (/** @type {unknown} */ (await import(setPath)));
-        const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
-        if(image.width!==1920||image.height!==1080)throw Error('Native capture must be 1920×1080');
-        const output=document.createElement('canvas');output.width=1920;output.height=1080;
-        const oc=output.getContext('2d');if(!oc)throw Error('No capture reader');oc.drawImage(image,0,0);
-        const actual=oc.getImageData(0,0,1920,1080).data;
-        const mask=(()=>{
-          const glyph=document.createElement('canvas');glyph.width=geometry.width;glyph.height=geometry.height;
-          const gc=glyph.getContext('2d');if(!gc)throw Error('No glyph preparation');
-          gc.fillStyle='white';
-          stationPlaqueText(gc,level,tile,word,geometry.textTop,geometry.fit);
-          const native=document.createElement('canvas');native.width=1920;native.height=1080;
-          const nc=native.getContext('2d');if(!nc)throw Error('No native reference reader');
-          nc.setTransform(scale,0,0,scale,nativeX,nativeY);nc.drawImage(glyph,0,0);
-          return nc.getImageData(0,0,1920,1080).data;
-        })();
-        const ink=[],outline=[],shiftedInk=[],shiftedOutline=[];
-        let bracketOverlap=0;
-        for(let y=0;y<1080;y++)for(let x=0;x<1920;x++){
-          const tx=(x+.5-nativeX)/scale,ty=(y+.5-nativeY)/scale;
-          if(tx<0||tx>=geometry.width||ty<0||ty>=geometry.height)continue;
-          if(tx>=band&&tx<geometry.width-band&&ty>=band&&ty<geometry.height-band)continue;
-          const at=(y*1920+x)*4,pixel=Array.from(actual.slice(at,at+3));
-          const set=restoredInkSet(mask,1920,1080,x,y);
-          if(set&&bracketVisible){
-            const bx=(x+.5-bracketX)/scale,by=(y+.5-bracketY)/scale;
-            const near=/** @param {number} v @param {number} a @param {number} b */ (v,a,b)=>v>=a-bracketHalfWidth&&v<=b+bracketHalfWidth;
-            // Four L arms; expanded by half the stroke width for raster coverage.
-            for(const [cx,cy,sx,sy] of [[bracket.x,bracket.y,1,1],[bracket.x+bracket.width,bracket.y,-1,1],[bracket.x,bracket.y+bracket.height,1,-1],[bracket.x+bracket.width,bracket.y+bracket.height,-1,-1]]){
-              if(cx===undefined||cy===undefined||sx===undefined||sy===undefined)throw Error('Invalid bracket geometry');
-              if((Math.abs(by-cy)<=bracketHalfWidth&&near(bx,Math.min(cx,cx+sx*bracket.arm),Math.max(cx,cx+sx*bracket.arm)))||(Math.abs(bx-cx)<=bracketHalfWidth&&near(by,Math.min(cy,cy+sy*bracket.arm),Math.max(cy,cy+sy*bracket.arm)))){bracketOverlap++;break;}
-            }
-          }
-          const shifted=x+3<1920?Array.from(actual.slice(at+12,at+15)):[-255,-255,-255];
-          if(set==='ink'){ink.push(pixel);shiftedInk.push(shifted);}
-          else if(set==='outline'){outline.push(pixel);shiftedOutline.push(shifted);}
+      const sample=await h.host.evaluate(async({data,hint,ring,scale,font,ink})=>{
+        const image=new Image();image.src='data:image/png;base64,'+data;await image.decode();
+        if(image.width!==1920 || image.height!==1080)throw Error('Expected a native 1920 by 1080 screenshot');
+        const actual=document.createElement('canvas');actual.width=image.width;actual.height=image.height;
+        const ctx=actual.getContext('2d');if(!ctx)throw Error('No screenshot context');
+        ctx.drawImage(image,0,0);
+        const pixels=ctx.getImageData(0,0,image.width,image.height).data;
+        const stencil=document.createElement('canvas');
+        stencil.width=Math.round(hint.width/scale);stencil.height=Math.round(hint.height/scale);
+        const text=stencil.getContext('2d');if(!text)throw Error('No glyph context');
+        text.font=font;text.textAlign='center';text.textBaseline='middle';
+        text.fillText(hint.text,stencil.width/2,stencil.height/2,stencil.width-16);
+        const projection=document.createElement('canvas');
+        projection.width=image.width;projection.height=image.height;
+        const world=projection.getContext('2d');if(!world)throw Error('No projection context');
+        world.drawImage(stencil,hint.x,hint.y,hint.width,hint.height);
+        const mask=world.getImageData(0,0,image.width,image.height).data;
+        const rgb=[1,3,5].map(i=>parseInt(ink.slice(i,i+2),16));
+        let solid=0,matching=0,shifted=0;
+        for(let i=0;i<mask.length;i+=4)if((mask[i+3]??0)>=250){
+          solid++;
+          if(rgb.every((value,c)=>Math.abs((pixels[i+c]??-255)-value)<=25))matching++;
+          if(rgb.every((value,c)=>Math.abs((pixels[i+4*5+c]??-255)-value)<=25))shifted++;
         }
-        return {ink,outline,shiftedInk,shiftedOutline,bracketOverlap};
-      },{data:capture.toString('base64'),path:`/@fs${new URL('../../games/tabao-rush/host/text.ts',import.meta.url).pathname}`,setPath:`/@fs${new URL('../../tools/uat/restored-ink.ts',import.meta.url).pathname}`,level:v.level,tile,geometry:fixturePlaqueReference(v.level,tile,stationLabel(v.level,tile),!!v.versus),band:TARGET_RESTORE_BAND,word:stationLabel(v.level,tile),scale,nativeX:canvas.x+ring.x,nativeY:canvas.y+ring.y,bracket:acceptanceBracket,bracketVisible:!!bracketGlow,bracketX:canvas.x+(bracketGlow?.x??0),bracketY:canvas.y+(bracketGlow?.y??0),bracketHalfWidth:EDGE_WIDTH/2+.5});
-      h.note(`${name}: restored band pixels intersecting bracket geometry (retained)`,samples.bracketOverlap);
-      const rgb=/** @param {string} colour */ colour=>[1,3,5].map(i=>parseInt(colour.slice(i,i+2),16));
-      const ink=compareRestoredInk(samples,rgb(ON_COLOUR),rgb(THEMES.console.chip.fill),targeting.map(c=>{const player=v.players.find(p=>p.id===c.id),token=PLAYER_COLOURS.find(p=>p.seat===player?.seat);assert.ok(token);return rgb(token.colour);}));
-      if(predictedInkSize!==undefined)await check(`${name}: chooser and observed band ink agree within one pixel`,()=>{assert.ok(Math.abs(predictedInkSize-ink.inkSize)<=1,JSON.stringify({predictedInkSize,measured:ink.inkSize}));});
-      for(const [key,value] of Object.entries(ink))if(typeof value==='number')h.note(`${name}: restored native ${key}`,value);
-      await check(`${name}: restored native ink and outline match reference`,()=>{assert.ok(ink.pass,JSON.stringify(ink));});
-      const shifted=compareRestoredInk({ink:samples.shiftedInk,outline:samples.shiftedOutline},rgb(ON_COLOUR),rgb(THEMES.console.chip.fill),[]);
-      h.note(`${name}: reference shifted 3 native px horizontal pass`,Number(shifted.pass));
-      await check(`${name}: ink against plaque fill negative control <= 50%`,()=>{assert.ok(ink.inkAgainstFillFraction<=.5,JSON.stringify(ink));});
-      await check(`${name}: outline against ink negative control <= 50%`,()=>{assert.ok(ink.outlineAgainstInkFraction<=.5,JSON.stringify(ink));});
-      await check(`${name}: reference shifted 3 native px horizontal fails`,()=>{assert.equal(shifted.pass,false,JSON.stringify(shifted));});
+        const left=Math.max(0,Math.floor(Math.min(hint.x,ring.x))),top=Math.max(0,Math.floor(Math.min(hint.y,ring.y)));
+        const right=Math.min(image.width,Math.ceil(Math.max(hint.x+hint.width,ring.x+ring.width)));
+        const bottom=Math.min(image.height,Math.ceil(Math.max(hint.y+hint.height,ring.y+ring.height)));
+        const crop=document.createElement('canvas');crop.width=(right-left)*3;crop.height=(bottom-top)*3;
+        const enlarged=crop.getContext('2d');if(!enlarged)throw Error('No crop context');
+        enlarged.imageSmoothingEnabled=false;enlarged.drawImage(image,left,top,right-left,bottom-top,0,0,crop.width,crop.height);
+        return {solid,matching,shifted,crop:crop.toDataURL('image/png').split(',')[1]};
+      },{data:capture.toString('base64'),hint,ring,scale,font:'bold '+String(space[21])+'px '+fontStack.body,ink:THEMES['tabao-rush'].panel.ink});
+      assert.ok(sample.crop);await writeFile(join(h.evidence,name+'-3x.png'),Buffer.from(sample.crop,'base64'));
+      await check(name+' contextual glyph pixels survive every seat frame',()=>{
+        const {solid,matching,shifted}=sample;
+        assert.ok(solid>=25 && matching/solid>=.95 && shifted/solid<.95,JSON.stringify({solid,matching,shifted}));
+      });
     }
-    const enlarged=await h.host.evaluate(async data=>{const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();const c=document.createElement('canvas');c.width=image.width*3;c.height=image.height*3;const ctx=c.getContext('2d');if(!ctx)throw Error('No crop context');ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];},png.toString('base64'));
-    assert.ok(enlarged);await writeFile(join(h.evidence,`${name}-3x.png`),Buffer.from(enlarged,'base64'));
   }
   /** @param {string} name */
   async function strip(name) {try{await h.frameStrip(name,h.host,{frames:8,everyMs:100});}finally{await resumeClock(h.host);}}
@@ -620,23 +595,32 @@ export default async function coverage(h) {
     await check('Overlapping south fronts cover cook',()=>{const parts=southRender.sprites.filter(s=>s.cook===southCook.id&&s.visible);assert.ok(parts.length>=2);
       const southern=southRender.fronts.filter(f=>f.visible&&f.row===Math.floor(southCook.y)+1&&parts.some(s=>f.x<s.x+s.width&&f.x+f.width>s.x&&f.y<s.y+s.height&&f.y+f.height>s.y));assert.ok(southern.length,'At least one directly south overlapping front');assert.ok(southern.every(f=>parts.every(s=>s.depth<f.depth)));});await evidence(h,'south-counter-depth');
   });
-  for(let index=0;index<6;index++)await scenario(`6.${String(index+1)} TR-036 rendered labels level ${String(index+1)}`,async()=>{
-      await boot(index);const v=await view(h.host),render=await observe(h.host),labels=render.labels;
-      if(v.level.id==='kopitiam-first-shift'){
-        await check('Timber stations use artwork and action icons',()=>{
-          assert.equal(labels.length,0,'Permanent station names are hidden');
-          for(const station of v.stations){
-            if(station.type==='dish-rack'||station.type==='return-counter')continue;
-            assert.ok(render.stationSymbols.some(mark=>mark.tile===station.tile&&mark.operation===station.type&&mark.visible&&mark.width>0&&mark.height>0),station.type);
-          }
-        });
-        await evidence(h,'timber-stations-level-1');return;
+  for(let index=0;index<8;index++)await scenario(`6.${String(index+1)} TR-036 stocked kitchen and action symbols`,async()=>{
+    await boot(index);
+    const v=await view(h.host);
+    const render=await observe(h.host);
+    await check('Stations use artwork and matching action symbols',()=>{
+      assert.equal(render.labels.length,0,'No permanent station words on the loaded kitchen');
+      for(const station of v.stations){
+        if(station.type==='dish-rack'||station.type==='return-counter')continue;
+        assert.ok(render.stationSymbols.some(mark=>mark.tile===station.tile&&mark.operation===station.type&&mark.visible&&mark.width>0&&mark.height>0),
+          `Missing ${station.type} symbol at tile ${String(station.tile)}`);
       }
-      for(const [tile,t] of v.level.tiles.entries())if(t.kind==='station'||(t.kind==='counter'&&t.label)||tile===v.level.extinguisherTile)await check(`Level ${String(index+1)} label ${String(tile)}`,()=>{
-        /** @type {Record<string,string>} */ const words={chop:'Chop',grill:'Grill',wok:'Wok',pot:'Soup',rice:'Cook',drinks:'Drinks',plating:'Plate',serving:'Serve',sink:'Wash',bin:'Bin','return-counter':'Dishes'};
-        const expected=tile===v.level.extinguisherTile?'Extinguisher':t.kind==='station'?(t.ingredient?({'laksa-broth':'Broth','kway-teow':'Kway teow'}[t.ingredient] ?? t.ingredient.charAt(0).toUpperCase()+t.ingredient.slice(1)):t.stationType==='dish-rack'?(t.container==='bowl'?'Bowls':t.container==='cup'?'Cups':'Plates'):words[t.stationType ?? '']):t.kind==='counter'?t.label:'';const plaques=labels.filter(l=>l.tile===tile);assert.ok(plaques.length);for(const label of plaques){
-        assert.ok(expected);assert.ok(expected.trim());assert.ok(label.visible,`Missing rendered ${expected}`);assert.equal(label.text,expected);if(t.kind==='station')assert.notEqual(label.text,t.stationId);assert.ok(!label.text.includes('-'));}
-      });await evidence(h,`labels-level-${String(index+1)}`);
+    });
+    await evidence(h,`stocked-${v.level.id}`);
+    if(v.level.id==='pasar-rojak-night'){
+      await check('Original playtest bins observed before any pickup',()=>{
+        assert.equal(crate(v,'chicken'),83);
+        assert.equal(crate(v,'cucumber'),84);
+        assert.ok(v.items.every(item=>item.place.kind!=='held'));
+      });
+      try {
+        for(const width of [1920,1280]){
+          await resizeViewport(h.host,{width,height:width*9/16});
+          await evidence(h,`pasar-rojak-night-before-pickup-${String(width)}`);
+        }
+      } finally {await resizeViewport(h.host,{width:1920,height:1080});}
+    }
   });
   await scenario('7 TR-054/DATA-002 earn a star then reload host',async()=>{
     // One active cook avoids crew scaling; the harness remains capable of four/eight phones.
@@ -808,43 +792,27 @@ export default async function coverage(h) {
   for(const count of [1,2,8])await scenario(`4 D-480 labelled station with ${String(count)} cooks`,async()=>{
     await resizeViewport(h.host,{width:1920,height:1080});
     const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
-    await h.host.goto(`${h.origin}${demo}?players=${String(count)}`);
+    await h.host.goto(`${h.origin}${demo}?players=${String(count)}&stationHints=1`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
-    const chosen=await h.host.evaluate(async path=>{
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite exports the checked reference API.
-      const {chooseLabelledStation}=/** @type {typeof import('../../tools/uat/labelled-station')} */ (/** @type {unknown} */ (await import(path)));
-      const root=document.querySelector('[data-tr-texture-bytes]');
-      const v=/** @type {{__trTargetHighlightView:HighlightView}} */ (/** @type {unknown} */ (root));
-      return chooseLabelledStation(v.__trTargetHighlightView.level);
-    },`/@fs${new URL('../../tools/uat/labelled-station.ts',import.meta.url).pathname}`);
-    h.note(`labelled-station-${String(count)}-cooks: chosen name ${chosen.name}`,1);
-    for(const [key,value] of Object.entries(chosen))if(typeof value==='number')h.note(`labelled-station-${String(count)}-cooks: chosen ${key}`,value);
+    const fixture=await highlightView(h.host);
+    const chosen=fixture.level.tiles.flatMap((entry,tile)=>
+      entry.kind==='station'&&entry.ingredient&&entry.ingredient!=='rice'?[{tile,name:stationLabel(fixture.level,tile)}]:[]
+    ).sort((left,right)=>right.name.length-left.name.length||left.tile-right.tile)[0];
+    assert.ok(chosen,'Fixture needs a second named ingredient for the contextual hint test');
     await writeFile(join(h.evidence,`labelled-station-${String(count)}-cooks-choice.json`),JSON.stringify(chosen,null,2));
     await h.host.evaluate(tile=>{(/** @type {{__trState(name:string,at:number):void}} */ (/** @type {unknown} */ (window))).__trState('target-labelled',tile+1);},chosen.tile);
     await h.until(async()=>{const rings=(await observe(h.host)).rings.filter(r=>r.visible);return rings.length>0&&rings.every(r=>r.alpha===1);},{label:'Target frame entrance settled',timeoutMs:2000});
     const v=await highlightView(h.host),tile=cook(v).targetTile;assert.ok(tile!==null);
     assert.equal(tile,chosen.tile);
     assert.equal(v.cooks.filter(c=>c.targetTile===tile).length,count);
-    await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`,true,chosen.inkSize);
+    await ringEvidence(v,tile,1,`labelled-station-${String(count)}-cooks`,true);
     await evidence(h,`labelled-station-${String(count)}-cooks`);
     await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */ (/** @type {unknown} */ (window))).__trState('target-labelled');});
     const riceTile=cook(await highlightView(h.host)).targetTile;assert.ok(riceTile!==null);assert.notEqual(riceTile,chosen.tile,'Rice target view is fresh, not the chosen station');
     await h.until(async()=>{const rings=(await observe(h.host)).rings.filter(r=>r.visible&&r.tile===riceTile);return rings.length>0&&rings.every(r=>r.alpha===1);},{label:'Rice frame settled',timeoutMs:2000});
     const riceCapture=await h.host.screenshot({type:'png'});
     await writeFile(join(h.evidence,`rice-${String(count)}-cooks.png`),riceCapture);
-    const rice=await h.host.evaluate(async({path,data,colours,onColour})=>{
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Checked Vite reference API.
-      const {labelledStationReference}=/** @type {typeof import('../../tools/uat/labelled-station')} */ (/** @type {unknown} */ (await import(path)));
-      const root=/** @type {{__trTargetHighlightView:HighlightView}} */ (/** @type {unknown} */ (document.querySelector('[data-tr-texture-bytes]')));
-      const v=root.__trTargetHighlightView,tile=v.cooks[0]?.targetTile;if(tile===null||tile===undefined)throw Error('No Rice target');
-      const ref=labelledStationReference(v.level,tile);if(ref.name!=='Rice')throw Error('Rice control fixture changed');
-      const image=new Image();image.src=`data:image/png;base64,${data}`;await image.decode();
-      const c=document.createElement('canvas');c.width=1920;c.height=1080;const ctx=c.getContext('2d');if(!ctx)throw Error('No Rice reader');ctx.drawImage(image,0,0);
-      const pixels=ctx.getImageData(0,0,1920,1080).data;
-      return {name:ref.name,bandInk:ref.ink.length,wordInk:ref.wordInk.length,registeredPixels:ref.wordInk.filter(at=>[1,3,5].every((offset,i)=>Math.abs((pixels[at*4+i]??-255)-parseInt(onColour.slice(offset,offset+2),16))<=25)).length,seatPixels:ref.wordInk.filter(at=>colours.some(colour=>[1,3,5].every((offset,i)=>Math.abs((pixels[at*4+i]??-255)-parseInt(colour.slice(offset,offset+2),16))<=25))).length};
-    },{path:`/@fs${new URL('../../tools/uat/labelled-station.ts',import.meta.url).pathname}`,data:riceCapture.toString('base64'),colours:PLAYER_COLOURS.map(c=>c.colour),onColour:ON_COLOUR});
-    await check('Rice word has no seat colour, including its frame band',()=>{assert.ok(rice.wordInk>0);assert.ok(rice.registeredPixels/rice.wordInk>=.95,JSON.stringify(rice));assert.equal(rice.seatPixels,0);});
-    await writeFile(join(h.evidence,`rice-${String(count)}-cooks.json`),JSON.stringify(rice,null,2));
+    await ringEvidence(await highlightView(h.host),riceTile,1,`rice-${String(count)}-cooks`);
 
   });
   await scenario('4 D-480 unlabelled counter with 1 cook',async()=>{

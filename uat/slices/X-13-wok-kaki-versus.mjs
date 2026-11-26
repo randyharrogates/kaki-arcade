@@ -1,3 +1,5 @@
+import { kitchenFit } from '../../games/tabao-rush/host/content-bounds';
+import { TILE, DEPTH, projectX, projectY } from '../../games/tabao-rush/host/model';
 import { duration } from '../../packages/ui/src/motion-tokens';
 import { isDeepStrictEqual } from 'node:util';
 import { waitForRoundEnd } from '../../tools/uat/round-end';
@@ -33,6 +35,23 @@ function player(v,seat) {const p=v.players.find(p=>p.seat===seat&&!p.bot);assert
 function cook(v,seat) {const c=v.cooks.find(c=>c.id===player(v,seat).id);assert.ok(c);return c;}
 /** @param {View} v @param {number} seat */
 const held=(v,seat)=>v.items.find(i=>i.place.kind==='held'&&i.place.cook===cook(v,seat).id);
+
+/** Read stock and sprites in the same browser turn so a refill cannot split the sample.
+ * @param {Page} host */
+async function kitchenSigns(host) {
+  return host.evaluate(()=>{
+    /** @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} Sprite */
+    /** @typedef {{tile:number,kind:string,stock:number|null,ingredient:string|null}&Sprite} PantrySign */
+    const root=/** @type {{__trView:View,__trObserve:()=>{twistSymbols:PantrySign[],trolleySymbol:({tile:number}&Sprite)|null}}} */ (/** @type {unknown} */ (document.querySelector('[data-tr-texture-bytes]')));
+    const state=root.__trView, observed=root.__trObserve();
+    return {
+      expected:(state.level.twists ?? []).filter(t=>t.kind==='shared-pantry').flatMap(t=>
+        (t.tiles ?? []).map((tile,index)=>({tile,ingredient:index===0?t.ingredient:'plates',stock:index===0?state.pantry?.ingredient:state.pantry?.plates}))),
+      pantry:observed.twistSymbols.filter(s=>s.kind==='shared-pantry'),
+      columns:state.level.width,rows:state.level.height,trolleyTile:state.trolley?.tile ?? null,trolley:observed.trolleySymbol,
+    };
+  });
+}
 
 /** Retry only after observing the intended effect on the TV.
  * @param {Harness} h @param {Page} p @param {string} part @param {()=>Promise<boolean>} done */
@@ -602,7 +621,11 @@ export default async function versusUat(h) {
         await face(h,p,1,station(await view(h.host),1,'crate','cucumber'));await cross(h,p,1);
         await face(h,p,1,37);await flight(h,p,1,'triangle',`tv-${name}-trade-throw-arc`,'trade');
       }else {
-        assert.ok((await view(h.host)).pantry);await h.shot(`tv-${name}-shared-pantry-stock`);
+        const signs=await kitchenSigns(h.host);
+        assert.ok(signs.expected.length>=2,'Both pantry supplies are present');
+        assert.deepEqual(signs.pantry.map(({tile,ingredient,stock})=>({tile,ingredient,stock})),signs.expected);
+        assert.ok(signs.pantry.every(s=>s.visible&&s.alpha>0&&s.width>0&&s.height>0),'Pantry quantities have visible signs');
+        await h.shot(`tv-${name}-shared-pantry-stock`);
         await serve(h,p,1,arena===1);
         if(arena===1)await h.shot(`tv-${name}-gold-served-score-chips`);
         else {
@@ -710,7 +733,16 @@ export default async function versusUat(h) {
     await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).cooks.length,size); });await check('X-13-wok-kaki-versus post-condition 431', async () => { assert.equal((await view(h.host)).players.filter(p=>p.bot).length,size-1); });
     await captureLevelFit(h, check, level, `tv-${level}-bots-round-start`);
     const trolley=new Set();
-    await h.frameStrip(`tv-${level}-bots-${size===8?'moving-trolley':'two-workers-serving'}`,h.host,{frames:8,everyMs:1000,checkFrame:async()=>{const v=await view(h.host);if(v.trolley)trolley.add(v.trolley.tile);}});
+    await h.frameStrip(`tv-${level}-bots-${size===8?'moving-trolley':'two-workers-serving'}`,h.host,{frames:8,everyMs:1000,checkFrame:async()=>{if(size!==8)return;
+      const signs=await kitchenSigns(h.host);
+      assert.ok(signs.trolley?.visible&&signs.trolley.width>0&&signs.trolley.height>0,'Moving trolley has a visible sign');
+      const tile=signs.trolleyTile;assert.ok(tile!==null);
+      const fit=kitchenFit(signs.columns,signs.rows);
+      const centreX=projectX(tile%signs.columns+0.5,signs.columns)*fit.scale+fit.x;
+      const centreY=projectY(Math.floor(tile/signs.columns)+0.5,signs.rows)*fit.scale+fit.y;
+      assert.ok(Math.abs(signs.trolley.x+signs.trolley.width/2-centreX)<TILE*fit.scale/8,'Trolley sign remains centred on its column');
+      assert.ok(Math.abs(signs.trolley.y+signs.trolley.height/2-centreY)<TILE*DEPTH*fit.scale/3,'Trolley sign remains on its shelf in the current row');
+      trolley.add(signs.trolleyTile);}});
     const result=await finish(h,true);assert.ok(result.completed>0,'Bots must serve dishes while human stays idle');
     if(size===8)assert.ok(trolley.size>1||result.trolleyMoved,'Level 8 trolley moves');
     // Results contain human rows only; bots still contribute to the shared score.

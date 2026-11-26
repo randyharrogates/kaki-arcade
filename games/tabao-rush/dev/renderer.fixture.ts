@@ -29,7 +29,7 @@ let state:TabaoState=tutorial?tutorialFixture(players):guidance?guidanceFixture(
 
 
 const root=document.createElement('main');document.body.append(root);
-const options=()=>({view:tabaoRush.publicView(state),width:innerWidth,height:innerHeight,detail});
+const options=()=>({view:tabaoRush.publicView(params.has('stationHints') ? {...state,stationHints:true} : state),width:innerWidth,height:innerHeight,detail});
 const screen=await mount(root,options());
 // T-21 round 10 recorded Char kway teow as the widest title. Pin that
 // review case first; the exit state exposes Kopi / teh and its cup portion icon.
