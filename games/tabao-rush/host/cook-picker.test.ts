@@ -178,7 +178,7 @@ it('TR-064 TR-061 budgets eight full-size cursors, portraits and two rail rows i
   const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
   expect(css).toContain('padding: var(--ka-space-55);');
   expect(css).toContain('grid-template-rows: var(--ka-space-144) minmax(0,1fr) auto; gap: var(--ka-space-0);');
-  expect(css).toContain('grid-template-columns: var(--ka-golden-columns-reversed);');
+  expect(css.split('.tr-cook-picker header {')[1]?.split('}')[0]).toContain('grid-template-columns: max-content minmax(0,1fr);');
   expect(css).toMatch(/\.tr-cook-card strong \{[^}]*position: absolute/);
   expect(css).toMatch(/\.tr-cook-taken \{[^}]*min-height: var\(--ka-space-55\);[^}]*line-height:var\(--ka-line-body\)/);
   expect(css).toMatch(/\.tr-cook-person \{[^}]*min-height: var\(--ka-space-89\)/);

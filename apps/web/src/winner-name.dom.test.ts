@@ -1,3 +1,4 @@
+import { loadFixtureFonts } from '../../../tools/uat/fixture-fonts';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,7 @@ it('RZ-032 winner words stay whole inside the 1080p safe area, including team an
         }
         const room = applyPhoneEvent(createRoom(), { deviceId:'d', connectionId:'a' }, { type:'join', name, seatToken:'a'.repeat(32) }, 0).state;
         const results = { mode:coop ? 'coop' : team ? 'teams' : 'players',
-          ...(coop ? {score:4,extras:{stars}} : {}), players:[{id:'seat-1',score:100,place:1,joinedMidGame:false}],
+          ...(coop ? {score:974,extras:{stars}} : {}), players:[{id:'seat-1',score:100,place:1,joinedMidGame:false}],
           ...(team ? {teams:[{team:0,score:100,place:1}]} : {}) };
         render(h(Results, {room, session:{gameId:game,view:null,results},keyboard:false,back:()=>{},again:()=>{}}), document.body);
       };
@@ -46,6 +47,7 @@ it('RZ-032 winner words stay whole inside the 1080p safe area, including team an
     for (const p of ['../../../packages/ui/tokens.css', './style.css', '../../../games/peek-poker/host/screen.css']) {
       await page.addStyleTag({ content: await readFile(path(p), 'utf8') });
     }
+    await loadFixtureFonts(page);
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => Reflect.has(window, 'draw'));
     // PLAT-004 permits at most 12 visible characters; widest capitals exercise that limit.
@@ -84,12 +86,16 @@ it('RZ-032 winner words stay whole inside the 1080p safe area, including team an
           (Reflect.get(window, 'draw') as (...args: [string, string, boolean, boolean, number]) => void)('Cook 1', 'tabao-rush', false, true, stars);
         }, stars);
         await page.evaluate(() => document.fonts.ready);
-        expect(await page.locator('.coop-score-phrase').allTextContents()).toEqual(['4 points', `${String(stars)} of 3 stars`]);
+        expect(await page.locator('.winner-score > strong').innerText()).toBe(`974 points · ${String(stars)} of 3 stars`);
+        expect(await page.locator('.coop-score-phrase').allTextContents()).toEqual(['974 points', `${String(stars)} of 3 stars`]);
         expect(await page.locator('.results-winner').evaluate(column => {
           const bounds = column.getBoundingClientRect();
           const scale = innerHeight / 1080;
           const phrases = [...column.querySelectorAll('.coop-score-phrase')];
+          const separator = column.querySelector('.coop-score-separator')?.getBoundingClientRect();
+          const stars = phrases[1]?.getBoundingClientRect();
           return {
+            separatorBesideStars: !!separator && !!stars && separator.bottom > stars.top && separator.top < stars.bottom && separator.right <= stars.left + 1,
             // Preserve the existing 1 : 1.618 column split and 55 px gap.
             width: Math.abs(bounds.width / scale - (1920 - 110 - 55) / 2.618) < 1,
             whole: phrases.every(phrase => {
@@ -103,7 +109,7 @@ it('RZ-032 winner words stay whole inside the 1080p safe area, including team an
               return rect.top >= 55 * scale - 1 && rect.bottom <= innerHeight - 55 * scale + 1;
             }),
           };
-        })).toEqual({ width: true, whole: true, safe: true });
+        })).toEqual({ width: true, whole: true, safe: true, separatorBesideStars: true });
       }
     }
   } finally { await browser.close(); }

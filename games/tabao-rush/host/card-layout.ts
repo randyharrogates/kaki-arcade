@@ -15,19 +15,37 @@ export function cardPosition(versus:boolean,team:number,index:number) {
 }
 export const ROOM_SLOT={x:tv.width-space[55]-301,y:tv.height-space[55]-space[89],width:301,height:space[89]};
 export function roomSlot(versus=false) {return versus?{...ROOM_SLOT,x:space[55]+versusWidth+space[21]}:ROOM_SLOT;}
+// The overflow count only occupies the first row. The stars can use its column below.
+const coopStarsX = cardPosition(false, 0, cardLayout().count);
+const coopStarsWidth = 2 * space[13] + 3 * space[55];
+const noticeX = coopStarsX + coopStarsWidth + space[21];
+export const coopNoticeSlot = {
+  x: noticeX, y: cardLayout().y + space[89] + space[5],
+  width: tv.width - space[55] - noticeX, height: space[89],
+};
 export function scorePopPlacement(versus:boolean,team:number) {
- const card=cardLayout(versus),teamBox=teamHudPlacement(0),clock=tvHudPlacement(true,0,{x:0,y:0,width:0,height:0,visible:true});
+ const teamBox=teamHudPlacement(0),clock=tvHudPlacement(true,0,{x:0,y:0,width:0,height:0,visible:true});
  return versus?{x:team===0?teamBox.x+teamBox.width+space[21]:Math.round(clock.x+clock.width+space[21]),y:space[55],width:301,height:space[55]}:
- {x:tv.width-space[55]-137,y:card.y+space[89]+space[5],width:137,height:space[89]};
+ {x:coopStarsX,y:ROOM_SLOT.y,width:ROOM_SLOT.x-space[13]-coopStarsX,height:space[89]};
 }
 
 const teamBoxes=[{x:space[55],y:space[55],width:377,height:space[55]},{x:tv.width-space[55]-377,y:space[55],width:377,height:space[55]}] as const;
 export function teamHudPlacement(index:number) {return teamBoxes[index===0?0:1];}
 
 export const HUD_COLUMN={x:tv.width-space[55]-383,y:cardLayout().y,width:383,height:cardLayout().height};
+const clockWidth = (HUD_COLUMN.width - space[13]) / 2;
+const scoreX = HUD_COLUMN.x + clockWidth + space[21];
+const coopHud = [
+  { x: HUD_COLUMN.x, width: clockWidth },
+  { x: scoreX, width: HUD_COLUMN.x + HUD_COLUMN.width - scoreX },
+  { x: coopStarsX, width: coopStarsWidth },
+] as const;
 export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:number;width:number;height:number;visible:boolean}) {
-  const width=(HUD_COLUMN.width-space[13])/2;
-  out.x=versus?Math.round((tv.width-width)/2):HUD_COLUMN.x+(index===1?width+space[13]:0);
-  out.y=versus?space[55]:HUD_COLUMN.y+(index===2?space[89]+space[5]:0);
-  out.width=index===2?233:width;out.height=versus?space[55]:space[89];out.visible=!versus||index===0;return out;
+  const chip = coopHud[index] ?? coopHud[0];
+  out.visible = !versus || index === 0;
+  out.x = versus ? Math.round((tv.width - clockWidth) / 2) : chip.x;
+  out.y = versus ? space[55] : HUD_COLUMN.y + (index === 2 ? space[89] + space[5] : 0);
+  out.width = versus ? clockWidth : chip.width;
+  out.height = versus ? space[55] : space[89];
+  return out;
 }

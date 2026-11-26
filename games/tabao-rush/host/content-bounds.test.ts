@@ -7,7 +7,7 @@ import { TILE, DEPTH, projectY } from './model';
 import { versusProjectY } from './versus-model';
 import { cueLayout } from './station-cue';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
-import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
+import { cardLayout, cardPosition, scorePopPlacement, coopNoticeSlot, roomSlot } from './card-layout';
 import { expect, it, vi } from 'vitest';
 import { tutorialKitchenBounds, tvTopReservations, kitchenDrawnBounds, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
@@ -105,7 +105,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
       for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
       expect(room.rect).toEqual(roomSlot(versus));
       // Worst case: gold, both teams, room chip and score feedback coexist.
-      const simultaneous=[b,...panelContentReservations(versus,true),room.rect,...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))];
+      const simultaneous=[b,...panelContentReservations(versus,true),room.rect,...(versus?[]:[coopNoticeSlot]),...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))];
       const scaled=simultaneous.map(box=>({x:box.x*factor,y:box.y*factor,width:box.width*factor,height:box.height*factor}));
       for(let i=0;i<scaled.length;i++)for(let j=i+1;j<scaled.length;j++){const a=scaled[i],b=scaled[j];if(a&&b)expect(intersects(a,b),`${level.id} ${String(viewport)} simultaneous ${String(i)}/${String(j)}`).toBe(false);}
 

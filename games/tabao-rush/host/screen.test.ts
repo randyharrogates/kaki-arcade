@@ -1,6 +1,6 @@
 import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { HUD_GOLD } from './content-bounds';
-import { cardPosition, scorePopPlacement } from './card-layout';
+import { cardPosition, scorePopPlacement, coopNoticeSlot } from './card-layout';
 import { cardLayout } from './card-layout';
 import { ROUTE_CARD } from './text';
 import type { Item } from '../src/rules/state';
@@ -171,11 +171,11 @@ it('drives the mounted update through changing cooks, items, station progress an
   isolated.render(916,false);isolated.update({...sweep,tick:916,cooks:view.cooks.map(c=>({...c,x:7,y:4}))},false);
   expect([note?.x,note?.y]).toEqual(held);
   for(let i=0;i<isolated.hud.length;i++){
-    const panel=isolated.hud[i];expect(panel?.canvas.width).toBe(i===2?233:185);
+    const panel=isolated.hud[i];expect(panel?.canvas.width).toBe([185,177,191][i]);
     expect(panel?.texture.dynamic).toBe(true);
     expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
-    if(i===1){const previous=isolated.hud[0];expect(panel?.drawnBox.y).toBe(previous?.drawnBox.y);expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(13);}
-    if(i===2){const previous=isolated.hud[0];expect(panel?.drawnBox.x).toBe(previous?.drawnBox.x);expect(panel?.drawnBox.y).toBe((previous?.drawnBox.y ?? 0)+(previous?.drawnBox.height ?? 0)+5);}
+    if(i===1){const previous=isolated.hud[0];expect(panel?.drawnBox.y).toBe(previous?.drawnBox.y);expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(21);}
+    if(i===2){const previous=isolated.hud[0];expect(panel?.drawnBox.x).toBe(cardPosition(false,0,3));expect(panel?.drawnBox.y).toBe((previous?.drawnBox.y ?? 0)+(previous?.drawnBox.height ?? 0)+5);}
   }
   const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(1);
   isolated.destroy();
@@ -403,7 +403,37 @@ it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on r
   expect(() => screen?.update({view,width:1920,height:1080})).not.toThrow();
   screen?.update({view:{...view,tick:TROLLEY_WARNING},width:1920,height:1080});
   expect(words).toContain('Trolley coming');
+  const slot = coopNoticeSlot;
+  expect(slot.width).toBe(239);
+  expect(slot.x).toBe(cardPosition(false, 0, 3) + 191 + 21);
   screen?.destroy();
+  const { createPanels } = await import('./panels');
+  const { Container } = await import('pixi.js');
+  const panels = createPanels(new Container(), { frames: new Map(), animations: new Map() } as unknown as Assets, 0);
+  const served = { type: 'served' as const, step: TROLLEY_WARNING, kitchen: required(view.kitchens[0]).id,
+    order: 1, dish: 'satay', cook: player.id, seat: 1, points: 100, tip: 5, delta: 105 };
+  panels.update({ ...view, tick: TROLLEY_WARNING - 1 }, false);
+  const together = { ...view, tick: TROLLEY_WARNING, orderEvents: [served] };
+  words.length = 0;
+  panels.update(together, false);
+  expect(words).toEqual(expect.arrayContaining(['+100', 'Tip +5', 'Trolley coming']));
+  panels.update(together, false);
+  expect(words.filter(word => word === 'Trolley coming')).toHaveLength(1);
+  for (const reduced of [false, true]) {
+    panels.render(TROLLEY_WARNING + 8, reduced);
+    const visible = panels.pops.filter(pop => pop.sprite.visible && pop.sprite.alpha > 0);
+    expect(visible).toHaveLength(2);
+    for (const pop of visible) {
+      const bounds = pop.order === -1 ? coopNoticeSlot : scorePopPlacement(false, 0);
+      expect(pop.sprite.x).toBe(bounds.x);
+      expect(pop.sprite.y).toBeGreaterThanOrEqual(bounds.y);
+      expect(pop.sprite.y + pop.texture.frame.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+      expect(pop.texture.frame.width).toBe(bounds.width);
+    }
+  }
+  panels.render(TROLLEY_WARNING + 60, true);
+  expect(panels.pops.some(pop => pop.sprite.visible)).toBe(false);
+  panels.destroy();
   const rushState = required(loadLevel(FIRST_KITCHEN,808,[player]).state);
   const rush = {...tabaoRush.publicView(rushState) as View,phase:'play' as const,tick:8999};
   const before = words.filter(w=>w==='Lunch rush!').length;
@@ -783,13 +813,13 @@ it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star i
   const active:View={...view,stations:[],cooks:[],tick:100,kitchens:view.kitchens.map(k=>({...k,score:9999,stars:2,orders:[]})),...(view.standings?{standings:view.standings.map(row=>({...row,score:9999}))}:{}),gold:versus?{dish:'chicken-rice',nextAt:1000}:null};
   drawn.length=0;panels.update(active,true);
   const labels=versus?[]:['Time','Score','Stars'];
-  for(const value of labels)expect(drawn.find(d=>d.value===value)?.font).toMatch(/(?:^| )34px /);
+  for(const value of labels){const label=drawn.find(d=>d.value===value);expect(label?.font).toMatch(/(?:^| )34px /);expect(label?.y).toBe(29);}
   expect(drawn.some(d=>d.value.includes(':')&&d.font.startsWith(versus?'34px':'55px'))).toBe(true);
   expect(drawn.filter(d=>d.value==='9999'&&d.font.startsWith(versus?'34px':'55px'))).toHaveLength(versus?2:1);
   if(!versus)expect(drawn.filter(d=>d.value==='★'&&d.font.startsWith('55px'))).toHaveLength(3);
   for(const panel of panels.hud.filter(p=>p.sprite.visible))expect(panel.drawnBox.height).toBe(versus?55:89);
   if(versus)for(const panel of panels.teamPanels){expect(panel.canvas.width).toBe(377);expect(panel.canvas.height).toBe(55);}
-  for(const value of drawn.filter(entry=>(entry.value.includes(':')||entry.value==='9999'||entry.value==='★')&&entry.font.startsWith(versus?'34px':'55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(versus?42:76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?233:versus&&value.value==='9999'?377:185)-13);}
+  for(const value of drawn.filter(entry=>(entry.value.includes(':')||entry.value==='9999'||entry.value==='★')&&entry.font.startsWith(versus?'34px':'55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(versus?42:76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?191:value.value==='9999'?(versus?377:177):185)-13);}
   drawn.length=0;panels.update(active,true);expect(drawn).toEqual([]);
   for(const seconds of [208,599]){
     drawn.length=0;panels.update({...active,timer:{...active.timer,remaining:seconds*60}},true);
@@ -1058,7 +1088,12 @@ it.each([false,true])('TR-035 rejection obstacles track each team pop (versus=%s
   panels.update({...base,tick:100,orderEvents,stations:base.stations.map(s=>({...s,rejection:{code:'dirty' as const}}))},true);
   expect(captured.length).toBeGreaterThan(0);
   const fit=kitchenFit(base.level.width,base.level.height,versusMode);
-  const tracked=captured.slice(-(versusMode?2:1));
+  const tracked=captured.slice(-2);
+  if(!versusMode){
+    const reservedNotice={...coopNoticeSlot};
+    screenBoxToStage(reservedNotice,fit);
+    expect(tracked[1]).toEqual(reservedNotice);
+  }
   for(const [team,kitchen] of base.kitchens.entries()){
     const pop=required(panels.pops.find(p=>p.sprite.visible&&p.kitchen===kitchen.id));
     const expected={x:pop.sprite.x,y:pop.sprite.y,width:pop.texture.frame.width,height:pop.texture.frame.height};

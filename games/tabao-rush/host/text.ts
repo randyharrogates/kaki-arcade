@@ -194,15 +194,18 @@ function mainRouteChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:numb
       y+=row.height;return result;
     });
   }
-  throw new Error('TR-032 route exceeds two rows: '+dish);
+  return undefined;
 }
 /** D-511: leave already complete main layouts intact; repair only dropped icons. */
 export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:number,maxRows=2,maxHeight=178) {
   const original=mainRouteChipLayout(ctx,dish,width,maxRows,maxHeight);
-  if(original.every(chip=>chip.icons))return original.map(chip=>({...chip,iconSize:space[34],textInset:space[5]+space[34]+space[8],arrowY:chip.y,legacy:true}));
-  const chips=routeChips(dish),available=width-2*space[8],arrowWidth=ctx.measureText('→').width+2*space[5];
+  if(original?.every(chip=>chip.icons))return original.map(chip=>({...chip,iconSize:space[34],textInset:space[5]+space[34]+space[8],arrowY:chip.y,legacy:true}));
+  const chips=routeChips(dish),available=width-2*space[8];
   const measure=(value:string)=>ctx.measureText(value).width;
-  for(const iconSize of [space[34],ROUTE_ICON_SIZE]){
+  // Preserve the established routes first. A wide arrow glyph can use the same
+  // horizontal fit as the words, with its 34 px height and both gaps intact.
+  for(const arrowScale of [1,TV_TEXT_MIN_WIDTH])for(const iconSize of [space[34],ROUTE_ICON_SIZE]){
+    const arrowWidth=measure('→')*arrowScale+2*space[5];
     interface Part {lines:string[];width:number;icons:boolean}
     interface Row {parts:Part[];height:number;cost:number}
     let best:Row[]|undefined,bestScore=[Infinity,Infinity,Infinity];
@@ -257,11 +260,12 @@ export function routeChipLayout(ctx:CanvasRenderingContext2D,dish:string,width:n
         const stop=chips[index++];if(!stop)throw Error('Missing route chip');
         const height=part.lines.length>1?space[89]:space[55];
         // Vertical centring is derived alignment, rather than a spacing token.
-        const placed={...stop,...part,x,y:space[34]+y+(row.height-height)/2,row:rowIndex,height,arrowX:index<chips.length?x+part.width+space[5]:undefined,arrowY:space[34]+y,iconSize,textInset:space[5]+iconSize+space[8],legacy:false};
+        const placed={...stop,...part,x,y:space[34]+y+(row.height-height)/2,row:rowIndex,height,arrowX:index<chips.length?x+part.width+space[5]:undefined,arrowY:space[34]+y,iconSize,textInset:space[5]+iconSize+space[8],...(arrowScale<1?{arrowScale}:{}),legacy:false};
         x+=part.width+arrowWidth;return placed;
       });y+=row.height;return result;
     });
   }
+  if (!original) throw new Error('TR-032 route exceeds two rows: '+dish);
   // D-459 (4): retain main's icon-drop layout only when all-icon layouts fail.
   return original.map(chip=>({...chip,iconSize:space[34],textInset:space[5]+(chip.icons?space[34]+space[8]:0),arrowY:chip.y,legacy:true}));
 }
@@ -269,7 +273,12 @@ export function paintOrderRoute(ctx:CanvasRenderingContext2D,dish:string,width:n
   const layout=routeChipLayout(ctx,dish,width,2,height-89);
   ctx.fillStyle=THEMES['tabao-rush'].panel.ink;ctx.strokeStyle=THEMES['tabao-rush'].panel.edge.colour;
   for(const stop of layout){
-    if(stop.arrowX!==undefined)ctx.fillText('→',stop.arrowX,stop.arrowY);
+    if(stop.arrowX!==undefined){
+      const scale='arrowScale' in stop ? stop.arrowScale : undefined;
+      if(scale){ctx.save();ctx.translate(stop.arrowX*(1-scale),0);ctx.scale(scale,1);}
+      ctx.fillText('→',stop.arrowX,stop.arrowY);
+      if(scale)ctx.restore();
+    }
     ctx.beginPath();ctx.roundRect(stop.x,stop.y-34,stop.width,stop.height,space[5]);ctx.stroke();
     if(stop.icons){ctx.save();ctx.translate(stop.x+space[5],stop.y-space[34]);const scale=stop.iconSize/space[34];ctx.scale(scale,scale);ctx.lineWidth/=scale;drawStationIcon(ctx,stop.operation,0,0);ctx.restore();}
     stop.lines.forEach((line,index)=>{// Keep line two aligned when its full width fits; otherwise reclaim the icon column.
