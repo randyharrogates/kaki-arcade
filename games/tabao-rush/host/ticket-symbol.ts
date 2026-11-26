@@ -2,9 +2,12 @@ import type { Assets } from './assets';
 import { drawStationIcon } from './text';
 import { space } from '../../../packages/ui/src/scale';
 
+const operations = ['bowl','cup','chop','rice','grill','wok','pot','drinks','plating','plate','serving','sink','bin','mix','spread'] as const;
+const stepFrames = new Map<string,string>(operations.map(operation => [operation, 'step-' + (operation === 'plating' ? 'plate' : operation)]));
+
 /** Shared by Timber station badges and tickets. Atlas frames are trimmed in a 34 px square. */
 export function paintTicketSymbol(ctx: CanvasRenderingContext2D, assets: Assets, operation: string, x: number, y: number, size: number) {
-  const packed = assets.frames.get('step-' + (operation === 'plating' ? 'plate' : operation));
+  const packed = assets.frames.get(stepFrames.get(operation) ?? '');
   if (packed?.texture.source.resource) {
     const { frame, texture } = packed;
     const source = texture.frame;

@@ -21,3 +21,13 @@ it('TR-032/TR-034 keeps per-mode kitchen floors and safe reservations across lev
  expect(Math.min(...scales)).toBeGreaterThanOrEqual(0.94);
  expect(rows.length).toBe((LEVELS.length+ARENAS.length+1)*4);
 });
+
+it('gives the first shift and Pasar more screen area than the previous 277px ticket band',()=>{
+ for(const id of ['kopitiam-first-shift','pasar-rojak-night']){
+   const level=LEVELS.find(level=>level.id===id);
+   if(!level)throw new Error('Missing kitchen '+id);
+   const fit=kitchenFit(level.width,level.height);
+   expect(fit.bounds.height).toBeGreaterThan(683);
+   expect(fit.bounds.y+fit.bounds.height).toBeLessThanOrEqual(cardLayout().y-5);
+ }
+});
