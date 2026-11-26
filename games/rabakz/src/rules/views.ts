@@ -80,7 +80,7 @@ function playerView(state: State, id: string): PrivateView | null {
     { kind: 'stat', label: 'Points', value: signedPoints(player.gained) },
     text(`Streak ${String(player.streak)}`, 'body'),
     text(`Score ${String(player.score)}`, 'body'),
-    ...(lastPick === undefined ? [] : [text(question(state).options[lastPick] ?? '')]),
+    ...(lastPick === undefined ? [] : [text(`Your answer: ${question(state).options[lastPick] ?? ''}`)]),
   ] };
   if (state.phase === 'final') return { ...header, revision, blocks: [text('Final round · Double points', 'title')] };
   if (!player.eligible) return { ...header, revision, blocks: [text('You join at the next question', 'title')] };

@@ -1,9 +1,11 @@
 import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 import { contrastRatio } from '@kaki/ui';
+import { loadFixtureFonts } from '../../../tools/uat/fixture-fonts';
 
 it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'contrast-light', 'contrast-dark', 'late-team-reveal'] as const)(
   'RZ-003 RZ-005 phone fit and private status AA: %s', async scenario => {
@@ -46,7 +48,7 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
           {length:10,difficulty:'mixed'}, { firstInRoom: false, saved: null, teams: false, data:{[QUESTION_DATA]:questionData(
             Array.from({length:10},(_,i)=>({id:String(i),prompt:'Which?',options,
               correct:0,category:'General',difficulty:'easy',type:'multiple-choice',region:'general'})))}});
-          const state = {...initial,...(${String(scenario === 'late-team-reveal')} ? {questions:initial.questions.map(q=>({...q,options,correct:0}))} : {}),teams:${String(scenario === 'late-team-reveal')},phase,wrong:pick === 1 ? [1] : [],players:initial.players.map(p=>({...p,...(${String(scenario === 'late-team-reveal')} ? {info:{...p.info,team:1},joinedMidGame:true,score:100,gained:100,streak:1} : {}),eligible,pick,answers:pick === null ? [] : [pick]}))};
+          const state = {...initial,...(${String(scenario === 'late-team-reveal')} ? {questions:initial.questions.map(q=>({...q,options,correct:0}))} : {}),teams:${String(scenario === 'late-team-reveal')},phase,wrong:pick === 1 ? [1] : [],players:initial.players.map(p=>({...p,...(${String(scenario === 'late-team-reveal')} ? {info:{...p.info,team:1},joinedMidGame:true,score:pick===0?100:0,gained:pick===0?100:0,streak:pick===0?1:0} : {}),eligible,pick,answers:pick === null ? [] : [pick]}))};
           // The shipped reveal shows the answer as a note; the late-team case stresses it with three lines.
           const view = rabakz.privateView(state,'one');
           render(h(ControllerShell,{seat:1,name:'Player 1',link:'connected',theme,badge:view?.headerBadge},
@@ -95,6 +97,28 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
       expect(wake && bounds && bounds.y >= 0 && bounds.y + bounds.height <= wake.y).toBe(true);
       expect(await panel.evaluate(node => [node, ...node.querySelectorAll<HTMLElement>('.ka-private-block')].every(block =>
         block.scrollHeight <= block.clientHeight && block.scrollWidth <= block.clientWidth))).toBe(true);
+      await loadFixtureFonts(page);
+      await page.setViewportSize({width:667,height:375});
+      for (const [pick, title] of [[0,'Right'],[1,'Wrong']] as const) {
+        await page.evaluate(({pick,options}) => {
+          const draw = Reflect.get(window,'drawStatus') as (phase:string,pick:number,theme:string,eligible:boolean,options:string[]) => void;
+          draw('reveal',pick,'rabakz',true,options);
+        }, {pick,options:longOptions});
+        const chosen = panel.getByText('Your answer: ' + String(longOptions[pick]), {exact:true});
+        await chosen.waitFor();
+        expect(await panel.getByText(title,{exact:true}).isVisible()).toBe(true);
+        expect(await chosen.evaluate(node => {
+          const range=document.createRange();
+          range.selectNodeContents(node);
+          const bounds=node.closest('.ka-private-block')?.getBoundingClientRect();
+          const panel=node.closest('.ka-private-panel')?.getBoundingClientRect();
+          const rects=[...range.getClientRects()].filter(rect=>rect.width>0 && rect.height>0);
+          return bounds && panel && rects.length>0 && rects.every(rect=>
+            rect.left>=Math.max(0,bounds.left,panel.left) && rect.right<=Math.min(innerWidth,bounds.right,panel.right) &&
+            rect.top>=Math.max(0,bounds.top,panel.top) && rect.bottom<=Math.min(innerHeight,bounds.bottom,panel.bottom));
+        })).toBe(true);
+        if(process.env.KAKI_EVIDENCE_DIR)await page.screenshot({path:join(process.env.KAKI_EVIDENCE_DIR,'reveal-'+title.toLowerCase()+'-667.png')});
+      }
       return;
     }
     if (scenario === 'short-resize') {

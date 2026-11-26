@@ -264,6 +264,11 @@ describe('RZ-005 / RZ-007 reveal answer status', () => {
     expect(title(t.match.state, winner)).toMatchObject({ text: 'Right' });
     expect(title(t.match.state, wrong)).toMatchObject({ text: 'Wrong' });
     expect(title(t.match.state, idle)).toMatchObject({ text: 'No answer' });
+    const choices = t.match.state.questions[0]?.options;
+    if (!choices) throw Error('Missing reveal options');
+    expect(privateView(t.match.state, winner)?.blocks.at(-1)).toMatchObject({ text: 'Your answer: ' + String(choices[correct]) });
+    expect(privateView(t.match.state, wrong)?.blocks.at(-1)).toMatchObject({ text: 'Your answer: ' + String(choices[(correct + 1) % 4]) });
+    expect(privateView(t.match.state, idle)?.blocks.some(block => block.kind === 'text' && block.text.startsWith('Your answer:'))).toBe(false);
     expect(t.match.state.players.map(p => p.gained)).toEqual([100, 0, 0]);
   });
   it('attributes a multiplayer skip only to the leader who pressed it', () => {
@@ -275,6 +280,8 @@ describe('RZ-005 / RZ-007 reveal answer status', () => {
     t.tap(leader, 'skip', 'skip'); t.step();
     expect(title(t.match.state, leader)).toMatchObject({ text: 'Skipped' });
     expect(title(t.match.state, guest)).toMatchObject({ text: 'No answer' });
+    expect(privateView(t.match.state, leader)?.blocks.some(block => block.kind === 'text' && block.text.startsWith('Your answer:'))).toBe(false);
+    expect(privateView(t.match.state, guest)?.blocks.some(block => block.kind === 'text' && block.text.startsWith('Your answer:'))).toBe(false);
   });
 });
 
