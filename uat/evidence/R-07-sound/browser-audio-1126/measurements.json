@@ -1,0 +1,219 @@
+{
+  "browser": "156.0.8078.4",
+  "metrics": [
+    {
+      "cue": {
+        "kind": "unlock"
+      },
+      "effects": 70,
+      "peak": 0.31111133098602295,
+      "rms": 0.03168129112061841,
+      "sha256": "c45b180a765db07ad1acf68a9806ceed681ee3eb3793dca315a094be2642b1cc"
+    },
+    {
+      "cue": {
+        "kind": "unlock"
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 1
+      },
+      "effects": 70,
+      "peak": 0.15231089293956757,
+      "rms": 0.02158507346418468,
+      "sha256": "08b8fbf890144ee00882713e987f45beac4f8aa8ea0cb2bcb81b03731a523cf0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 1
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 2
+      },
+      "effects": 70,
+      "peak": 0.1528252363204956,
+      "rms": 0.021581901620438628,
+      "sha256": "497c624ca64ec2739f24a1939823bac532be9d4e0dfb6c1271412530f748379f"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 2
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 3
+      },
+      "effects": 70,
+      "peak": 0.15320172905921936,
+      "rms": 0.02158516396304502,
+      "sha256": "16585b32dc28db269839208c2cc8c86f4a35669cc04c50f386c26d213f9d5792"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 3
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 4
+      },
+      "effects": 70,
+      "peak": 0.1529848426580429,
+      "rms": 0.021584656884399932,
+      "sha256": "d2e3828af448777e290d5b64cbf9744884e6fe34e736527143dd66d688308406"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 4
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 5
+      },
+      "effects": 70,
+      "peak": 0.15376460552215576,
+      "rms": 0.02157612090573873,
+      "sha256": "066e2915eaee9104722a16bebdfa9ab42d9350d6d39591522916c3009d9b8f2a"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 5
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 6
+      },
+      "effects": 70,
+      "peak": 0.15286986529827118,
+      "rms": 0.021583787450271192,
+      "sha256": "ac65f3c379af76df23bb22f626cd5dc56299073ae8ff3a13ea7e23fb39dccc71"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 6
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 7
+      },
+      "effects": 70,
+      "peak": 0.15221291780471802,
+      "rms": 0.021583436847757945,
+      "sha256": "c656bd7f8b3b9709c9f092ee64eb03a301048db00453be3f61f22ff982a886cf"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 7
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 8
+      },
+      "effects": 70,
+      "peak": 0.15420302748680115,
+      "rms": 0.02158187107625864,
+      "sha256": "9f2389d777a00be7812f82134a843827dd033230621540780306b871ef0fa522"
+    },
+    {
+      "cue": {
+        "kind": "answer",
+        "seat": 8
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "correct"
+      },
+      "effects": 70,
+      "peak": 0.322973370552063,
+      "rms": 0.04851803250222047,
+      "sha256": "9f82f6123c9c649f5fa1aa16ed689cf9b58dc9d14d4b9b1e2f84199f0651524f"
+    },
+    {
+      "cue": {
+        "kind": "correct"
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    },
+    {
+      "cue": {
+        "kind": "wrong"
+      },
+      "effects": 70,
+      "peak": 0.24323609471321106,
+      "rms": 0.028118848546272477,
+      "sha256": "eecda306fda2d0ab048aa422d2a826f863ec26dc18ee37c7ee1c438436d64dcd"
+    },
+    {
+      "cue": {
+        "kind": "wrong"
+      },
+      "effects": 0,
+      "peak": 0,
+      "rms": 0,
+      "sha256": "55873fecc61a79e87ca550c7072e38ccdd7ecb600ace286fe4717952a97c42b0"
+    }
+  ]
+}
