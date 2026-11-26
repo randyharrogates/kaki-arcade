@@ -246,34 +246,11 @@ Every other browser slice passed in batches 3–16 (see the STATUS.md "Known gap
 
 ## 5. Audit — what is left, in order
 
-### P0 — close the batch that is already run (no new code)
+### P0 — paired acceptance on integrated main
 
-1. **Look at batch 18's stills** (rule 4).
-   - X-13 was only partly reviewed, and T-19's 278-step stills are unreviewed.
-   - Check what batches 15–17 flagged:
-     - TR-033 brackets on all four arms, and only on reachable stations in versus (D-507);
-     - D-480/D-486 restored ink and halo on labels (D-510);
-     - the versus chip matching the results (D-509);
-     - order-card icons (D-511);
-     - fires out after the extinguisher;
-     - no ghost order card over the HUD at 1280.
-   - Record what you saw, still by still, in `../kaki-arcade-wt/_briefs/batch-uat-notes.md` or a new `docs/slices/batch18-review.md`.
-2. **Re-run one quick slice on HEAD** to prove the fact-graph merge broke nothing visible: R-19 or X-12, and C-29d (3 phones, production).
-   - Before it, run one full `pnpm verify` on main at `101135127`. Codex completed this full check on the same application code. See `uat/evidence/R-19-rabakz-phone-polish/codex-baseline-3p-1126/baseline-verify.txt`.
-3. **Reconcile the trackers.** For each of the 20 `merged, UAT pending` rows:
-   - find the batch that passed it, and check its stills were seen;
-   - check that its slice notes have `Review: clean`.
-   
-   If both hold, move the row to `done` with the evidence path. If not, write down what is missing.
+The batch 18 review is complete. All 228 images from T-10, C-29d, X-13 and T-19 were inspected. R-19 and the production C-29d run subsequently exercised the merged Rabakz fact graph. The current requirement rows in `docs/TRACEABILITY.md` record which additional checks each open item still needs. [Batch 18 visual review](docs/slices/batch18-review.md)
 
-   Rows involved:
-   - **Wok Kaki:** TR-009, TR-010, TR-021, TR-032, TR-033, TR-034, TR-035, TR-036, TR-042, TR-050, TR-054, TR-057, TR-063
-   - **Controller:** CTRL-001, CTRL-002, CTRL-007, CTRL-009
-   - **Platform:** PLAT-034. T-30 and T-31 have retrospective clean reviews. The room-code portion of T-32 passed independent review. C-29 ran the eight-phone console scenario; its PERF-001 frame result was unassessed. Physical QR rejoin evidence is still open
-   - **Perf:** PERF-023
-   - **Rabakz:** RZ-025
-
-   Update `docs/STATUS.md` and `CHANGELOG.md` for batches 17 and 18 in the same commit. They have not been written yet.
+For the Timber rollout, run the current T-19 paired co-op and X-13 versus checks. Inspect the actual game images for ingredient stocks, action cues, both teams’ tickets and moving trolley signage. T-19 also covers a natural-round result and saved stars after reload. The current T-10 covers the updated Satay checklist. R-04 needs the host category scroll check on the paired setup path. The R-34 branch adds paired R-19 assertions for the player's submitted choice after a reveal. Run R-19 after that fix merges.
 
 ### P1 — cosmetic list from batch 17 (D-509–D-511 entry in DECISIONS)
 
