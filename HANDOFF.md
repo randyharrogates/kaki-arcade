@@ -250,13 +250,15 @@ Every other browser slice passed in batches 3–16 (see the STATUS.md "Known gap
 
 The batch 18 review is complete. All 228 images from T-10, C-29d, X-13 and T-19 were inspected. R-19 and the production C-29d run subsequently exercised the merged Rabakz fact graph. The current requirement rows in `docs/TRACEABILITY.md` record which additional checks each open item still needs. [Batch 18 visual review](docs/slices/batch18-review.md)
 
-For the Timber rollout, run the current T-19 paired co-op and X-13 versus checks. Inspect the actual game images for ingredient stocks, action cues, both teams’ tickets and moving trolley signage. T-19 also covers a natural-round result and saved stars after reload. The current T-10 covers the updated Satay checklist. R-04 needs the host category scroll check on the paired setup path. The R-34 branch adds paired R-19 assertions for the player's submitted choice after a reveal. Run R-19 after that fix merges.
+For the Timber rollout, run the current T-19 paired co-op and X-13 versus checks. Inspect the actual game images for ingredient stocks, action cues, both teams’ tickets and moving trolley signage. T-19 also covers a natural-round result and saved stars after reload. The current T-10 covers the updated Satay checklist. R-04 needs the host category scroll check on the paired setup path. R-34 and R-35 passed the three-phone test of both Rabakz modes on integrated main. The report includes the exact submitted answer on the winner’s and wrong responder’s phones. [Paired reveal acceptance](docs/slices/R-35-live-reveal-selector.md)
 
 ### P1 — cosmetic list from batch 17 (D-509–D-511 entry in DECISIONS)
 
 The 27 November source and capture review found fixes for all six reported defects. The trolley warning fits on one line, the results separator wraps with the star count, the HUD chips have distinct gaps, and “Pick your cook” stays on one line. The late watcher retains the existing bot numbers. The original obscured wheel hubs were in X-13 batch 18 strip 113. The updated shelf symbol clears the cups and wheels across the 12 stops. Paired trolley movement on the final Timber art remains part of X-13 acceptance. [Paired results and moving strips](uat/evidence/X-13-wok-kaki-versus/timber-versus-1127/) · [Final Timber HUD](uat/evidence/timber-kitchens-final/pasar-active-1280.png)
 
-D-241 accepted Ali Bomb’s two-row card markers. R-34 tracks the missing selected-answer label on Rabakz Right and Wrong phone reveals. A-19 tracks two verified tool occlusions in the production cook frames: the cap obscures the southeast chopping blade and the east-facing extinguisher.
+D-241 accepted Ali Bomb’s two-row card markers. A-19 fixed the southeast chopping blade and east-facing extinguisher occlusions. The registered poses passed checks with all eight heads at both detail levels. [Cook pose comparison](docs/slices/A-19-tool-visibility.md)
+
+D-564 selects the filling action ring, a persistent ready checkmark and bare idle worktops. Enlarge the displayed kitchen wherever the safe area permits, preserving the floor plan. Apply this across tutorial, co-op and team play. Randy delegated remaining design choices to Codex. T-72 and T-73 track implementation and review. The X-13 Versus run named timber-8p-1127 was interrupted when Randy asked to stop the stack. Its early captures are diagnostic. Run the complete paired scenario after integrating the new layout and cues.
 
 ### P2 — performance (needs a quiet machine; some need Randy's hardware)
 
