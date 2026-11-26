@@ -310,7 +310,7 @@ D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the rem
 ### P4 — open questions waiting on Randy (do not decide these)
 
 - **Randy-owned:**
-  - OQ-078: a Rabakz "report this question" control;
+  - OQ-078 and OQ-079 were resolved in D-557 and D-558. In-game reporting is deferred beyond v1. Duplicate screening applies to new additions, with the trusted base preserved.
   - OQ-076 was resolved in D-554. A-17 is merged locally with all three fonts and their notices.
   - OQ-074: PERF-001 timer resolution, if the assessed run still fails on p95.
 - **Older questions with outstanding action:** deployment (OQ-030), human tuning (OQ-032), real-device browser and motion checks (OQ-051/064), lobby text comparison (OQ-054), and the backgrounded-TV playtest (OQ-073). See each decision in `docs/OPEN-QUESTIONS.md` for its current scope.

@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- Closed RZ-028 under D-558. Rabakz screens new additions against the entire bank and preserves the trusted base. In-game reporting is deferred beyond v1 (D-557).
+
 - Closed RZ-027. The merged build enforces source-backed fact records on new in-house questions, and the intake dry run and trusted base passed review.
 
 - Closed CTRL-003 and CTRL-005 after reviewing optional phone controls, simultaneous stick and button input, and 55 px target measurements at both supported landscape widths.

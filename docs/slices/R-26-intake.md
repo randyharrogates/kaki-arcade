@@ -352,3 +352,7 @@ Round 4 (security) review: clean with R-29/R-30 (same reviewer, 2026-11-24).
 ## RZ-027 acceptance on merged main
 
 Review: clean. Codex independently checked the build rejections for a missing fact, unquoted source and missing validity dates. The R-26 round-four fixture admitted two candidates, referred twelve and rejected three without changing the bank. The merged build reproduces all 2,734 original questions and their digest. No in-house additions have entered the bank since the cutoff. The first real batch will still require its RZ-029 checks and human sample.
+
+## RZ-028 acceptance under D-558
+
+Review: clean. Independent review checked whole-bank semantic comparison including OTDB, the 3,736,011-pair calibration, exact and inverse fixture rejections, and the review path for close matches. Randy confirmed that duplicate enforcement applies to new additions. All trusted questions and their original bytes remain in the bank. The first live batch still requires its own RZ-029 review.
