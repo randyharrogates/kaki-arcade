@@ -6,9 +6,11 @@ const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
 const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
 const { createRequestPhaseTracker, isUnexpectedRequest } = await import('../../tools/uat/request-phase');
 const { readyPhones } = await import('../../tools/uat/cook-picker');
-const { assertClockRunning } = await import('../../tools/uat/helpers');
+const { rabakzStage } = await import('../../tools/uat/rabakz-stage');
+const { sampleRoomCodeResize, roomCodeVisibility } = await import('../../tools/uat/room-code-visibility');
+const { assertClockRunning, withClockRunning } = await import('../../tools/uat/helpers');
 const { resizeViewport } = await import('../../tools/uat/viewport');
-const { tvAction, canContinue } = await import('../../tools/uat/tv-select');
+const { tvAction } = await import('../../tools/uat/tv-select');
 const { prepareController } = await import('../../tools/uat/controller');
 const { chooseLevel, stick } = await import('./T-17-one-level.mjs');
 // PERF-023, PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
@@ -105,8 +107,9 @@ export default async function productionChip(h) {
     await h.check(`${label}: published bounds enclose independent canvas kitchen geometry`, () => { assert.ok(result.containsDrawnKitchen); });
     await h.check(`${label}: every visible chip clears kitchen, rail and cards`, () => { assert.deepEqual(result.collisions, []); });
   }
-  /** @param {string} name */
-  async function capture(name) {
+  const readStage = () => h.host.locator('.rz-frame, main[aria-label="Results"]').evaluateAll(rabakzStage);
+  /** @param {string} name @param {'scoreboard'} [stage] */
+  async function capture(name, stage) {
     return budgetStep(h, `capture ${name}`, async () => {
       for (const [width, height] of [[1920, 1080], [1280, 720]]) {
         assert.ok(width && height); await resizeViewport(h.host, { width, height });
@@ -124,6 +127,7 @@ export default async function productionChip(h) {
           assert.ok(!text.includes('/play') && !text.includes(new URL(h.origin).host), `${name}: no join address text`);
         }
         if (name.startsWith('wok-kaki-')) await clearance(`${name}-${String(width)}`);
+        if (stage) assert.equal(await readStage(), stage);
         await h.shot(`${name}-${String(width)}`);
       }
     });
@@ -330,19 +334,64 @@ export default async function productionChip(h) {
             const heading = await h.host.locator('.rz-header > span').first().innerText();
             const progress = /Question (\d+) of (\d+)/.exec(heading);
             assert.ok(progress, `Rabakz question progress: ${heading}`);
-            const remaining = Number(progress[2]) - Number(progress[1]) + 1;
-            assert.ok(remaining > 0 && remaining <= 10, `Remaining questions: ${String(remaining)}`);
-            // Per question: input delivery, reveal, scoreboard/Continue and final transition.
-            // Include the current reveal; the parent also reserves setup/capture time.
-            await phaseWait(h, async () => {
-              if (await h.host.locator('.rz-results').isVisible()) return true;
-              const skip = leader.getByRole('button', { name: 'Skip', exact: true });
-              if (await skip.isVisible() && await skip.isEnabled()) await skip.click();
-              if (await canContinue(h)) await tvAction(h, leader, 'Continue');
-              return false;
-            }, 'Rabakz results', 100, remaining * 45000);
-            await capture('rabakz-results');
-            await h.host.emulateMedia({ reducedMotion: 'reduce' }); await capture('rabakz-chip-reduced-motion');
+            assert.equal(Number(progress[2]), 10, 'Production game uses the ten-question match');
+            const currentQuestion = Number(progress[1]);
+            assert.ok(currentQuestion >= 1 && currentQuestion <= 5, 'Question-five scoreboard is still ahead');
+            /** @param {'scoreboard' | 'final-round' | 'podium'} stage @param {number} questions */
+            const advanceTo = async (stage, questions) => {
+              await phaseWait(h, async () => {
+                const current = await readStage();
+                if (current === stage) return true;
+                assert.notEqual(current, 'shell-results', 'Platform results replaced the Rabakz screen');
+                const skip = leader.getByRole('button', { name: 'Skip', exact: true });
+                if (await skip.isVisible() && await skip.isEnabled()) await skip.click();
+                return false;
+              }, `Reach Rabakz ${stage}`, 100, questions * 45000);
+            };
+            await advanceTo('scoreboard', 6 - currentQuestion);
+            await capture('rabakz-scoreboard-5', 'scoreboard');
+            await h.host.emulateMedia({ reducedMotion: 'reduce' });
+            await capture('rabakz-scoreboard-5-reduced', 'scoreboard');
+            await h.host.emulateMedia({ reducedMotion: 'no-preference' });
+            await resizeViewport(h.host, { width: 1920, height: 1080 });
+            await tvAction(h, leader, 'Continue');
+            await advanceTo('final-round', 4);
+            await h.step('PLAT-034 Final round room code during 1920 to 1280 resize', async () => {
+              await settleChip();
+              const probe = await h.host.addStyleTag({content: '.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+              try {
+                for (const width of [1920, 1280]) {
+                  if (width === 1280) {
+                    const sample = await withClockRunning(h.host, () => sampleRoomCodeResize(h.host,
+                      { width: 1920, height: 1080 }, { width, height: 720 }, 3, resizeViewport));
+                    h.note(`Final round resize samples ${JSON.stringify(sample.attemptLog)}`, sample.attemptLog.length);
+                    await h.check('Final round code visible and uncovered through live resize', () => {
+                      assert.ok(sample.frames > 2 && sample.elapsed >= 377 && sample.passed, JSON.stringify(sample));
+                      assert.equal(sample.outcome, 'pass');
+                      assert.deepEqual(sample.failures, []);
+                    });
+                  }
+                  assert.equal(await readStage(), 'final-round');
+                  const chip = h.host.locator('.room-code-chip:not([data-outgoing])');
+                  await h.check(`Final round code readable at ${String(width)}`, async () => {
+                    assert.deepEqual(await h.host.evaluate(roomCodeVisibility), { present: true, visible: true, uncovered: true, readable: true });
+                    assert.equal((await chip.innerText()).replace(/\s/g, ''), h.code);
+                    assert.equal(await chip.evaluate(el => getComputedStyle(el).opacity), '1');
+                  });
+                  await h.shot(`rabakz-final-round-${String(width)}`);
+                }
+              } finally { await probe.evaluate(el => el.parentNode?.removeChild(el)); }
+            });
+            await advanceTo('podium', 1);
+            for (const motion of /** @type {const} */ (['no-preference', 'reduce'])) {
+              await h.host.emulateMedia({ reducedMotion: motion });
+              for (const width of [1920, 1280]) {
+                await resizeViewport(h.host, { width, height: width * 9 / 16 });
+                await h.host.clock.runFor(600);
+                assert.equal(await readStage(), 'podium');
+                await h.shot(`rabakz-final-podium-${motion}-${String(width)}`);
+              }
+            }
           }
         }
       }, game === 'rabakz' ? 120000 + 10 * 45000 : game === 'tabao-rush' ? (switchWidth === 1920 ? 1020000 : 240000) : 240000);
