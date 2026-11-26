@@ -1,0 +1,26 @@
+[
+  {
+    "word": "R19Noodle",
+    "rects": [
+      {
+        "x": 55,
+        "y": 243.5,
+        "width": 662.40625,
+        "height": 197
+      }
+    ],
+    "ellipsis": false
+  },
+  {
+    "word": "wins!",
+    "rects": [
+      {
+        "x": 55,
+        "y": 387.5,
+        "width": 345.890625,
+        "height": 197
+      }
+    ],
+    "ellipsis": false
+  }
+]

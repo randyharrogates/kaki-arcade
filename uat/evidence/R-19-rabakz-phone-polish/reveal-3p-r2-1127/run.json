@@ -1,0 +1,870 @@
+{
+  "slice": "R-19-rabakz-phone-polish",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs R-19-rabakz-phone-polish --phones 3 --timeout-min 20 --max-mb 32 --out reveal-3p-r2-1127",
+  "commit": "867a4ca66f7ab9a3dbeff2debafa4ce5c1912bfd",
+  "viewports": [
+    "844×390",
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1364.4316670000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 133.62904100000014,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 168.6733750000003,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 163.05179099999987,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 161.83520800000042,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 139.94729199999983,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 165.01895800000057,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 164.78791699999965,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 163.67704199999935,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 164.8175000000001,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 179.02212500000041,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "ffa question 1",
+      "ms": 4107.6972909999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 2",
+      "ms": 2361.907875000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 3",
+      "ms": 2354.0287499999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 4",
+      "ms": 2360.124749999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 165.93629200000214,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "ffa question 5",
+      "ms": 4487.644042,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 6",
+      "ms": 2367.8469589999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 7",
+      "ms": 2373.041083,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 8",
+      "ms": 2371.831166,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 9",
+      "ms": 2360.678749999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa question 10",
+      "ms": 3846.4949170000036,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.027625000002444722,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 34",
+      "ms": 0.021875000005820766,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 46",
+      "ms": 0.5222500000018044,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 47",
+      "ms": 0.49962499999674037,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 142",
+      "ms": 0.02108299999963492,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 313.49087499999587,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "ffa leader platform Results status",
+      "ms": 1.4330419999969308,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 330",
+      "ms": 0.43187500000203727,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.005041999997047242,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 335",
+      "ms": 0.940374999998312,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa follower platform Results status",
+      "ms": 1.1962080000012065,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.008208999999624211,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 335",
+      "ms": 0.7208329999994021,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "ffa follower platform Results status",
+      "ms": 7.72608400000172,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.009209000003465917,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Results back to picker",
+      "ms": 121.97591600000305,
+      "status": "completed",
+      "notes": {
+        "Results back to picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 171.41429100000096,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 182.23883300000307,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 170.47229200000584,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 163.76670800000284,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "Focus Teams",
+      "ms": 164.3052499999976,
+      "status": "completed",
+      "notes": {
+        "Focus Teams presses": 1
+      }
+    },
+    {
+      "name": "TV Teams toggles",
+      "ms": 133.96279199999844,
+      "status": "completed",
+      "notes": {
+        "TV Teams toggles presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 151.52599999999802,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 160.03045899999415,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start team match",
+      "ms": 361.46174999999494,
+      "status": "completed",
+      "notes": {
+        "Start team match presses": 1
+      }
+    },
+    {
+      "name": "teams question 1",
+      "ms": 4670.443208000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 2",
+      "ms": 3122.327249999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 3",
+      "ms": 2945.8517920000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 4",
+      "ms": 2954.374125000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 165.12154200000077,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "teams question 5",
+      "ms": 4946.329875000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 6",
+      "ms": 2947.877833999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 7",
+      "ms": 2961.052499999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 8",
+      "ms": 2937.537541999991,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 9",
+      "ms": 2938.051041999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams question 10",
+      "ms": 4584.17145899999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.022333999993861653,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 34",
+      "ms": 0.054458000013255514,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 46",
+      "ms": 1.10441699999501,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 47",
+      "ms": 1.2485000000015134,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 142",
+      "ms": 0.04624999999941792,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 143",
+      "ms": 0.03404199999931734,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 297",
+      "ms": 0.1633330000040587,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 442.47170800001186,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "teams leader platform Results status",
+      "ms": 1.2128329999977723,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 330",
+      "ms": 0.46141699999861885,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.005042000004323199,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 335",
+      "ms": 0.6567090000025928,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams follower platform Results status",
+      "ms": 0.7029170000023441,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.006416000003810041,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 335",
+      "ms": 0.46904199999698903,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "teams follower platform Results status",
+      "ms": 0.9472500000119908,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-19-rabakz-phone-polish post-condition 106",
+      "ms": 0.009042000005138107,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-ffa-locked-out.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "02-phone1-ffa-wrong.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-ffa-right.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone2-ffa-right-pulse-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone2-ffa-right-pulse-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone2-ffa-right-pulse-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone2-ffa-right-pulse-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone2-ffa-right-pulse-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone2-ffa-right-pulse-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-ffa-continue.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-ffa-continue-hint-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-phone1-ffa-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-phone2-ffa-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone3-ffa-place-phone3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-ffa-final-continue-hint-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-phone1-ffa-final-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone2-ffa-final-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone3-ffa-final-place-phone3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-phone1-teams-locked-out.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "21-phone1-teams-wrong.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-phone2-teams-right.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone2-teams-right-pulse-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-phone2-teams-right-pulse-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone2-teams-right-pulse-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone2-teams-right-pulse-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-phone2-teams-right-pulse-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone2-teams-right-pulse-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-phone1-teams-continue.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-teams-continue-hint-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-phone1-teams-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone2-teams-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-phone3-teams-place-phone3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-teams-final-continue-hint-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-phone1-teams-final-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-phone2-teams-final-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-phone3-teams-final-place-phone3.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-ffa-locked-out.jpg",
+    "02-phone1-ffa-wrong.jpg",
+    "03-phone2-ffa-right.jpg",
+    "10-strip-ffa-right-pulse.jpg",
+    "11-phone1-ffa-continue.jpg",
+    "12-host-ffa-continue-hint-tv.jpg",
+    "13-phone1-ffa-place-phone1.jpg",
+    "14-phone2-ffa-place-phone2.jpg",
+    "15-phone3-ffa-place-phone3.jpg",
+    "16-host-ffa-final-continue-hint-tv.jpg",
+    "17-phone1-ffa-final-place-phone1.jpg",
+    "18-phone2-ffa-final-place-phone2.jpg",
+    "19-phone3-ffa-final-place-phone3.jpg",
+    "20-phone1-teams-locked-out.jpg",
+    "21-phone1-teams-wrong.jpg",
+    "22-phone2-teams-right.jpg",
+    "29-strip-teams-right-pulse.jpg",
+    "30-phone1-teams-continue.jpg",
+    "31-host-teams-continue-hint-tv.jpg",
+    "32-phone1-teams-place-phone1.jpg",
+    "33-phone2-teams-place-phone2.jpg",
+    "34-phone3-teams-place-phone3.jpg",
+    "35-host-teams-final-continue-hint-tv.jpg",
+    "36-phone1-teams-final-place-phone1.jpg",
+    "37-phone2-teams-final-place-phone2.jpg",
+    "38-phone3-teams-final-place-phone3.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-ffa-locked-out.jpg",
+      "bytes": 165041
+    },
+    {
+      "file": "02-phone1-ffa-wrong.jpg",
+      "bytes": 163025
+    },
+    {
+      "file": "03-phone2-ffa-right.jpg",
+      "bytes": 165526
+    },
+    {
+      "file": "10-strip-ffa-right-pulse.jpg",
+      "bytes": 1047416
+    },
+    {
+      "file": "11-phone1-ffa-continue.jpg",
+      "bytes": 159071
+    },
+    {
+      "file": "12-host-ffa-continue-hint-tv.jpg",
+      "bytes": 232357
+    },
+    {
+      "file": "13-phone1-ffa-place-phone1.jpg",
+      "bytes": 159071
+    },
+    {
+      "file": "14-phone2-ffa-place-phone2.jpg",
+      "bytes": 158280
+    },
+    {
+      "file": "15-phone3-ffa-place-phone3.jpg",
+      "bytes": 155818
+    },
+    {
+      "file": "16-host-ffa-final-continue-hint-tv.jpg",
+      "bytes": 202334
+    },
+    {
+      "file": "17-phone1-ffa-final-place-phone1.jpg",
+      "bytes": 154157
+    },
+    {
+      "file": "18-phone2-ffa-final-place-phone2.jpg",
+      "bytes": 143362
+    },
+    {
+      "file": "19-phone3-ffa-final-place-phone3.jpg",
+      "bytes": 141949
+    },
+    {
+      "file": "20-phone1-teams-locked-out.jpg",
+      "bytes": 177099
+    },
+    {
+      "file": "21-phone1-teams-wrong.jpg",
+      "bytes": 171209
+    },
+    {
+      "file": "22-phone2-teams-right.jpg",
+      "bytes": 174877
+    },
+    {
+      "file": "29-strip-teams-right-pulse.jpg",
+      "bytes": 1104781
+    },
+    {
+      "file": "30-phone1-teams-continue.jpg",
+      "bytes": 167196
+    },
+    {
+      "file": "31-host-teams-continue-hint-tv.jpg",
+      "bytes": 253930
+    },
+    {
+      "file": "32-phone1-teams-place-phone1.jpg",
+      "bytes": 167196
+    },
+    {
+      "file": "33-phone2-teams-place-phone2.jpg",
+      "bytes": 177448
+    },
+    {
+      "file": "34-phone3-teams-place-phone3.jpg",
+      "bytes": 176373
+    },
+    {
+      "file": "35-host-teams-final-continue-hint-tv.jpg",
+      "bytes": 211029
+    },
+    {
+      "file": "36-phone1-teams-final-place-phone1.jpg",
+      "bytes": 154296
+    },
+    {
+      "file": "37-phone2-teams-final-place-phone2.jpg",
+      "bytes": 143362
+    },
+    {
+      "file": "38-phone3-teams-final-place-phone3.jpg",
+      "bytes": 142241
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 8074
+    },
+    {
+      "file": "ffa-after-continue-phone1-stats.json",
+      "bytes": 113
+    },
+    {
+      "file": "ffa-after-continue-phone2-stats.json",
+      "bytes": 113
+    },
+    {
+      "file": "ffa-after-continue-phone3-stats.json",
+      "bytes": 113
+    },
+    {
+      "file": "ffa-before-continue-phone1-stats.json",
+      "bytes": 113
+    },
+    {
+      "file": "ffa-results-status.json",
+      "bytes": 31
+    },
+    {
+      "file": "ffa-winner-heading.json",
+      "bytes": 362
+    },
+    {
+      "file": "teams-after-continue-phone1-stats.json",
+      "bytes": 111
+    },
+    {
+      "file": "teams-after-continue-phone2-stats.json",
+      "bytes": 113
+    },
+    {
+      "file": "teams-after-continue-phone3-stats.json",
+      "bytes": 113
+    },
+    {
+      "file": "teams-before-continue-phone1-stats.json",
+      "bytes": 111
+    },
+    {
+      "file": "teams-results-status.json",
+      "bytes": 31
+    },
+    {
+      "file": "teams-winner-heading.json",
+      "bytes": 1295
+    },
+    {
+      "file": "run.json",
+      "bytes": 19860
+    }
+  ],
+  "totalBytes": 6299034,
+  "maxBytes": 33554432
+}

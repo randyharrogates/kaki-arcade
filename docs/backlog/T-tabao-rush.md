@@ -80,8 +80,8 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-67 | Match tutorial checklist to the current ingredient and action | TR-032, TR-036 | D-562 | — | merged, UAT pending |
 | T-68 | Verify Arcade and Gamelan playback across Play again in the same Wok Kaki room | TR-063 | T-17 | — | merged, UAT pending |
 | T-69 | Verify that seat markers clear the contextual station name and food on occupied worktops | TR-033, TR-036, TR-042 | T-63 | — | merged, Chromium passed |
-| T-70 | Verify target visibility after the kitchen framing and cook pose changes | TR-021, TR-036 | T-66, A-19 | — | in progress |
-| T-71 | Verify clock, score and star placement around the expanded co-op kitchen | TR-030, TR-031, TR-042 | T-66 | — | in progress |
+| T-70 | Verify target visibility after the kitchen framing and cook pose changes | TR-021, TR-036 | T-66, A-19 | — | merged, geometry verified |
+| T-71 | Verify clock, score and star placement around the expanded co-op kitchen | TR-030, TR-031, TR-042 | T-66 | — | merged, layout verified |
 
 ## Carried from reviews
 

@@ -8,6 +8,6 @@ In the paired R-19 free-for-all, the transition from Locked out to Wrong briefly
 
 The paired check now scopes the exact answer to the accessible private region and its direct live blocks on each responding phone. Strict element resolution and visibility still apply, including during the pulse. Three focused controller crossfade tests, the script syntax check, TypeScript, ESLint, design lint and the whitespace check passed.
 
-## Requests
+## Paired acceptance
 
-Retry paired R-19 on main after integration to verify the assertion in both game modes.
+The integrated three-phone Chromium run completed both the free-for-all and the two-against-one team match without soft or independent step failures. On the free-for-all phones the wrong responder saw “Your answer: 901” and the winner saw “Your answer: 1066”. In team play the red phone showed “Your answer: Bats” and the blue phone showed “Your answer: Rabbits”. The settled images show one answer beneath the score, clear of the face buttons. The automated check also resolved each answer during the transition. [Paired report and phone captures](../../uat/evidence/R-19-rabakz-phone-polish/reveal-3p-r2-1127/REPORT.md)
