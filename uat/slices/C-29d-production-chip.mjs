@@ -9,7 +9,8 @@ const { readyPhones } = await import('../../tools/uat/cook-picker');
 const { assertClockRunning } = await import('../../tools/uat/helpers');
 const { resizeViewport } = await import('../../tools/uat/viewport');
 const { tvAction, canContinue } = await import('../../tools/uat/tv-select');
-const { chooseLevel } = await import('./T-17-one-level.mjs');
+const { prepareController } = await import('../../tools/uat/controller');
+const { chooseLevel, stick } = await import('./T-17-one-level.mjs');
 // PERF-023, PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -127,6 +128,36 @@ export default async function productionChip(h) {
       }
     });
   }
+  /** Drive the visible co-op picker with the paired leader before any human readies.
+   * @param {import('playwright').Page} leader */
+  async function fillActiveKitchen(leader) {
+    const picker = h.host.locator('.tr-cook-picker:not([hidden])');
+    const controls = leader.locator('.ka-layout-engine:not(.ka-layout-ghost)');
+    await controls.locator('[data-part="move"] .ka-stick').waitFor();
+    await prepareController(leader);
+    const team = picker.locator('.tr-cook-team');
+    const releasedCursor = picker.locator('.tr-cook-cursor[data-held="false"]').filter({ has: h.host.getByLabel('Seat 1', { exact: true }) });
+    /** Hold to the end of the grid or rail and wait for the TV to receive the release.
+     * @param {number} x @param {number} y @param {import('playwright').Locator} target */
+    async function move(x, y, target) {
+      await stick(leader, x, y, () => target.waitFor({ timeout: 5000 }));
+      await releasedCursor.waitFor({ state: 'attached', timeout: 5000 });
+    }
+    await team.filter({ hasText: 'Team size · 3 cooks' }).waitFor();
+    await move(0, 1, team.filter({ hasText: 'Team size ‹ 3 ›' }));
+    await move(1, 0, team.filter({ hasText: 'Team size ‹ 8 ›' }));
+    await controls.locator('[data-part="circle"] button').click();
+    const bots = picker.locator('.tr-cook-person:visible').filter({ hasText: /Bot [4-8].*✓ Ready/ });
+    await bots.nth(4).waitFor();
+    const botRows = await bots.allInnerTexts();
+    assert.equal(botRows.length, 5, 'Three paired cooks joined by five ready bots');
+    await h.shot('production-eight-cook-picker-1920');
+    await controls.locator('[data-part="cross"] button').click();
+    await team.filter({ hasText: 'Team size · 8 cooks' }).waitFor();
+    // The saved grid cell is in the bottom row and its head now belongs to a bot.
+    await move(0, -1, leader.locator('.ka-controller-heading').filter({ hasText: /^Cap · ○ to take$/ }));
+    return botRows;
+  }
   let failed = false;
   try {
     for (const [game, switchWidth] of /** @type {[string, number][]} */ ([['tabao-rush', 1920], ['tabao-rush', 1280], ['peek-poker', 1920], ['rabakz', 1920]])) {
@@ -175,9 +206,11 @@ export default async function productionChip(h) {
             pendingRequests.push(snapshot.then(state => ({ url: request.url(), page: request.frame().page() === h.host ? 'host' : `phone-${String(phones.indexOf(request.frame().page()) + 1)}`,
               time, ...state, unexpected: isUnexpectedRequest(state.phase, pairingEndpoint || countsBeacon) })));
           };
+          const observingFrom = new Date().toISOString();
           for (const page of [h.host, ...phones]) page.on('request', observeAssets);
           try {
             const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
+            const botRows = switchWidth === 1920 ? await fillActiveKitchen(leader) : [];
             await readyPhones(phones,h.host);
             await tutorial.waitFor();
             await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -227,7 +260,8 @@ export default async function productionChip(h) {
             const lu=(/** @type {number} */ v)=>Math.round(v*64)/64;
             assert.ok(lu(rect.x)>=lu(ROOM_SLOT.x*scale) && lu(rect.y)>=lu(ROOM_SLOT.y*scale) && lu(rect.x+rect.width)<=lu((ROOM_SLOT.x+ROOM_SLOT.width)*scale) && lu(rect.y+rect.height)<=lu((ROOM_SLOT.y+ROOM_SLOT.height)*scale),`Kitchen chip stays in the right HUD column: chip ${JSON.stringify(rect)}, slot ${JSON.stringify({x:ROOM_SLOT.x*scale,y:ROOM_SLOT.y*scale,right:(ROOM_SLOT.x+ROOM_SLOT.width)*scale,bottom:(ROOM_SLOT.y+ROOM_SLOT.height)*scale})}`);
             if (switchWidth === 1920) {
-              // Only the first width drives the full idle round; both retain chip checks.
+              // capture() ends at 1280. Restore the production workload viewport.
+              await resizeViewport(h.host, { width: 1920, height: 1080 });
               const startedAt = Date.now();
               // Captures leave the host clock paused. Let the production round expire
               // naturally; runFor executes every timer/frame and can consume the wall
@@ -239,17 +273,33 @@ export default async function productionChip(h) {
                 document.querySelector('main[aria-label="Results"]:not([inert])')?.checkVisibility() === true),
               { label: 'PERF-023 full production round ends', stepMs: 1000, timeoutMs: 900000 });
               const wallMs = Date.now() - startedAt;
+              const scoreLabel = h.host.locator('main[aria-label="Results"]:not([inert]) .winner-score .coop-score-phrase').first();
+              await scoreLabel.waitFor();
+              const scoreText = await scoreLabel.innerText();
+              const points = /^(\d[\d,]*) points?$/.exec(scoreText)?.[1];
+              const score = points === undefined ? null : Number(points.replaceAll(',', ''));
+              await writeFile(`${h.evidence}/perf023-active-kitchen.json`, JSON.stringify({
+                viewport: h.host.viewportSize(), humans: phones.length, botRows, scoreText, score,
+                requests: 'perf023-requests-1920.json',
+              }, null, 2));
+              await h.check('PERF-023 bot kitchen served an order before natural Results', () => {
+                assert.ok(score !== null && score > 0, `Expected a positive co-op score, received ${scoreText}`);
+              });
               await writeFile(`${h.evidence}/perf023-round-clock.json`, JSON.stringify({ width: switchWidth, clockMode: 'natural', wallMs,
                 wallBudgetMs: 900000, roundSeconds: 210 }, null, 2));
             }
           } finally {
             for (const page of [h.host, ...phones]) page.off('request', observeAssets);
+            const observingUntil = new Date().toISOString();
             const requests = await Promise.all(pendingRequests);
             const assetRequests = requests.filter(request => request.unexpected);
-            await writeFile(`${h.evidence}/perf023-requests-${String(switchWidth)}.json`, JSON.stringify({ requests, unexpected: assetRequests }, null, 2));
+            await writeFile(`${h.evidence}/perf023-requests-${String(switchWidth)}.json`, JSON.stringify({ observingFrom, observingUntil, observedPages: 1 + phones.length, requests, unexpected: assetRequests }, null, 2));
             await h.check('PERF-023 endpoint allowlist: zero unexpected app-origin requests from tutorial to results', () => { assert.deepEqual(assetRequests, [], `App fault PERF-023 requests: ${assetRequests.map(request => `${request.phase}: ${request.url}`).join(', ')}`); });
           }
-          if (switchWidth === 1920) await h.shot(`production-round-end-${String(switchWidth)}`);
+          if (switchWidth === 1920) {
+            await h.shot(`production-round-end-${String(switchWidth)}`);
+            await resizeViewport(h.host, { width: 1280, height: 720 });
+          }
 
         } else {
           const first = game === 'peek-poker' ? '.pp-table[data-phase="memorise"]' : '.rz-question';
