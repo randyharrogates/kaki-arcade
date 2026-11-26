@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-26 — Local v1 integration
 
+- T-56 merged the numbered tabs for occupied stations. Sixteen mounted scenarios passed with the A-18 artwork across both screen widths and detail modes. See D-560 and the T-56 board.
+
 - A-18 and X-47 merged locally. D-559 selects distinct cooked rice, plates and bowls. The Rabakz question timer passed its focused Chromium test after rounding fractional wake delays up. C-29d must now capture foreground Wok Kaki Results and the resumed Rabakz finals.
 
 - The largest Wok Kaki level measured 7,390,558 bytes gzip against the 8,000,000-byte budget. The production kitchen scored 988 with zero app requests on four pages over 219.630 seconds. The final still shows three seconds left. X-47 extends observation through foreground Results and repairs the Rabakz question timer. PERF-023 remains pending.
