@@ -68,6 +68,20 @@ def stock(kind, x, y):
     if kind in ('pineapple', 'turnip', 'bread', 'kopi', 'teh'):
         for off_x, off_y in ((-.17, -.08), (.15, .09)):
             items.ingredient(kind, 'raw', (off_x, off_y, 0), .83)
+            if kind == 'turnip':
+                for sign in (-1, 1):
+                    leaf = items.ball((off_x-.13, off_y+sign*.055, .13),
+                                      (.112,.034,.021), '#648046')
+                    leaf.rotation_euler.z = sign*.53
+        if kind == 'kopi':
+            # The front tin is open: show whole roasted beans beside the sealed reserve.
+            items.cylinder((-.17,-.08,.326), .103, .013, '#493122')
+            for i in range(7):
+                angle = i*2.4
+                radius = .028*math.sqrt(i)
+                bx, by = -.17+radius*math.cos(angle), -.08+radius*math.sin(angle)
+                bean = items.ball((bx,by,.345), (.032,.021,.015), '#71462b')
+                bean.rotation_euler.z = angle
     else:
         items.ingredient(kind, 'raw', scale=1.13)
     items.model.location = (x, y, TOP+.05)
@@ -171,10 +185,15 @@ def build(level, out):
         if collision == 'wall':
             post = bpy.data.objects['End post']
             # Blocked tiles occupy a full square even where the timber post is narrow.
-            if level['id'] != 'kopitiam-first-shift':
-                K.rbox(None, (x,y,.27), (.97,.97,.54), post.active_material, bevel=.045)
-                K.rbox(None, (x,y,.55), (.99,.99,.07), bpy.data.materials['67402e'], bevel=.025)
-            place(post, (-7.13,3.34,.68), (x,y,.45), (1.85,1.85,.66))
+            if level['id'] == 'kopitiam-first-shift':
+                place(post, (-7.13,3.34,.68), (x,y,.45), (1.85,1.85,.66))
+            else:
+                K.rbox(None, (x,y,.29), (.98,.98,.58),
+                       bpy.data.objects['Cabinet carcass'].active_material, bevel=.025)
+                for plank in range(3):
+                    board = bpy.data.objects['Timber eave' if plank != 1 else 'Tongue and groove']
+                    K.rbox(None, (x,y+(plank-1)*.33,.594), (.985,.321,.05),
+                           board.active_material, bevel=.009)
         if anchor is None and collision != 'counter':
             continue
         for name in COUNTER_PARTS:

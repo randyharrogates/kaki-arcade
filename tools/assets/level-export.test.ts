@@ -38,15 +38,15 @@ it('registers exactly one shipped Terrazzo set and round for all nine co-op leve
       ...(!ARENAS.includes(level) ? { files: ['tabao-rush/levels/tutorial/terrazzo/anchors.json'] } : {}), extends: 'tabao-rush',
       stationAnchors: `${set.folder}/anchors.json`, collisionMap: `${set.folder}/collision.json` });
     const jobs = config.renders.filter(j => j.args[1] === level.id);
-    expect(jobs.filter(j => j.args[3] === 'terrazzo')).toHaveLength(1);
-    if (ARENAS.includes(level)) {
-      const job = jobs[0];
-      expect(job).toMatchObject({ script: 'arena_props.py', inputs: [source], timeoutSeconds: 600,
-        outputs: [`${set.folder}/background.png`, `${set.folder}/anchors.json`, `${set.folder}/collision.json`] });
-      expect(job?.extraInputs).toEqual(expect.arrayContaining([
-        'tools/blender/levels.py', 'tools/blender/kalib.py', 'tools/blender/station_geometry.py', 'tools/assets/pipeline.py',
-      ]));
-    }
+    const shipped = jobs.filter(j => j.args[3] === 'terrazzo');
+    expect(shipped).toHaveLength(1);
+    const job = shipped[0];
+    expect(job).toMatchObject({ script: 'timber_first_shift.py', inputs: [source], timeoutSeconds: 600,
+      outputs: [`${set.folder}/background.png`, `${set.folder}/anchors.json`, `${set.folder}/collision.json`] });
+    expect(job?.extraInputs).toEqual(expect.arrayContaining([
+      'design-gate/wok-kaki-kitchen-preview/B-kitchen.blend', 'tools/blender/items.py', 'tools/blender/arena_props.py',
+      'tools/blender/levels.py', 'tools/blender/kalib.py', 'tools/blender/station_geometry.py', 'tools/assets/pipeline.py',
+    ]));
     if (level !== LEVELS[0] && level !== FULL_KITCHEN) expect(jobs).toHaveLength(1);
   }
 });
@@ -86,7 +86,7 @@ it('TR-055 TR-041 exports the actual tutorial tiles and registers its kopitiam b
     rounds: Record<string, { sets: string[]; files?: string[] }>;
   };
   expect(config.sets[0]).toMatchObject({ id: 'tabao-rush-level-tutorial', look: 'terrazzo', levelSource: 'tabao-rush/levels/tutorial.json' });
-  expect(config.renders[0]).toMatchObject({ timeoutSeconds: 600, args: ['--level', 'tutorial', '--look', 'terrazzo'] });
+  expect(config.renders[0]).toMatchObject({ script: 'timber_first_shift.py', timeoutSeconds: 600, args: ['--level', 'tutorial', '--look', 'terrazzo'] });
   expect(Object.keys(config.rounds)).toEqual(['tutorial']);
   expect(source.stations).toContainEqual({ id: 'cucumber', tile: 30, kind: 'crate', ingredient: 'cucumber', facing: 2 });
   expect(source.stations).toContainEqual({ id: 'tutorial-serving', tile: 14, kind: 'serving', facing: 2 });
