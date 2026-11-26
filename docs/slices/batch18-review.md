@@ -81,6 +81,8 @@ The real-TV three-metre checks remain open.
 | Strip 125 | Two bots move from the top crates towards the preparation counters and work on ingredients. |
 | 126 | Toast shift records 668 points and one star. The same separator hangs at the end of the first line. |
 
+A second review compared native frames 5 and 6 with the source sprite and batch 17. The cart advances one tile and its opaque name plaque hides both front wheels. T-54 tracks the plaque placement under D-346.
+
 The scores are automated bot runs with an idle human. The results are evidence of
 play and scoring presentation. Human star calibration remains open under OQ-071.
 

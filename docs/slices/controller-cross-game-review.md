@@ -21,3 +21,9 @@ Ali Bomb's five reveal cards.
 - Wok Kaki's live tutorial and versus controller states were also reviewed in `docs/slices/batch18-review.md`.
 
 Review: clean. Codex inspected the game phase declarations, shared audience filtering, placement tests and browser evidence for CTRL-001 and CTRL-002.
+
+## Remaining device checks
+
+CTRL-007. K-06 batch7i stills 01, 02 and 08 show the enable prompt, Circle fallback and enabled tilt. T-10 batch 18 still 02 shows the tutorial fallback. K-06 supplies the permission grant and sensor samples. The native iPhone grant and refusal paths still need K-07 over HTTPS (OQ-064).
+
+CTRL-009. C-27 batch11 still 02 shows the keyboard cook in a running kitchen. C-12 batch10 still 13 shows the join hint with an emulated pad. The remaining evidence is a held keyboard input moving the cook during play and a physical gamepad acting as an extra player.
