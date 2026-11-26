@@ -4,6 +4,8 @@ import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
 import { tvAction } from '../../tools/uat/tv-select';
 // D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { faceStation, floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('../../tools/uat/harness.ts').Harness} Harness */
@@ -204,6 +206,28 @@ async function movingStrip(h,name,phones) {
     }});
   } finally {await moving;}
 }
+/** @typedef {ReturnType<ReturnType<typeof import('../../packages/platform/src/sound').createMusicPlayer>['state']>} MusicState */
+/** @param {Harness} h @param {'first'|'replay'} round @param {string} expected */
+export async function recordRoundMusic(h,round,expected) {
+  const read = () => h.host.evaluate(() => {
+    const hook = /** @type {Window & {__kakiMusic?:() => MusicState}} */ (window).__kakiMusic;
+    const root = /** @type {(Element & {__trView?:import('../../games/tabao-rush/host/model').View}) | null} */ (document.querySelector('[data-tr-texture-bytes]'));
+    const view = root?.__trView;
+    return {phase:view?.phase ?? null, level:view?.level.id ?? null, tick:view?.tick ?? null, music:hook?.() ?? null};
+  });
+  /** @type {Awaited<ReturnType<typeof read>> | null} */
+  let observed = null;
+  try {
+    await h.until(async () => {
+      observed = await read();
+      const music = observed.music;
+      return observed.phase === 'play' && observed.level === 'kopitiam-first-shift' &&
+        music?.unlocked === true && !music.paused && music.requested === expected && music.track === expected;
+    }, {label:'Wok Kaki '+round+' plays '+expected,timeoutMs:10000});
+  } finally {
+    await writeFile(join(h.evidence,'music-'+round+'.json'),JSON.stringify({round,room:h.code,expected,observed},null,2)+'\n');
+  }
+}
 /** @param {Harness} h */
 async function finish(h) {
   // Keep the paired phones and host on real time: fast-forwarding only the host
@@ -249,7 +273,11 @@ export default async function oneLevel(h) {
     const oldCode=h.code;
     await h.host.goto(h.origin);await h.host.evaluate(()=>{sessionStorage.clear();});await h.createRoom();
     await check('T-17-one-level post-condition 215', () => { assert.notEqual(h.code,oldCode,'The TV opened a new room'); });
-    const phones=await joinPhones(h,3,solo);await start(h,phones);await still(h,'three-cooks',phones);
+    // A fresh host page needs its own trusted gesture to unlock Web Audio.
+    await h.host.keyboard.press('KeyA');
+    const phones=await joinPhones(h,3,solo);await start(h,phones);
+    await check('TR-063 Wok Kaki starts on track B',()=>recordRoundMusic(h,'first','music-b-arcade'));
+    await still(h,'three-cooks',phones);
     for(let i=3;i<8;i++) {
       const p=await h.newPhone();await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();phones.push(p);
       // A mid-round joiner is seated straight onto the watch screen (TR-056); there is no "You're in" heading.
@@ -262,6 +290,7 @@ export default async function oneLevel(h) {
     await still(h,'eight-phones-five-watching',phones);
     await finish(h);const leader=phones[0];assert.ok(leader);await tvAction(h, leader, 'Play again');await chooseLevel(h,leader);await readyPhones(phones,h.host);
     await phones[3]?.locator('[data-part="cross"] button').waitFor();await check('T-17-one-level post-condition 228', async () => { assert.equal((await view(h.host)).cooks.length,8); });
+    await check('TR-063 Play again rotates Wok Kaki to track C',()=>recordRoundMusic(h,'replay','music-c-gamelan'));
     const before=(await view(h.host)).cooks;
     await movingStrip(h,'eight-cooks-moving',phones);
     const after=(await view(h.host)).cooks;await check('T-17-one-level post-condition 236', () => { assert.ok(after.every(c=>{const old=before.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;})); });
