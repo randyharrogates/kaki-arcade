@@ -33,6 +33,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | A-16 | Item and cook legibility (D-450): every ingredient and dish recognisable in each state on stations and in hands; held item readable from 3 m; cooks never look as if standing on counters. Board first (rule 5) | TR-034, TR-035, TR-041, TR-042 | — | 3 | in progress |
 | A-17 | Self-host DM Sans, DM Serif Display and JetBrains Mono with their notices and verify transfer sizes and fallback | DATA-004, PERF-020, PERF-022, PERF-023 | D-554 | — | merged, UAT pending |
 | A-18 | Distinguish loose cooked rice, empty plates and bowls in native-size game renders | TR-034, TR-041, TR-042 | A-16, T-55 | — | in progress |
+| A-19 | Clear the cook’s cap from the southeast chopping blade and east-facing extinguisher | TR-060 | A-02b | — | in progress |
 
 ## Carried from reviews
 

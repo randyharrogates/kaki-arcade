@@ -54,6 +54,7 @@ Plan: `../plans/rabakz-fact-graph.md` (as amended by D-525 to D-530). Content to
 | R-29 | Sampling and error bound: `facts:sample`, `facts:bound`, review-sheet format, batch acceptance rule (proved on fixtures; no batch is accepted on this branch, D-530) | RZ-029 | R-26 | 4 | review clean, not merged (D-528) |
 | R-30 | Audit and stats: `facts:audit` with `--refetch`; `stats` additions (plan §6.2) | RZ-027, RZ-036 | R-24 | 4 | review clean, not merged (D-528) |
 | R-33 | Keep the focused category visible in the host setup list at fractional viewport scales | PLAT-025 | R-04 | — | merged, UAT pending |
+| R-34 | Label the player’s selected answer on Right and Wrong phone reveals | RZ-031, PLAT-022 | R-19 | — | in progress |
 
 ## Carried from reviews
 

@@ -279,7 +279,7 @@ Every other browser slice passed in batches 3–16 (see the STATUS.md "Known gap
 
 The 27 November source and capture review found fixes for all six reported defects. The trolley warning fits on one line, the results separator wraps with the star count, the HUD chips have distinct gaps, and “Pick your cook” stays on one line. The late watcher retains the existing bot numbers. The original obscured wheel hubs were in X-13 batch 18 strip 113. The updated shelf symbol clears the cups and wheels across the 12 stops. Paired trolley movement on the final Timber art remains part of X-13 acceptance. [Paired results and moving strips](uat/evidence/X-13-wok-kaki-versus/timber-versus-1127/) · [Final Timber HUD](uat/evidence/timber-kitchens-final/pasar-active-1280.png)
 
-D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the remaining A-02b knife and extinguisher occlusion are lower-priority visual checks.
+D-241 accepted Ali Bomb’s two-row card markers. R-34 tracks the missing selected-answer label on Rabakz Right and Wrong phone reveals. A-19 tracks two verified tool occlusions in the production cook frames: the cap obscures the southeast chopping blade and the east-facing extinguisher.
 
 ### P2 — performance (needs a quiet machine; some need Randy's hardware)
 
