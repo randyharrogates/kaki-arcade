@@ -12,6 +12,8 @@ Shared pantries show the ingredient or plate symbol and their remaining stock. G
 
 The focused checks cover normal and missing kitchen art, target frames, pantry stock, equipment depth and trolley movement across occupied counters. The T-10 UAT step now reads the tutorial’s rendered symbols and matches every visible hint to a cook’s current target.
 
+The mounted Chromium test passed for the first shift, tutorial, later-shift hints off and on, and the shared pantry arena. All six 1920 × 1080 captures were inspected. The trolley sign sits on the front shelf, and the pantry shows a food or plate picture beside its stock on each side of the shared counter. These captures use the worktree’s previously packed scenery and tickets. See [Pasar rojak night](../../uat/evidence/T-63-timber-signs/later-on-station.png), [later hints off](../../uat/evidence/T-63-timber-signs/later-off-station.png), [shared pantry](../../uat/evidence/T-63-timber-signs/versus-station.png), [tutorial](../../uat/evidence/T-63-timber-signs/tutorial-station.png), [first-shift idle](../../uat/evidence/T-63-timber-signs/idle.png) and [first-shift target](../../uat/evidence/T-63-timber-signs/facing-chop.png).
+
 ## Requests
 
 T-62 owns the kitchen bakes and modeled ingredient stock. T-64 owns the ticket presentation. The integrator owns independent review and the combined main UAT, including Pasar rojak night and all three arenas at both TV sizes.
