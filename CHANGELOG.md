@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-27 — Timber playtest
 
+- TR-030, TR-031, TR-032, TR-036, TR-042 and TR-055. The Timber kitchens now show stocked ingredients across co-op shifts and versus arenas. Working stations use the matching recipe symbol and a filling gold strip. Team tickets stay with their kitchen and the Satay tutorial highlights the cucumber step before plating. Four mounted Chromium regressions passed. [Integrated gameplay captures](uat/evidence/timber-kitchens-final/)
+
 - TR-032, TR-036 and TR-042. A paired browser phone served the first chicken-rice order for 106 points. All eight phones joined the replay. The controller build measured 272,363 bytes gzip and the first shift 7,324,858 bytes gzip. [Playtest evidence](uat/evidence/T-17-one-level/timber-integrated-1126/REPORT.md)
 
 ## 2026-11-26 — Local v1 integration

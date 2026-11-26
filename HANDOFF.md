@@ -277,14 +277,7 @@ Every other browser slice passed in batches 3–16 (see the STATUS.md "Known gap
 
 ### P1 — cosmetic list from batch 17 (D-509–D-511 entry in DECISIONS)
 
-These are small layout faults Claude saw in stills. None blocks a row. Fix each in one issue
-round with a Node or DOM test, without loosening any check:
-1. The trolley notice wraps badly.
-2. The results line ends with a hanging "·" separator.
-3. HUD chips are too tight (spacing tokens).
-4. The level or cook picker label wraps.
-5. A bot's number changes after a late watcher joins (should stay stable).
-6. Strip 113: the trolley is drawn wrong in that frame. Find it in T-19 batch 17/18 strips.
+The 27 November source and capture review found fixes for all six reported defects. The trolley warning fits on one line, the results separator wraps with the star count, the HUD chips have distinct gaps, and “Pick your cook” stays on one line. The late watcher retains the existing bot numbers. The original obscured wheel hubs were in X-13 batch 18 strip 113. The updated shelf symbol clears the cups and wheels across the 12 stops. Paired trolley movement on the final Timber art remains part of X-13 acceptance. [Paired results and moving strips](uat/evidence/X-13-wok-kaki-versus/timber-versus-1127/) · [Final Timber HUD](uat/evidence/timber-kitchens-final/pasar-active-1280.png)
 
 D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the remaining A-02b knife and extinguisher occlusion are lower-priority visual checks.
 
