@@ -2,7 +2,7 @@ import { potFoodInset } from './occupied-acceptance';
 import { cookFrame } from './cook-motion';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
-import { fireDepth, counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, occludingAppliance, ITEM_PRESENTATION } from './cook-drawing';
+import { fireDepth, counterDepth, plaqueDepth, flightDepth, flightScale, cookDepth, restorePlaqueDepths, counterOccluders, ITEM_PRESENTATION } from './cook-drawing';
 import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
@@ -418,7 +418,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root',1,undefined,true);
     for(let i=0;i<stationBodies.length;i++){
       const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
-      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type,!!station&&view.level.tiles[station.tile-view.level.width]?.kind==='floor'));
+      const packed=!baked && station ? stationFrames.get(station.type) : undefined;
+      sprite.visible=!!packed;
       if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width))*10;}
     }
     drawItems();drawSabo();
@@ -465,7 +466,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       acks:{...inputAcks()},
       rings: panels.targetHighlights.sprites.map((sprite,index)=>({...observeSprite(sprite),cook:view.cooks[index]?.id ?? null,tile:panels.targetHighlights.observations[index]?.tile ?? null,text:observeSprite(panels.targetHighlights.textSprites[index] ?? sprite)})),
       kitchen: observeSprite(background),
-      fronts: occluders.filter(entry=>entry.levelId===view.level.id).map(entry=>{const row=Math.round((entry.sprite.zIndex/10-coopProjectY(0,view.level.height))/(DEPTH*TILE));const tile=view.level.tiles.findIndex((t,i)=>Math.floor(i/view.level.width)===row&&(t.kind==='counter'||t.kind==='station')&&Math.abs(projectX(i%view.level.width,view.level.width)-entry.sprite.x)<TILE/2);return {...observeSprite(entry.sprite),row,tile};}),
+      fallbackStationTiles: stationBodies.flatMap((sprite,index)=>sprite.visible && view.stations[index] ? [view.stations[index].tile] : []),
+      fronts: occluders.filter(entry=>entry.levelId===view.level.id).map(entry=>{const row=Math.round((entry.sprite.zIndex/10-worldY(0))/(DEPTH*TILE));const tile=view.level.tiles.findIndex((t,i)=>Math.floor(i/view.level.width)===row&&(t.kind==='counter'||t.kind==='station')&&Math.abs(projectX(i%view.level.width,view.level.width)-entry.sprite.x)<TILE/2);return {...observeSprite(entry.sprite),row,tile};}),
       sprites: pool.entries.slice(0,pool.used).map(entry=>({...observeSprite(entry.sprite),fireTile:entry.observedFire ?? null,item:entry.observedItem ?? null,cook:entry.observedCook ?? null})),
       brackets: panels.glows.brackets.map((sprite,si)=>({tile:view.stations[si]?.tile ?? -1,...observeSprite(sprite)})),
       glows: panels.glows.sprites.flatMap((row,si)=>row.map((sprite,ci)=>({tile:view.stations[si]?.tile ?? -1,cook:view.cooks[ci]?.id ?? '',...observeSprite(sprite)}))),

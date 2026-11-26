@@ -74,10 +74,3 @@ export function counterOccluders(level: Level, bake: Packed): Sprite[] {
   }
   return sprites;
 }
-
-/** Tall cooking vessels extend above the counter crop. Their existing alpha
- * sprite supplies the silhouette there, without copying surrounding floor. */
-export function occludingAppliance(kind: string | undefined, canWalkBehind: boolean): boolean {
-  if (!canWalkBehind) return false;
-  return kind === 'pot' || kind === 'rice' || kind === 'wok' || kind === 'grill';
-}
