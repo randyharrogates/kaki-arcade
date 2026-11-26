@@ -1,7 +1,7 @@
 import type { TeamId } from '@kaki/platform';
 import { isValidElement, toChildArray } from 'preact';
 import type { ComponentChildren } from 'preact';
-import { applyClockCorrection, QuestionFrame, inlineStyle, revealTransition, animateBlockWipe, needsBlockWipe, blockMasks, layoutIdentity, successFrames, loadScreenFonts } from './Screen';
+import { nextQuestionTimerDelay, applyClockCorrection, QuestionFrame, inlineStyle, revealTransition, animateBlockWipe, needsBlockWipe, blockMasks, layoutIdentity, successFrames, loadScreenFonts } from './Screen';
 import * as ts from 'typescript';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
@@ -839,6 +839,19 @@ it('RZ-007 header failure contributes to the TV fit result and clock reserves 34
   expect(display?.fit.boxes.timer.height).toBeGreaterThanOrEqual(tvType.body);
 });
 
+
+it('RZ-013 resumes the question clock across a fractional second boundary', () => {
+  const resumedAt = 60_000;
+  const remaining = 20_000 - 31 * 1000 / 60;
+  const firstWake = resumedAt + remaining % 1000;
+  const atBoundary = remaining - (firstWake - resumedAt);
+  // At this 60 Hz offset the old positive delay rounds back to the same clock tick.
+  expect(atBoundary % 1000).toBeGreaterThan(0);
+  expect(firstWake + atBoundary % 1000).toBe(firstWake);
+  expect(nextQuestionTimerDelay(atBoundary)).toBe(1);
+  expect(nextQuestionTimerDelay(remaining)).toBe(484);
+  expect(nextQuestionTimerDelay(19_000)).toBe(1000);
+});
 
 it('RZ-004 corrections cannot remove more wall time than a leaf counted', () => {
   const clock = { offset: 0, sequence: 0 };

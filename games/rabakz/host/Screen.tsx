@@ -109,6 +109,11 @@ export function applyClockCorrection(clock: { offset: number; sequence: number }
   clock.sequence = correction.sequence;
 }
 
+/** Round up so a fractional simulation step cannot schedule another wake at the same timestamp. */
+export function nextQuestionTimerDelay(remainingMs: number) {
+  return Math.ceil(remainingMs % 1000 || 1000);
+}
+
 /** Only this leaf updates once per second; the question frame remains event-driven. */
 function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolean }) {
   const bar = useRef<HTMLDivElement>(null);
@@ -138,7 +143,7 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
       const value = left();
       if (digit.current) digit.current.textContent = value <= 5000 ? String(Math.ceil(value / 1000)) : '';
       if ((reduced || c.paused) && bar.current) bar.current.style.transform = `scaleX(${String((reduced ? Math.min(total, Math.ceil(value / 1000) * 1000) : value) / total)})`;
-      if (!c.paused && value > 0) timeout = setTimeout(update, value % 1000 || 1000);
+      if (!c.paused && value > 0) timeout = setTimeout(update, nextQuestionTimerDelay(value));
     };
     update();
     return () => { animation?.cancel(); clearTimeout(timeout); };

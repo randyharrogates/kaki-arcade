@@ -194,18 +194,20 @@ export default async function productionChip(h) {
           /** @type {Promise<{url:string, page:string, time:string, hostTimeMs:number, phase:string, unexpected:boolean}>[]} */
           const pendingRequests = [];
           const samplePhase = createRequestPhaseTracker();
+          // The TV prewarms a visible Results layer under the kitchen with an inert wrapper.
+          const activeResults = 'main[aria-label="Results"]:not([inert], [inert] *)';
           const observeAssets = (/** @type {import('playwright').Request} */ request) => {
             const url = new URL(request.url());
             if (url.origin !== new URL(h.origin).origin) return;
             const time = new Date().toISOString();
             // Sample the host DOM on receipt, including for requests made by phones.
             // Tutorial wins over the outgoing picker's crossfade at the boundary.
-            const snapshot = samplePhase(h.host.evaluate(() => ({
+            const snapshot = samplePhase(h.host.evaluate(selector => ({
               hostTimeMs: performance.now(),
-              phase: document.querySelector('main[aria-label="Results"]:not([inert])')?.checkVisibility() ? 'results'
+              phase: document.querySelector(selector)?.checkVisibility() ? 'results'
                 : document.querySelector('.tr-tutorial:not([hidden])') ? 'tutorial'
                 : document.querySelector('.tr-cook-picker:not([hidden])') ? 'picker' : 'kitchen',
-            })));
+            }), activeResults));
             const pairingEndpoint = /^\/rooms(?:\/[A-Z0-9]+\/(?:host|phone))?$/.test(url.pathname);
             const countsBeacon = url.pathname === '/counts';
             pendingRequests.push(snapshot.then(state => ({ url: request.url(), page: request.frame().page() === h.host ? 'host' : `phone-${String(phones.indexOf(request.frame().page()) + 1)}`,
@@ -274,11 +276,28 @@ export default async function productionChip(h) {
               // the incoming Results screen is visible and interactive.
               await budgetStep(h, 'resume production round clock', () => h.host.clock.resume(), 15000);
               await budgetStep(h, 'production round clock is running', () => assertClockRunning(h.host, 'PERF-023'), 15000);
-              await h.until(() => h.host.evaluate(() =>
-                document.querySelector('main[aria-label="Results"]:not([inert])')?.checkVisibility() === true),
-              { label: 'PERF-023 full production round ends', stepMs: 1000, timeoutMs: 900000 });
+              const results = h.host.locator(activeResults);
+              const prepared = h.host.locator('[data-prepared] main[aria-label="Results"]');
+              const foregroundKitchen = () => h.host.evaluate(selector =>
+                !document.querySelector(selector)
+                && document.querySelector('canvas[aria-label="Wok Kaki kitchen"]:not([inert], [inert] *)')?.checkVisibility() === true,
+              activeResults);
+              let attemptedEndShot = false;
+              await h.until(async () => {
+                if (await results.isVisible()) return true;
+                if (!attemptedEndShot && await prepared.isVisible()) {
+                  attemptedEndShot = true;
+                  await h.check('PERF-023 near-end still shows the foreground kitchen throughout capture', async () => {
+                    assert.ok(await foregroundKitchen(), 'Kitchen active before the near-end still');
+                    await h.shot('production-round-end-1920', h.host, undefined, false);
+                    assert.ok(await foregroundKitchen(), 'Kitchen active after the near-end still');
+                  });
+                }
+                return false;
+              }, { label: 'PERF-023 full production round ends', stepMs: 1000, timeoutMs: 900000 });
               const wallMs = Date.now() - startedAt;
-              const scoreLabel = h.host.locator('main[aria-label="Results"]:not([inert]) .winner-score .coop-score-phrase').first();
+              await h.check('PERF-023 near-end capture window observed', () => { assert.ok(attemptedEndShot); });
+              const scoreLabel = results.locator('.winner-score .coop-score-phrase').first();
               await scoreLabel.waitFor();
               const scoreText = await scoreLabel.innerText();
               const points = /^(\d[\d,]*) points?$/.exec(scoreText)?.[1];
@@ -290,6 +309,8 @@ export default async function productionChip(h) {
               await h.check('PERF-023 bot kitchen served an order before natural Results', () => {
                 assert.ok(score !== null && score > 0, `Expected a positive co-op score, received ${scoreText}`);
               });
+              await h.shot('production-scored-results-1920');
+              assert.equal(await scoreLabel.innerText(), scoreText, 'Active Results retained the score across capture');
               await writeFile(`${h.evidence}/perf023-round-clock.json`, JSON.stringify({ width: switchWidth, clockMode: 'natural', wallMs,
                 wallBudgetMs: 900000, roundSeconds: 210 }, null, 2));
             }
@@ -302,7 +323,6 @@ export default async function productionChip(h) {
             await h.check('PERF-023 endpoint allowlist: zero unexpected app-origin requests from tutorial to results', () => { assert.deepEqual(assetRequests, [], `App fault PERF-023 requests: ${assetRequests.map(request => `${request.phase}: ${request.url}`).join(', ')}`); });
           }
           if (switchWidth === 1920) {
-            await h.shot(`production-round-end-${String(switchWidth)}`);
             await resizeViewport(h.host, { width: 1280, height: 720 });
           }
 
