@@ -12,7 +12,7 @@ describe('NFR-A11Y chosen kitchen typography',()=>{
   it('counter-scales every authored level at both window sizes and both cameras',()=>{
     for(const level of [...LEVELS,...ARENAS,TUTORIAL_LEVEL])for(const versus of [false,true])for(const height of [1080,720]){
       const fit=kitchenFit(level.width,level.height,versus).scale;
-      expect(worldTypeSize(fit)).toBe(Math.ceil(34/fit));
+      expect(worldTypeSize(fit)).toBe(Math.ceil(34/Math.min(1,fit)));
       expect(worldTypeSize(fit)*fit*(height/1080)*1080/height).toBeGreaterThanOrEqual(34);
       expect(plaqueTypeLayout(fit)).toMatchObject({width:120,height:34,inset:5,artGap:0});
     }

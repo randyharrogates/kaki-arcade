@@ -1,9 +1,9 @@
 import { tvType } from '../../../packages/ui/src/type';
 export { teamHudPlacement } from './card-layout';
-import { teamHudPlacement, cardLayout, tvHudPlacement } from './card-layout';
+import { teamHudPlacement, cardLayout, tvHudPlacement, sideNoticeSlot } from './card-layout';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import { versusProjectY, WALL_Z } from './versus-model';
-import { space, tv } from '../../../packages/ui/src/scale';
+import { space, tv, TV_PRIMARY_WIDTH } from '../../../packages/ui/src/scale';
 import { clientRectToBoard } from '../../../packages/ui/src/board';
 import type { ContentBox } from '../../../packages/platform/src/game/presentation';
 /** PLAT-034: this game's visible DOM content, excluding outgoing surfaces. */
@@ -53,21 +53,34 @@ export function kitchenDrawnBounds(width: number, height: number, versus = false
 export function kitchenFit(width: number, height: number, versus = false) {
   const source = kitchenDrawnBounds(width, height, versus);
   const top=space[55]+space[5]+(versus?space[55]:0), bottom=cardLayout(versus).y-space[5];
-  const scale=Math.min((tv.width-2*tv.safeMargin)/source.width,(bottom-top)/source.height);
-  const left=(tv.width-source.width*scale)/2;
-  const x=left-source.x*scale, y=bottom-(source.y+source.height)*scale;
-  return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
+  const fullWidth=tv.width-2*tv.safeMargin;
+  const footerScale=Math.min(fullWidth/source.width,(bottom-top)/source.height);
+  const railWidth=sideNoticeSlot.x-space[13]-tv.safeMargin;
+  const lowBottom=cardLayout(false,true).y-space[5];
+  const railScale=Math.min(railWidth/source.width,(lowBottom-top)/source.height);
+  const sideHud=!versus && railScale>footerScale;
+  const scale=sideHud ? railScale : footerScale;
+  const left=tv.safeMargin+((sideHud ? railWidth : fullWidth)-source.width*scale)/2;
+  const x=left-source.x*scale, y=(sideHud ? lowBottom : bottom)-(source.y+source.height)*scale;
+  return {sideHud,scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
 }
 
 /** D-462: inset values, separated HUD bands, and the authored versus arrangement. */
 export { HUD_COLUMN, tvHudPlacement } from './card-layout';
 export const HUD_VALUE_SIZE=tvType.title, HUD_LABEL_SIZE=tvType.body;
 export const HUD_GOLD={x:cardLayout(true).x+cardLayout(true).width+space[8]+space[55]+space[21],y:cardLayout(true).y,width:301,height:space[89]};
-export function tvTopReservations(versus: boolean) {
-  return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true})),...(versus?[HUD_GOLD,teamHudPlacement(0),teamHudPlacement(1)]:[])];
+export function tvTopReservations(versus: boolean,sideHud=false) {
+  return [...Array.from({length:versus?1:3},(_,index)=>tvHudPlacement(versus,index,{x:0,y:0,width:0,height:0,visible:true},sideHud)),...(versus?[HUD_GOLD,teamHudPlacement(0),teamHudPlacement(1)]:[])];
 }
 
-/** PLAT-034: tutorial destination is independent of the picker's current stage fit. */
-export function tutorialKitchenBounds(source: ContentBox, offset: number): ContentBox {
-  return { ...source, x: source.x - offset };
+/** The tutorial checklist begins 21 px beyond its golden-ratio primary column.
+ * Reserve the bottom-left code chip and clearance at the top and bottom of the practice board. */
+export function tutorialKitchenFit(source: ContentBox) {
+  const left=tv.safeMargin, top=tv.safeMargin+space[5];
+  const availableWidth=TV_PRIMARY_WIDTH-left;
+  const availableHeight=tv.height-tv.safeMargin-space[144]-space[5]-top;
+  const scale=Math.min(availableWidth/source.width,availableHeight/source.height);
+  const width=source.width*scale,height=source.height*scale;
+  const bounds={x:left+(availableWidth-width)/2,y:top+(availableHeight-height)/2,width,height};
+  return {scale,x:bounds.x-source.x*scale,y:bounds.y-source.y*scale,bounds};
 }

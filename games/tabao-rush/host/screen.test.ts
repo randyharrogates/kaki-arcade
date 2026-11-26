@@ -1,6 +1,6 @@
 import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { HUD_GOLD } from './content-bounds';
-import { cardPosition, scorePopPlacement, coopNoticeSlot } from './card-layout';
+import { cardPosition, scorePopPlacement, coopNoticeSlot, sideNoticeSlot } from './card-layout';
 import { cardLayout } from './card-layout';
 import { ROUTE_CARD } from './text';
 import type { Item } from '../src/rules/state';
@@ -26,7 +26,7 @@ import type { View } from './model';
 const assetConfig=vi.hoisted(()=>({override:undefined as Assets|undefined}));
 const preloadCalls=vi.hoisted(()=>vi.fn());
 const preparedTextures=vi.hoisted(()=>({values:[] as unknown[]}));
-const apps=vi.hoisted(()=>({stages:[] as {children:{position:{x:number};children:{zIndex:number;visible:boolean}[]}[]}[]}));
+const apps=vi.hoisted(()=>({stages:[] as {children:{position:{x:number;y:number};scale:{x:number;y:number};children:{zIndex:number;visible:boolean}[]}[]}[]}));
 const imageReadback={getImageData:()=>({data:new Uint8ClampedArray(0)}),createImageData:(width:number,height:number)=>({data:new Uint8ClampedArray(width*height*4)})};
 const metrics=vi.hoisted(()=>({nodes:0,textures:0,rasters:0,writes:0,sorts:0,encodes:0,uploads:0}));
 vi.mock('./tutorial',()=>({TUTORIAL_OFFSET:367,createTutorial:()=>({update(){},destroy(){}})}));
@@ -89,7 +89,11 @@ it('drives the mounted update through changing cooks, items, station progress an
   render(performance.now()+1000);
   const scene = apps.stages[apps.stages.length-1];
   expect(scene?.children[0]?.position.x).toBe(0);
-  expect(scene?.children[1]?.position.x).toBe(-367);
+  const {tutorialKitchenFit,kitchenDrawnBounds}=await import('./content-bounds');
+  const practice=tutorialKitchenFit(kitchenDrawnBounds(TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.height));
+  expect(scene?.children[1]?.position.x).toBe(practice.x);
+  expect(scene?.children[1]?.position.y).toBe(practice.y);
+  expect(scene?.children[1]?.scale.x).toBe(practice.scale);
   expect(scene?.children[1]?.children.length).toBeGreaterThan(0);
   screen?.update({ view, width: 1920, height: 1080 });
   expect(metrics.encodes).toBe(prepared.encodes);
@@ -129,13 +133,13 @@ it('drives the mounted update through changing cooks, items, station progress an
   panels.update({...view,cooks:[firstCook],players:[{...firstPlayer,bot:true,seat:7,botSeat:1}]},false);
   expect(drawn.slice(beforeSeatMove)).not.toContain('Bot 7');
   // A raw progress sweep publishes only the eight changes in visible cell count.
-  const working:View['stations'][number]={...north,status:'working',fire:false,total:800,progress:0};
+  const working:View['stations'][number]={...north,type:'chop',status:'working',fire:false,total:800,progress:0};
   const sweep={...view,orderEvents:[],stations:[working]};
   const isolated=createPanels(new Container(),{frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1],1);
   isolated.update(sweep,false);const uploads=metrics.uploads,acceptanceRebuilds=isolated.glows.rebuilds;
   for(let progress=1;progress<=800;progress++){working.progress=progress;isolated.update(sweep,false);}
   expect(isolated.glows.rebuilds).toBe(acceptanceRebuilds);
-  expect(metrics.uploads-uploads).toBe(0); // Packed cells switch textures without raster uploads.
+  expect(metrics.uploads-uploads).toBe(8); // One retained ring upload per visible eighth.
   working.status='done';isolated.update({...sweep,tick:900},false);
   isolated.render(907,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBeGreaterThan(1);
   isolated.render(914,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
@@ -362,7 +366,8 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true},
   const observed=(root as unknown as {__trObserve():{stationSymbols:{operation:string}[];labels:unknown[]}}).__trObserve();
   expect(observed.labels).toEqual([]);
   expect(observed.stationSymbols.map(s=>s.operation)).toEqual(view.stations.filter(s=>s.type!=='dish-rack'&&s.type!=='return-counter').map(s=>s.type));
-  expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(true);
+  expect(view.stations.every(station=>station.status==='empty')).toBe(true);
+  expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(false);
   // Only console backdrop and tutorial fallback allocate full-board canvases.
   expect(canvases.filter(c=>c.width===1920&&c.height===1080)).toHaveLength(2);
   const boxes=(provider as unknown as ContentBounds)();
@@ -370,8 +375,10 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true},
   const {adaptiveCorner}=await import('../../../apps/web/src/room-code-layout');
   const {kitchenFit}=await import('./content-bounds');
   const fitted=kitchenFit(view.level.width,view.level.height);
-  expect(boxes).toContainEqual(fitted.bounds);
-  expect(fitted.bounds.y+fitted.bounds.height).toBeLessThanOrEqual(ROUTE_CARD.y-5);
+  // The published reservation is the union of the drawn and destination edges.
+  const b=fitted.bounds;
+  expect(boxes).toContainEqual({...b,width:(b.x+b.width)-b.x,height:(b.y+b.height)-b.y});
+  expect(fitted.bounds.y+fitted.bounds.height).toBeLessThanOrEqual(cardLayout(false,fitted.sideHud).y-5);
   const {intersects}=await import('../../../apps/web/src/room-code-layout');
   const room=adaptiveCorner(boxes);expect('fallback' in room && room.fallback).toBe(false);
   for(const box of boxes)expect(intersects(room.rect,box)).toBe(false);
@@ -389,11 +396,11 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true},
   expect(publishBounds).toHaveBeenCalledExactlyOnceWith(expect.any(Function));
   screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
   // PLAT-034: the picker still holds the old fit; reserve the tutorial destination too.
-  const { kitchenDrawnBounds } = await import('./content-bounds');
+  const { kitchenDrawnBounds, tutorialKitchenFit } = await import('./content-bounds');
   const source = kitchenDrawnBounds(TUTORIAL_LEVEL.width, TUTORIAL_LEVEL.height);
   const start = { x: source.x * fitted.scale + fitted.x, y: source.y * fitted.scale + fitted.y,
     width: source.width * fitted.scale, height: source.height * fitted.scale };
-  const target = { ...source, x: source.x - 367 };
+  const target = tutorialKitchenFit(source).bounds;
   const x = Math.min(start.x, target.x), y = Math.min(start.y, target.y);
   expect((provider as unknown as ContentBounds)()).toContainEqual({ x, y,
     width: Math.max(start.x + start.width, target.x + target.width) - x,
@@ -1174,7 +1181,7 @@ it.each([false,true])('TR-035 rejection obstacles track each team pop (versus=%s
   const fit=kitchenFit(base.level.width,base.level.height,versusMode);
   const tracked=captured.slice(-2);
   if(!versusMode){
-    const reservedNotice={...coopNoticeSlot};
+    const reservedNotice={...(fit.sideHud ? sideNoticeSlot : coopNoticeSlot)};
     screenBoxToStage(reservedNotice,fit);
     expect(tracked[1]).toEqual(reservedNotice);
   }

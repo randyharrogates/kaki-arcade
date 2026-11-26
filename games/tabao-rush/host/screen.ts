@@ -12,10 +12,10 @@ import { trolleyFrame, trolleyX, trolleyY } from './trolley-sprite';
 import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
-import { wokContentBounds, rasterContentBounds, kitchenFit, kitchenDrawnBounds, tutorialKitchenBounds } from './content-bounds';
+import { wokContentBounds, rasterContentBounds, kitchenFit, kitchenDrawnBounds, tutorialKitchenFit } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
-import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
+import { createTutorial } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
@@ -110,6 +110,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (!bakeCache.has(level.id)) bakeCache.set(level.id, matchingBake(level, assets.levelBackgrounds, assets.stationAnchors));
     return bakeCache.get(level.id);
   };
+  const practiceFit=tutorialKitchenFit(kitchenDrawnBounds(TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.height));
   const worldFits = new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,kitchenFit(level.width,level.height,!!(initial.view as View).versus)]));
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
@@ -367,10 +368,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     app.canvas.style.display="block";app.canvas.style.margin=`${String((options.height-1080*fit)/2)}px auto`;
     app.canvas.style.width=`${String(1920*fit)}px`; app.canvas.style.height=`${String(1080*fit)}px`;
     }
-    const fit=worldFits.get(view.level.id);
+    const fit=view.phase==='tutorial' ? practiceFit : worldFits.get(view.level.id);
     if(!fit)throw new Error('Kitchen was not prepared before ready');
-    const destination = view.phase === 'tutorial' ? -TUTORIAL_OFFSET : fit.x;
-    const destinationY=view.phase==='tutorial'?0:fit.y,destinationScale=view.phase==='tutorial'?1:fit.scale;
+    const {x:destination,y:destinationY,scale:destinationScale}=fit;
     if (!stagePublished || destination!==stageTo || destinationY!==stageToY || destinationScale!==stageToScale || view.level.id!==previous.level.id || view.phase!==previous.phase) {
       stageFrom=stagePublished?stage.position.x:destination;stageFromY=stagePublished?stage.position.y:destinationY;stageFromScale=stagePublished?stage.scale.x:destinationScale;
       stageTo=destination;stageToY=destinationY;stageToScale=destinationScale;stageAt=performance.now();
@@ -558,7 +558,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   // PLAT-034 / D-472: publish the complete wall/trim, in board coordinates.
   const measureContent = () => {
     const drawn = drawnKitchenBounds();
-    const destination = view.phase === 'tutorial' ? tutorialKitchenBounds(kitchenDrawnBounds(view.level.width, view.level.height, !!view.versus), TUTORIAL_OFFSET) : kitchenFit(view.level.width, view.level.height, !!view.versus).bounds;
+    const destination = view.phase === 'tutorial' ? practiceFit.bounds : kitchenFit(view.level.width, view.level.height, !!view.versus).bounds;
     // Reserve both ends of the affine move, so a new chip also clears its path.
     const swept = { x: Math.min(drawn.x, destination.x), y: Math.min(drawn.y, destination.y),
       width: Math.max(drawn.x + drawn.width, destination.x + destination.width) - Math.min(drawn.x, destination.x),

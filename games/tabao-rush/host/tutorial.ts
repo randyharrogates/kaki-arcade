@@ -1,5 +1,6 @@
 import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space, PULSE_SCALE, TV_PRIMARY_WIDTH, TV_PRIMARY_OFFSET } from '../../../packages/ui/src/index';
-import { TUTORIAL_CHECKLIST, TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
+import { kitchenDrawnBounds, tutorialKitchenFit } from './content-bounds';
+import { TUTORIAL_LEVEL, TUTORIAL_CHECKLIST, TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 import { dishRoute } from '../src/rules/route';
@@ -58,7 +59,13 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
   }
   const ring = document.createElement('div'); ring.className = 'tr-tutorial-ring'; ring.setAttribute('aria-hidden', 'true');
   ring.classList.add('tr-tutorial-main');
-  layer.append(ring, rail); root.append(layer);
+  const field=document.createElement('div');
+  const camera=tutorialKitchenFit(kitchenDrawnBounds(TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.height));
+  // Outline coordinates already include the practice column offset.
+  field.style.transformOrigin='0 0';
+  field.style.transform=`translate(${String(camera.x+TUTORIAL_OFFSET*camera.scale)}px, ${String(camera.y)}px) scale(${String(camera.scale)})`;
+  field.append(ring);
+  layer.append(field, rail); root.append(layer);
   let lastLeader: boolean | undefined;
   let cachedWidth = -1, cachedHeight = -1, wasVisible = false;
   let previous = -1, point = { x: 0, y: 0 };
