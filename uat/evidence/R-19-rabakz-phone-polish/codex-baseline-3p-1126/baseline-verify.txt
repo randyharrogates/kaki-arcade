@@ -1,0 +1,20 @@
+Fact-graph merge baseline, before the v1 font and Wok Kaki polish batch.
+VITEST_MAX_WORKERS=2 pnpm verify, exit 0, 2026-11-26.
+Test Files  533 passed (533)
+Tests  7559 passed | 1 expected fail | 1 skipped (7561)
+PERF-020 controller (shared entry): 926623 bytes raw, 185798 bytes gzip / 300000
+PERF-022 shell (landing to lobby, one menu encoding): 862000 bytes gzip / 1500000
+PERF-023/024 passed: 32 atlases; manifest 509720 bytes
+170 requirements; 112 done, 43 in progress, 1 later, 8 merged, uat pending, 5 not started, 1 partial
+trace check passed
+
+Eight-cook level simulation timing (ms).
+level   samples    p95    p99
+    1     37800  0.202  0.302
+    2     37800  0.309  0.473
+    3     37800  0.284  0.417
+    4     37800  0.549  0.882
+    5     37800  0.625  0.875
+    6     37800  0.625  0.845
+    7     37800  0.705  0.947
+    8     37800  0.534  0.661

@@ -1,0 +1,86 @@
+[
+  {
+    "word": "Red",
+    "rects": [
+      {
+        "x": 55,
+        "y": 196.65625,
+        "width": 153.625,
+        "height": 121
+      }
+    ],
+    "ellipsis": false
+  },
+  {
+    "word": "team",
+    "rects": [
+      {
+        "x": 233.34375,
+        "y": 196.65625,
+        "width": 196.5625,
+        "height": 121
+      }
+    ],
+    "ellipsis": false
+  },
+  {
+    "word": "and",
+    "rects": [
+      {
+        "x": 454.625,
+        "y": 196.65625,
+        "width": 144.8125,
+        "height": 121
+      }
+    ],
+    "ellipsis": false
+  },
+  {
+    "word": "Blue",
+    "rects": [
+      {
+        "x": 55,
+        "y": 285.65625,
+        "width": 177.09375,
+        "height": 121
+      }
+    ],
+    "ellipsis": false
+  },
+  {
+    "word": "team",
+    "rects": [
+      {
+        "x": 256.8125,
+        "y": 285.65625,
+        "width": 196.5625,
+        "height": 121
+      }
+    ],
+    "ellipsis": false
+  },
+  {
+    "word": "share",
+    "rects": [
+      {
+        "x": 478.09375,
+        "y": 285.65625,
+        "width": 212.515625,
+        "height": 121
+      }
+    ],
+    "ellipsis": false
+  },
+  {
+    "word": "first",
+    "rects": [
+      {
+        "x": 55,
+        "y": 374.65625,
+        "width": 158.671875,
+        "height": 121
+      }
+    ],
+    "ellipsis": false
+  }
+]
