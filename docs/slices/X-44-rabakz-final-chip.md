@@ -34,3 +34,5 @@ records that failure and takes all four podium stills.
 Run C-29d on main with three phones, production and frames. Inspect the
 scoreboard, final-round code and final-podium captures at both sizes, and the
 recorded live resize sample. The branch has no new browser evidence.
+
+Review: clean. Independent re-review confirmed each labelled screenshot checks its stage before and after capture. A failed final-card capture preserves all four later podium captures.
