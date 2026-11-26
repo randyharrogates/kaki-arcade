@@ -394,7 +394,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       }
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n){setDepth(n,cookDepth(y,slot-cookBegin));if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)n.observedCook=cook.id;}}
     }
-    if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
+    // The collision tile and its cached plaque switch together on the trolley step.
+    if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root',1,undefined,true);
     for(let i=0;i<stationBodies.length;i++){
       const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
       const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type));

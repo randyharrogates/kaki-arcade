@@ -1,11 +1,12 @@
 import { FLOOR_TAG_DEPTH, plaqueFillRect, floorTagLeader, floorTagPiece, floorTags } from './floor-tags';
-import { condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
+import { plaqueTypeLayout, condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { createTargetHighlights } from './target-highlight';
 import { cardLayout, cardPosition, scorePopPlacement, coopNoticeSlot, roomSlot } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
 import { stationLabel } from '../src/rules/route';
+import { trolleyFrame, TROLLEY_SIGN } from './trolley-sprite';
 import { createStationGlows } from './station-glow';
 import { heldBadgeY } from './cook-drawing';
 import { stationLayers } from './station-art';
@@ -13,7 +14,7 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { VersusModel, teamTheme, versusProjectY, hatchPosition } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { paintOrderRoute, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
+import { nameText, paintOrderRoute, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
 import { type Box, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -200,10 +201,27 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let currentHeldTops:readonly number[]|undefined;
   let bounds=levelBox(1,1),band=-Infinity;
   let level:View['level']|undefined;
-  const trolleyPlaques=new Map<number,ReturnType<typeof raster>>();
-  for(const candidateLevel of levels) for(const twist of candidateLevel.twists ?? []) if(twist.kind==='moving-trolley') for(const tile of twist.path ?? []) {
-    if(trolleyPlaques.has(tile))continue;
-    const plaque=raster(STATION_WIDTH,TILE*DEPTH);sizePlaqueRaster(plaque,candidateLevel,tile,'Trolley',versusPrepared);drawPlaque(plaque.ctx,candidateLevel,tile,'Trolley',PLAQUE_Y,versusPrepared);plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
+  const cart = trolleyFrame(assets);
+  const trolleyPlaques = new Map<string,ReturnType<typeof raster>>();
+  for (const candidateLevel of levels) {
+    if (!candidateLevel.twists?.some(twist=>twist.kind==='moving-trolley') || trolleyPlaques.has(candidateLevel.id)) continue;
+    const plaque = raster(TILE, TROLLEY_SIGN.height);
+    const fit = kitchenFit(candidateLevel.width, candidateLevel.height, versusPrepared).scale;
+    const {size, inset} = plaqueTypeLayout(fit);
+    const ctx = plaque.ctx;
+    ctx.fillStyle = THEMES.console.chip.fill;
+    ctx.fillRect(0, 0, TILE, TROLLEY_SIGN.height);
+    ctx.font = `${String(size)}px ${fontStack.body}`;
+    const ink = ctx.measureText('Trolley');
+    const baseline = (TROLLEY_SIGN.height + ink.actualBoundingBoxAscent - ink.actualBoundingBoxDescent) / 2;
+    ctx.fillStyle = ON_COLOUR;
+    nameText(ctx, 'Trolley', inset, baseline, TILE - 2*inset, 1, fit);
+    if (cart) {
+      const root = cart.frame.anchors.root ?? cart.frame.anchor;
+      plaque.sprite.pivot.y = root[1] - TROLLEY_SIGN.top - TILE*DEPTH/2;
+    }
+    plaque.texture.source.update();
+    trolleyPlaques.set(candidateLevel.id,plaque);
   }
   const trolleyPlaque=raster(STATION_WIDTH,PLAQUE_HEIGHT);
   stage.addChild(trolleyPlaque.sprite);trolleyPlaque.sprite.visible=false;
@@ -281,7 +299,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     visibleOrders=index;
     trolleyPlaque.sprite.visible=!!view.trolley;
-    if(view.trolley){const tile=view.trolley.tile;const prepared=trolleyPlaques.get(tile);trolleyPlaque.sprite.texture=prepared?.texture ?? trolleyPlaque.texture;if(prepared)trolleyPlaque.sprite.pivot.set(prepared.sprite.pivot.x,prepared.sprite.pivot.y);trolleyPlaque.sprite.position.set(projectX(tile%view.level.width,view.level.width),projectY(Math.floor(tile/view.level.width),view.level.height));trolleyPlaque.sprite.zIndex=30000;}
+    if(view.trolley){const tile=view.trolley.tile;const prepared=trolleyPlaques.get(view.level.id);trolleyPlaque.sprite.texture=prepared?.texture ?? trolleyPlaque.texture;if(prepared)trolleyPlaque.sprite.pivot.set(prepared.sprite.pivot.x,prepared.sprite.pivot.y);trolleyPlaque.sprite.position.set(projectX(tile%view.level.width,view.level.width),projectY(Math.floor(tile/view.level.width),view.level.height));trolleyPlaque.sprite.zIndex=30000;}
     const trolleyWarning=!!view.trolley&&view.tick>=TROLLEY_WARNING&&view.tick<TROLLEY_WARNING+TROLLEY_CADENCE&&tickBefore<TROLLEY_WARNING;
     const rush=lunchRushStep(view);
     rushEvent.step=view.tick; rushEvent.kitchen=view.kitchens[0]?.id ?? 'coop';
