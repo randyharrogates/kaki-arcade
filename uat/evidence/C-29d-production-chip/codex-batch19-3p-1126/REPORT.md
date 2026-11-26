@@ -5,7 +5,7 @@ Status: **failed**
 Host browser: chromium 156.0.8078.4
 Phone browser: chromium (legacy iPhone emulation) 156.0.8078.4
 
-Integrator and independent reviewer inspected all 43 images, including each frame of both strips. The Wok Kaki chip clears the tutorial and kitchen HUD at 1920 and 1280. The first room has three browser players and five ready bots. Image 17 shows 988 points with three seconds left. The score read from the subsequent interactive Results screen is also 988. Across all four pages there were zero requests in the 219.630-second observation. The separate 1280 observation covers 13.136 seconds in the second room. The Ali Bomb chip clears both card layouts. The Rabakz chip clears the question and pause controls.
+Integrator and independent reviewer inspected all 43 images, including each frame of both strips. The Wok Kaki chip clears the tutorial and kitchen HUD at 1920 and 1280. The first room has three browser players and five ready bots. Image 17 shows 988 points with three seconds left. The score read from the prepared Results screen is also 988. Foreground Results is unverified because the selector missed an inert ancestor. Across all four pages there were zero requests in the 219.630-second observation. The separate 1280 observation covers 13.136 seconds in the second room. The Ali Bomb chip clears both card layouts. The Rabakz chip clears the question and pause controls.
 
 The run failed after TV Resume on Rabakz question one. The host and all three phone failure captures show the question again. The host clock advance timed out before the scoreboard, final-round card or podium could be checked. X-47 tracks this failure.
 

@@ -9,7 +9,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
-- Closed PERF-023. The largest Wok Kaki level measured 7,390,558 bytes gzip against the 8,000,000-byte budget. In production, three browser controllers and five bots scored 988 with zero app requests across the host and controllers through Results. C-29d later stopped on the Rabakz resume check. X-47 tracks the missing finals coverage.
+- The largest Wok Kaki level measured 7,390,558 bytes gzip against the 8,000,000-byte budget. The production kitchen scored 988 with zero app requests on four pages over 219.630 seconds. The final still shows three seconds left. X-47 extends observation through foreground Results and repairs the Rabakz question timer. PERF-023 remains pending.
 
 - Closed NET-001 after observing all three Wok Kaki phones during the complete tutorial, alongside the reviewed Ali Bomb and Rabakz privacy runs.
 
