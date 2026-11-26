@@ -1,5 +1,5 @@
 import { RECIPES } from '../src/rules/recipes';
-import { automatic } from '../src/rules/stations';
+import { automatic, stationCross } from '../src/rules/stations';
 import { inventory, type Item, type TabaoState } from '../src/rules/state';
 import { servedDishes } from './served-dishes.fixture';
 
@@ -81,9 +81,12 @@ export function itemStatePage(base: TabaoState, page: number) {
       ...(sample.contents ? { contents: sample.contents.map((food, i) => ({ ...food, id: id * 10 + i })) } : {}),
       ...(sample.cup ? { cup: { ...sample.cup, id: id * 10 + 5, contents: sample.cup.contents?.map(food => ({ ...food, id: id * 10 + 6 })) ?? [] } } : {}),
     });
-    held.push(copy(heldId, { kind: 'held', cook: cook.id }));
+    const hand = copy(heldId, { kind: 'held', cook: cook.id });
+    held.push(hand);
+    const drop = stationCross({ ...base, inventory: inventory([hand]) }, { ...cook, targetTile: station.tile });
+    const directPlacement = drop.stations?.[station.tile]?.content?.id === heldId;
     stations[station.tile] = { ...station, content: copy(stationId, { kind: 'counter', tile: station.tile }) };
-    return { name, heldId, stationId, seat: column + 1, station: station.type, tile: station.tile };
+    return { name, heldId, stationId, directPlacement, seat: column + 1, station: station.type, tile: station.tile };
   });
   const state: TabaoState = { ...base, tick: 500 + page, stations, inventory: inventory(held),
     cooks: base.cooks.map((cook, i) => ({ ...cook, x: 3 + i * 3, y: 3.5, facing: 2, targetTile: null })) };

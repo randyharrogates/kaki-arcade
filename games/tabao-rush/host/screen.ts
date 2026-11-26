@@ -1,3 +1,4 @@
+import { potFoodInset } from './occupied-acceptance';
 import { cookFrame } from './cook-motion';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
@@ -298,7 +299,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
             // Match station strips: the item's source anchor meets the crate's item socket.
             const frame=stationFrames.get('ingredient-crate')?.frame,anchor=frame?.anchors.item,root=frame?.anchors.root;
             if(anchor&&root){x+=anchor[0]-root[0];y+=anchor[1]-root[1];sourceAnchor=true;}else{x+=space[13];y-=space[34];}
-          }else{x+=space[13];y-=space[34];}
+          }else{
+            const tile=view.level.tiles[item.place.tile];
+            x+=space[13]-(tile?.kind==='station' && tile.stationType==='pot' ? potFoodInset : 0);
+            y-=space[34];
+          }
         }
       }
       const begin=pool.used;
@@ -442,6 +447,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       kitchen: observeSprite(background),
       fronts: occluders.filter(entry=>entry.levelId===view.level.id).map(entry=>{const row=Math.round((entry.sprite.zIndex/10-coopProjectY(0,view.level.height))/(DEPTH*TILE));const tile=view.level.tiles.findIndex((t,i)=>Math.floor(i/view.level.width)===row&&(t.kind==='counter'||t.kind==='station')&&Math.abs(projectX(i%view.level.width,view.level.width)-entry.sprite.x)<TILE/2);return {...observeSprite(entry.sprite),row,tile};}),
       sprites: pool.entries.slice(0,pool.used).map(entry=>({...observeSprite(entry.sprite),fireTile:entry.observedFire ?? null,item:entry.observedItem ?? null,cook:entry.observedCook ?? null})),
+      brackets: panels.glows.brackets.map((sprite,si)=>({tile:view.stations[si]?.tile ?? -1,...observeSprite(sprite)})),
       glows: panels.glows.sprites.flatMap((row,si)=>row.map((sprite,ci)=>({tile:view.stations[si]?.tile ?? -1,cook:view.cooks[ci]?.id ?? '',...observeSprite(sprite)}))),
       labels: [...panels.stations.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.drawnName,...observeSprite(entry.sprite)})),...panels.labels.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,text:entry.name,...observeSprite(entry.sprite)}))],
     };

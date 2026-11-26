@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Fixed storage in publication and animation paths. */
-import { Sprite, Texture, type Container } from 'pixi.js';
+import { Rectangle, Sprite, Texture, type Container } from 'pixi.js';
 import { stationAcceptsHeld } from '../src/rules/route-acceptance';
 import { initialLevelState } from '../src/rules/initial';
 import { prepareStations } from '../src/rules/stations';
@@ -14,6 +14,7 @@ import { fontStack } from '../../../packages/ui/src/type';
 import { playerFor } from './view-model';
 import { PLAYER_COLOURS, SEAT_NUMERAL } from '../../../packages/ui/src/colour';
 import { acceptanceLane, acceptanceBracket } from './acceptance-geometry';
+import { fireSlot, leftRimSlot, occupiedCrop, occupiedSlots, progressSlot, rightRimSlot } from './occupied-acceptance';
 export type GlowVariant = 'brackets';
 /** Reconstruct only published inputs to acceptance; seed/timing tuning cannot decide a transfer. */
 export function acceptanceState(view: View, prepared?: TabaoState): TabaoState {
@@ -60,6 +61,10 @@ export function createStationGlows(stage: Container, capacity: number) {
     ctx.fillText(String(lane + 1), badge.x, badge.y);
     const texture = Texture.from(canvas); texture.source.update(); return texture;
   });
+  const tabs=rasters.map((raster,index)=>{
+    const crop=occupiedCrop(index%8);
+    return new Texture({source:raster.source,frame:new Rectangle(crop.x,crop.y,crop.width,crop.height)});
+  });
   // Prepaint station cues too: no runtime canvas work or multiply tint.
   const bracketColours = [...PLAYER_COLOURS.map(seat => seat.colour), teamTheme(0).colour, teamTheme(1).colour, SEAT_NUMERAL];
   const bracketTextures = bracketColours.map(colour => {
@@ -89,7 +94,7 @@ export function createStationGlows(stage: Container, capacity: number) {
   const dirtyCooks=new Uint8Array(8),dirtyStations=new Uint8Array(capacity);
   const accepted = new Uint8Array(capacity * 8);
   return {
-    textures: rasters, sprites, brackets, bracketTextures,
+    textures: rasters, tabs, sprites, brackets, bracketTextures,
     get rebuilds(){return rebuilds;},
     update(view: View) {
       const reset=level!==view.level || cachedCount!==view.cooks.length;
@@ -146,20 +151,27 @@ export function createStationGlows(stage: Container, capacity: number) {
           }
         }
         const row = sprites[si], station = view.stations[si]; if (!row) continue;
+        const occupied=!!station?.contents;
+        const column=station ? station.tile%view.level.width : -1;
+        const side=station && station.tile>=view.level.width && station.tile<(view.level.height-1)*view.level.width;
+        const rim=side && column===0 ? leftRimSlot : side && column===view.level.width-1 ? rightRimSlot : undefined;
+        const eighth=rim ?? (station?.status==='working' ? progressSlot : occupiedSlots[7]);
         for (let ci = 0; ci < row.length; ci++) {
           const sprite = row[ci], cook = view.cooks[ci]; if (!sprite) continue;
           sprite.visible = false; if (!station || !cook) continue;
           const player=playerFor(view,cook.id), seat=player?.botSeat ?? player?.seat ?? ci+1;
-          const texture=rasters[(player?.team === undefined ? 0 : (player.team === 0 ? 1 : 2)*8)+seat-1] ?? rasters[ci];
+          const palette=(player?.team === undefined ? 0 : (player.team === 0 ? 1 : 2)*8)+seat-1;
+          const texture=occupied ? tabs[palette] ?? tabs[ci] : rasters[palette] ?? rasters[ci];
           if(texture)sprite.texture=texture;
           if(reset)sprite.zIndex=plaqueDepth(Math.floor(station.tile/view.level.width),view.level.height,view.versus?versusProjectY(0,view.level.height)-projectY(0,view.level.height):0)-0.05;
           sprite.visible=accepted[si*8+ci]===1;
           if (!sprite.visible) continue;
-          
-          sprite.position.set(projectX(station.tile % view.level.width, view.level.width) - space[21], (view.versus ? versusProjectY : projectY)(Math.floor(station.tile / view.level.width), view.level.height) - space[21]);
+
+          const slot=occupied ? (station.fire ? fireSlot : seat===8 ? eighth : occupiedSlots[seat-1]) : undefined;
+          sprite.position.set(projectX(station.tile % view.level.width, view.level.width) + (slot?.x ?? -space[21]), (view.versus ? versusProjectY : projectY)(Math.floor(station.tile / view.level.width), view.level.height) + (slot?.y ?? -space[21]));
         }
       }
     },
-    destroy() { for (const texture of [...rasters,...bracketTextures]) texture.destroy(true); },
+    destroy() { for(const tab of tabs)tab.destroy(false); for (const texture of [...rasters,...bracketTextures]) texture.destroy(true); },
   };
 }

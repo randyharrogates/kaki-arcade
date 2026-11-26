@@ -41,6 +41,8 @@ it('publishes each sample on a distinct worktop and in the matching cook’s han
       const station = view.stations.find(s => s.tile === e.tile)?.contents;
       expect(held?.place).toEqual({ kind: 'held', cook: players[e.seat - 1]?.id });
       expect(station?.id).toBe(e.stationId);
+      if(e.name==='satay-plated-satay')expect([e.station,e.directPlacement]).toEqual(['plating',true]);
+      if(e.name==='chicken-rice-finished')expect([e.station,e.directPlacement]).toEqual(['chop',false]);
       const expected = ITEM_CASES[seen.length];
       if (!held || !station || !expected) throw Error('Missing case ' + e.name);
       assertAppearance(held, expected, 'in hand');
