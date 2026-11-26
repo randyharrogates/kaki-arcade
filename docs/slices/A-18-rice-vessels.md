@@ -25,6 +25,14 @@ The selected pack adds 3,608 transfer bytes and 6,096 decoded bytes to the full 
 - Native-size regression measures clean rice/plate/bowl pairwise and dirty plate/bowl silhouette IoU at the two worktop and two carry fits, with the packer’s even-aligned trim. Maximum selected IoU is 0.896. Original clean plate/bowl carry IoU reached 0.979.
 - Thirty Python item-polish and render-job checks and six item-manifest Vitest cases passed. TypeScript build, design lint and Python compilation passed. The changed sources are Python, outside the JavaScript ESLint configuration.
 
+## Batch 20 target-highlight constraint follow-up
+
+The batch 19 sweep reported 8,642 C5 failures. Batch 20 reported 8,629 across the same 28,008 cases. C5 compares highlight area with the remaining visible word area for each foreground cook. A changed carry silhouette can change either area. C1–C3 stayed at zero and C4 at 84.
+
+Repacked the pre-A-18 item masters from `009a2111` with the production packer. The resulting full WebP matched the retained production file `efb5e8392fe94fe0` byte for byte. Compared its actual frames with batch 20’s `a34c638acc3026d0`, using the production trim rectangles, the harness’s 89 × 89 held fit, its alpha compositing order and its threshold of 128. The combined item mask grew from 7,583 to 7,590 pixels. Replacing the dirty plate alone reproduced all seven additions on the upper-left edge. The clean plate alone reproduced three of the seven. The loose rice and bowl replacements individually added zero pixels to the combined mask. Passing both item pages through the unchanged mask generator with identical batch 20 body and head frames grew the cook/carry union from 43,117 to 43,140 pixels, with 23 additions and zero removals.
+
+The updated exact snapshot records the net decrease of 13 C5 failures. The 4 px ink radius, 30 px² cap, 13-pixel C4 test, both negative controls, sweep population and all qualified maxima (C4 ≤84 and ≤92, C5 ≤9,261 and ≤10,689) remain as before. The isolated four-test constraint file passed against the final packed assets from main.
+
 ## Requests
 
-Independent review and batch T-55 on main. The rendered boards support a pixel-level decision. Recognition from the physical room remains a human acceptance check.
+Independent review of the C5 snapshot and evidence, and batch T-55 on main. The rendered boards support a pixel-level decision. Recognition from the physical room remains a human acceptance check.
