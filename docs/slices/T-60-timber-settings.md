@@ -27,3 +27,5 @@ the integrator's browser window. Review the R-04 setup stills in the main UAT
 batch. Independent review and the shared trackers belong to the integrator.
 
 Review: clean at `c179cb8a`. Integrated locally with the combined first-shift browser checks.
+
+The paired leader changed **Hints in later shifts** from Off to On. Both displays showed On. The later Rabakz category check failed during scrolling and is tracked under R-33. [TV](../../uat/evidence/R-04-setup/timber-settings-1127/07-host-wok-later-shift-hints-on-tv.jpg) · [Phone](../../uat/evidence/R-04-setup/timber-settings-1127/08-phone1-tabao-settings-remote-844.jpg)
