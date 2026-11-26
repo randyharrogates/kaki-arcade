@@ -3,8 +3,9 @@ import { expect, it } from 'vitest';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 import preact from '@preact/preset-vite';
+import { loadFixtureFonts } from '../../../tools/uat/fixture-fonts';
 
-it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmation at all three landscape sizes', async () => {
+it.each(['bundled', 'fallback'] as const)('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmation at all three landscape sizes with %s fonts', async fonts => {
   const route = fileURLToPath(new URL('./phone-route.tsx', import.meta.url));
   const fixture = fileURLToPath(new URL('./removal-layout-fixture.tsx', import.meta.url));
   const phone = fileURLToPath(new URL('./phone.ts', import.meta.url));
@@ -44,9 +45,20 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
     for (const path of ['../../../packages/ui/tokens.css', './style.css', './game-setup.css']) {
       await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
     }
+    if (fonts === 'bundled') await loadFixtureFonts(page);
     await page.addScriptTag({ type: 'module', content: chunk.code });
-    for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844], [375, 667], [430, 932]] as const) {
+    async function resizePhone(width: number, height: number) {
       await page.setViewportSize({ width, height });
+      // Chromium can expose the new layout width before delivering the visual
+      // viewport resize. Only measure once the real seated shell has caught up.
+      await expect.poll(() => page.locator('.phone-page').evaluate(el => ({
+        width: el.getBoundingClientRect().width,
+        height: el.getBoundingClientRect().height,
+        cap: (el as HTMLElement).style.getPropertyValue('--phone-visual-height'),
+      }))).toEqual({ width, height, cap: `${String(height)}px` });
+    }
+    for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844], [375, 667], [430, 932]] as const) {
+      await resizePhone(width, height);
       if (width === 667) {
         await page.evaluate('window.longName()');
         await expect.poll(() => page.locator('.phone-id strong').textContent()).toBe('龍龍龍龍龍龍龍龍龍龍龍龍');
@@ -119,7 +131,7 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       await page.evaluate('window.watcherView(true)');
     }
     for (const [width, height] of [[667, 375], [844, 390], [932, 430]] as const) {
-      await page.setViewportSize({ width, height });
+      await resizePhone(width, height);
       await page.getByRole('button', {name:'Pick a game',exact:true}).waitFor();
       await page.waitForFunction(() => !document.querySelector('.phone-page > .overlap > .outgoing'));
       expect(await page.getByRole('listitem').count()).toBe(8);
