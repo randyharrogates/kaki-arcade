@@ -122,6 +122,28 @@ class ItemPolishTests(unittest.TestCase):
             with self.subTest(left=left, right=right):
                 self.assertLess(len(a & b)/len(a | b), .75)
 
+    def test_rice_plate_and_bowl_remain_distinct_at_worktop_and_carry_sizes(self):
+        directory = item_sheet.ROOT/'assets/src/tabao-rush/items'
+        for width, height in ((84, 52), (84, 84), (56, 35), (56, 56)):
+            masks = {}
+            names = ('item-rice-cooked', 'container-plate-clean', 'container-bowl-clean',
+                     'container-plate-dirty', 'container-bowl-dirty')
+            for name in names:
+                with Image.open(directory/f'{name}.png') as image:
+                    alpha = image.getchannel('A')
+                    # The packer rounds each trim boundary out to an even pixel.
+                    left, top, right, bottom = alpha.getbbox()
+                    ink = alpha.crop((left//2*2, top//2*2, (right+1)//2*2, (bottom+1)//2*2))
+                fit = min(width/ink.width, height/ink.height)
+                ink = ink.resize((round(fit*ink.width), round(fit*ink.height)),
+                                 Image.Resampling.LANCZOS)
+                masks[name] = {(x-ink.width//2, y-ink.height//2) for y in range(ink.height)
+                               for x in range(ink.width) if ink.getpixel((x, y)) >= 128}
+            for left, right in [*itertools.combinations(names[:3], 2), names[3:]]:
+                with self.subTest(size=(width, height), left=left, right=right):
+                    # Use the item's existing .90 silhouette similarity ceiling.
+                    self.assertLess(len(masks[left] & masks[right])/len(masks[left] | masks[right]), .90)
+
     def test_turnip_has_warm_cuboid_faces_and_edges_at_plate_scale(self):
         chunks = m.turnip_chunks()
         self.assertGreaterEqual(len(chunks), 7)
