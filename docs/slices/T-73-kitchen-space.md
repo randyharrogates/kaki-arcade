@@ -23,4 +23,4 @@ The 28,008-case reference sweep gives C1/C2/C3 = 0, C4 = 84 and C5 = 8,576 (prev
 
 ## Requests
 
-Independent review requested for the camera transforms, HUD and notification reservations, tutorial ring registration, target visibility and mounted evidence. The integrator owns combined batch verification and live acceptance.
+Review: clean at `38777d332`. The independent reviewer checked the final camera transforms, HUD reservations, tutorial ring registration and pinned visibility measures. Independent runs with the A-20 and A-19 packed artwork gave identical counts in both the reference and guided-practice sweeps. The integrator owns combined batch verification and live acceptance.
