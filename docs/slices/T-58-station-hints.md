@@ -4,7 +4,7 @@ TR-032, TR-036, TR-041, TR-042 · D-561
 
 ## Close-out
 
-The production first-shift kitchen shows its baked rice, chicken and cucumber bins and live dish stock. The chopping blocks, cooker, plating station and serving station use the same symbol painter as the new tickets. The sink and bin carry utility symbols. Static word plaques and their highlight restoration are removed for this level. The existing target frames, cook seat markers and action feedback retain their geometry. The canvas accessibility description names the stations.
+The production first-shift kitchen shows its baked rice, chicken and cucumber bins and live dish stock. The chopping blocks, cooker, plating station and serving station use the same symbol painter as the new tickets. The sink and bin carry utility symbols. Static word plaques and their highlight restoration are removed for this level. If the kitchen bake or its station anchors are unavailable, the generated first shift draws the preloaded raw ingredient at each bin. A missing raw frame falls back to the ingredient name. The existing target frames, cook seat markers and action feedback retain their geometry. The canvas accessibility description names the stations.
 
 The tutorial and first shift show a word beside a station when a cook’s simulation target reaches it. Turning away in place removes the hint. Cooks sharing a tile share a hint. Later kitchens use the TV setup toggle **Hints in later shifts**, off by default. The game carries the choice through level selection and the tutorial reset. Hint lettering and textures are prepared before Ready.
 

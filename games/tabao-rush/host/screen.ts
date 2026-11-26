@@ -153,8 +153,22 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
       ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
+      // A missing bake/anchor sidecar leaves only the generated counter. Use the
+      // prepared raw portion in each Timber bin (or its name if that frame is absent).
+      if (level.id===TIMBER_LEVEL && tile.kind==='station' && tile.ingredient) {
+        const ingredient = assets.frames.get('item-'+tile.ingredient+'-raw');
+        const image = ingredient?.texture.source.resource as CanvasImageSource | undefined;
+        if (ingredient && image) {
+          const rect = ingredient.texture.frame;
+          const scale = Math.min(space[89]/rect.width, space[55]/rect.height);
+          const width = rect.width*scale, height = rect.height*scale;
+          ctx.drawImage(image,rect.x,rect.y,rect.width,rect.height,
+            x+(TILE-width)/2,y+(PLAQUE_Y-height)/2,width,height);
+          continue;
+        }
+      }
       const name=tile.kind==='counter'&&tile.label?tile.label:i===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?tile.ingredient==='rice'?'Rice':displayName(tile.ingredient):'';
-      if(name && level.id!==TIMBER_LEVEL){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
+      if(name){ctx.save();ctx.translate(x,y);drawPlaque(ctx,level,i,name,PLAQUE_Y,!!(initial.view as View).versus);ctx.restore();}
     }
     return Texture.from(canvas);
   }
