@@ -896,7 +896,10 @@ it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star i
   for(const value of labels){const label=drawn.find(d=>d.value===value);expect(label?.font).toMatch(/(?:^| )34px /);expect(label?.y).toBe(29);}
   expect(drawn.some(d=>d.value.includes(':')&&d.font.startsWith(versus?'34px':'55px'))).toBe(true);
   expect(drawn.filter(d=>d.value==='9999'&&d.font.startsWith(versus?'34px':'55px'))).toHaveLength(versus?2:1);
-  if(!versus)expect(drawn.filter(d=>d.value==='★'&&d.font.startsWith('55px'))).toHaveLength(3);
+  if(!versus){
+    const stars=drawn.filter(draw=>draw.value==='★' && draw.font.startsWith('55px'));
+    expect(stars.map(({x,y})=>[x,y])).toEqual([[13,47],[68,47],[123,47]]);
+  }
   for(const panel of panels.hud.filter(p=>p.sprite.visible))expect(panel.drawnBox.height).toBe(versus||panel===panels.hud[2]?55:89);
   if(versus)for(const panel of panels.teamPanels){expect(panel.canvas.width).toBe(377);expect(panel.canvas.height).toBe(55);}
   for(const value of drawn.filter(entry=>(entry.value.includes(':')||entry.value==='9999'||entry.value==='★')&&entry.font.startsWith(versus?'34px':'55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(versus?42:value.value==='★'?47:76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?191:value.value==='9999'?(versus?377:177):185)-13);}
