@@ -13,7 +13,9 @@ Codex leads local integration under Randy’s handoff. The fact-graph baseline p
 
 A-17, T-50 through T-55 and X-42 through X-44 are integrated locally. The three-game eight-player simulation assessment passed. See `docs/STATUS.md`, `docs/TRACEABILITY.md` and the slice notes for current acceptance status.
 
-The next merged build included X-45, X-46 and K-23. All 537 test files passed. The production reload retained Full detail, Music at 60% and Effects at 65%. T-10 completed the nine-step Satay tutorial, served the dish and verified all three browser controllers' traffic. T-55 captured 69 item states on the worktop and in hand at both host widths. Its visual review found numbered station indicators covering six plated samples and weak visual separation between cooked rice, an empty plate and an empty bowl. T-56 and A-18 address those findings.
+The next merged build included X-45, X-46 and K-23. All 537 test files passed. The production reload retained Full detail, Music at 60% and Effects at 65%. T-10 completed the nine-step Satay tutorial, served the dish and verified all three browser controllers' traffic. T-55 captured 69 item states on the worktop and in hand at both host widths. Its visual review found numbered station indicators covering six plated samples and weak visual separation between cooked rice, an empty plate and an empty bowl. A-18 has since merged the selected rice and vessels. T-56 addresses the numbered indicators.
+
+X-47 has also merged. The production run revealed a fractional timer stall on Rabakz Resume, and the Wok Kaki capture ended at three seconds because the Results layer was prepared in the background. The timer fix passed its focused Chromium test. The next production run must keep observing requests through foreground Results and capture the Rabakz finals.
 
 Randy chose to continue local checks and defer physical-device testing. TV readability and sound, native phone motion and vibration, and sleep/rejoin remain open for those devices.
 
@@ -287,10 +289,10 @@ D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the rem
 | Budget | State | What to do |
 |---|---|---|
 | PERF-040 game step ≤ 3.34 ms | Assessed pass 2026-11-26 at load 2.51 to 2.54. Each game exceeded 10,000 eight-player samples | See `uat/evidence/simulation/codex-post-merge-1126/PERF.md` |
-| PERF-001 frame p95 ≤ 16.7 ms | Open. Prior diagnostics show p95 ~18.0 ms on Wok Kaki and Ali Bomb | Run on the confirmed 60 Hz displays (OQ-074). Profile and fix any assessed failure |
+| PERF-001 frame p95 ≤ 16.7 ms | Open. Prior diagnostics show p95 ~18.0 ms on Wok Kaki and Ali Bomb | Check the OS-reported modes at both endpoints. Earlier both external displays reported 60 Hz. At 14:22 SGT the LG reported 75 Hz and the built-in display had no reported rate. Profile any assessed failure (OQ-074) |
 | Tutorial perf (TR-055) | Diagnostic only (p95 18.2, 1,199 frames) | Rerun under the PERF-001 conditions |
 | PERF-012, PERF-020, PERF-021 | In progress | PERF-020 passes emulated (174 ms, 165 KB). Real mid-range phone needed |
-| PERF-022 TV shell ≤ 1.5 MB | 1,494,443 B, about 5.5 KB headroom | Any shell change must free bytes first |
+| PERF-022 TV shell ≤ 1.5 MB | Batch 19 measured 948,487 B gzip with the three shipped fonts | Check the production budget on every merged build |
 | PERF-002 TV-class device, PERF-011 relay | Need the TCL TV and a Cloudflare TURN account | Human gate |
 
 ### P3 — needs Randy, his devices or money (do not do these alone)
