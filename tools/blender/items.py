@@ -388,13 +388,36 @@ def vessel(kind, dirty=False, offset=(0, 0, 0), filled=None):
     # Lathed open profile: visible interior, substantial rounded rim, closed base.
     profile = [(0, .01), (radius*.65, .01), (radius, height),
                (radius-.025, height+.008), (radius*.65-.02, .04), (0, .04)]
-    verts = [(x+r*math.cos(a*math.tau/48), y+r*math.sin(a*math.tau/48), z+h)
-             for r, h in profile for a in range(48)]
+    if kind == 'bowl':
+        # Keep the opening and sockets fixed. Continue the jade glaze a little
+        # inside the lip so its rim remains visible from the kitchen camera.
+        r0, h0 = profile[3]
+        r1, h1 = profile[4]
+        profile.insert(4, (r0 + .25*(r1-r0), h0 + .25*(h1-h0)))
+        # A broad foot and low outer shoulder expose the curved front wall.
+        profile[1] = (radius*.78, .01)
+        profile.insert(2, (radius*.97, .072))
+    section = [(math.cos(a*math.tau/48), math.sin(a*math.tau/48)) for a in range(48)]
+    if kind == 'plate':
+        # A softly squared serving plate retains the old width and depth.
+        # A golden-ratio well to shoulder split leaves a generous flat rim.
+        phi = (1 + math.sqrt(5)) / 2
+        profile[4] = (radius / phi, .04)
+        profile.insert(4, (radius*.83, .045))
+        section = [(math.copysign(abs(u)**.5, u), math.copysign(abs(v)**.5, v))
+                   for u, v in section]
+    verts = [(x+r*u, y+r*v, z+h) for r, h in profile for u, v in section]
     faces = [(j*48+a, j*48+(a+1)%48, (j+1)*48+(a+1)%48, (j+1)*48+a)
              for j in range(len(profile)-1) for a in range(48)]
     mesh = bpy.data.meshes.new('ceramic profile'); mesh.from_pydata(verts, [], faces); mesh.update()
     obj = bpy.data.objects.new(kind, mesh); bpy.context.collection.objects.link(obj)
     K._fin(obj, material('#F4EBDD'), model)
+    if kind in ('plate', 'bowl'):
+        # A warm bevel around the plate's well and a jade bowl exterior.
+        mesh.materials.append(material('#DCC697' if kind == 'plate' else '#5E9C84'))
+        for face in mesh.polygons:
+            band = face.index // 48
+            face.material_index = int(band == 4 if kind == 'plate' else 1 <= band <= 4)
     if kind == 'cup':
         strand([(x+.15+.075*math.sin(t*math.pi/12), y, z+.15+.09*math.cos(t*math.pi/12)) for t in range(13)], '#F4EBDD', .025)
     if filled:
@@ -402,8 +425,8 @@ def vessel(kind, dirty=False, offset=(0, 0, 0), filled=None):
     if dirty:
         # Broken, asymmetric wipes follow the interior profile, never concentric rings.
         def surface(u, v):
-            r = radius*math.hypot(u, v)
-            inner = radius*.65-.02
+            r = radius*((u**4+v**4)**.25 if kind == 'plate' else math.hypot(u, v))
+            inner = profile[-2][0]
             h = .04+(height-.032)*max(0, (r-inner)/(radius-.025-inner))
             return (x+radius*u, y+radius*v, z+h+.008)
 
@@ -423,7 +446,7 @@ def vessel(kind, dirty=False, offset=(0, 0, 0), filled=None):
                               (.58, -.08, '#7B7951'), (-.05, .60, '#B99C69')):
             ball(surface(u, v), (radius*.045, radius*.065, .009), colour)
         for u, length in ((-.28, .62), (.43, .30)):
-            near = -math.sqrt(1-u*u)
+            near = -(1-u**4)**.25 if kind == 'plate' else -math.sqrt(1-u*u)
             strand([(x+radius*u, y+radius*near, z+height+.008),
                     (x+radius*(u+.025), y+radius*near-.008, z+height*(1-length)),
                     (x+radius*(u+.06), y+radius*near, z+height*(1-length)-.012)],
@@ -507,6 +530,18 @@ def ingredient(ident, state, offset=(0, 0, 0), scale=1, serving=False):
         for x in (-.13, .13):
             box((x, 0, .07), (.23, .34, .13), c)
             box((x, 0, .141), (.18, .28, .018), '#859749' if state == 'spread' else '#EBC681' if state == 'raw' else '#9F602F' if not burnt else '#171615')
+    elif ident == 'rice' and state == 'cooked' and not serving:
+        # A loose scoop has a broken edge and visible clusters of plump
+        # grains. The plated portion keeps its own smaller assembly.
+        ball((0, 0, .09), (.22, .17, .115), '#C7A16A')
+        for ring, count in ((.08, 1), (.42, 6), (.74, 10), (.98, 13)):
+            for i in range(count):
+                angle = i*math.tau/count + ring*1.9
+                x, y = .22*ring*math.cos(angle), .17*ring*math.sin(angle)
+                z = .09 + .115*math.sqrt(1-ring**2)
+                tint = ('#F4F1E8', '#EEE4CF', '#EAD9BC')[i%3]
+                grain = ball((x,y,z), (.053,.031,.031), tint)
+                grain.rotation_euler.z = angle + (i%3)*.65
     elif ident == 'rice':
         if state == 'raw':
             # Loose, cool ivory grains contrast with the warm cooked mound.
