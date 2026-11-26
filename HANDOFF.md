@@ -17,7 +17,9 @@ The next merged build included X-45, X-46 and K-23. All 537 test files passed. T
 
 X-47 fixed a fractional timer stall on Rabakz Resume. The subsequent production run captured the Rabakz finals and kept observing requests through the foreground Wok Kaki Results screen. The eight cooks scored 988 points. The host and three paired browsers recorded zero app requests over 222.433 seconds, closing PERF-023. [Production run](uat/evidence/C-29d-production-chip/codex-batch20-3p-1126/REPORT.md)
 
-Randy’s current playtest priority is the first chicken-rice shift. T-57 through T-61 integrated the Timber stall artwork, matching station and recipe symbols, smaller written recipe steps, and hints when a cook faces a reachable station. The combined Chromium checks passed at both TV sizes. The T-17 paired-phone shift passed, including serving the dish for 106 points and replay with eight connected cooks. Codex reviewed all 43 captures and brought the manual stack up. [Combined kitchen](uat/evidence/T-61-timber-playtest/combined-chromium/facing-chop.png)
+The first Timber playtest covered the chicken-rice shift. T-57 through T-61 integrated the Timber stall artwork, matching station and recipe symbols, smaller written recipe steps, and hints when a cook faces a reachable station. The combined Chromium checks passed at both TV sizes. The T-17 paired-phone shift passed, including serving the dish for 106 points and replay with eight connected cooks. Codex reviewed all 43 captures and brought the manual stack up. [Combined kitchen](uat/evidence/T-61-timber-playtest/combined-chromium/facing-chop.png)
+
+On 27 November the Timber rollout reached all 13 authored kitchen backgrounds. T-62 through T-67 are on local main, including recognisable stocked bins, compact team tickets, working-action pictograms and a tutorial checklist that follows the active ingredient. Combined Chromium captures cover 720p and 1080p, including Pasar rojak night and simultaneous actions in versus. Verify natural-round star persistence in T-19 and the updated versus presentation in X-13. [Combined kitchen captures](uat/evidence/timber-kitchens-final/)
 
 Randy chose to continue local checks and defer physical-device testing. TV readability and sound, native phone motion and vibration, and sleep/rejoin remain open for those devices.
 
@@ -313,7 +315,7 @@ D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the rem
   All are rule 9 gates.
 - **Rabakz:**
   - the first AI-written batch waits for Randy's seeded sample (D-539, `.claude/commands/rabakz-write.md`);
-  - the Singapore pack spot-check (R-12, R-14).
+  - Randy completed the existing Singapore pack’s 30-question spot-check in D-316. The seeded review above applies to a new authoring batch.
 
 ### P4 — open questions waiting on Randy (do not decide these)
 
