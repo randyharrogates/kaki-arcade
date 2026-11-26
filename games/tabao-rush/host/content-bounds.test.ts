@@ -1,4 +1,4 @@
-import { TV_PRIMARY_OFFSET } from '../../../packages/ui/src/index';
+import { TV_PRIMARY_WIDTH } from '../../../packages/ui/src/index';
 import { LEVELS, ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import { adaptiveCorner, intersects } from '../../../apps/web/src/room-code-layout';
@@ -7,9 +7,9 @@ import { TILE, DEPTH, projectY } from './model';
 import { versusProjectY } from './versus-model';
 import { cueLayout } from './station-cue';
 import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
-import { cardLayout, cardPosition, scorePopPlacement, coopNoticeSlot, roomSlot } from './card-layout';
+import { cardLayout, cardPosition, scorePopPlacement, coopNoticeSlot, sideNoticeSlot, roomSlot } from './card-layout';
 import { expect, it, vi } from 'vitest';
-import { tutorialKitchenBounds, tvTopReservations, kitchenDrawnBounds, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
+import { tutorialKitchenFit, tvTopReservations, kitchenDrawnBounds, kitchenFit, contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds } from './content-bounds';
 for (const selector of contentSelectors.split(', ')) it(`PLAT-034 measures ${selector} in board coordinates`, () => {
   const element = { closest: vi.fn<(selector: string) => object | null>(() => null), getBoundingClientRect: () => ({ x: 200, y: 100, width: 80, height: 40 }) };
   const root = { querySelectorAll: (selectors: string) => selectors.includes(selector) ? [element] : [] } as unknown as ParentNode;
@@ -82,6 +82,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
   const scales:number[]=[];
   for(const definition of [...LEVELS,...ARENAS,FULL_KITCHEN]) for(const versus of [false,true]) {
     const level=compileLevel(definition),fit=kitchenFit(level.width,level.height,versus);
+    const card=cardLayout(versus,fit.sideHud);
     {
       for(const viewport of [1920,1280]) {
       const factor=viewport/1920,b=fit.bounds;
@@ -92,20 +93,20 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
         expect((y+northCue)*fit.scale+fit.y,level.id).toBeGreaterThanOrEqual(b.y);
         expect((y+TILE*DEPTH)*fit.scale+fit.y,level.id).toBeLessThanOrEqual(b.y+b.height);
       }
-      for(const box of tvTopReservations(versus))for(let index=0;index<(versus?2:3);index++) {
+      for(const box of tvTopReservations(versus,fit.sideHud))for(let index=0;index<(versus?2:3);index++) {
         const x=cardPosition(versus,versus?index:0,versus?0:index);
-        expect(intersects(box,{x,y:cardLayout(versus).y,width:cardLayout(versus).width,height:cardLayout(versus).height})).toBe(false);
+        expect(intersects(box,{x,y:card.y,width:card.width,height:card.height})).toBe(false);
       }
       // D-460 preserves the kitchen scale floor with two complete chip rows.
       scales.push(fit.scale);expect(fit.scale).toBeGreaterThanOrEqual(versus?0.96:0.94);
-      for(const box of tvTopReservations(versus))expect(intersects(b,box),level.id).toBe(false);
-      const obstacles=[b,...tvTopReservations(versus),...panelContentReservations(versus,true)];
+      for(const box of tvTopReservations(versus,fit.sideHud))expect(intersects(b,box),level.id).toBe(false);
+      const obstacles=[b,...tvTopReservations(versus,fit.sideHud),...panelContentReservations(versus,true,card.height,fit.sideHud)];
       const room=adaptiveCorner(obstacles);
       expect('fallback' in room && room.fallback,JSON.stringify({level:level.id,versus,obstacles})).toBe(false);
       for(const box of obstacles)expect(intersects(room.rect,box),level.id).toBe(false);
       expect(room.rect).toEqual(roomSlot(versus));
       // Worst case: gold, both teams, room chip and score feedback coexist.
-      const simultaneous=[b,...panelContentReservations(versus,true),room.rect,...(versus?[]:[coopNoticeSlot]),...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))];
+      const simultaneous=[b,...panelContentReservations(versus,true,card.height,fit.sideHud),room.rect,...(versus?[]:[fit.sideHud ? sideNoticeSlot : coopNoticeSlot]),...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))];
       const scaled=simultaneous.map(box=>({x:box.x*factor,y:box.y*factor,width:box.width*factor,height:box.height*factor}));
       for(let i=0;i<scaled.length;i++)for(let j=i+1;j<scaled.length;j++){const a=scaled[i],b=scaled[j];if(a&&b)expect(intersects(a,b),`${level.id} ${String(viewport)} simultaneous ${String(i)}/${String(j)}`).toBe(false);}
 
@@ -114,7 +115,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
         for(const box of [...obstacles,room.rect])expect(intersects(pop,box),level.id+' pop').toBe(false);
       }
       expect(b.y*factor,level.id).toBeGreaterThanOrEqual(60*factor-1e-9);
-      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((cardLayout(versus).y-5)*factor+1e-9);
+      expect((b.y+b.height)*factor,level.id).toBeLessThanOrEqual((card.y-5)*factor+1e-9);
       expect(b.x*factor,level.id).toBeGreaterThanOrEqual(55*factor-1e-9);
       expect((b.x+b.width)*factor,level.id).toBeLessThanOrEqual(1865*factor+1e-9);
     }}
@@ -125,7 +126,7 @@ it('TR-032 every kitchen including the tallest fits above the card row in board 
 
 it('PLAT-034 D-472 tutorial clears the complete north wall and rail', () => {
   const source = kitchenDrawnBounds(8, 6);
-  const kitchen = { ...source, x: source.x - TV_PRIMARY_OFFSET };
+  const kitchen = tutorialKitchenFit(source).bounds;
   const rail = { x: 1208, y: 55, width: 657, height: 970 };
   const obstacles = [kitchen, rail, { x: 55, y: 34, width: 960, height: 21 }];
   const placement = adaptiveCorner(obstacles);
@@ -137,8 +138,11 @@ it('PLAT-034 D-472 tutorial clears the complete north wall and rail', () => {
 
 it('PLAT-034 picker to tutorial reserves the tutorial destination rather than the previous fitted kitchen', () => {
   const source = kitchenDrawnBounds(8, 6);
-  const target = tutorialKitchenBounds(source, TV_PRIMARY_OFFSET);
-  expect(target).toEqual({ ...source, x: source.x - 367 });
+  const {bounds:target,scale} = tutorialKitchenFit(source);
+  expect(scale).toBeGreaterThan(1.12);
+  expect(target.x).toBe(55);
+  expect(target.x+target.width).toBe(TV_PRIMARY_WIDTH);
+  expect(target.y+target.height).toBeLessThanOrEqual(1080-55-144-5);
   expect(target).not.toEqual(kitchenFit(8, 6).bounds);
 });
 

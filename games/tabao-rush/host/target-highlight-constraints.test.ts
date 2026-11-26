@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { twistHasPlaque, PLAQUE_Y, VERSUS_PLAQUE_Y } from './plaque-layout';
 import { worldTypeSize, NAME_BREAKS } from './type-layout';
-import { kitchenFit } from './content-bounds';
+import { kitchenFit, kitchenDrawnBounds, tutorialKitchenFit } from './content-bounds';
 import { labelOrigin, displayName, plaqueNameLayout } from './text';
 import { stationLabel } from '../src/rules/route';
 import { it, expect } from 'vitest';
@@ -85,7 +85,7 @@ const plaqueMapsByCamera=cameras.map(versus=>levels.map(level=>level.tiles.map((
 const plaqueMaps=plaqueMapsByCamera[0]??[];
 /** Accepts arbitrary pixel geometry and per-pixel depth, including split edges. Counts
  * are failing target/camera/lane/count cases, not glyphs or individual stroke pixels. */
-export function checkConstraints(geometry:typeof shape,depth:(option:Option,row:number,height:number,shift:number,p:Point)=>number,option:Option,translationInvariant=false,stopOnOcclusion=false):Counts{
+export function checkConstraints(geometry:typeof shape,depth:(option:Option,row:number,height:number,shift:number,p:Point)=>number,option:Option,translationInvariant=false,stopOnOcclusion=false,practiceOnly=false):Counts{
  const result:Counts={iterations:0,C1:0,C2:0,C3:0,C4:0,C5:0};
  const cache=new Map<string,Point[]>();
  const equivalents=new Map<string,number[]>();
@@ -97,9 +97,11 @@ export function checkConstraints(geometry:typeof shape,depth:(option:Option,row:
  }
 
  for(const [levelIndex,level] of levels.entries())for(const versus of [false,true]){
+  if(practiceOnly && (level.id!==TUTORIAL_LEVEL.id || versus))continue;
   const plaqueMaps=plaqueMapsByCamera[Number(versus)]??plaqueMapsByCamera[0]??[];
   const project=versus?versusProjectY:projectY,shift=project(0,level.height)-projectY(0,level.height);
-  const areaScale=kitchenFit(level.width,level.height,versus).scale**2;
+  const fit=practiceOnly ? tutorialKitchenFit(kitchenDrawnBounds(level.width,level.height)) : kitchenFit(level.width,level.height,versus);
+  const areaScale=fit.scale**2;
   const solids=level.tiles.flatMap((t,i)=>t.kind==='station'||t.kind==='counter'?[i]:[]);
   for(const tile of solids){
    const ownPlaque=plaqueMaps[levelIndex]?.[tile];
@@ -176,7 +178,8 @@ it('enforces D-480 maximum failure counts on built geometry and depth (TR-021, T
  // T-70: T-66 kitchen framing changes the reference ink and the scaled area test.
  // The A-19 pose pack retains the same union of foreground alpha pixels.
  expect(built?.C4).toBe(84);
- expect(built?.C5).toBe(8578);
+ expect(built?.C5).toBe(8576); // T-73 low footer and side reservations.
+ expect(built?.C5).toBeLessThanOrEqual(8578); // T-66 framing audited in T-70.
  expect(built?.C5).toBeLessThanOrEqual(8629); // A-18 snapshot with the earlier framing.
  expect(built?.C4).toBeLessThanOrEqual(84);expect(built?.C5).toBeLessThanOrEqual(9261);
  expect(built?.C5).toBeLessThanOrEqual(10689);
@@ -208,4 +211,16 @@ it('rejects round 3 and an edge-4 frame outside its own plaque (TR-021, TR-036)'
  const outside=checkConstraints(bad,depth,'V1-phi-fallback',true,true);
  expect(outside.C1+outside.C2).toBeGreaterThan(0);
  process.stdout.write('Negative controls: '+JSON.stringify({round3:old,badFrame:outside})+'\n');
+},120000);
+
+// The historical two-camera matrix includes a hypothetical play HUD for practice.
+// Also sweep its actual single-camera checklist framing without altering that reference population.
+it('TR-021 checks the actual guided tutorial camera at its mounted scale',()=>{
+ const practice=tutorialKitchenFit(kitchenDrawnBounds(TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.height));
+ const reference=kitchenFit(TUTORIAL_LEVEL.width,TUTORIAL_LEVEL.height);
+ expect(worldTypeSize(practice.scale)).toBe(worldTypeSize(reference.scale));
+ const counts=checkConstraints(shape,depth,'V1-phi-fallback',true,false,true);
+ process.stdout.write('Guided tutorial: '+JSON.stringify(counts)+'\n');
+ expect(counts.iterations).toBe(TUTORIAL_LEVEL.tiles.filter(tile=>tile.kind==='station'||tile.kind==='counter').length*36);
+ expect([counts.C1,counts.C2,counts.C3,counts.C4,counts.C5]).toEqual([0,0,0,0,160]);
 },120000);

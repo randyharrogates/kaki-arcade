@@ -6,6 +6,9 @@ import type { Server } from 'node:http';
 import { chromium } from 'playwright';
 import { expect, it } from 'vitest';
 import { readFileSync, realpathSync } from 'node:fs';
+import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
+import { intersects } from '../../../apps/web/src/room-code-layout';
+import { ARENAS, LEVELS } from '../src/levels/catalogue';
 import { cardLayout, cardPosition } from './card-layout';
 import { loadFixtureFonts } from '../../../tools/uat/fixture-fonts';
 
@@ -22,7 +25,14 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
   try {
     const address = server.httpServer.address();
     if (!address || typeof address === 'string') throw Error('Missing fixture port');
-    for (const mode of ['first-shift','pasar-rojak-night','versus','tutorial']) for (const width of [1920, 1280]) {
+    const geometry = [];
+    const allStages = process.env.KAKI_ALL_KITCHENS === '1';
+    const scenes = allStages ? [...LEVELS,...ARENAS].map(level=>level.id).concat('tutorial') :
+      ['kopitiam-first-shift','pasar-rojak-night','arena-1','tutorial'];
+    const onlyStage=process.env.KAKI_KITCHEN_STAGE;
+    if(onlyStage && !scenes.includes(onlyStage))throw Error('Unknown capture stage '+onlyStage);
+    for (const scene of onlyStage ? [onlyStage] : scenes) for (const width of [1920, 1280]) {
+      const mode = scene.startsWith('arena-') ? 'versus' : scene==='kopitiam-first-shift' ? 'first-shift' : scene;
       const page = await browser.newPage({ viewport: { width, height: width * 9 / 16 }, reducedMotion: 'reduce' });
       const requested: string[] = [];
       page.on('requestfinished', request => { requested.push(request.url()); });
@@ -30,6 +40,8 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
       await page.goto('http://127.0.0.1:' + String(address.port) + '/ticket-check');
       await loadFixtureFonts(page);
       await page.addStyleTag({content:readFileSync(new URL('../../../packages/ui/tokens.css',import.meta.url),'utf8')});
+      await page.addStyleTag({content:readFileSync(new URL('../../../apps/web/src/style.css',import.meta.url),'utf8')});
+      await page.addStyleTag({content:readFileSync(new URL('../../../apps/web/src/room-code.css',import.meta.url),'utf8')});
       // Record real canvas glyph bounds during the production WebGL mount.
       await page.addScriptTag({ type: 'module', content: `
         try {
@@ -53,12 +65,12 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
             return draw.call(this, value, x, y, ...rest);
           };
           const versus = mode === 'versus', tutorial = mode === 'tutorial';
-          const game = createRound({levelId:versus?'arena-1':mode==='pasar-rojak-night'?'pasar-rojak-night':'kopitiam-first-shift', versus});
+          const game = createRound({levelId:tutorial?'kopitiam-first-shift':${JSON.stringify(scene)}, versus});
           const players = Array.from({length:versus ? 8 : 2}, (_,i)=>({id:String(i),name:String(i+1),seat:i+1,colour:'seat-'+(i+1),team:i%2}));
           const state = game.init(808, players, {}, {data:{},saved:null,teams:versus});
           const {tutorialKitchen} = await import('/games/tabao-rush/src/rules/tutorial.ts');
           const view = game.publicView(tutorial?tutorialKitchen({...state,tutorial:{step:4}}):{...state,phase:'play'});
-          const dishes = mode === 'first-shift' ? Array(4).fill('chicken-rice') : ['satay','rojak','chicken-rice','kopi-teh'];
+          const dishes = mode === 'pasar-rojak-night' ? ['satay','rojak','chicken-rice','kopi-teh'] : Array(4).fill('chicken-rice');
           let publication = tutorial ? view : {...view, tick:240, kitchens:view.kitchens.map((k, team) => ({
             ...k, orders:dishes.map((dish,id)=>({...k.orders[0],id,dish:team?'kaya-toast':dish,remaining:(id+1)*k.orders[0].total/5}))
           }))};
@@ -78,7 +90,9 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
                 height:glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent};
             }));
           }
-          const screen = await createScreen(document.querySelector('main'), {view:publication,width:innerWidth,height:innerHeight}, () => false);
+          const {roomCodeScreenFixture}=await import('/apps/web/src/room-code-test-fixture.ts');
+          const code=roomCodeScreenFixture(); code.show(publication.phase); await code.ready;
+          const screen = await createScreen(document.querySelector('main'), {view:publication,width:innerWidth,height:innerHeight,contentBounds:code.contentBounds}, () => false);
           await new Promise(requestAnimationFrame);
           await new Promise(requestAnimationFrame);
           window.ticketOverflow = overflow; window.ticketWords = words; window.ticketRows = Array.from(rows.values());
@@ -118,10 +132,28 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
         expect(hint.y + hint.height).toBeLessThanOrEqual(panel.y + panel.height);
       } else {
         const titles = words.filter(word => word.font.includes('34px')).map(word => word.value);
-        expect(titles).toEqual(mode === 'first-shift' ? Array(3).fill('Chicken rice') : mode === 'versus' ? ['Chicken rice','Chicken rice'] : ['Satay','Rojak','Chicken rice']);
+        expect(titles).toEqual(mode === 'versus' ? ['Chicken rice','Chicken rice'] : mode === 'pasar-rojak-night' ? ['Satay','Rojak','Chicken rice'] : Array(3).fill('Chicken rice'));
         expect(words.filter(word => /^0[1-3]$/.test(word.value))).toHaveLength(mode === 'versus' ? 2 : 3);
       }
-      if (mode === 'pasar-rojak-night') expect(requested.some(url => url.includes('tabao-rush-level-pasar-rojak-night-full.'))).toBe(true);
+      expect(requested.some(url => url.includes('tabao-rush-level-'+scene+'-full.')),scene).toBe(true);
+      await page.waitForSelector('.room-code-chip:not([data-outgoing])');
+      const probe = await page.addStyleTag({content:'.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
+      try {expect(await page.evaluate(roomCodeVisibility)).toEqual({present:true,visible:true,uncovered:true,readable:true});}
+      finally {await probe.evaluate(node=>node.parentNode?.removeChild(node));}
+      const bounds = await page.locator('main').getAttribute('data-tr-kitchen-bounds');
+      const chip = await page.locator('.room-code-chip:not([data-outgoing])').boundingBox();
+      if (!bounds || !chip) throw Error('Missing mounted layout bounds for '+scene);
+      const kitchen=JSON.parse(bounds) as {x:number;y:number;width:number;height:number};
+      const factor=width/1920;
+      const pixels={x:kitchen.x*factor,y:kitchen.y*factor,width:kitchen.width*factor,height:kitchen.height*factor};
+      expect(intersects(pixels,chip)).toBe(false);
+      if(mode==='tutorial') {
+        const rail=await page.locator('.tr-tutorial-rail').boundingBox();
+        expect(rail).not.toBeNull();
+        if(rail) expect(intersects(pixels,rail)).toBe(false);
+        expect(await page.locator('.tr-tutorial-steps li').count()).toBe(5);
+      }
+      geometry.push({scene,width,kitchen:pixels,room:chip});
       const screenshot = await page.screenshot();
       if (mode === 'versus') {
         const ownership = await page.evaluate(async ({image, starts, top}) => {
@@ -157,10 +189,12 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
       const evidence = process.env.KAKI_EVIDENCE_DIR;
       if (evidence) {
         await mkdir(evidence, { recursive: true });
-        await writeFile(join(evidence, mode + '-' + String(width) + '.png'), screenshot);
+        await writeFile(join(evidence, (allStages?scene:mode) + '-' + String(width) + '.png'), screenshot);
       }
       await page.evaluate(() => { (Reflect.get(window, 'closeScreen') as () => void)(); });
       await page.close();
     }
+    const out=process.env.KAKI_EVIDENCE_DIR;
+    if(out)await writeFile(join(out,onlyStage ? onlyStage+'-geometry.json' : 'geometry.json'),JSON.stringify(geometry,null,2)+'\n');
   } finally { await browser.close(); await server.close(); }
-}, 120000);
+}, process.env.KAKI_ALL_KITCHENS==='1' ? 300000 : 120000);

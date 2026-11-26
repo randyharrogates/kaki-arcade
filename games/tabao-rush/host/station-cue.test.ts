@@ -13,7 +13,7 @@ import { stationLabel } from '../src/rules/route';
 import { glyphWidths } from './text-widths.fixture';
 import { FULL_KITCHEN, LEVELS, ARENAS } from '../src/levels/catalogue';
 import { kitchenFit } from './content-bounds';
-import { roomSlot, coopNoticeSlot, scorePopPlacement } from './card-layout';
+import { roomSlot, coopNoticeSlot, sideNoticeSlot, cardLayout, scorePopPlacement } from './card-layout';
 import { versusProjectY } from './versus-model';
 import { loadLevel } from '../src/levels/loader';
 import { COOK_RADIUS, MIN_SEPARATION } from '../src/rules/state';
@@ -70,7 +70,7 @@ it('TR-004 TR-061 every level and mode places station rejections clear of produc
   const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}]).state;if(!state)throw new Error('Level');
   const level=state.level,fit=kitchenFit(level.width,level.height,versus),project=versus?versusProjectY:projectY;
   const bounds=levelBox(level.width,level.height);bounds.y=project(0,level.height);
-  const obstacles:Box[]=[...panelContentReservations(versus,true),roomSlot(versus),...(versus?[]:[coopNoticeSlot]),...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))].map(box=>{const copy={...box};screenBoxToStage(copy,fit);return copy;});
+  const obstacles:Box[]=[...panelContentReservations(versus,true,cardLayout(versus,fit.sideHud).height,fit.sideHud),roomSlot(versus),...(versus?[]:[fit.sideHud ? sideNoticeSlot : coopNoticeSlot]),...(versus?[0,1]:[0]).map(team=>scorePopPlacement(versus,team))].map(box=>{const copy={...box};screenBoxToStage(copy,fit);return copy;});
   for(const station of Object.values(state.stations ?? {})){
    const tile=station.tile,column=tile%level.width,row=Math.floor(tile/level.width),x=projectX(column,level.width),y=project(row,level.height);
    obstacles.push({x:projectX(column+0.5,level.width)+21-34,y:project(row+0.5,level.height)-68,width:68,height:68});

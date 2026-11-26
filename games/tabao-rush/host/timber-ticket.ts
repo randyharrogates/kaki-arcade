@@ -6,7 +6,7 @@ import { routeChips } from './text';
 import { paintTicketSymbol } from './ticket-symbol';
 
 const paper = THEMES.console.panel;
-export const TIMBER_TICKET_HEIGHT = 2 * space[89];
+export { TIMBER_TICKET_HEIGHT } from './card-layout';
 export const TIMBER_ROUTE_Y = space[55] + space[13];
 export const TIMBER_BAR_Y = space[34] + space[13];
 
