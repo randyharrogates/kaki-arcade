@@ -27,3 +27,11 @@ Review: clean. Codex inspected the game phase declarations, shared audience filt
 CTRL-007. K-06 batch7i stills 01, 02 and 08 show the enable prompt, Circle fallback and enabled tilt. T-10 batch 18 still 02 shows the tutorial fallback. K-06 supplies the permission grant and sensor samples. The native iPhone grant and refusal paths still need K-07 over HTTPS (OQ-064).
 
 CTRL-009. C-27 batch11 still 02 shows the keyboard cook in a running kitchen. C-12 batch10 still 13 shows the join hint with an emulated pad. The remaining evidence is a held keyboard input moving the cook during play and a physical gamepad acting as an extra player.
+
+## Optional controls and touch targets
+
+CTRL-003. In K-06 batch7i, tilt reached host axes 2/3, shake reached bit 11, and a trusted right-swipe reached the host. Stills 08, 10 and 14 show the enabled states. K-05 k17r9 still 09 shows private text and cards. K-04 batch7i still 14 shows four answer choices. Physical permission remains a separate CTRL-007 check.
+
+CTRL-005. The K-04 batch7i measurements cover the console and all three games at 844 × 390 and 667 × 375. The minimum target measured 55 × 55 CSS pixels. K-04 still 07 and the host input record establish simultaneous stick, Cross and Circle. The K-02 batch3 tracking and release strips show direct thumb travel and release at both widths. The axis assertions cover tracking and centre return.
+
+Review: clean. Independent reviews in K-19 and K-22 cover these controls. The integrator checked the retained browser reports, motion states and tracking captures on 26 November 2026. Native wake lock and vibration remain for CTRL-004 and CTRL-006.

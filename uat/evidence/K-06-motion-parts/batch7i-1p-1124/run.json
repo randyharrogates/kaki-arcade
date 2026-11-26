@@ -1,0 +1,514 @@
+{
+  "slice": "K-06-motion-parts",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs K-06-motion-parts --phones 1 --timeout-min 30 --max-mb 64 --out batch7i-1p-1124",
+  "commit": "a07d2037dbb64b61481755344751405d08736b9e",
+  "viewports": [
+    "844×390",
+    "390×844"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 852.8905,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 133.4480410000001,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 245.61900000000014,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 162.90229100000033,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 156.6991250000001,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 wok-refuse 844x390",
+      "ms": 7585.398875000001,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 553.104959
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 927.926707999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 153.46954200000073,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 303.82908399999906,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 219.01516699999956,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 197.0448749999996,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 tilt-refuse 844x390",
+      "ms": 6235.228541999999,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 145.79262500000004
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 841.4820839999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 192.50895799999853,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 270.44674999999916,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 222.29737500000192,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 190.51883299999827,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 tilt-enable 844x390",
+      "ms": 6260.626458000001,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 73.45920900000056
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 858.4918339999967,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 157.63362499999857,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 325.47370899999805,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 258.39987499999916,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 195.01537500000268,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 shake-enable 844x390",
+      "ms": 5885.1134999999995,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 210.2849580000002
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 860.7949579999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 161.1075000000019,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 306.56895799999984,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 261.1200839999983,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 188.52283299999908,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 wok-enable 844x390",
+      "ms": 6167.730915999997,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 212.7900830000035
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 871.153167000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 161.1182090000002,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 319.52995799999917,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 223.3557079999955,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 198.2912090000027,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 swipe 844x390",
+      "ms": 6664.945749999999,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 233.7089169999963
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 884.4707090000011,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 163.25350000000617,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 349.92175000000134,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 255.73566700000083,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 170.97870899999543,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "CTRL-003 CTRL-007 portrait 390x844",
+      "ms": 6278.282916999997,
+      "status": "completed",
+      "notes": {
+        "newRoom load event ms (bound 15000)": 132.93091699999786,
+        "Portrait gameplay has rotate prompt; motion step cannot be displayed": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-CTRL-007-wok-refuse-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-CTRL-003-CTRL-007-wok-refuse-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-CTRL-007-tilt-refuse-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-CTRL-007-tilt-refuse-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone1-CTRL-003-CTRL-007-tilt-refuse-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-CTRL-007-tilt-enable-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone1-CTRL-007-tilt-enable-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-CTRL-003-CTRL-007-tilt-enable-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone1-CTRL-007-shake-enable-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-CTRL-003-CTRL-007-shake-enable-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-CTRL-007-wok-enable-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-CTRL-003-CTRL-007-wok-enable-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-phone1-CTRL-007-swipe-prompt-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-phone1-CTRL-003-swipe-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-CTRL-007-portrait-prompt-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone1-CTRL-007-portrait-portrait-rotate.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-CTRL-007-wok-refuse-prompt-844.jpg",
+    "02-phone1-CTRL-003-CTRL-007-wok-refuse-844.jpg",
+    "03-phone1-CTRL-007-tilt-refuse-prompt-844.jpg",
+    "04-phone1-CTRL-007-tilt-refuse-prompt-844.jpg",
+    "05-phone1-CTRL-003-CTRL-007-tilt-refuse-844.jpg",
+    "06-phone1-CTRL-007-tilt-enable-prompt-844.jpg",
+    "07-phone1-CTRL-007-tilt-enable-prompt-844.jpg",
+    "08-phone1-CTRL-003-CTRL-007-tilt-enable-844.jpg",
+    "09-phone1-CTRL-007-shake-enable-prompt-844.jpg",
+    "10-phone1-CTRL-003-CTRL-007-shake-enable-844.jpg",
+    "11-phone1-CTRL-007-wok-enable-prompt-844.jpg",
+    "12-phone1-CTRL-003-CTRL-007-wok-enable-844.jpg",
+    "13-phone1-CTRL-007-swipe-prompt-844.jpg",
+    "14-phone1-CTRL-003-swipe-844.jpg",
+    "15-phone1-CTRL-007-portrait-prompt-390.jpg",
+    "16-phone1-CTRL-007-portrait-portrait-rotate.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-CTRL-007-wok-refuse-prompt-844.jpg",
+      "bytes": 150299
+    },
+    {
+      "file": "02-phone1-CTRL-003-CTRL-007-wok-refuse-844.jpg",
+      "bytes": 151565
+    },
+    {
+      "file": "03-phone1-CTRL-007-tilt-refuse-prompt-844.jpg",
+      "bytes": 150299
+    },
+    {
+      "file": "04-phone1-CTRL-007-tilt-refuse-prompt-844.jpg",
+      "bytes": 137704
+    },
+    {
+      "file": "05-phone1-CTRL-003-CTRL-007-tilt-refuse-844.jpg",
+      "bytes": 148942
+    },
+    {
+      "file": "06-phone1-CTRL-007-tilt-enable-prompt-844.jpg",
+      "bytes": 150299
+    },
+    {
+      "file": "07-phone1-CTRL-007-tilt-enable-prompt-844.jpg",
+      "bytes": 137704
+    },
+    {
+      "file": "08-phone1-CTRL-003-CTRL-007-tilt-enable-844.jpg",
+      "bytes": 144954
+    },
+    {
+      "file": "09-phone1-CTRL-007-shake-enable-prompt-844.jpg",
+      "bytes": 150299
+    },
+    {
+      "file": "10-phone1-CTRL-003-CTRL-007-shake-enable-844.jpg",
+      "bytes": 146059
+    },
+    {
+      "file": "11-phone1-CTRL-007-wok-enable-prompt-844.jpg",
+      "bytes": 150299
+    },
+    {
+      "file": "12-phone1-CTRL-003-CTRL-007-wok-enable-844.jpg",
+      "bytes": 146344
+    },
+    {
+      "file": "13-phone1-CTRL-007-swipe-prompt-844.jpg",
+      "bytes": 150299
+    },
+    {
+      "file": "14-phone1-CTRL-003-swipe-844.jpg",
+      "bytes": 156913
+    },
+    {
+      "file": "15-phone1-CTRL-007-portrait-prompt-390.jpg",
+      "bytes": 150299
+    },
+    {
+      "file": "16-phone1-CTRL-007-portrait-portrait-rotate.jpg",
+      "bytes": 91992
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 6694
+    },
+    {
+      "file": "run.json",
+      "bytes": 12239
+    }
+  ],
+  "totalBytes": 2333240,
+  "maxBytes": 67108864
+}
