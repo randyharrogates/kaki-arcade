@@ -171,6 +171,24 @@ async function walk(h,phone,tile) {
   await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
     level,tile,{x:-vx,y:-vy});
 }
+/** Read the mounted kitchen after the paired cook has stopped walking.
+ * @param {Page} host @param {number} tile @param {string} name */
+async function checkTimberHint(host,tile,name) {
+  const board = await host.evaluate(() => {
+    /** @typedef {{tile:number,visible:boolean,width:number,height:number}} Mark */
+    /** @typedef {{labels:unknown[],stationHints:(Mark & {text:string})[],stationSymbols:(Mark & {operation:string})[]}} Board */
+    const root = /** @type {{__trObserve():Board}} */ (/** @type {unknown} */ (document.querySelector('[data-tr-texture-bytes]')));
+    const {labels,stationHints,stationSymbols}=root.__trObserve();
+    return {labels,stationHints,stationSymbols};
+  });
+  assert.equal(board.labels.length,0,'First shift hides permanent station names');
+  assert.deepEqual(board.stationHints.filter(hint=>hint.visible && hint.width>0 && hint.height>0)
+    .map(hint=>[hint.tile,hint.text]),[[tile,name]],'Only the faced ingredient has a visible name');
+  for (const operation of ['chop','rice']) {
+    assert.ok(board.stationSymbols.some(mark=>mark.operation===operation && mark.visible && mark.width>0 && mark.height>0),
+      'Missing action icon for '+operation);
+  }
+}
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
 async function still(h,name,phones) {
   for(const page of [h.host,...phones]) assert.equal(await h.settleAnimations(page), false, 'Still animations settle');
@@ -204,7 +222,19 @@ export default async function oneLevel(h) {
     const station=(/** @type {string} */ kind)=>level.tiles.findIndex(t=>t.kind==='station'&&t.stationType===kind&&!t.ingredient);
     await walk(h,phone,station('dish-rack'));await cross(h,phone);await walk(h,phone,station('plating'));await cross(h,phone);await still(h,'plate-ready',solo);
     for(const ingredient of ['rice','chicken','cucumber']) {
-      await walk(h,phone,level.tiles.findIndex(t=>t.kind==='station'&&t.ingredient===ingredient));await cross(h,phone);
+      const tile=level.tiles.findIndex(t=>t.kind==='station'&&t.ingredient===ingredient);
+      await walk(h,phone,tile);
+      const name=ingredient.charAt(0).toUpperCase()+ingredient.slice(1);
+      await check(`Timber hint at the ${name} crate`,()=>checkTimberHint(h.host,tile,name));
+      if(ingredient==='rice') {
+        await h.shot('tv-timber-rice-hint-1080');
+        await h.host.setViewportSize({width:1280,height:720});
+        try {
+          await check('Timber Rice hint at 720p',()=>checkTimberHint(h.host,tile,name));
+          await h.shot('tv-timber-rice-hint-720');
+        } finally {await h.host.setViewportSize({width:1920,height:1080});}
+      }
+      await cross(h,phone);
       const kind=ingredient==='rice'?'rice':'chop';await walk(h,phone,station(kind));await cross(h,phone);
       await workUntil(h,phone,kind);
       await cross(h,phone);await walk(h,phone,station('plating'));await cross(h,phone);await still(h,`${ingredient}-added`,solo);

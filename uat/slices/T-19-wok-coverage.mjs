@@ -37,7 +37,7 @@ import {DISH_POINTS,patience,scaling} from '../../games/tabao-rush/src/rules/ord
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model').View} View
  * @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} SpriteObservation
- * @typedef {{kitchen:SpriteObservation,acks:Record<string,number>,rings:(SpriteObservation & {cook:string|null,tile:number|null,text:SpriteObservation})[],fronts:(SpriteObservation & {tile:number,row:number})[],sprites:(SpriteObservation & {item:number|null,cook:string|null,fireTile:number|null})[],glows:(SpriteObservation & {tile:number,cook:string})[],labels:(SpriteObservation & {tile:number,text:string})[]}} Observation
+ * @typedef {{kitchen:SpriteObservation,acks:Record<string,number>,rings:(SpriteObservation & {cook:string|null,tile:number|null,text:SpriteObservation})[],fronts:(SpriteObservation & {tile:number,row:number})[],sprites:(SpriteObservation & {item:number|null,cook:string|null,fireTile:number|null})[],glows:(SpriteObservation & {tile:number,cook:string})[],labels:(SpriteObservation & {tile:number,text:string})[],stationHints:(SpriteObservation & {tile:number,text:string})[],stationSymbols:(SpriteObservation & {tile:number,operation:string})[]}} Observation
  */
 /** @param {Page} host */
 async function observe(host) {
@@ -292,7 +292,12 @@ export default async function coverage(h) {
       assert.equal(ring.tint,parseInt(token.colour.slice(1),16));
       const fronts=r.fronts.filter(f=>f.tile===tile&&f.visible);assert.ok(fronts.length,'Target front exists');
       const plaques=r.labels.filter(p=>p.tile===tile&&p.visible);
-      if(plaque){assert.ok(plaques.length,'Target plaque exists');
+      const timber=v.level.id==='kopitiam-first-shift';
+      if(timber && plaque){
+        assert.equal(plaques.length,0);
+        assert.ok(r.stationHints.some(hint=>hint.tile===tile&&hint.visible&&hint.text===stationLabel(v.level,tile)),'Faced station shows its contextual name');
+        assert.equal(ring.text.visible,false,'No permanent lettering on the interaction frame');
+      }else if(plaque){assert.ok(plaques.length,'Target plaque exists');
       assert.ok(plaques.every(p=>{
         const strip=p.height/scale<plaque.top+plaque.height,top=p.y+(strip?0:plaque.top)*scale;
         return ring.x>=p.x-.01&&ring.x+ring.width<=p.x+p.width+.01&&ring.y>=top-.01&&ring.y+ring.height<=top+plaque.height*scale+.01;
@@ -305,7 +310,7 @@ export default async function coverage(h) {
         assert.equal(c.targetHighlight.lane,lane,'Frame segments follow targeting seats');
         assert.equal(c.targetHighlight.count,targeting.length,'Equal perimeter split count');
       }
-      if(plaque){assert.ok(plaques.every(p=>ring.zIndex>p.zIndex),'Frame above plaque fill');
+      if(plaque&&!timber){assert.ok(plaques.every(p=>ring.zIndex>p.zIndex),'Frame above plaque fill');
       assert.ok(r.rings.some(p=>p.tile===tile&&p.text.visible&&p.text.zIndex>ring.zIndex),'Prepared word ink above frame');}
       const parts=r.sprites.filter(s=>s.cook===actor.id&&s.visible);assert.ok(parts.length);
       assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Frame below acting cook');
@@ -616,7 +621,17 @@ export default async function coverage(h) {
       const southern=southRender.fronts.filter(f=>f.visible&&f.row===Math.floor(southCook.y)+1&&parts.some(s=>f.x<s.x+s.width&&f.x+f.width>s.x&&f.y<s.y+s.height&&f.y+f.height>s.y));assert.ok(southern.length,'At least one directly south overlapping front');assert.ok(southern.every(f=>parts.every(s=>s.depth<f.depth)));});await evidence(h,'south-counter-depth');
   });
   for(let index=0;index<6;index++)await scenario(`6.${String(index+1)} TR-036 rendered labels level ${String(index+1)}`,async()=>{
-      await boot(index);const v=await view(h.host),labels=(await observe(h.host)).labels;
+      await boot(index);const v=await view(h.host),render=await observe(h.host),labels=render.labels;
+      if(v.level.id==='kopitiam-first-shift'){
+        await check('Timber stations use artwork and action icons',()=>{
+          assert.equal(labels.length,0,'Permanent station names are hidden');
+          for(const station of v.stations){
+            if(station.type==='dish-rack'||station.type==='return-counter')continue;
+            assert.ok(render.stationSymbols.some(mark=>mark.tile===station.tile&&mark.operation===station.type&&mark.visible&&mark.width>0&&mark.height>0),station.type);
+          }
+        });
+        await evidence(h,'timber-stations-level-1');return;
+      }
       for(const [tile,t] of v.level.tiles.entries())if(t.kind==='station'||(t.kind==='counter'&&t.label)||tile===v.level.extinguisherTile)await check(`Level ${String(index+1)} label ${String(tile)}`,()=>{
         /** @type {Record<string,string>} */ const words={chop:'Chop',grill:'Grill',wok:'Wok',pot:'Soup',rice:'Cook',drinks:'Drinks',plating:'Plate',serving:'Serve',sink:'Wash',bin:'Bin','return-counter':'Dishes'};
         const expected=tile===v.level.extinguisherTile?'Extinguisher':t.kind==='station'?(t.ingredient?({'laksa-broth':'Broth','kway-teow':'Kway teow'}[t.ingredient] ?? t.ingredient.charAt(0).toUpperCase()+t.ingredient.slice(1)):t.stationType==='dish-rack'?(t.container==='bowl'?'Bowls':t.container==='cup'?'Cups':'Plates'):words[t.stationType ?? '']):t.kind==='counter'?t.label:'';const plaques=labels.filter(l=>l.tile===tile);assert.ok(plaques.length);for(const label of plaques){
