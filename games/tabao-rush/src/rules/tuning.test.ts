@@ -4,13 +4,13 @@ import { LEVELS } from '../levels/catalogue';
 import { choppingOrderFloor } from '../levels/validator';
 import { createRound } from './game';
 import { chooseSize, takeCooks } from './picker.fixture';
-import { CREW_FACTORS, scaling, stars } from './orders';
-import { PROPOSED_STAR_FACTORS, proposedStars } from './tuning.fixture';
+import { scaling, stars } from './orders';
+import { CALIBRATED_STAR_FACTORS, proposedStars } from './tuning.fixture';
 
-it('TR-006 proposal helper reproduces production thresholds including fractional crews', () => {
-  for (const cooks of [1, 1.5, 2, 4, 8]) for (const score of [0, 199, 200, 399, 400, 600, 1200, 3169, 3170]) {
+it('TR-006 approved star boundaries agree with T-16 including fractional crews', () => {
+  for (const cooks of [1, 1.5, 2, 4, 8]) for (const score of [0, 299, 300, 409, 410, 599, 600, 1279, 1280, 1919, 1920]) {
     const bases = [200, 400, 600];
-    expect(proposedStars(score, cooks, bases, CREW_FACTORS)).toBe(scaling(cooks, bases).thresholds.filter(t => score >= t).length);
+    expect(proposedStars(score, cooks, bases, CALIBRATED_STAR_FACTORS)).toBe(scaling(cooks, bases).thresholds.filter(t => score >= t).length);
   }
 });
 it.each([1, 8])('TR-050 chopping floor uses documented scaling at %i cooks', cooks => {
@@ -38,21 +38,22 @@ beforeAll(() => {
     }
     const k = s.kitchens?.[0];
     if (!k) throw new Error('Missing kitchen');
-    measured.push({ elapsedSteps: k.elapsedSteps, longest, level: level.ordinal, seed, size, score: k.score, production: stars(k), stars: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS) });
-    process.stdout.write(JSON.stringify({ tuning: true, level: level.ordinal, seed, size, score: k.score, stars: stars(k), proposed: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS), dishes: k.completed, fullSeconds: longest / STEPS_PER_SECOND }) + '\n');
+    measured.push({ elapsedSteps: k.elapsedSteps, longest, level: level.ordinal, seed, size, score: k.score, production: stars(k), stars: proposedStars(k.score, size, level.soloThresholds, CALIBRATED_STAR_FACTORS) });
+    process.stdout.write(JSON.stringify({ tuning: true, level: level.ordinal, seed, size, score: k.score, stars: stars(k), proposed: proposedStars(k.score, size, level.soloThresholds, CALIBRATED_STAR_FACTORS), dishes: k.completed, fullSeconds: longest / STEPS_PER_SECOND }) + '\n');
   }
 }, 600000);
 it.each(cases)('TR-005 TR-006 D-248 measured level $level.ordinal seed $seed cooks $size', ({ level, seed, size }) => {
   const cell = measured.find(c => c.level === level.ordinal && c.seed === seed && c.size === size);
   if (!cell) throw new Error('Incomplete matrix');
-  if (level.ordinal === 1) expect(cell.stars).toBe(2);
+  expect(cell.production).toBe(cell.stars);
+  if (level.ordinal === 1) expect(cell.production).toBe(2);
   expect(cell.elapsedSteps).toBeGreaterThan(0);
   expect(cell.longest).toBeLessThanOrEqual(cell.elapsedSteps);
 });
 
-it('TR-006 OQ-071 proposed stars differ by at most one across every measured crew and seed', () => {
+it('TR-006 production stars differ by at most one across every measured crew and seed', () => {
   for (const level of LEVELS) {
-    const values = measured.filter(c => c.level === level.ordinal).map(c => c.stars);
+    const values = measured.filter(c => c.level === level.ordinal).map(c => c.production);
     expect(values).toHaveLength(12); // Four crew sizes on three seeds per level.
     expect(Math.max(...values) - Math.min(...values), level.id).toBeLessThanOrEqual(1);
   }

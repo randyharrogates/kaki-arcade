@@ -33,15 +33,15 @@ function save(name: string, value: string) {
 it.each([
   ['TR-005: "default 3 minutes 30 seconds"', ROUND_STEPS, 12600],
   ['TR-005: "0 to 3 stars"', stars({ ...kitchen(ensureOrders(initial())), score: 0 }), 0],
-  ['TR-005: "0 to 3 stars"', stars({ ...kitchen(ensureOrders(initial())), score: 600 }), 3],
+  ['TR-005: "0 to 3 stars"', stars({ ...kitchen(ensureOrders(initial())), score: 900 }), 3],
 ])('%s', (_, actual, expected) => { expect(actual).toBe(expected); });
 
 it.each([
-  [1, 1440, 2, [200, 400, 600]], [2, 828, 3, [350, 700, 1040]],
-  [3, 598, 4, [480, 960, 1450]], [4, 475, 5, [610, 1210, 1820]],
-  [5, 398, 6, [720, 1450, 2170]], [6, 344, 6, [840, 1680, 2510]],
-  [7, 304, 6, [950, 1900, 2840]], [8, 273, 6, [1060, 2110, 3170]],
-])('TR-006 D-091(d): %i cooks', (n, interval, maximum, thresholds) => {
+  [1, 1440, 2, [300, 600, 900]], [2, 828, 3, [520, 1040, 1560]],
+  [3, 598, 4, [560, 1120, 1680]], [4, 475, 5, [600, 1200, 1800]],
+  [5, 398, 6, [610, 1220, 1830]], [6, 344, 6, [620, 1240, 1860]],
+  [7, 304, 6, [630, 1260, 1890]], [8, 273, 6, [640, 1280, 1920]],
+])('TR-006 D-091 and D-552 order and star scaling for %i cooks', (n, interval, maximum, thresholds) => {
   expect(scaling(n)).toEqual({ interval, maximum, thresholds });
 });
 it.each([
@@ -62,7 +62,7 @@ it.each([
 });
 it('TR-005 threshold boundaries give exactly 0, 1, 2 or 3 stars', () => {
   const k = kitchen(ensureOrders(initial()));
-  for (const [score, expected] of [[0, 0], [199, 0], [200, 1], [399, 1], [400, 2], [599, 2], [600, 3]]) expect(stars({ ...k, score: required(score) })).toBe(expected);
+  for (const [score, expected] of [[0, 0], [299, 0], [300, 1], [599, 1], [600, 2], [899, 2], [900, 3]]) expect(stars({ ...k, score: required(score) })).toBe(expected);
 });
 it('TR-001 same seed gives the same dish sequence; counts affect scheduling only', () => {
   const stream = (count: number, seed: number) => {
@@ -116,7 +116,7 @@ it('TR-006 D-091: leave changes future arrival rate; stars retain elapsed crew h
   expect(s.cooks).toHaveLength(7); expect(kitchen(s)).toBe(left);
   expect(tabaoRush.results(s).players.at(-1)).toMatchObject({ score: 0, joinedMidGame: true });
   s = arriveOrders({ ...s, tick: due });
-  expect(kitchen(s)).toMatchObject({ cooks: 7, nextArrival: due + 304, thresholds: [1060, 2110, 3170] });
+  expect(kitchen(s)).toMatchObject({ cooks: 7, nextArrival: due + 304, thresholds: [640, 1280, 1920] });
   expect(kitchen(s).orders[0]).toEqual(left.orders[0]);
 });
 it('TR-001/006 D-091(d): full queues skip draws; a smaller crew retains every card and drains to the new cap', () => {
@@ -335,13 +335,13 @@ describe('TR-001 TR-004 TR-005 TR-006 complete rounds', { timeout: 120000 }, () 
 it('TR-006 D-091(e): cook-steps use the average at every step, interpolating the literal crew table', () => {
   let s = ensureOrders(initial(2));
   for (let t = 0; t < 100; t++) s = step(s);
-  expect(kitchen(s)).toMatchObject({ cookSteps: 200, elapsedSteps: 100, thresholds: [350, 700, 1040] });
+  expect(kitchen(s)).toMatchObject({ cookSteps: 200, elapsedSteps: 100, thresholds: [520, 1040, 1560] });
   s = tabaoRush.leave(s, 'p1');
   for (let t = 0; t < 100; t++) {
     s = step(s);
     expect(kitchen(s).thresholds).toEqual(scaling((200 + t + 1) / (101 + t)).thresholds);
   }
-  expect(kitchen(s)).toMatchObject({ cookSteps: 300, elapsedSteps: 200, thresholds: [270, 550, 820] });
+  expect(kitchen(s)).toMatchObject({ cookSteps: 300, elapsedSteps: 200, thresholds: [410, 820, 1230] });
 });
 it('TR-001 D-091(f): serving or expiry of the final card refills within three seconds without changing the stream', () => {
   for (const service of [true, false]) {
@@ -357,10 +357,10 @@ it('TR-001 D-091(f): serving or expiry of the final card refills within three se
     expect(kitchen(s).rng).toEqual(kitchen(normal).rng);
   }
 });
-it('TR-005 D-091(d): level solo threshold base scales, default remains 200/400/600', () => {
+it('TR-005 D-552 scales custom level bases', () => {
   const s = ensureOrders({ ...initial(2), level: { ...level, soloThresholds: [100, 300, 500] } });
-  expect(kitchen(s).thresholds).toEqual([170, 520, 870]);
-  expect(kitchen(step(s)).thresholds).toEqual([170, 520, 870]);
+  expect(kitchen(s).thresholds).toEqual([260, 780, 1300]);
+  expect(kitchen(step(s)).thresholds).toEqual([260, 780, 1300]);
 });
 it('TR-005: final-step events clear on the first frozen step and later frozen states retain identity', () => {
   const s = serve({ ...holding(withOrder(initial(), 'chicken-rice')), endTick: 1 });

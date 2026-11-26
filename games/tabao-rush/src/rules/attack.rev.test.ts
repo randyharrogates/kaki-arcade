@@ -201,12 +201,12 @@ it('J1 stars at every boundary 1..8, results extras', () => {
 
 it('J2 D-091(e): leaving just before the end cannot gain a star', () => {
   let s = ensureOrders(initial(8));
-  s = { ...s, tick: ROUND_STEPS - 1, kitchens: [{ ...K(s), score: 1700, cookSteps: 8 * (ROUND_STEPS - 1), elapsedSteps: ROUND_STEPS - 1 }] };
+  s = { ...s, tick: ROUND_STEPS - 1, kitchens: [{ ...K(s), score: 1279, cookSteps: 8 * (ROUND_STEPS - 1), elapsedSteps: ROUND_STEPS - 1 }] };
   expect(stars(K(s))).toBe(1);
   for (let i = 1; i < 8; i++) s = tabaoRush.leave(s, `p${String(i)}`);
   s = idle(s);
   expect(stars(K(s))).toBe(1);
-  expect(K(s).thresholds).toEqual([1060, 2110, 3170]);
+  expect(K(s).thresholds).toEqual([640, 1280, 1920]);
   expect(tabaoRush.results(s).extras).toMatchObject({ stars: 1 });
   log('J2 thresholds after 7 leave', K(s).thresholds, 'stars', stars(K(s)), 'results', JSON.stringify(tabaoRush.results(s).extras));
 });
@@ -215,7 +215,7 @@ it('K1 D-091(h): isolated streams and scaling by assigned cooks', () => {
   const two = { ...allDishes, tiles: allDishes.tiles.map((t, i) => i === station('serving') && t.kind === 'station' ? { ...t, kitchen: 'red' } : i === station('plating') && t.kind === 'station' ? { ...t, stationType: 'serving' as const, kitchen: 'blue' } : t) };
   const base = initial(4);
   const s = ensureOrders({ ...base, cooks: base.cooks.map((c, i) => ({ ...c, kitchen: i === 0 ? 'red' : 'blue' })), level: two });
-  expect(s.kitchens?.slice().sort((a, b) => b.id.localeCompare(a.id)).map((k) => [k.id, k.cooks, k.maximum, k.thresholds])).toEqual([['red', 1, 2, [200, 400, 600]], ['blue', 3, 4, [480, 960, 1450]]]);
+  expect(s.kitchens?.slice().sort((a, b) => b.id.localeCompare(a.id)).map((k) => [k.id, k.cooks, k.maximum, k.thresholds])).toEqual([['red', 1, 2, [300, 600, 900]], ['blue', 3, 4, [560, 1120, 1680]]]);
   log('K1', JSON.stringify(s.kitchens?.map((k) => ({ id: k.id, dish: k.orders[0]?.dish, cooks: k.cooks, rng: k.rng }))));
   expect(s.kitchens?.[0]?.rng).not.toEqual(s.kitchens?.[1]?.rng);
   // A kitchen named coop is still local when it shares a level with another kitchen.

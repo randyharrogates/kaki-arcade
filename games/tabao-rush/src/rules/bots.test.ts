@@ -292,8 +292,7 @@ it('TR-053 serves alongside a scripted human using ordinary cooking controls',()
   console.log('SCRIPTED',s.kitchens?.[0]?.completed,pickups,acts);
 },60000);
 
-// TR-006 stars scaling deferred to T-16 (OQ-067)
-it.fails('TR-006 teams four and eight retain team-two stars on every seed',()=>{
+it('TR-006 teams four and eight retain team-two stars on every seed (D-552)',()=>{
   const baseline: Record<number,number>={};
   for(const seed of [808,809,810]) for(const size of [2,4,8]) {
     const { state: s } = scalingRound(seed, size);

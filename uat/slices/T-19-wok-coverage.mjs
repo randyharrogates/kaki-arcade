@@ -26,6 +26,7 @@ import {coverageObstacles,roomCreationPacer,corridorWaypoint,fixturePlaqueRefere
 import {duration} from '../../packages/ui/src/motion-tokens';
 import {EDGE_WIDTH,space} from '../../packages/ui/src/scale';
 import {LEVELS} from '../../games/tabao-rush/src/levels/catalogue';
+import {DISH_POINTS,patience,scaling} from '../../games/tabao-rush/src/rules/orders';
 
 /** TR-004/008/009/010/021/022/023/033/035/036/042/050/054/057, DATA-002.
  * Live rounds only: real paired inputs, no simulation replacement or fast-forward.
@@ -624,7 +625,24 @@ export default async function coverage(h) {
   });
   await scenario('7 TR-054/DATA-002 earn a star then reload host',async()=>{
     // One active cook avoids crew scaling; the harness remains capable of four/eight phones.
-    await boot(0,1,true);const threshold=LEVELS[0]?.soloThresholds[0];assert.ok(threshold);while(((await view(h.host)).kitchens[0]?.score ?? 0)<threshold)await dish();
+    await boot(0,1,true);
+    const kitchen=(await view(h.host)).kitchens[0];assert.ok(kitchen);
+    const publicKitchen=/** @type {typeof kitchen & { thresholds: readonly number[] }} */ (kitchen);
+    const threshold=publicKitchen.thresholds[0];assert.ok(threshold);
+    const basePoints=DISH_POINTS['chicken-rice'];assert.ok(basePoints);
+    const penalty=Math.floor(basePoints/4), patienceSteps=patience('chicken-rice');
+    const interval=scaling(1).interval;
+    for(;;){
+      const current=await view(h.host),live=current.kitchens[0];assert.ok(live);
+      const remaining=current.timer.remaining;
+      const expiring=live.orders.filter(order=>order.remaining<=remaining).length;
+      // Even an immediate new order needs its full patience to expire. Lunch rush
+      // starts with only that much time left, so later rush arrivals cannot expire.
+      const futureExpiries=Math.max(0,1+Math.floor((remaining-patienceSteps)/interval));
+      if(live.score>=threshold+penalty*(expiring+futureExpiries))break;
+      assert.ok(remaining>0,'Round ended before the solo cook earned a star');
+      await dish();
+    }
     await waitForRoundEnd(h.host,phones,()=>view(h.host),240000,sample=>{
       h.note('Round completion game seconds per real second',sample.gameSecondsPerRealSecond);
       h.note('Round completion longest host frame gap ms',sample.document?.longestFrameGapMs ?? -1);
