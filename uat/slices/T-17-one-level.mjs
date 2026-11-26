@@ -225,12 +225,12 @@ export default async function oneLevel(h) {
       const tile=level.tiles.findIndex(t=>t.kind==='station'&&t.ingredient===ingredient);
       await walk(h,phone,tile);
       const name=ingredient.charAt(0).toUpperCase()+ingredient.slice(1);
-      await checkTimberHint(h.host,tile,name);
+      await check(`Timber hint at the ${name} crate`,()=>checkTimberHint(h.host,tile,name));
       if(ingredient==='rice') {
         await h.shot('tv-timber-rice-hint-1080');
         await h.host.setViewportSize({width:1280,height:720});
         try {
-          await checkTimberHint(h.host,tile,name);
+          await check('Timber Rice hint at 720p',()=>checkTimberHint(h.host,tile,name));
           await h.shot('tv-timber-rice-hint-720');
         } finally {await h.host.setViewportSize({width:1920,height:1080});}
       }
