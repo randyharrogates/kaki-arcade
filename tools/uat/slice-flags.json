@@ -1,4 +1,8 @@
 {
+  "X-45-settings-reload": {
+    "flags": ["--production", "--phones", "1", "--timeout-min", "5", "--max-mb", "12"],
+    "reason": "DATA-002 console preference persistence on a real host reload with an isolated leader phone"
+  },
   "C-14-unsupported-browser": {
     "flags": [
       "--production",
