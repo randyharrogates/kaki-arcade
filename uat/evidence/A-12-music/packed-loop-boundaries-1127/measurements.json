@@ -1,0 +1,98 @@
+[
+  {
+    "track": "music-a-kopitiam",
+    "codec": "m4a",
+    "file": "music-a-kopitiam.161ddb797653ddcd.m4a",
+    "frames": 1645714,
+    "decodedFrames": 1646592,
+    "seamStep": [
+      0.0038254,
+      0.0052283
+    ],
+    "largestAdjacentStepWithin20ms": [
+      0.0945558,
+      0.0838683
+    ],
+    "reelStartSeconds": 0.0
+  },
+  {
+    "track": "music-a-kopitiam",
+    "codec": "webm",
+    "file": "music-a-kopitiam.e5ada85c4b9dc0b0.webm",
+    "frames": 1645714,
+    "decodedFrames": 1645714,
+    "seamStep": [
+      0.0069862,
+      0.0042322
+    ],
+    "largestAdjacentStepWithin20ms": [
+      0.0975513,
+      0.0841414
+    ],
+    "reelStartSeconds": 1.25
+  },
+  {
+    "track": "music-b-arcade",
+    "codec": "m4a",
+    "file": "music-b-arcade.058a8c94f91efe4b.m4a",
+    "frames": 1536000,
+    "decodedFrames": 1536000,
+    "seamStep": [
+      0.0021435,
+      0.0009701
+    ],
+    "largestAdjacentStepWithin20ms": [
+      0.0369239,
+      0.0309495
+    ],
+    "reelStartSeconds": 2.5
+  },
+  {
+    "track": "music-b-arcade",
+    "codec": "webm",
+    "file": "music-b-arcade.2e8b40f45355bd59.webm",
+    "frames": 1536000,
+    "decodedFrames": 1536000,
+    "seamStep": [
+      0.0005372,
+      0.0006933
+    ],
+    "largestAdjacentStepWithin20ms": [
+      0.0346094,
+      0.0299755
+    ],
+    "reelStartSeconds": 3.75
+  },
+  {
+    "track": "music-c-gamelan",
+    "codec": "m4a",
+    "file": "music-c-gamelan.e424de2c4165ff96.m4a",
+    "frames": 1843200,
+    "decodedFrames": 1843200,
+    "seamStep": [
+      0.0012523,
+      0.0102667
+    ],
+    "largestAdjacentStepWithin20ms": [
+      0.0385315,
+      0.036515
+    ],
+    "reelStartSeconds": 5.0
+  },
+  {
+    "track": "music-c-gamelan",
+    "codec": "webm",
+    "file": "music-c-gamelan.bb13335db09daabb.webm",
+    "frames": 1843200,
+    "decodedFrames": 1843200,
+    "seamStep": [
+      0.0043597,
+      0.0010404
+    ],
+    "largestAdjacentStepWithin20ms": [
+      0.0497437,
+      0.0487829
+    ],
+    "reelStartSeconds": 6.25
+  }
+]
