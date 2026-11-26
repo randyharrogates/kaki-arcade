@@ -13,6 +13,10 @@ Codex leads local integration under Randy’s handoff. The fact-graph baseline p
 
 A-17, T-50 through T-55 and X-42 through X-44 are integrated locally. The three-game eight-player simulation assessment passed. See `docs/STATUS.md`, `docs/TRACEABILITY.md` and the slice notes for current acceptance status.
 
+The next merged build included X-45, X-46 and K-23. All 537 test files passed. The production reload retained Full detail, Music at 60% and Effects at 65%. T-10 completed the nine-step Satay tutorial, served the dish and verified all three browser controllers' traffic. T-55 captured 69 item states on the worktop and in hand at both host widths. Its visual review found numbered station indicators covering six plated samples and weak visual separation between cooked rice, an empty plate and an empty bowl. T-56 and A-18 address those findings.
+
+Randy chose to continue local checks and defer physical-device testing. TV readability and sound, native phone motion and vibration, and sleep/rejoin remain open for those devices.
+
 ## 1. Repository snapshot when Claude handed off
 
 | Item | State |
