@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chicken rice stall · Wok Kaki</title>
+<style>
+@font-face{font-family:DM;src:url('fonts/dmsans.woff2')}@font-face{font-family:SerifDM;src:url('fonts/dmserifdisplay.woff2')}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#261e18,#392e25);color:#fbf7f0;font:500 16px DM,system-ui,sans-serif;min-height:100vh}
+main{max-width:1680px;margin:auto;padding:21px clamp(13px,3.5vw,55px) 34px}header{display:flex;justify-content:space-between;align-items:center;gap:21px;flex-wrap:wrap;margin-bottom:21px}
+h1{font:400 clamp(25px,3.7vw,44px) SerifDM,Georgia,serif;margin:0;letter-spacing:-.035em}nav,fieldset{display:flex;align-items:center;gap:5px}nav{gap:13px;flex-wrap:wrap}fieldset{border:1px solid #816e5c;padding:5px;border-radius:13px;margin:0}legend{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+button{font:650 15px DM,system-ui,sans-serif;min-height:38px;padding:8px 13px;background:transparent;color:#f7ede2;border:0;border-radius:8px;cursor:pointer}button[aria-pressed=true]{background:#fcf6ea;color:#4c2a1a}button:hover{box-shadow:inset 0 0 0 1px #ccad92}button:focus-visible{outline:3px solid #f2b21b;outline-offset:2px}.expand{border:1px solid #816e5c;display:flex;align-items:center;gap:8px}.expand svg{width:17px}
+figure{margin:0;background:#211b16;position:relative;border-radius:13px;overflow:hidden;box-shadow:0 8px 34px #130e0a40}img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}figure:fullscreen,figure.full{background:#1f1914;width:100%;height:100%;border-radius:0;display:grid;place-items:center}figure:fullscreen img,figure.full img{height:100%;max-height:100vh}figure.full{position:fixed;inset:0;z-index:1}
+@media(max-width:750px){main{padding:13px}nav{gap:8px}header{gap:13px}button{font-size:14px;padding:8px}}
+</style></head><body><main><header><h1>Chicken rice stall</h1><nav aria-label="Preview controls">
+<fieldset id="design"><legend>Stall design</legend><button data-value="A" aria-pressed="false">A · Jade canteen</button><button data-value="B" aria-pressed="true">B · Timber stall</button></fieldset>
+<fieldset id="state"><legend>Service state</legend><button data-value="idle" aria-pressed="true">Idle</button><button data-value="service" aria-pressed="false">In service</button></fieldset>
+<button class="expand" id="expand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg>Fullscreen</button></nav></header>
+<figure id="frame"><img id="screen" src="B-idle.png" alt="Timber stall kitchen, idle" width="1920" height="1080"></figure></main>
+<script>
+const frame=document.querySelector('#frame'),screen=document.querySelector('#screen');
+const designNames={A:'Jade canteen',B:'Timber stall'};
+const selected={design:'B',state:'idle'};
+function show(group,value){selected[group]=value;document.querySelectorAll('#'+group+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===value)));screen.src=selected.design+'-'+selected.state+'.png';screen.alt=designNames[selected.design]+' kitchen, '+(selected.state==='idle'?'idle':'in service')}
+for(const group of ['design','state'])document.querySelectorAll('#'+group+' button').forEach(b=>b.onclick=()=>show(group,b.dataset.value));
+document.querySelector('#expand').onclick=async()=>{try{await frame.requestFullscreen()}catch{frame.classList.add('full')}};
+frame.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else frame.classList.remove('full')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')frame.classList.remove('full');if(e.key==='ArrowLeft'||e.key==='ArrowRight')show('design',selected.design==='A'?'B':'A');if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();show('state',selected.state==='idle'?'service':'idle')}});
+</script></body></html>
