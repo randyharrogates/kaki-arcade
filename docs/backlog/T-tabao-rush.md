@@ -61,6 +61,11 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-25 | Team versus cannot be started: Wok Kaki meta has `teams: 'none'` and the level select always starts co-op (`teams: false`); make Teams optional (2 teams of up to 4) and let the TV level select offer the 3 arenas with teams on (X-14 r28, X-13) | TR-052, TR-058, TR-061, PLAT-025 | — | — | merged, UAT pending (X-13 rerun 6) |
 | T-26 | Recipe guidance (D-450): order card route in station words with arrows; accepting stations glow in the holder's colour; guided first-dish tutorial; plain-word station labels. Board first (rule 5) | TR-032, TR-033, TR-036, TR-055 | — | 3 | in progress |
 | T-50 | Apply Randy's approved separate star crew factors and verify earned stars at natural round end and after reload (D-552) | TR-005, TR-006, TR-054 | T-16 | — | in progress |
+| T-51 | Preserve each bot’s badge when a watcher claims its former seat | TR-053, TR-056 | X-13 | — | review complete |
+| T-52 | Fit HUD feedback, picker text, results and two-row recipes with the approved fonts | TR-005, TR-032, TR-050, TR-064, PLAT-025, NFR-A11Y | A-17 | — | review complete |
+| T-53 | Verify the live kitchen and camera at both TV sizes on the remaining layouts | TR-057 | X-13 | — | review complete |
+| T-54 | Keep both moving trolley wheels clear of the trolley name plaque | TR-050 | D-346 | — | in progress |
+| T-55 | Capture reachable item states at stations and in cooks’ hands | TR-042 | A-16 | — | in progress |
 
 ## Carried from reviews
 

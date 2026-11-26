@@ -31,6 +31,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | A-14 | The moving trolley's own sprite, option C kopitiam drinks cart, in its own atlas (D-346) | TR-050, TR-051 | T-11 | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
 | A-15 | Bakes for the three versus arenas through the A-06 pipeline (D-347) | TR-052, TR-057, TR-051 | T-14a | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
 | A-16 | Item and cook legibility (D-450): every ingredient and dish recognisable in each state on stations and in hands; held item readable from 3 m; cooks never look as if standing on counters. Board first (rule 5) | TR-034, TR-035, TR-041, TR-042 | — | 3 | in progress |
+| A-17 | Self-host DM Sans, DM Serif Display and JetBrains Mono with their notices and verify transfer sizes and fallback | DATA-004, PERF-020, PERF-022, PERF-023 | D-554 | — | review complete |
 
 ## Carried from reviews
 
