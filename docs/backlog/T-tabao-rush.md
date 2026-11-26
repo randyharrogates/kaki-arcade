@@ -82,9 +82,9 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-69 | Verify that seat markers clear the contextual station name and food on occupied worktops | TR-033, TR-036, TR-042 | T-63 | — | merged, Chromium passed |
 | T-70 | Verify target visibility after the kitchen framing and cook pose changes | TR-021, TR-036 | T-66, A-19 | — | merged, geometry verified |
 | T-71 | Verify clock, score and star placement around the expanded co-op kitchen | TR-030, TR-031, TR-042 | T-66 | — | merged, layout verified |
-| T-72 | Draw a filling ring around the current station action | TR-031, TR-042 | D-564, T-66 | — | in progress |
-| T-73 | Expand the playable kitchen while keeping order steps and scores legible | TR-030, TR-032, TR-042, TR-057 | D-564, T-66 | — | in progress |
-| T-74 | Show a visible pre-burn warning while food can still be collected | TR-007, TR-030 | T-72 | — | in progress |
+| T-72 | Draw a filling ring around the current station action | TR-031, TR-042 | D-564, T-66 | — | merged, UAT pending |
+| T-73 | Expand the playable kitchen while keeping order steps and scores legible | TR-030, TR-032, TR-042, TR-057 | D-564, T-66 | — | merged, UAT pending |
+| T-74 | Show a visible pre-burn warning while food can still be collected | TR-007, TR-030 | T-72 | — | merged, UAT pending |
 
 ## Carried from reviews
 

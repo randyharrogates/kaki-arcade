@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Wok Kaki’s mounted renderer passed all 12 kitchen layouts at 720p and 1080p. The first shift uses 19% more screen area and the tutorial uses 28% more. [Rendered stages](../uat/evidence/T-73-kitchen-space/stages-1920.jpg)
+
 **Last updated:** 2026-11-27 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 

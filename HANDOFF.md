@@ -7,6 +7,10 @@ Follow the startup and role instructions in `AGENTS.md`.
 
 ---
 
+## Timber kitchen integration · 27 November
+
+T-72 through T-74 and A-20 are integrated locally. Mounted stage checks passed for eight co-op kitchens, three Versus arenas and the tutorial at both 720p and 1080p. The pre-burn test collected the meal while the amber warning was visible. Paired multiplayer acceptance is tracked separately. [Combined captures](uat/evidence/timber-ring-final/review-1920.jpg)
+
 ## Codex integration update · 26 November
 
 Codex leads local integration under Randy’s handoff. The fact-graph baseline passed full verification, followed by the three-phone R-19 and production C-29d runs. Codex inspected all 26 R-19 images and 44 C-29d images. C-29d’s final-labelled Rabakz capture showed the question-five scoreboard. X-44 adds distinct coverage of the scoreboard, final round and podium.

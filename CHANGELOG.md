@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-27 — Wok Kaki kitchen presentation
+
+- TR-007, TR-030, TR-031, TR-032, TR-041, TR-042, TR-057. Kitchen stations show a gold progress ring, a ready check and a collectible pre-burn warning. The first shift and tutorial use more of the TV. Poached chicken has distinct tapered slices at both detail levels.
+
 ## 2026-11-27 — Rabakz question review
 
 - RZ-023. All 2,734 current questions and 74 photographs have all-ages screening evidence. The review covers legacy starter questions and revised wording in the imported trivia bank. [Review and bank fingerprint](uat/evidence/R-11-otdb-import/current-bank-all-ages-review.md)
