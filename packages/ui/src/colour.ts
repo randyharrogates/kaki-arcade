@@ -2,6 +2,9 @@
 // (docs/DESIGN.md §4.2 and §4.4, D-047, D-048, D-050). This package is the only place a raw
 // colour may be written.
 
+/** Timber action indicator, from the approved filling-ring board. */
+export const TIMBER_WORK_RING = { rim: '#BBA17D', face: '#543725', track: '#816449', gold: '#EAB657', full: '#FFE59A', tool: '#FFF0D3' } as const;
+
 /** Taken pictures retain their identity while their seat badges stay opaque. */
 export const TAKEN_OPACITY = 0.3;
 
