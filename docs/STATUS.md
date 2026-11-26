@@ -9,6 +9,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Works
 
+- The three approved fonts, Wok Kaki star factors, stable bot badges and HUD layout are merged locally. The eight-player simulation timing assessment passed for all three games at load 2.51 to 2.54 (PERF-040). The largest measured p99 was 0.0228 ms in Wok Kaki. See `uat/evidence/simulation/codex-post-merge-1126/PERF.md`. Browser frame time is measured separately.
+
 - After the Rabakz fact-graph merge, the full baseline verification passed with 7,559 passing tests, one expected failure and one skip. A three-phone browser run passed all 75 Rabakz steps across individual and team play. See `uat/evidence/R-19-rabakz-phone-polish/codex-baseline-3p-1126/`.
 
 - The merged Rabakz validator builds the 2,734-question bank. The base source tree and generated bank digest match their baselines (RZ-022/036).

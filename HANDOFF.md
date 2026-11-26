@@ -276,7 +276,7 @@ D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the rem
 
 | Budget | State | What to do |
 |---|---|---|
-| PERF-040 game step ≤ 3.34 ms | Never assessed quiet (F-10 ran at load 20) | Bare `pnpm perf` at load < 8. It must say pass with ≥ 10,000 samples per game |
+| PERF-040 game step ≤ 3.34 ms | Assessed pass 2026-11-26 at load 2.51 to 2.54. Each game exceeded 10,000 eight-player samples | See `uat/evidence/simulation/codex-post-merge-1126/PERF.md` |
 | PERF-001 frame p95 ≤ 16.7 ms | Open. Prior diagnostics show p95 ~18.0 ms on Wok Kaki and Ali Bomb | Run on the confirmed 60 Hz displays (OQ-074). Profile and fix any assessed failure |
 | Tutorial perf (TR-055) | Diagnostic only (p95 18.2, 1,199 frames) | Rerun under the PERF-001 conditions |
 | PERF-012, PERF-020, PERF-021 | In progress | PERF-020 passes emulated (174 ms, 165 KB). Real mid-range phone needed |
@@ -305,7 +305,7 @@ D-241 accepted Ali Bomb’s two-row card markers. R-19 reveal labels and the rem
 
 - **Randy-owned:**
   - OQ-078: a Rabakz "report this question" control;
-  - OQ-076 was resolved in D-554. A-17 is implementing the three approved self-hosted fonts.
+  - OQ-076 was resolved in D-554. A-17 is merged locally with all three fonts and their notices.
   - OQ-074: PERF-001 timer resolution, if the assessed run still fails on p95.
 - **Older questions with outstanding action:** deployment (OQ-030), human tuning (OQ-032), real-device browser and motion checks (OQ-051/064), lobby text comparison (OQ-054), and the backgrounded-TV playtest (OQ-073). See each decision in `docs/OPEN-QUESTIONS.md` for its current scope.
 

@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-26 — Local v1 integration
+
+- Shipped the three approved self-hosted fonts and their licence notices. Fixed fallback loading and fitted the Satay route at both font widths (A-17, T-52).
+- Wok Kaki now uses the approved star factors, keeps bot badges stable after a watcher joins, and fits concurrent trolley and score feedback (T-50 to T-52).
+- Extended main-batch acceptance for camera fit, Wok Kaki phone messages and production requests during an eight-cook round (T-53, X-42, X-43). Post-merge acceptance is pending.
+
 ## 2026-11-26 — Wok Kaki batch 17 fixes and batch 18 visual review
 
 - Restored station-label ink now has a dark halo where it crosses the seat-colour frame. Order cards keep their route icons and arrows in separate lanes (TR-021, TR-032, TR-036, TR-041; D-510/D-511).

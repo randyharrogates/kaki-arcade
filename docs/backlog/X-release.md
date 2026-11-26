@@ -28,8 +28,9 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | X-14 | Batch UAT script repair: older slice scripts still tap phone picker and list buttons that D-355 moved to the TV (Next, Select and others); a shared TV-selection helper in `tools/uat/` and every failing script moved onto it, plus other script faults the batch run finds | PLAT-020, PLAT-025 | X-13 | 4 | merged (batch passes, reruns 14-16; reviews clean) |
 | X-15 | Final D-318 batch fixes on main: C-07/C-08 outage errors scoped to the reopened host page (harness pageLabel), C-08 proves ready after recovery, C-15 pins the six live remote targets, C-16 ligature step-down after D-419, K-05 fitter-matched label oracle, X-10 named steps | PLAT-*, CTRL-007, RZ-*; D-437, D-419 | X-14 | — | merged (reruns pass; reviews clean) |
 | X-16 | T-07 versus fixture pins its dishes (font-independent); P-07 secrecy allowlist knows action receipts (D-442/D-445) | TR-030, TR-031, PP-020 | X-15 | — | merged (T-07 and P-07 pass) |
-| X-42 | Measure production requests through an eight-cook round with a served order | PERF-023 | C-29d | — | review complete |
-| X-43 | Check the control channel of every tutorial phone against the Wok Kaki private-view contract | NET-001 | X-23 | — | review complete |
+| X-42 | Measure production requests through an eight-cook round with a served order | PERF-023 | C-29d | — | merged, UAT pending |
+| X-43 | Check the control channel of every tutorial phone against the Wok Kaki private-view contract | NET-001 | X-23 | — | merged, UAT pending |
+| X-44 | Exercise the actual final Rabakz podium and live room-code visibility in the production check | PLAT-034 | X-42 | — | in progress |
 
 ### X-02 review follow-ups for X-01 (2026-11-18)
 

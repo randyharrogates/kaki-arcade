@@ -1,0 +1,1287 @@
+{
+  "schemaVersion": 1,
+  "layer": "simulation",
+  "scenario": "installed-games",
+  "machine": {
+    "platform": "darwin",
+    "release": "27.0.0",
+    "cpu": "Apple M3",
+    "cores": 8,
+    "totalMemoryBytes": 17179869184,
+    "node": "v24.21.0",
+    "loadAverageStart": [
+      2.50537109375,
+      4.69091796875,
+      8.74267578125
+    ],
+    "contention": "unknown (load average cannot establish a quiet machine)",
+    "loadAverageEnd": [
+      2.544921875,
+      4.66259765625,
+      8.708984375
+    ],
+    "contentionEnd": "unknown (load average cannot establish a quiet machine)",
+    "memoryGate": {
+      "freePercent": 58,
+      "pressureLevel": 1,
+      "source": "memcheck.sh"
+    },
+    "runtime": "Node accelerated simulation",
+    "browser": null,
+    "browserVersion": null,
+    "headed": false,
+    "viewport": null,
+    "deviceScaleFactor": null
+  },
+  "measurements": [
+    {
+      "game": "peek-poker",
+      "players": 1,
+      "steps": 8509,
+      "simulatedSeconds": 141.81666666666666,
+      "elapsedMs": 43.734958000000006,
+      "complete": true,
+      "hash": "86f078fd70f6e849",
+      "stepMs": {
+        "count": 8509,
+        "median": 0.00008300000001781882,
+        "p95": 0.00012500000002546585,
+        "p99": 0.0004160000000013042,
+        "max": 0.04708300000001486,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 8509,
+        "median": 0.004499999999978854,
+        "p95": 0.008041999999989002,
+        "p99": 0.013749999999987494,
+        "max": 0.11566700000000196,
+        "over50": 0
+      },
+      "clockTickMs": 0.00004099999998175008,
+      "timingResolution": {
+        "assessmentStepMs": null,
+        "stepMs": {
+          "median": "below resolution",
+          "p95": "below resolution",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "node:internal/timers": 0,
+          "node:internal/process/task_queues": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 88.5556469620402,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 368.15230931954403,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/hash.ts": 2.416265131037725,
+          "node:internal/perf/performance": 4.823128452227054,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 6397.719120930779,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 97.76189916558937,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/game.ts": 202.96533082618404,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/round.ts": 139.87542601950875,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/cards.ts": 442.203784228464,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 16.4014572805265,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 2924.5222705370784,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 1905.124456457868,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/views.ts": 1680.5565871430251,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 400.0789752027265,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/evaluator.ts": 3.9064519920084617,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 162.5676342695969,
+          "node:inspector": 3.984487013750147
+        },
+        "source95ErrorBytesPerStep": {
+          "node:inspector": 3.3848279492819238,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/hash.ts": 2.1179497691878133,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 26.363376393375898,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/cards.ts": 28.688043104568134,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 109.72424193983589,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 74.05402125441859,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 59.74638652553884,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/views.ts": 56.276068817126706,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/round.ts": 16.08560574683231,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 27.35982381330172,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 17.38739338022741,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 13.568100592210746,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/game.ts": 19.641142090047218,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 12.872480698573405,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/evaluator.ts": 2.707079454635725,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 5.522621560323282,
+          "node:internal/perf/performance": 2.995233288010372
+        },
+        "gameBytesPerStep": 2954.2395111058877,
+        "game95ErrorBytesPerStep": 74.53828024149544,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 14872.17675402515,
+        "samples": 30494,
+        "approximate95PercentRelativeError": 1.1224031409941895,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.06508302688598633,
+          0.06970810890197754,
+          0.05079197883605957,
+          0.07083415985107422,
+          0.049584150314331055,
+          0.0898749828338623,
+          0.04962491989135742,
+          0.04383397102355957,
+          0.054334163665771484,
+          0.039041996002197266,
+          0.04320788383483887,
+          0.047499895095825195,
+          0.057791948318481445,
+          0.0505828857421875,
+          0.04375004768371582,
+          0.03633308410644531,
+          0.0501248836517334,
+          0.07529187202453613,
+          0.05649995803833008,
+          0.04004096984863281,
+          0.05529212951660156,
+          0.09108304977416992,
+          0.05266690254211426,
+          0.05129218101501465,
+          0.04941701889038086,
+          0.07025003433227539,
+          0.07841706275939941,
+          0.06662487983703613,
+          0.05370783805847168,
+          0.054583072662353516,
+          0.035791873931884766,
+          0.03320908546447754
+        ],
+        "count": 32,
+        "median": 0.05129218101501465,
+        "p95": 0.0898749828338623,
+        "p99": 0.09108304977416992,
+        "max": 0.09108304977416992,
+        "over50": 0
+      }
+    },
+    {
+      "game": "peek-poker",
+      "players": 4,
+      "steps": 8577,
+      "simulatedSeconds": 142.95,
+      "elapsedMs": 108.77908300000001,
+      "complete": true,
+      "hash": "440c94eee710ef45",
+      "stepMs": {
+        "count": 8577,
+        "median": 0.00004200000000764703,
+        "p95": 0.00012500000002546585,
+        "p99": 0.0008749999999508873,
+        "max": 0.028708999999992102,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 8577,
+        "median": 0.011375000000043656,
+        "p95": 0.01833300000004101,
+        "p99": 0.031334000000015294,
+        "max": 0.3842910000000188,
+        "over50": 0
+      },
+      "clockTickMs": 0.00004099999995332837,
+      "timingResolution": {
+        "assessmentStepMs": null,
+        "stepMs": {
+          "median": "below resolution",
+          "p95": "below resolution",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 2.881193890637752,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 945.5278069254985,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 25148.756908009793,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 62.317360382418094,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/game.ts": 202.00443045353853,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/round.ts": 113.26011425906493,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 8992.327387198322,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 4205.227002448409,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/views.ts": 4019.2356301737204,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 311.362947417512,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/evaluator.ts": 10.897050250670398,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 0.4794217092223388,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/cards.ts": 609.7208814270724,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 240.0382418094905
+        },
+        "source95ErrorBytesPerStep": {
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 42.10644604914099,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 216.81530768351172,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 129.38564332753,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 88.33657457709191,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/views.ts": 86.31496164703934,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 21.046288612687874,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/cards.ts": 33.4617193872037,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/game.ts": 19.523284879672186,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 24.163263121191658,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 10.934453817569231,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/evaluator.ts": 4.45700298303839,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 2.308421695673524,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/round.ts": 14.224702216219093,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 0.939666550075784
+        },
+        "gameBytesPerStep": 5963.442695581206,
+        "game95ErrorBytesPerStep": 105.19849334522192,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 44924.62352804011,
+        "samples": 92715,
+        "approximate95PercentRelativeError": 0.6436963848450523,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.0748748779296875,
+          0.09995913505554199,
+          0.0625,
+          0.043250083923339844,
+          0.051542043685913086,
+          0.04225015640258789,
+          0.046875,
+          0.05158281326293945,
+          0.05558300018310547,
+          0.03870797157287598,
+          0.03662514686584473,
+          0.037416934967041016,
+          0.04604196548461914,
+          0.036875009536743164,
+          0.03945803642272949,
+          0.0494999885559082,
+          0.039624929428100586,
+          0.05512499809265137,
+          0.33979201316833496,
+          0.04366707801818848,
+          0.04320788383483887,
+          0.04279208183288574,
+          0.03608393669128418,
+          0.03483295440673828,
+          0.033624887466430664,
+          0.03574991226196289,
+          0.04741692543029785,
+          0.041625022888183594,
+          0.04170799255371094,
+          0.03941702842712402,
+          0.11066699028015137,
+          0.04387497901916504,
+          0.07566618919372559,
+          0.03625011444091797,
+          0.03183317184448242,
+          0.034458160400390625,
+          0.03500008583068848,
+          0.04200005531311035,
+          0.046000003814697266,
+          0.032917022705078125,
+          0.03562498092651367,
+          0.02804088592529297,
+          0.02987504005432129,
+          0.035249948501586914,
+          0.0355830192565918,
+          0.033165931701660156,
+          0.0307919979095459,
+          0.03408384323120117
+        ],
+        "count": 48,
+        "median": 0.039624929428100586,
+        "p95": 0.09995913505554199,
+        "p99": 0.33979201316833496,
+        "max": 0.33979201316833496,
+        "over50": 0
+      }
+    },
+    {
+      "game": "peek-poker",
+      "players": 8,
+      "steps": 8753,
+      "simulatedSeconds": 145.88333333333333,
+      "elapsedMs": 196.84120799999994,
+      "complete": true,
+      "hash": "ccd9537dfbae69ca",
+      "stepMs": {
+        "count": 8753,
+        "median": 0.000041999999893960194,
+        "p95": 0.0002500000000509317,
+        "p99": 0.0010419999998703133,
+        "max": 0.04312500000014552,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 8753,
+        "median": 0.020750000000134605,
+        "p95": 0.03312499999992724,
+        "p99": 0.050749999999993634,
+        "max": 0.168042000000014,
+        "over50": 0
+      },
+      "assessmentStepMs": {
+        "count": 17420,
+        "median": 0.000041999999893960194,
+        "p95": 0.00024999999982355803,
+        "p99": 0.0009579999998550193,
+        "max": 0.08933299999989686,
+        "over50": 0
+      },
+      "assessmentSeeds": [
+        808,
+        809
+      ],
+      "clockTickMs": 0.00004099999989648495,
+      "timingResolution": {
+        "assessmentStepMs": {
+          "median": "below resolution",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "stepMs": {
+          "median": "below resolution",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 1664.5410716325832,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/hash.ts": 0.4716097338055524,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 2486.190334742374,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 108.75905403861533,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/game.ts": 205.4975436993031,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/state.ts": 0.48166342968125214,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 17638.013938078373,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 112.03016108762709,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/views.ts": 64020.113789557865,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 703.8665600365589,
+          "node:internal/perf/performance": 0.4697817891008797,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/round.ts": 8.516394379070032,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/evaluator.ts": 19.925511253284586,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 36.62561407517423,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/cards.ts": 823.6746258425683
+        },
+        "source95ErrorBytesPerStep": {
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 55.323135907372915,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/views.ts": 342.50621146625707,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 179.30521840836357,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 67.20984919136662,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/cards.ts": 38.52051727179665,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 35.94211348001239,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/game.ts": 19.496570080867635,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 14.25725736842394,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/evaluator.ts": 5.954692002504043,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/round.ts": 3.939154751918978,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 14.26351284722065,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/hash.ts": 0.9243550782588826,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 8.139377440596164,
+          "node:internal/perf/performance": 0.9207723066377241,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/peek-poker/src/rules/state.ts": 0.9440603221752543
+        },
+        "gameBytesPerStep": 66851.98126356678,
+        "game95ErrorBytesPerStep": 349.9872728004197,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 88021.37964126586,
+        "samples": 185232,
+        "approximate95PercentRelativeError": 0.45540528192389323,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.09695792198181152,
+          0.11504197120666504,
+          0.06037497520446777,
+          0.04295802116394043,
+          0.08387494087219238,
+          0.06691694259643555,
+          0.04908299446105957,
+          0.05570793151855469,
+          0.05974984169006348,
+          0.037333011627197266,
+          0.05033397674560547,
+          0.04674983024597168,
+          0.04641580581665039,
+          0.03333401679992676,
+          0.0323338508605957,
+          0.03125,
+          0.043541908264160156,
+          0.05691719055175781,
+          0.0386660099029541,
+          0.03487515449523926,
+          0.0382080078125,
+          0.03483319282531738,
+          0.036415815353393555,
+          0.03725004196166992,
+          0.04808306694030762,
+          0.04999995231628418,
+          0.0494999885559082,
+          0.03224992752075195,
+          0.03333282470703125,
+          0.03808403015136719,
+          0.03887510299682617,
+          0.03683280944824219,
+          0.03425002098083496,
+          0.03633403778076172,
+          0.04237508773803711,
+          0.055333852767944336,
+          0.05349993705749512,
+          0.04454183578491211,
+          0.0410001277923584,
+          0.03858304023742676,
+          0.03291678428649902,
+          0.03445887565612793,
+          0.039708852767944336,
+          0.03804183006286621,
+          0.031332969665527344,
+          0.03391695022583008
+        ],
+        "count": 46,
+        "median": 0.03887510299682617,
+        "p95": 0.08387494087219238,
+        "p99": 0.11504197120666504,
+        "max": 0.11504197120666504,
+        "over50": 0
+      }
+    },
+    {
+      "game": "rabakz",
+      "players": 1,
+      "steps": 2692,
+      "simulatedSeconds": 44.86666666666667,
+      "elapsedMs": 18.503542000000152,
+      "complete": true,
+      "hash": "e36f9358957e3791",
+      "stepMs": {
+        "count": 2692,
+        "median": 0.00008400000001529406,
+        "p95": 0.00012500000002546585,
+        "p99": 0.0006250000001273293,
+        "max": 0.017334000000118976,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 2692,
+        "median": 0.005958000000191532,
+        "p95": 0.009916000000202985,
+        "p99": 0.015625,
+        "max": 0.1401250000001255,
+        "over50": 0
+      },
+      "clockTickMs": 0.00004099999978279811,
+      "timingResolution": {
+        "assessmentStepMs": null,
+        "stepMs": {
+          "median": "below resolution",
+          "p95": "below resolution",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 90.11292719167905,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/index.ts": 10.472511144130758,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 366.1188707280832,
+          "node:internal/perf/performance": 15.245170876671619,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 1319.815750371471,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 16.784546805349184,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/settings.ts": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 248.59138187221396,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 3142.044576523031,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 344.2377414561664,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/views.ts": 8298.44279346211,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 536.4249628528975,
+          "node:internal/validators": 6.650817236255572,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/flow.ts": 278.4011887072808,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 638.4903417533433,
+          "node:inspector": 3.928677563150074
+        },
+        "source95ErrorBytesPerStep": {
+          "node:inspector": 5.45533348859245,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 46.720005748730955,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 136.39151694731515,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/views.ts": 221.4174852783109,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/flow.ts": 40.957058560380716,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 88.4844619107866,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 61.251337075060185,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 23.057862200257002,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 56.32928413686658,
+          "node:internal/validators": 7.826244144513239,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 39.635005761981766,
+          "node:internal/perf/performance": 9.467474014740064,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 9.93308913209011,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 45.04140866522885,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/index.ts": 8.663668894377803
+        },
+        "gameBytesPerStep": 9218.811292719169,
+        "game95ErrorBytesPerStep": 233.73190083987402,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 15338.94205052006,
+        "samples": 9971,
+        "approximate95PercentRelativeError": 1.9628481963262676,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.12958407402038574
+        ],
+        "count": 1,
+        "median": 0.12958407402038574,
+        "p95": 0.12958407402038574,
+        "p99": 0.12958407402038574,
+        "max": 0.12958407402038574,
+        "over50": 0
+      }
+    },
+    {
+      "game": "rabakz",
+      "players": 4,
+      "steps": 2768,
+      "simulatedSeconds": 46.13333333333333,
+      "elapsedMs": 43.79745900000012,
+      "complete": true,
+      "hash": "4bf2f6ff235574ce",
+      "stepMs": {
+        "count": 2768,
+        "median": 0.00012500000002546585,
+        "p95": 0.0002500000000509317,
+        "p99": 0.0017080000000078144,
+        "max": 0.011041999999861218,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 2768,
+        "median": 0.014042000000017651,
+        "p95": 0.024375000000190994,
+        "p99": 0.031416999999919426,
+        "max": 0.14258300000005875,
+        "over50": 0
+      },
+      "clockTickMs": 0.00004099999978279811,
+      "timingResolution": {
+        "assessmentStepMs": null,
+        "stepMs": {
+          "median": "below resolution",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 63.94219653179191,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/metrics.ts": 1.4971098265895955,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/index.ts": 2.994219653179191,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 993.4132947976879,
+          "node:internal/perf/performance": 28.173410404624278,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 1370.4277456647399,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/model.ts": 16.13583815028902,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 67.03468208092485,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 8622.124277456647,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 253.08670520231215,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/views.ts": 30012.260115606936,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 1153.3323699421965,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/flow.ts": 353.2919075144509,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 647.8005780346821,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 17.791907514450866,
+          "node:inspector": 0,
+          "node:internal/errors": 1.4913294797687862
+        },
+        "source95ErrorBytesPerStep": {
+          "node:inspector": 11.284161849710982,
+          "node:internal/errors": 2.923005780346821,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/metrics.ts": 2.9343352601156067,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 76.0024920344231,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 222.9560107934278,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/views.ts": 415.25409878658206,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 89.30310396547043,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/flow.ts": 45.471026895218415,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 81.49182159703541,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 60.81328149201558,
+          "node:internal/perf/performance": 12.69170275052201,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 20.664626366154106,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 19.154641748443375,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 10.086342575590692,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 38.19829495293785,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/index.ts": 4.1497767214050745,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/model.ts": 14.870473054107995
+        },
+        "gameBytesPerStep": 31462.92196531792,
+        "game95ErrorBytesPerStep": 425.49626596070146,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 43650.27167630058,
+        "samples": 29166,
+        "approximate95PercentRelativeError": 1.1476716021093072,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.11954212188720703,
+          0.12166714668273926,
+          0.06712508201599121,
+          0.07258391380310059
+        ],
+        "count": 4,
+        "median": 0.07258391380310059,
+        "p95": 0.12166714668273926,
+        "p99": 0.12166714668273926,
+        "max": 0.12166714668273926,
+        "over50": 0
+      }
+    },
+    {
+      "game": "rabakz",
+      "players": 8,
+      "steps": 2799,
+      "simulatedSeconds": 46.65,
+      "elapsedMs": 74.39895799999977,
+      "complete": true,
+      "hash": "85d8f0e29ab8ed03",
+      "stepMs": {
+        "count": 2799,
+        "median": 0.00008300000035887933,
+        "p95": 0.00029200000017226557,
+        "p99": 0.0024999999995998223,
+        "max": 0.024166999999579275,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 2799,
+        "median": 0.02395799999976589,
+        "p95": 0.03745900000012625,
+        "p99": 0.054791000000022905,
+        "max": 0.17350000000033106,
+        "over50": 0
+      },
+      "assessmentStepMs": {
+        "count": 11141,
+        "median": 0.00008300000035887933,
+        "p95": 0.0002500000000509317,
+        "p99": 0.0024170000001504377,
+        "max": 0.03704199999992852,
+        "over50": 0
+      },
+      "assessmentSeeds": [
+        808,
+        809,
+        810,
+        811
+      ],
+      "clockTickMs": 0.00004099999978279811,
+      "timingResolution": {
+        "assessmentStepMs": {
+          "median": "below resolution",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "stepMs": {
+          "median": "below resolution",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 95.51125401929261,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/index.ts": 2.9553411932833153,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 2080.394426580922,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 2533.036084315827,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/settings.ts": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 141.3704894605216,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/views.ts": 60693.76777420507,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 15882.746695248303,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 473.0117899249732,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 636.9389067524115,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/flow.ts": 564.7331189710611,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 22.022150768131475
+        },
+        "source95ErrorBytesPerStep": {
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 109.0096046772119,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/views.ts": 587.2303220295652,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 301.11541190261033,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 119.99054676127204,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 23.264768366589117,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/rules/flow.ts": 57.02011748362946,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 60.47922410228853,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 29.46424452936112,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 51.988870161233095,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/text.ts": 11.14767598203473,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/rabakz/src/index.ts": 4.095901586954465
+        },
+        "gameBytesPerStep": 63483.22115041086,
+        "game95ErrorBytesPerStep": 600.7152045155606,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 83187.83279742765,
+        "samples": 56228,
+        "approximate95PercentRelativeError": 0.826570218063466,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.12612485885620117,
+          0.12479186058044434,
+          0.06750011444091797,
+          0.06474995613098145,
+          0.0928339958190918,
+          0.07004094123840332,
+          0.06799983978271484
+        ],
+        "count": 7,
+        "median": 0.07004094123840332,
+        "p95": 0.12612485885620117,
+        "p99": 0.12612485885620117,
+        "max": 0.12612485885620117,
+        "over50": 0
+      }
+    },
+    {
+      "game": "tabao-rush",
+      "players": 1,
+      "steps": 12601,
+      "simulatedSeconds": 210.01666666666668,
+      "elapsedMs": 175.50683400000025,
+      "complete": true,
+      "hash": "95c2d467e97facec",
+      "stepMs": {
+        "count": 12601,
+        "median": 0.0016669999999976426,
+        "p95": 0.0034579999996822153,
+        "p99": 0.0061670000000049185,
+        "max": 0.10375000000021828,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 12601,
+        "median": 0.013167000000066764,
+        "p95": 0.018500000000130967,
+        "p99": 0.028000000000247383,
+        "max": 0.2949170000001686,
+        "over50": 0
+      },
+      "clockTickMs": 0.00004099999978279811,
+      "timingResolution": {
+        "assessmentStepMs": null,
+        "stepMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 4.244107610507102,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/tabao-driver.ts": 0.3275930481707801,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 1204.3412427585113,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/game.ts": 8522.521704626617,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/orders.ts": 929.628442187128,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/items.ts": 796.9957939846043,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/versus.ts": 118.24775811443536,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/stations.ts": 8993.16181255456,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/recipes.ts": 15.380366637568446,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 10.42710895960638,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/state.ts": 13536.684390127768,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/cook-picker.ts": 0.9853186255059122,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 227.10642012538688,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 387.2752956114594,
+          "node:internal/perf/performance": 8.142845805888422,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 5.078327116895484,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 2872.560590429331,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/trolley.ts": 112.53583048964367,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/bots.ts": 165.07959685739226,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement.ts": 384.7135941591937,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement-sweep.ts": 2.73756051107055,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/target.ts": 1.6290770573763986,
+          "node:inspector": 3.0080152368859614
+        },
+        "source95ErrorBytesPerStep": {
+          "node:inspector": 2.2564492715609266,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 22.198415379498403,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/game.ts": 103.34741586112908,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/stations.ts": 105.53818084595191,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/bots.ts": 14.48250137178933,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/state.ts": 129.25896239629367,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 60.28222897523921,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 39.006579588337864,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/items.ts": 31.471107137716405,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/versus.ts": 12.192775041847845,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/orders.ts": 34.338270352783304,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/trolley.ts": 11.933833846705944,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement.ts": 22.028442474825958,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 16.97941725948709,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 3.6189714450126913,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/recipes.ts": 4.401000903462199,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 2.490088381806858,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 2.3109211405594983,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/cook-picker.ts": 1.1149948400047958,
+          "node:internal/perf/performance": 3.197968415205142,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/target.ts": 1.4301749532591939,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement-sweep.ts": 2.8722237176377927,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/tabao-driver.ts": 0.642082374414729
+        },
+        "gameBytesPerStep": 33983.08197762082,
+        "game95ErrorBytesPerStep": 205.4883749646578,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 37572.433298944525,
+        "samples": 113769,
+        "approximate95PercentRelativeError": 0.5810909356171435,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.1200411319732666,
+          0.11329102516174316,
+          0.08758401870727539,
+          0.08458399772644043,
+          0.07954216003417969,
+          0.07570815086364746,
+          0.09558296203613281,
+          0.09008288383483887,
+          0.09812498092651367,
+          0.0844578742980957,
+          0.08762502670288086,
+          0.09949994087219238,
+          0.0970001220703125,
+          0.21879196166992188,
+          0.09291696548461914
+        ],
+        "count": 15,
+        "median": 0.09291696548461914,
+        "p95": 0.21879196166992188,
+        "p99": 0.21879196166992188,
+        "max": 0.21879196166992188,
+        "over50": 0
+      }
+    },
+    {
+      "game": "tabao-rush",
+      "players": 4,
+      "steps": 12601,
+      "simulatedSeconds": 210.01666666666668,
+      "elapsedMs": 289.33179199999995,
+      "complete": true,
+      "hash": "a329db894852822a",
+      "stepMs": {
+        "count": 12601,
+        "median": 0.003167000000303233,
+        "p95": 0.00616600000012113,
+        "p99": 0.01079200000003766,
+        "max": 0.14049999999997453,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 12601,
+        "median": 0.02179200000000492,
+        "p95": 0.029332999999951426,
+        "p99": 0.03929199999993216,
+        "max": 0.20325000000002547,
+        "over50": 0
+      },
+      "clockTickMs": 0.00004099999978279811,
+      "timingResolution": {
+        "assessmentStepMs": null,
+        "stepMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/tabao-driver.ts": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 1599.1238790572177,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/game.ts": 12644.873898896913,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 0.9846837552575193,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/orders.ts": 1041.9115943179113,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/state.ts": 14924.142528370765,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/stations.ts": 9565.557654154432,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 985.3929053249742,
+          "node:internal/perf/performance": 0.32632330767399415,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 18.784540909451632,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 10817.285612252996,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 397.82429965875724,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/versus.ts": 361.9204825013888,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/items.ts": 1980.7977144671058,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/recipes.ts": 56.55741607808904,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/trolley.ts": 110.243948892945,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/bots.ts": 163.87270851519722,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement.ts": 2143.555590826125,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 5.211014998809619,
+          "node:inspector": 0.3275930481707801
+        },
+        "source95ErrorBytesPerStep": {
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 35.45067300981713,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 44.97182437285597,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/game.ts": 127.06684656462127,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/state.ts": 137.84872844175518,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/stations.ts": 108.81542850581428,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 22.511298691742514,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 116.9868984052364,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement.ts": 51.975879407901125,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 5.089248510382198,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/orders.ts": 36.15233239930121,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/items.ts": 51.43064092116856,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/trolley.ts": 11.812031903335296,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/bots.ts": 14.402986660962412,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/versus.ts": 21.331340886187334,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/recipes.ts": 8.44653062209473,
+          "node:inspector": 0.642082374414729,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/rng.ts": 2.558374732164114,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 1.1142787338754596,
+          "node:internal/perf/performance": 0.6395936830410285
+        },
+        "gameBytesPerStep": 44002.821998254105,
+        "game95ErrorBytesPerStep": 236.23120659218532,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 56364.67772399016,
+        "samples": 169651,
+        "approximate95PercentRelativeError": 0.47585853080714163,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.1531660556793213,
+          0.15849995613098145,
+          0.1304168701171875,
+          0.1252918243408203,
+          0.13870787620544434,
+          0.1302499771118164,
+          0.13154196739196777,
+          0.12150001525878906,
+          0.12937521934509277,
+          0.1279158592224121,
+          0.10358381271362305
+        ],
+        "count": 11,
+        "median": 0.1302499771118164,
+        "p95": 0.15849995613098145,
+        "p99": 0.15849995613098145,
+        "max": 0.15849995613098145,
+        "over50": 0
+      }
+    },
+    {
+      "game": "tabao-rush",
+      "players": 8,
+      "steps": 12601,
+      "simulatedSeconds": 210.01666666666668,
+      "elapsedMs": 470.72712500000034,
+      "complete": true,
+      "hash": "76c2b16fcc8f8bf0",
+      "stepMs": {
+        "count": 12601,
+        "median": 0.006792000000132248,
+        "p95": 0.014709000000038941,
+        "p99": 0.02283400000032998,
+        "max": 0.1977500000002692,
+        "over50": 0
+      },
+      "driverMs": {
+        "count": 12601,
+        "median": 0.03562499999952706,
+        "p95": 0.04891700000007404,
+        "p99": 0.06750000000010914,
+        "max": 0.2653330000002825,
+        "over50": 0
+      },
+      "assessmentStepMs": {
+        "count": 12601,
+        "median": 0.006792000000132248,
+        "p95": 0.014709000000038941,
+        "p99": 0.02283400000032998,
+        "max": 0.1977500000002692,
+        "over50": 0
+      },
+      "assessmentSeeds": [
+        808
+      ],
+      "clockTickMs": 0.00004099999932805076,
+      "timingResolution": {
+        "assessmentStepMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "stepMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "driverMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "gcMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "allocation": {
+        "sourceBytesPerStep": {
+          "(V8/native/unknown)": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/headless.ts": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/perf/tabao-driver.ts": 0,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 2247.397508134275,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/game.ts": 17354.295690818188,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 2.6289976985953496,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/cook-picker.ts": 2.9559558765177365,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 680.525037695421,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/orders.ts": 1104.7726370922942,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/items.ts": 4060.1457027220063,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/state.ts": 16273.69446869296,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/stations.ts": 10254.13538608047,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 1709.5240060312674,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 37.26624871041981,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 21342.841361796683,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/versus.ts": 101.26180461868105,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/recipes.ts": 116.68280295214666,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/bots.ts": 167.56892310134117,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement.ts": 5683.6803428299345
+        },
+        "source95ErrorBytesPerStep": {
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/snapshot.ts": 46.72014968399712,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/game.ts": 148.68034565526756,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/state.ts": 143.33995635189905,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/stations.ts": 112.57582821107167,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/bots.ts": 164.27101466286487,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/movement.ts": 84.60094815512508,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/sim-core/src/input.ts": 7.02692630403619,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/items.ts": 71.76496481995585,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/harness/match.ts": 53.2596086465886,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/orders.ts": 37.21046033167194,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/drive.ts": 29.460393459416956,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/bots.ts": 14.58497829042044,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/versus.ts": 11.283117809798336,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/recipes.ts": 12.122332656509029,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/layout.ts": 1.8134518732468485,
+          "file:///Users/randy/projects/personal/web-apps/kaki-arcade/games/tabao-rush/src/rules/cook-picker.ts": 1.9312774220290878
+        },
+        "gameBytesPerStep": 56865.98396952623,
+        "game95ErrorBytesPerStep": 267.84420010806406,
+        "method": "V8 HeapProfiler sampling, 4096-byte interval; collected objects included; built-ins attributed to nearest JS caller",
+        "bytesPerStep": 80454.02618839775,
+        "samples": 242894,
+        "approximate95PercentRelativeError": 0.39769275374057483,
+        "caveat": "Statistical error only; systematic sampling bias unknown",
+        "deterministic": true
+      },
+      "gc": {
+        "method": "Node PerformanceObserver gc; measured time pass only; forced pre-run GC excluded",
+        "exposedGC": true,
+        "pausesMs": [
+          0.1752920150756836,
+          0.17920899391174316,
+          0.12275004386901855,
+          0.14229202270507812,
+          0.14954209327697754,
+          0.14395904541015625,
+          0.1544170379638672,
+          0.131666898727417,
+          0.12845897674560547,
+          0.14345788955688477,
+          0.15008282661437988,
+          0.1410830020904541,
+          0.1361250877380371,
+          0.13987517356872559,
+          0.10820794105529785,
+          0.18787503242492676
+        ],
+        "count": 16,
+        "median": 0.14229202270507812,
+        "p95": 0.18787503242492676,
+        "p99": 0.18787503242492676,
+        "max": 0.18787503242492676,
+        "over50": 0
+      }
+    }
+  ],
+  "assessments": [
+    {
+      "id": "PERF-040",
+      "game": "peek-poker",
+      "status": "pass",
+      "reason": "17,420 steps over 2 matches; p95 0.00025 ms ≤ 1.67; p99 0.000958 ms ≤ 3.34"
+    },
+    {
+      "id": "PERF-040",
+      "game": "rabakz",
+      "status": "pass",
+      "reason": "11,141 steps over 4 matches; p95 0.00025 ms ≤ 1.67; p99 0.00242 ms ≤ 3.34"
+    },
+    {
+      "id": "PERF-040",
+      "game": "tabao-rush",
+      "status": "pass",
+      "reason": "12,601 steps over 1 match; p95 0.0147 ms ≤ 1.67; p99 0.0228 ms ≤ 3.34"
+    },
+    {
+      "id": "PERF-001",
+      "status": "not assessed",
+      "reason": "Node simulation is not browser rendering, touch delay or a 30-minute session; allocation and GC remain diagnostic"
+    },
+    {
+      "id": "PERF-010",
+      "status": "not assessed",
+      "reason": "Node simulation is not browser rendering, touch delay or a 30-minute session; allocation and GC remain diagnostic"
+    },
+    {
+      "id": "PERF-012",
+      "status": "not assessed",
+      "reason": "Node simulation is not browser rendering, touch delay or a 30-minute session; allocation and GC remain diagnostic"
+    },
+    {
+      "id": "PERF-030",
+      "status": "not assessed",
+      "reason": "Node simulation is not browser rendering, touch delay or a 30-minute session; allocation and GC remain diagnostic"
+    }
+  ],
+  "notes": [
+    "Command: node --expose-gc tools/perf/run.mjs --slice simulation --out codex-post-merge-1126",
+    "PERF-040: at least 10000 eight-player step samples across complete seeded matches (about 100 upper-tail observations for p99); 1/4 players diagnostic.",
+    "Warm-up: one full unmeasured pass before each timing run. Wok Kaki round length is conformance scaffolding until T-05.",
+    "Fixed 60 Hz; successive assessment seeds from 808 (recorded per game); default game settings, seeded bots, full match until isOver (safety cap 216000 steps). Module defaults may not be the heaviest level. Rabakz uses a synthetic default-length bank.",
+    "Step timing covers only GameModule.step. Driver timing and allocation include bots, input buffer, driveStep, layout checks, public views and harness bookkeeping. Timings are accelerated CPU runs, not real-time display frames.",
+    "Allocation: V8 statistical heap sampling includes collected objects in a separate deterministic run. Approximate 95% relative sampling error is 1.96/sqrt(N); systematic error is unknown. No exact allocation counter exists here. Node GC pauses do not prove browser GC behaviour."
+  ]
+}
