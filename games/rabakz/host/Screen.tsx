@@ -330,12 +330,12 @@ function Copy({ identity, children, reduced, slow, fill = false }: { identity: s
   return <div class="rz-copy">{old && <div class="rz-old" ref={outgoing} aria-hidden="true" inert style={inlineStyle(fill ? { width: '100%', height: '100%' } : oldBounds.current)}>{old}</div>}<div ref={incoming}>{children}</div></div>;
 }
 
-/** Loading a registered face may reject; retain the already measured fallback. */
+/** Refit after every face settles, including a mixture of web fonts and local fallbacks. */
 export function loadScreenFonts(fonts: { ready: Promise<unknown>; load: (name: string) => Promise<unknown> }, names: { display: string; body: string; mono?: string }, loaded: () => void) {
   return fonts.ready.then(async () => {
-    await Promise.all([fonts.load(`89px ${names.display}`), fonts.load(`700 55px ${names.body}`), ...(names.mono ? [fonts.load(`34px ${names.mono}`)] : [])]);
-    loaded();
-  }).catch(() => { /* Keep the current fallback fit when a face cannot load. */ });
+    const faces = await Promise.allSettled([fonts.load(`89px ${names.display}`), fonts.load(`700 55px ${names.body}`), ...(names.mono ? [fonts.load(`34px ${names.mono}`)] : [])]);
+    if (faces.some(face => face.status === 'fulfilled')) loaded();
+  });
 }
 
 export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory, contentBounds, clockResync }: ContentBoundsProps & {

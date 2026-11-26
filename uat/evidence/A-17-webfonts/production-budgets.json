@@ -1,0 +1,19 @@
+{
+  "controllerGzipBytes": 272222,
+  "controllerFonts": [
+    "assets/dmsans-CwMReqGs.woff2",
+    "assets/dmserifdisplay-2QCSM2z4.woff2",
+    "assets/jetbrainsmono-Db4Uuiha.woff2"
+  ],
+  "hostShellGzipBytes": 948431,
+  "hostShellFonts": [
+    "assets/dmsans-CwMReqGs.woff2",
+    "assets/dmserifdisplay-2QCSM2z4.woff2",
+    "assets/jetbrainsmono-Db4Uuiha.woff2"
+  ],
+  "largestRoundGzipBytes": {
+    "tabao-rush": 7390096,
+    "peek-poker": 4046953,
+    "rabakz": 7545163
+  }
+}

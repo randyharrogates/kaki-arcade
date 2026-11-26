@@ -410,6 +410,26 @@ it('RZ-030 rejected font loads preserve the current fit without an unhandled rej
   expect(refreshed).toBe(true);
 });
 
+it('RZ-030 refits after the remaining fonts settle when one face rejects', async () => {
+  let finishBody!: () => void;
+  const body = new Promise<void>(resolve => { finishBody = resolve; });
+  const loaded: string[] = [];
+  const refreshed = vi.fn();
+  const pending = loadScreenFonts({
+    ready: Promise.resolve(),
+    load: name => {
+      loaded.push(name);
+      return name.includes('Display') ? Promise.reject(new Error('Face unavailable')) : body;
+    },
+  }, { display: 'Display', body: 'Body' }, refreshed);
+  await Promise.resolve();
+  expect(loaded).toEqual(['89px Display', '700 55px Body']);
+  expect(refreshed).not.toHaveBeenCalled();
+  finishBody();
+  await pending;
+  expect(refreshed).toHaveBeenCalledOnce();
+});
+
 it('RZ-031 D-105 success edge is invisible at rest and after its pulse, absent with reduced motion', () => {
   const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
   const source = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');

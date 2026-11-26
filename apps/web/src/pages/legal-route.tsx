@@ -38,7 +38,7 @@ export function LegalPage({ page }: { page: LegalPageName }) {
     setSplit(best);
   }, [page]);
   const groups = [copy.sections.slice(0, split), copy.sections.slice(split)];
-  return <main class="legal-page ka-surface" data-theme="console">
+  return <main class="legal-page ka-surface" data-theme="console" data-page={page}>
     <article class="legal-reading ka-panel">
       <a ref={back} href="/">{legalLinks.home}</a><h1>{copy.title}</h1>
       <div ref={reading} class="legal-sections">{groups.map((group, index) => <div class="legal-column" key={index}>{group.map((section, position) => <section key={`${String(position)}-${section.title}`}>

@@ -1,0 +1,33 @@
+[
+  {
+    "path": "/host?demo=8&names=long",
+    "fonts": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback"
+    ],
+    "textIssues": []
+  },
+  {
+    "path": "/host?demo=picker&names=wide",
+    "fonts": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback"
+    ],
+    "textIssues": []
+  },
+  {
+    "path": "/host?demo=picker&names=wide&state=start",
+    "fonts": [
+      "DM Sans",
+      "DM Serif Display",
+      "JetBrains Mono",
+      "DM Sans Fallback",
+      "DM Serif Display Fallback"
+    ],
+    "textIssues": []
+  }
+]

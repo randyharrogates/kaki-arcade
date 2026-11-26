@@ -9,6 +9,8 @@ import type { ComponentType } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { screenScale } from './viewport';
 import { PhonePage } from './phone-route';
+import { fontFamily } from '@kaki/ui';
+import '@kaki/ui/fonts.css';
 import '@kaki/ui/tokens.css';
 import './style.css';
 function ShellRoute({ host }: { host: boolean }) {
@@ -105,6 +107,12 @@ async function start(): Promise<void> {
     const { unsupportedDemo } = await import('./unsupported-demo');
     decision.missing.push(...unsupportedDemo(location.search));
     if (decision.missing.length) decision.screen = 'unsupported';
+  }
+  // Start all three same-origin files before mounting the host or connecting a phone.
+  // The round asset gate already waits for document.fonts.ready. A missing face
+  // keeps its local fallback, so the join form can still render and accept input.
+  if (decision.screen === 'route') {
+    void Promise.allSettled(Object.values(fontFamily).map(family => document.fonts.load(`16px "${family}"`)));
   }
   if (root) render(decision.screen === 'unsupported'
     ? <BrowserNotSupported pathname={location.pathname} missing={decision.missing}/>

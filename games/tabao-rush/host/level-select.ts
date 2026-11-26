@@ -68,7 +68,7 @@ export async function createSelectorScreen(root: HTMLElement, initial: Options, 
     const image = new Image(); image.src = new URL(atlas[detail].file, url).href; await image.decode();
     previews.set(level.id, image.src); decoded += atlas[detail].gpuBytes;
   }));
-  await Promise.all([document.fonts.load(`${String(tvType.body)}px ${fontStack.body}`), document.fonts.load(`${String(tvType.display)}px ${fontStack.display}`), document.fonts.ready]);
+  await Promise.allSettled([document.fonts.load(`${String(tvType.body)}px ${fontStack.body}`), document.fonts.load(`${String(tvType.display)}px ${fontStack.display}`), document.fonts.ready]);
   if (cancelled()) return undefined;
   root.style.position = 'relative'; root.style.height = '100%';
   const screen = createLevelSelectScreen(root, previews, teams); await screen.ready;

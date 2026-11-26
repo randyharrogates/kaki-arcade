@@ -13,7 +13,7 @@ it("DATA-003 DATA-004 describe D-180's eight kinds, timing and retention", () =>
   for (const text of ['Only your TV or host computer sends counts, never the phones',
     'matches stopped by an error', 'games that fail to load',
     'cannot reach our server (under-counted, as counts go there too)',
-    'lost connections (one per outage)', 'one of four smoothness bands',
+    'lost connections (one per outage)', 'After 600 frames, a finished match gets one of four smoothness bands',
     '17, 34 or 50 milliseconds, or slower', 'daily totals with no end date',
     'after results or when the page is hidden or closed', 'never during play',
     'no cookies, names, room codes, addresses, device details or the page you came from']) expect(counts).toContain(text);

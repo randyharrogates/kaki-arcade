@@ -13,6 +13,14 @@ it('DATA-004 RZ-021 footer links render both pages without horizontal scrolling'
       for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1000, height: 720 }, { width: 1001, height: 720 }]) {
         await page.setViewportSize(viewport);
         await page.goto('http://127.0.0.1:6732');
+        await page.locator('.landing-copy h1').waitFor();
+        // The landing uses only two families. Mono must also be ready for the lobby and round.
+        const loaded = await page.evaluate(async () => {
+          await document.fonts.ready;
+          return [...document.fonts].filter(face => face.status === 'loaded')
+            .map(face => face.family.replaceAll('"', ''));
+        });
+        expect(loaded).toEqual(expect.arrayContaining(['DM Sans', 'DM Serif Display', 'JetBrains Mono']));
         const footer = await page.locator('.legal-footer').boundingBox();
         const tvHelp = await page.getByRole('link', { name: 'Put this on your TV', exact: true }).boundingBox();
         expect(footer).not.toBeNull();
