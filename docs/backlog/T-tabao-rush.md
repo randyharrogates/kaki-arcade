@@ -75,6 +75,9 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-62 | Timber stations and recognizable stocked bins across kitchens | TR-036, TR-041, TR-042 | D-562 | — | doing |
 | T-63 | Contextual station names and small action symbols across kitchens | TR-032, TR-036 | D-562 | — | doing |
 | T-64 | Compact, readable recipe routes for every dish and team layout | TR-032, TR-036 | D-562 | — | doing |
+| T-65 | Verify stocked kitchens, facing hints and team pantry quantities in play | TR-032, TR-036, TR-042, TR-057 | D-562 | — | doing |
+| T-66 | Improve action progress and enlarge the kitchen within the TV layout | TR-030, TR-031, TR-032, TR-042 | D-563 | — | doing |
+| T-67 | Match tutorial checklist to the current ingredient and action | TR-032, TR-036 | D-562 | — | doing |
 
 ## Carried from reviews
 
