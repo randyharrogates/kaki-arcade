@@ -11,16 +11,17 @@ import { targetTile } from './target';
 
 export interface Tutorial { readonly step: number }
 export const TUTORIAL_TARGETS = [9, 11, 43, 30, 11, 42, 41, 41, 14] as const;
+export const TUTORIAL_CHECKLIST = ['Pick up and chop satay', 'Grill satay', 'Pick up and chop cucumber', 'Plate', 'Serve'] as const;
 export const TUTORIAL_STEPS = [
-  { title: 'Pick up', row: 'Pick up satay', instruction: 'Pick up satay at Satay with ✕.', control: 'cross', group: 0 },
-  { title: 'Chop', row: 'Chop', instruction: 'Put it at Chop with ✕. Hold ○ until chopped.', control: 'circle', group: 1 },
-  { title: 'Grill', row: 'Grill', instruction: 'Take it with ✕. Put it at Grill with ✕. At halfway, press ○ to turn it once.', control: 'circle', group: 2 },
-  { title: 'Cucumber', row: 'Plate', instruction: 'Leave the satay at Grill. Pick up cucumber at Cucumber with ✕.', control: 'cross', group: 3 },
-  { title: 'Chop side', row: 'Plate', instruction: 'Put cucumber at Chop with ✕. Hold ○ until chopped. Leave it there.', control: 'circle', group: 3 },
-  { title: 'Get a plate', row: 'Plate', instruction: 'Take a plate from Plates with ✕. Put it at Plate with ✕.', control: 'cross', group: 3 },
-  { title: 'Add satay', row: 'Plate', instruction: 'Take cooked satay from Grill with ✕. Add it at Plate with ✕.', control: 'cross', group: 3 },
-  { title: 'Add side', row: 'Plate', instruction: 'Take chopped cucumber from Chop with ✕. Add it at Plate with ✕.', control: 'cross', group: 3 },
-  { title: 'Serve', row: 'Serve', instruction: 'Take the full dish at Plate with ✕. Serve it at Serve with ✕.', control: 'cross', group: 4 },
+  { title: 'Pick up', group: 0, instruction: 'Pick up satay at Satay with ✕.', control: 'cross' },
+  { title: 'Chop', group: 0, instruction: 'Put it at Chop with ✕. Hold ○ until chopped.', control: 'circle' },
+  { title: 'Grill', group: 1, instruction: 'Take it with ✕. Put it at Grill with ✕. At halfway, press ○ to turn it once.', control: 'circle' },
+  { title: 'Cucumber', group: 2, instruction: 'Leave the satay at Grill. Pick up cucumber at Cucumber with ✕.', control: 'cross' },
+  { title: 'Chop side', group: 2, instruction: 'Put cucumber at Chop with ✕. Hold ○ until chopped. Leave it there.', control: 'circle' },
+  { title: 'Get a plate', group: 3, instruction: 'Take a plate from Plates with ✕. Put it at Plate with ✕.', control: 'cross' },
+  { title: 'Add satay', group: 3, instruction: 'Take cooked satay from Grill with ✕. Add it at Plate with ✕.', control: 'cross' },
+  { title: 'Add side', group: 3, instruction: 'Take chopped cucumber from Chop with ✕. Add it at Plate with ✕.', control: 'cross' },
+  { title: 'Serve', group: 4, instruction: 'Take the full dish at Plate with ✕. Serve it at Serve with ✕.', control: 'cross' },
 ] as const;
 /** Short counter, eight distinct starts, real crate, chopping board and placement rules. */
 // labelInset is display-only (host text placement), the φ step 13 px; rules never read it.
