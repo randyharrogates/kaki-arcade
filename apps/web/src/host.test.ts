@@ -738,7 +738,7 @@ it('PLAT-025 production host bundle omits the team Start observer', async () => 
   expect(result.output.filter(chunk => chunk.type === 'chunk').map(chunk => chunk.code).join('\n')).not.toContain('__kakiTeamStartReceipt');
 });
 
-it('PLAT-025 TR-052 TR-058 Wok Kaki empty settings allow four players to start versus', async () => {
+it('PLAT-025 TR-052 TR-058 four players can start Wok Kaki versus with the default hint setting', async () => {
   const f = fixture();
   let shown: SessionDisplay | null = null;
   const adapter = createSessionAdapter({
@@ -754,9 +754,11 @@ it('PLAT-025 TR-052 TR-058 Wok Kaki empty settings allow four players to start v
   for (const id of ['a', 'b', 'c', 'd']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
   for (const action of ['open', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
   await vi.waitFor(() => { expect(host.teamSetup?.settings?.loading).not.toBe(true); });
+  expect(host.teamSetup?.settings?.fields[0]).toMatchObject({ id: 'stationHints', value: false });
+  host.selectionKey('ArrowDown');
   host.selectionKey('ArrowRight');
   await vi.waitFor(() => { expect(host.teamSetup?.settings?.loading).not.toBe(true); });
-  expect(host.teamSetup).toMatchObject({ screen: 'choice', enabled: true, settings: null });
+  expect(host.teamSetup).toMatchObject({ screen: 'choice', enabled: true, settings: { fields: [{ id: 'stationHints', value: false }] } });
   host.selectionKey('ArrowDown'); f.advance(200); host.selectionKey('Enter');
   expect(host.teamSetup).toMatchObject({ screen: 'teams', teamCount: 2 });
   expect(host.teamSetup?.players.map(p => p.team).sort()).toEqual([0, 0, 1, 1]);
