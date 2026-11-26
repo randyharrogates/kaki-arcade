@@ -13,6 +13,7 @@ export interface View {
   readonly sabo?: readonly {readonly item:Item;readonly sink:number;readonly start:{readonly x:number;readonly y:number};readonly end:{readonly x:number;readonly y:number};readonly startStep:number;readonly due:number}[];
   readonly standings?: readonly {readonly team:number;readonly place:number;readonly score:number;readonly extras:{readonly rawPoints:number;readonly stars:number;readonly cooks:number}}[];
   readonly trolley?: { readonly index: number; readonly tile: number; readonly blockedSince?: number };
+  readonly stationHints?: boolean;
   readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play' | 'level-select' | 'level-back';
   readonly levelSelect?: { readonly teams?: boolean; readonly index: number; readonly leader: string; readonly best: Readonly<Record<string, number>> };

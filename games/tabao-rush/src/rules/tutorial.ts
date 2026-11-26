@@ -43,7 +43,7 @@ export function tutorialKitchen(state: TabaoState): TabaoState {
   return resetKitchen(state, TUTORIAL_LEVEL, 'tutorial');
 }
 function resetKitchen(state: TabaoState, level: Level, phase: 'tutorial' | 'play'): TabaoState {
-  return { phase, ...(state.progress ? { progress: state.progress } : {}), ...(state.selection ? { selection: state.selection } : {}), ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }), ...(state.teamSize === undefined ? {} : { teamSize: state.teamSize }), ...(phase === 'tutorial' && state.tutorial ? { tutorial: state.tutorial } : {}),
+  return { phase, ...(state.stationHints ? { stationHints: true } : {}), ...(state.progress ? { progress: state.progress } : {}), ...(state.selection ? { selection: state.selection } : {}), ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }), ...(state.teamSize === undefined ? {} : { teamSize: state.teamSize }), ...(phase === 'tutorial' && state.tutorial ? { tutorial: state.tutorial } : {}),
     picks: state.picks ?? [], pickRevision: (state.pickRevision ?? 0) + (phase === 'play' ? (state.tutorial?.step ?? 0) + 2 : 1), pickSteps: state.pickSteps ?? 0,
     ...(phase === 'play' ? initialTrolley(level, state.rng) : {}),
     rng: state.rng, level, players: state.players, inventory: inventory(), nextItemId: 0,

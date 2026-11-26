@@ -6,6 +6,7 @@ export function sameDrawing(a:View|undefined,b:View):boolean {
   if(a.versus!==b.versus||a.pantry!==b.pantry||a.gold!==b.gold||a.sabo!==b.sabo||a.standings!==b.standings)return false;
   if(a.levelSelect?.index!==b.levelSelect?.index || a.levelSelect?.leader!==b.levelSelect?.leader || a.levelSelect?.best!==b.levelSelect?.best)return false;
   if(a.trolley?.tile!==b.trolley?.tile)return false;
+  if(a.stationHints!==b.stationHints)return false;
   if(a.tutorial?.step!==b.tutorial?.step)return false;
   if(a.phase!==b.phase||a.picks!==b.picks)return false;
   if(a.tick!==b.tick||a.level!==b.level||a.timer.remaining!==b.timer.remaining||a.cooks.length!==b.cooks.length||a.items.length!==b.items.length||a.players.length!==b.players.length||a.stations.length!==b.stations.length||a.kitchens.length!==b.kitchens.length||a.orderEvents!==b.orderEvents)return false;

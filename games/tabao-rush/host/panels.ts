@@ -1,3 +1,5 @@
+import { TIMBER_LEVEL } from './station-hints';
+import { paintTicketSymbol } from './ticket-symbol';
 import { FLOOR_TAG_DEPTH, plaqueFillRect, floorTagLeader, floorTagPiece, floorTags } from './floor-tags';
 import { plaqueTypeLayout, condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
@@ -180,7 +182,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());cue.sprite.addChild(...art);stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',drawnName:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,warning:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
   // Small, pre-Ready plaque strips; their bounds are already covered by the kitchen rectangle.
   const labels=levels.flatMap(level=>level.tiles.flatMap((tile,index)=>{
-    if(!assets.levelBackgrounds?.[level.id])return [];
+    if(level.id===TIMBER_LEVEL||!assets.levelBackgrounds?.[level.id])return [];
     const name=tile.kind==='counter'&&tile.label?tile.label:index===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?(tile.ingredient==='rice'?'Rice':displayName(tile.ingredient)):'';
     if(!name)return [];
     const r=raster(STATION_WIDTH,TILE*DEPTH);sizePlaqueRaster(r,level,index,name,versusPrepared);drawPlaque(r.ctx,level,index,name,PLAQUE_Y,versusPrepared);r.texture.source.update();
@@ -326,13 +328,21 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card&&card.sprite.visible&&!card.seen&&!card.exiting){card.exiting=true;card.exitAt=tick;card.fromX=card.sprite.x;card.fromY=card.sprite.y;}}
     for(let i=0;i<stations.length;i++){
       const r=stations[i],station=view.stations[i];if(!r)continue;r.sprite.visible=!!station;if(!station){r.cue.sprite.visible=false;r.note.sprite.visible=false;continue;}
-      // The baked background has the station bodies but no names; the name plaque still draws (T-20).
+      const timber = view.level.id === TIMBER_LEVEL;
+      if (timber && (station.type === 'dish-rack' || station.type === 'return-counter')) r.sprite.visible = false;
       const rejection=station.rejection===r.rejectionRef?r.rejection:station.rejection?rejectionText(station.rejection):'';
       r.rejectionRef=station.rejection;
       if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type){
-        const name=stationLabel(view.level,station.tile);r.drawnName=name;
+        const name=stationLabel(view.level,station.tile);r.drawnName=timber?'':name;
         sizePlaqueRaster(r,view.level,station.tile,name,!!view.versus);
-        drawPlaque(r.ctx,view.level,station.tile,name,PLAQUE_Y,!!view.versus);
+        if (timber && r.sprite.visible) {
+          const size = space[34], x = (TILE-size)/2;
+          const fill = r.ctx.createLinearGradient(x,PLAQUE_Y,x,PLAQUE_Y+size);
+          fill.addColorStop(0,theme.panel.from); fill.addColorStop(1,theme.panel.to);
+          r.ctx.fillStyle=fill; r.ctx.strokeStyle=theme.panel.edge.colour; r.ctx.lineWidth=theme.panel.edge.width;
+          r.ctx.beginPath(); r.ctx.roundRect(x,PLAQUE_Y,size,size,space[8]); r.ctx.fill(); r.ctx.stroke();
+          paintTicketSymbol(r.ctx,assets,station.type,x+space[5],PLAQUE_Y+space[5],size-2*space[5]);
+        } else if (!timber) drawPlaque(r.ctx,view.level,station.tile,name,PLAQUE_Y,!!view.versus);
         r.texture.source.update();r.nameLevel=view.level;r.nameTile=station.tile;r.nameType=station.type;
       }
       const cells=filledCells(station.status,station.total?station.progress/station.total:0);
