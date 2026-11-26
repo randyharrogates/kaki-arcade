@@ -25,7 +25,7 @@ vi.mock('pixi.js', () => {
     visible = false; tint = ''; zIndex = 0;
     position = { x: 0, y: 0, set(x: number, y: number) { this.x=x; this.y=y; } };
   }
-  return { Texture, Sprite, Container: class { addChild() { /* No scene graph in this identity test. */ } } };
+  return { Rectangle: class { constructor(readonly x:number,readonly y:number,readonly width:number,readonly height:number) {} }, Texture, Sprite, Container: class { addChild() { /* No scene graph in this identity test. */ } } };
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 it('NFR-A11Y freezes authored cook frames while retaining normal loops and settling actions', () => {

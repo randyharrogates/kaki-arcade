@@ -1,5 +1,6 @@
 import { guidanceFixture } from './guidance.fixture';
 import { tutorialFixture, tutorialFixtureTick } from './tutorial.fixture';
+import { occupiedWorktop } from './occupied-worktop.fixture';
 import { itemStatePage } from './item-states.fixture';
 import { servedDishes } from './served-dishes.fixture';
 import { ConsoleScreen } from '../host';
@@ -51,6 +52,13 @@ function fixture(name:string,at=0){
   const previousLevel=state.level, same=fixtureName===name||name==='exit'||name==='done';fixtureName=name;
   running=false;
   const base=loadLevel(fixtureLevel,707,players).state;if(!base)throw new Error('Invalid fixture');state=same?{...base,level:previousLevel}:base;
+  if (name === 'occupied-worktop') {
+    const sample=occupiedWorktop(base,at);
+    state=sample.state;
+    document.documentElement.dataset.occupiedTile=String(sample.tile);
+    publish();
+    return;
+  }
   if (name === 'item-states') {
     const page = itemStatePage(base, at);
     state = page.state;
