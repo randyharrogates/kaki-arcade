@@ -14,6 +14,12 @@ The focused checks cover normal and missing kitchen art, target frames, pantry s
 
 The mounted Chromium test passed for the first shift, tutorial, later-shift hints off and on, and the shared pantry arena. All six 1920 × 1080 captures were inspected. The trolley sign sits on the front shelf, and the pantry shows a food or plate picture beside its stock on each side of the shared counter. These captures use the worktree’s previously packed scenery and tickets. See [Pasar rojak night](../../uat/evidence/T-63-timber-signs/later-on-station.png), [later hints off](../../uat/evidence/T-63-timber-signs/later-off-station.png), [shared pantry](../../uat/evidence/T-63-timber-signs/versus-station.png), [tutorial](../../uat/evidence/T-63-timber-signs/tutorial-station.png), [first-shift idle](../../uat/evidence/T-63-timber-signs/idle.png) and [first-shift target](../../uat/evidence/T-63-timber-signs/facing-chop.png).
 
+### Southern cooker depth
+
+T-62 checked all 13 authored kitchens against the counter crop bounds. A valid bake now supplies both the appliance body and its depth-sorted foreground pixels. A generated co-op kitchen continues to draw the standalone station art. The development observer uses the active camera to identify a foreground tile.
+
+The mounted Chromium test placed a cook immediately north of Arena 1’s southern rice cooker, tile 76. It checked the crop depth against every visible cook layer and confirmed that the renderer displayed zero standalone station bodies. A co-op kitchen with its bake record removed showed standalone bodies. The [1920 × 1080 capture](../../uat/evidence/T-63-timber-signs/southern-cooker.png) uses T-62’s final full-detail pack and T-63’s ticket renderer. Both mirrored cookers show one body. The 61 targeted renderer and depth cases, Chromium fixture, root and game TypeScript builds, changed-file ESLint and design lint passed.
+
 ## Requests
 
 T-62 owns the kitchen bakes and modeled ingredient stock. T-64 owns the ticket presentation. The integrator owns independent review and the combined main UAT, including Pasar rojak night and all three arenas at both TV sizes.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { counterDepth, ITEM_PRESENTATION, occludingAppliance } from './cook-drawing';
+import { counterDepth, ITEM_PRESENTATION } from './cook-drawing';
 import { projectY } from './model';
 
 describe('TR-035 floor-contact depth', () => {
@@ -10,13 +10,6 @@ describe('TR-035 floor-contact depth', () => {
       expect(counterDepth(row,height)).toBe(projectY(row,height)*10);
     }
   });
-});
-it('TR-036 preserves authored equipment on the north edge and depth for a walkable tile behind it',()=>{
-  for(const kind of ['pot','rice','grill','wok']){
-    expect(occludingAppliance(kind,false)).toBe(false);
-    expect(occludingAppliance(kind,true)).toBe(true);
-  }
-  expect(occludingAppliance('chop',true)).toBe(false);
 });
 it('TR-041/TR-042 D-453 fixes option A presentation dimensions', () => {
   expect(ITEM_PRESENTATION).toEqual({width:89,height:55,heldHeight:89});
