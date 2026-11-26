@@ -129,13 +129,13 @@ it('drives the mounted update through changing cooks, items, station progress an
   panels.update({...view,cooks:[firstCook],players:[{...firstPlayer,bot:true,seat:7,botSeat:1}]},false);
   expect(drawn.slice(beforeSeatMove)).not.toContain('Bot 7');
   // A raw progress sweep publishes only the eight changes in visible cell count.
-  const working:View['stations'][number]={...north,status:'working',fire:false,total:800,progress:0};
+  const working:View['stations'][number]={...north,type:'chop',status:'working',fire:false,total:800,progress:0};
   const sweep={...view,orderEvents:[],stations:[working]};
   const isolated=createPanels(new Container(),{frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1],1);
   isolated.update(sweep,false);const uploads=metrics.uploads,acceptanceRebuilds=isolated.glows.rebuilds;
   for(let progress=1;progress<=800;progress++){working.progress=progress;isolated.update(sweep,false);}
   expect(isolated.glows.rebuilds).toBe(acceptanceRebuilds);
-  expect(metrics.uploads-uploads).toBe(0); // Packed cells switch textures without raster uploads.
+  expect(metrics.uploads-uploads).toBe(8); // One retained ring upload per visible eighth.
   working.status='done';isolated.update({...sweep,tick:900},false);
   isolated.render(907,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBeGreaterThan(1);
   isolated.render(914,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
@@ -362,7 +362,8 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true},
   const observed=(root as unknown as {__trObserve():{stationSymbols:{operation:string}[];labels:unknown[]}}).__trObserve();
   expect(observed.labels).toEqual([]);
   expect(observed.stationSymbols.map(s=>s.operation)).toEqual(view.stations.filter(s=>s.type!=='dish-rack'&&s.type!=='return-counter').map(s=>s.type));
-  expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(true);
+  expect(view.stations.every(station=>station.status==='empty')).toBe(true);
+  expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(false);
   // Only console backdrop and tutorial fallback allocate full-board canvases.
   expect(canvases.filter(c=>c.width===1920&&c.height===1080)).toHaveLength(2);
   const boxes=(provider as unknown as ContentBounds)();

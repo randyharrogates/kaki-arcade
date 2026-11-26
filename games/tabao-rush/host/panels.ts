@@ -19,11 +19,11 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { VersusModel, teamTheme, versusProjectY, hatchPosition } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
+import { processing, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
 import { type Box, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
-import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
+import { TIMBER_WORK_RING, ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
 import { space } from '../../../packages/ui/src/scale';
 import { fontStack } from '../../../packages/ui/src/type';
 import { duration, exitDuration, bezierAt, bezier, PULSE_SCALE, POPOVER_START_SCALE } from '../../../packages/ui/src/motion-tokens';
@@ -39,6 +39,32 @@ const PLAQUE_HEIGHT=space[34];
 const entranceCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.out,i/duration.base));
 const moveCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.inOut,i/duration.base));
 const exitCurve=Array.from({length:duration.base+1},(_,i)=>bezierAt(bezier.in,i/duration.base));
+/** Paint into the station's retained texture only when the public progress changes eighths. */
+function paintWorkRing(ctx:CanvasRenderingContext2D,assets:Assets,operation:string,plaque:Box,cells:number){
+  const radius=plaque.width/2;
+  ctx.clearRect(0,0,TILE,TILE*DEPTH);
+  ctx.save();
+  ctx.translate(plaque.x+radius,radius);
+  ctx.scale(radius/23,radius/23);
+  ctx.strokeStyle=TIMBER_WORK_RING.tool;
+  ctx.lineWidth=4;
+  paintTicketSymbol(ctx,assets,operation,-12,-12,24);
+  ctx.globalCompositeOperation='source-in';
+  ctx.fillStyle=TIMBER_WORK_RING.tool;ctx.fillRect(-13,-13,26,26);
+  ctx.globalCompositeOperation='destination-over';
+  ctx.lineCap='round';ctx.lineWidth=4;
+  if(cells>0){
+    ctx.strokeStyle=cells===8?TIMBER_WORK_RING.full:TIMBER_WORK_RING.gold;
+    ctx.beginPath();ctx.arc(0,0,17,-Math.PI/2,-Math.PI/2+cells*Math.PI/4);ctx.stroke();
+  }
+  ctx.strokeStyle=TIMBER_WORK_RING.track;
+  ctx.beginPath();ctx.arc(0,0,17,0,2*Math.PI);ctx.stroke();
+  ctx.fillStyle=TIMBER_WORK_RING.face;
+  ctx.beginPath();ctx.arc(0,0,21,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle=TIMBER_WORK_RING.rim;
+  ctx.beginPath();ctx.arc(0,0,23,0,2*Math.PI);ctx.fill();
+  ctx.restore();
+}
 function raster(width:number,height:number){
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
@@ -370,26 +396,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         r.geometry=geometry ?? defaultGeometry;
         r.body=stationFrames.get(station.type);
         r.layers=r.body?.frame.metadata.stateLayers?stationLayers(r.body,station.status,station.fire):emptyLayers;
-        r.workingBadge.visible=r.layers.includes('station-cue-working');
+        r.workingBadge.visible=station.status==='working'&&!station.fire&&processing.has(station.type);
         if(r.workingBadge.visible){
-          const {ctx}=r.cue, {plaque,bar}=r.geometry;
-          ctx.clearRect(0,0,TILE,TILE*DEPTH);
-          ctx.fillStyle=theme.panel.from;
-          ctx.strokeStyle=theme.panel.edge.colour;
-          ctx.lineWidth=theme.panel.edge.width;
-          ctx.beginPath();ctx.roundRect(plaque.x+2,2,plaque.width-4,plaque.height-4,space[13]);ctx.fill();ctx.stroke();
-          if(cells<8){
-            const operation=station.type==='plating' && station.contents ? assemblyAction(station.contents)?.action ?? station.type : station.type;
-            paintTicketSymbol(ctx,assets,operation,plaque.x+space[8],space[8],plaque.width-2*space[8]);
-          }
-          const trackY=bar.y-plaque.y;
-          ctx.fillStyle=theme.panel.ink;
-          ctx.beginPath();ctx.roundRect(bar.x,trackY,bar.width,bar.height,bar.height/2);ctx.fill();
-          const inset=theme.panel.edge.width,height=bar.height-2*inset;
-          if(cells>0){
-            ctx.fillStyle=THEMES['peek-poker'].accent.fill;
-            ctx.beginPath();ctx.roundRect(bar.x+inset,trackY+inset,(bar.width-2*inset)*cells/8,height,height/2);ctx.fill();
-          }
+          const operation=station.type==='plating' && station.contents ? assemblyAction(station.contents)?.action ?? station.type : station.type;
+          paintWorkRing(r.cue.ctx,assets,operation,r.geometry.plaque,cells);
           r.cue.texture.source.update();
         }
         r.status=station.status;r.fire=station.fire;r.cells=cells;r.type=station.type;
@@ -406,7 +416,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       }
       const column=station.tile%view.level.width;
       r.sprite.position.set(projectX(column,view.level.width),projectY(Math.floor(station.tile/view.level.width),view.level.height));r.sprite.zIndex=(r.sprite.y+TILE*DEPTH/2)*10;
-      r.cue.sprite.visible=hasCue(station.type,station.total);
+      r.cue.sprite.visible=(station.fire||station.status!=='empty')&&hasCue(station.type,station.total);
       const g=r.geometry;
       stationCuePosition(cueOrigin,g,column,Math.floor(station.tile/view.level.width),view.level.width,view.level.height,r.sprite.x,r.sprite.y);
       placeCue(r.worldCue,g,cueOrigin.x,cueOrigin.y,screenBounds);
@@ -454,7 +464,6 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const smokeAnimation=assets.animations.get('tabao-rush-stations:smoke');
   const smokeFrames=(smokeAnimation?.frames ?? []).map(id=>assets.frames.get(id));
   const reducedSmoke=assets.frames.get(smokeFrames[0]?.frame.metadata.reducedMotionFrame ?? '');
-  const cellFrames=Array.from({length:8},(_,i)=>assets.frames.get(`station-progress-${String(i)}`));
   function drawStationSprite(station:typeof stations[number],packed:ReturnType<Assets['frames']['get']>,index:number){
     const sprite=station.art[index];if(!sprite)return;sprite.visible=!!packed;if(!packed)return;
     const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);
@@ -543,11 +552,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       let used=0;
       for(let li=0;li<station.layers.length;li++){
         const id=station.layers[li];if(!id)continue;
-        if(station.workingBadge.visible && ((id==='station-cue-working'&&station.cells<8)||id==='station-progress-track'))continue;
+        if(id==='station-cue-empty'||id==='station-cue-working'||id==='station-progress-track')continue;
         // reduced-motion: reduced argument from screen motion.matches selects reducedSmoke instead of timed frames.
-        const packed=id===smokeAnimation?.frames?.[0]?(reduced?reducedSmoke:smokeFrames[Math.floor(nowTick/60*smokeAnimation.fps)%smokeFrames.length]):assets.frames.get(id==='station-cue-working'&&station.cells===8?'station-cue-done':id);
+        const packed=id===smokeAnimation?.frames?.[0]?(reduced?reducedSmoke:smokeFrames[Math.floor(nowTick/60*smokeAnimation.fps)%smokeFrames.length]):assets.frames.get(id);
         drawStationSprite(station,packed,used++);
-        if(id==='station-progress-track')for(let ci=0;ci<station.cells;ci++)drawStationSprite(station,cellFrames[ci],used++);
       }
       for(let ai=used;ai<station.art.length;ai++){const sprite=station.art[ai];if(sprite)sprite.visible=false;}
       station.cue.sprite.scale.set(cuePulse(station.status==='done'?(nowTick-station.doneAt)*1000/60:-1,reduced));
