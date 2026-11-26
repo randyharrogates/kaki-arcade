@@ -20,7 +20,7 @@ class LevelPipelineTests(unittest.TestCase):
     def test_jobs_hash_only_render_inputs(self):
         source = P.ROOT/'assets/src'
         config = P.load_config(source/'pipeline.json')
-        jobs = [j for j in config['renders'] if j['script'] in ('levels.py', 'arena_props.py')]
+        jobs = [j for j in config['renders'] if j['script'] in ('levels.py', 'arena_props.py', 'timber_first_shift.py')]
         self.assertEqual(len(jobs), 17)
         for job in jobs:
             self.assertEqual(len(job['inputs']), 1)
@@ -31,7 +31,10 @@ class LevelPipelineTests(unittest.TestCase):
             changed_args = dict(job, args=job['args'] + ['--test-stamp'])
             self.assertNotEqual(before, P.render_job(changed_args, source)[3])
             self.assertNotIn('pipeline.json', job['inputs'])
-            for filename in ('levels.py', 'kalib.py', 'station_geometry.py'):
+            dependencies = ['levels.py', 'kalib.py', 'station_geometry.py']
+            if job['script'] == 'timber_first_shift.py':
+                dependencies.append('B-kitchen.blend')
+            for filename in dependencies:
                 def edited(path):
                     return path.read_bytes() + (b' ' if path.name == filename else b'')
                 self.assertNotEqual(before, P.render_job(job, source, read_bytes=edited)[3], filename)

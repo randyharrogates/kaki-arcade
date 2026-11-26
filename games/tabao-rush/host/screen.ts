@@ -403,7 +403,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root',1,undefined,true);
     for(let i=0;i<stationBodies.length;i++){
       const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
-      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type));
+      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&(!baked||occludingAppliance(station?.type,baked.set));
       if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width))*10;}
     }
     drawItems();drawSabo();

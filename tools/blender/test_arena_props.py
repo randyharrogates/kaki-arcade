@@ -57,6 +57,10 @@ class ArenaPropsTests(unittest.TestCase):
                 self.assertEqual(job['script'], 'arena_props.py')
                 for name in ('levels.py', 'station_geometry.py', 'kalib.py'):
                     self.assertIn('tools/blender/'+name, job['extraInputs'])
+            elif job['id'] == 'level-kopitiam-first-shift-terrazzo':
+                self.assertEqual(job['script'], 'timber_first_shift.py')
+                self.assertIn('design-gate/wok-kaki-kitchen-preview/B-kitchen.blend', job['extraInputs'])
+                self.assertNotIn('tools/blender/arena_props.py', job['extraInputs'])
             else:
                 self.assertEqual(job['script'], 'levels.py')
                 self.assertNotIn('tools/blender/arena_props.py', job['extraInputs'])

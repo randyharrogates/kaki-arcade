@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { counterDepth, ITEM_PRESENTATION } from './cook-drawing';
+import { counterDepth, ITEM_PRESENTATION, occludingAppliance } from './cook-drawing';
 import { projectY } from './model';
 
 describe('TR-035 floor-contact depth', () => {
@@ -10,6 +10,11 @@ describe('TR-035 floor-contact depth', () => {
       expect(counterDepth(row,height)).toBe(projectY(row,height)*10);
     }
   });
+});
+it('TR-041 keeps the Timber cooker visible and preserves other tall appliance silhouettes', () => {
+  expect(occludingAppliance('rice', 'tabao-rush-level-kopitiam-first-shift')).toBe(false);
+  expect(occludingAppliance('rice', 'tabao-rush-level-hawker-wok-line')).toBe(true);
+  expect(occludingAppliance('wok', 'tabao-rush-level-hawker-wok-line')).toBe(true);
 });
 it('TR-041/TR-042 D-453 fixes option A presentation dimensions', () => {
   expect(ITEM_PRESENTATION).toEqual({width:89,height:55,heldHeight:89});
