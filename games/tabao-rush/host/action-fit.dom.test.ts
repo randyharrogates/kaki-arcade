@@ -64,6 +64,7 @@ it('TR-031 working actions show the station pictogram and a half-filled bar in t
   const server=await createServer({configFile:false,root,server:{host:'127.0.0.1',port:0,fs:{allow:[root,realpathSync(join(root,'assets/dist'))]}},
     plugins:[{name:'observe-active-badges',enforce:'pre',transform(source:string,id:string){
       if(id.endsWith('/games/tabao-rush/host/panels.ts'))return source.replace('  return {layer,glows',observation+'  return {layer,glows');
+      return null;
     }}]});
   await server.listen();
   const browser=await chromium.launch();
