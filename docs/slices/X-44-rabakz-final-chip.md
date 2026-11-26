@@ -19,11 +19,15 @@ including centre hit tests while the clock runs. The stable podium is captured
 at both sizes in normal and reduced motion. The host enables its in-play chip
 only while the room is playing or paused.
 
-Targeted checks passed: 12 tests across the Rabakz stage and shared resize
+Targeted checks passed: 13 tests across the Rabakz stage and shared resize
 sampler, TypeScript build, ESLint on all changed source files and design lint
 (843 files). The regression exercises the baseline’s false-positive scoreboard
 and rejects an outgoing podium, wrong heading, missing podium players or
-generic shell results as final-podium evidence.
+generic shell results as final-podium evidence. Every labelled results still checks
+its stage before and after the screenshot. Final-card setup, live resize and
+stills record failures while preserving the subsequent podium checks. A
+regression advances the stage during a screenshot and confirms the harness
+records that failure and takes all four podium stills.
 
 ## Requests
 

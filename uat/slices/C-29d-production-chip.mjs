@@ -6,7 +6,7 @@ const { ROOM_SLOT } = await import('../../games/tabao-rush/host/card-layout');
 const { phaseWait, budgetStep } = await import('../../tools/uat/phase-budget');
 const { createRequestPhaseTracker, isUnexpectedRequest } = await import('../../tools/uat/request-phase');
 const { readyPhones } = await import('../../tools/uat/cook-picker');
-const { rabakzStage } = await import('../../tools/uat/rabakz-stage');
+const { rabakzStage, checkRabakzShot } = await import('../../tools/uat/rabakz-stage');
 const { sampleRoomCodeResize, roomCodeVisibility } = await import('../../tools/uat/room-code-visibility');
 const { assertClockRunning, withClockRunning } = await import('../../tools/uat/helpers');
 const { resizeViewport } = await import('../../tools/uat/viewport');
@@ -127,8 +127,9 @@ export default async function productionChip(h) {
           assert.ok(!text.includes('/play') && !text.includes(new URL(h.origin).host), `${name}: no join address text`);
         }
         if (name.startsWith('wok-kaki-')) await clearance(`${name}-${String(width)}`);
-        if (stage) assert.equal(await readStage(), stage);
-        await h.shot(`${name}-${String(width)}`);
+        const label = `${name}-${String(width)}`;
+        if (stage) await checkRabakzShot(h, label, stage, readStage);
+        else await h.shot(label);
       }
     });
   }
@@ -342,6 +343,7 @@ export default async function productionChip(h) {
               await phaseWait(h, async () => {
                 const current = await readStage();
                 if (current === stage) return true;
+                assert.notEqual(current, 'podium', `Rabakz reached the podium before capturing ${stage}`);
                 assert.notEqual(current, 'shell-results', 'Platform results replaced the Rabakz screen');
                 const skip = leader.getByRole('button', { name: 'Skip', exact: true });
                 if (await skip.isVisible() && await skip.isEnabled()) await skip.click();
@@ -355,41 +357,39 @@ export default async function productionChip(h) {
             await h.host.emulateMedia({ reducedMotion: 'no-preference' });
             await resizeViewport(h.host, { width: 1920, height: 1080 });
             await tvAction(h, leader, 'Continue');
-            await advanceTo('final-round', 4);
             await h.step('PLAT-034 Final round room code during 1920 to 1280 resize', async () => {
+              await advanceTo('final-round', 4);
               await settleChip();
               const probe = await h.host.addStyleTag({content: '.room-code-chip:not([data-outgoing]){pointer-events:auto}'});
               try {
                 for (const width of [1920, 1280]) {
-                  if (width === 1280) {
+                  if (width === 1280) await h.check('Final round code visible and uncovered through live resize', async () => {
                     const sample = await withClockRunning(h.host, () => sampleRoomCodeResize(h.host,
                       { width: 1920, height: 1080 }, { width, height: 720 }, 3, resizeViewport));
                     h.note(`Final round resize samples ${JSON.stringify(sample.attemptLog)}`, sample.attemptLog.length);
-                    await h.check('Final round code visible and uncovered through live resize', () => {
-                      assert.ok(sample.frames > 2 && sample.elapsed >= 377 && sample.passed, JSON.stringify(sample));
-                      assert.equal(sample.outcome, 'pass');
-                      assert.deepEqual(sample.failures, []);
-                    });
-                  }
-                  assert.equal(await readStage(), 'final-round');
+                    assert.ok(sample.frames > 2 && sample.elapsed >= 377 && sample.passed, JSON.stringify(sample));
+                    assert.equal(sample.outcome, 'pass');
+                    assert.deepEqual(sample.failures, []);
+                  });
                   const chip = h.host.locator('.room-code-chip:not([data-outgoing])');
                   await h.check(`Final round code readable at ${String(width)}`, async () => {
+                    assert.equal(await readStage(), 'final-round');
+                    assert.equal(await h.host.evaluate(() => innerWidth), width);
                     assert.deepEqual(await h.host.evaluate(roomCodeVisibility), { present: true, visible: true, uncovered: true, readable: true });
                     assert.equal((await chip.innerText()).replace(/\s/g, ''), h.code);
                     assert.equal(await chip.evaluate(el => getComputedStyle(el).opacity), '1');
                   });
-                  await h.shot(`rabakz-final-round-${String(width)}`);
+                  await checkRabakzShot(h, `rabakz-final-round-${String(width)}`, 'final-round', readStage);
                 }
               } finally { await probe.evaluate(el => el.parentNode?.removeChild(el)); }
-            });
+            }, 5 * 45000, { independent: true });
             await advanceTo('podium', 1);
             for (const motion of /** @type {const} */ (['no-preference', 'reduce'])) {
               await h.host.emulateMedia({ reducedMotion: motion });
               for (const width of [1920, 1280]) {
                 await resizeViewport(h.host, { width, height: width * 9 / 16 });
                 await h.host.clock.runFor(600);
-                assert.equal(await readStage(), 'podium');
-                await h.shot(`rabakz-final-podium-${motion}-${String(width)}`);
+                await checkRabakzShot(h, `rabakz-final-podium-${motion}-${String(width)}`, 'podium', readStage);
               }
             }
           }
