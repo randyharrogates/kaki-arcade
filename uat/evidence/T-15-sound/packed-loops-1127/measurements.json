@@ -1,0 +1,110 @@
+[
+  {
+    "track": "music-b-arcade",
+    "codec": "m4a",
+    "sha256": "058a8c94f91efe4b0376b1cf42f31abe2a2e58b16b20007162b5a664c310bd0c",
+    "sample_rate": 48000,
+    "decoded_frames": 1536000,
+    "declared_frames": 1536000,
+    "loop_end_seconds": 32.0,
+    "channels": [
+      {
+        "last": -0.0001309036451857537,
+        "first": -0.0022744035813957453,
+        "wrap_step": 0.0021434999362099916,
+        "nearby_max_step": 0.03692394495010376,
+        "before_20ms_rms": 0.02145822847417102,
+        "after_20ms_rms": 0.23318359106412892
+      },
+      {
+        "last": -0.00013038574252277613,
+        "first": -0.0011005244450643659,
+        "wrap_step": 0.0009701387025415897,
+        "nearby_max_step": 0.03094954788684845,
+        "before_20ms_rms": 0.021458255841400865,
+        "after_20ms_rms": 0.22175832160962192
+      }
+    ]
+  },
+  {
+    "track": "music-b-arcade",
+    "codec": "webm",
+    "sha256": "8a085ed4b4a08ad9c9da925f9d18d5c7795c42c2aae42a719dffa03afddddc8d",
+    "sample_rate": 48000,
+    "decoded_frames": 1536000,
+    "declared_frames": 1536000,
+    "loop_end_seconds": 32.0,
+    "channels": [
+      {
+        "last": -8.652144060761202e-06,
+        "first": -0.000545873714145273,
+        "wrap_step": 0.0005372215700845118,
+        "nearby_max_step": 0.03460942953824997,
+        "before_20ms_rms": 0.020721835662140402,
+        "after_20ms_rms": 0.22490928238484956
+      },
+      {
+        "last": -8.481386430503335e-06,
+        "first": -0.0007018293836154044,
+        "wrap_step": 0.000693347997184901,
+        "nearby_max_step": 0.02997545152902603,
+        "before_20ms_rms": 0.020723479065256352,
+        "after_20ms_rms": 0.22007099446051862
+      }
+    ]
+  },
+  {
+    "track": "music-c-gamelan",
+    "codec": "m4a",
+    "sha256": "e424de2c4165ff962bc0eb254ff2200786714406e6b41c0b4c15d78a130b143d",
+    "sample_rate": 48000,
+    "decoded_frames": 1843200,
+    "declared_frames": 1843200,
+    "loop_end_seconds": 38.4,
+    "channels": [
+      {
+        "last": -0.03259650990366936,
+        "first": -0.03384881839156151,
+        "wrap_step": 0.0012523084878921509,
+        "nearby_max_step": 0.03853151202201843,
+        "before_20ms_rms": 0.0499407858481338,
+        "after_20ms_rms": 0.3259808578510625
+      },
+      {
+        "last": -0.028695765882730484,
+        "first": -0.018429089337587357,
+        "wrap_step": 0.010266676545143127,
+        "nearby_max_step": 0.036515012383461,
+        "before_20ms_rms": 0.036617006072302796,
+        "after_20ms_rms": 0.2820009182001717
+      }
+    ]
+  },
+  {
+    "track": "music-c-gamelan",
+    "codec": "webm",
+    "sha256": "9a3563f2fba0ffab01c756baceaf5fbe511c135aa91891f3707990afefd3404b",
+    "sample_rate": 48000,
+    "decoded_frames": 1843200,
+    "declared_frames": 1843200,
+    "loop_end_seconds": 38.4,
+    "channels": [
+      {
+        "last": -0.04471369832754135,
+        "first": -0.04035402834415436,
+        "wrap_step": 0.004359669983386993,
+        "nearby_max_step": 0.04974367097020149,
+        "before_20ms_rms": 0.05086635626278068,
+        "after_20ms_rms": 0.3239408139172953
+      },
+      {
+        "last": -0.031142180785536766,
+        "first": -0.03218255192041397,
+        "wrap_step": 0.001040371134877205,
+        "nearby_max_step": 0.048782944679260254,
+        "before_20ms_rms": 0.036077128083324236,
+        "after_20ms_rms": 0.2804131927188415
+      }
+    ]
+  }
+]
