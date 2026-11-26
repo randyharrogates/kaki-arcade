@@ -1,3 +1,5 @@
+import { assemblyAction } from '../src/rules/recipes';
+import { paintTicketSymbol } from './ticket-symbol';
 import { matchingBake } from './bake';
 import { stationName } from './station-hints';
 import { paintStationSymbol } from './station-symbol';
@@ -205,7 +207,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const hud=Array.from({length:3},(_,i)=>{const box=tvHudPlacement(versusPrepared,i,{x:0,y:0,width:0,height:0,visible:true}),w=box.width,h=box.height;const region=raster(w,h);hudLayer.addChild(region.sprite);region.sprite.pivot.set(w/2,h/2);region.sprite.position.set(box.x+w/2,box.y+h/2);return {...region,drawnWidth:0,drawnBox:{x:0,y:0,width:0,height:0,visible:true}};});
   const cards=Array.from({length:12},()=>{const region=raster(cardWidth,cardHeight);const group=new Container();const icon=new Sprite();const steps=Array.from({length:1},()=>new Sprite());group.addChild(region.sprite,icon,...steps);layer.addChild(group);group.visible=false;return {...region,sprite:group,icon,steps,id:-1,kitchen:'',dish:'',patience:-1,warning:false,urgency:-1,seen:false,exiting:false,arrival:0,fromX:0,fromY:0,toX:0,toY:0,moved:0,exitAt:0,hatchX:0,hatchY:0};});
   if(!versusPrepared)layer.addChild(hudLayer);
-  const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());cue.sprite.addChild(...art);stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,warning:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
+  const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());cue.sprite.addChild(cueRaster.sprite,...art);cueRaster.sprite.visible=false;stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,workingBadge:cueRaster.sprite,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,warning:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
   // Small, pre-Ready plaque strips; their bounds are already covered by the kitchen rectangle.
   const labels=levels.flatMap(level=>level.tiles.flatMap((_,index)=>{
     const extinguisher=index===level.extinguisherTile;
@@ -280,7 +282,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let eventIndex=0;eventIndex<view.orderEvents.length;eventIndex++){const event=view.orderEvents[eventIndex];if(event?.type==='served')servedAt=event.step;}
     if(hudSeconds!==vm.seconds){const r=hud[0];if(r){const value=`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`;fitHud(0);paper(r.ctx,r.texture.frame.width,versusPrepared?55:89);if(!versusPrepared)text(r.ctx,'Time',13,space[34]-space[5],HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,value,13,(versusPrepared?55:89)-13,versusPrepared?34:HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudSeconds=vm.seconds;}
     if(hudScore!==vm.score){const r=hud[1];if(r){fitHud(1);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Score',13,space[34]-space[5],HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,String(vm.score),13,89-13,HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudScore=vm.score;}
-    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Stars',13,space[34]-space[5],HUD_LABEL_SIZE,r.texture.frame.width-26);for(let star=0;star<3;star++){r.ctx.globalAlpha=star<vm.stars?1:0.3;text(r.ctx,'★',13+star*55,89-13,HUD_VALUE_SIZE,55,true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
+    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,r.drawnBox.height);for(let star=0;star<3;star++){r.ctx.globalAlpha=star<vm.stars?1:0.3;text(r.ctx,'★',space[13]+star*space[55],space[55]-space[8],HUD_VALUE_SIZE,space[55],true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
     for(let i=0;i<cards.length;i++){const card=cards[i];if(card)card.seen=false;}
     for(let ki=0;ki<overflows.length;ki++){
       const overflow=overflows[ki];if(!overflow)continue;
@@ -368,6 +370,28 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         r.geometry=geometry ?? defaultGeometry;
         r.body=stationFrames.get(station.type);
         r.layers=r.body?.frame.metadata.stateLayers?stationLayers(r.body,station.status,station.fire):emptyLayers;
+        r.workingBadge.visible=r.layers.includes('station-cue-working');
+        if(r.workingBadge.visible){
+          const {ctx}=r.cue, {plaque,bar}=r.geometry;
+          ctx.clearRect(0,0,TILE,TILE*DEPTH);
+          ctx.fillStyle=theme.panel.from;
+          ctx.strokeStyle=theme.panel.edge.colour;
+          ctx.lineWidth=theme.panel.edge.width;
+          ctx.beginPath();ctx.roundRect(plaque.x+2,2,plaque.width-4,plaque.height-4,space[13]);ctx.fill();ctx.stroke();
+          if(cells<8){
+            const operation=station.type==='plating' && station.contents ? assemblyAction(station.contents)?.action ?? station.type : station.type;
+            paintTicketSymbol(ctx,assets,operation,plaque.x+space[8],space[8],plaque.width-2*space[8]);
+          }
+          const trackY=bar.y-plaque.y;
+          ctx.fillStyle=theme.panel.ink;
+          ctx.beginPath();ctx.roundRect(bar.x,trackY,bar.width,bar.height,bar.height/2);ctx.fill();
+          const inset=theme.panel.edge.width,height=bar.height-2*inset;
+          if(cells>0){
+            ctx.fillStyle=THEMES['peek-poker'].accent.fill;
+            ctx.beginPath();ctx.roundRect(bar.x+inset,trackY+inset,(bar.width-2*inset)*cells/8,height,height/2);ctx.fill();
+          }
+          r.cue.texture.source.update();
+        }
         r.status=station.status;r.fire=station.fire;r.cells=cells;r.type=station.type;
       }
       if(r.rejection!==rejection){
@@ -519,6 +543,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       let used=0;
       for(let li=0;li<station.layers.length;li++){
         const id=station.layers[li];if(!id)continue;
+        if(station.workingBadge.visible && ((id==='station-cue-working'&&station.cells<8)||id==='station-progress-track'))continue;
         // reduced-motion: reduced argument from screen motion.matches selects reducedSmoke instead of timed frames.
         const packed=id===smokeAnimation?.frames?.[0]?(reduced?reducedSmoke:smokeFrames[Math.floor(nowTick/60*smokeAnimation.fps)%smokeFrames.length]):assets.frames.get(id==='station-cue-working'&&station.cells===8?'station-cue-done':id);
         drawStationSprite(station,packed,used++);

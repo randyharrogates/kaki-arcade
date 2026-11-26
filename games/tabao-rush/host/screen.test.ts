@@ -202,6 +202,8 @@ function scanHotPath(planted?:string){
     // Versus rasters upload only when their displayed values change.
     'versus.visible&&row.dirty','versus.visible&&i<versus.count&&piece.dirty','gold&&(goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1))',
     'card.patience!==patience||card.urgency!==urgency',
+    // Station badge repaints only on a visible state or eighth-step change.
+    'levelChanged||r.type!==station.type||r.status!==station.status||r.fire!==station.fire||r.cells!==cells',
     // Guard covers held identities, station contents/fire/done, level, cook count and order IDs.
     'acceptanceChanged',
     'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type',
@@ -890,14 +892,14 @@ it.each([false,true])('NFR-A11Y TR-032 HUD keeps main’s 55px values and star i
   const panels=createPanels(new Container(),{frames:new Map(),animations:new Map()} as unknown as Assets,0,[],versus);
   const active:View={...view,stations:[],cooks:[],tick:100,kitchens:view.kitchens.map(k=>({...k,score:9999,stars:2,orders:[]})),...(view.standings?{standings:view.standings.map(row=>({...row,score:9999}))}:{}),gold:versus?{dish:'chicken-rice',nextAt:1000}:null};
   drawn.length=0;panels.update(active,true);
-  const labels=versus?[]:['Time','Score','Stars'];
+  const labels=versus?[]:['Time','Score'];
   for(const value of labels){const label=drawn.find(d=>d.value===value);expect(label?.font).toMatch(/(?:^| )34px /);expect(label?.y).toBe(29);}
   expect(drawn.some(d=>d.value.includes(':')&&d.font.startsWith(versus?'34px':'55px'))).toBe(true);
   expect(drawn.filter(d=>d.value==='9999'&&d.font.startsWith(versus?'34px':'55px'))).toHaveLength(versus?2:1);
   if(!versus)expect(drawn.filter(d=>d.value==='★'&&d.font.startsWith('55px'))).toHaveLength(3);
-  for(const panel of panels.hud.filter(p=>p.sprite.visible))expect(panel.drawnBox.height).toBe(versus?55:89);
+  for(const panel of panels.hud.filter(p=>p.sprite.visible))expect(panel.drawnBox.height).toBe(versus||panel===panels.hud[2]?55:89);
   if(versus)for(const panel of panels.teamPanels){expect(panel.canvas.width).toBe(377);expect(panel.canvas.height).toBe(55);}
-  for(const value of drawn.filter(entry=>(entry.value.includes(':')||entry.value==='9999'||entry.value==='★')&&entry.font.startsWith(versus?'34px':'55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(versus?42:76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?191:value.value==='9999'?(versus?377:177):185)-13);}
+  for(const value of drawn.filter(entry=>(entry.value.includes(':')||entry.value==='9999'||entry.value==='★')&&entry.font.startsWith(versus?'34px':'55px'))){expect(value.value).not.toBe('');expect(value.x).toBeGreaterThanOrEqual(13);expect(value.y).toBe(versus?42:value.value==='★'?47:76);expect(value.x+value.width).toBeLessThanOrEqual((value.value==='★'?191:value.value==='9999'?(versus?377:177):185)-13);}
   drawn.length=0;panels.update(active,true);expect(drawn).toEqual([]);
   for(const seconds of [208,599]){
     drawn.length=0;panels.update({...active,timer:{...active.timer,remaining:seconds*60}},true);
@@ -1078,7 +1080,7 @@ it('TR-030 publishes the rendered stage scale with world-space done plaque bound
   const sprite=stage.children.flatMap(c=>c.children).find(c=>(c as Pixi.Sprite).texture===packed.texture&&c.visible);
   if(!sprite)throw new Error('Missing done plaque');
   const fit=kitchenFit(view.level.width,view.level.height);
-  expect(fit.scale).toBeCloseTo(45.43740991240725/48,6);
+  expect(fit.scale).toBeCloseTo(1810/(view.level.width*120+42),6);
   // The Node Pixi stub omits ancestor transforms: provide world bounds explicitly.
   vi.spyOn(sprite,'getBounds').mockReturnValue({x:100,y:100,width:48*fit.scale,height:40*fit.scale} as ReturnType<typeof sprite.getBounds>);
   let plaque=root.__trDonePlaque();

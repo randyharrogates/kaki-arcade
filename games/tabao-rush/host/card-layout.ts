@@ -1,6 +1,8 @@
 import { space, tv } from '../../../packages/ui/src/scale';
 /** TR-032: shared card, room and feedback geometry at the 1080p board. */
-const rowHeight=3*space[89]+2*space[5];
+const clockHeight=space[89];
+const starsHeight=space[55];
+const rowHeight=clockHeight+starsHeight+space[89]+2*space[5];
 const compactHeight=2*space[55]+space[55]+space[34];
 const centreWidth=space[233]+space[55]+space[13];
 const versusWidth=Math.floor((tv.width-2*space[55]-centreWidth-2*space[21]-2*(space[55]+space[8]))/2);
@@ -20,8 +22,8 @@ const coopStarsX = cardPosition(false, 0, cardLayout().count);
 const coopStarsWidth = 2 * space[13] + 3 * space[55];
 const noticeX = coopStarsX + coopStarsWidth + space[21];
 export const coopNoticeSlot = {
-  x: noticeX, y: cardLayout().y + space[89] + space[5],
-  width: tv.width - space[55] - noticeX, height: space[89],
+  x: noticeX, y: cardLayout().y + clockHeight + space[5],
+  width: tv.width - space[55] - noticeX, height: starsHeight,
 };
 export function scorePopPlacement(versus:boolean,team:number) {
  const teamBox=teamHudPlacement(0),clock=tvHudPlacement(true,0,{x:0,y:0,width:0,height:0,visible:true});
@@ -44,8 +46,8 @@ export function tvHudPlacement(versus: boolean, index: number, out: {x:number;y:
   const chip = coopHud[index] ?? coopHud[0];
   out.visible = !versus || index === 0;
   out.x = versus ? Math.round((tv.width - clockWidth) / 2) : chip.x;
-  out.y = versus ? space[55] : HUD_COLUMN.y + (index === 2 ? space[89] + space[5] : 0);
+  out.y = versus ? space[55] : HUD_COLUMN.y + (index === 2 ? clockHeight + space[5] : 0);
   out.width = versus ? clockWidth : chip.width;
-  out.height = versus ? space[55] : space[89];
+  out.height = versus ? space[55] : index === 2 ? starsHeight : clockHeight;
   return out;
 }

@@ -53,9 +53,8 @@ export function kitchenDrawnBounds(width: number, height: number, versus = false
 export function kitchenFit(width: number, height: number, versus = false) {
   const source = kitchenDrawnBounds(width, height, versus);
   const top=space[55]+space[5]+(versus?space[55]:0), bottom=cardLayout(versus).y-space[5];
-  const scale=Math.min(1,(1920-2*space[55])/source.width,(bottom-top)/source.height);
-  // HUD uses the card row; it never changes the kitchen fit.
-  const left=(1920-source.width*scale)/2;
+  const scale=Math.min((tv.width-2*tv.safeMargin)/source.width,(bottom-top)/source.height);
+  const left=(tv.width-source.width*scale)/2;
   const x=left-source.x*scale, y=bottom-(source.y+source.height)*scale;
   return {scale,x,y,bounds:{x:source.x*scale+x,y:source.y*scale+y,width:source.width*scale,height:source.height*scale}};
 }
