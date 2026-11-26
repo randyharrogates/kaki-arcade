@@ -3,7 +3,7 @@ import { condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 import { createTargetHighlights } from './target-highlight';
-import { cardLayout, cardPosition, scorePopPlacement, roomSlot } from './card-layout';
+import { cardLayout, cardPosition, scorePopPlacement, coopNoticeSlot, roomSlot } from './card-layout';
 import { kitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
 import { stationLabel } from '../src/rules/route';
 import { createStationGlows } from './station-glow';
@@ -14,7 +14,7 @@ import { VersusModel, teamTheme, versusProjectY, hatchPosition } from './versus-
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { paintOrderRoute, fittedText, goldDishTitle, stationPlaqueText, plaqueNameLayout, pantryStockLayout, displayName, rejectionText } from './text';
-import { cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
+import { type Box, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse, intersects } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
@@ -193,7 +193,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const obstacles=Array.from({length:cueOffset+2*stationCount},()=>({x:-10000,y:-10000,width:0,height:0}));
   const markerObstacles=Array.from({length:stationCount+8},()=>({x:0,y:0,width:0,height:0}));
   const screenBounds={x:5,y:5,width:1910,height:1070};
-  const feedbackReservations=[...panelContentReservations(versusPrepared,true),roomSlot(versusPrepared),...Array.from({length:versusPrepared?2:1},(_,team)=>scorePopPlacement(versusPrepared,team))];
+  const popSlots: readonly [Box, Box] = versusPrepared ? [scorePopPlacement(true,0), scorePopPlacement(true,1)] : [scorePopPlacement(false,0), coopNoticeSlot];
+  const feedbackReservations=[...panelContentReservations(versusPrepared,true),roomSlot(versusPrepared),...popSlots];
   const feedbackObstacles=feedbackReservations.map(box=>({...box}));
   obstacles.push(...feedbackObstacles);
   let currentHeldTops:readonly number[]|undefined;
@@ -235,9 +236,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     updateVersus(view);
     if(level!==view.level){level=view.level;bounds=levelBox(level.width,level.height);bounds.y=projectY(0,level.height);let serving=0;for(let i=0;i<level.tiles.length;i++){const tile=level.tiles[i];if(tile?.kind==='station'&&tile.stationType==='serving'){serving=i;break;}}triggerX=projectX(serving%level.width+0.5,level.width);triggerY=projectY(Math.floor(serving/level.width)+0.5,level.height);}
     for(let eventIndex=0;eventIndex<view.orderEvents.length;eventIndex++){const event=view.orderEvents[eventIndex];if(event?.type==='served')servedAt=event.step;}
-    if(hudSeconds!==vm.seconds){const r=hud[0];if(r){const value=`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`;fitHud(0);paper(r.ctx,r.texture.frame.width,versusPrepared?55:89);if(!versusPrepared)text(r.ctx,'Time',13,34,HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,value,13,(versusPrepared?55:89)-13,versusPrepared?34:HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudSeconds=vm.seconds;}
-    if(hudScore!==vm.score){const r=hud[1];if(r){fitHud(1);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Score',13,34,HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,String(vm.score),13,89-13,HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudScore=vm.score;}
-    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Stars',13,34,HUD_LABEL_SIZE,r.texture.frame.width-26);for(let star=0;star<3;star++){r.ctx.globalAlpha=star<vm.stars?1:0.3;text(r.ctx,'★',13+star*55,89-13,HUD_VALUE_SIZE,55,true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
+    if(hudSeconds!==vm.seconds){const r=hud[0];if(r){const value=`${String(Math.floor(vm.seconds/60))}:${String(vm.seconds%60).padStart(2,'0')}`;fitHud(0);paper(r.ctx,r.texture.frame.width,versusPrepared?55:89);if(!versusPrepared)text(r.ctx,'Time',13,space[34]-space[5],HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,value,13,(versusPrepared?55:89)-13,versusPrepared?34:HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudSeconds=vm.seconds;}
+    if(hudScore!==vm.score){const r=hud[1];if(r){fitHud(1);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Score',13,space[34]-space[5],HUD_LABEL_SIZE,r.texture.frame.width-26);text(r.ctx,String(vm.score),13,89-13,HUD_VALUE_SIZE,r.texture.frame.width-26,true);r.texture.source.update();}hudScore=vm.score;}
+    if(hudStars!==vm.stars){const r=hud[2];if(r){fitHud(2);paper(r.ctx,r.texture.frame.width,89);text(r.ctx,'Stars',13,space[34]-space[5],HUD_LABEL_SIZE,r.texture.frame.width-26);for(let star=0;star<3;star++){r.ctx.globalAlpha=star<vm.stars?1:0.3;text(r.ctx,'★',13+star*55,89-13,HUD_VALUE_SIZE,55,true);}r.ctx.globalAlpha=1;r.texture.source.update();}hudStars=vm.stars;}
     for(let i=0;i<cards.length;i++){const card=cards[i];if(card)card.seen=false;}
     for(let ki=0;ki<overflows.length;ki++){
       const overflow=overflows[ki];if(!overflow)continue;
@@ -295,11 +296,12 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       if(view.versus)for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.kitchen===event.kitchen){if(pop.step>event.step||(pop.step===event.step&&pop.order>order))known=true;else pop.sprite.visible=false;}}
       if(known)continue;
       for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(!pop||pop.sprite.visible)continue;
-        const slot=scorePopPlacement(!!view.versus,event.kitchen===versus.teams[1]?.kitchen?1:0);
+        const secondSlot = view.versus ? event.kitchen === versus.teams[1]?.kitchen : event.type === 'lunch-rush';
+        const slot = popSlots[secondSlot ? 1 : 0];
         pop.step=event.step;pop.kitchen=event.kitchen;pop.order=order;pop.x=slot.x;pop.y=slot.y;
         pop.ctx.clearRect(0,0,377,89);pop.ctx.fillStyle=theme.panel.ink;pop.ctx.textAlign='left';
         setHudWidth(pop.texture,slot.width);pop.texture.frame.height=slot.height-space[13];pop.texture.orig.height=slot.height-space[13];pop.texture.update();
-        if(event.type==='lunch-rush')fittedText(pop.ctx,trolleyWarning?'Trolley coming':'Lunch rush!',0,29,34,slot.width,false,34,2);else {fittedText(pop.ctx,versus.scorePopText(event.kitchen,event.points),0,29,34,slot.width,false,34,1);if(event.tip&&!view.versus)fittedText(pop.ctx,`Tip +${String(event.tip)}`,0,63,34,slot.width,false,34,1);}
+        if(event.type==='lunch-rush')fittedText(pop.ctx,trolleyWarning?'Trolley coming':'Lunch rush!',0,29,34,slot.width,false,34,1);else {fittedText(pop.ctx,versus.scorePopText(event.kitchen,event.points),0,29,34,slot.width,false,34,1);if(event.tip&&!view.versus)fittedText(pop.ctx,`Tip +${String(event.tip)}`,0,63,34,slot.width,false,34,1);}
         pop.texture.source.update();pop.sprite.visible=true;if(event.type==='lunch-rush')rushShownStep=rush ?? -1;break;
       }
     }
@@ -410,8 +412,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         }
         for(let oi=0;oi<cookOffset;oi++){const box=obstacles[oi];if(box){screenBoxToStage(box,fit);}}
         for(let i=0;i<feedbackObstacles.length;i++){const box=feedbackObstacles[i],source=feedbackReservations[i];if(box&&source){Object.assign(box,source);
-          const team=i-(feedbackReservations.length-(versusPrepared?2:1));
-          if(team>=0)for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.sprite.visible&&(!versusPrepared||pop.kitchen===versus.teams[team]?.kitchen)){box.x=pop.sprite.x;box.y=pop.sprite.y;box.width=pop.texture.frame.width;box.height=pop.texture.frame.height;}}
+          const popSlot = i >= feedbackReservations.length - popSlots.length;
+          if(popSlot)for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.sprite.visible&&pop.x===source.x){box.x=pop.sprite.x;box.y=pop.sprite.y;box.width=pop.texture.frame.width;box.height=pop.texture.frame.height;}}
           screenBoxToStage(box,fit);}}
         rejectionBox(r.noteBox,bounds,r.tile,view.level.width,view.level.height,r.noteWidth,r.noteHeight,obstacles);
         r.note.sprite.position.set(r.noteBox.x,r.noteBox.y);r.notePending=false;

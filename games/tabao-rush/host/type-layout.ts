@@ -22,7 +22,12 @@ export function plaqueTypeLayout(fit: number) {
 }
 export function horizontalTextScale(measured: number, width: number): number {
   const scale=measured > width ? Math.max(TV_TEXT_MIN_WIDTH, width / measured) : 1;
-  return scale>TV_TEXT_MIN_WIDTH && measured*scale>width ? Math.max(TV_TEXT_MIN_WIDTH,scale-Number.EPSILON) : scale;
+  // The canvas transformation matrix stores the horizontal scale as a float32.
+  // Between the width floor (0.8) and 1, its adjacent values are 2^-24 apart.
+  const paintedScale = Math.fround(scale);
+  return paintedScale * measured > width
+    ? Math.max(TV_TEXT_MIN_WIDTH, paintedScale - 2 ** -24)
+    : scale;
 }
 /** Full-height ink; words still too wide at 0.8 deliberately remain oversized. */
 export function condensedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,width:number) {

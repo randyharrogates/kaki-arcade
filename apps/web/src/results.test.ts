@@ -286,9 +286,12 @@ it.each([
     const phrases = nodes(scoreNode).filter(node => node.props.class === 'coop-score-phrase');
     expect(phrases.map(node => node.props.children)).toEqual(['1,240 points', [String(stars), ' of 3 stars']]);
     const fragment = scoreNode?.props.children as VNode;
-    expect((fragment.props as { children: unknown[] }).children[1]).toBe(' · ');
+    expect((fragment.props as { children: unknown[] }).children[1]).toBe(' ');
+    const starsGroup = nodes(scoreNode).find(node => node.props.class === 'coop-score-stars');
+    expect(nodes(starsGroup).find(node => node.props.class === 'coop-score-separator')?.props.children).toBe('· ');
+    expect(nodes(starsGroup)).toContain(phrases[1]);
     const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
-    expect(css).toContain('.winner-score .coop-score-phrase { white-space: nowrap; }');
+    expect(css).toContain('.winner-score .coop-score-phrase, .winner-score .coop-score-stars { white-space: nowrap; }');
   } else expect(scoreNode?.props.children).toBe('1,240 points');
   expect(nodes(summary).find(node => node.props.class === 'winner-badges')?.props).toMatchObject({ 'aria-label': 'Cooks' });
   const rows = nodes(tree).filter(node => node.type === 'li');

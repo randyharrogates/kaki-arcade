@@ -91,7 +91,7 @@ it('places the actual top HUD inside the safe margin and hides co-op-only parts 
   for(const i of [1,2])expect(tvHudPlacement(true,i,box).visible).toBe(false);
   for(const i of [0,1,2]){
     tvHudPlacement(false,i,box);
-    expect(box).toEqual({x:i===1?1680:1482,y:i===2?842:748,width:i===2?233:185,height:89,visible:true});
+    expect(box).toEqual({x:[1482,1688,1414][i],y:i===2?842:748,width:[185,177,191][i],height:89,visible:true});
   }
   const v=view(),left=hatchPosition(v,v.kitchens[0]?.id ?? '',{x:0,y:0}),right=hatchPosition(v,v.kitchens[1]?.id ?? '',{x:0,y:0});
   expect(left.x).toBeLessThan(960);expect(right.x).toBeGreaterThan(960);expect(left.y).toBe(right.y);

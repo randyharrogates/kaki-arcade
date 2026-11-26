@@ -1,0 +1,293 @@
+<!doctype html><html lang="en" data-theme="console"><meta charset="utf-8"><title>Wok Kaki · T-52 layout options</title><style>/*
+ * Kaki Arcade design tokens. GENERATED: do not edit.
+ * Source: packages/ui/src/*.ts (docs/DESIGN.md section 4). Rebuild with
+ *   node packages/ui/scripts/build.mjs
+ *
+ * Use: put data-theme="console|rabakz|peek-poker|tabao-rush" on the screen's root element
+ * and read the --ka-* properties. With no data-theme the console theme applies.
+ */
+
+:root {
+  --ka-target-ring: #E0A63A;
+  --ka-target-ring-edge: #2B2118;
+  --ka-target-ring-edge-width: 3px;
+  --ka-card-perspective: 610px;
+  --ka-final-hint-band: 89px;
+  --ka-space-0: 0;
+  --ka-space-5: 5px;
+  --ka-space-8: 8px;
+  --ka-space-13: 13px;
+  --ka-space-21: 21px;
+  --ka-space-34: 34px;
+  --ka-space-55: 55px;
+  --ka-space-89: 89px;
+  --ka-space-144: 144px;
+  --ka-space-233: 233px;
+  --ka-space-377: 377px;
+  --ka-radius-none: 0;
+  --ka-radius-hairline: 3px;
+  --ka-radius-small: 5px;
+  --ka-radius-medium: 8px;
+  --ka-radius-corner: 13px;
+  --ka-radius-large: 21px;
+  --ka-radius-pill: 9999px;
+  --ka-opacity-ghost: 0.08;
+  --ka-opacity-dimmed: 0.38;
+  --ka-opacity-taken: 0.3;
+  --ka-phi: 1.618;
+  --ka-golden-columns: 1.618fr 1fr;
+  --ka-golden-columns-reversed: 1fr 1.618fr;
+  --ka-golden-aspect: 1.618 / 1;
+  --ka-tv-width: 1920px;
+  --ka-tv-height: 1080px;
+  --ka-tv-safe-margin: 55px;
+  --ka-phone-width: 844px;
+  --ka-phone-height: 390px;
+  --ka-font-display: "DM Serif Display", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+  --ka-font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ka-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --ka-weight-regular: 400;
+  --ka-weight-medium: 500;
+  --ka-weight-bold: 700;
+  --ka-line-display: 1;
+  --ka-line-body: 1.3;
+  --ka-type-21: 21px;
+  --ka-type-34: 34px;
+  --ka-type-55: 55px;
+  --ka-type-89: 89px;
+  --ka-type-144: 144px;
+  --ka-type-233: 233px;
+  --ka-phone-type-13: 13px;
+  --ka-phone-type-21: 21px;
+  --ka-phone-type-34: 34px;
+  --ka-phone-type-55: 55px;
+  --ka-phone-type-89: 89px;
+  --ka-on-colour: #FFFFFF;
+  --ka-disabled-fill: #B8B8B8;
+  --ka-disabled-ink: #3F3F3F;
+  --ka-disabled-border: #E0E0E0;
+  --ka-disabled-panel-treatment: linear-gradient(165deg, #B8B8B8, #ADADAD);
+  --ka-disabled-card-back-treatment: repeating-linear-gradient(45deg, #C3C3C3 0 5px, transparent 5px 13px);
+  --ka-seat-numeral: #2B2118;
+  --ka-pause-scrim-colour: #2B2118;
+  --ka-pause-scrim-opacity: 0.3;
+  --ka-team-text-weight: 700;
+  --ka-seat-1: #D9483B;
+  --ka-seat-2: #2F7FD6;
+  --ka-seat-3: #F2B21B;
+  --ka-seat-4: #39A85B;
+  --ka-seat-5: #8E5BD0;
+  --ka-seat-6: #F07C2A;
+  --ka-seat-7: #22A6A6;
+  --ka-seat-8: #D95C9A;
+  --ka-team-red: #D9483B;
+  --ka-team-blue: #2F7FD6;
+  --ka-shape-cross: #D9483B;
+  --ka-shape-circle: #2F7FD6;
+  --ka-shape-square: #B87D0C;
+  --ka-shape-triangle: #2E9A5B;
+  --ka-button-face-floor: 110px;
+  --ka-button-face: max(110px, min(calc(max(100vw, 100vh) * 110 / 844), calc(min(100vw, 100vh) * 110 / 390)));
+  --ka-button-in-play-width-floor: 89px;
+  --ka-button-in-play-width: max(89px, min(calc(max(100vw, 100vh) * 89 / 844), calc(min(100vw, 100vh) * 89 / 390)));
+  --ka-button-in-play-height-floor: 68px;
+  --ka-button-in-play-height: max(68px, min(calc(max(100vw, 100vh) * 68 / 844), calc(min(100vw, 100vh) * 68 / 390)));
+  --ka-button-minimum-floor: 55px;
+  --ka-button-minimum: max(55px, min(calc(max(100vw, 100vh) * 55 / 844), calc(min(100vw, 100vh) * 55 / 390)));
+  --ka-duration-fast: 144ms;
+  --ka-duration-base: 233ms;
+  --ka-duration-slow: 377ms;
+  --ka-duration-fast-exit: 115ms;
+  --ka-duration-base-exit: 186ms;
+  --ka-duration-slow-exit: 302ms;
+  --ka-duration-arc: 610ms;
+  --ka-duration-count-up: 987ms;
+  --ka-exit-factor: 0.8;
+  --ka-ease-out: cubic-bezier(.16,1,.3,1);
+  --ka-ease-in-out: cubic-bezier(.65,0,.35,1);
+  --ka-ease-in: cubic-bezier(.6,0,1,1);
+  --ka-stagger: 30ms;
+  --ka-press-scale: 0.97;
+  --ka-popover-start-scale: 0.95;
+  --ka-knob-stretch: 0.12;
+  --ka-enter-distance: 13px;
+  --ka-pulse-scale: 1.05;
+  --ka-card-back: #B5371F;
+  --ka-card-back-treatment: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.16) 0 5px, transparent 5px 13px);
+  --ka-card-back-border: #FFFFFF;
+  --ka-card-face-treatment: linear-gradient(170deg, #FFFFFF, #F3EEE3);
+  --ka-suit-spades: #22201B;
+  --ka-suit-hearts: #D9483B;
+  --ka-suit-diamonds: #2F7FD6;
+  --ka-suit-clubs: #2E9A5B;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --ka-button-face: max(110px, min(calc(max(100vw, 100svh) * 110 / 844), calc(min(100vw, 100svh) * 110 / 390)));
+    --ka-button-in-play-width: max(89px, min(calc(max(100vw, 100svh) * 89 / 844), calc(min(100vw, 100svh) * 89 / 390)));
+    --ka-button-in-play-height: max(68px, min(calc(max(100vw, 100svh) * 68 / 844), calc(min(100vw, 100svh) * 68 / 390)));
+    --ka-button-minimum: max(55px, min(calc(max(100vw, 100svh) * 55 / 844), calc(min(100vw, 100svh) * 55 / 390)));
+  }
+}
+
+/* Marble table */
+:root,
+[data-theme="console"] {
+  --ka-bg: #EFEAE2;
+  --ka-bg-treatment: radial-gradient(circle at 20% 30%, #D6CBBB 0 6px, transparent 6.5px), radial-gradient(circle at 72% 62%, #C7B6A2 0 4px, transparent 4.5px), radial-gradient(circle at 44% 86%, #B9C6B6 0 5px, transparent 5.5px);
+  --ka-bg-treatment-size: 89px 89px;
+  --ka-bg-treatment-position: 0 0;
+  --ka-ink: #2B2118;
+  --ka-secondary: #706151;
+  --ka-panel-from: #FFFFFF;
+  --ka-panel-to: #F6F1E7;
+  --ka-panel-treatment: linear-gradient(165deg, #FFFFFF, #F6F1E7);
+  --ka-panel-edge-colour: #D8CDBB;
+  --ka-panel-edge: 3px solid #D8CDBB;
+  --ka-panel-ink: #2B2118;
+  --ka-panel-secondary: #706151;
+  --ka-accent: #B5371F;
+  --ka-accent-ink: #FFFFFF;
+  --ka-stick-outline: #6B4426;
+  --ka-highlight: #805700;
+  --ka-chip: #6B4426;
+  --ka-chip-ink: #FFFFFF;
+}
+
+/* R1 Bandung */
+[data-theme="rabakz"] {
+  --ka-bg: #4A1F3D;
+  --ka-bg-treatment: radial-gradient(#5C2A4D 7px, transparent 7.5px), radial-gradient(#5C2A4D 7px, transparent 7.5px);
+  --ka-bg-treatment-size: 42px 42px;
+  --ka-bg-treatment-position: 0 0, 21px 21px;
+  --ka-ink: #FFF1F4;
+  --ka-secondary: #E9B7C8;
+  --ka-panel-from: #FFFFFF;
+  --ka-panel-to: #FBEFF2;
+  --ka-panel-treatment: linear-gradient(165deg, #FFFFFF, #FBEFF2);
+  --ka-panel-edge-colour: #F2C9D6;
+  --ka-panel-edge: 3px solid #F2C9D6;
+  --ka-panel-ink: #3A1730;
+  --ka-panel-secondary: #7D5670;
+  --ka-accent: #FF9DB8;
+  --ka-accent-ink: #3A1730;
+  --ka-stick-outline: #E9B7C8;
+  --ka-highlight: #E0A63A;
+  --ka-chip: #7A3563;
+  --ka-chip-ink: #FFFFFF;
+}
+
+/* K1 Green baize */
+[data-theme="peek-poker"] {
+  --ka-bg: #1D5741;
+  --ka-bg-treatment: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 5px);
+  --ka-bg-treatment-size: auto;
+  --ka-bg-treatment-position: 0 0;
+  --ka-ink: #F6EFE2;
+  --ka-secondary: #BFE3D2;
+  --ka-panel-from: #FFFFFF;
+  --ka-panel-to: #F6F1E7;
+  --ka-panel-treatment: linear-gradient(165deg, #FFFFFF, #F6F1E7);
+  --ka-panel-edge-colour: #CFE3D8;
+  --ka-panel-edge: 3px solid #CFE3D8;
+  --ka-panel-ink: #17352A;
+  --ka-panel-secondary: #597469;
+  --ka-accent: #E0A63A;
+  --ka-accent-ink: #17352A;
+  --ka-stick-outline: #BFE3D2;
+  --ka-highlight: #E0A63A;
+  --ka-chip: #14402F;
+  --ka-chip-ink: #FFFFFF;
+}
+
+/* T1 Order chit */
+[data-theme="tabao-rush"] {
+  --ka-bg: #EFEAE2;
+  --ka-bg-treatment: radial-gradient(circle at 20% 30%, #D6CBBB 0 6px, transparent 6.5px), radial-gradient(circle at 72% 62%, #C7B6A2 0 4px, transparent 4.5px), radial-gradient(circle at 44% 86%, #B9C6B6 0 5px, transparent 5.5px);
+  --ka-bg-treatment-size: 89px 89px;
+  --ka-bg-treatment-position: 0 0;
+  --ka-ink: #2B2118;
+  --ka-secondary: #706151;
+  --ka-panel-from: #FFFFFF;
+  --ka-panel-to: #FBF7F0;
+  --ka-panel-treatment: linear-gradient(165deg, #FFFFFF, #FBF7F0);
+  --ka-panel-edge-colour: #B5371F;
+  --ka-panel-edge: 3px dashed #B5371F;
+  --ka-panel-ink: #8E2A18;
+  --ka-panel-secondary: #8E2A18;
+  --ka-accent: #B5371F;
+  --ka-accent-ink: #FFFFFF;
+  --ka-stick-outline: #B5371F;
+  --ka-highlight: #805700;
+  --ka-chip: #B5371F;
+  --ka-chip-ink: #FFFFFF;
+}
+
+/* Reduced motion, handled once here: movement is dropped, state changes are kept. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ka-duration-fast: 0ms;
+    --ka-duration-base: 0ms;
+    --ka-duration-slow: 0ms;
+    --ka-duration-fast-exit: 0ms;
+    --ka-duration-base-exit: 0ms;
+    --ka-duration-slow-exit: 0ms;
+    --ka-duration-arc: 0ms;
+    --ka-duration-count-up: 0ms;
+    --ka-stagger: 0ms;
+    --ka-enter-distance: 0;
+    --ka-pulse-scale: 1;
+  }
+}
+
+/* One treatment per surface: use these instead of writing a background by hand. */
+.ka-surface {
+  background-color: var(--ka-bg);
+  background-image: var(--ka-bg-treatment);
+  background-size: var(--ka-bg-treatment-size);
+  background-position: var(--ka-bg-treatment-position);
+  color: var(--ka-ink);
+  font-family: var(--ka-font-body);
+}
+.ka-panel {
+  background-color: var(--ka-panel-to);
+  background-image: var(--ka-panel-treatment);
+  border: var(--ka-panel-edge);
+  border-radius: var(--ka-radius-corner);
+  color: var(--ka-panel-ink);
+}
+.ka-chip {
+  background-color: var(--ka-chip);
+  border-radius: var(--ka-radius-pill);
+  color: var(--ka-chip-ink);
+  font-family: var(--ka-font-mono);
+  font-weight: var(--ka-weight-bold);
+}
+/* reduced-motion: cssTokens reduce media above zeros fast/base durations used here. */
+.ka-pressable {
+  transition: transform var(--ka-duration-fast) var(--ka-ease-out);
+}
+.ka-pressable:active,
+.ka-pressable[data-pressed="true"] {
+  transition: none;
+  transform: scale(var(--ka-press-scale));
+}
+
+*{box-sizing:border-box}body{margin:0;width:1440px;min-height:890px;padding:34px 55px;font:21px var(--ka-font-body);background:var(--ka-bg);color:var(--ka-ink)}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--ka-font-display);font-weight:400}h1{font-size:55px}main{display:grid;grid-template-columns:1fr 1fr;gap:21px;margin-top:21px}article{padding:21px;border:var(--ka-panel-edge);border-radius:13px;background:var(--ka-panel-treatment)}h2{font-size:34px;margin-bottom:13px}.example{position:relative;height:204px;background-color:var(--ka-bg);background-image:var(--ka-bg-treatment);background-size:var(--ka-bg-treatment-size);border-radius:8px;overflow:hidden}.hud{position:absolute;left:50%;top:8px;transform:translateX(-50%) scale(.67);transform-origin:top center;width:451px;height:277px}.chit,.code{position:absolute;border:var(--ka-panel-edge);background:var(--ka-panel-treatment);border-radius:13px;color:var(--ka-panel-ink)}.chit{border:0;height:89px}.chit canvas{display:block}.notice{position:absolute;top:94px;font:34px var(--ka-font-body);color:var(--ka-panel-ink)}.code{right:0;top:188px;width:301px;height:89px;display:flex;align-items:center;padding:13px;font:bold 34px var(--ka-font-mono)}.resultBox,.headerBox{margin-top:13px}.resultBox{height:153px}.result{position:absolute;left:21px;top:8px;width:670px;font:bold 89px/1.2 var(--ka-font-mono);transform:scale(.62);transform-origin:top left}.result span{white-space:nowrap}.result small{font:34px var(--ka-font-body);vertical-align:middle}.headerBox{height:104px}.header{display:grid;grid-template-columns:1fr 1.618fr;gap:13px;width:754px;position:absolute;left:21px;top:8px;transform:scale(.62);transform-origin:top left;font:34px/1.3 var(--ka-font-body)}.header.chosen{grid-template-columns:max-content minmax(0,1fr)}h3{font-size:55px;line-height:1}p,footer{margin-top:13px;line-height:1.3}footer{font-weight:bold}</style><body><h1>Wok Kaki · TV layout</h1><main><article><h2>A · Batch 18</h2>
+ <div class="example"><div class="hud" data-theme="tabao-rush"><div class="chit" style="left:68px;top:0px;width:185px"><canvas width="185" height="89" data-label="Time" data-value="2:43" data-base="34"></canvas></div><div class="chit" style="left:266px;top:0px;width:185px"><canvas width="185" height="89" data-label="Score" data-value="974" data-base="34"></canvas></div><div class="chit" style="left:68px;top:94px;width:233px"><canvas width="233" height="89" data-label="Stars" data-value="★★★" data-base="34"></canvas></div><span class="notice" style="left:314px;width:137px">Trolley coming</span><span class="code">XWCS 855K</span><span class="notice" style="left:314px;top:94px;width:137px">+100<br>Tip +5</span></div></div>
+ <div class="example resultBox"><div class="result"><span>974 points</span> · <span>0 of 3 stars</span></div></div>
+ <div class="example headerBox"><div class="header "><h3>Pick your cook</h3><div>Stick moves · Circle takes + readies · Cross releases</div></div></div>
+ <p>13 px between the upper chips. The 137 px cell wraps the warning over a concurrent serve. The results separator can finish a line. The picker uses a golden-ratio split of 1 : 1.618.</p>
+ <footer>Three HUD textures use 214,668 RGBA bytes. One pooled feedback sprite, with no extra gameplay requests.</footer></article><article><h2>B · Wider notice</h2>
+ <div class="example"><div class="hud" data-theme="tabao-rush"><div class="chit" style="left:68px;top:0px;width:185px"><canvas width="185" height="89" data-label="Time" data-value="2:43" data-base="29"></canvas></div><div class="chit" style="left:274px;top:0px;width:177px"><canvas width="177" height="89" data-label="Score" data-value="974" data-base="29"></canvas></div><div class="chit" style="left:0px;top:94px;width:191px"><canvas width="191" height="89" data-label="Stars" data-value="★★★" data-base="29"></canvas></div><span class="notice" style="left:212px;width:239px">Trolley coming</span><span class="code">XWCS 855K</span><span class="notice" style="left:0px;top:188px;width:137px">+100<br>Tip +5</span></div></div>
+ <div class="example resultBox"><div class="result"><span>974 points</span> <span class="group"><small>· </small><span>0 of 3 stars</span></span></div></div>
+ <div class="example headerBox"><div class="header chosen"><h3>Pick your cook</h3><div>Stick moves · Circle takes + readies · Cross releases</div></div></div>
+ <p>21 px between chips and beside feedback. Serve and tip fit beside the code. The separator stays with the star count. The heading uses its measured width.</p>
+ <footer>HUD textures use 17,800 fewer RGBA bytes. Existing sprite pool, uploads and simulation work.</footer></article></main><script>
+for(const canvas of document.querySelectorAll('canvas')){
+ const ctx=canvas.getContext('2d'),s=getComputedStyle(canvas),{label,value,base}=canvas.dataset;
+ ctx.lineWidth=3;ctx.strokeStyle=s.getPropertyValue('--ka-panel-edge-colour');ctx.setLineDash([8,5]);ctx.beginPath();ctx.roundRect(1.5,1.5,canvas.width-3,86,13);ctx.stroke();
+ ctx.fillStyle=s.getPropertyValue('--ka-panel-ink');ctx.font='34px '+s.getPropertyValue('--ka-font-body');ctx.fillText(label,13,Number(base));
+ ctx.font='55px '+s.getPropertyValue('--ka-font-display');if(label==='Stars'){for(let i=0;i<3;i++){ctx.globalAlpha=i===0?1:.3;ctx.fillText('★',13+i*55,76)}}else ctx.fillText(value,13,76)
+}</script></body></html>

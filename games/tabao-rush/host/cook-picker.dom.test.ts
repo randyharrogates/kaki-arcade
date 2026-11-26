@@ -1,3 +1,4 @@
+import { loadFixtureFonts } from '../../../tools/uat/fixture-fonts';
 // Batch UAT only. Do not run during the C-37a implementation round.
 import { clockRoomCodeVisibility } from '../../../tools/uat/room-code-clock-visibility';
 import { roomCodeVisibility } from '../../../tools/uat/room-code-visibility';
@@ -16,7 +17,7 @@ async function buildFixture(fullScreen: boolean) {
   const assetDir = path('../../../assets/dist/');
   const portraitFiles = (await readdir(assetDir)).filter(name=>/^portrait-(cap|uncle|auntie|makcik|bun|specs|turban|songkok)(-mask)?\./.test(name));
   const portraits = await Promise.all(portraitFiles.map(async name=>[name.slice(9,name.indexOf('.')),`data:image/webp;base64,${(await readFile(`${assetDir}/${name}`)).toString('base64')}`]));
-  const bundle = await build({ configFile:false, resolve:{alias:[{find:/^preact$/,replacement:createRequire(import.meta.url).resolve('preact')}]}, build:{write:false,target:'esnext',lib:{entry,formats:['es']},rollupOptions:{output:{inlineDynamicImports:true}}},plugins:[{
+  const bundle = await build({ configFile:false, resolve:{alias:[{find:/^preact$/,replacement:requireWeb.resolve('preact')}]}, build:{write:false,target:'esnext',lib:{entry,formats:['es']},rollupOptions:{output:{inlineDynamicImports:true}}},plugins:[{
     name:'cook-picker-fit',enforce:'pre',resolveId:(id:string)=>id===entry?id:undefined,load:(id:string)=>id===path('./assets.ts')?`export async function preload(){return {frames:new Map(),animations:new Map(),divisor:1,portraits:new Map(${JSON.stringify(portraits)}),destroy(){}}}`:id===entry?`
       import {h,render} from 'preact';
       import {ControllerShell} from '${path('../../../packages/controller-kit/src/shell.ts')}';
@@ -172,6 +173,14 @@ async function assertStaticRoomCode(page: Page) {
   expect(await page.locator('.room-code-chip:not([data-outgoing])').getAttribute('data-fit')).toBe('fits');
   expect(await page.locator('.room-code-chip:not([data-outgoing]) > *').evaluateAll(nodes=>nodes.length===2 && nodes.every(node=>getComputedStyle(node).fontSize==='34px'))).toBe(true);
   expect(await page.locator('.room-code-chip:not([data-outgoing])').innerText()).toBe('ABCD EFGH\n127.0.0.1:6740/play');
+  expect(await page.locator('.tr-cook-picker h1').evaluate(heading => {
+    const ink = document.createRange();
+    ink.selectNodeContents(heading);
+    const hint = heading.nextElementSibling?.getBoundingClientRect();
+    const grid = document.querySelector('.tr-cook-grid')?.getBoundingClientRect();
+    return ink.getClientRects().length === 1 && !!hint && !!grid &&
+      ink.getBoundingClientRect().right <= hint.left && hint.bottom <= grid.top;
+  })).toBe(true);
   // PLAT-034 full room-code footprint must stay clear of every visible picker part.
   expect(await page.locator('.tr-cook-picker header, .tr-cook-card, .tr-cook-rail, .tr-cook-team').evaluateAll(nodes=>nodes.every(node=>{
     const b=node.getBoundingClientRect(),s=innerWidth/1920;
@@ -193,6 +202,7 @@ it('PLAT-034 cook picker room code survives a live resize through createScreen',
     for (const [width,height] of [[1920,1080],[1280,720]] as const) {
       const page = await browser.newPage({viewport:{width,height},colorScheme:'light',reducedMotion:'no-preference'});
       try {
+        await loadFixtureFonts(page);
         // Install before startup, but let time run normally until the screen has settled.
         await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});
         for (const file of ['../../../packages/ui/tokens.css','./cook-picker.css','../../../apps/web/src/style.css','../../../apps/web/src/room-code.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
