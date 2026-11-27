@@ -56,7 +56,7 @@ Plan: `../plans/rabakz-fact-graph.md` (as amended by D-525 to D-530). Content to
 | R-33 | Keep the focused category visible in the host setup list at fractional viewport scales | PLAT-025 | R-04 | — | merged, UAT pending |
 | R-34 | Label the player’s selected answer on Right and Wrong phone reveals | RZ-031, PLAT-022 | R-19 | — | done |
 | R-35 | Verify each phone’s submitted choice during the reveal crossfade | RZ-031, PLAT-022 | R-34 | — | done |
-| R-36 | Verify a solo leader can read the Teams setting and cannot enable it | RZ-012, PLAT-025, NFR-TEST | R-04 | — | merged, paired replay pending |
+| R-36 | Verify a solo leader can read the Teams setting and cannot enable it | RZ-012, PLAT-025, NFR-TEST | R-04 | — | merged, paired replay passed |
 
 ## Carried from reviews
 

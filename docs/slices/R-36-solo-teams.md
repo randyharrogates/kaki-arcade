@@ -12,4 +12,4 @@ The three targeted native files passed (100 tests): game setup, TV selection and
 
 ## Requests
 
-Independently review, then rerun R-04 with one phone on main. Inspect both focused solo Teams captures and the successful navigation to Start.
+The one-phone R-04 repeat on local main completed all 290 steps. The 35 captures cover setup, starting the selected 30-question match, retained settings on return, the leader reload and the focused solo Teams row. The TV explained the two-player minimum, the phone showed Teams off, and the next Down input moved focus to Start after the refused toggle. The harness recorded the two expected host-clock transport events and zero unexpected errors or failed checks. [Paired report](../../uat/evidence/R-04-setup/recipe-work-integrated-1127/REPORT.md)

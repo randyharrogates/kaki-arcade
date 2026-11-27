@@ -1,0 +1,588 @@
+{
+  "table": {
+    "budgetBytes": 2000000,
+    "categories": [
+      {
+        "id": "arts-and-literature",
+        "title": "Arts and literature",
+        "region": "general",
+        "plain": {
+          "easy": 56,
+          "medium": 85,
+          "hard": 51
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 54352,
+        "largestPicture": 0
+      },
+      {
+        "id": "film-and-tv",
+        "title": "Film and television",
+        "region": "general",
+        "plain": {
+          "easy": 107,
+          "medium": 79,
+          "hard": 54
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 68438,
+        "largestPicture": 0
+      },
+      {
+        "id": "games-comics-and-anime",
+        "title": "Games, comics and anime",
+        "region": "general",
+        "plain": {
+          "easy": 106,
+          "medium": 54,
+          "hard": 77
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 67723,
+        "largestPicture": 0
+      },
+      {
+        "id": "general-knowledge",
+        "title": "General knowledge",
+        "region": "general",
+        "plain": {
+          "easy": 134,
+          "medium": 99,
+          "hard": 40
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 73353,
+        "largestPicture": 0
+      },
+      {
+        "id": "geography",
+        "title": "Geography",
+        "region": "general",
+        "plain": {
+          "easy": 76,
+          "medium": 119,
+          "hard": 60
+        },
+        "pictures": {
+          "easy": 12,
+          "medium": 7,
+          "hard": 1
+        },
+        "bytes": 74365,
+        "largestPicture": 145086
+      },
+      {
+        "id": "history",
+        "title": "History",
+        "region": "general",
+        "plain": {
+          "easy": 74,
+          "medium": 148,
+          "hard": 83
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 82249,
+        "largestPicture": 0
+      },
+      {
+        "id": "music",
+        "title": "Music",
+        "region": "general",
+        "plain": {
+          "easy": 87,
+          "medium": 91,
+          "hard": 62
+        },
+        "pictures": {
+          "easy": 5,
+          "medium": 3,
+          "hard": 1
+        },
+        "bytes": 69610,
+        "largestPicture": 113911
+      },
+      {
+        "id": "science-and-nature",
+        "title": "Science and nature",
+        "region": "general",
+        "plain": {
+          "easy": 90,
+          "medium": 133,
+          "hard": 87
+        },
+        "pictures": {
+          "easy": 11,
+          "medium": 3,
+          "hard": 1
+        },
+        "bytes": 88721,
+        "largestPicture": 137190
+      },
+      {
+        "id": "singapore-arts-and-sport",
+        "title": "Singapore arts and sport",
+        "region": "singapore",
+        "plain": {
+          "easy": 9,
+          "medium": 23,
+          "hard": 15
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 13355,
+        "largestPicture": 0
+      },
+      {
+        "id": "singapore-food",
+        "title": "Singapore food",
+        "region": "singapore",
+        "plain": {
+          "easy": 19,
+          "medium": 22,
+          "hard": 16
+        },
+        "pictures": {
+          "easy": 3,
+          "medium": 5,
+          "hard": 2
+        },
+        "bytes": 20076,
+        "largestPicture": 148288
+      },
+      {
+        "id": "singapore-history",
+        "title": "Singapore history",
+        "region": "singapore",
+        "plain": {
+          "easy": 10,
+          "medium": 17,
+          "hard": 23
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 13994,
+        "largestPicture": 0
+      },
+      {
+        "id": "singapore-life",
+        "title": "Singapore life",
+        "region": "singapore",
+        "plain": {
+          "easy": 22,
+          "medium": 21,
+          "hard": 8
+        },
+        "pictures": {
+          "easy": 3,
+          "medium": 2,
+          "hard": 0
+        },
+        "bytes": 16119,
+        "largestPicture": 147221
+      },
+      {
+        "id": "singapore-nature",
+        "title": "Singapore nature",
+        "region": "singapore",
+        "plain": {
+          "easy": 12,
+          "medium": 19,
+          "hard": 15
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 1,
+          "hard": 4
+        },
+        "bytes": 15277,
+        "largestPicture": 121743
+      },
+      {
+        "id": "singapore-places",
+        "title": "Singapore places",
+        "region": "singapore",
+        "plain": {
+          "easy": 18,
+          "medium": 19,
+          "hard": 17
+        },
+        "pictures": {
+          "easy": 4,
+          "medium": 5,
+          "hard": 1
+        },
+        "bytes": 20312,
+        "largestPicture": 149709
+      },
+      {
+        "id": "sport",
+        "title": "Sport",
+        "region": "general",
+        "plain": {
+          "easy": 42,
+          "medium": 44,
+          "hard": 17
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 26915,
+        "largestPicture": 0
+      },
+      {
+        "id": "technology",
+        "title": "Technology and vehicles",
+        "region": "general",
+        "plain": {
+          "easy": 60,
+          "medium": 85,
+          "hard": 55
+        },
+        "pictures": {
+          "easy": 0,
+          "medium": 0,
+          "hard": 0
+        },
+        "bytes": 53282,
+        "largestPicture": 0
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "id": "arts-and-literature",
+      "title": "Arts and literature",
+      "region": "general",
+      "plain": {
+        "easy": 56,
+        "medium": 85,
+        "hard": 51
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 54352,
+      "largestPicture": 0,
+      "available": 192
+    },
+    {
+      "id": "film-and-tv",
+      "title": "Film and television",
+      "region": "general",
+      "plain": {
+        "easy": 107,
+        "medium": 79,
+        "hard": 54
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 68438,
+      "largestPicture": 0,
+      "available": 240
+    },
+    {
+      "id": "games-comics-and-anime",
+      "title": "Games, comics and anime",
+      "region": "general",
+      "plain": {
+        "easy": 106,
+        "medium": 54,
+        "hard": 77
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 67723,
+      "largestPicture": 0,
+      "available": 237
+    },
+    {
+      "id": "general-knowledge",
+      "title": "General knowledge",
+      "region": "general",
+      "plain": {
+        "easy": 134,
+        "medium": 99,
+        "hard": 40
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 73353,
+      "largestPicture": 0,
+      "available": 273
+    },
+    {
+      "id": "geography",
+      "title": "Geography",
+      "region": "general",
+      "plain": {
+        "easy": 76,
+        "medium": 119,
+        "hard": 60
+      },
+      "pictures": {
+        "easy": 12,
+        "medium": 7,
+        "hard": 1
+      },
+      "bytes": 74365,
+      "largestPicture": 145086,
+      "available": 268
+    },
+    {
+      "id": "history",
+      "title": "History",
+      "region": "general",
+      "plain": {
+        "easy": 74,
+        "medium": 148,
+        "hard": 83
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 82249,
+      "largestPicture": 0,
+      "available": 305
+    },
+    {
+      "id": "music",
+      "title": "Music",
+      "region": "general",
+      "plain": {
+        "easy": 87,
+        "medium": 91,
+        "hard": 62
+      },
+      "pictures": {
+        "easy": 5,
+        "medium": 3,
+        "hard": 1
+      },
+      "bytes": 69610,
+      "largestPicture": 113911,
+      "available": 249
+    },
+    {
+      "id": "science-and-nature",
+      "title": "Science and nature",
+      "region": "general",
+      "plain": {
+        "easy": 90,
+        "medium": 133,
+        "hard": 87
+      },
+      "pictures": {
+        "easy": 11,
+        "medium": 3,
+        "hard": 1
+      },
+      "bytes": 88721,
+      "largestPicture": 137190,
+      "available": 323
+    },
+    {
+      "id": "singapore-arts-and-sport",
+      "title": "Singapore arts and sport",
+      "region": "singapore",
+      "plain": {
+        "easy": 9,
+        "medium": 23,
+        "hard": 15
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 13355,
+      "largestPicture": 0,
+      "available": 47
+    },
+    {
+      "id": "singapore-food",
+      "title": "Singapore food",
+      "region": "singapore",
+      "plain": {
+        "easy": 19,
+        "medium": 22,
+        "hard": 16
+      },
+      "pictures": {
+        "easy": 3,
+        "medium": 5,
+        "hard": 2
+      },
+      "bytes": 20076,
+      "largestPicture": 148288,
+      "available": 67
+    },
+    {
+      "id": "singapore-history",
+      "title": "Singapore history",
+      "region": "singapore",
+      "plain": {
+        "easy": 10,
+        "medium": 17,
+        "hard": 23
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 13994,
+      "largestPicture": 0,
+      "available": 50
+    },
+    {
+      "id": "singapore-life",
+      "title": "Singapore life",
+      "region": "singapore",
+      "plain": {
+        "easy": 22,
+        "medium": 21,
+        "hard": 8
+      },
+      "pictures": {
+        "easy": 3,
+        "medium": 2,
+        "hard": 0
+      },
+      "bytes": 16119,
+      "largestPicture": 147221,
+      "available": 56
+    },
+    {
+      "id": "singapore-nature",
+      "title": "Singapore nature",
+      "region": "singapore",
+      "plain": {
+        "easy": 12,
+        "medium": 19,
+        "hard": 15
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 1,
+        "hard": 4
+      },
+      "bytes": 15277,
+      "largestPicture": 121743,
+      "available": 51
+    },
+    {
+      "id": "singapore-places",
+      "title": "Singapore places",
+      "region": "singapore",
+      "plain": {
+        "easy": 18,
+        "medium": 19,
+        "hard": 17
+      },
+      "pictures": {
+        "easy": 4,
+        "medium": 5,
+        "hard": 1
+      },
+      "bytes": 20312,
+      "largestPicture": 149709,
+      "available": 64
+    },
+    {
+      "id": "sport",
+      "title": "Sport",
+      "region": "general",
+      "plain": {
+        "easy": 42,
+        "medium": 44,
+        "hard": 17
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 26915,
+      "largestPicture": 0,
+      "available": 103
+    },
+    {
+      "id": "technology",
+      "title": "Technology and vehicles",
+      "region": "general",
+      "plain": {
+        "easy": 60,
+        "medium": 85,
+        "hard": 55
+      },
+      "pictures": {
+        "easy": 0,
+        "medium": 0,
+        "hard": 0
+      },
+      "bytes": 53282,
+      "largestPicture": 0,
+      "available": 200
+    }
+  ],
+  "chosen": {
+    "id": "singapore-arts-and-sport",
+    "title": "Singapore arts and sport",
+    "region": "singapore",
+    "plain": {
+      "easy": 9,
+      "medium": 23,
+      "hard": 15
+    },
+    "pictures": {
+      "easy": 0,
+      "medium": 0,
+      "hard": 0
+    },
+    "bytes": 13355,
+    "largestPicture": 0,
+    "available": 47
+  },
+  "expected": "Only 47 Mixed Arts and sport questions. Choose 30 questions or Mixed categories."
+}
