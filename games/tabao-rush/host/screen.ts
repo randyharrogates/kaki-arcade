@@ -86,7 +86,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const descriptions = new Map(levels.map(level=>[level.id, 'Kitchen stations: ' + [...new Set(level.tiles.map((_,tile)=>stationName(level,tile)).filter(Boolean))].concat(level.twists?.some(t=>t.kind==='moving-trolley')?['Moving trolley']:[]).join(', ')]));
   let describedLevel: string | undefined;
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),levels,!!(initial.view as View).versus);
-  const tutorial = createTutorial(root, () => { if (boundsReady) currentBounds?.(measureContent); }, panels.routeRows.get('satay')?.canvas);
+  const tutorial = createTutorial(root, () => { if (boundsReady) currentBounds?.(measureContent); }, panels.tutorialRoute?.canvas);
   app.stage.addChild(panels.layer);
   const emptyPlaqueKeys:readonly number[]=[];
   const plaqueKeys=new WeakMap<Sprite,number>();
@@ -544,6 +544,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trObserve(){
     return {
       acks:{...inputAcks()},
+      tickets:panels.observeTickets(),
       rings: panels.targetHighlights.sprites.map((sprite,index)=>({...observeSprite(sprite),cook:view.cooks[index]?.id ?? null,tile:panels.targetHighlights.observations[index]?.tile ?? null,text:observeSprite(panels.targetHighlights.textSprites[index] ?? sprite)})),
       kitchen: observeSprite(background),
       fallbackStationTiles: stationBodies.flatMap((sprite,index)=>sprite.visible && view.stations[index] ? [view.stations[index].tile] : []),

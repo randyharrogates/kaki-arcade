@@ -1,3 +1,5 @@
+import { compactStationRoute, orderByDeadline, paintQueueRoute, queueGeometry, QUEUE_GAP, QUEUE_ROUTE_HEIGHT, QUEUE_TICKET_HEIGHT } from './order-queue';
+import type { Order } from '../src/rules/orders';
 import { assemblyAction } from '../src/rules/recipes';
 import { paintTicketSymbol } from './ticket-symbol';
 import { matchingBake } from './bake';
@@ -8,7 +10,7 @@ import { FLOOR_TAG_DEPTH, plaqueFillRect, floorTagLeader, floorTagPiece, floorTa
 import { condensedText, rejectionTypeSize, seatTypeSize } from './type-layout';
 import { PLAQUE_Y, twistHasPlaque } from './plaque-layout';
 export { PLAQUE_Y, VERSUS_PLAQUE_Y, twistHasPlaque } from './plaque-layout';
-import { paintTimberRoute, TIMBER_ROUTE_Y, TIMBER_BAR_Y, TIMBER_TICKET_HEIGHT } from './timber-ticket';
+import { paintTimberRoute, TIMBER_ROUTE_Y, TIMBER_TICKET_HEIGHT } from './timber-ticket';
 import { createTargetHighlights } from './target-highlight';
 import { cardLayout, cardPosition, scorePopPlacement, coopNoticeSlot, sideNoticeSlot, roomSlot } from './card-layout';
 import { kitchenFit, kitchenDrawnBounds, tutorialKitchenFit, tvTopReservations, tvHudPlacement, teamHudPlacement, HUD_VALUE_SIZE, HUD_LABEL_SIZE, HUD_GOLD } from './content-bounds';
@@ -130,11 +132,11 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   if(!versusPrepared){layer.sortableChildren=true;hudLayer.zIndex=1;}
   const selected=levels.find(level=>level.id!=='tutorial');
   const sideHud=!!selected && kitchenFit(selected.width,selected.height,versusPrepared).sideHud;
-  const layout=cardLayout(versusPrepared,sideHud),cardWidth=layout.width,cardY=layout.y;
-  const cardHeight = TIMBER_TICKET_HEIGHT;
-  const routeY = TIMBER_ROUTE_Y;
+  const layout=cardLayout(versusPrepared,sideHud),cardY=layout.y;
+  const queue=queueGeometry(versusPrepared),cardWidth=queue.width;
+  const cardHeight = QUEUE_TICKET_HEIGHT;
   const orderBox={x:55,y:cardY,width:cardWidth,height:cardHeight};
-  const cardX=(ki:number,index:number)=>cardPosition(versusPrepared,ki,index);
+  const cardX=(ki:number,index:number)=>cardPosition(versusPrepared,ki,0)+index*(cardWidth+QUEUE_GAP);
   const badgeWidth=55;
   const glows=createStationGlows(stage,stationCount);
   const bakedLevels = new Set(levels.filter(level=>{
@@ -148,17 +150,27 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   }
   const targetHighlights=createTargetHighlights(stage,levels,versusPrepared,fallbackName);
   const routeRows=new Map<string,ReturnType<typeof raster>>();
+  const shortRoutes=new Map<string,string[]>();
   const firstShift = !versusPrepared && levels.length > 0 && levels.every(level => level.id === TIMBER_LEVEL || level.id === 'tutorial');
   for (const dish of firstShift ? ['chicken-rice', 'satay'] : RECIPE_LABELS.keys()) {
-    const route = raster(cardWidth, cardHeight - routeY);
-    paintTimberRoute(route.ctx, assets, dish, cardWidth);
+    const route = raster(queue.routeWidth, QUEUE_ROUTE_HEIGHT);
+    shortRoutes.set(dish,compactStationRoute(route.ctx,dish,cardWidth-2*space[8]));
+    paintQueueRoute(route.ctx, assets, dish, queue.routeWidth);
     route.texture.source.update();
     routeRows.set(dish, route);
   }
 
+  const tutorialRoute=versusPrepared?undefined:raster(cardLayout().width,TIMBER_TICKET_HEIGHT-TIMBER_ROUTE_Y);
+  if(tutorialRoute)paintTimberRoute(tutorialRoute.ctx,assets,'satay',cardLayout().width);
+  const laneOrders:Order[]=[];
+  const routes=Array.from({length:versusPrepared?2:1},(_,ki)=>{
+    const sprite=new Sprite();
+    sprite.position.set(cardX(ki,0),cardY+cardHeight+QUEUE_GAP);
+    sprite.visible=false;layer.addChild(sprite);return sprite;
+  });
   const overflows=Array.from({length:versusPrepared?2:1},(_,ki)=>{
     const r=raster(badgeWidth,55);layer.addChild(r.sprite);r.sprite.visible=false;
-    r.sprite.position.set(versusPrepared?cardX(ki,0)+layout.count*cardWidth+(layout.count-1)*13+8:cardX(0,layout.count),cardY);
+    r.sprite.position.set(cardX(ki,0)+queue.laneWidth+(versusPrepared?8:13),cardY);
     return {...r,count:-1};
   });
   let visibleOrders=0;
@@ -266,7 +278,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const defaultGeometry=cueLayout();
   const layoutWidths=new Float64Array(3);
   const hud=Array.from({length:3},(_,i)=>{const box=tvHudPlacement(versusPrepared,i,{x:0,y:0,width:0,height:0,visible:true},sideHud),w=box.width,h=box.height;const region=raster(w,h);hudLayer.addChild(region.sprite);region.sprite.pivot.set(w/2,h/2);region.sprite.position.set(box.x+w/2,box.y+h/2);return {...region,drawnWidth:0,drawnBox:{x:0,y:0,width:0,height:0,visible:true}};});
-  const cards=Array.from({length:12},()=>{const region=raster(cardWidth,cardHeight);const group=new Container();const icon=new Sprite();const steps=Array.from({length:1},()=>new Sprite());group.addChild(region.sprite,icon,...steps);layer.addChild(group);group.visible=false;return {...region,sprite:group,icon,steps,id:-1,kitchen:'',dish:'',patience:-1,warning:false,urgency:-1,seen:false,exiting:false,arrival:0,fromX:0,fromY:0,toX:0,toY:0,moved:0,exitAt:0,hatchX:0,hatchY:0};});
+  const cards=Array.from({length:12},()=>{const region=raster(cardWidth,cardHeight);const group=new Container();const icon=new Sprite();group.addChild(region.sprite,icon);layer.addChild(group);group.visible=false;return {...region,sprite:group,icon,id:-1,kitchen:'',dish:'',patience:-1,warning:false,urgency:-1,seen:false,exiting:false,arrival:0,fromX:0,fromY:0,toX:0,toY:0,moved:0,exitAt:0,hatchX:0,hatchY:0};});
   if(!versusPrepared)layer.addChild(hudLayer);
   const warningArt=raster(44,44);
   warningArt.ctx.lineJoin='round';
@@ -356,39 +368,65 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       let count=0;
       if(view.versus)count=view.kitchens[ki]?.orders.length ?? 0;
       else for(let k=0;k<view.kitchens.length;k++)count+=view.kitchens[k]?.orders.length ?? 0;
-      const hidden=Math.max(0,count-layout.count);
+      const hidden=Math.max(0,count-queue.count);
       overflow.sprite.visible=hidden>0;
-      if(hidden!==overflow.count){paper(overflow.ctx,badgeWidth,55);overflow.ctx.fillStyle=versusPrepared?teamTheme(ki).colour:theme.panel.ink;fittedText(overflow.ctx,'+'+String(hidden),5,34,34,badgeWidth-5);overflow.texture.source.update();overflow.count=hidden;}
+      if(hidden!==overflow.count){
+        if(hidden>0){paper(overflow.ctx,badgeWidth,55);overflow.ctx.fillStyle=versusPrepared?teamTheme(ki).colour:theme.panel.ink;fittedText(overflow.ctx,'+'+String(hidden),5,34,34,badgeWidth-5);overflow.texture.source.update();}
+        overflow.count=hidden;
+      }
     }
     let index=0;
-    for(let ki=0;ki<view.kitchens.length;ki++){const kitchen=view.kitchens[ki];if(!kitchen)continue;for(let oi=0;oi<kitchen.orders.length;oi++){const order=kitchen.orders[oi];if(!order)continue;
-      if(view.versus?oi>=layout.count:index>=layout.count)break;
+    for(let ri=0;ri<routes.length;ri++){const route=routes[ri];if(route)route.visible=false;}
+    for(let ki=0;ki<view.kitchens.length;ki++){
+      const kitchen=view.kitchens[ki];if(!kitchen)continue;
+      orderByDeadline(kitchen.orders,laneOrders);
+      for(let oi=queue.count;oi<laneOrders.length;oi++){
+        const pending=laneOrders[oi];if(!pending)continue;
+        for(let ci=0;ci<cards.length;ci++){
+          const card=cards[ci];
+          if(card?.kitchen===kitchen.id&&card.id===pending.id){card.sprite.visible=false;card.id=-1;}
+        }
+      }
+      const first=laneOrders[0],route=routes[ki],row=first?routeRows.get(first.dish):undefined;
+      if(route&&row){route.texture=row.texture;route.visible=true;}
+      for(let oi=0;oi<laneOrders.length;oi++){const order=laneOrders[oi];if(!order)continue;
+      if(view.versus?oi>=queue.count:index>=queue.count)break;
       let card:typeof cards[number]|undefined;for(let ci=0;ci<cards.length;ci++){const candidate=cards[ci];if(candidate?.id===order.id&&candidate.kitchen===kitchen.id&&candidate.dish===order.dish&&!candidate.seen){card=candidate;break;}}
-      if(!card){for(let ci=0;ci<cards.length;ci++){const candidate=cards[ci];if(candidate?.sprite.visible===false){card=candidate;break;}}if(!card)continue;card.id=order.id;card.kitchen=kitchen.id;card.dish=order.dish;card.icon.visible=false;for(let si=0;si<card.steps.length;si++){const sprite=card.steps[si];if(sprite)sprite.visible=false;}card.patience=-1;card.arrival=order.arrivalStep;card.fromX=triggerX;card.fromY=triggerY;
+      if(!card){for(let ci=0;ci<cards.length;ci++){const candidate=cards[ci];if(candidate?.sprite.visible===false){card=candidate;break;}}if(!card)continue;card.id=order.id;card.kitchen=kitchen.id;card.dish=order.dish;card.icon.visible=false;card.patience=-1;card.arrival=order.arrivalStep;card.fromX=triggerX;card.fromY=triggerY;
         if(view.versus){const hatch=hatchPosition(view,kitchen.id,card.sprite.position);card.fromX=hatch.x;card.fromY=hatch.y;}card.hatchX=card.fromX;card.hatchY=card.fromY;card.toX=cardX(ki,view.versus?oi:index);card.toY=cardY;card.moved=order.arrivalStep;card.exiting=false;}
-      const x=cardX(ki,view.versus?oi:index),y=cardY;index++;card.seen=true;
+      const x=cardX(ki,view.versus?oi:index),y=cardY;index++;card.seen=true;card.exiting=false;
       if(card.toX!==x||card.toY!==y){card.fromX=card.sprite.x;card.fromY=card.sprite.y;card.toX=x;card.toY=y;card.moved=tick;}
       card.sprite.visible=true;
       const patience=Math.ceil(order.remaining/order.total*89),urgency=orderUrgency(order.remaining,order.total);
       if(card.patience!==patience||card.urgency!==urgency){
         // Patience changes repaint the opaque bar only; the title and paper stay intact.
         if(card.patience===-1||card.urgency!==urgency){
-          paper(card.ctx,cardWidth,cardHeight);if(versusPrepared){card.ctx.strokeStyle=teamTheme(ki).colour;card.ctx.lineWidth=space[5];card.ctx.beginPath();card.ctx.roundRect(3,3,cardWidth-6,cardHeight-6,13);card.ctx.stroke();}const recipe=RECIPE_LABELS.get(order.dish);
-          card.ctx.fillStyle=theme.panel.ink;
-          card.ctx.font = 'bold ' + String(space[21]) + 'px ' + fontStack.mono;
-          card.ctx.fillText(String(order.id + 1).padStart(2, '0'), space[13], space[34]);
-          card.ctx.fillStyle = THEMES.console.panel.ink;
-          fittedText(card.ctx,recipe?.name ?? order.dish,space[55],34,34,cardWidth-space[55]-space[8]-(urgency===2?42:0),true,34,1);
-          for(let si=0;si<card.steps.length;si++){
-            const sprite=card.steps[si],cached=si===0?routeRows.get(order.dish):undefined;
-            if(!sprite)continue;sprite.visible=!!cached;
-            if(cached){sprite.texture=cached.texture;sprite.scale.set(1);sprite.position.set(0,routeY);}
+          paper(card.ctx,cardWidth,cardHeight);
+          card.ctx.fillStyle=versusPrepared?teamTheme(ki).colour:theme.panel.ink;
+          card.ctx.fillRect(space[5],0,cardWidth-2*space[5],space[5]);
+          const packed=assets.frames.get('icon-'+order.dish);
+          card.icon.visible=!!packed;
+          if(packed){
+            card.icon.texture=packed.texture;
+            const size=packed.texture.orig;
+            const scale=space[34]/Math.max(1,size.width,size.height);
+            card.icon.scale.set(scale);
+            card.icon.position.set(space[5]+(space[34]-size.width*scale)/2,space[5]+(space[34]-size.height*scale)/2);
           }
+          const left=space[34]+space[13];
+          card.ctx.font='bold '+String(space[21])+'px '+fontStack.mono;
+          card.ctx.fillText(String(order.id+1).padStart(2,'0'),left,space[34]);
+          card.ctx.fillStyle=THEMES.console.panel.ink;
+          fittedText(card.ctx,RECIPE_LABELS.get(order.dish)?.name??order.dish,space[8],space[55]+space[8],
+            space[34],cardWidth-2*space[8],true,space[34],1);
+          card.ctx.font=String(space[21])+'px '+fontStack.body;
+          const short=shortRoutes.get(order.dish);
+          if(short)for(let si=0;si<short.length;si++){const line=short[si];if(line)condensedText(card.ctx,line,space[8],space[89]-space[5]+si*space[21],cardWidth-2*space[8]);}
           if(urgency===2)paintWarning(card.ctx,cardWidth-34-8,5,theme.panel.ink);
         }
-        card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,TIMBER_BAR_Y,cardWidth-16,space[8]);
+        card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,cardHeight-space[8],cardWidth-16,space[5]);
         card.ctx.fillStyle=urgency===2?SHAPE_BUTTONS.cross.colour:urgency===1?SHAPE_BUTTONS.square.colour:SHAPE_BUTTONS.triangle.colour;
-        card.ctx.fillRect(8,TIMBER_BAR_Y,(cardWidth-16)*patience/89,space[8]);
+        card.ctx.fillRect(8,cardHeight-space[8],(cardWidth-16)*patience/89,space[5]);
         card.texture.source.update();card.patience=patience;card.warning=order.warning;card.urgency=urgency;
       }
     }
@@ -610,7 +648,12 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     positionNotes();
   }
-  return {layer,glows,pantryShelves,targetHighlights,trolleySign:trolleyPlaque.sprite,routeRows,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return panelContentReservations(versusPrepared,!!currentView?.level.twists?.some(twist=>twist.kind==='gold-order'),cardHeight,sideHud);},reservedSprites:[...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[warningArt.texture,...targetHighlights.textures,...overflows.map(r=>r.texture),...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...Array.from(pieceRasters,r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){warningArt.texture.destroy(true);for(const r of overflows)r.texture.destroy(true);glows.destroy();targetHighlights.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieceRasters)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  function observeTickets(){
+    return cards.filter(card=>card.sprite.visible&&card.seen&&!card.exiting)
+      .sort((a,b)=>a.toX-b.toX)
+      .map(card=>({kitchen:card.kitchen,dish:card.dish,icon:card.icon.visible,route:shortRoutes.get(card.dish) ?? []}));
+  }
+  return {observeTickets,layer,glows,pantryShelves,targetHighlights,trolleySign:trolleyPlaque.sprite,routeRows,tutorialRoute,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return panelContentReservations(versusPrepared,!!currentView?.level.twists?.some(twist=>twist.kind==='gold-order'),TIMBER_TICKET_HEIGHT,sideHud);},reservedSprites:[...routes,...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[...(tutorialRoute?[tutorialRoute.texture]:[]),warningArt.texture,...targetHighlights.textures,...overflows.map(r=>r.texture),...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...Array.from(pieceRasters,r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){tutorialRoute?.texture.destroy(true);warningArt.texture.destroy(true);for(const r of overflows)r.texture.destroy(true);glows.destroy();targetHighlights.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieceRasters)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }
 
 /** TR-032 / PLAT-034: the actual card row and its reserved overflow gutter. */
