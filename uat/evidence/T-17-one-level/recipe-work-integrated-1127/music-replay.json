@@ -1,0 +1,16 @@
+{
+  "round": "replay",
+  "room": "88TV7C3G",
+  "expected": "music-c-gamelan",
+  "observed": {
+    "phase": "play",
+    "level": "kopitiam-first-shift",
+    "tick": 25,
+    "music": {
+      "track": "music-c-gamelan",
+      "requested": "music-c-gamelan",
+      "paused": false,
+      "unlocked": true
+    }
+  }
+}

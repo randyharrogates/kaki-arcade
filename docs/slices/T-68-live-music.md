@@ -14,4 +14,4 @@ The two focused test files passed six tests, including persistence of the last s
 
 ## Requests
 
-Run T-17 in the next main UAT batch and inspect the two music observations alongside its existing first-round and eight-cook replay captures. Live replay evidence remains pending.
+The integrated T-17 run passed all 27 steps with zero recorded room, soft or independent failures. The 43 captures show solo service, five late watchers alongside three active cooks, and all eight cooks moving on replay. The same room played Arcade on the first multiplayer round and Gamelan after Play again. Both observations report unlocked and unpaused playback. TV speaker clarity and audible loop transitions remain for the physical listening session. [First round](../../uat/evidence/T-17-one-level/recipe-work-integrated-1127/music-first.json) · [Replay](../../uat/evidence/T-17-one-level/recipe-work-integrated-1127/music-replay.json) · [Paired report](../../uat/evidence/T-17-one-level/recipe-work-integrated-1127/REPORT.md)
