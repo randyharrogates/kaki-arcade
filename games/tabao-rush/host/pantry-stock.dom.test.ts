@@ -69,7 +69,7 @@ async function changedPixels(page:Page,a:Buffer,b:Buffer,boxes:Shelf[]) {
 it('TR-036 TR-041 TR-058 stocks both shared worktops, removes each depleted supply and restores its own refill',async()=>{
   const root=fileURLToPath(new URL('../../../',import.meta.url)),requireWeb=createRequire(new URL('../../../apps/web/package.json',import.meta.url));
   const {createServer}=await import(pathToFileURL(requireWeb.resolve('vite')).href) as {createServer:(options:unknown)=>Promise<{listen():Promise<unknown>;close():Promise<void>;httpServer:Server}>};
-  const server=await createServer({configFile:false,root,server:{host:'127.0.0.1',port:0,fs:{allow:[root,realpathSync(join(root,'assets/dist'))]}}});
+  const server=await createServer({configFile:false,root,cacheDir:join(root,'node_modules/.vite-pantry-stock'),optimizeDeps:{include:['pixi.js']},server:{host:'127.0.0.1',port:0,fs:{allow:[root,realpathSync(join(root,'assets/dist'))]}}});
   await server.listen();const browser=await chromium.launch();
   try{
     const address=server.httpServer.address();if(!address||typeof address==='string')throw Error('Missing port');
