@@ -276,7 +276,7 @@ D-564 selects the filling action ring, a persistent ready checkmark and bare idl
 |---|---|---|
 | PERF-040 game step ≤ 3.34 ms | Assessed pass 2026-11-26 at load 2.51 to 2.54. Each game exceeded 10,000 eight-player samples | See `uat/evidence/simulation/codex-post-merge-1126/PERF.md` |
 | PERF-001 frame p95 ≤ 16.7 ms | Open. Prior diagnostics show p95 ~18.0 ms on Wok Kaki and Ali Bomb | Check the OS-reported modes at both endpoints. At 10:35 SGT on 27 November, macOS reported 60.00 Hz for both online displays, LG FULL HD at 1920×1080 and S27H85x at 1440×2560. The initial integrated runs sampled Playwright’s synthetic animation clock after menu navigation. X-48 preserves Chrome’s native frame clock for the repeat on both games. The performance runner records the display mode again at each endpoint. Profile any assessed failure (OQ-074) |
-| Tutorial perf (TR-055) | Diagnostic only (p95 18.2, 1,199 frames) | Rerun under the PERF-001 conditions |
+| Tutorial perf (TR-055) | Integrated tutorial-to-shift diagnostic completed with eight scripted cooks, 1,199 frames, p95 17.2 ms and max 17.7 ms | [Tutorial results](uat/evidence/tabao-rush-tutorial/integrated-recipe-1127/PERF.md). PERF-001 is assessed separately over full production matches. |
 | PERF-012, PERF-020, PERF-021 | In progress | PERF-020 passes emulated (174 ms, 165 KB). Real mid-range phone needed |
 | PERF-022 TV shell ≤ 1.5 MB | Batch 19 measured 948,487 B gzip with the three shipped fonts | Check the production budget on every merged build |
 | PERF-002 TV-class device, PERF-011 relay | Need the TCL TV and a Cloudflare TURN account | Human gate |

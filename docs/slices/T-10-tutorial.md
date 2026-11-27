@@ -239,3 +239,7 @@ Round-9 checks (sequential, each with a 600-second subprocess timeout; `PNPM_CON
 Opus retrospective review of the tutorial code on main 4f223ad4 (TR-055; D-475): clean, no must-fix. This note's step text predates T-26: the tutorial now has nine lessons and advances when any one cook completes each step. The earlier 're-review clean' line reviewed the four-step version. Should-fixes (conformance across the lessons, leaver mid-lesson, phone outline in the overlap check, shared panel split, duplicate font-size) are carried by T-43.
 
 Review: clean
+
+## Integrated tutorial verification · 27 November
+
+The three-controller playtest completed all nine Satay lessons, served the dish, replayed in the same room and skipped in a fresh room with reduced motion. The separate headed Chrome diagnostic exercised eight scripted cooks through the leader skip and transition to at least ten seconds of regular play. Across 1,199 frames it recorded a 17.2 ms 95th percentile, a 17.7 ms maximum and zero browser long tasks. The formal production frame budget is assessed separately on complete matches. [Paired tutorial](../../uat/evidence/T-10-tutorial/private-repeat-1127/REPORT.md) · [Renderer diagnostic](../../uat/evidence/tabao-rush-tutorial/integrated-recipe-1127/PERF.md)
