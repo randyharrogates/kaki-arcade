@@ -1,10 +1,11 @@
+import { FakeTransport, makeRoom } from '../../../../packages/platform/src/session/testing.fixture';
 import { conformanceTimeout } from '@kaki/platform/kit';
 import { withOrder } from './orders.fixture';
 import * as fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { describe, expect, it } from 'vitest';
-import { cloneState, decodeState, encodeState, hashState } from '@kaki/sim-core';
-import { BUTTON, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
+import { createInputBuffer, cloneState, decodeState, encodeState, hashState } from '@kaki/sim-core';
+import { AXIS_COUNT, BUTTON, createSession, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
 import { formatReport, readSources, runConformance } from '@kaki/platform/kit';
 import { ROUND_STEPS } from './game';
 import { tabaoRush } from './playing.fixture';
@@ -155,6 +156,90 @@ class Journey {
     this.tick();
   }
 }
+
+it.each(['rojak','kopi-teh'])('TR-032 explains %s on the cook’s own phone through assembly and service',dish=>{
+  const j=new Journey(2);
+  j.state=withOrder({...j.state,level:{...j.state.level,allowedDishes:[dish]}},dish);
+  function hint(id='p0'){
+    const part=tabaoRush.controllerLayout(j.state,id).controls.find(p=>p.id==='header-heading');
+    return part?.kind==='text'?part.text:undefined;
+  }
+  if(dish==='rojak'){
+    const first=j.state;
+    j.process('pineapple','chop');
+    expect(hint()).toBe('Park fruit. Get a plate');
+    j.walk(width+30);expect(hint()).toBe('✕ Park fruit here');j.press();
+    j.walk(station('dish-rack'));j.press();expect(hint()).toBe('Set plate on plating counter');
+    j.walk(station('plating'));expect(hint()).toBe('✕ Set plate here');j.press();
+    j.walk(width+30);j.press();expect(hint()).toBe('Take fruit to plate');
+    j.add();expect(hint()).toBe('Add chopped turnip');
+    j.state=first;
+    j.getContainer('plate');
+    for(const name of ['pineapple','turnip','cucumber']){
+      j.walk(crate(name));expect(hint()).toBe('✕ Take '+name);j.press();
+      j.walk(station('chop'));expect(hint()).toBe('✕ Put fruit at Chop');j.press();
+      expect(hint()).toBe('Hold ○ to chop');j.wait(WORK_STEPS,circle);expect(hint()).toBe('✕ Take chopped fruit');j.press();
+      j.walk(station('plating'));expect(hint()).toBe('✕ Add fruit to plate');j.press();
+      expect(hint()).toBe(name==='pineapple'?'Add chopped turnip':name==='turnip'?'Add chopped cucumber':'Hold ○ to mix rojak');
+    }
+    j.wait(ASSEMBLY_STEPS,circle);expect(hint()).toBe('✕ Take mixed rojak');j.press();
+  }else{
+    j.walk(width+28);j.press();
+    j.walk(width+30);expect(hint()).toBe('Set cup on plating counter');
+    j.walk(station('drinks'));expect(hint()).toBe('Set cup on plating counter');
+    const available=j.state;
+    const occupied=Object.fromEntries(Object.entries(j.state.stations??{}).map(([key,s])=>[key,s.type==='plating'?{...s,content:required(j.state.inventory.held.p0)}:s]));
+    j.state={...j.state,stations:occupied};
+    expect(hint()).toBe('Park cup. Free plating counter');
+    j.walk(width+30);expect(hint()).toBe('✕ Park cup here');j.press();
+    expect(j.state.inventory.counters[width+30]?.container).toBe('cup');
+    j.state=available;
+    j.walk(station('plating'));expect(hint()).toBe('✕ Set cup here');j.press();
+    expect(hint()).toBe('Get kopi from its crate');
+    j.walk(crate('kopi'));j.press();j.walk(station('drinks'));expect(hint()).toBe('✕ Load kopi');j.press();
+    expect(hint()).toBe('Hold ○ to brew');j.wait(WORK_STEPS,circle);expect(hint()).toBe('✕ Take brewed drink');j.press();
+    j.walk(station('plating'));expect(hint()).toBe('✕ Fill cup here');j.press();
+    expect(hint()).toBe('✕ Take filled cup');j.press();
+  }
+  expect(hint('p1')).toBeUndefined();
+  // Give this long test kitchen a fresh order at the serving hatch.
+  j.state=withOrder(j.state,dish);
+  j.walk(station('serving'));expect(hint()).toBe(dish==='rojak'?'✕ Serve rojak':'✕ Serve drink');
+  j.press();expect(j.state.kitchens?.[0]?.completed).toBeGreaterThan(0);
+});
+
+it('TR-032 sends a new private layout only when the instruction changes during continuous input',()=>{
+  const at=station('drinks');
+  const game:typeof tabaoRush={...tabaoRush,init(...args:Parameters<typeof tabaoRush.init>){
+    const base=tabaoRush.init(...args);
+    const state=prepareStations({...base,level:{...level,allowedDishes:['kopi-teh']},cooks:base.cooks.map(c=>({...c,x:at%width+.5,y:2.5,facing:6,targetTile:at}))});
+    const drinks=required(state.stations?.[at]);
+    return {...state,picks:[],pickRevision:1,stations:{...state.stations,[at]:{...drinks,content:{id:735,kind:'raw' as const,ingredient:'kopi',place:{kind:'counter' as const,tile:at}}}}};
+  }};
+  const buffer=createInputBuffer<string>({axisCount:AXIS_COUNT,seqModulus:65536,staleAfterSteps:15});
+  const transport=new FakeTransport();
+  const session=createSession({game,settings:{},seed:73,room:makeRoom(1),context:EMPTY_SETUP,buffer,transport,publicView:()=>undefined,event:()=>undefined});
+  let seq=0;
+  function frame(mask:number,x=0){
+    buffer.receive('seat-1',seq++,mask,[x,0,0,0]);session.advance(STEP_MS);
+  }
+  const messages=()=>transport.sent.filter(m=>m.type==='layout');
+  const heading=()=>transport.lastLayout.get('c1')?.controls.find(c=>c.id==='header-heading');
+  frame(0);expect(heading()).toMatchObject({text:'Hold ○ to brew'});
+  const first=messages().length;
+  for(let tick=0;tick<WORK_STEPS-1;tick++)frame(circle);
+  expect(session.state?.stations?.[at]?.progress).toBe(WORK_STEPS-1);
+  expect(messages()).toHaveLength(first);
+  frame(circle);expect(heading()).toMatchObject({text:'✕ Take brewed drink'});
+  for(let tick=0;tick<3;tick++)frame(circle);
+  expect(messages()).toHaveLength(first+1);
+  frame(cross);expect(session.state?.inventory.held['seat-1']?.ingredient).toBe('kopi');
+  expect(heading()).toMatchObject({text:'Park brew. Get a cup'});
+  const startX=required(session.state?.cooks[0]).x;
+  for(let tick=0;tick<10;tick++)frame(0,1);
+  expect(required(session.state?.cooks[0]).x).toBeGreaterThan(startX);
+  expect(messages()).toHaveLength(first+2);
+});
 
 it('TR-040 recipe DATA exactly encodes all seven spec station sequences and containers', () => {
   expect(RECIPES.map((r) => [r.name, r.container, r.ingredients.map((p) => [p.ingredient, p.steps]), r.assembly])).toEqual([

@@ -96,6 +96,13 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
           await new Promise(requestAnimationFrame);
           await new Promise(requestAnimationFrame);
           window.ticketOverflow = overflow; window.ticketWords = words; window.ticketRows = Array.from(rows.values());
+          window.showRecipes = async () => {
+            const menu=['rojak','kopi-teh','kaya-toast'];
+            const kitchens=publication.kitchens.map(k=>({...k,orders:k.orders.slice(0,3).map((o,i)=>({...o,dish:menu[i]}))}));
+            screen.update({view:{...publication,tick:publication.tick+1,kitchens},width:innerWidth,height:innerHeight,contentBounds:code.contentBounds});
+            await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);
+            return Array.from(rows.values());
+          };
           window.closeScreen = () => screen.destroy();
         } catch (error) {window.ticketError = String(error);}
       ` });
@@ -190,6 +197,14 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
       if (evidence) {
         await mkdir(evidence, { recursive: true });
         await writeFile(join(evidence, (allStages?scene:mode) + '-' + String(width) + '.png'), screenshot);
+      }
+      if(mode==='pasar-rojak-night'){
+        const rows=await page.evaluate(async()=>await (Reflect.get(window,'showRecipes') as ()=>Promise<string[][]>)());
+        const captions=rows.map(complete);
+        expect(captions.some(row=>row.includes('Hold ○ mix'))).toBe(true);
+        expect(captions.some(row=>row==='Hold ○ brew Fill cup Serve')).toBe(true);
+        expect(captions.some(row=>row.includes('Hold ○ brew')&&row.includes('spread'))).toBe(true);
+        if(evidence)await page.screenshot({path:join(evidence,'recipes-'+String(width)+'.png')});
       }
       await page.evaluate(() => { (Reflect.get(window, 'closeScreen') as () => void)(); });
       await page.close();

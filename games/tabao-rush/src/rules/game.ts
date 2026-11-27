@@ -1,3 +1,4 @@
+import { recipeInstruction } from './recipe-instruction';
 import { wokSettings, type WokSettings } from '../settings';
 import { standardController } from '@kaki/platform/layout';
 import { readProgress, saveProgress } from '../level-progress';
@@ -40,6 +41,19 @@ const PLAY_LAYOUT: ControllerLayout = {
     { kind: 'button', id: 'triangle', button: 'face-top', label: 'Throw' },
   ],
 };
+// Instructions come from the finite set of recipe actions. Reuse an unchanged
+// layout so station progress and movement do not republish the controls.
+const recipePads = new Map<string | undefined, ControllerLayout>([[undefined, PLAY_LAYOUT]]);
+function playPad(instruction: string | undefined, revision: number): ControllerLayout {
+  const existing = recipePads.get(instruction);
+  if (existing?.revision === revision) return existing;
+  const controls: ControllerLayout['controls'] = existing?.controls ?? (instruction
+    ? [{ kind: 'text', id: 'header-heading', text: instruction, tone: 'note' }, ...PLAY_LAYOUT.controls]
+    : PLAY_LAYOUT.controls);
+  const layout = { revision, controls };
+  recipePads.set(instruction, layout);
+  return layout;
+}
 const WATCH_LAYOUT: ControllerLayout = standardController({
   revision: 0,
   controls: [{ kind: 'text', id: 'watch', text: 'Watch until the next round' }],
@@ -205,10 +219,8 @@ export const tabaoRush: GameModule<TabaoState, WokSettings> = {
         ...PLAY_LAYOUT.controls.map(c => ({ ...c, ...(c.kind === 'button' ? { disabled: false } : {}), highlighted: c.id === TUTORIAL_STEPS[step]?.control })),
       ] };
     }
-    const layout = state.players.some((player) => player.id === id && !player.spectating)
-      ? PLAY_LAYOUT
-      : WATCH_LAYOUT;
-    return state.picks && layout !== WATCH_LAYOUT ? { ...layout, revision: layout.revision + (state.pickRevision ?? 0) } : layout;
+    if (!state.players.some(player => player.id === id && !player.spectating)) return WATCH_LAYOUT;
+    return playPad(recipeInstruction(state, id), state.picks ? state.pickRevision ?? 0 : 0);
   },
   // The tutorial has no clock, so it never pauses for a missing player.
   pauseOnDisconnect: (state) => state.phase !== 'tutorial' && state.tick < endTick(state),

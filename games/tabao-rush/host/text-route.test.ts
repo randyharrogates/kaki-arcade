@@ -7,9 +7,12 @@ import { glyphWidths } from './text-widths.fixture';
 it('TR-032 groups consecutive same-station ingredients and retains every operation',()=>{
   expect(routeChips('laksa').map(s=>s.word)).toEqual(['Soup broth, noodles','Plate · bowl','Serve']);
   expect(routeChips('chicken-rice').map(s=>s.word)).toEqual(['Cook rice','Chop chicken, cucumber','Plate','Serve']);
-  expect(routeChips('rojak').map(s=>s.word)).toEqual(['Chop pineapple, turnip, cucumber','Plate','Plate: mix','Serve']);
+  expect(routeChips('rojak').map(s=>s.word)).toEqual(['Chop pineapple, turnip, cucumber','Plate','Hold ○ mix','Serve']);
   expect(routeChips('satay').map(s=>s.word)).toEqual(['Chop satay','Grill satay','Chop cucumber','Plate','Serve']);
   expect(routeChips('kaya-toast').map(s=>s.word)).toContain('Plate: spread');
+  expect(routeChips('kopi-teh').map(s=>s.word)).toEqual(['Hold ○ brew','Fill cup','Serve']);
+  expect(routeChips('kopi-teh')[1]).toEqual({word:'Fill cup',operation:'plating'});
+  expect(routeChips('kaya-toast').map(s=>s.word)).toContain('Hold ○ brew');
   expect(stationLabel('rice')).toBe('Cook');
 });
 it('TR-036 draws distinct station icons without font glyphs',()=>{
