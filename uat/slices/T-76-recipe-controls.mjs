@@ -21,6 +21,10 @@ export default async function recipeControls(h) {
       const opening = await view(h.host);
       const level = opening.level;
       assert.equal(level.id, coffee ? 'kopitiam-coffee-break' : 'pasar-rojak-night');
+      // This kitchen has stationary access to every recipe station around the trolley circuit.
+      const track = new Set(level.twists?.find(twist => twist.kind === 'moving-trolley')?.path);
+      /** @param {number} tile */
+      async function walkTo(tile) { await walk(h, phone, tile, track); }
       const heading = phone.locator('.ka-controller-heading');
       /** @param {string} text */
       async function hint(text) {
@@ -38,7 +42,7 @@ export default async function recipeControls(h) {
       async function pickIngredient(ingredient) {
         const tile = level.tiles.findIndex(t => t.kind === 'station' && t.ingredient === ingredient);
         assert.ok(tile >= 0, 'Missing ' + ingredient);
-        await walk(h, phone, tile);
+        await walkTo(tile);
         await cross(h, phone);
       }
       /** @param {string} next */
@@ -48,22 +52,22 @@ export default async function recipeControls(h) {
       }
       const plate = station('plating');
       const vessel = coffee ? 'cup' : 'plate';
-      await walk(h, phone, station('dish-rack', vessel));
+      await walkTo(station('dish-rack', vessel));
       await cross(h, phone);
-      await walk(h, phone, plate);
+      await walkTo(plate);
       if (coffee) await hint('✕ Set cup here');
       await cross(h, phone);
       if (coffee) {
         await hint('Get kopi from its crate');
         await pickIngredient('kopi');
-        await walk(h, phone, station('drinks'));
+        await walkTo(station('drinks'));
         await hint('✕ Load kopi');
         await cross(h, phone);
         await hint('Hold ○ to brew');
         await h.shot('phone-brew', phone);
         await holdFor('✕ Take brewed drink');
         await cross(h, phone);
-        await walk(h, phone, plate);
+        await walkTo(plate);
         await hint('✕ Fill cup here');
         await h.shot('phone-fill-cup', phone);
         await cross(h, phone);
@@ -71,11 +75,11 @@ export default async function recipeControls(h) {
       } else {
         for (const [index, ingredient] of ['pineapple', 'turnip', 'cucumber'].entries()) {
           await pickIngredient(ingredient);
-          await walk(h, phone, station('chop'));
+          await walkTo(station('chop'));
           await cross(h, phone);
           await workUntil(h, phone, 'chop');
           await cross(h, phone);
-          await walk(h, phone, plate);
+          await walkTo(plate);
           await cross(h, phone);
           const next = ['Add chopped turnip', 'Add chopped cucumber', 'Hold ○ to mix rojak'][index];
           assert.ok(next);
@@ -85,7 +89,7 @@ export default async function recipeControls(h) {
         await holdFor('✕ Take mixed rojak');
       }
       await cross(h, phone);
-      await walk(h, phone, station('serving'));
+      await walkTo(station('serving'));
       // Orders arrive naturally during real paired play.
       await h.until(async () => (await view(h.host)).kitchens[0]?.orders.some(o => o.dish === dish) === true,
         { label: 'Matching order for ' + dish, timeoutMs: 160000 });

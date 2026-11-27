@@ -159,15 +159,15 @@ export async function workUntil(h,phone,kind) {
   else try {await h.until(done,{label,timeoutMs:30000});}
   catch(error) {throw new Error(`${label}: state seen ${JSON.stringify(await seen())}`,{cause:error});}
 }
-/** @param {Harness} h @param {Page} phone @param {number} tile */
-export async function walk(h,phone,tile) {
+/** @param {Harness} h @param {Page} phone @param {number} tile @param {ReadonlySet<number>} [blocked] */
+export async function walk(h,phone,tile,blocked) {
   const snapshot=await view(h.host),level=snapshot.level,w=level.width;
   const directions=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
   const anchor=level.tiles[tile];
   const vector=directions[anchor?.kind==='station'?anchor.facing ?? 2:2];assert.ok(vector);
   const vx=vector[0] ?? 0,vy=vector[1] ?? 0;
   const goal=tile+vx+vy*w,cook=snapshot.cooks[0];assert.ok(cook);
-  const route=floorRoute(level,cook,goal);
+  const route=floorRoute(level,cook,goal,blocked);
   await walkPoints(phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
     route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
   await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
