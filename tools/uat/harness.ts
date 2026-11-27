@@ -46,6 +46,7 @@ export class Harness {
   maxBytes = 12 * 1024 * 1024;
   engines?: { host: { engine: string; version: string }; phone: { engine: string; version: string } };
   coverage = '';
+  nativeHostClock = false;
   command = '';
   commit = '';
   readonly viewports = new Set<string>();

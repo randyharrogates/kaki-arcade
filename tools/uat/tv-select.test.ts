@@ -56,7 +56,7 @@ it('waits beyond provisional rows until the loading message clears (PLAT-020)', 
   await waitSettingsSettled(h as unknown as Harness);
 });
 
-it('starts a settled game without setup rows using Circle (PLAT-022)', async () => {
+it.each([false,true])('starts a settled game without setup rows using Circle (PLAT-022, native clock %s)', async nativeHostClock => {
   let started = false;
   const absent = { count: () => Promise.resolve(0), isVisible: () => Promise.resolve(false) };
   const tile = { count: () => Promise.resolve(1), isVisible: () => Promise.resolve(true), locator: (selector: string) => selector === '.setup-mirror-problem' ? { allTextContents: () => Promise.resolve([]) } : absent };
@@ -69,9 +69,11 @@ it('starts a settled game without setup rows using Circle (PLAT-022)', async () 
   };
   const button = { count: () => Promise.resolve(1), isVisible: () => Promise.resolve(true), click: () => { started = true; return Promise.resolve(); } };
   const phone = { locator: () => ({ count: async () => 0, locator: () => button }) };
-  const h = { step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined, confirmStable: async () => true, check: async (_label: string, action: () => Promise<void>) => action(), host, until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); } };
+  const install=vi.spyOn(host.clock,'install');
+  const h = { nativeHostClock, step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined, confirmStable: async () => true, check: async (_label: string, action: () => Promise<void>) => action(), host, until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); } };
   await tvAction(h as unknown as Harness, phone as unknown as Page, 'Start');
   expect(started).toBe(true);
+  expect(install).toHaveBeenCalledTimes(nativeHostClock ? 0 : 1);
 });
 
 it.each(['question', 'results'])('does not press Continue after the scoreboard already left for %s (RZ-032)', async phase => {

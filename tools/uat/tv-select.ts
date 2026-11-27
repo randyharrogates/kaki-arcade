@@ -6,6 +6,11 @@ import { prepareController, prepareLobbyUtility } from './controller.js';
 import type { Page, Locator } from 'playwright';
 import type { Harness } from './harness';
 
+/** Performance runs must keep the real display clock through menu navigation. */
+function withMenuClock<T>(h: Harness, action: () => Promise<T>) {
+  return h.nativeHostClock ? action() : withClockPaused(h.host, action);
+}
+
 // Preserve the two-argument cook helper API used by existing slices.
 export const selectionHarnesses = new WeakMap<Page, Harness>();
 export type RemoteKey = 'Up' | 'Down' | 'Left' | 'Right' | 'Circle' | 'Cross';
@@ -108,7 +113,7 @@ export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done:
   selectionHarnesses.set(h.host, h);
   await h.step(label, async () => {
   let presses = 0;
-  try { await withClockPaused(h.host, async () => {
+  try { await withMenuClock(h, async () => {
     if (!effect) h.note(`${label}: undeclared effect; done predicate only (${key})`, 1);
     const before = effect && effect.expect !== 'group' && effect.expect !== 'open' ? await highlight(h.host, effect.expect === 'move' ? key : 'Down') : null;
     const readValue = effect?.expect === 'value' ? effect.read ?? (() => settingNotch(h.host))
@@ -452,7 +457,7 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
   if (action === 'Continue') {
     // A running scoreboard can auto-advance before the caller reaches Continue.
     // Pause the read/press pair so a new question cannot be confirmed accidentally.
-    await withClockPaused(host, async () => {
+    await withMenuClock(h, async () => {
       const before = await continueState(h);
       if (before === 'question' || before === 'results') return;
       await remotePress(h, phone, 'Circle', async () => await continueState(h) !== before, 'Continue TV scoreboard', { expect: 'group' });
