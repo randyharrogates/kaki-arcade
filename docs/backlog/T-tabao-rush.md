@@ -89,6 +89,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-76 | Guide each cook through rojak assembly and brewing a cup using the actual controls | TR-032, TR-036, TR-040 | T-64 | — | merged, paired acceptance pending |
 | T-77 | Make work visible at occupied stations across the kitchen, including mixing, brewing and washing | TR-030, TR-031, TR-042, TR-060 | T-72 | — | merged, paired acceptance pending |
 | T-78 | Isolate the browser fixtures for pre-burn and pantry verification | TR-007, TR-058 | T-74, T-75 | — | merged, concurrent browser checks passed |
+| T-79 | Show compact dish tickets for both teams and all co-op shifts, with separate deadlines and an expanded recipe for the most urgent order | TR-032, TR-052, PERF-001 | T-64, T-76 | — | reviewed on issue branch, integrated checks pending |
 
 ## Carried from reviews
 
