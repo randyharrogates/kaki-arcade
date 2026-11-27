@@ -16,13 +16,13 @@ export const DISH_ROUTES = new Map(RECIPES.map(recipe => {
     for (const operation of part.steps) {
       if (operation === 'spread') continue;
       const ingredient=ingredientName(part.ingredient).toLowerCase();
-      const detail = operation === 'drinks' ? ' · cup' : ' ' + ingredient;
-      stops.push({word: stationLabel(operation) + detail, operation});
+      const word = operation === 'drinks' ? 'Hold ○ brew' : stationLabel(operation) + ' ' + ingredient;
+      stops.push({word, operation});
     }
   }
-  stops.push({word: 'Plate' + (recipe.container === 'plate' ? '' : ' · ' + recipe.container), operation: 'plating'});
+  stops.push({word: recipe.container === 'cup' ? 'Fill cup' : recipe.container === 'bowl' ? 'Plate · bowl' : 'Plate', operation: 'plating'});
   if (recipe.ingredients.some(part => part.steps.includes('spread'))) stops.push({word:'Plate: spread',operation:'spread'});
-  for (const operation of recipe.assembly) stops.push({word:'Plate: ' + operation,operation});
+  for (const operation of recipe.assembly) stops.push({word:operation === 'mix' ? 'Hold ○ mix' : 'Plate: ' + operation,operation});
   stops.push({word:'Serve',operation:'serving'});
   return [recipe.id,stops] as const;
 }));

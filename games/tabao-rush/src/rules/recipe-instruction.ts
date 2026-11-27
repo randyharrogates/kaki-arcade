@@ -1,0 +1,126 @@
+import { assemblyAction, checkRecipe, containerOf, RECIPES } from './recipes';
+import { kitchenId } from './orders';
+import { FLOOR_LIMIT } from './items';
+import type { Food, Item, Station, TabaoState } from './state';
+
+const rojak = RECIPES.find(r => r.id === 'rojak');
+const fruit = rojak?.ingredients.map(part => part.ingredient) ?? [];
+const drink = (s?: string): s is 'kopi' | 'teh' => s === 'kopi' || s === 'teh';
+
+function fruitPlate(item: Item) {
+  if (containerOf(item) !== 'plate' || item.kind === 'dirty-plate' || item.cup || item.processes?.length) return false;
+  const contents = item.contents ?? [];
+  return contents.every((part, index) => part.kind === 'chopped' && fruit.includes(part.ingredient ?? '') &&
+    contents.findIndex(p => p.ingredient === part.ingredient) === index);
+}
+function missingFruit(parts: readonly Food[] = []) {
+  return fruit.find(name => !parts.some(part => part.ingredient === name));
+}
+function cleanCup(item: Item) {
+  return containerOf(item) === 'cup' && item.kind !== 'dirty-plate' && !item.contents?.length;
+}
+
+/** A private suggestion for the cook's real inventory and reachable target.
+ * Cup filling and rojak mixing both take place on the plating worktop. */
+export function recipeInstruction(state: TabaoState, id: string): string | undefined {
+  if (state.phase !== 'play' || !state.stations) return;
+  const cook = state.cooks.find(c => c.id === id);
+  if (!cook) return;
+  const tile = cook.targetTile, cell = tile === null ? undefined : state.level.tiles[tile];
+  const target = tile === null ? undefined : state.stations[tile];
+  const own = kitchenId(cook.kitchen);
+  const held = state.inventory.held[id];
+  if (target?.fire || (cell?.kind === 'station' && cell.kitchen && cell.kitchen !== own)) return;
+  const onPlate = target?.type === 'plating';
+  const item = target?.content;
+  const recipes = state.level.allowedDishes;
+  const drinks = recipes?.some(d => d === 'kopi-teh' || d === 'kaya-toast');
+  const rojakLevel = recipes?.includes('rojak');
+  if (!drinks && !rojakLevel) return;
+  function findStation(type: Station['type'], accept: (content: Item | null) => boolean): Station | undefined {
+    for (const key in state.stations) {
+      const station = state.stations[Number(key)];
+      if (station?.type === type && !station.fire && kitchenId(station.kitchen) === own && accept(station.content)) return station;
+    }
+    return undefined;
+  }
+  function park(name: string, next: string) {
+    if (cell?.kind === 'counter' && tile !== null && !state.inventory.counters[tile] && !state.inventory.reserved[tile]) return '✕ Park ' + name + ' here';
+    return 'Park ' + name + '. ' + next;
+  }
+  function stageContainer(name: 'cup' | 'plate') {
+    if (onPlate && !item) return '✕ Set ' + name + ' here';
+    if (findStation('plating', p => !p)) return 'Set ' + name + ' on plating counter';
+    return park(name, 'Free plating counter');
+  }
+  const ordered = (dish: string) => state.kitchens?.some(k => k.id === own && k.orders.some(o => o.dish === dish)) === true;
+  if (held) {
+    if (held.kind === 'dirty-plate' || held.kind === 'burnt') return;
+    if (drinks && cleanCup(held)) return stageContainer('cup');
+    if (drinks && drink(held.ingredient)) {
+      if (held.kind === 'raw') {
+        if (target?.type === 'drinks' && !item) return '✕ Load ' + held.ingredient;
+        return findStation('drinks', p => !p) ? 'Take ' + held.ingredient + ' to Drinks' : park(held.ingredient, 'Free Drinks');
+      }
+      if (held.kind === 'cooked') {
+        if (onPlate && item && cleanCup(item)) return '✕ Fill cup here';
+        return findStation('plating', p => !!p && cleanCup(p)) ? 'Take brew to cup' : park('brew', 'Get a cup');
+      }
+    }
+    if (drinks && containerOf(held) === 'cup' && held.contents?.some(p => drink(p.ingredient))) {
+      const toast = (p: Item) => containerOf(p) === 'plate' && !p.cup && p.kind !== 'dirty-plate' &&
+        p.contents?.some(f => f.ingredient === 'bread' && f.processes?.includes('spread')) === true;
+      if (ordered('kaya-toast') && onPlate && item && toast(item)) return '✕ Add cup to toast';
+      if (ordered('kopi-teh')) return target?.type === 'serving' ? '✕ Serve drink' : 'Take drink to Serve';
+      if (ordered('kaya-toast')) return 'Pair cup with kaya toast';
+      return;
+    }
+    if (!rojakLevel) return;
+    if (held.kind === 'dish' && held.processes?.includes('mix') && 'dish' in checkRecipe(held)) {
+      if (ordered('rojak')) return target?.type === 'serving' ? '✕ Serve rojak' : 'Take rojak to Serve';
+      return;
+    }
+    if (fruitPlate(held) && (held.contents?.length || ordered('rojak'))) {
+      return stageContainer('plate');
+    }
+    if (!held.ingredient || !fruit.includes(held.ingredient)) return;
+    // Cucumber is shared with chicken rice and satay.
+    if (held.ingredient === 'cucumber' && !ordered('rojak')) return;
+    if (held.kind === 'raw') {
+      if (target?.type === 'chop' && !item) return '✕ Put fruit at Chop';
+      return findStation('chop', p => !p) ? 'Take fruit to Chop' : park('fruit', 'Free Chop');
+    }
+    if (held.kind === 'chopped') {
+      const canAdd = (p: Item) => fruitPlate(p) && !p.contents?.some(f => f.ingredient === held.ingredient);
+      if (onPlate && item && canAdd(item)) return '✕ Add fruit to plate';
+      return findStation('plating', p => !!p && canAdd(p)) ? 'Take fruit to plate' : park('fruit', 'Get a plate');
+    }
+    return;
+  }
+  if (drinks) {
+    if (target?.type === 'drinks' && item && drink(item.ingredient)) return item.kind === 'cooked' ? '✕ Take brewed drink' : item.kind === 'raw' ? 'Hold ○ to brew' : undefined;
+    if (onPlate && item && cleanCup(item)) {
+      const brewing = findStation('drinks', p => !!p && drink(p.ingredient) && p.kind !== 'burnt');
+      if (brewing) return brewing.content?.kind === 'cooked' ? 'Get brew from Drinks' : 'Hold ○ at Drinks';
+      const crate = state.level.tiles.find(t => t.kind === 'station' && drink(t.ingredient) && (!t.kitchen || t.kitchen === own));
+      return crate?.kind === 'station' && drink(crate.ingredient) ? 'Get ' + crate.ingredient + ' from its crate' : undefined;
+    }
+    if (onPlate && item && containerOf(item) === 'cup' && item.contents?.some(p => drink(p.ingredient))) return '✕ Take filled cup';
+    if (cell?.kind === 'station' && state.inventory.floorCount < FLOOR_LIMIT && drink(cell.ingredient)) return '✕ Take ' + cell.ingredient;
+  }
+  if (!rojakLevel) return;
+  if (onPlate && item) {
+    if (item.processes?.includes('mix')) return '✕ Take mixed rojak';
+    if (fruitPlate(item) && (item.contents?.length || ordered('rojak'))) {
+      if (assemblyAction(item)?.action === 'mix') return 'Hold ○ to mix rojak';
+      const next = missingFruit(item.contents);
+      if (next) return 'Add chopped ' + next;
+    }
+  }
+  if (target?.type === 'chop' && item && fruit.includes(item.ingredient ?? '') && (item.ingredient !== 'cucumber' || ordered('rojak'))) {
+    if (item.kind === 'raw') return 'Hold ○ to chop';
+    if (item.kind === 'chopped') return '✕ Take chopped fruit';
+  }
+  if (cell?.kind === 'station' && state.inventory.floorCount < FLOOR_LIMIT && cell.ingredient && fruit.includes(cell.ingredient) && (cell.ingredient !== 'cucumber' || ordered('rojak'))) return '✕ Take ' + cell.ingredient;
+  return undefined;
+}
