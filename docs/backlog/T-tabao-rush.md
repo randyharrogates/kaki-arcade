@@ -86,8 +86,8 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-73 | Expand the playable kitchen while keeping order steps and scores legible | TR-030, TR-032, TR-042, TR-057 | D-564, T-66 | — | merged, UAT pending |
 | T-74 | Show a visible pre-burn warning while food can still be collected | TR-007, TR-030 | T-72 | — | merged, UAT pending |
 | T-75 | Show available ingredients and plates on the shared pantry shelves in Versus | TR-036, TR-041, TR-058 | T-62, T-63 | — | merged, mounted checks passed |
-| T-76 | Guide each cook through rojak assembly and brewing a cup using the actual controls | TR-032, TR-036 | T-64 | — | in progress |
-| T-77 | Make work visible at occupied stations across the kitchen, including mixing, brewing and washing | TR-030, TR-031, TR-042, TR-060 | T-72 | — | in progress |
+| T-76 | Guide each cook through rojak assembly and brewing a cup using the actual controls | TR-032, TR-036, TR-040 | T-64 | — | merged, paired acceptance pending |
+| T-77 | Make work visible at occupied stations across the kitchen, including mixing, brewing and washing | TR-030, TR-031, TR-042, TR-060 | T-72 | — | merged, paired acceptance pending |
 | T-78 | Isolate the browser fixtures for pre-burn and pantry verification | TR-007, TR-058 | T-74, T-75 | — | merged, concurrent browser checks passed |
 
 ## Carried from reviews

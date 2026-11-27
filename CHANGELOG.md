@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-27 — Wok Kaki kitchen presentation
 
+- TR-030, TR-031, TR-032, TR-036, TR-040, TR-042 and TR-060. Rojak and kopi tickets show when to hold Circle. A private phone hint names the next step, including where to fill a cup. Occupied stations animate the utensil, food or appliance as the cook works. [Recipe guidance](docs/slices/T-76-recipe-controls.md) · [Station motion](docs/slices/T-77-station-animations.md)
+
 - TR-007, TR-030, TR-031, TR-032, TR-041, TR-042, TR-057. Kitchen stations show a gold progress ring, a ready check and a collectible pre-burn warning. The first shift and tutorial use more of the TV. Poached chicken has distinct tapered slices at both detail levels.
 
 ## 2026-11-27 — Rabakz question review
