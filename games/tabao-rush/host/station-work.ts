@@ -32,4 +32,5 @@ export function stationWork(station:Station, turning:boolean):Work|undefined {
 const wave=[0,0.7,1,0.7,0,-0.7,-1,-0.7] as const;
 export function workWave(beat:number,offset=0):number {return wave[(beat+offset)%wave.length] ?? 0;}
 
+// reduced-motion: the renderer suppresses the work effect and its item offsets when motion.matches.
 export function workBeat(tick:number):number {return Math.floor(tick/5)%8;}
