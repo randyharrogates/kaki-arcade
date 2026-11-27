@@ -1,0 +1,5487 @@
+{
+  "view": {
+    "phase": "play",
+    "roundLevelId": "hawker-wok-line",
+    "picks": [
+      {
+        "player": "seat-1",
+        "head": 0,
+        "cursor": 0,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 0
+      },
+      {
+        "player": "seat-2",
+        "head": 1,
+        "cursor": 1,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 1
+      },
+      {
+        "player": "seat-3",
+        "head": 2,
+        "cursor": 2,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 2
+      },
+      {
+        "player": "seat-4",
+        "head": 3,
+        "cursor": 3,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 3
+      }
+    ],
+    "pickLeader": null,
+    "heads": {
+      "seat-1": "cap",
+      "seat-2": "uncle",
+      "seat-3": "auntie",
+      "seat-4": "makcik"
+    },
+    "level": {
+      "id": "hawker-wok-line",
+      "name": "Hawker wok line",
+      "venue": "hawker centre",
+      "twists": [
+        {
+          "kind": "pass-counter",
+          "tiles": [
+            37,
+            38,
+            39,
+            40,
+            43,
+            47,
+            49,
+            51,
+            57,
+            72
+          ]
+        }
+      ],
+      "kitchenIds": [
+        "coop"
+      ],
+      "width": 15,
+      "height": 6,
+      "allowedDishes": [
+        "chicken-rice",
+        "kopi-teh",
+        "char-kway-teow"
+      ],
+      "roundSeconds": 210,
+      "soloThresholds": [
+        200,
+        400,
+        600
+      ],
+      "firesEnabled": false,
+      "spawns": [
+        {
+          "x": 1.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 2.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 5.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 6.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 7.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 8.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 9.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 10.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        }
+      ],
+      "tiles": [
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-3",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "kway-teow"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-4",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "kopi"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "station",
+          "stationId": "chop-5",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "chop"
+        },
+        {
+          "kind": "station",
+          "stationId": "chop-6",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "chop"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "station",
+          "stationId": "chop-7",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "chop"
+        },
+        {
+          "kind": "station",
+          "stationId": "rice-8",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "rice"
+        },
+        {
+          "kind": "station",
+          "stationId": "wok-9",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "wok"
+        },
+        {
+          "kind": "station",
+          "stationId": "drinks-10",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "drinks"
+        },
+        {
+          "kind": "station",
+          "stationId": "sink-14",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "sink"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-0",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "rice"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-1",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "chicken"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-2",
+          "kitchen": "coop",
+          "facing": 4,
+          "ingredient": "cucumber"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "station",
+          "stationId": "plating-11",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "plating"
+        },
+        {
+          "kind": "station",
+          "stationId": "bin-15",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "bin"
+        },
+        {
+          "kind": "station",
+          "stationId": "serving-12",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "serving"
+        },
+        {
+          "kind": "station",
+          "stationId": "return-counter-13",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "return-counter"
+        },
+        {
+          "kind": "station",
+          "stationId": "dish-rack-16",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "dish-rack",
+          "container": "plate"
+        },
+        {
+          "kind": "station",
+          "stationId": "dish-rack-17",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "dish-rack",
+          "container": "plate"
+        },
+        {
+          "kind": "station",
+          "stationId": "dish-rack-18",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "dish-rack",
+          "container": "cup"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": 0,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 1,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 2,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 3,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 4,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 5,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 6,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 7,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 8,
+        "kind": "plate",
+        "container": "cup",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 82
+        }
+      },
+      {
+        "id": 9,
+        "kind": "plate",
+        "container": "cup",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 82
+        }
+      }
+    ],
+    "stations": [
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "chop-5",
+        "tile": 5,
+        "type": "chop",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "chop-6",
+        "tile": 6,
+        "type": "chop",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "chop-7",
+        "tile": 8,
+        "type": "chop",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "rice-8",
+        "tile": 9,
+        "type": "rice",
+        "contents": null,
+        "progress": 0,
+        "total": 300,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "wok-9",
+        "tile": 10,
+        "type": "wok",
+        "contents": null,
+        "progress": 0,
+        "total": 300,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "drinks-10",
+        "tile": 11,
+        "type": "drinks",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "sink-14",
+        "tile": 12,
+        "type": "sink",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "plating-11",
+        "tile": 76,
+        "type": "plating",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "bin-15",
+        "tile": 77,
+        "type": "bin",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "serving-12",
+        "tile": 78,
+        "type": "serving",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "return-counter-13",
+        "tile": 79,
+        "type": "return-counter",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [
+          {
+            "id": 0,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          },
+          {
+            "id": 1,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          },
+          {
+            "id": 2,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          },
+          {
+            "id": 3,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          }
+        ],
+        "rejection": null,
+        "id": "dish-rack-16",
+        "tile": 80,
+        "type": "dish-rack",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [
+          {
+            "id": 4,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          },
+          {
+            "id": 5,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          },
+          {
+            "id": 6,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          },
+          {
+            "id": 7,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          }
+        ],
+        "rejection": null,
+        "id": "dish-rack-17",
+        "tile": 81,
+        "type": "dish-rack",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [
+          {
+            "id": 8,
+            "kind": "plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          },
+          {
+            "id": 9,
+            "kind": "plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          }
+        ],
+        "rejection": null,
+        "id": "dish-rack-18",
+        "tile": 82,
+        "type": "dish-rack",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      }
+    ],
+    "serviceEvents": [],
+    "kitchens": [
+      {
+        "id": "coop",
+        "orders": [
+          {
+            "id": 0,
+            "dish": "chicken-rice",
+            "arrivalStep": 0,
+            "remaining": 2795,
+            "total": 3600,
+            "warning": false
+          },
+          {
+            "id": 1,
+            "dish": "kopi-teh",
+            "arrivalStep": 475,
+            "remaining": 2070,
+            "total": 2400,
+            "warning": false
+          }
+        ],
+        "score": 0,
+        "tips": 0,
+        "expired": 0,
+        "completed": 0,
+        "cooks": 4,
+        "maximum": 5,
+        "targetMaximum": 5,
+        "thresholds": [
+          600,
+          1200,
+          1800
+        ],
+        "stars": 0
+      }
+    ],
+    "orderEvents": [],
+    "timer": {
+      "remaining": 11795,
+      "total": 12600
+    },
+    "players": [
+      {
+        "id": "seat-1",
+        "seat": 1,
+        "name": "Cook 1",
+        "colour": "seat-1",
+        "joinedMidGame": false,
+        "spectating": false
+      },
+      {
+        "id": "seat-2",
+        "seat": 2,
+        "name": "Cook 2",
+        "colour": "seat-2",
+        "joinedMidGame": false,
+        "spectating": false
+      },
+      {
+        "id": "seat-3",
+        "seat": 3,
+        "name": "Cook 3",
+        "colour": "seat-3",
+        "joinedMidGame": false,
+        "spectating": false
+      },
+      {
+        "id": "seat-4",
+        "seat": 4,
+        "name": "Cook 4",
+        "colour": "seat-4",
+        "joinedMidGame": false,
+        "spectating": false
+      }
+    ],
+    "cooks": [
+      {
+        "id": "seat-1",
+        "x": 1.1999999999999997,
+        "y": 1.5,
+        "vx": 0,
+        "vy": 0,
+        "facing": 4,
+        "targetTile": 15,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "nothing",
+          "circle": "nothing"
+        }
+      },
+      {
+        "id": "seat-2",
+        "x": 2.799999405105815,
+        "y": 1.5415943533603222,
+        "vx": 0,
+        "vy": 0,
+        "facing": 0,
+        "targetTile": 18,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "pick up",
+          "circle": "nothing"
+        }
+      },
+      {
+        "id": "seat-3",
+        "x": 5.200000594894188,
+        "y": 1.4584056466396778,
+        "vx": 0,
+        "vy": 0,
+        "facing": 4,
+        "targetTile": 19,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "pick up",
+          "circle": "nothing"
+        }
+      },
+      {
+        "id": "seat-4",
+        "x": 6.799999877275388,
+        "y": 2.4860192781790786,
+        "vx": 0,
+        "vy": 0,
+        "facing": 0,
+        "targetTile": 37,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "nothing",
+          "circle": "nothing"
+        }
+      }
+    ],
+    "tick": 805,
+    "endTick": 12600
+  },
+  "render": {
+    "acks": {},
+    "rings": [
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.01,
+        "zIndex": 3064.01,
+        "tint": 14239803,
+        "texture": 3061,
+        "x": 75.63517915309447,
+        "y": 212.38219326818677,
+        "width": 117.91530944625407,
+        "height": 102.19326818675353,
+        "cook": "seat-1",
+        "tile": 15,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.451,
+        "zIndex": 4103.451,
+        "tint": 3112918,
+        "texture": 3205,
+        "x": 429.3811074918567,
+        "y": 306.71444082519,
+        "width": 117.91530944625401,
+        "height": 47.16612377850163,
+        "cook": "seat-2",
+        "tile": 18,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.451,
+        "zIndex": 4103.451,
+        "tint": 15905307,
+        "texture": 3169,
+        "x": 547.2964169381107,
+        "y": 259.5483170466884,
+        "width": 117.91530944625401,
+        "height": 94.33224755700326,
+        "cook": "seat-3",
+        "tile": 19,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.21,
+        "zIndex": 4103.21,
+        "tint": 3778651,
+        "texture": 3061,
+        "x": 901.042345276873,
+        "y": 314.49685124864277,
+        "width": 117.91530944625401,
+        "height": 102.19326818675353,
+        "cook": "seat-4",
+        "tile": 37,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2989,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "cook": null,
+        "tile": null,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2989,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "cook": null,
+        "tile": null,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2989,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "cook": null,
+        "tile": null,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      {
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2989,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "cook": null,
+        "tile": null,
+        "text": {
+          "visible": false,
+          "alpha": 1,
+          "depth": 0,
+          "zIndex": 0,
+          "tint": 16777215,
+          "texture": 2989,
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        }
+      }
+    ],
+    "kitchen": {
+      "visible": true,
+      "alpha": 1,
+      "depth": -1,
+      "zIndex": -1,
+      "tint": 16777215,
+      "texture": 2872,
+      "x": 55.98262757871879,
+      "y": 58.69923995656896,
+      "width": 1808.0347448425623,
+      "height": 733.0401737242128
+    },
+    "fallbackStationTiles": [],
+    "fronts": [
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3349,
+        "x": 193.55048859934854,
+        "y": 111.15190010857768,
+        "width": 117.91530944625404,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 1
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3350,
+        "x": 311.4657980456026,
+        "y": 111.15190010857768,
+        "width": 117.91530944625407,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 2
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3351,
+        "x": 665.2117263843649,
+        "y": 111.15190010857768,
+        "width": 117.91530944625413,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 5
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3352,
+        "x": 783.1270358306189,
+        "y": 111.15190010857768,
+        "width": 117.91530944625413,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 6
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3353,
+        "x": 901.042345276873,
+        "y": 111.15190010857768,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 7
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3354,
+        "x": 1018.957654723127,
+        "y": 111.15190010857768,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 8
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3355,
+        "x": 1136.872964169381,
+        "y": 111.15190010857768,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 9
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3356,
+        "x": 1254.7882736156353,
+        "y": 111.15190010857768,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 10
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3357,
+        "x": 1372.7035830618893,
+        "y": 111.15190010857768,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 11
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 2024.8000000000002,
+        "zIndex": 2024.8000000000002,
+        "tint": 16777215,
+        "texture": 3358,
+        "x": 1490.6188925081433,
+        "y": 111.15190010857768,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 0,
+        "tile": 12
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064,
+        "zIndex": 3064,
+        "tint": 16777215,
+        "texture": 3359,
+        "x": 75.63517915309447,
+        "y": 213.26655808903365,
+        "width": 117.91530944625407,
+        "height": 142.50065146579811,
+        "row": 1,
+        "tile": 15
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064,
+        "zIndex": 3064,
+        "tint": 16777215,
+        "texture": 3360,
+        "x": 429.3811074918567,
+        "y": 213.26655808903365,
+        "width": 117.91530944625401,
+        "height": 142.50065146579811,
+        "row": 1,
+        "tile": 18
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064,
+        "zIndex": 3064,
+        "tint": 16777215,
+        "texture": 3361,
+        "x": 547.2964169381107,
+        "y": 213.26655808903365,
+        "width": 117.91530944625401,
+        "height": 142.50065146579811,
+        "row": 1,
+        "tile": 19
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064,
+        "zIndex": 3064,
+        "tint": 16777215,
+        "texture": 3362,
+        "x": 1608.5342019543973,
+        "y": 213.26655808903365,
+        "width": 117.91530944625401,
+        "height": 142.50065146579811,
+        "row": 1,
+        "tile": 28
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.2,
+        "zIndex": 4103.2,
+        "tint": 16777215,
+        "texture": 3363,
+        "x": 75.63517915309447,
+        "y": 315.38121606948965,
+        "width": 117.91530944625407,
+        "height": 142.50065146579806,
+        "row": 2,
+        "tile": 30
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.2,
+        "zIndex": 4103.2,
+        "tint": 16777215,
+        "texture": 3364,
+        "x": 901.042345276873,
+        "y": 315.38121606948965,
+        "width": 117.91530944625401,
+        "height": 142.50065146579806,
+        "row": 2,
+        "tile": 37
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.2,
+        "zIndex": 4103.2,
+        "tint": 16777215,
+        "texture": 3365,
+        "x": 1018.957654723127,
+        "y": 315.38121606948965,
+        "width": 117.91530944625401,
+        "height": 142.50065146579806,
+        "row": 2,
+        "tile": 38
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.2,
+        "zIndex": 4103.2,
+        "tint": 16777215,
+        "texture": 3366,
+        "x": 1136.872964169381,
+        "y": 315.38121606948965,
+        "width": 117.91530944625401,
+        "height": 142.50065146579806,
+        "row": 2,
+        "tile": 39
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.2,
+        "zIndex": 4103.2,
+        "tint": 16777215,
+        "texture": 3367,
+        "x": 1254.7882736156353,
+        "y": 315.38121606948965,
+        "width": 117.91530944625401,
+        "height": 142.50065146579806,
+        "row": 2,
+        "tile": 40
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4103.2,
+        "zIndex": 4103.2,
+        "tint": 16777215,
+        "texture": 3368,
+        "x": 1608.5342019543973,
+        "y": 315.38121606948965,
+        "width": 117.91530944625401,
+        "height": 142.50065146579806,
+        "row": 2,
+        "tile": 43
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.4,
+        "zIndex": 5142.4,
+        "tint": 16777215,
+        "texture": 3369,
+        "x": 75.63517915309447,
+        "y": 417.4958740499457,
+        "width": 117.91530944625407,
+        "height": 142.50065146579806,
+        "row": 3,
+        "tile": 45
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.4,
+        "zIndex": 5142.4,
+        "tint": 16777215,
+        "texture": 3370,
+        "x": 311.4657980456026,
+        "y": 417.4958740499457,
+        "width": 117.91530944625407,
+        "height": 142.50065146579806,
+        "row": 3,
+        "tile": 47
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.4,
+        "zIndex": 5142.4,
+        "tint": 16777215,
+        "texture": 3371,
+        "x": 547.2964169381107,
+        "y": 417.4958740499457,
+        "width": 117.91530944625401,
+        "height": 142.50065146579806,
+        "row": 3,
+        "tile": 49
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.4,
+        "zIndex": 5142.4,
+        "tint": 16777215,
+        "texture": 3372,
+        "x": 783.1270358306189,
+        "y": 417.4958740499457,
+        "width": 117.91530944625413,
+        "height": 142.50065146579806,
+        "row": 3,
+        "tile": 51
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.4,
+        "zIndex": 5142.4,
+        "tint": 16777215,
+        "texture": 3373,
+        "x": 1490.6188925081433,
+        "y": 417.4958740499457,
+        "width": 117.91530944625401,
+        "height": 142.50065146579806,
+        "row": 3,
+        "tile": 57
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 6181.599999999999,
+        "zIndex": 6181.599999999999,
+        "tint": 16777215,
+        "texture": 3374,
+        "x": 75.63517915309447,
+        "y": 519.6105320304017,
+        "width": 117.91530944625407,
+        "height": 142.50065146579811,
+        "row": 4,
+        "tile": 60
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 6181.599999999999,
+        "zIndex": 6181.599999999999,
+        "tint": 16777215,
+        "texture": 3375,
+        "x": 1490.6188925081433,
+        "y": 519.6105320304017,
+        "width": 117.91530944625401,
+        "height": 142.50065146579811,
+        "row": 4,
+        "tile": 72
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3376,
+        "x": 193.55048859934854,
+        "y": 621.7251900108578,
+        "width": 117.91530944625404,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 76
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3377,
+        "x": 311.4657980456026,
+        "y": 621.7251900108578,
+        "width": 117.91530944625407,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 77
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3378,
+        "x": 429.3811074918567,
+        "y": 621.7251900108578,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 78
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3379,
+        "x": 547.2964169381107,
+        "y": 621.7251900108578,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 79
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3380,
+        "x": 665.2117263843649,
+        "y": 621.7251900108578,
+        "width": 117.91530944625413,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 80
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3381,
+        "x": 783.1270358306189,
+        "y": 621.7251900108578,
+        "width": 117.91530944625413,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 81
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3382,
+        "x": 901.042345276873,
+        "y": 621.7251900108578,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 82
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3383,
+        "x": 1018.957654723127,
+        "y": 621.7251900108578,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 83
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3384,
+        "x": 1136.872964169381,
+        "y": 621.7251900108578,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 84
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3385,
+        "x": 1254.7882736156353,
+        "y": 621.7251900108578,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 85
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7220.8,
+        "zIndex": 7220.8,
+        "tint": 16777215,
+        "texture": 3386,
+        "x": 1372.7035830618893,
+        "y": 621.7251900108578,
+        "width": 117.91530944625401,
+        "height": 142.500651465798,
+        "row": 5,
+        "tile": 86
+      }
+    ],
+    "sprites": [
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3582.6000000000004,
+        "zIndex": 3582.6000000000004,
+        "tint": 16777215,
+        "texture": 2240,
+        "x": 160.1411509229098,
+        "y": 217.74710744553363,
+        "width": 113.98479913137896,
+        "height": 135.6026058631922,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-1"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3582.7000000000003,
+        "zIndex": 3582.7000000000003,
+        "tint": 14239803,
+        "texture": 1983,
+        "x": 177.82844733984788,
+        "y": 221.67761776040874,
+        "width": 72.71444082519,
+        "height": 110.0542888165038,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-1"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3582.8,
+        "zIndex": 3582.8,
+        "tint": 16777215,
+        "texture": 2699,
+        "x": 150.31487513572193,
+        "y": 183.22702096448273,
+        "width": 117.91530944625407,
+        "height": 104.15852334419111,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-1"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3582.9000000000005,
+        "zIndex": 3582.9000000000005,
+        "tint": 14239803,
+        "texture": 2700,
+        "x": 150.31487513572193,
+        "y": 183.22702096448273,
+        "width": 115.95005428881649,
+        "height": 104.15852334419111,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-1"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3625.824852012047,
+        "zIndex": 3625.824852012047,
+        "tint": 16777215,
+        "texture": 2212,
+        "x": 348.80557588978456,
+        "y": 221.99450061284114,
+        "width": 113.98479913137896,
+        "height": 135.6026058631922,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-2"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3625.924852012047,
+        "zIndex": 3625.924852012047,
+        "tint": 3112918,
+        "texture": 1955,
+        "x": 370.4233826215978,
+        "y": 225.9250109277163,
+        "width": 74.6796959826276,
+        "height": 112.01954397394138,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-2"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3626.0248520120467,
+        "zIndex": 3626.0248520120467,
+        "tint": 16777215,
+        "texture": 2765,
+        "x": 354.70134136209725,
+        "y": 188.4184928899389,
+        "width": 100.22801302931595,
+        "height": 113.98479913137894,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-2"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3626.124852012047,
+        "zIndex": 3626.124852012047,
+        "tint": 3112918,
+        "texture": 2766,
+        "x": 280.0216453794697,
+        "y": 141.25236911143728,
+        "width": 1.965255157437582,
+        "height": 1.9652551574375536,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-2"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3539.375147987953,
+        "zIndex": 3539.375147987953,
+        "tint": 16777215,
+        "texture": 2240,
+        "x": 631.8024588550585,
+        "y": 213.49971427822607,
+        "width": 113.98479913137896,
+        "height": 135.6026058631922,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-3"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3539.475147987953,
+        "zIndex": 3539.475147987953,
+        "tint": 15905307,
+        "texture": 1983,
+        "x": 649.4897552719965,
+        "y": 217.43022459310117,
+        "width": 72.71444082518997,
+        "height": 110.0542888165038,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-3"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3539.5751479879527,
+        "zIndex": 3539.5751479879527,
+        "tint": 16777215,
+        "texture": 2667,
+        "x": 637.6982243273711,
+        "y": 175.04911748230006,
+        "width": 110.0542888165038,
+        "height": 112.01954397394138,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-3"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 3539.675147987953,
+        "zIndex": 3539.675147987953,
+        "tint": 15905307,
+        "texture": 2668,
+        "x": 563.0185283447436,
+        "y": 133.77875917611112,
+        "width": 1.965255157437582,
+        "height": 1.965255157437582,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-3"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4607.271233883698,
+        "zIndex": 4607.271233883698,
+        "tint": 16777215,
+        "texture": 2212,
+        "x": 820.4668693508221,
+        "y": 318.43412879892634,
+        "width": 113.98479913137896,
+        "height": 135.6026058631922,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-4"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4607.371233883699,
+        "zIndex": 4607.371233883699,
+        "tint": 3778651,
+        "texture": 1955,
+        "x": 842.0846760826354,
+        "y": 322.36463911380145,
+        "width": 74.67969598262755,
+        "height": 112.01954397394138,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-4"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4607.471233883698,
+        "zIndex": 4607.471233883698,
+        "tint": 16777215,
+        "texture": 2701,
+        "x": 822.4321245082597,
+        "y": 280.9276107611489,
+        "width": 102.19326818675358,
+        "height": 112.01954397394138,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-4"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 4607.571233883698,
+        "zIndex": 4607.571233883698,
+        "tint": 3778651,
+        "texture": 2702,
+        "x": 751.6829388405073,
+        "y": 237.69199729752245,
+        "width": 1.965255157437582,
+        "height": 1.965255157437582,
+        "fireTile": null,
+        "item": null,
+        "cook": "seat-4"
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 705.9474196844862,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 0,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 705.9474196844862,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 1,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 705.9474196844862,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 2,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 705.9474196844862,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 3,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 823.8627291307403,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 4,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 823.8627291307403,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 5,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 823.8627291307403,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 6,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2804,
+        "x": 823.8627291307403,
+        "y": 652.7369163952226,
+        "width": 61.992239892699786,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 7,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2802,
+        "x": 942.2272577066516,
+        "y": 652.7369163952226,
+        "width": 61.09380163338528,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 8,
+        "cook": null
+      },
+      {
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.3,
+        "zIndex": 7221.3,
+        "tint": 16777215,
+        "texture": 2802,
+        "x": 942.2272577066516,
+        "y": 652.7369163952226,
+        "width": 61.09380163338528,
+        "height": 54.04451682953311,
+        "fireTile": null,
+        "item": 9,
+        "cook": null
+      }
+    ],
+    "brackets": [
+      {
+        "tile": 5,
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.3,
+        "zIndex": 3064.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.3,
+        "zIndex": 3064.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.3,
+        "zIndex": 3064.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.3,
+        "zIndex": 3064.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.3,
+        "zIndex": 3064.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.3,
+        "zIndex": 3064.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.3,
+        "zIndex": 3064.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.3,
+        "zIndex": 8260.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.3,
+        "zIndex": 8260.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.3,
+        "zIndex": 8260.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.3,
+        "zIndex": 8260.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.3,
+        "zIndex": 8260.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.3,
+        "zIndex": 8260.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.3,
+        "zIndex": 8260.3,
+        "tint": 16777215,
+        "texture": 2978,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      }
+    ],
+    "glows": [
+      {
+        "tile": 5,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 5,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 5,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 5,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 5,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 5,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 5,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 5,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 6,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 8,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 9,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 10,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 11,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 3064.2,
+        "zIndex": 3064.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 12,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 76,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 77,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 78,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 79,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 80,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 81,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "seat-1",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2930,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "seat-2",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2931,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "seat-3",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2932,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "seat-4",
+        "visible": false,
+        "alpha": 1,
+        "depth": 8260.2,
+        "zIndex": 8260.2,
+        "tint": 16777215,
+        "texture": 2933,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2934,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2935,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2936,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      {
+        "tile": 82,
+        "cook": "",
+        "visible": false,
+        "alpha": 1,
+        "depth": 0,
+        "zIndex": 0,
+        "tint": 16777215,
+        "texture": 2937,
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      }
+    ],
+    "stationHints": [],
+    "stationSymbols": [
+      {
+        "tile": 5,
+        "operation": "chop",
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.25,
+        "zIndex": 3064.25,
+        "tint": 16777215,
+        "texture": 3265,
+        "x": 665.2117263843649,
+        "y": 151.53789359391968,
+        "width": 117.91530944625413,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 6,
+        "operation": "chop",
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.25,
+        "zIndex": 3064.25,
+        "tint": 16777215,
+        "texture": 3268,
+        "x": 783.1270358306189,
+        "y": 151.53789359391968,
+        "width": 117.91530944625413,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 8,
+        "operation": "chop",
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.25,
+        "zIndex": 3064.25,
+        "tint": 16777215,
+        "texture": 3271,
+        "x": 1018.957654723127,
+        "y": 151.53789359391968,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 9,
+        "operation": "rice",
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.25,
+        "zIndex": 3064.25,
+        "tint": 16777215,
+        "texture": 3274,
+        "x": 1136.872964169381,
+        "y": 151.53789359391968,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 10,
+        "operation": "wok",
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.25,
+        "zIndex": 3064.25,
+        "tint": 16777215,
+        "texture": 3277,
+        "x": 1254.7882736156353,
+        "y": 151.53789359391968,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 11,
+        "operation": "drinks",
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.25,
+        "zIndex": 3064.25,
+        "tint": 16777215,
+        "texture": 3280,
+        "x": 1372.7035830618893,
+        "y": 151.53789359391968,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 12,
+        "operation": "sink",
+        "visible": true,
+        "alpha": 1,
+        "depth": 3064.25,
+        "zIndex": 3064.25,
+        "tint": 16777215,
+        "texture": 3283,
+        "x": 1490.6188925081433,
+        "y": 151.53789359391968,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 76,
+        "operation": "plating",
+        "visible": true,
+        "alpha": 1,
+        "depth": 8260.25,
+        "zIndex": 8260.25,
+        "tint": 16777215,
+        "texture": 3286,
+        "x": 193.55048859934854,
+        "y": 662.1111834961998,
+        "width": 117.91530944625404,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 77,
+        "operation": "bin",
+        "visible": true,
+        "alpha": 1,
+        "depth": 8260.25,
+        "zIndex": 8260.25,
+        "tint": 16777215,
+        "texture": 3289,
+        "x": 311.4657980456026,
+        "y": 662.1111834961998,
+        "width": 117.91530944625407,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 78,
+        "operation": "serving",
+        "visible": true,
+        "alpha": 1,
+        "depth": 8260.25,
+        "zIndex": 8260.25,
+        "tint": 16777215,
+        "texture": 3292,
+        "x": 429.3811074918567,
+        "y": 662.1111834961998,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 37,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.65,
+        "zIndex": 5142.65,
+        "tint": 16777215,
+        "texture": 3307,
+        "x": 901.042345276873,
+        "y": 355.7672095548317,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 38,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.65,
+        "zIndex": 5142.65,
+        "tint": 16777215,
+        "texture": 3308,
+        "x": 1018.957654723127,
+        "y": 355.7672095548317,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 39,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.65,
+        "zIndex": 5142.65,
+        "tint": 16777215,
+        "texture": 3309,
+        "x": 1136.872964169381,
+        "y": 355.7672095548317,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 40,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.65,
+        "zIndex": 5142.65,
+        "tint": 16777215,
+        "texture": 3310,
+        "x": 1254.7882736156353,
+        "y": 355.7672095548317,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 43,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 5142.65,
+        "zIndex": 5142.65,
+        "tint": 16777215,
+        "texture": 3311,
+        "x": 1608.5342019543973,
+        "y": 355.7672095548317,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      },
+      {
+        "tile": 47,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 6181.849999999999,
+        "zIndex": 6181.849999999999,
+        "tint": 16777215,
+        "texture": 3312,
+        "x": 311.4657980456026,
+        "y": 457.88186753528777,
+        "width": 117.91530944625407,
+        "height": 101.21064060803468
+      },
+      {
+        "tile": 49,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 6181.849999999999,
+        "zIndex": 6181.849999999999,
+        "tint": 16777215,
+        "texture": 3313,
+        "x": 547.2964169381107,
+        "y": 457.88186753528777,
+        "width": 117.91530944625401,
+        "height": 101.21064060803468
+      },
+      {
+        "tile": 51,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 6181.849999999999,
+        "zIndex": 6181.849999999999,
+        "tint": 16777215,
+        "texture": 3314,
+        "x": 783.1270358306189,
+        "y": 457.88186753528777,
+        "width": 117.91530944625413,
+        "height": 101.21064060803468
+      },
+      {
+        "tile": 57,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 6181.849999999999,
+        "zIndex": 6181.849999999999,
+        "tint": 16777215,
+        "texture": 3315,
+        "x": 1490.6188925081433,
+        "y": 457.88186753528777,
+        "width": 117.91530944625401,
+        "height": 101.21064060803468
+      },
+      {
+        "tile": 72,
+        "operation": "trade-across",
+        "visible": true,
+        "alpha": 1,
+        "depth": 7221.049999999999,
+        "zIndex": 7221.049999999999,
+        "tint": 16777215,
+        "texture": 3316,
+        "x": 1490.6188925081433,
+        "y": 559.9965255157438,
+        "width": 117.91530944625401,
+        "height": 101.21064060803474
+      }
+    ],
+    "pantryStock": [],
+    "twistSymbols": [],
+    "trolleySymbol": null,
+    "labels": []
+  },
+  "highlightView": {
+    "phase": "play",
+    "roundLevelId": "hawker-wok-line",
+    "picks": [
+      {
+        "player": "seat-1",
+        "head": 0,
+        "cursor": 0,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 0
+      },
+      {
+        "player": "seat-2",
+        "head": 1,
+        "cursor": 1,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 1
+      },
+      {
+        "player": "seat-3",
+        "head": 2,
+        "cursor": 2,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 2
+      },
+      {
+        "player": "seat-4",
+        "head": 3,
+        "cursor": 3,
+        "ready": true,
+        "direction": 0,
+        "held": false,
+        "awaitNeutral": false,
+        "teamChoice": 4,
+        "gridCursor": 3
+      }
+    ],
+    "pickLeader": null,
+    "heads": {
+      "seat-1": "cap",
+      "seat-2": "uncle",
+      "seat-3": "auntie",
+      "seat-4": "makcik"
+    },
+    "level": {
+      "id": "hawker-wok-line",
+      "name": "Hawker wok line",
+      "venue": "hawker centre",
+      "twists": [
+        {
+          "kind": "pass-counter",
+          "tiles": [
+            37,
+            38,
+            39,
+            40,
+            43,
+            47,
+            49,
+            51,
+            57,
+            72
+          ]
+        }
+      ],
+      "kitchenIds": [
+        "coop"
+      ],
+      "width": 15,
+      "height": 6,
+      "allowedDishes": [
+        "chicken-rice",
+        "kopi-teh",
+        "char-kway-teow"
+      ],
+      "roundSeconds": 210,
+      "soloThresholds": [
+        200,
+        400,
+        600
+      ],
+      "firesEnabled": false,
+      "spawns": [
+        {
+          "x": 1.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 2.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 5.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 6.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 7.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 8.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 9.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        },
+        {
+          "x": 10.5,
+          "y": 1.5,
+          "kitchen": "coop",
+          "facing": 6
+        }
+      ],
+      "tiles": [
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-3",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "kway-teow"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-4",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "kopi"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "station",
+          "stationId": "chop-5",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "chop"
+        },
+        {
+          "kind": "station",
+          "stationId": "chop-6",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "chop"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "station",
+          "stationId": "chop-7",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "chop"
+        },
+        {
+          "kind": "station",
+          "stationId": "rice-8",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "rice"
+        },
+        {
+          "kind": "station",
+          "stationId": "wok-9",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "wok"
+        },
+        {
+          "kind": "station",
+          "stationId": "drinks-10",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "drinks"
+        },
+        {
+          "kind": "station",
+          "stationId": "sink-14",
+          "kitchen": "coop",
+          "facing": 2,
+          "stationType": "sink"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-0",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "rice"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-1",
+          "kitchen": "coop",
+          "facing": 2,
+          "ingredient": "chicken"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "station",
+          "stationId": "crate-2",
+          "kitchen": "coop",
+          "facing": 4,
+          "ingredient": "cucumber"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "floor"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "station",
+          "stationId": "plating-11",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "plating"
+        },
+        {
+          "kind": "station",
+          "stationId": "bin-15",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "bin"
+        },
+        {
+          "kind": "station",
+          "stationId": "serving-12",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "serving"
+        },
+        {
+          "kind": "station",
+          "stationId": "return-counter-13",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "return-counter"
+        },
+        {
+          "kind": "station",
+          "stationId": "dish-rack-16",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "dish-rack",
+          "container": "plate"
+        },
+        {
+          "kind": "station",
+          "stationId": "dish-rack-17",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "dish-rack",
+          "container": "plate"
+        },
+        {
+          "kind": "station",
+          "stationId": "dish-rack-18",
+          "kitchen": "coop",
+          "facing": 6,
+          "stationType": "dish-rack",
+          "container": "cup"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "counter"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        },
+        {
+          "kind": "wall"
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": 0,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 1,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 2,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 3,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 80
+        }
+      },
+      {
+        "id": 4,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 5,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 6,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 7,
+        "kind": "plate",
+        "container": "plate",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 81
+        }
+      },
+      {
+        "id": 8,
+        "kind": "plate",
+        "container": "cup",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 82
+        }
+      },
+      {
+        "id": 9,
+        "kind": "plate",
+        "container": "cup",
+        "contents": [],
+        "processes": [],
+        "place": {
+          "kind": "counter",
+          "tile": 82
+        }
+      }
+    ],
+    "stations": [
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "chop-5",
+        "tile": 5,
+        "type": "chop",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "chop-6",
+        "tile": 6,
+        "type": "chop",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "chop-7",
+        "tile": 8,
+        "type": "chop",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "rice-8",
+        "tile": 9,
+        "type": "rice",
+        "contents": null,
+        "progress": 0,
+        "total": 300,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "wok-9",
+        "tile": 10,
+        "type": "wok",
+        "contents": null,
+        "progress": 0,
+        "total": 300,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "drinks-10",
+        "tile": 11,
+        "type": "drinks",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "sink-14",
+        "tile": 12,
+        "type": "sink",
+        "contents": null,
+        "progress": 0,
+        "total": 180,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "plating-11",
+        "tile": 76,
+        "type": "plating",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "bin-15",
+        "tile": 77,
+        "type": "bin",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "serving-12",
+        "tile": 78,
+        "type": "serving",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [],
+        "rejection": null,
+        "id": "return-counter-13",
+        "tile": 79,
+        "type": "return-counter",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [
+          {
+            "id": 0,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          },
+          {
+            "id": 1,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          },
+          {
+            "id": 2,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          },
+          {
+            "id": 3,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 80
+            }
+          }
+        ],
+        "rejection": null,
+        "id": "dish-rack-16",
+        "tile": 80,
+        "type": "dish-rack",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [
+          {
+            "id": 4,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          },
+          {
+            "id": 5,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          },
+          {
+            "id": 6,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          },
+          {
+            "id": 7,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 81
+            }
+          }
+        ],
+        "rejection": null,
+        "id": "dish-rack-17",
+        "tile": 81,
+        "type": "dish-rack",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      },
+      {
+        "supply": [
+          {
+            "id": 8,
+            "kind": "plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          },
+          {
+            "id": 9,
+            "kind": "plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          }
+        ],
+        "rejection": null,
+        "id": "dish-rack-18",
+        "tile": 82,
+        "type": "dish-rack",
+        "contents": null,
+        "progress": 0,
+        "total": 0,
+        "warning": false,
+        "fire": false,
+        "worker": null,
+        "fireIn": null,
+        "fireInTotal": 300,
+        "turned": false,
+        "extinguish": 0,
+        "extinguishTotal": 60,
+        "status": "empty"
+      }
+    ],
+    "serviceEvents": [],
+    "kitchens": [
+      {
+        "id": "coop",
+        "orders": [
+          {
+            "id": 0,
+            "dish": "chicken-rice",
+            "arrivalStep": 0,
+            "remaining": 2794,
+            "total": 3600,
+            "warning": false
+          },
+          {
+            "id": 1,
+            "dish": "kopi-teh",
+            "arrivalStep": 475,
+            "remaining": 2069,
+            "total": 2400,
+            "warning": false
+          }
+        ],
+        "score": 0,
+        "tips": 0,
+        "expired": 0,
+        "completed": 0,
+        "cooks": 4,
+        "maximum": 5,
+        "targetMaximum": 5,
+        "thresholds": [
+          600,
+          1200,
+          1800
+        ],
+        "stars": 0
+      }
+    ],
+    "orderEvents": [],
+    "timer": {
+      "remaining": 11794,
+      "total": 12600
+    },
+    "players": [
+      {
+        "id": "seat-1",
+        "seat": 1,
+        "name": "Cook 1",
+        "colour": "seat-1",
+        "joinedMidGame": false,
+        "spectating": false
+      },
+      {
+        "id": "seat-2",
+        "seat": 2,
+        "name": "Cook 2",
+        "colour": "seat-2",
+        "joinedMidGame": false,
+        "spectating": false
+      },
+      {
+        "id": "seat-3",
+        "seat": 3,
+        "name": "Cook 3",
+        "colour": "seat-3",
+        "joinedMidGame": false,
+        "spectating": false
+      },
+      {
+        "id": "seat-4",
+        "seat": 4,
+        "name": "Cook 4",
+        "colour": "seat-4",
+        "joinedMidGame": false,
+        "spectating": false
+      }
+    ],
+    "cooks": [
+      {
+        "id": "seat-1",
+        "x": 1.1999999999999997,
+        "y": 1.5,
+        "vx": 0,
+        "vy": 0,
+        "facing": 4,
+        "targetTile": 15,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "nothing",
+          "circle": "nothing"
+        },
+        "targetHighlight": {
+          "tile": 15,
+          "visible": true,
+          "lane": 0,
+          "colour": "#D9483B",
+          "count": 1,
+          "plaque": false
+        }
+      },
+      {
+        "id": "seat-2",
+        "x": 2.799999405105815,
+        "y": 1.5415943533603222,
+        "vx": 0,
+        "vy": 0,
+        "facing": 0,
+        "targetTile": 18,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "pick up",
+          "circle": "nothing"
+        },
+        "targetHighlight": {
+          "tile": 18,
+          "visible": true,
+          "lane": 0,
+          "colour": "#2F7FD6",
+          "count": 1,
+          "plaque": true
+        }
+      },
+      {
+        "id": "seat-3",
+        "x": 5.200000594894188,
+        "y": 1.4584056466396778,
+        "vx": 0,
+        "vy": 0,
+        "facing": 4,
+        "targetTile": 19,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "pick up",
+          "circle": "nothing"
+        },
+        "targetHighlight": {
+          "tile": 19,
+          "visible": true,
+          "lane": 0,
+          "colour": "#F2B21B",
+          "count": 1,
+          "plaque": true
+        }
+      },
+      {
+        "id": "seat-4",
+        "x": 6.799999877275388,
+        "y": 2.4860192781790786,
+        "vx": 0,
+        "vy": 0,
+        "facing": 0,
+        "targetTile": 37,
+        "kitchen": "coop",
+        "floorItem": null,
+        "actions": {
+          "cross": "nothing",
+          "circle": "nothing"
+        },
+        "targetHighlight": {
+          "tile": 37,
+          "visible": true,
+          "lane": 0,
+          "colour": "#39A85B",
+          "count": 1,
+          "plaque": false
+        }
+      }
+    ],
+    "tick": 806,
+    "endTick": 12600
+  }
+}

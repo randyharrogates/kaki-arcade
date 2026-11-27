@@ -1,0 +1,77 @@
+{
+  "tick": 3043,
+  "stations": [
+    {
+      "tile": 5,
+      "fire": false
+    },
+    {
+      "tile": 9,
+      "fire": true
+    },
+    {
+      "tile": 10,
+      "fire": true
+    },
+    {
+      "tile": 11,
+      "fire": false
+    },
+    {
+      "tile": 12,
+      "fire": true
+    },
+    {
+      "tile": 13,
+      "fire": false
+    },
+    {
+      "tile": 15,
+      "fire": false
+    },
+    {
+      "tile": 30,
+      "fire": false
+    },
+    {
+      "tile": 76,
+      "fire": false
+    },
+    {
+      "tile": 77,
+      "fire": false
+    },
+    {
+      "tile": 78,
+      "fire": false
+    },
+    {
+      "tile": 80,
+      "fire": false
+    },
+    {
+      "tile": 81,
+      "fire": false
+    },
+    {
+      "tile": 82,
+      "fire": false
+    },
+    {
+      "tile": 83,
+      "fire": false
+    },
+    {
+      "tile": 84,
+      "fire": false
+    },
+    {
+      "tile": 85,
+      "fire": false
+    },
+    {
+      "tile": 86,
+      "fire": false
+    }
+  ]
+}

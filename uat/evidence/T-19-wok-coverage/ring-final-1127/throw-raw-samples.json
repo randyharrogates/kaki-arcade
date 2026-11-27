@@ -1,0 +1,640 @@
+[
+  {
+    "now": 645009,
+    "tick": 662,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    }
+  },
+  {
+    "now": 645026,
+    "tick": 663,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    }
+  },
+  {
+    "now": 645044,
+    "tick": 664,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-1"
+      }
+    }
+  },
+  {
+    "now": 645063,
+    "tick": 665,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 157.4382121966005,
+      "visible": true
+    }
+  },
+  {
+    "now": 645072,
+    "tick": 666,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 147.07683310954903,
+      "visible": true
+    }
+  },
+  {
+    "now": 645091,
+    "tick": 667,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 138.24942121829417,
+      "visible": true
+    }
+  },
+  {
+    "now": 645107,
+    "tick": 668,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 130.95597652283584,
+      "visible": true
+    }
+  },
+  {
+    "now": 645121,
+    "tick": 669,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 125.19649902317403,
+      "visible": true
+    }
+  },
+  {
+    "now": 645137,
+    "tick": 670,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 120.7662382579035,
+      "visible": true
+    }
+  },
+  {
+    "now": 645153,
+    "tick": 671,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 118.27944561124022,
+      "visible": true
+    }
+  },
+  {
+    "now": 645169,
+    "tick": 672,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 117.1011953010582,
+      "visible": true
+    }
+  },
+  {
+    "now": 645186,
+    "tick": 673,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 117.49826098249255,
+      "visible": true
+    }
+  },
+  {
+    "now": 645203,
+    "tick": 674,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 119.40861946181363,
+      "visible": true
+    }
+  },
+  {
+    "now": 645216,
+    "tick": 674,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 122.19877043335504,
+      "visible": true
+    }
+  },
+  {
+    "now": 645234,
+    "tick": 675,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 123.10838483426434,
+      "visible": true
+    }
+  },
+  {
+    "now": 645249,
+    "tick": 676,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 128.17871573692628,
+      "visible": true
+    }
+  },
+  {
+    "now": 645265,
+    "tick": 677,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 134.3434980745561,
+      "visible": true
+    }
+  },
+  {
+    "now": 645281,
+    "tick": 678,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 142.92127912963963,
+      "visible": true
+    }
+  },
+  {
+    "now": 645298,
+    "tick": 679,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "flight",
+        "start": {
+          "x": 0.6874116439076297,
+          "y": 1.5013752485090472
+        },
+        "end": {
+          "x": 4.687411643907629,
+          "y": 1.5013752485090472
+        },
+        "rest": {
+          "kind": "floor",
+          "tile": 15
+        },
+        "startStep": 664,
+        "duration": 23,
+        "thrower": "seat-1"
+      }
+    },
+    "position": {
+      "y": 151.96991979536722,
+      "visible": true
+    }
+  },
+  {
+    "now": 645314,
+    "tick": 680,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    }
+  },
+  {
+    "now": 645329,
+    "tick": 681,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    }
+  },
+  {
+    "now": 645346,
+    "tick": 682,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    }
+  },
+  {
+    "now": 645362,
+    "tick": 683,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    }
+  },
+  {
+    "now": 645378,
+    "tick": 684,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    }
+  },
+  {
+    "now": 645399,
+    "tick": 685,
+    "item": {
+      "id": 16,
+      "kind": "raw",
+      "processes": [],
+      "ingredient": "chicken",
+      "place": {
+        "kind": "held",
+        "cook": "seat-2"
+      }
+    }
+  }
+]

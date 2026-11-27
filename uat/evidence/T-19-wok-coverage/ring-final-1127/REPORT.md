@@ -1,0 +1,7147 @@
+# T-19-wok-coverage UAT evidence
+
+Status: **completed-awaiting-visual-review**
+
+Host browser: chromium 156.0.8078.4
+Phone browser: chromium (legacy iPhone emulation) 156.0.8078.4
+
+Automated execution only. Visual review and acceptance decisions are pending.
+
+Command: `node tools/uat/run.mjs T-19-wok-coverage --phones 8 --timeout-min 90 --max-mb 192 --out ring-final-1127`
+Commit: `42fdc5a8051f3cf13427bfc46f4c4f627fd7a513`
+Viewports: 1920×1080, 1280×720
+
+| Timing | ms | Status |
+|---|---:|---|
+| Create room through host page | 924.4 | completed |
+| TV expands game | 442.4 | completed |
+| Focus ○ Start | 159.4 | completed |
+| Focus ○ Start | 164.4 | completed |
+| Start selected game | 170.3 | completed |
+| Ready seat 1 with own Circle | 125.9 | completed |
+| Ready seat 2 with own Circle | 118.8 | completed |
+| Ready seat 3 with own Circle | 116.1 | completed |
+| Ready seat 4 with own Circle | 129.2 | completed |
+| 1.1 TR-050/TR-057 level 2: four live cooks, two viewports | 26280.7 | completed |
+| Menu acknowledgement | 40.9 | completed |
+| Focus TV Quit to picker | 369.1 | completed |
+| Focus TV Quit to picker | 387.4 | completed |
+| Focus TV Quit to picker | 373.6 | completed |
+| TV expands game | 250.0 | completed |
+| Focus ○ Start | 181.3 | completed |
+| Focus ○ Start | 175.9 | completed |
+| Start selected game | 196.0 | completed |
+| Ready seat 1 with own Circle | 126.8 | completed |
+| Ready seat 2 with own Circle | 118.5 | completed |
+| Ready seat 3 with own Circle | 133.6 | completed |
+| Ready seat 4 with own Circle | 127.3 | completed |
+| 1.2 TR-050/TR-057 level 3: four live cooks, two viewports | 18797.2 | completed |
+| Menu acknowledgement | 36.9 | completed |
+| Focus TV Quit to picker | 370.2 | completed |
+| Focus TV Quit to picker | 384.6 | completed |
+| Focus TV Quit to picker | 366.0 | completed |
+| TV expands game | 242.2 | completed |
+| Focus ○ Start | 182.5 | completed |
+| Focus ○ Start | 176.8 | completed |
+| Start selected game | 180.6 | completed |
+| Ready seat 1 with own Circle | 127.8 | completed |
+| Ready seat 2 with own Circle | 118.4 | completed |
+| Ready seat 3 with own Circle | 129.3 | completed |
+| Ready seat 4 with own Circle | 129.9 | completed |
+| 1.3 TR-050/TR-057 level 4: four live cooks, two viewports | 18717.6 | completed |
+| Menu acknowledgement | 36.8 | completed |
+| Focus TV Quit to picker | 368.9 | completed |
+| Focus TV Quit to picker | 387.6 | completed |
+| Focus TV Quit to picker | 374.2 | completed |
+| TV expands game | 245.0 | completed |
+| Focus ○ Start | 169.6 | completed |
+| Focus ○ Start | 180.1 | completed |
+| Start selected game | 177.0 | completed |
+| Ready seat 1 with own Circle | 120.0 | completed |
+| Ready seat 2 with own Circle | 118.0 | completed |
+| Ready seat 3 with own Circle | 130.8 | completed |
+| Ready seat 4 with own Circle | 127.9 | completed |
+| 1.4 TR-050/TR-057 level 5: four live cooks, two viewports | 22382.3 | completed |
+| Menu acknowledgement | 43.2 | completed |
+| Focus TV Quit to picker | 376.0 | completed |
+| Focus TV Quit to picker | 381.6 | completed |
+| Focus TV Quit to picker | 363.8 | completed |
+| TV expands game | 227.3 | completed |
+| Focus ○ Start | 170.4 | completed |
+| Focus ○ Start | 183.9 | completed |
+| Start selected game | 203.3 | completed |
+| Ready seat 1 with own Circle | 16.5 | completed |
+| Ready seat 2 with own Circle | 133.9 | completed |
+| Ready seat 3 with own Circle | 131.1 | completed |
+| Ready seat 4 with own Circle | 127.0 | completed |
+| 1.5 TR-050/TR-057 level 6: four live cooks, two viewports | 22066.6 | completed |
+| Menu acknowledgement | 38.2 | completed |
+| Focus TV Quit to picker | 379.3 | completed |
+| Focus TV Quit to picker | 382.6 | completed |
+| Focus TV Quit to picker | 369.3 | completed |
+| TV expands game | 245.9 | completed |
+| Focus ○ Start | 168.7 | completed |
+| Focus ○ Start | 176.7 | completed |
+| Start selected game | 176.0 | completed |
+| Ready seat 1 with own Circle | 128.5 | completed |
+| Ready seat 2 with own Circle | 116.2 | completed |
+| Ready seat 3 with own Circle | 115.1 | completed |
+| Ready seat 4 with own Circle | 127.7 | completed |
+| 2 TR-010 scripted burn, fire spread, refusal and extinguisher | 57678.1 | completed |
+| Menu acknowledgement | 29.1 | completed |
+| Focus TV Quit to picker | 368.0 | completed |
+| Focus TV Quit to picker | 382.4 | completed |
+| Focus TV Quit to picker | 372.4 | completed |
+| TV expands game | 234.4 | completed |
+| Focus ○ Start | 175.9 | completed |
+| Focus ○ Start | 182.8 | completed |
+| Start selected game | 186.1 | completed |
+| Ready seat 1 with own Circle | 114.8 | completed |
+| Ready seat 2 with own Circle | 131.1 | completed |
+| Ready seat 3 with own Circle | 127.9 | completed |
+| Ready seat 4 with own Circle | 126.2 | completed |
+| 2b TR-010 level 4 burnt food never ignites | 32803.4 | completed |
+| Menu acknowledgement | 38.1 | completed |
+| Focus TV Quit to picker | 374.0 | completed |
+| Focus TV Quit to picker | 379.8 | completed |
+| Focus TV Quit to picker | 370.6 | completed |
+| TV expands game | 232.5 | completed |
+| Focus ○ Start | 172.1 | completed |
+| Focus ○ Start | 172.9 | completed |
+| Start selected game | 168.5 | completed |
+| Ready seat 1 with own Circle | 120.7 | completed |
+| Ready seat 2 with own Circle | 128.0 | completed |
+| Ready seat 3 with own Circle | 115.0 | completed |
+| Ready seat 4 with own Circle | 121.7 | completed |
+| 3 TR-033 accepting stations glow in the holder seat colour | 9770.6 | completed |
+| Menu acknowledgement | 23.5 | completed |
+| Focus TV Quit to picker | 375.9 | completed |
+| Focus TV Quit to picker | 377.3 | completed |
+| Focus TV Quit to picker | 358.3 | completed |
+| TV expands game | 251.9 | completed |
+| Focus ○ Start | 185.7 | completed |
+| Focus ○ Start | 179.8 | completed |
+| Start selected game | 187.2 | completed |
+| Ready seat 1 with own Circle | 118.0 | completed |
+| Ready seat 2 with own Circle | 132.4 | completed |
+| Ready seat 3 with own Circle | 22.9 | completed |
+| Ready seat 4 with own Circle | 128.7 | completed |
+| 4 TR-021 pre-press target highlight and action | 16352.4 | completed |
+| Menu acknowledgement | 66.3 | completed |
+| Focus TV Quit to picker | 380.4 | completed |
+| Focus TV Quit to picker | 379.9 | completed |
+| Focus TV Quit to picker | 366.5 | completed |
+| TV expands game | 255.4 | completed |
+| Focus ○ Start | 184.2 | completed |
+| Focus ○ Start | 170.7 | completed |
+| Start selected game | 195.9 | completed |
+| Ready seat 1 with own Circle | 129.6 | completed |
+| Ready seat 2 with own Circle | 125.9 | completed |
+| Ready seat 3 with own Circle | 126.0 | completed |
+| Ready seat 4 with own Circle | 125.6 | completed |
+| 5 TR-035 live north-counter cook depth | 14579.5 | completed |
+| Menu acknowledgement | 36.3 | completed |
+| Focus TV Quit to picker | 369.6 | completed |
+| Focus TV Quit to picker | 383.7 | completed |
+| Focus TV Quit to picker | 370.2 | completed |
+| TV expands game | 256.6 | completed |
+| Focus ○ Start | 169.9 | completed |
+| Focus ○ Start | 172.9 | completed |
+| Start selected game | 198.5 | completed |
+| Ready seat 1 with own Circle | 121.0 | completed |
+| Ready seat 2 with own Circle | 127.8 | completed |
+| Ready seat 3 with own Circle | 128.0 | completed |
+| Ready seat 4 with own Circle | 23.7 | completed |
+| 6.1 TR-036 stocked kitchen and action symbols | 12380.5 | completed |
+| Menu acknowledgement | 37.9 | completed |
+| Focus TV Quit to picker | 373.8 | completed |
+| Focus TV Quit to picker | 373.3 | completed |
+| Focus TV Quit to picker | 374.9 | completed |
+| TV expands game | 251.7 | completed |
+| Focus ○ Start | 171.8 | completed |
+| Focus ○ Start | 172.0 | completed |
+| Start selected game | 224.9 | completed |
+| Ready seat 1 with own Circle | 122.0 | completed |
+| Ready seat 2 with own Circle | 130.0 | completed |
+| Ready seat 3 with own Circle | 123.7 | completed |
+| Ready seat 4 with own Circle | 119.5 | completed |
+| 6.2 TR-036 stocked kitchen and action symbols | 12561.7 | completed |
+| Menu acknowledgement | 38.8 | completed |
+| Focus TV Quit to picker | 374.2 | completed |
+| Focus TV Quit to picker | 375.6 | completed |
+| Focus TV Quit to picker | 366.0 | completed |
+| TV expands game | 251.3 | completed |
+| Focus ○ Start | 176.7 | completed |
+| Focus ○ Start | 181.8 | completed |
+| Start selected game | 216.3 | completed |
+| Ready seat 1 with own Circle | 116.3 | completed |
+| Ready seat 2 with own Circle | 129.4 | completed |
+| Ready seat 3 with own Circle | 126.3 | completed |
+| Ready seat 4 with own Circle | 121.4 | completed |
+| 6.3 TR-036 stocked kitchen and action symbols | 7462.1 | completed |
+| Menu acknowledgement | 38.6 | completed |
+| Focus TV Quit to picker | 372.5 | completed |
+| Focus TV Quit to picker | 376.8 | completed |
+| Focus TV Quit to picker | 362.9 | completed |
+| TV expands game | 253.7 | completed |
+| Focus ○ Start | 188.8 | completed |
+| Focus ○ Start | 184.2 | completed |
+| Start selected game | 183.2 | completed |
+| Ready seat 1 with own Circle | 122.4 | completed |
+| Ready seat 2 with own Circle | 125.9 | completed |
+| Ready seat 3 with own Circle | 123.5 | completed |
+| Ready seat 4 with own Circle | 114.1 | completed |
+| 6.4 TR-036 stocked kitchen and action symbols | 7029.1 | completed |
+| Menu acknowledgement | 39.8 | completed |
+| Focus TV Quit to picker | 371.8 | completed |
+| Focus TV Quit to picker | 377.1 | completed |
+| Focus TV Quit to picker | 368.6 | completed |
+| TV expands game | 258.7 | completed |
+| Focus ○ Start | 182.6 | completed |
+| Focus ○ Start | 178.7 | completed |
+| Start selected game | 215.5 | completed |
+| Ready seat 1 with own Circle | 130.6 | completed |
+| Ready seat 2 with own Circle | 129.4 | completed |
+| Ready seat 3 with own Circle | 126.9 | completed |
+| Ready seat 4 with own Circle | 120.9 | completed |
+| 6.5 TR-036 stocked kitchen and action symbols | 10877.9 | completed |
+| Menu acknowledgement | 40.2 | completed |
+| Focus TV Quit to picker | 367.3 | completed |
+| Focus TV Quit to picker | 383.3 | completed |
+| Focus TV Quit to picker | 363.6 | completed |
+| TV expands game | 256.6 | completed |
+| Focus ○ Start | 185.1 | completed |
+| Focus ○ Start | 167.8 | completed |
+| Start selected game | 190.7 | completed |
+| Ready seat 1 with own Circle | 125.7 | completed |
+| Ready seat 2 with own Circle | 125.5 | completed |
+| Ready seat 3 with own Circle | 123.5 | completed |
+| Ready seat 4 with own Circle | 120.0 | completed |
+| 6.6 TR-036 stocked kitchen and action symbols | 10589.0 | completed |
+| Menu acknowledgement | 47.9 | completed |
+| Focus TV Quit to picker | 367.2 | completed |
+| Focus TV Quit to picker | 377.1 | completed |
+| Focus TV Quit to picker | 366.3 | completed |
+| TV expands game | 238.9 | completed |
+| Focus ○ Start | 175.7 | completed |
+| Focus ○ Start | 168.1 | completed |
+| Start selected game | 189.2 | completed |
+| Ready seat 1 with own Circle | 14.1 | completed |
+| Ready seat 2 with own Circle | 126.7 | completed |
+| Ready seat 3 with own Circle | 125.7 | completed |
+| Ready seat 4 with own Circle | 123.7 | completed |
+| 6.7 TR-036 stocked kitchen and action symbols | 6234.5 | completed |
+| Menu acknowledgement | 43.5 | completed |
+| Focus TV Quit to picker | 365.6 | completed |
+| Focus TV Quit to picker | 380.8 | completed |
+| Focus TV Quit to picker | 365.5 | completed |
+| TV expands game | 268.9 | completed |
+| Focus ○ Start | 186.1 | completed |
+| Focus ○ Start | 173.1 | completed |
+| Start selected game | 161.8 | completed |
+| Ready seat 1 with own Circle | 127.6 | completed |
+| Ready seat 2 with own Circle | 126.5 | completed |
+| Ready seat 3 with own Circle | 121.7 | completed |
+| Ready seat 4 with own Circle | 26.9 | completed |
+| 6.8 TR-036 stocked kitchen and action symbols | 14943.7 | completed |
+| Create room through host page | 846.4 | completed |
+| TV expands game | 525.6 | completed |
+| Focus ○ Start | 211.4 | completed |
+| Focus ○ Start | 204.6 | completed |
+| Start selected game | 184.1 | completed |
+| Ready seat 1 with own Circle | 128.5 | completed |
+| Results play again | 246.6 | completed |
+| TV expands game | 555.1 | completed |
+| Focus ○ Start | 192.2 | completed |
+| Focus ○ Start | 220.1 | completed |
+| Start selected game | 190.8 | completed |
+| 7 TR-054/DATA-002 earn a star then reload host | 219245.3 | completed |
+| Create room through host page | 844.1 | completed |
+| TV expands game | 526.7 | completed |
+| Focus ○ Start | 215.2 | completed |
+| Focus ○ Start | 199.6 | completed |
+| Start selected game | 214.6 | completed |
+| Ready seat 1 with own Circle | 127.1 | completed |
+| 8 TR-008 served plate returns dirty, refuses food, washes clean | 82341.5 | completed |
+| Create room through host page | 846.1 | completed |
+| TV expands game | 558.9 | completed |
+| Focus ○ Start | 266.1 | completed |
+| Focus ○ Start | 210.9 | completed |
+| Start selected game | 235.0 | completed |
+| Ready seat 1 with own Circle | 132.9 | completed |
+| Ready seat 2 with own Circle | 116.9 | completed |
+| Ready seat 3 with own Circle | 129.0 | completed |
+| Ready seat 4 with own Circle | 127.0 | completed |
+| TR-009 visual strip (separate throw; arc assertions use an unscreenshotted throw) | 1123.9 | completed |
+| 9 TR-009 raw throw travels on an arc and is caught | 18570.8 | completed |
+| Menu acknowledgement | 32.4 | completed |
+| Focus TV Quit to picker | 382.2 | completed |
+| Focus TV Quit to picker | 379.2 | completed |
+| Focus TV Quit to picker | 368.2 | completed |
+| TV expands game | 349.6 | completed |
+| Focus ○ Start | 176.6 | completed |
+| Focus ○ Start | 200.0 | completed |
+| Start selected game | 258.7 | completed |
+| Ready seat 1 with own Circle | 117.5 | completed |
+| Ready seat 2 with own Circle | 118.2 | completed |
+| Ready seat 3 with own Circle | 125.2 | completed |
+| Ready seat 4 with own Circle | 128.9 | completed |
+| TR-009 visual strip (separate throw; arc assertions use an unscreenshotted throw) | 1096.1 | completed |
+| 9 TR-009 chopped throw travels on an arc and is caught | 23784.0 | completed |
+| Create room through host page | 835.0 | completed |
+| TV expands game | 573.0 | completed |
+| Focus ○ Start | 187.8 | completed |
+| Focus ○ Start | 187.6 | completed |
+| Start selected game | 214.7 | completed |
+| Ready seat 1 with own Circle | 127.7 | completed |
+| 9b TR-009 uncaught ingredient lands and can be picked up | 11011.4 | completed |
+| Create room through host page | 845.2 | completed |
+| TV expands game | 532.3 | completed |
+| Focus ○ Start | 238.7 | completed |
+| Focus ○ Start | 179.7 | completed |
+| Start selected game | 208.5 | completed |
+| Ready seat 1 with own Circle | 119.4 | completed |
+| Ready seat 2 with own Circle | 116.2 | completed |
+| Ready seat 3 with own Circle | 127.8 | completed |
+| Ready seat 4 with own Circle | 123.1 | completed |
+| 10 TR-023 counter handoff preserves identity | 21195.6 | completed |
+| Create room through host page | 843.3 | completed |
+| TV expands game | 533.5 | completed |
+| Focus ○ Start | 208.8 | completed |
+| Focus ○ Start | 171.3 | completed |
+| Start selected game | 216.6 | completed |
+| Ready seat 1 with own Circle | 117.6 | completed |
+| 11 TR-004 service points, speed tip and expired order loss | 89180.9 | completed |
+| Create room through host page | 842.8 | completed |
+| TV expands game | 550.3 | completed |
+| Focus ○ Start | 193.5 | completed |
+| Focus ○ Start | 167.9 | completed |
+| Start selected game | 213.6 | completed |
+| Ready seat 1 with own Circle | 124.3 | completed |
+| 11b TR-004 wrong dish is refused without consuming it | 26830.9 | completed |
+| Create room through host page | 840.9 | completed |
+| TV expands game | 549.8 | completed |
+| Focus ○ Start | 196.1 | completed |
+| Focus ○ Start | 184.3 | completed |
+| Start selected game | 202.4 | completed |
+| Ready seat 1 with own Circle | 125.1 | completed |
+| 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand | 66184.3 | completed |
+| Create room through host page | 840.4 | completed |
+| TV expands game | 586.1 | completed |
+| Focus ○ Start | 214.6 | completed |
+| Focus ○ Start | 188.9 | completed |
+| Start selected game | 259.8 | completed |
+| Ready seat 1 with own Circle | 28.2 | completed |
+| Ready seat 2 with own Circle | 134.2 | completed |
+| Ready seat 3 with own Circle | 127.4 | completed |
+| Ready seat 4 with own Circle | 118.3 | completed |
+| Ready seat 5 with own Circle | 114.4 | completed |
+| Ready seat 6 with own Circle | 118.8 | completed |
+| Ready seat 7 with own Circle | 22.4 | completed |
+| Ready seat 8 with own Circle | 144.9 | completed |
+| 13 TR-022 eight cooks push through narrowest corridor for 20 seconds | 55175.1 | completed |
+| 4 D-480 labelled station with 1 cooks | 3444.1 | completed |
+| 4 D-480 labelled station with 2 cooks | 3310.1 | completed |
+| 4 D-480 labelled station with 8 cooks | 3398.7 | completed |
+| 4 D-480 unlabelled counter with 1 cook | 2068.3 | completed |
+
+Attempt counts (above 1 are retries; flags also mark 0 presses and click timeouts):
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: newRoom load event ms (bound 15000): 305.53375000000005 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 0 arrival x: 5.199606299212598 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 0 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 1 arrival tick: 65 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 1 arrival x: 6.280708661417321 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 1 last sent axes x: 0.5681102362204774
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 1 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 2 arrival tick: 93 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 2 arrival x: 6.484251968503939 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 2 arrival y: 2.428740157480314 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 2 last sent axes x: 0.04074803149606334
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 waypoint 2 last sent axes y: 0.18838582677165336
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 first observed zero velocity tick: 99 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 quiet tick: 106 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 quiet x: 6.484251968503939 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 quiet y: 2.428740157480314 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 arrival to quiet sampled travel tiles: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 0 attempt 0 arrival to quiet displacement tiles: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Settled walk drift after release tiles: 0.07297921383470352
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Settled walk corrections: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 0 arrival tick: 126 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 0 arrival x: 4.303543307086614 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 0 last sent axes x: 0.5255905511811033
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 0 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 1 arrival tick: 145 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 1 arrival x: 5.171653543307084 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 1 last sent axes x: 0.7051181102362238
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 1 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 2 arrival tick: 169 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 2 arrival x: 6.266929133858264 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 2 last sent axes x: 0.6011811023622112
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 2 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 3 arrival tick: 191 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 3 arrival x: 7.265748031496054 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 3 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 3 last sent axes x: 0.5374015748031604
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 3 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 4 arrival tick: 220 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 4 arrival x: 7.48619243410907 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 4 arrival y: 2.417957853982079 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 4 last sent axes x: 0.037246781907262425
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 waypoint 4 last sent axes y: 0.21105534501113224
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 first observed zero velocity tick: 227 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 quiet tick: 240 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 quiet x: 7.488160938046079 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 quiet y: 2.4285877752419216 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 arrival to quiet sampled travel tiles: 0.01081065371476059
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 1 attempt 0 arrival to quiet displacement tiles: 0.01081065371476059
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Settled walk drift after release tiles #2: 0.07238694103805667
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Settled walk corrections #2: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 0 arrival tick: 258 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 0 arrival x: 3.199606299212596 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 0 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 1 arrival tick: 283 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 1 arrival x: 4.279527559055112 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 1 last sent axes x: 0.5285433070866224
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 1 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 2 arrival tick: 302 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 2 arrival x: 5.169685039370069 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 2 last sent axes x: 0.8161417322834769
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 2 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 3 arrival tick: 327 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 3 arrival x: 6.289763779527549 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 3 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 3 last sent axes x: 0.5444881889763952
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 3 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 4 arrival tick: 346 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 4 arrival x: 7.177559055118099 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 4 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 4 last sent axes x: 0.7996062992126167
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 4 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 5 arrival tick: 370 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 5 arrival x: 8.272047244094477 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 5 arrival y: 1.5 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 5 last sent axes x: 0.5899606299212792
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 5 last sent axes y: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 6 arrival tick: 401 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 6 arrival x: 8.490367616461706 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 6 arrival y: 2.434121546875487 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 6 last sent axes x: 0.03039345719721182
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 waypoint 6 last sent axes y: 0.20157358519858126
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 first observed zero velocity tick: 407 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 quiet tick: 414 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 quiet x: 8.490367616461706 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 quiet y: 2.434121546875487 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 arrival to quiet sampled travel tiles: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: waypoint trace walk 2 attempt 0 arrival to quiet displacement tiles: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Settled walk drift after release tiles #3: 0.06657892608556762
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Settled walk corrections #3: 0
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample host load average before: 3.8310546875 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock midpoint real seconds: 5.010055812999999 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock endpoint uncertainty ms: 8.703604000000269 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample host load average after: 3.84423828125 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample ticks: 301 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample real seconds: 5.018759417000001 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: game seconds per real second: 0.9995830144146289
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample host load average before #2: 3.7763671875 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock midpoint real seconds #2: 5.010703146 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock endpoint uncertainty ms #2: 9.170146000000386 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample host load average after #2: 4.1142578125 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample ticks #2: 301 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: Clock sample real seconds #2: 5.019873292000001 — retried
+- 1.1 TR-050/TR-057 level 2: four live cooks, two viewports: game seconds per real second #2: 0.9993612138899115
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 0 arrival x: 6.5 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 0 arrival y: 2.206692913385827 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 0 last sent axes x: 0
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 0 last sent axes y: 0.825
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 1 arrival tick: 73 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 1 arrival x: 5.56052434468358 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 1 arrival y: 2.483657073454669 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 1 last sent axes x: -0.15574714694663078
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 waypoint 1 last sent axes y: 0.0440025787943754
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 first observed zero velocity tick: 81 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 quiet tick: 93 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 quiet x: 5.552650328935549 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 quiet y: 2.4860192781790786 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 arrival to quiet sampled travel tiles: 0.008220713786543777
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: waypoint trace walk 3 attempt 0 arrival to quiet displacement tiles: 0.008220713786543777
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Settled walk drift after release tiles: 0.054474927440571065
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Settled walk corrections: 0
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample host load average before: 3.86474609375 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock midpoint real seconds: 5.011351062499998 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock endpoint uncertainty ms: 10.550770500001818 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample host load average after: 3.63525390625 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample ticks: 301 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample real seconds: 5.021901833000004 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: game seconds per real second: 0.9989575331204334
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample host load average before #2: 3.63525390625 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock midpoint real seconds #2: 5.0092875000000054 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock endpoint uncertainty ms #2: 7.685750000000553 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample host load average after #2: 3.583984375 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample ticks #2: 301 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: Clock sample real seconds #2: 5.016973250000003 — retried
+- 1.2 TR-050/TR-057 level 3: four live cooks, two viewports: game seconds per real second #2: 0.999938890777754
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 0 arrival y: 2.1795275590551193 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 0 last sent axes x: 0
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 0 last sent axes y: 0.9
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 1 arrival tick: 70 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 1 arrival x: 3.5760137870212048 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 1 arrival y: 2.4805834301722722 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 1 last sent axes x: -0.19906005061054655
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 waypoint 1 last sent axes y: 0.0527469019856855
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 first observed zero velocity tick: 78 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 quiet tick: 91 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 quiet x: 3.5661712673361654 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 quiet y: 2.483339335684083 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 arrival to quiet sampled travel tiles: 0.010221066917911116
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: waypoint trace walk 4 attempt 0 arrival to quiet displacement tiles: 0.010221066917911116
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Settled walk drift after release tiles: 0.06823645914261624
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Settled walk corrections: 0
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample host load average before: 3.26025390625 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock midpoint real seconds: 5.011450375499997 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock endpoint uncertainty ms: 10.497583499996836 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample host load average after: 3.3193359375 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample ticks: 301 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample real seconds: 5.021947958999998 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: game seconds per real second: 0.9989483578132533
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample host load average before #2: 3.3193359375 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock midpoint real seconds #2: 5.011735687500004 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock endpoint uncertainty ms #2: 10.774937499998487 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample host load average after #2: 3.05322265625 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample ticks #2: 301 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: Clock sample real seconds #2: 5.022510624999995 — retried
+- 1.3 TR-050/TR-057 level 4: four live cooks, two viewports: game seconds per real second #2: 0.9988364467953059
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 0 arrival x: 6.199606299212598 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 0 last sent axes y: 0
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 1 arrival tick: 61 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 1 arrival x: 6.451689628851165 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 1 arrival y: 2.307711185293515 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 1 last sent axes x: 0.1427411472744314
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 1 last sent axes y: 0.5701261354455529
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 2 arrival tick: 80 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 2 arrival x: 6.489076559833032 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 2 arrival y: 3.1899717906829883 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 2 last sent axes x: 0.028195013087604064
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 2 last sent axes y: 0.7715012045472945
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 3 arrival tick: 100 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 3 arrival x: 5.744382060206893 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 3 arrival y: 3.4458349885919644 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 3 last sent axes x: -0.5850770273182111
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 3 last sent axes y: 0.12849161160024358
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 4 arrival tick: 120 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 4 arrival x: 4.8115830785404325 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 4 arrival y: 3.4883262763030647 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 4 last sent axes x: -0.7738126231699441
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 4 last sent axes y: 0.02754766989056803
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 5 arrival tick: 141 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 5 arrival x: 3.8084567212066416 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 5 arrival y: 3.4973812113505796 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 5 last sent axes x: -0.8595331506142088
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 5 last sent axes y: 0.007471471754473906
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 6 arrival tick: 165 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 6 arrival x: 2.7167244377420774 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 6 arrival y: 3.4973812113505796 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 6 last sent axes x: -0.5636693337784698
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 6 last sent axes y: 0.003928182974130634
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 7 arrival tick: 194 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 7 arrival x: 2.5480636236081753 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 7 arrival y: 2.562057162368106 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 7 last sent axes x: -0.10380373836207542
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 waypoint 7 last sent axes y: -0.17106519660507824
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 first observed zero velocity tick: 202 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 quiet tick: 209 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 quiet x: 2.5429455133719547 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 quiet y: 2.5533957450452713 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 arrival to quiet sampled travel tiles: 0.010060576645024074
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 5 attempt 0 arrival to quiet displacement tiles: 0.010060576645024074
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Settled walk drift after release tiles: 0.06852315453713702
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Settled walk corrections: 0
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 0 arrival tick: 226 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 0 arrival y: 2.1653543307086616 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 0 last sent axes x: 0
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 0 last sent axes y: 0.825
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 1 arrival tick: 246 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 1 arrival x: 3.674270165734341 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 1 arrival y: 2.3924836290490474 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 1 last sent axes x: -0.5839639296141439
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 1 last sent axes y: 0.195725018989865
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 2 arrival tick: 265 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 2 arrival x: 3.5346281291692465 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 2 arrival y: 3.211048712627392 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 2 last sent axes x: -0.07556424099796447
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 2 last sent axes y: 0.6176788995628492
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 3 arrival tick: 294 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 3 arrival x: 2.591321042555073 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 3 arrival y: 3.477190444910859 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 3 last sent axes x: -0.20961935910819907
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 waypoint 3 last sent axes y: 0.05252141924788428
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 first observed zero velocity tick: 302 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 quiet tick: 315 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 quiet x: 2.5806911212952306 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 quiet y: 3.47994635042267 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 arrival to quiet sampled travel tiles: 0.010981358803922196
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: waypoint trace walk 6 attempt 0 arrival to quiet displacement tiles: 0.010981358803922196
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Settled walk drift after release tiles #2: 0.083145690912109
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Settled walk corrections #2: 0
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample host load average before: 4.73876953125 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock midpoint real seconds: 5.014652750000009 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock endpoint uncertainty ms: 13.840374999999767 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample host load average after: 4.43896484375 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample ticks: 302 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample real seconds: 5.028493125000008 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: game seconds per real second: 1.0009625564185942 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample host load average before #2: 4.43896484375 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock midpoint real seconds #2: 5.011571853999994 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock endpoint uncertainty ms #2: 9.482687000003352 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample host load average after #2: 4.16357421875 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample ticks #2: 301 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: Clock sample real seconds #2: 5.021054541000005 — retried
+- 1.4 TR-050/TR-057 level 5: four live cooks, two viewports: game seconds per real second #2: 0.9991261050248491
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 0 arrival tick: 40 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 0 arrival y: 2.1653543307086616 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 0 last sent axes x: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 0 last sent axes y: 0.825
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 1 arrival tick: 69 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 1 arrival x: 3.5842221502608442 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 1 arrival y: 2.4765481043634567 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 1 last sent axes x: -0.21845920964323454
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 waypoint 1 last sent axes y: 0.06175264660442175
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 first observed zero velocity tick: 76 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 quiet tick: 90 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 quiet x: 3.5731985282136 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 quiet y: 2.4796977106626694 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 arrival to quiet sampled travel tiles: 0.011464739983119017
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 7 attempt 0 arrival to quiet displacement tiles: 0.011464739983119017
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Settled walk drift after release tiles: 0.07596188178931516
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Settled walk corrections: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 0 arrival tick: 111 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 0 arrival x: 4.29251968503937 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 0 last sent axes x: 0.5255905511811033
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 0 last sent axes y: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 1 arrival tick: 141 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 1 arrival x: 4.489586226773577 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 1 arrival y: 2.426415156185692 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 1 last sent axes x: 0.028612785823885704
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 waypoint 1 last sent axes y: 0.1924638798946897
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 first observed zero velocity tick: 148 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 quiet tick: 155 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 quiet x: 4.491161029923183 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 quiet y: 2.4358639750833295 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 arrival to quiet sampled travel tiles: 0.009579153591020597
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 8 attempt 0 arrival to quiet displacement tiles: 0.009579153591020597
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Settled walk drift after release tiles #2: 0.06474223570537739
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Settled walk corrections #2: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 0 arrival tick: 171 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 0 arrival x: 3.1622047244094467 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 0 last sent axes y: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 1 arrival tick: 192 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 1 arrival x: 4.17125984251968 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 1 last sent axes x: 0.9194881889763848
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 1 last sent axes y: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 2 arrival tick: 217 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 2 arrival x: 5.292519685039364 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 2 last sent axes x: 0.5403543307086716
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 2 last sent axes y: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 3 arrival tick: 246 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 3 arrival x: 5.488412133994333 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 3 arrival y: 2.4193666375720624 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 3 last sent axes x: 0.028011720268342418
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 waypoint 3 last sent axes y: 0.18768232710647273
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 first observed zero velocity tick: 254 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 quiet tick: 267 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 quiet x: 5.489986937143939 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 quiet y: 2.4288154564697 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 arrival to quiet sampled travel tiles: 0.009579153591020597
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: waypoint trace walk 9 attempt 0 arrival to quiet displacement tiles: 0.009579153591020597
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Settled walk drift after release tiles #3: 0.07188532997334435
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Settled walk corrections #3: 0
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample host load average before: 5.16943359375 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock midpoint real seconds: 5.011143103999988 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock endpoint uncertainty ms: 10.156395999991219 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample host load average after: 4.83544921875 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample ticks: 301 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample real seconds: 5.021299499999993 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: game seconds per real second: 0.999077363671829
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample host load average before #2: 4.83544921875 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock midpoint real seconds #2: 5.014658395999999 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock endpoint uncertainty ms #2: 14.000811999998405 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample host load average after #2: 4.44775390625 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample ticks #2: 301 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: Clock sample real seconds #2: 5.028659207999997 — retried
+- 1.5 TR-050/TR-057 level 6: four live cooks, two viewports: game seconds per real second #2: 0.9976151612512831
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 0 arrival x: 6.165354330708661 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 0 last sent axes y: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 1 arrival tick: 60 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 1 arrival x: 6.431496062992129 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 1 arrival y: 2.253543307086614 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 1 last sent axes x: 0.147637795275588
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 1 last sent axes y: 0.5279527559055108
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 2 arrival x: 6.487364729310743 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 2 arrival y: 3.190558686421145 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 2 last sent axes x: 0.03076392965593153
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 2 last sent axes y: 0.7417210254863937
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 3 arrival tick: 101 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 3 arrival x: 5.688817405828847 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 3 arrival y: 3.450616418494164 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 3 last sent axes x: -0.5637379197668959
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 3 last sent axes y: 0.14848482107765065
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 4 arrival tick: 121 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 4 arrival x: 4.769998321110969 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 4 arrival y: 3.4895751794291567 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 4 last sent axes x: -0.7663776320807495
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 4 last sent axes y: 0.026856532512318003
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 5 arrival tick: 145 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 5 arrival x: 3.7062404925863075 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 5 arrival y: 3.4982364258934515 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 5 last sent axes x: -0.5355418412416661
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 5 last sent axes y: 0.0032359123409251844
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 6 arrival tick: 165 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 6 arrival x: 2.780649941405207 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 6 arrival y: 3.4982364258934515 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 6 last sent axes x: -0.7942032585645039
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 6 last sent axes y: 0.0026453611598225893
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 7 arrival tick: 195 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 7 arrival x: 2.560659147719461 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 7 arrival y: 2.541613431081571 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 7 last sent axes x: -0.09445456560464802
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 waypoint 7 last sent axes y: -0.15039903336301325
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 first observed zero velocity tick: 202 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 quiet tick: 209 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 quiet x: 2.5618531605918586 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 quiet y: 2.530395165181225 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 arrival to quiet sampled travel tiles: 0.011281629162063005
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 10 attempt 0 arrival to quiet displacement tiles: 0.011281629162063005
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles: 0.06891791887162738
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 0 arrival tick: 227 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 0 arrival y: 2.174015748031496 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 0 last sent axes x: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 0 last sent axes y: 0.825
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 1 arrival tick: 248 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 1 arrival x: 3.6587030224002297 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 1 arrival y: 2.394520258352584 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 1 last sent axes x: -0.5145662886387101
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 1 last sent axes y: 0.18361905291440447
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 2 arrival tick: 267 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 2 arrival x: 3.5316270076863128 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 2 arrival y: 3.228037085425931 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 2 last sent axes x: -0.07933027530899597
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 2 last sent axes y: 0.6878656317036229
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 3 arrival tick: 298 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 3 arrival x: 2.583098633088119 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 3 arrival y: 3.48292601979258 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 3 last sent axes x: -0.21382117797863479
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 waypoint 3 last sent axes y: 0.04214640338199619
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 first observed zero velocity tick: 305 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 quiet tick: 318 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 quiet x: 2.583098633088119 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 quiet y: 3.48292601979258 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 arrival to quiet sampled travel tiles: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 11 attempt 0 arrival to quiet displacement tiles: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #2: 0.08483456619348735
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #2: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 0 arrival tick: 336 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 0 arrival x: 1.5 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 0 arrival y: 2.1996062992125984 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 0 last sent axes x: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 0 last sent axes y: 0.7499999999999989
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 1 arrival tick: 360 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 1 arrival x: 1.5 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 1 arrival y: 3.280708661417319 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 1 last sent axes x: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 1 last sent axes y: 0.5681102362204774
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 2 arrival tick: 380 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 2 arrival x: 1.5 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 2 arrival y: 4.1917322834645585 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 2 last sent axes x: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 2 last sent axes y: 0.768897637795285
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 3 arrival tick: 400 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 3 arrival x: 2.292630883313714 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 3 arrival y: 4.443701813710241 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 3 last sent axes x: 0.5277859584939951
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 3 last sent axes y: 0.14291184636376944
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 4 arrival tick: 420 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 4 arrival x: 3.1976456588589683 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 4 arrival y: 4.488565305932989 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 4 last sent axes x: 0.6826281975589134
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 4 last sent axes y: 0.024828035669954777
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 5 arrival tick: 440 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 5 arrival x: 3.4470562749744675 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 5 arrival y: 3.728701842299839 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 5 last sent axes x: 0.13374629619971545
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 5 last sent axes y: -0.580454338252909
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 6 arrival tick: 474 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 6 arrival x: 3.4974286422484955 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 6 arrival y: 2.5745193040907512 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 6 last sent axes x: 0.00680979253277021
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 waypoint 6 last sent axes y: -0.18914116086053506
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 first observed zero velocity tick: 482 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 quiet tick: 489 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 quiet x: 3.4978223430358972 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 quiet y: 2.5650704851931136 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 arrival to quiet sampled travel tiles: 0.009457017440522896
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 12 attempt 0 arrival to quiet displacement tiles: 0.009457017440522896
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #3: 0.06510691386573723
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #3: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: cross attempts: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 0 arrival tick: 519 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 0 arrival x: 4.275573441007821 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 0 arrival y: 2.5147390873668707 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 0 last sent axes x: 0.5687264526614992
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 0 last sent axes y: -0.03805351294006953
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 1 arrival tick: 539 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 1 arrival x: 4.461295115367411 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 1 arrival y: 1.7436329257991332 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 1 last sent axes x: 0.08167937419297747
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 1 last sent axes y: -0.5237171052341337
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 2 arrival tick: 560 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 2 arrival x: 5.288460469698123 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 2 arrival y: 1.5381211147755123 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 2 last sent axes x: 0.5464431537205342
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 2 last sent axes y: -0.09733915247822866
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 3 arrival tick: 580 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 3 arrival x: 6.196424593327837 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 3 arrival y: 1.5089963793019139 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 3 last sent axes x: 0.7270166533153332
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 3 last sent axes y: -0.019400080763893917
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 4 arrival tick: 604 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 4 arrival x: 7.279867461222575 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 4 arrival y: 1.5007288336250189 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 4 last sent axes x: 0.5723247924181051
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 4 last sent axes y: -0.0016838016186306569
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 5 arrival tick: 624 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 5 arrival x: 8.20663911476588 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 5 arrival y: 1.5007288336250189 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 5 last sent axes x: 0.7370885719456688
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 5 last sent axes y: -0.0010932504375282465
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 6 arrival tick: 648 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 6 arrival x: 9.283804469096593 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 6 arrival y: 1.5007288336250189 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 6 last sent axes x: 0.5605137687960527
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 6 last sent axes y: -0.0010932504375280939
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 7 arrival tick: 668 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 7 arrival x: 10.208213917915497 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 7 arrival y: 1.5007288336250189 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 7 last sent axes x: 0.7323641624968293
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 7 last sent axes y: -0.0010932504375282233
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 8 arrival tick: 703 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 8 arrival x: 11.435379272246221 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 8 arrival y: 1.5007288336250189 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 8 last sent axes x: 0.16838778454405762
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 waypoint 8 last sent axes y: -0.0010932504375283443
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 first observed zero velocity tick: 710 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 quiet tick: 717 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 quiet x: 11.443646988781655 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 quiet y: 1.5007288336250189 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433678
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 13 attempt 0 arrival to quiet displacement tiles: 0.008267716535433678
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #4: 0.05635772415408448
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #4: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: cross attempts #2: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 0 arrival tick: 2072 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 0 arrival x: 10.769631240750149 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 0 arrival y: 1.441673715514782 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 0 last sent axes x: -0.6831870186055441
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 0 last sent axes y: 0.14536344247585856
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 1 arrival tick: 2092 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 1 arrival x: 9.80589991474774 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 1 arrival y: 1.4869098287526674 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 1 last sent axes x: -0.8556167055092552
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 1 last sent axes y: 0.03793839575384272
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 2 arrival tick: 2117 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 2 arrival x: 8.720488542915998 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 2 arrival y: 1.498326980728775 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 2 last sent axes x: -0.5285674600432937
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 2 last sent axes y: 0.005462284812349219
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 3 arrival tick: 2137 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 3 arrival x: 7.796079094097092 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 3 arrival y: 1.4987206815161764 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 3 last sent axes x: -0.741165885240124
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 3 last sent axes y: 0.001918977725735541
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 4 arrival tick: 2161 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 4 arrival x: 6.717338936616778 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 4 arrival y: 1.4987206815161764 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 4 last sent axes x: -0.5645910820905229
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 4 last sent axes y: 0.001918977725735461
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 5 arrival tick: 2181 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 5 arrival x: 5.807890117719142 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 5 arrival y: 1.4987206815161764 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 5 last sent axes x: -0.7659690348464289
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 5 last sent axes y: 0.001918977725735241
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 6 arrival tick: 2201 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 6 arrival x: 4.833874369687651 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 6 arrival y: 1.4987206815161764 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 6 last sent axes x: -0.9295517120117885
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 6 last sent axes y: 0.0019189777257350965
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 7 arrival tick: 2221 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 7 arrival x: 4.55277200748293 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 7 arrival y: 2.2987206815161776 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 7 last sent axes x: -0.13939423169683327
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 7 last sent axes y: 0.5221945682769156
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 8 arrival tick: 2256 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 8 arrival x: 3.5311832752260695 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 8 arrival y: 2.4407991166286602 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 8 last sent axes x: -0.12489983206177904
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 waypoint 8 last sent axes y: 0.08962463510677846
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 first observed zero velocity tick: 2264 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 quiet tick: 2277 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 quiet x: 3.5209183608674346 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 quiet y: 2.439361531820682 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 arrival to quiet sampled travel tiles: 0.010365091262031306
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 14 attempt 0 arrival to quiet displacement tiles: 0.010365091262031306
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #5: 0.06414516072561027
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #5: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: cross attempts #3: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 0 arrival tick: 2311 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 0 arrival x: 4.201738220559102 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 0 arrival y: 2.4212523219088826 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 0 last sent axes x: 0.7442403307728463
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 0 last sent axes y: 0.19661127770346334
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 1 arrival tick: 2326 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 1 arrival x: 4.415517748118155 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 1 arrival y: 1.8011735817514039 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 1 last sent axes x: 0.21058164553930114
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 1 last sent axes y: -0.7482170655404914
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 2 arrival tick: 2346 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 2 arrival x: 5.247277090269232 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 2 arrival y: 1.5493886424550476 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 2 last sent axes x: 0.6463287026745478
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 2 last sent axes y: -0.1265869494084859
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 3 arrival tick: 2370 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 3 arrival x: 6.284262105107529 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 3 arrival y: 1.5080647035991595 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 3 last sent axes x: 0.5474257399765022
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 3 last sent axes y: -0.019183669571966863
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 4 arrival tick: 2390 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 4 arrival x: 7.192114421821166 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 4 arrival y: 1.500978260284469 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 4 last sent axes x: 0.7659599006394254
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 4 last sent axes y: -0.002057923301533943
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 5 arrival tick: 2415 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 5 arrival x: 8.286208910010142 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 5 arrival y: 1.500978260284469 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 5 last sent axes x: 0.5433244302603789
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 5 last sent axes y: -0.0014673904267034148
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 6 arrival tick: 2435 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 6 arrival x: 9.179122295836923 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 6 arrival y: 1.500978260284469 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 6 last sent axes x: 0.6891905719926454
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 6 last sent axes y: -0.00146739042670376
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 7 arrival tick: 2459 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 7 arrival x: 10.24132702024638 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 7 arrival y: 1.500978260284469 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 7 last sent axes x: 0.555726005063498
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 7 last sent axes y: -0.0014673904267036065
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 8 arrival tick: 2494 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 8 arrival x: 11.433846705285763 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 8 arrival y: 1.500978260284469 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 8 last sent axes x: 0.17363939089025068
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 waypoint 8 last sent axes y: -0.0014673904267036397
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 first observed zero velocity tick: 2502 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 quiet tick: 2515 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 quiet x: 11.442508122608597 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 quiet y: 1.500978260284469 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834097
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 15 attempt 0 arrival to quiet displacement tiles: 0.008661417322834097
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #6: 0.057500199644629615
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #6: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: cross attempts #4: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Refused Cross host acknowledgement: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 0 arrival tick: 2553 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 0 arrival x: 10.765736469065295 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 0 arrival y: 1.4580648744576974 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 0 last sent axes x: -0.675573207534951
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 0 last sent axes y: 0.10542237335282438
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 1 arrival tick: 2573 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 1 arrival x: 9.82319480744201 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 1 arrival y: 1.4875807256638862 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 1 last sent axes x: -0.7741622899031746
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 1 last sent axes y: 0.027487179220706627
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 2 arrival tick: 2598 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 2 arrival x: 8.71219288442917 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 2 arrival y: 1.4982104760651906 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 2 last sent axes x: -0.5491948384547832
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 2 last sent axes y: 0.005637041807725588
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 3 arrival tick: 2618 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 3 arrival x: 7.789751939547269 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 3 arrival y: 1.4986041768525922 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 3 last sent axes x: -0.7269507439665743
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 3 last sent axes y: 0.002093734721111844
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 4 arrival tick: 2638 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 4 arrival x: 6.838177136397664 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 4 arrival y: 1.4986041768525922 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 4 last sent axes x: -0.8302972006594894
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 4 last sent axes y: 0.002093734721111577
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 5 arrival tick: 2657 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 5 arrival x: 6.5607075009514935 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 5 arrival y: 2.245938938795497 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 5 last sent axes x: -0.1554313301673982
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 5 last sent axes y: 0.643886867397304
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 6 arrival tick: 2678 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 6 arrival x: 6.510730358287257 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 6 arrival y: 3.2063819845144588 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 6 last sent axes x: -0.026132621776049955
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 6 last sent axes y: 0.735054004965563
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 7 arrival tick: 2713 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 7 arrival x: 6.502069124027139 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 7 arrival y: 4.426043774919111 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 7 last sent axes x: -0.003103686040708717
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 waypoint 7 last sent axes y: 0.19479260533787193
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 first observed zero velocity tick: 2721 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 quiet tick: 2734 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 quiet x: 6.502069124027139 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 quiet y: 4.435886294604151 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039797
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 16 attempt 0 arrival to quiet displacement tiles: 0.009842519685039797
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #7: 0.06414708484276914
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #7: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: cross attempts #5: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 0 arrival tick: 2760 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 0 arrival x: 6.502069124027139 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 0 arrival y: 3.739429601690767 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 0 last sent axes x: -0.003103686040708876
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 0 last sent axes y: -0.7288294419062288
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 1 arrival tick: 2779 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 1 arrival x: 6.502069124027139 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 1 arrival y: 2.8374610977537618 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 1 last sent axes x: -0.003103686040708479
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 1 last sent axes y: -0.8292231426936338
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 2 arrival tick: 2799 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 2 arrival x: 7.264758216678708 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 2 arrival y: 2.5576292575831827 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 2 last sent axes x: 0.5932170056906011
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 2 last sent axes y: -0.14490845330390836
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 3 arrival tick: 2829 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 3 arrival x: 7.486721382938035 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 3 arrival y: 1.5832640133683624 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 3 last sent axes x: 0.03409115393940183
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 waypoint 3 last sent axes y: -0.21643145312340933
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 first observed zero velocity tick: 2836 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 quiet tick: 2850 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 quiet x: 7.488296186087641 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 quiet y: 1.57263409210852 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 arrival to quiet sampled travel tiles: 0.010745940207839378
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 17 attempt 0 arrival to quiet displacement tiles: 0.010745940207839378
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #8: 0.07357099018311558
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #8: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: cross attempts #6: 1
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 0 arrival tick: 2874 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 0 arrival x: 8.287045392732555 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 0 arrival y: 1.5156361168344723 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 0 last sent axes x: 0.5379358479090393
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 0 last sent axes y: -0.03939905714147224
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 1 arrival tick: 2894 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 1 arrival x: 9.210227245581784 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 1 arrival y: 1.5042194041408077 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 1 last sent axes x: 0.7293418461008542
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 1 last sent axes y: -0.009281843810451058
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 2 arrival tick: 2919 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 2 arrival x: 10.291321858131369 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 2 arrival y: 1.5018572604373046 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 2 last sent axes x: 0.5279778427242102
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 2 last sent axes y: -0.002785890655957038
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 3 arrival tick: 2954 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 3 arrival x: 11.431873039233748 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 3 arrival y: 1.5018572604373046 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 3 last sent axes x: 0.1641983151651307
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 waypoint 3 last sent axes y: -0.0027858906559569113
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 first observed zero velocity tick: 2960 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 quiet tick: 2967 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 quiet x: 11.431873039233748 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 quiet y: 1.5018572604373046 — retried
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 arrival to quiet sampled travel tiles: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: waypoint trace walk 18 attempt 0 arrival to quiet displacement tiles: 0
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk drift after release tiles #9: 0.06815227215271982
+- 2 TR-010 scripted burn, fire spread, refusal and extinguisher: Settled walk corrections #9: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 0 arrival y: 2.1653543307086616 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 0 last sent axes x: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 0 last sent axes y: 0.825
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 1 arrival tick: 74 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 1 arrival x: 3.5605243446835786 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 1 arrival y: 2.4836570734546703 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 1 last sent axes x: -0.15220383986001274
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 waypoint 1 last sent axes y: 0.04341202761327121
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 first observed zero velocity tick: 82 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 quiet tick: 95 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 quiet x: 3.553044029722949 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 quiet y: 2.48601927817908 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 arrival to quiet sampled travel tiles: 0.007844432616209034
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 19 attempt 0 arrival to quiet displacement tiles: 0.007844432616209034
+- 2b TR-010 level 4 burnt food never ignites: Settled walk drift after release tiles: 0.05485553456017935
+- 2b TR-010 level 4 burnt food never ignites: Settled walk corrections: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 0 arrival tick: 114 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 0 arrival x: 4.202588340341213 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 0 arrival y: 2.495467120878382 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 0 last sent axes x: 0.7455176400179286
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 0 last sent axes y: 0.010342479339291916
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 1 arrival tick: 143 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 1 arrival x: 4.479669429476573 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 1 arrival y: 1.5764996766403052 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 1 last sent axes x: 0.052936800667029986
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 waypoint 1 last sent axes y: -0.1962455779525836
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 first observed zero velocity tick: 150 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 quiet tick: 157 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 quiet x: 4.479669429476573 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 quiet y: 1.5764996766403052 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 arrival to quiet sampled travel tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 20 attempt 0 arrival to quiet displacement tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: Settled walk drift after release tiles #2: 0.07915511748383236
+- 2b TR-010 level 4 burnt food never ignites: Settled walk corrections #2: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 0 arrival tick: 174 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 0 arrival x: 3.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 0 arrival y: 2.156692913385827 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 0 last sent axes x: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 0 last sent axes y: 0.825
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 1 arrival tick: 199 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 1 arrival x: 3.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 1 arrival y: 3.2937007874015727 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 1 last sent axes x: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 1 last sent axes y: 0.6100393700787424
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 2 arrival tick: 229 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 2 arrival x: 3.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 2 arrival y: 4.412204724409442 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 2 last sent axes x: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 waypoint 2 last sent axes y: 0.23858267716536374
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 first observed zero velocity tick: 235 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 quiet tick: 242 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 quiet x: 3.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 quiet y: 4.412204724409442 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 arrival to quiet sampled travel tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 21 attempt 0 arrival to quiet displacement tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: Settled walk drift after release tiles #3: 0.08779527559055822
+- 2b TR-010 level 4 burnt food never ignites: Settled walk corrections #3: 0
+- 2b TR-010 level 4 burnt food never ignites: cross attempts: 1
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 waypoint 0 arrival tick: 283 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 waypoint 0 arrival x: 3.569794939251171 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 waypoint 0 arrival y: 1.5045739154284343 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 waypoint 0 last sent axes x: -0.16079477108148116
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 waypoint 0 last sent axes y: -0.010404180229265616
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 first observed zero velocity tick: 291 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 quiet tick: 305 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 quiet x: 3.5619209235031395 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 quiet y: 1.5041802146410328 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 arrival to quiet sampled travel tiles: 0.007883852123819191
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 22 attempt 0 arrival to quiet displacement tiles: 0.007883852123819191
+- 2b TR-010 level 4 burnt food never ignites: Settled walk drift after release tiles #4: 0.06206186399010875
+- 2b TR-010 level 4 burnt food never ignites: Settled walk corrections #4: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 0 arrival tick: 321 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 0 arrival x: 4.835128581957623 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 0 arrival y: 1.46506760777328 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 0 last sent axes x: -0.8250000000000023
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 0 last sent axes y: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 1 arrival tick: 340 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 1 arrival x: 4.570567648402954 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 1 arrival y: 2.24087878684173 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 1 last sent axes x: -0.15073336236821178
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 1 last sent axes y: 0.5540361504460658
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 2 arrival tick: 360 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 2 arrival x: 3.709937727143113 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 2 arrival y: 2.4542646136133834 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 2 last sent axes x: -0.6515207639430167
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 2 last sent axes y: 0.1418314260366185
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 3 arrival tick: 390 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 3 arrival x: 2.5883566062406143 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 3 arrival y: 2.4987365977219635 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 3 last sent axes x: -0.2311569566050152
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 waypoint 3 last sent axes y: 0.005438410503669854
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 first observed zero velocity tick: 397 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 quiet tick: 403 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 quiet x: 2.5883566062406143 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 quiet y: 2.4987365977219635 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 arrival to quiet sampled travel tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 23 attempt 0 arrival to quiet displacement tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: Settled walk drift after release tiles #5: 0.0883656384103861
+- 2b TR-010 level 4 burnt food never ignites: Settled walk corrections #5: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 waypoint 0 arrival tick: 435 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 waypoint 0 arrival x: 7.427952755905512 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 waypoint 0 last sent axes x: 0.18188976377952826
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 waypoint 0 last sent axes y: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 first observed zero velocity tick: 443 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 quiet tick: 450 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 quiet x: 7.437007874015748 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 quiet y: 1.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 arrival to quiet sampled travel tiles: 0.009055118110236293
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 24 attempt 0 arrival to quiet displacement tiles: 0.009055118110236293
+- 2b TR-010 level 4 burnt food never ignites: Settled walk drift after release tiles #6: 0.06299212598425186
+- 2b TR-010 level 4 burnt food never ignites: Settled walk corrections #6: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 0 arrival tick: 467 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 0 arrival x: 3.5 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 0 arrival y: 3.740157480314953 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 0 last sent axes x: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 0 last sent axes y: -0.6212598425196751
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 1 arrival tick: 486 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 1 arrival x: 3.5210000000000004 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 1 arrival y: 2.8405511811023576 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 1 last sent axes x: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 1 last sent axes y: -0.8385826771653462
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 2 arrival tick: 506 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 2 arrival x: 4.3008346456692905 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 2 arrival y: 2.5610236220472418 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 2 last sent axes x: 0.5054409448818897
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 2 last sent axes y: -0.15590551181101983
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 3 arrival tick: 526 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 3 arrival x: 4.46855118110236 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 3 arrival y: 1.6996062992125969 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 3 last sent axes x: 0.09087401574803664
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 3 last sent axes y: -0.562204724409446
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 4 arrival tick: 546 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 4 arrival x: 5.2925669291338595 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 4 arrival y: 1.5342519685039362 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 4 last sent axes x: 0.5396929133858256
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 4 last sent axes y: -0.08858267716535266
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 5 arrival tick: 580 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 5 arrival x: 6.444293226922128 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 5 arrival y: 1.554246194014521 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 5 last sent axes x: 0.15353174241076908
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 waypoint 5 last sent axes y: -0.11153893173778026
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 first observed zero velocity tick: 587 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 quiet tick: 594 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 quiet x: 6.444293226922128 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 quiet y: 1.554246194014521 — retried
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 arrival to quiet sampled travel tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: waypoint trace walk 25 attempt 0 arrival to quiet displacement tiles: 0
+- 2b TR-010 level 4 burnt food never ignites: Settled walk drift after release tiles #7: 0.07775534793061209
+- 2b TR-010 level 4 burnt food never ignites: Settled walk corrections #7: 0
+- 2b TR-010 level 4 burnt food never ignites: cross attempts #2: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 0 arrival tick: 40 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 0 arrival x: 6.5 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 0 arrival y: 2.162204724409449 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 0 last sent axes x: 0
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 0 last sent axes y: 0.7499999999999989
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 1 arrival tick: 71 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 1 arrival x: 5.56705961036628 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 1 arrival y: 2.483186194067951 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 1 last sent axes x: -0.19684925806910752
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 waypoint 1 last sent axes y: 0.0482522049610669
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 first observed zero velocity tick: 78 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 quiet tick: 85 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 quiet x: 5.56705961036628 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 quiet y: 2.483186194067951 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 arrival to quiet sampled travel tiles: 0
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 26 attempt 0 arrival to quiet displacement tiles: 0
+- 3 TR-033 accepting stations glow in the holder seat colour: Settled walk drift after release tiles: 0.06913534126912124
+- 3 TR-033 accepting stations glow in the holder seat colour: Settled walk corrections: 0
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 0 arrival tick: 103 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 0 arrival x: 1.5 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 0 arrival y: 2.187007874015748 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 0 last sent axes x: 0
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 0 last sent axes y: 0.7499999999999989
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 1 arrival tick: 118 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 1 arrival x: 2.165476457340164 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 1 arrival y: 2.4128136375848306 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 1 last sent axes x: 0.9254018970552695
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 1 last sent axes y: 0.24287717499255032
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 2 arrival tick: 143 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 2 arrival x: 3.3039879317526815 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 2 arrival y: 2.488331270139481 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 2 last sent axes x: 0.6105535354418441
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 2 last sent axes y: 0.03521963022384801
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 3 arrival tick: 173 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 3 arrival x: 4.431381919784754 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 3 arrival y: 2.5682707997357554 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 3 last sent axes x: 0.21186619893135203
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 waypoint 3 last sent axes y: -0.07914766430564038
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 first observed zero velocity tick: 181 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 quiet tick: 194 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 quiet x: 4.4444430415353615 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 quiet y: 2.5708980331868054 — retried
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 arrival to quiet sampled travel tiles: 0.013322734591310626
+- 3 TR-033 accepting stations glow in the holder seat colour: waypoint trace walk 27 attempt 0 arrival to quiet displacement tiles: 0.013322734591310626
+- 3 TR-033 accepting stations glow in the holder seat colour: Settled walk drift after release tiles #2: 0.09007278581013763
+- 3 TR-033 accepting stations glow in the holder seat colour: Settled walk corrections #2: 0
+- 3 TR-033 accepting stations glow in the holder seat colour: cross attempts: 1
+- 3 TR-033 accepting stations glow in the holder seat colour: Every accepting station has seat-coloured disc, contrasting numeral and uncovered bracket arms; exempted arms: [{"station":5,"corner":2,"cook":"seat-3"},{"station":5,"corner":3,"cook":"seat-3"}]: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 0 arrival y: 1.8346456692913407 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 0 last sent axes x: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 0 last sent axes y: -0.8250000000000023
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 1 arrival tick: 61 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 1 arrival x: 3.703543307086613 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 1 arrival y: 1.5566929133858292 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 1 last sent axes x: -0.5279527559055089
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 1 last sent axes y: -0.14763779527559426
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 2 arrival x: 2.784438844044816 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 2 arrival y: 1.5134086841074132 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 2 last sent axes x: -0.7165608383556564
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 2 last sent axes y: -0.03251231523069397
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 3 arrival tick: 101 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 3 arrival x: 1.8443030627642552 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 3 arrival y: 1.5031726344935101 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 3 last sent axes x: -0.8442081747616516
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 3 last sent axes y: -0.007711689339504999
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 4 arrival tick: 126 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 4 arrival x: 0.717137708433546
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 4 arrival y: 1.5004167289816994 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 4 last sent axes x: -0.5636986886345707
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 4 last sent axes y: -0.0012156446536513183
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 5 arrival tick: 156 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 5 arrival x: 0.5126219721716538
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 5 arrival y: 2.4152942919619984 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 5 last sent axes x: -0.032515635422835636
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 waypoint 5 last sent axes y: 0.21977509749007387
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 first observed zero velocity tick: 163 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 quiet tick: 177 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 quiet x: 0.5110471690220475
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 quiet y: 2.4263179140092426 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 arrival to quiet sampled travel tiles: 0.011135539861205548
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 28 attempt 0 arrival to quiet displacement tiles: 0.011135539861205548
+- 4 TR-021 pre-press target highlight and action: Settled walk drift after release tiles: 0.07450563562141496
+- 4 TR-021 pre-press target highlight and action: Settled walk corrections: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 0 arrival tick: 194 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 0 arrival x: 4.165354330708661 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 0 last sent axes y: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 1 arrival tick: 229 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 1 arrival x: 5.422834645669288 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 1 last sent axes x: 0.20078740157481093
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 waypoint 1 last sent axes y: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 first observed zero velocity tick: 236 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 quiet tick: 243 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 quiet x: 5.4326771653543275 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 quiet y: 2.5 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039797
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 29 attempt 0 arrival to quiet displacement tiles: 0.009842519685039797
+- 4 TR-021 pre-press target highlight and action: Settled walk drift after release tiles #2: 0.06732283464567246
+- 4 TR-021 pre-press target highlight and action: Settled walk corrections #2: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 0 arrival tick: 260 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 0 arrival x: 3.1653543307086593 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 0 last sent axes y: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 1 arrival tick: 285 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 1 arrival x: 4.270086023071454 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 1 arrival y: 2.5530034056869213 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 1 last sent axes x: 0.5582046839600626
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 1 last sent axes y: -0.04189858834008122
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 2 arrival tick: 305 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 2 arrival x: 4.458731691438027 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 2 arrival y: 1.7208065113738034 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 2 last sent axes x: 0.1050126990634319
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 2 last sent axes y: -0.5733357513126739
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 3 arrival tick: 325 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 3 arrival x: 5.288271995684566 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 3 arrival y: 1.539774244998741 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 3 last sent axes x: 0.5496786206463792
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 3 last sent axes y: -0.1027716037185843
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 4 arrival tick: 344 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 4 arrival x: 6.174120743922024 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 4 arrival y: 1.5086835906429465 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 4 last sent axes x: 0.7267738376808685
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 4 last sent axes y: -0.01892972699055013
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 5 arrival tick: 375 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 5 arrival x: 6.481957308472123 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 5 arrival y: 2.432949086419801 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 5 last sent axes x: 0.04182781681937834
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 waypoint 5 last sent axes y: 0.16258424438604807
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 first observed zero velocity tick: 381 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 quiet tick: 388 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 quiet x: 6.481957308472123 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 quiet y: 2.432949086419801 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 arrival to quiet sampled travel tiles: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 30 attempt 0 arrival to quiet displacement tiles: 0
+- 4 TR-021 pre-press target highlight and action: Settled walk drift after release tiles #3: 0.06943604056618909
+- 4 TR-021 pre-press target highlight and action: Settled walk corrections #3: 0
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 0 arrival tick: 405 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 0 arrival x: 6.494553928008309 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 0 arrival y: 1.8019334952823038 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 0 last sent axes x: 0.014074619798562926
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 0 last sent axes y: -0.724553786230543
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 1 arrival tick: 425 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 1 arrival x: 5.740353695854905 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 1 arrival y: 1.5490622618442733 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 1 last sent axes x: -0.5164360555933819
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 1 last sent axes y: -0.1066642589081423
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 2 arrival tick: 445 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 2 arrival x: 4.792941481208748 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 2 arrival y: 1.5112913674118633 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 2 last sent axes x: -0.736401408274781
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 2 last sent axes y: -0.02933634018736904
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 3 arrival tick: 470 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 3 arrival x: 3.685090714426139 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 3 arrival y: 1.5002679284273386 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 3 last sent axes x: -0.5551951267573194
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 3 last sent axes y: -0.003945199727621622
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 4 arrival tick: 504 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 4 arrival x: 2.5583190608828352 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 4 arrival y: 1.499874227639937 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 4 last sent axes x: -0.15007701652110192
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 waypoint 4 last sent axes y: 0.00018865854009438024
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 first observed zero velocity tick: 512 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 quiet tick: 525 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 quiet x: 2.5508387459222055 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 quiet y: 1.499874227639937 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 arrival to quiet sampled travel tiles: 0.00748031496062973
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 31 attempt 0 arrival to quiet displacement tiles: 0.00748031496062973
+- 4 TR-021 pre-press target highlight and action: Settled walk drift after release tiles #4: 0.0508389014990403
+- 4 TR-021 pre-press target highlight and action: Settled walk corrections #4: 0
+- 4 TR-021 pre-press target highlight and action: empty-hand-ring: seat 1 native canvas edge pixels: 2004 — retried
+- 4 TR-021 pre-press target highlight and action: cross attempts: 1
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 0 arrival tick: 579 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 0 arrival x: 3.1917836278119704 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 0 arrival y: 1.4353072985060777 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 0 last sent axes x: 0.764686763006453
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 0 last sent axes y: 0.16199968216214283
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 1 arrival tick: 609 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 1 arrival x: 4.401701659963303 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 1 arrival y: 1.495117404692718 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 1 last sent axes x: 0.335242785645598
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 waypoint 1 last sent axes y: 0.015591609496355673
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 first observed zero velocity tick: 615 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 quiet tick: 630 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 quiet x: 4.4186307938215705 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 quiet y: 1.495904806267521 — retried
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 arrival to quiet sampled travel tiles: 0.01694743562994563
+- 4 TR-021 pre-press target highlight and action: waypoint trace walk 32 attempt 0 arrival to quiet displacement tiles: 0.01694743562994563
+- 4 TR-021 pre-press target highlight and action: Settled walk drift after release tiles #5: 0.08147219357433737
+- 4 TR-021 pre-press target highlight and action: Settled walk corrections #5: 0
+- 4 TR-021 pre-press target highlight and action: carrying-ring: seat 1 native canvas edge pixels: 257 — retried
+- 4 TR-021 pre-press target highlight and action: cross attempts #2: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 0 arrival y: 1.8377952755905531 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 0 last sent axes x: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 0 last sent axes y: -0.7500000000000029
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 1 arrival tick: 62 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 1 arrival x: 3.720602917452893 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 1 arrival y: 1.5550027823100039 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 1 last sent axes x: -0.5316917777541434
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 1 last sent axes y: -0.13270102385870575
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 2 arrival x: 2.830661614737772 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 2 arrival y: 1.5129025635654192 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 2 last sent axes x: -0.8166036558124131
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 2 last sent axes y: -0.03175313441770313
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 3 arrival tick: 102 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 3 arrival x: 1.8243841011737465 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 3 arrival y: 1.5022728131641145 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 3 last sent axes x: -0.8981880000924233
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 3 last sent axes y: -0.006952508526513536
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 4 arrival tick: 126 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 4 arrival x: 0.7235966995989429
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 4 arrival y: 1.5022728131641145 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 4 last sent axes x: -0.5804737895558945
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 4 last sent axes y: -0.0034092197461718485
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 5 arrival tick: 156 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 5 arrival x: 0.5135706737144126
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 5 arrival y: 2.431099309527935 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 5 last sent axes x: -0.036891443642484575
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 waypoint 5 last sent axes y: 0.1813037916136098
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 first observed zero velocity tick: 163 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 quiet tick: 177 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 quiet x: 0.5096336658403968
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 quiet y: 2.4492095457484075 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 arrival to quiet sampled travel tiles: 0.018533231962110094
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 33 attempt 0 arrival to quiet displacement tiles: 0.018533231962110094
+- 5 TR-035 live north-counter cook depth: Settled walk drift after release tiles: 0.05169601300494589
+- 5 TR-035 live north-counter cook depth: Settled walk corrections: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 0 arrival tick: 195 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 0 arrival x: 4.206692913385827 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 0 last sent axes y: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 1 arrival tick: 230 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 1 arrival x: 5.44251968503937 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 1 last sent axes x: 0.15413385826771672
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 waypoint 1 last sent axes y: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 first observed zero velocity tick: 236 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 quiet tick: 250 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 quiet x: 5.4503937007874015 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 quiet y: 2.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 arrival to quiet sampled travel tiles: 0.007874015748031482
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 34 attempt 0 arrival to quiet displacement tiles: 0.007874015748031482
+- 5 TR-035 live north-counter cook depth: Settled walk drift after release tiles #2: 0.049606299212598515
+- 5 TR-035 live north-counter cook depth: Settled walk corrections #2: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 0 arrival tick: 267 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 0 arrival x: 3.156692913385825 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 0 last sent axes y: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 1 arrival tick: 292 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 1 arrival x: 4.2950633899675354 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 1 arrival y: 2.550067954048785 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 1 last sent axes x: 0.6100393700787476
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 1 last sent axes y: -0.021000000000000338
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 2 arrival tick: 312 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 2 arrival x: 4.466096954919058 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 2 arrival y: 1.7206021549443489 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 2 last sent axes x: 0.09987031565290956
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 2 last sent axes y: -0.6391709489519559
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 3 arrival tick: 332 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 3 arrival x: 5.290506403737958 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 3 arrival y: 1.5359564856530117 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 3 last sent axes x: 0.5433742526607804
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 3 last sent axes y: -0.09350165761337538
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 4 arrival tick: 352 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 4 arrival x: 6.226055881206003 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 4 arrival y: 1.508011255657929 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 4 last sent axes x: 0.7238664715977022
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 4 last sent axes y: -0.019102509488998415
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 5 arrival tick: 382 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 5 arrival x: 6.484182720458901 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 5 arrival y: 2.4357229261446913 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 5 last sent axes x: 0.04085190356361998
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 waypoint 5 last sent axes y: 0.16787230369634978
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 first observed zero velocity tick: 390 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 quiet tick: 403 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 quiet x: 6.486151224395909 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 quiet y: 2.4439906426801246 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 arrival to quiet sampled travel tiles: 0.0084988319468203
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 35 attempt 0 arrival to quiet displacement tiles: 0.0084988319468203
+- 5 TR-035 live north-counter cook depth: Settled walk drift after release tiles #3: 0.05769607173038681
+- 5 TR-035 live north-counter cook depth: Settled walk corrections #3: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 waypoint 0 arrival tick: 432 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 waypoint 0 arrival x: 1.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 waypoint 0 arrival y: 1.5925196850393712 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 waypoint 0 last sent axes x: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 waypoint 0 last sent axes y: -0.29350393700787664
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 first observed zero velocity tick: 439 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 quiet tick: 453 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 quiet x: 1.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 quiet y: 1.5779527559055129 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 arrival to quiet sampled travel tiles: 0.014566929133858375
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 36 attempt 0 arrival to quiet displacement tiles: 0.014566929133858375
+- 5 TR-035 live north-counter cook depth: Settled walk drift after release tiles #4: 0.07795275590551287
+- 5 TR-035 live north-counter cook depth: Settled walk corrections #4: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 0 arrival tick: 476 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 0 arrival x: 1.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 0 arrival y: 2.184251968503938 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 0 last sent axes x: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 0 last sent axes y: 0.7080708661417304
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 1 arrival tick: 497 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 1 arrival x: 1.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 1 arrival y: 3.159842519685039 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 1 last sent axes x: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 1 last sent axes y: 0.8173228346456721
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 2 arrival tick: 531 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 2 arrival x: 1.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 2 arrival y: 4.417716535433066 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 2 last sent axes x: 0
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 waypoint 2 last sent axes y: 0.21496062992126552
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 first observed zero velocity tick: 538 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 quiet tick: 552 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 quiet x: 1.5 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 quiet y: 4.428346456692909 — retried
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 arrival to quiet sampled travel tiles: 0.010629921259842412
+- 5 TR-035 live north-counter cook depth: waypoint trace walk 37 attempt 0 arrival to quiet displacement tiles: 0.010629921259842412
+- 5 TR-035 live north-counter cook depth: Settled walk drift after release tiles #5: 0.07165354330709128
+- 5 TR-035 live north-counter cook depth: Settled walk corrections #5: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 0 arrival tick: 42 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 0 arrival y: 1.7933070866141754 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 0 last sent axes x: 0
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 0 last sent axes y: -0.8250000000000023
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 1 arrival tick: 57 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 1 arrival x: 3.816581373160943 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 1 arrival y: 1.5919781875624044 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 1 last sent axes x: -0.7806639340526822
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 1 last sent axes y: -0.2276975284941882
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 2 arrival x: 2.7274206629581683 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 2 arrival y: 1.513723259094206 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 2 last sent axes x: -0.5891624905002443
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 2 last sent axes y: -0.03652977053107275
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 3 arrival tick: 100 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 3 arrival x: 1.8341352753783953 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 3 arrival y: 1.5046683118425077 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 3 last sent axes x: -0.8218698795096328
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 3 last sent axes y: -0.009955205363001322
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 4 arrival tick: 125 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 4 arrival x: 0.7231194029862926
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 4 arrival y: 1.500337664201997 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 4 last sent axes x: -0.5354665060542421
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 4 last sent axes y: -0.0005064963029954148
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 5 arrival tick: 155 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 5 arrival x: 0.5098915658861541
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 5 arrival y: 2.44522533612918 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 5 last sent axes x: -0.029010577175688435
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 waypoint 5 last sent axes y: 0.15243758635741045
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 first observed zero velocity tick: 162 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 quiet tick: 175 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 quiet x: 0.5083167627365478
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 quiet y: 2.4527056510898095 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 arrival to quiet sampled travel tiles: 0.007644286550766594
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 38 attempt 0 arrival to quiet displacement tiles: 0.007644286550766594
+- 6.1 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles: 0.048020037289186523
+- 6.1 TR-036 stocked kitchen and action symbols: Settled walk corrections: 0
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 0 arrival tick: 191 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 0 arrival x: 4.156692913385826 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 0 last sent axes y: 0
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 1 arrival tick: 227 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 1 arrival x: 5.429527559055115 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 1 last sent axes x: 0.1836614173228395
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 waypoint 1 last sent axes y: 0
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 first observed zero velocity tick: 234 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 quiet tick: 248 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 quiet x: 5.438582677165352 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 quiet y: 2.5 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 arrival to quiet sampled travel tiles: 0.009055118110236293
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 39 attempt 0 arrival to quiet displacement tiles: 0.009055118110236293
+- 6.1 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #2: 0.0614173228346484
+- 6.1 TR-036 stocked kitchen and action symbols: Settled walk corrections #2: 0
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 0 arrival tick: 265 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 0 arrival x: 3.1653543307086593 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 0 last sent axes y: 0
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 1 arrival tick: 290 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 1 arrival x: 4.278228513640013 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 1 arrival y: 2.554991104265784 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 1 last sent axes x: 0.5676535028576992
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 1 last sent axes y: -0.041898588340081276
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 2 arrival tick: 310 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 2 arrival x: 4.463315644329204 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 2 arrival y: 1.7583916342520265 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 2 last sent axes x: 0.0934123602778501
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 2 last sent axes y: -0.6533354828741028
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 3 arrival tick: 330 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 3 arrival x: 5.24462122952334 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 3 arrival y: 1.5454345561826057 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 3 last sent axes x: 0.5484224864236509
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 3 last sent axes y: -0.09886049569123204
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 4 arrival tick: 351 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 4 arrival x: 6.215090865438569 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 4 arrival y: 1.5104076744760568 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 4 last sent axes x: 0.7172871593430563
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 4 last sent axes y: -0.0250591598268308
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 5 arrival tick: 380 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 5 arrival x: 6.481626298509442 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 5 arrival y: 2.4210375957359007 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 5 last sent axes x: 0.03937157585788624
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 waypoint 5 last sent axes y: 0.16804990560874852
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 first observed zero velocity tick: 388 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 quiet tick: 402 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 quiet x: 6.485563306383459 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 quiet y: 2.437573028806767 — retried
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 arrival to quiet sampled travel tiles: 0.0169976638936406
+- 6.1 TR-036 stocked kitchen and action symbols: waypoint trace walk 40 attempt 0 arrival to quiet displacement tiles: 0.0169976638936406
+- 6.1 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #3: 0.06407452578785577
+- 6.1 TR-036 stocked kitchen and action symbols: Settled walk corrections #3: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 0 arrival tick: 45 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 0 arrival x: 5.278740157480316 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 0 last sent axes x: 0.5639763779527572
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 0 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 1 arrival tick: 65 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 1 arrival x: 6.190551181102362 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 1 last sent axes x: 0.6968503937007893
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 1 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 2 arrival tick: 96 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 2 arrival x: 6.484986477701184 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 2 arrival y: 2.4359862347688956 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 2 last sent axes x: 0.0396462677001959
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 waypoint 2 last sent axes y: 0.17043009666555362
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 first observed zero velocity tick: 103 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 quiet tick: 110 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 quiet x: 6.484986477701184 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 quiet y: 2.4359862347688956 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 arrival to quiet sampled travel tiles: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 41 attempt 0 arrival to quiet displacement tiles: 0
+- 6.2 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles: 0.06575080220712141
+- 6.2 TR-036 stocked kitchen and action symbols: Settled walk corrections: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 0 arrival tick: 127 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 0 arrival x: 4.199606299212598 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 0 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 1 arrival tick: 152 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 1 arrival x: 5.296456692913383 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 1 last sent axes x: 0.5285433070866179
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 1 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 2 arrival tick: 172 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 2 arrival x: 6.198818897637791 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 2 last sent axes x: 0.7511811023622136
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 2 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 3 arrival tick: 197 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 3 arrival x: 7.29448818897637 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 3 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 3 last sent axes x: 0.5297244094488304
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 3 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 4 arrival tick: 229 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 4 arrival x: 7.492063798806509 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 4 arrival y: 2.4306670640865615 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 4 last sent axes x: 0.020172018325671174
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 waypoint 4 last sent axes y: 0.15951121489377934
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 first observed zero velocity tick: 235 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 quiet tick: 248 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 quiet x: 7.493244901168714 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 quiet y: 2.438541079834593 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 arrival to quiet sampled travel tiles: 0.007962105675652236
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 42 attempt 0 arrival to quiet displacement tiles: 0.007962105675652236
+- 6.2 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #2: 0.06182904032991549
+- 6.2 TR-036 stocked kitchen and action symbols: Settled walk corrections #2: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 0 arrival tick: 265 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 0 arrival x: 3.156692913385825 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 0 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 1 arrival tick: 290 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 1 arrival x: 4.268110236220469 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 1 last sent axes x: 0.58818897637796
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 1 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 2 arrival tick: 310 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 2 arrival x: 5.184645669291333 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 2 last sent axes x: 0.784251968503944
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 2 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 3 arrival tick: 336 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 3 arrival x: 6.324409448818891 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 3 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 3 last sent axes x: 0.5492125984252084
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 3 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 4 arrival tick: 355 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 4 arrival x: 7.201968503936997 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 4 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 4 last sent axes x: 0.6383858267716676
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 4 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 5 arrival tick: 379 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 5 arrival x: 8.270472440944866 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 5 arrival y: 1.5 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 5 last sent axes x: 0.5828740157480524
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 5 last sent axes y: 0
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 6 arrival tick: 409 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 6 arrival x: 8.486036907800278 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 6 arrival y: 2.415617609867613 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 6 last sent axes x: 0.032755661921635294
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 waypoint 6 last sent axes y: 0.2003924828363755
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 first observed zero velocity tick: 416 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 quiet tick: 430 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 quiet x: 8.487611710949885 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 quiet y: 2.4254601295526523 — retried
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 arrival to quiet sampled travel tiles: 0.009967707796198648
+- 6.2 TR-036 stocked kitchen and action symbols: waypoint trace walk 43 attempt 0 arrival to quiet displacement tiles: 0.009967707796198648
+- 6.2 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #3: 0.07556230536382923
+- 6.2 TR-036 stocked kitchen and action symbols: Settled walk corrections #3: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 0 arrival x: 6.5 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 0 arrival y: 2.206692913385827 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 0 last sent axes x: 0
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 0 last sent axes y: 0.825
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 1 arrival tick: 70 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 1 arrival x: 5.582329404657007 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 1 arrival y: 2.475738347870667 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 1 last sent axes x: -0.19731300462330922
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 waypoint 1 last sent axes y: 0.0570617695325813
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 first observed zero velocity tick: 77 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 quiet tick: 91 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 quiet x: 5.572486884971967 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 quiet y: 2.478494253382478 — retried
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 arrival to quiet sampled travel tiles: 0.010221066917911541
+- 6.3 TR-036 stocked kitchen and action symbols: waypoint trace walk 44 attempt 0 arrival to quiet displacement tiles: 0.010221066917911541
+- 6.3 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles: 0.07560982496022774
+- 6.3 TR-036 stocked kitchen and action symbols: Settled walk corrections: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 0 arrival tick: 46 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 0 arrival y: 2.300393700787402 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 0 last sent axes x: 0
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 0 last sent axes y: 0.5769685039370074
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 1 arrival tick: 76 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 1 arrival x: 3.569815460998529 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 1 arrival y: 2.4880054117373036 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 1 last sent axes x: -0.1856287033088157
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 waypoint 1 last sent axes y: 0.030984008378295666
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 first observed zero velocity tick: 83 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 quiet tick: 97 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 quiet x: 3.5603666421008913 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 quiet y: 2.4895802148869097 — retried
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 arrival to quiet sampled travel tiles: 0.009579153591020597
+- 6.4 TR-036 stocked kitchen and action symbols: waypoint trace walk 45 attempt 0 arrival to quiet displacement tiles: 0.009579153591020597
+- 6.4 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles: 0.06125931276418366
+- 6.4 TR-036 stocked kitchen and action symbols: Settled walk corrections: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 0 arrival tick: 40 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 0 arrival x: 6.165354330708661 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 0 last sent axes y: 0
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 1 arrival tick: 56 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 1 arrival x: 6.4133858267716555 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 1 arrival y: 2.1909448818897643 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 1 last sent axes x: 0.23917322834645408
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 1 last sent axes y: 0.8574803149606302
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 2 arrival x: 6.488513935253487 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 2 arrival y: 3.294886464547029 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 2 last sent axes x: 0.030811774285122637
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 2 last sent axes y: 0.5320797519983547
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 3 arrival tick: 101 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 3 arrival x: 5.710130275130784 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 3 arrival y: 3.4702994629741544 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 3 last sent axes x: -0.5455103733260988
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 3 last sent axes y: 0.07762167168050096
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 4 arrival tick: 122 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 4 arrival x: 4.7669409538810115 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 4 arrival y: 3.4947066180332174 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 4 last sent axes x: -0.7588666994615011
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 4 last sent axes y: 0.015026540693650966
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 5 arrival tick: 142 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 5 arrival x: 3.8126179948747367 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 5 arrival y: 3.497462462524121 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 5 last sent axes x: -0.868730141918403
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 5 last sent axes y: 0.0038063062138184996
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 6 arrival tick: 167 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 6 arrival x: 2.707106183851117 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 6 arrival y: 3.497462462524121 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 6 last sent axes x: -0.5350687245955735
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 6 last sent axes y: 0.0038063062138188313
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 7 arrival tick: 197 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 7 arrival x: 2.5711078799344538 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 7 arrival y: 2.563497209721471 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 7 last sent axes x: -0.12635038402935034
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 waypoint 7 last sent axes y: -0.19519361444824793
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 first observed zero velocity tick: 205 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 quiet tick: 218 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 quiet x: 2.570704567140659 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 quiet y: 2.5498813141614685 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 arrival to quiet sampled travel tiles: 0.013621867460467427
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 46 attempt 0 arrival to quiet displacement tiles: 0.013621867460467427
+- 6.5 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles: 0.08652907786994536
+- 6.5 TR-036 stocked kitchen and action symbols: Settled walk corrections: 0
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 0 arrival tick: 235 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 0 arrival y: 2.156692913385827 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 0 last sent axes x: 0
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 0 last sent axes y: 0.825
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 1 arrival tick: 255 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 1 arrival x: 3.7058408588167646 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 1 arrival y: 2.3911016329321226 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 1 last sent axes x: -0.5632410562629622
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 1 last sent axes y: 0.1846043828957266
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 2 arrival tick: 276 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 2 arrival x: 3.531947783888928 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 2 arrival y: 3.2892834971956084 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 2 last sent axes x: -0.09453784053495
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 2 last sent axes y: 0.6235040403874132
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 3 arrival tick: 305 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 3 arrival x: 2.5689556579046755 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 3 arrival y: 3.4857401901089933 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 3 last sent axes x: -0.17429962858929635
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 waypoint 3 last sent axes y: 0.037334596726273914
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 first observed zero velocity tick: 313 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 quiet tick: 326 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 quiet x: 2.560294240581841 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 quiet y: 3.487708694046001 — retried
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 arrival to quiet sampled travel tiles: 0.00888229462415618
+- 6.5 TR-036 stocked kitchen and action symbols: waypoint trace walk 47 attempt 0 arrival to quiet displacement tiles: 0.00888229462415618
+- 6.5 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #2: 0.06153431278072199
+- 6.5 TR-036 stocked kitchen and action symbols: Settled walk corrections #2: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 0 arrival y: 2.1653543307086616 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 0 last sent axes x: 0
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 0 last sent axes y: 0.825
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 1 arrival tick: 73 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 1 arrival x: 3.5647057009642613 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 1 arrival y: 2.488365805281471 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 1 last sent axes x: -0.17146800026528922
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 waypoint 1 last sent axes y: 0.031033969243146328
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 first observed zero velocity tick: 81 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 quiet tick: 94 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 quiet x: 3.5560442836414268 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 quiet y: 2.4899406084310773 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 arrival to quiet sampled travel tiles: 0.008803417234251005
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 48 attempt 0 arrival to quiet displacement tiles: 0.008803417234251005
+- 6.6 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles: 0.05693990768887503
+- 6.6 TR-036 stocked kitchen and action symbols: Settled walk corrections: 0
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 0 arrival tick: 112 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 0 arrival x: 4.199606299212598 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 0 last sent axes y: 0
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 1 arrival tick: 141 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 1 arrival x: 4.485942099579761 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 1 arrival y: 2.436877397507736 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 1 last sent axes x: 0.04470889787445277
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 waypoint 1 last sent axes y: 0.18799099035256825
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 first observed zero velocity tick: 149 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 quiet tick: 155 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 quiet x: 4.488304304304171 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 quiet y: 2.4463262164053736 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 arrival to quiet sampled travel tiles: 0.009739619588073067
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 49 attempt 0 arrival to quiet displacement tiles: 0.009739619588073067
+- 6.6 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #2: 0.054933271731913313
+- 6.6 TR-036 stocked kitchen and action symbols: Settled walk corrections #2: 0
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 0 arrival tick: 174 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 0 arrival x: 3.187007874015746 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 0 last sent axes y: 0
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 1 arrival tick: 199 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 1 arrival x: 4.286614173228342 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 1 last sent axes x: 0.5515748031496127
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 1 last sent axes y: 0
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 2 arrival tick: 218 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 2 arrival x: 5.174803149606293 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 2 last sent axes x: 0.8037401574803255
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 2 last sent axes y: 0
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 3 arrival tick: 249 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 3 arrival x: 5.484645669291337 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 3 arrival y: 2.4429133858267713 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 3 last sent axes x: 0.0472440944881931
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 waypoint 3 last sent axes y: 0.17303149606299212
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 first observed zero velocity tick: 255 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 quiet tick: 270 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 quiet x: 5.487007874015746 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 quiet y: 2.451574803149606 — retried
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 arrival to quiet sampled travel tiles: 0.008977759252749063
+- 6.6 TR-036 stocked kitchen and action symbols: waypoint trace walk 50 attempt 0 arrival to quiet displacement tiles: 0.008977759252749063
+- 6.6 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #3: 0.05013776049635789
+- 6.6 TR-036 stocked kitchen and action symbols: Settled walk corrections #3: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 0 arrival tick: 46 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 0 arrival y: 2.32007874015748 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 0 last sent axes x: 0
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 0 last sent axes y: 0.5639763779527561
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 1 arrival tick: 65 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 1 arrival x: 4.5 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 1 arrival y: 3.199999999999997 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 1 last sent axes x: 0
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 1 last sent axes y: 0.6773622047244146
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 2 arrival x: 5.187119072290088 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 2 arrival y: 3.4173238609543395 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 2 last sent axes x: 0.7756178720740043
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 2 last sent axes y: 0.2048661738596884
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 3 arrival tick: 102 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 3 arrival x: 5.456804111660165 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 3 arrival y: 4.297638821584263 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 3 last sent axes x: 0.13802217896644434
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 3 last sent axes y: 0.6436992479385677
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 4 arrival tick: 122 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 4 arrival x: 6.301138619684595 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 4 arrival y: 4.4695809683848 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 4 last sent axes x: 0.5286070311030286
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 4 last sent axes y: 0.08047106710784062
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 5 arrival tick: 142 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 5 arrival x: 7.203375313711523 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 5 arrival y: 4.493594190885922 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 5 last sent axes x: 0.7443371799624651
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 5 last sent axes y: 0.015514079052392335
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 6 arrival tick: 162 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 6 arrival x: 7.445398307169181 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 6 arrival y: 3.7054073845861915 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 6 last sent axes x: 0.13682379908874892
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 6 last sent axes y: -0.5213000532572403
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 7 arrival tick: 197 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 7 arrival x: 7.497342429948039 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 7 arrival y: 2.5599636738770415 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 7 last sent axes x: 0.00693911098345188
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 waypoint 7 last sent axes y: -0.15667779428012935
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 first observed zero velocity tick: 205 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 quiet tick: 218 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 quiet x: 7.49773613073544 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 quiet y: 2.55208965812901 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 arrival to quiet sampled travel tiles: 0.007883852123819179
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 51 attempt 0 arrival to quiet displacement tiles: 0.007883852123819179
+- 6.8 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles: 0.05213882994510098
+- 6.8 TR-036 stocked kitchen and action symbols: Settled walk corrections: 0
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 0 arrival tick: 235 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 0 arrival x: 4.179527559055115 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 0 last sent axes x: 0.9000000000000022
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 0 last sent axes y: 0
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 1 arrival tick: 251 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 1 arrival x: 4.423481132549512 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 1 arrival y: 2.1975596013153833 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 1 last sent axes x: 0.21868722065129725
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 1 last sent axes y: 0.8539463340327933
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 2 arrival tick: 271 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 2 arrival x: 4.482876570090543 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 2 arrival y: 3.1575669842852867 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 2 last sent axes x: 0.04339773256592857
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 2 last sent axes y: 0.8413218687707356
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 3 arrival tick: 291 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 3 arrival x: 5.272337316285419 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 3 arrival y: 3.444879139416496 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 3 last sent axes x: 0.5865727657293512
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 3 last sent axes y: 0.14232696016659485
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 4 arrival tick: 313 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 4 arrival x: 5.480499935526901 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 4 arrival y: 4.361654592322815 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 4 last sent axes x: 0.09125797072539898
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 4 last sent axes y: 0.607321261122075
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 5 arrival tick: 332 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 5 arrival x: 6.263688161262955 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 5 arrival y: 4.4765779381148505 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 5 last sent axes x: 0.5977748447197401
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 5 last sent axes y: 0.05757403770961354
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 6 arrival tick: 352 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 6 arrival x: 7.180524312229713 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 6 arrival y: 4.494293009250418 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 6 last sent axes x: 0.6847253426790513
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 6 last sent axes y: 0.013284895573193789
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 7 arrival tick: 367 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 7 arrival x: 7.436190183172085 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 7 arrival y: 3.828199801088708 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 7 last sent axes x: 0.2394588428087394
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 7 last sent axes y: -0.7814819158271209
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 8 arrival tick: 387 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 8 arrival x: 8.27739650412721 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 8 arrival y: 3.559506501842944 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 8 last sent axes x: 0.5754406768800452
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 8 last sent axes y: -0.1554014850478802
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 9 arrival tick: 418 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 9 arrival x: 8.491828709064828 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 9 arrival y: 2.5540587781718602 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 9 last sent axes x: 0.023477408843704382
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 waypoint 9 last sent axes y: -0.15490706489558542
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 first observed zero velocity tick: 424 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 quiet tick: 439 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 quiet x: 8.493009811427033 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 quiet y: 2.5461847624238287 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 arrival to quiet sampled travel tiles: 0.007962105675652236
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 52 attempt 0 arrival to quiet displacement tiles: 0.007962105675652236
+- 6.8 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #2: 0.046710759107845196
+- 6.8 TR-036 stocked kitchen and action symbols: Settled walk corrections #2: 0
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 0 arrival tick: 456 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 0 arrival x: 3.1653543307086593 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 0 last sent axes y: 0
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 1 arrival tick: 480 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 1 arrival x: 4.25354330708661 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 1 last sent axes x: 0.6230314960629993
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 1 last sent axes y: 0
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 2 arrival tick: 500 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 2 arrival x: 4.46102362204724 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 2 arrival y: 2.272047244094488 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 2 last sent axes x: 0.09980314960630479
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 2 last sent axes y: 0.5769685039370085
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 3 arrival tick: 532 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 3 arrival x: 4.498022373268868 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 3 arrival y: 3.400877509456479 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 3 last sent axes x: 0.005328644821106094
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 waypoint 3 last sent axes y: 0.22781759408299684
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 first observed zero velocity tick: 539 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 quiet tick: 552 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 quiet x: 4.498416074056269 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 quiet y: 3.4122948322911246 — retried
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 arrival to quiet sampled travel tiles: 0.011424108762635153
+- 6.8 TR-036 stocked kitchen and action symbols: waypoint trace walk 53 attempt 0 arrival to quiet displacement tiles: 0.011424108762635153
+- 6.8 TR-036 stocked kitchen and action symbols: Settled walk drift after release tiles #3: 0.08771946912879248
+- 6.8 TR-036 stocked kitchen and action symbols: Settled walk corrections #3: 0
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Results play again: Results play again presses: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- 7 TR-054/DATA-002 earn a star then reload host: newRoom load event ms (bound 15000): 87.43516699998872 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 0 arrival tick: 65 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 0 arrival x: 2.1996062992125984 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 0 last sent axes x: 0.7499999999999989
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 0 last sent axes y: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 1 arrival tick: 89 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 1 arrival x: 3.280708661417319 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 1 last sent axes x: 0.5681102362204774
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 1 last sent axes y: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 2 arrival tick: 112 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 2 arrival x: 4.290157480314955 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 2 arrival y: 2.5 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 2 last sent axes x: 0.5444881889763883
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 2 last sent axes y: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 3 arrival tick: 132 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 3 arrival x: 5.212204724409442 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 3 arrival y: 2.5 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 3 last sent axes x: 0.7240157480315088
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 3 last sent axes y: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 4 arrival tick: 152 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 4 arrival x: 5.451574803149603 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 4 arrival y: 3.266535433070866 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 4 last sent axes x: 0.1210629921259926
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 4 last sent axes y: 0.5905511811023616
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 5 arrival tick: 186 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 5 arrival x: 5.4968365304027635 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 5 arrival y: 4.435434993302253 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 5 last sent axes x: 0.007697960301364406
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 waypoint 5 last sent axes y: 0.17125695886551998
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 first observed zero velocity tick: 193 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 quiet tick: 199 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 quiet x: 5.4968365304027635 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 quiet y: 4.435434993302253 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 54 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles: 0.06464245996071609
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 0 arrival tick: 226 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 0 arrival x: 6.162776604752638 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 0 arrival y: 4.477892375380464 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 0 last sent axes x: 0.8310804347321861
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 0 last sent axes y: 0.054411934004814255
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 1 arrival tick: 251 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 1 arrival x: 7.287093070680027 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 1 arrival y: 4.497969651240441 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 1 last sent axes x: 0.5514470081531884
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 1 last sent axes y: 0.006588830225952096
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 2 arrival tick: 271 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 2 arrival x: 8.209534015561916 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 2 arrival y: 4.498363352027842 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 2 last sent axes x: 0.7280218113027982
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 2 last sent axes y: 0.0024549719582371383
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 3 arrival tick: 295 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 3 arrival x: 9.276069448632795 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 3 arrival y: 4.498363352027842 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 3 last sent axes x: 0.5685729924051411
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 3 last sent axes y: 0.0024549719582371335
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 4 arrival tick: 314 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 4 arrival x: 9.458609643774405 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 4 arrival y: 3.728563054146492 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 4 last sent axes x: 0.09515640048012572
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 4 last sent axes y: -0.5241437938181629
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 5 arrival tick: 335 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 5 arrival x: 9.49206779470675 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 5 arrival y: 2.79691185874638 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 5 last sent axes x: 0.02075657565641043
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 5 last sent axes y: -0.7140685755211458
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 6 arrival tick: 369 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 6 arrival x: 9.49876053723403 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 6 arrival y: 1.583547731009126 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 6 last sent axes x: 0.0018591941489545627
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 waypoint 6 last sent axes y: -0.21390427367904297
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 first observed zero velocity tick: 376 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 quiet tick: 390 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 quiet x: 9.49876053723403 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 quiet y: 1.5729178097492835 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 arrival to quiet sampled travel tiles: 0.010629921259842412
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 55 attempt 0 arrival to quiet displacement tiles: 0.010629921259842412
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #2: 0.07292834323211335
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #2: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #2: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 0 arrival tick: 410 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 0 arrival x: 8.834656999880458 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 0 arrival y: 1.5249749525854712 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 0 last sent axes x: -0.8248293768804136
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 0 last sent axes y: -0.061661731468527416
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 1 arrival tick: 435 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 1 arrival x: 7.710734234740472 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 1 arrival y: 1.5045039759380945 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 1 last sent axes x: -0.5481879662839361
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 1 last sent axes y: -0.010299270993755672
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 2 arrival tick: 456 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 2 arrival x: 6.738301039513724 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 2 arrival y: 1.5021418322345914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 2 last sent axes x: -0.7247743939162559
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 2 last sent axes y: -0.0032127483518869324
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 3 arrival tick: 475 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 3 arrival x: 5.835545134001915 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 3 arrival y: 1.5021418322345914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 3 last sent axes x: -0.8074515592705891
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 3 last sent axes y: -0.0032127483518870543
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 4 arrival tick: 499 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 4 arrival x: 4.733182929277508 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 4 arrival y: 1.5021418322345914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 4 last sent axes x: -0.601939748246971
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 4 last sent axes y: -0.0032127483518871614
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 5 arrival tick: 519 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 5 arrival x: 3.796568756049164 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 5 arrival y: 1.5021418322345914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 5 last sent axes x: -0.829892504152485
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 5 last sent axes y: -0.0032127483518871068
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 6 arrival tick: 543 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 6 arrival x: 2.7170411969940482 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 6 arrival y: 1.5021418322345914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 6 last sent axes x: -0.5611917167509155
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 6 last sent axes y: -0.0032127483518870183
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 7 arrival tick: 573 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 7 arrival x: 1.5953876536869642 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 7 arrival y: 1.5021418322345914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 7 last sent axes x: -0.25174289785328086
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 waypoint 7 last sent axes y: -0.003212748351887269
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 first observed zero velocity tick: 579 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 quiet tick: 594 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 quiet x: 1.582789228490114 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 quiet y: 1.5021418322345914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 arrival to quiet sampled travel tiles: 0.012598425196850283
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 56 attempt 0 arrival to quiet displacement tiles: 0.012598425196850283
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #3: 0.08281692942454114
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #3: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #3: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 0 arrival tick: 621 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 0 arrival x: 2.248930960773578 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 0 arrival y: 1.4458426196361645 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 0 last sent axes x: 0.6435326926978996
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 0 last sent axes y: 0.1373384327504768
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 1 arrival tick: 641 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 1 arrival x: 3.1865393608232493 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 1 arrival y: 1.488339447339777 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 1 last sent axes x: 0.7789911688488348
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 1 last sent axes y: 0.029890118059908252
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 2 arrival tick: 661 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 2 arrival x: 4.159746008245543 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 2 arrival y: 1.4973943945914754 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 2 last sent axes x: 0.9367566154910493
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 2 last sent axes y: 0.00745169689312878
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 3 arrival tick: 681 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 3 arrival x: 5.150297189347903 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 3 arrival y: 1.497788095378877 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 3 last sent axes x: 0.965105397080507
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 3 last sent axes y: 0.003317856931684717
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 4 arrival tick: 715 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 4 arrival x: 6.409746008245539 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 4 arrival y: 1.497788095378877 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 4 last sent axes x: 0.21510539708051044
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 waypoint 4 last sent axes y: 0.00331785693168458
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 first observed zero velocity tick: 721 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 quiet tick: 728 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 quiet x: 6.409746008245539 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 quiet y: 1.497788095378877 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 57 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #4: 0.09028109187237006
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #4: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #4: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #5: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 0 arrival tick: 1077 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 0 arrival x: 7.287163176568135 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 0 arrival y: 1.4708858795381679 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 0 last sent axes x: 0.5513418493210261
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 0 last sent axes y: 0.07674204683448038
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 1 arrival tick: 1097 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 1 arrival x: 8.209394958562294 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 1 arrival y: 1.49568408828885 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 1 last sent axes x: 0.7282094805134586
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 1 last sent axes y: 0.012969436473288956
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 2 arrival tick: 1131 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 2 arrival x: 9.427891145915035 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 2 arrival y: 1.4984399327797546 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 2 last sent axes x: 0.16721839923768525
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 waypoint 2 last sent axes y: 0.0023401008303681734
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 first observed zero velocity tick: 1138 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 quiet tick: 1152 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 quiet x: 9.436158862450469 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 quiet y: 1.4984399327797546 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433678
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 58 attempt 0 arrival to quiet displacement tiles: 0.008267716535433678
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #5: 0.0638601961580906
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #5: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #6: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 0 arrival tick: 1186 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 0 arrival x: 8.78788311312448 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 0 arrival y: 1.422098704012406 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 0 last sent axes x: -0.8247325913349076
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 0 last sent axes y: 0.2218629611779585
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 1 arrival tick: 1206 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 1 arrival x: 7.833901665929539 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 1 arrival y: 1.482272273766036 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 1 last sent axes x: -0.8214081239287634
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 1 last sent axes y: 0.04253020616882853
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 2 arrival tick: 1231 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 2 arrival x: 6.7253099868561845 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 2 arrival y: 1.4976255672554544 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 2 last sent axes x: -0.5712326968197101
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 2 last sent axes y: 0.006514405022329957
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 3 arrival tick: 1250 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 3 arrival x: 5.834365104966422 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 3 arrival y: 1.498019268042856 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 3 last sent axes x: -0.7448547440638082
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 3 last sent axes y: 0.002971097935716025
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 4 arrival tick: 1274 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 4 arrival x: 4.761530459297134 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 4 arrival y: 1.498019268042856 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 4 last sent axes x: -0.586587027528377
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 4 last sent axes y: 0.002971097935716139
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 5 arrival tick: 1295 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 5 arrival x: 3.802081640399499 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 5 arrival y: 1.498019268042856 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 5 last sent axes x: -0.7548941141425559
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 5 last sent axes y: 0.0029710979357160544
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 6 arrival tick: 1330 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 6 arrival x: 2.57924699473021 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 6 arrival y: 1.498019268042856 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 6 last sent axes x: -0.19918545272523683
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 waypoint 6 last sent axes y: 0.0029710979357160483
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 first observed zero velocity tick: 1337 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 quiet tick: 1351 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 quiet x: 2.5694044750451708 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 quiet y: 1.498019268042856 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039353
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 59 attempt 0 arrival to quiet displacement tiles: 0.009842519685039353
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #6: 0.06943273331348684
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #6: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #7: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 0 arrival tick: 1381 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 0 arrival x: 3.2135285894481056 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 0 arrival y: 1.4834105717631236 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 0 last sent axes x: 0.7219162841693835
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 0 last sent axes y: 0.04082275917319735
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 1 arrival tick: 1415 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 1 arrival x: 4.430012879983113 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 1 arrival y: 1.4995516084899543 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 1 last sent axes x: 0.16403579813556532
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 waypoint 1 last sent axes y: 0.0012631384461709166
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 first observed zero velocity tick: 1423 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 quiet tick: 1437 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 quiet x: 4.4382805965185455 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 quiet y: 1.4995516084899543 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 arrival to quiet sampled travel tiles: 0.00826771653543279
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 60 attempt 0 arrival to quiet displacement tiles: 0.00826771653543279
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #7: 0.061721032242282405
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #7: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #8: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #9: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 0 arrival tick: 1670 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 0 arrival x: 5.2785309339003135 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 0 arrival y: 1.4694748850338055 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 0 last sent axes x: 0.5737390322203965
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 0 last sent axes y: 0.07944908977212609
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 1 arrival tick: 1690 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 1 arrival x: 6.205093424555887 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 1 arrival y: 1.4942730937844877 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 1 last sent axes x: 0.7393861909718824
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 1 last sent axes y: 0.015085928229832297
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 2 arrival tick: 1710 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 2 arrival x: 7.1747707142708235 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 2 arrival y: 1.4986037414249984 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 2 last sent axes x: 0.9118596766252604
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 2 last sent axes y: 0.0044565925869113595
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 3 arrival tick: 1735 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 3 arrival x: 8.2940620528535 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 3 arrival y: 1.4989974422124 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 3 last sent axes x: 0.5344974719008518
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 3 last sent axes y: 0.0015038366814001947
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 4 arrival tick: 1771 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 4 arrival x: 9.448786462302321 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 4 arrival y: 1.4989974422124 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 4 last sent axes x: 0.15300140890871822
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 waypoint 4 last sent axes y: 0.0015038366814001847
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 first observed zero velocity tick: 1777 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 quiet tick: 1791 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 quiet x: 9.448786462302321 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 quiet y: 1.4989974422124 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 61 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #8: 0.051223349808745086
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #8: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #10: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 0 arrival tick: 1830 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 0 arrival x: 8.665715596160583 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 0 arrival y: 1.464745473708462 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 0 last sent axes x: -0.5190458351857562
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 0 last sent axes y: 0.11075580518533863
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 1 arrival tick: 1850 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 1 arrival x: 7.7577112296181285 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 1 arrival y: 1.4930847338813207 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 1 last sent axes x: -0.6599711249888119
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 1 last sent axes y: 0.0168684680845828
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 2 arrival tick: 1871 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 2 arrival x: 6.767175547826049 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 2 arrival y: 1.4978090212883268 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 2 last sent axes x: -0.7869837941800177
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 2 last sent axes y: 0.0032864680675095724
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 3 arrival tick: 1891 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 3 arrival x: 5.826230665936288 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 3 arrival y: 1.4978090212883268 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 3 last sent axes x: -0.8076530855186054
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 3 last sent axes y: 0.0032864680675096713
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 4 arrival tick: 1911 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 4 arrival x: 4.845128303731568 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 4 arrival y: 1.4978090212883268 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 4 last sent axes x: -0.9535192272508924
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 4 last sent axes y: 0.0032864680675099662
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 5 arrival tick: 1945 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 5 arrival x: 3.578986571448107 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 5 arrival y: 1.4978090212883268 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 5 last sent axes x: -0.17044836110916772
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 waypoint 5 last sent axes y: 0.0032864680675096505
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 first observed zero velocity tick: 1952 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 quiet tick: 1966 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 quiet x: 3.561663736802438 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 quiet y: 1.4978090212883268 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 arrival to quiet sampled travel tiles: 0.017322834645669083
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 62 attempt 0 arrival to quiet displacement tiles: 0.017322834645669083
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #9: 0.06170264843712422
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #9: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #11: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 waypoint 0 arrival tick: 2014 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 waypoint 0 arrival x: 4.430167673810314 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 waypoint 0 arrival y: 1.484423194516671 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 waypoint 0 last sent axes x: 0.14963037904830964
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 waypoint 0 last sent axes y: 0.03281402712263149
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 first observed zero velocity tick: 2021 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 quiet tick: 2035 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 quiet x: 4.430167673810314 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 quiet y: 1.484423194516671 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 63 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #10: 0.07154851955231602
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #10: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #12: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #13: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 0 arrival tick: 2269 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 0 arrival x: 5.282388958638235 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 0 arrival y: 1.466901007308182 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 0 last sent axes x: 0.6427041159400106
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 0 last sent axes y: 0.09921740964479722
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 1 arrival tick: 2288 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 1 arrival x: 6.159359094273728 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 1 arrival y: 1.4916995454492388 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 1 last sent axes x: 0.728284193235079
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 1 last sent axes y: 0.017175091274960384
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 2 arrival tick: 2313 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 2 arrival x: 7.2758697284481455 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 2 arrival y: 1.4987859643555668 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 2 last sent axes x: 0.5688725726821148
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 2 last sent axes y: 0.0018210534666500053
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 3 arrival tick: 2333 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 3 arrival x: 8.172720122148933 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 3 arrival y: 1.4987859643555668 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 3 last sent axes x: 0.7011560372490427
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 3 last sent axes y: 0.0018210534666498902
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 4 arrival tick: 2368 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 4 arrival x: 9.427444531597757 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 4 arrival y: 1.4987859643555668 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 4 last sent axes x: 0.19328202150099874
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 waypoint 4 last sent axes y: 0.001821053466649953
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 first observed zero velocity tick: 2376 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 quiet tick: 2389 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 quiet x: 9.437287051282796 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 quiet y: 1.4987859643555668 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685038909
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 64 attempt 0 arrival to quiet displacement tiles: 0.009842519685038909
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #11: 0.06272469863899377
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #11: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #14: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #15: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 0 arrival tick: 2427 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 0 arrival x: 8.834137444983575 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 0 arrival y: 1.4291009249854865 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 0 last sent axes x: -0.8201038052706433
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 0 last sent axes y: 0.1742619983485413
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 1 arrival tick: 2448 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 1 arrival x: 7.8375589357580555 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 1 arrival y: 1.4857654410430428 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 1 last sent axes x: -0.8293118420672495
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 1 last sent axes y: 0.03611333222941896
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 2 arrival tick: 2471 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 2 arrival x: 6.778525516682214 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 2 arrival y: 1.4963951914443472 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 2 last sent axes x: -0.6250717395902503
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 2 last sent axes y: 0.0077694175578884505
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 3 arrival tick: 2492 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 3 arrival x: 5.811990083611351 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 3 arrival y: 1.4987573961687564 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 3 last sent axes x: -0.7744811884091503
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 3 last sent axes y: 0.0042261104712747926
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 4 arrival tick: 2512 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 4 arrival x: 4.839155437942062 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 4 arrival y: 1.499151096956158 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 4 last sent axes x: -0.9351111096690001
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 4 last sent axes y: 0.001273354565763038
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 5 arrival tick: 2533 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 5 arrival x: 3.8301003198318284 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 5 arrival y: 1.499151096956158 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 5 last sent axes x: -0.8134575663619161
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 5 last sent axes y: 0.0012733545657632064
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 6 arrival tick: 2557 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 6 arrival x: 2.7297066190444297 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 6 arrival y: 1.499151096956158 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 6 last sent axes x: -0.5961347317162514
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 6 last sent axes y: 0.00127335456576326
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 7 arrival tick: 2577 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 7 arrival x: 1.8139585875483688 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 7 arrival y: 1.499151096956158 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 7 last sent axes x: -0.7797961490390886
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 7 last sent axes y: 0.0012733545657632732
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 8 arrival tick: 2596 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 8 arrival x: 1.5600744720519129 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 8 arrival y: 2.2363184340872575 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 8 last sent axes x: -0.1344030466605456
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 8 last sent axes y: 0.5921758921762004
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 9 arrival tick: 2616 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 9 arrival x: 1.51245953411208 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 9 arrival y: 3.1581788026408653 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 9 last sent axes x: -0.028726385513284644
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 9 last sent axes y: 0.7577524785633549
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 10 arrival tick: 2652 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 10 arrival x: 1.501436095127555 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 10 arrival y: 4.434139805643942 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 10 last sent axes x: -0.0021541426913326256
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 waypoint 10 last sent axes y: 0.1980028899592873
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 first observed zero velocity tick: 2659 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 quiet tick: 2672 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 quiet x: 1.501436095127555 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 quiet y: 4.434139805643942 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 65 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #12: 0.06587584967067327
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #12: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #16: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 0 arrival tick: 2700 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 0 arrival x: 2.1658013663278206 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 0 arrival y: 4.476597187722153 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 0 last sent axes x: 0.8241810876450011
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 0 last sent axes y: 0.05635471549228066
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 1 arrival tick: 2725 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 1 arrival x: 3.289724131467814 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 1 arrival y: 4.49667446358213 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 1 last sent axes x: 0.5475004169715065
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 1 last sent axes y: 0.008531611713418503
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 2 arrival tick: 2745 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 2 arrival x: 4.212157326694561 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 2 arrival y: 4.499036607285634 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 2 last sent axes x: 0.7240845197072882
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 2 last sent axes y: 0.002035621946380607
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 3 arrival tick: 2780 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 3 arrival x: 5.428299058978028 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 3 arrival y: 4.499036607285634 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 3 last sent axes x: 0.17251204145422014
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 waypoint 3 last sent axes y: 0.0014450890715497185
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 first observed zero velocity tick: 2786 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 quiet tick: 2793 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 quiet x: 5.428299058978028 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 quiet y: 4.499036607285634 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 66 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #13: 0.07170741292891854
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #13: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #17: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 0 arrival tick: 2833 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 0 arrival x: 6.292840637743707 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 0 arrival y: 4.537696389863619 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 0 last sent axes x: 0.53632959456554
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 0 last sent axes y: -0.09965482101590138
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 1 arrival tick: 2852 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 1 arrival x: 7.178374653912578 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 1 arrival y: 4.507783801682331 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 1 last sent axes x: 0.7959835238761365
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 1 last sent axes y: -0.021123350636241472
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 2 arrival tick: 2877 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 2 arrival x: 8.272453642791271 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 2 arrival y: 4.500697309550914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 2 last sent axes x: 0.5450596932934094
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 2 last sent axes y: -0.0010459643263717399
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 3 arrival tick: 2897 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 3 arrival x: 9.19922529633459 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 3 arrival y: 4.500697309550914 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 3 last sent axes x: 0.7505715043170149
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 3 last sent axes y: -0.001045964326371477
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 4 arrival tick: 2916 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 4 arrival x: 9.438992629198442 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 4 arrival y: 3.7016002785121813 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 4 last sent axes x: 0.15824333966690318
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 4 last sent axes y: -0.5250382130438618
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 5 arrival tick: 2935 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 5 arrival x: 9.486199878194212 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 5 arrival y: 2.818521907051667 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 5 last sent axes x: 0.03368836096160749
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 5 last sent axes y: -0.7889197727053001
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 6 arrival tick: 2971 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 6 arrival x: 9.49879812032834 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 6 arrival y: 1.5677577544422936 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 6 last sent axes x: 0.0018028195074897128
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 waypoint 6 last sent axes y: -0.163644505679188
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 first observed zero velocity tick: 2977 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 quiet tick: 2992 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 quiet x: 9.49879812032834 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 quiet y: 1.5594900379068606 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433012
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 67 attempt 0 arrival to quiet displacement tiles: 0.008267716535433012
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #14: 0.05950217748036503
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #14: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #18: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 0 arrival tick: 3018 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 0 arrival x: 8.800164144501208 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 0 arrival y: 1.5174223190045242 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 0 last sent axes x: -0.7495419992665842
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 0 last sent axes y: -0.044434300049078355
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 1 arrival tick: 3043 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 1 arrival x: 7.703354045548447 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 1 arrival y: 1.5020685008170105 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 1 last sent axes x: -0.5282594147793624
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 1 last sent axes y: -0.006055507131027286
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 2 arrival tick: 3063 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 2 arrival x: 6.800991840824039 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 2 arrival y: 1.5012810992422074 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 2 last sent axes x: -0.7508972100549576
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 2 last sent axes y: -0.0019216488633109377
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 3 arrival tick: 3087 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 3 arrival x: 5.719889478619316 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 3 arrival y: 1.5012810992422074 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 3 last sent axes x: -0.5690074462754321
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 3 last sent axes y: -0.0019216488633111096
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 4 arrival tick: 3107 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 4 arrival x: 4.806503651847666 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 4 arrival y: 1.5012810992422074 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 4 last sent axes x: -0.7373145328896074
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 4 last sent axes y: -0.0019216488633110212
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 5 arrival tick: 3127 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 5 arrival x: 3.8494170376744403 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 5 arrival y: 1.5012810992422074 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 5 last sent axes x: -0.8542436667478809
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 5 last sent axes y: -0.0019216488633109446
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 6 arrival tick: 3152 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 6 arrival x: 2.7317005022413707 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 6 arrival y: 1.5012810992422074 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 6 last sent axes x: -0.5849523281652068
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 6 last sent axes y: -0.0019216488633113013
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 7 arrival tick: 3187 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 7 arrival x: 1.5612280612964924 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 7 arrival y: 1.5012810992422074 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 7 last sent axes x: -0.16270823367702208
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 waypoint 7 last sent axes y: -0.0019216488633110177
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 first observed zero velocity tick: 3193 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 quiet tick: 3207 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 quiet x: 1.5529603447610594 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 quiet y: 1.5012810992422074 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433012
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 68 attempt 0 arrival to quiet displacement tiles: 0.008267716535433012
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #15: 0.052975837251322926
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #15: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #19: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 0 arrival tick: 3240 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 0 arrival x: 2.231306801453971 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 0 arrival y: 1.4583677134154358 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 0 last sent axes x: 0.682370506480459
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 0 last sent axes y: 0.104968114916217
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 1 arrival tick: 3263 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 1 arrival x: 3.2782039533522322 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 1 arrival y: 1.4930024553811072 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 1 last sent axes x: 0.5748200542236207
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 1 last sent axes y: 0.01994513582597759
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 2 arrival tick: 3282 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 2 arrival x: 4.184086216197828 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 2 arrival y: 1.4989077841294118 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 2 last sent axes x: 0.7827266185232523
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 2 last sent axes y: 0.0022288566807127656
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 3 arrival tick: 3307 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 3 arrival x: 5.295109838245069 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 3 arrival y: 1.4989077841294118 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 3 last sent axes x: 0.5305635890890883
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 3 last sent axes y: 0.0016383238058822794
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 4 arrival tick: 3337 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 4 arrival x: 6.405739759504905 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 4 arrival y: 1.4989077841294118 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 4 last sent axes x: 0.24650847097886083
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 waypoint 4 last sent axes y: 0.0016383238058820763
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 first observed zero velocity tick: 3344 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 quiet tick: 3358 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 quiet x: 6.405739759504905 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 quiet y: 1.4989077841294118 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 69 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #16: 0.09426656816550152
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #16: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #20: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #21: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 0 arrival tick: 3699 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 0 arrival x: 7.256895511498933 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 0 arrival y: 1.4551298913152084 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 0 last sent axes x: 0.5583575201531745
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 0 last sent axes y: 0.10273823389332921
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 1 arrival tick: 3721 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 1 arrival x: 8.258861210406284 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 1 arrival y: 1.4937000801083709 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 1 last sent axes x: 0.7313188789199506
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 1 last sent axes y: 0.018896357165295054
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 2 arrival tick: 3755 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 2 arrival x: 9.439554372513319 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 2 arrival y: 1.497636965940574 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 2 last sent axes x: 0.16153458296230772
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 waypoint 2 last sent axes y: 0.0035445510891391444
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 first observed zero velocity tick: 3763 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 quiet tick: 3776 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 quiet x: 9.447822089048753 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 quiet y: 1.497636965940574 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433678
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 70 attempt 0 arrival to quiet displacement tiles: 0.008267716535433678
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #17: 0.05223139210477062
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #17: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #22: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 0 arrival tick: 3811 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 0 arrival x: 8.772231537867645 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 0 arrival y: 1.4425188557043525 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 0 last sent axes x: -0.6894496690061906
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 0 last sent axes y: 0.1464579369159122
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 1 arrival tick: 3831 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 1 arrival x: 7.846639064250429 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 1 arrival y: 1.4877805829575188 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 1 last sent axes x: -0.8299979664543846
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 1 last sent axes y: 0.030140149185769325
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 2 arrival tick: 3855 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 2 arrival x: 6.762410344711913 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 2 arrival y: 1.498410321154642 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 2 last sent axes x: -0.5613320525009386
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 2 last sent axes y: 0.004746722992445923
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 3 arrival tick: 3875 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 3 arrival x: 5.823827667546561 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 3 arrival y: 1.4988040219420435 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 3 last sent axes x: -0.8016863832096062
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 3 last sent axes y: 0.0017939670869348266
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 4 arrival tick: 3901 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 4 arrival x: 4.681307982507197 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 4 arrival y: 1.4988040219420435 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 4 last sent axes x: -0.538300556437957
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 4 last sent axes y: 0.0017939670869348587
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 5 arrival tick: 3921 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 5 arrival x: 3.7533552266016876 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 5 arrival y: 1.4988040219420435 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 5 last sent axes x: -0.7568044934458383
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 5 last sent axes y: 0.0017939670869348146
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 6 arrival tick: 3956 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 6 arrival x: 2.558079636050511 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 6 arrival y: 1.4988040219420435 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 6 last sent axes x: -0.15444228872143553
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 waypoint 6 last sent axes y: 0.0017939670869348595
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 first observed zero velocity tick: 3963 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 quiet tick: 3977 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 quiet x: 2.542331604554448 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 quiet y: 1.4988040219420435 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 arrival to quiet sampled travel tiles: 0.015748031496062964
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 71 attempt 0 arrival to quiet displacement tiles: 0.015748031496062964
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #18: 0.042348495931606486
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #18: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #23: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 0 arrival tick: 4010 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 0 arrival x: 3.1608355415623213 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 0 arrival y: 1.447229218792437 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 0 last sent axes x: 0.7721325144281719
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 0 last sent axes y: 0.12049475448851012
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 1 arrival tick: 4046 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 1 arrival x: 4.433647328054155 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 1 arrival y: 1.4972145749711596 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 1 last sent axes x: 0.2022849134305793
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 waypoint 1 last sent axes y: 0.007721444629874242
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 first observed zero velocity tick: 4053 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 quiet tick: 4059 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 quiet x: 4.433647328054155 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 quiet y: 1.4972145749711596 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 72 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #19: 0.06641111102025178
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #19: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #24: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #25: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 0 arrival tick: 4294 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 0 arrival x: 5.295828914999235 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 0 arrival y: 1.462731392420521 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 0 last sent axes x: 0.5294849739578396
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 0 last sent axes y: 0.09901314758969157
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 1 arrival tick: 4314 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 1 arrival x: 6.1873799239611005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 1 arrival y: 1.492254669400771 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 1 last sent axes x: 0.752394680987484
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 1 last sent axes y: 0.0175235077098666
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 2 arrival tick: 4338 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 2 arrival x: 7.2810574623972535 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 2 arrival y: 1.4981599981490756 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 2 last sent axes x: 0.5675870347505786
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 2 last sent axes y: 0.0027600027763867406
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 3 arrival tick: 4357 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 3 arrival x: 8.156254312790955 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 3 arrival y: 1.4981599981490756 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 3 last sent axes x: 0.8433744363253819
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 3 last sent axes y: 0.00276000277638676
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 4 arrival tick: 4392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 4 arrival x: 9.43145116318467 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 4 arrival y: 1.4981599981490756 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 4 last sent axes x: 0.18136656230960965
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 waypoint 4 last sent axes y: 0.0027600027763864895
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 first observed zero velocity tick: 4399 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 quiet tick: 4413 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 quiet x: 9.43145116318467 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 quiet y: 1.4981599981490756 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 73 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #20: 0.06857352722112312
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #20: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #26: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 0 arrival tick: 4445 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 0 arrival x: 8.832238564759468 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 0 arrival y: 1.428081257991594 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 0 last sent axes x: -0.7381216266667611
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 0 last sent axes y: 0.1592560657685142
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 1 arrival tick: 4470 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 1 arrival x: 7.732146050506294 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 1 arrival y: 1.4894672753263434 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 1 last sent axes x: -0.5879828552870032
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 1 last sent axes y: 0.02583845708922548
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 2 arrival tick: 4490 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 2 arrival x: 6.801460638054393 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 2 arrival y: 1.498128509586459 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 2 last sent axes x: -0.7539602857283547
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 2 last sent axes y: 0.005759973219551042
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 3 arrival tick: 4510 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 3 arrival x: 5.845161425455971 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 3 arrival y: 1.4985222103738605 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 3 last sent axes x: -0.8454980436957662
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 3 last sent axes y: 0.0022166844392094193
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 4 arrival tick: 4531 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 4 arrival x: 4.826657488448098 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 4 arrival y: 1.4985222103738605 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 4 last sent axes x: -0.9045531618060076
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 4 last sent axes y: 0.0022166844392091565
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 5 arrival tick: 4565 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 5 arrival x: 3.593586622306366 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 5 arrival y: 1.4985222103738605 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 5 last sent axes x: -0.201797256294196
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 waypoint 5 last sent axes y: 0.002216684439209288
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 first observed zero velocity tick: 4573 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 quiet tick: 4586 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 quiet x: 3.583350401833925 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 quiet y: 1.4985222103738605 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 arrival to quiet sampled travel tiles: 0.010236220472441104
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 74 attempt 0 arrival to quiet displacement tiles: 0.010236220472441104
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #21: 0.08336350129436686
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #21: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #27: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 waypoint 0 arrival tick: 4635 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 waypoint 0 arrival x: 4.4321692994717194 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 waypoint 0 arrival y: 1.4847426828148027 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 waypoint 0 last sent axes x: 0.16375392480816645
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 waypoint 0 last sent axes y: 0.0376497553053549
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 first observed zero velocity tick: 4642 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 quiet tick: 4656 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 quiet x: 4.440437016007152 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 quiet y: 1.4867111867518106 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 arrival to quiet sampled travel tiles: 0.008498831946819767
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 75 attempt 0 arrival to quiet displacement tiles: 0.008498831946819767
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #22: 0.06102738417855949
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #22: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #28: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #29: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 0 arrival tick: 4892 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 0 arrival x: 5.264505907050843 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 0 arrival y: 1.4519186657479508 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 0 last sent axes x: 0.5628868087150722
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 0 last sent axes y: 0.11346058405523947
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 1 arrival tick: 4912 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 1 arrival x: 6.200717443789323 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 1 arrival y: 1.488912639241544 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 1 last sent axes x: 0.8368787878799198
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 1 last sent axes y: 0.03080309869924824
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 2 arrival tick: 4932 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 2 arrival x: 7.175103643642797 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 2 arrival y: 1.4967864719268562 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 2 last sent axes x: 0.8989563828676069
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 2 last sent axes y: 0.008363580890057511
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 3 arrival tick: 4957 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 3 arrival x: 8.30463120269791 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 3 arrival y: 1.4987549758638639 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 3 last sent axes x: 0.5824232746932901
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 3 last sent axes y: 0.002458087385306351
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 4 arrival tick: 4987 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 4 arrival x: 9.409749312934139 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 4 arrival y: 1.4987549758638639 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 4 last sent axes x: 0.2706122510712305
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 waypoint 4 last sent axes y: 0.001867536204204338
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 first observed zero velocity tick: 4993 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 quiet tick: 5000 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 quiet x: 9.409749312934139 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 quiet y: 1.4987549758638639 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 76 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #23: 0.0902592743210335
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #23: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #30: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #31: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 0 arrival tick: 5045 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 0 arrival x: 8.814661112520595 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 0 arrival y: 1.4306024257413426 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 0 last sent axes x: -0.7790080116525023
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 0 last sent axes y: 0.1725844306825919
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 1 arrival tick: 5070 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 1 arrival x: 7.723145006655867 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 1 arrival y: 1.4896317783441952 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 1 last sent axes x: -0.5650324706137237
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 1 last sent axes y: 0.025001151381345676
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 2 arrival tick: 5090 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 2 arrival x: 6.810963531211838 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 2 arrival y: 1.4982930126043108 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 2 last sent axes x: -0.6672326983925626
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 2 last sent axes y: 0.004922685817942968
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 3 arrival tick: 5111 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 3 arrival x: 5.8306485705819195 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 3 arrival y: 1.4986867133917123 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 3 last sent axes x: -0.7912484464240602
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 3 last sent axes y: 0.001969929912431661
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 4 arrival tick: 5136 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 4 arrival x: 4.733798176881131 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 4 arrival y: 1.4986867133917123 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 4 last sent axes x: -0.5632956905185493
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 4 last sent axes y: 0.001969929912431706
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 5 arrival tick: 5156 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 5 arrival x: 3.773168255621292 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 5 arrival y: 1.4986867133917123 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 5 last sent axes x: -0.8006972653217008
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 5 last sent axes y: 0.001969929912431705
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 6 arrival tick: 5180 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 6 arrival x: 2.707420224125231 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 6 arrival y: 1.4986867133917123 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 6 last sent axes x: -0.5373114385500518
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 6 last sent axes y: 0.0019699299124313887
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 7 arrival tick: 5199 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 7 arrival x: 1.8369477831803511 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 7 arrival y: 1.4986867133917123 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 7 last sent axes x: -0.8308153755579288
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 7 last sent axes y: 0.0019699299124314807
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 8 arrival tick: 5215 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 8 arrival x: 1.579579242809646 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 8 arrival y: 2.164843354796722 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 8 last sent axes x: -0.22094366736407534
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 8 last sent axes y: 0.924388511112002
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 9 arrival tick: 5239 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 9 arrival x: 1.5115315689262352 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 9 arrival y: 3.2546919917501467 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 9 last sent axes x: -0.030289479373604752
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 9 last sent axes y: 0.6207179178865919
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 10 arrival tick: 5269 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 10 arrival x: 1.5020829452954978 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 10 arrival y: 4.402698688916679 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 10 last sent axes x: -0.003124417943246387
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 waypoint 10 last sent axes y: 0.28886535245175127
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 first observed zero velocity tick: 5276 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 quiet tick: 5289 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 quiet x: 1.5020829452954978 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 quiet y: 4.402698688916679 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 77 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #24: 0.09732360350725405
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #24: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #32: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 0 arrival tick: 5313 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 0 arrival x: 2.2926341263978607 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 0 arrival y: 4.480651444822194 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 0 last sent axes x: 0.5260094403244678
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 0 last sent axes y: 0.0514637776485979
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 1 arrival tick: 5334 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 1 arrival x: 3.232332816604346 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 1 arrival y: 4.49718592608947 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 1 last sent axes x: 0.6820032878279525
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 1 last sent axes y: 0.007764271522656881
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 2 arrival tick: 5354 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 2 arrival x: 4.175246202431116 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 2 arrival y: 4.497579626876871 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 2 last sent axes x: 0.725122822337579
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 2 last sent axes y: 0.0036305596846929232
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 3 arrival tick: 5389 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 3 arrival x: 5.431545415029539 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 3 arrival y: 4.497579626876871 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 3 last sent axes x: 0.17709132627459157
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 waypoint 3 last sent axes y: 0.0036305596846931253
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 first observed zero velocity tick: 5397 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 quiet tick: 5410 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 quiet x: 5.440206832352374 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 quiet y: 4.497579626876871 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834986
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 78 attempt 0 arrival to quiet displacement tiles: 0.008661417322834986
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #25: 0.059842134849889206
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #25: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #33: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 0 arrival tick: 5449 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 0 arrival x: 6.2716775449763205 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 0 arrival y: 4.543326023628084 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 0 last sent axes x: 0.5231923439528418
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 0 last sent axes y: -0.09983155512716568
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 1 arrival tick: 5470 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 1 arrival x: 7.202487151696373 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 1 arrival y: 4.509082726785377 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 1 last sent axes x: 0.7149700598570129
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 1 last sent axes y: -0.01952960198909175
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 2 arrival tick: 5494 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 2 arrival x: 8.27844970463048 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 2 arrival y: 4.501602582683283 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 2 last sent axes x: 0.5331128446290789
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 2 last sent axes y: -0.0024038740249245375
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 3 arrival tick: 5514 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 3 arrival x: 9.176874901480879 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 3 arrival y: 4.501602582683283 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 3 last sent axes x: 0.7770104824243461
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 3 last sent axes y: -0.002403874024924674
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 4 arrival tick: 5533 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 4 arrival x: 9.440576011792293 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 4 arrival y: 3.7242868221027168 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 4 last sent axes x: 0.1552777145950245
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 4 last sent axes y: -0.5785562174060439
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 5 arrival tick: 5552 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 5 arrival x: 9.48582029684357 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 5 arrival y: 2.832462024384977 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 5 last sent axes x: 0.03425773298756907
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 5 last sent axes y: -0.8192787676029043
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 6 arrival tick: 5587 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 6 arrival x: 9.499205940552505 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 6 arrival y: 1.5730364544527673 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 6 last sent axes x: 0.0017816403523455801
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 waypoint 6 last sent axes y: -0.19400350057678906
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 first observed zero velocity tick: 5594 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 quiet tick: 5608 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 quiet x: 9.499205940552505 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 quiet y: 1.563193934767728 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039353
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 79 attempt 0 arrival to quiet displacement tiles: 0.009842519685039353
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #26: 0.06319892342306166
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #26: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #34: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 0 arrival tick: 5634 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 0 arrival x: 8.813187126045158 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 0 arrival y: 1.5199491511147132 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 0 last sent axes x: -0.7502925000913611
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 0 last sent axes y: -0.04764026210514037
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 1 arrival tick: 5654 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 1 arrival x: 7.841620366770146 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 1 arrival y: 1.504596187083723 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 1 last sent axes x: -0.9387992046219732
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 1 last sent axes y: -0.011027992463550395
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 2 arrival tick: 5679 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 2 arrival x: 6.732571448384025 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 2 arrival y: 1.5006592280264326 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 2 last sent axes x: -0.5585028418673738
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 2 last sent axes y: -0.0009888420396488948
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 3 arrival tick: 5699 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 3 arrival x: 5.803437590116311 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 3 arrival y: 1.5006592280264326 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 3 last sent axes x: -0.756928038717774
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 3 last sent axes y: -0.0009888420396490338
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 4 arrival tick: 5724 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 4 arrival x: 4.691626566494267 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 4 arrival y: 1.5006592280264326 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 4 last sent axes x: -0.5720855190327391
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 4 last sent axes y: -0.0009888420396487953
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 5 arrival tick: 5743 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 5 arrival x: 3.7971383775178915 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 5 arrival y: 1.5006592280264326 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 5 last sent axes x: -0.769329613520931
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 5 last sent axes y: -0.0009888420396489564
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 6 arrival tick: 5764 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 6 arrival x: 2.798319479880098 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 6 arrival y: 1.5006592280264326 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 6 last sent axes x: -0.8549595347807775
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 6 last sent axes y: -0.0009888420396488111
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 7 arrival tick: 5799 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 7 arrival x: 1.5640675113761626 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 7 arrival y: 1.5006592280264326 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 7 last sent axes x: -0.19472331430833822
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 waypoint 7 last sent axes y: -0.0009888420396490722
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 first observed zero velocity tick: 5806 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 quiet tick: 5813 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 quiet x: 1.5640675113761626 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 quiet y: 1.5006592280264326 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 80 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #27: 0.06407090287740264
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #27: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #35: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 0 arrival tick: 5848 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 0 arrival x: 2.234933653108446 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 0 arrival y: 1.443966314640605 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 0 last sent axes x: 0.6716152683688268
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 0 last sent axes y: 0.1425150949682265
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 1 arrival tick: 5872 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 1 arrival x: 3.293361891044563 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 1 arrival y: 1.493152039559916 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 1 last sent axes x: 0.5361382657953611
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 1 last sent axes y: 0.019720759557764433
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 2 arrival tick: 5892 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 2 arrival x: 4.218938492846406 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 2 arrival y: 1.4978763391711036 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 2 last sent axes x: 0.7948206071870821
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 2 last sent axes y: 0.003185491243344605
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 3 arrival tick: 5912 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 3 arrival x: 5.181143217255852 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 3 arrival y: 1.4978763391711036 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 3 last sent axes x: 0.8869465914390562
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 3 last sent axes y: 0.003185491243344322
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 4 arrival tick: 5948 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 4 arrival x: 6.442166839303097 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 4 arrival y: 1.4978763391711036 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 4 last sent axes x: 0.17474186702961025
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 waypoint 4 last sent axes y: 0.0031854912433444795
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 first observed zero velocity tick: 5954 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 quiet tick: 5961 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 quiet x: 6.442166839303097 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 quiet y: 1.4978763391711036 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 81 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #28: 0.05787213847362163
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #28: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #36: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #37: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 0 arrival tick: 6305 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 0 arrival x: 7.2735552412037565 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 0 arrival y: 1.4887975346728899 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 0 last sent axes x: 0.5434072956746816
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 0 last sent axes y: 0.028614721612712928
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 1 arrival tick: 6325 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 1 arrival x: 8.207391809885895 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 1 arrival y: 1.4978524819245882 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 1 last sent axes x: 0.8239493303533508
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 1 last sent axes y: 0.006764565893459638
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 2 arrival tick: 6360 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 2 arrival x: 9.438100471303228 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 2 arrival y: 1.4982461827119897 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 2 last sent axes x: 0.16489653713965022
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 waypoint 2 last sent axes y: 0.002630725932015468
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 first observed zero velocity tick: 6367 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 quiet tick: 6381 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 quiet x: 9.438100471303228 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 quiet y: 1.4982461827119897 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 82 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #29: 0.06192436941917319
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #29: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #38: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 0 arrival tick: 6414 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 0 arrival x: 8.834950865004007 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 0 arrival y: 1.4285611433419094 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 0 last sent axes x: -0.8213239353012909
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 0 last sent axes y: 0.17507167081390695
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 1 arrival tick: 6439 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 1 arrival x: 7.7249865290068325 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 1 arrival y: 1.489950068848285 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 1 last sent axes x: -0.5695664076834793
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 1 last sent axes y: 0.025114266806313356
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 2 arrival tick: 6458 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 2 arrival x: 6.834458596869891 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 2 arrival y: 1.498217602320999 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 2 last sent axes x: -0.7449926570224692
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 2 last sent axes y: 0.005035782936638933
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 3 arrival tick: 6483 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 3 arrival x: 5.712411352775407 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 3 arrival y: 1.4986113031084005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 3 last sent axes x: -0.5512941945174399
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 3 last sent axes y: 0.0020830453373992456
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 4 arrival tick: 6504 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 4 arrival x: 4.754143636239976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 4 arrival y: 1.4986113031084005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 4 last sent axes x: -0.6522784464859485
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 4 last sent axes y: 0.0020830453373992678
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 5 arrival tick: 6524 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 5 arrival x: 3.802962533877774 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 5 arrival y: 1.4986113031084005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 5 last sent axes x: -0.7562154543599687
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 5 last sent axes y: 0.002083045337399085
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 6 arrival tick: 6558 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 6 arrival x: 2.582883793720298 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 6 arrival y: 1.4986113031084005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 6 last sent axes x: -0.1762941945174549
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 waypoint 6 last sent axes y: 0.0020830453373993857
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 first observed zero velocity tick: 6566 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 quiet tick: 6579 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 quiet x: 2.5742223763974637 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 quiet y: 1.4986113031084005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834541
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 83 attempt 0 arrival to quiet displacement tiles: 0.008661417322834541
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #30: 0.0742353664848737
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #30: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #39: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 0 arrival tick: 6613 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 0 arrival x: 3.2454822189171506 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 0 arrival y: 1.4442805944469819 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 0 last sent axes x: 0.7296113172935657
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 0 last sent axes y: 0.15857910832952674
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 1 arrival tick: 6647 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 1 arrival x: 4.433438015908384 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 1 arrival y: 1.4970096264529058 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 1 last sent axes x: 0.17425242495632373
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 waypoint 1 last sent axes y: 0.0074383162261527375
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 first observed zero velocity tick: 6654 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 quiet tick: 6669 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 quiet x: 4.450760850554054 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 quiet y: 1.4977970280277089 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 arrival to quiet sampled travel tiles: 0.017340720902004798
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 84 attempt 0 arrival to quiet displacement tiles: 0.017340720902004798
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #31: 0.049288405570386794
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #31: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #40: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #41: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 0 arrival tick: 6905 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 0 arrival x: 5.27403133129017 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 0 arrival y: 1.455376771352666 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 0 last sent axes x: 0.5426931605450606
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 0 last sent axes y: 0.10532066974265518
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 1 arrival tick: 6925 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 1 arrival x: 6.216095751276137 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 1 arrival y: 1.4911873753625489 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 1 last sent axes x: 0.8238135243080922
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 1 last sent axes y: 0.025027619008438775
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 2 arrival tick: 6950 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 2 arrival x: 7.3156803514543425 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 2 arrival y: 1.497880117889838 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 2 last sent axes x: 0.5469519137633696
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 2 last sent axes y: 0.0031798231652428325
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 3 arrival tick: 6969 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 3 arrival x: 8.19560161129686 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 3 arrival y: 1.497880117889838 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 3 last sent axes x: 0.7607314413224265
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 3 last sent axes y: 0.0031798231652430007
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 4 arrival tick: 7003 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 4 arrival x: 9.412924445942544 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 4 arrival y: 1.497880117889838 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 4 last sent axes x: 0.18730624447201566
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 waypoint 4 last sent axes y: 0.0031798231652431794
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 first observed zero velocity tick: 7010 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 quiet tick: 7024 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 quiet x: 9.43182208373782 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 quiet y: 1.497880117889838 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 arrival to quiet sampled travel tiles: 0.018897637795276978
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 85 attempt 0 arrival to quiet displacement tiles: 0.018897637795276978
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #32: 0.0682108654542202
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #32: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #42: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 0 arrival tick: 7057 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 0 arrival x: 8.791270902635462 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 0 arrival y: 1.4533919289134596 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 0 last sent axes x: -0.6595441492287863
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 0 last sent axes y: 0.10711683103925947
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 1 arrival tick: 7078 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 1 arrival x: 7.828625719241131 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 1 arrival y: 1.4923573795405483 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 1 last sent axes x: -0.7882141694128774
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 1 last sent axes y: 0.020322198405713858
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 2 arrival tick: 7102 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 2 arrival x: 6.745567252547626 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 2 arrival y: 1.4978690929307203 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 2 last sent axes x: -0.5632327685852192
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 2 last sent axes y: 0.003196360603919352
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 3 arrival tick: 7122 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 3 arrival x: 5.826669614752352 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 3 arrival y: 1.4978690929307203 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 3 last sent axes x: -0.808311508742701
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 3 last sent axes y: 0.0031963606039195837
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 4 arrival tick: 7147 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 4 arrival x: 4.706984575382274 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 4 arrival y: 1.4978690929307203 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 4 last sent axes x: -0.5396107213411285
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 4 last sent axes y: 0.003196360603919605
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 5 arrival tick: 7182 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 5 arrival x: 3.5601341816814887 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 5 arrival y: 1.4978690929307203 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 5 last sent axes x: -0.15279969771908217
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 waypoint 5 last sent axes y: 0.003196360603919484
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 first observed zero velocity tick: 7190 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 quiet tick: 7203 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 quiet x: 3.552653866720859 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 quiet y: 1.4978690929307203 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 arrival to quiet sampled travel tiles: 0.00748031496062973
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 86 attempt 0 arrival to quiet displacement tiles: 0.00748031496062973
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #33: 0.052696968087318656
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #33: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #43: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 waypoint 0 arrival tick: 7252 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 waypoint 0 arrival x: 4.418401898216925 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 waypoint 0 arrival y: 1.4840895653716646 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 waypoint 0 last sent axes x: 0.17436565661162284
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 waypoint 0 last sent axes y: 0.03567667556455032
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 first observed zero velocity tick: 7260 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 quiet tick: 7273 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 quiet x: 4.42706331553976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 quiet y: 1.4860580693086725 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 arrival to quiet sampled travel tiles: 0.008882294624156612
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 87 attempt 0 arrival to quiet displacement tiles: 0.008882294624156612
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #34: 0.07425723783884225
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #34: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #44: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #45: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 0 arrival tick: 7502 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 0 arrival x: 5.276855615295055 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 0 arrival y: 1.4548354268975257 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 0 last sent axes x: 0.6533388678917168
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 0 last sent axes y: 0.1296996642772635
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 1 arrival tick: 7522 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 1 arrival x: 6.211872126196344 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 1 arrival y: 1.491041255517194 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 1 last sent axes x: 0.8112884965528526
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 1 last sent axes y: 0.024657418380261576
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 2 arrival tick: 7542 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 2 arrival x: 7.176811057083208 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 2 arrival y: 1.4997025019814907 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 2 last sent axes x: 0.8963952627069897
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 2 last sent axes y: 0.0039895358081059274
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 3 arrival tick: 7567 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 3 arrival x: 8.28783467913045 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 3 arrival y: 1.5000962027688922 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 3 last sent axes x: 0.5385235718555045
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 3 last sent axes y: -0.00014430415333851218
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 4 arrival tick: 7602 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 4 arrival x: 9.440984285429678 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 4 arrival y: 1.5000962027688922 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 4 last sent axes x: 0.17887790256414543
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 waypoint 4 last sent axes y: -0.00014430415333815808
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 first observed zero velocity tick: 7608 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 quiet tick: 7615 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 quiet x: 9.440984285429678 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 quiet y: 1.5000962027688922 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 88 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #35: 0.059015792981357236
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #35: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #46: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #47: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 0 arrival tick: 7660 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 0 arrival x: 8.817362238185577 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 0 arrival y: 1.4323796673358207 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 0 last sent axes x: -0.679192963577579
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 0 last sent axes y: 0.14395018403563972
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 1 arrival tick: 7681 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 1 arrival x: 7.834939955519637 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 1 arrival y: 1.4855019843052657 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 1 last sent axes x: -0.8253833717096216
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 1 last sent axes y: 0.036508517336084484
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 2 arrival tick: 7704 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 2 arrival x: 6.774356527867249 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 2 arrival y: 1.4965249962115286 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 2 last sent axes x: -0.6152749492811856
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 2 last sent axes y: 0.007574710407116297
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 3 arrival tick: 7725 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 3 arrival x: 5.820025819205837 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 3 arrival y: 1.4992809017233393 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 3 last sent axes x: -0.7694088075489094
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 3 last sent axes y: 0.0040314033205025345
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 4 arrival tick: 7750 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 4 arrival x: 4.727112433379069 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 4 arrival y: 1.4996746025107408 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 4 last sent axes x: -0.5444088075489195
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 4 last sent axes y: 0.000488096233888929
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 5 arrival tick: 7769 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 5 arrival x: 3.8196321184184416 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 5 arrival y: 1.4996746025107408 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 5 last sent axes x: -0.7906686500686068
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 5 last sent axes y: 0.0004880962338886916
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 6 arrival tick: 7794 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 6 arrival x: 2.704671488497184 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 6 arrival y: 1.4996746025107408 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 6 last sent axes x: -0.5331883351079809
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 6 last sent axes y: 0.00048809623388902266
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 7 arrival tick: 7815 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 7 arrival x: 1.7641203073948242 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 7 arrival y: 1.4996746025107408 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 7 last sent axes x: -0.7516922721158581
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 7 last sent axes y: 0.0004880962338885694
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 8 arrival tick: 7830 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 8 arrival x: 1.5685071928531371 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 8 arrival y: 2.1722933186169655 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 8 last sent axes x: -0.19488677353167347
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 8 last sent axes y: 0.918528526011558
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 9 arrival tick: 7855 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 9 arrival x: 1.5087078587797693 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 9 arrival y: 3.2977816187839855 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 9 last sent axes x: -0.02310115824839444
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 9 last sent axes y: 0.5271464694618162
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 10 arrival tick: 7885 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 10 arrival x: 1.5012277390860396 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 10 arrival y: 4.411142646659183 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 10 last sent axes x: -0.0018416086290589698
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 waypoint 10 last sent axes y: 0.27856162056240985
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 first observed zero velocity tick: 7892 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 quiet tick: 7906 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 quiet x: 1.5012277390860396 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 quiet y: 4.4249221742182385 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 arrival to quiet sampled travel tiles: 0.013779527559055538
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 89 attempt 0 arrival to quiet displacement tiles: 0.013779527559055538
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #36: 0.07508786364906062
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #36: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #48: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 0 arrival tick: 7926 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 0 arrival x: 2.1651560528871174 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 0 arrival y: 4.475207529716398 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 0 last sent axes x: 0.8251097977290527
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 0 last sent axes y: 0.061388008015720766
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 1 arrival tick: 7951 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 1 arrival x: 3.2764803928302597 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 1 arrival y: 4.496465907938576 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 1 last sent axes x: 0.5673660249278376
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 1 last sent axes y: 0.00825389399764666
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 2 arrival tick: 7971 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 2 arrival x: 4.188677367584566 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 2 arrival y: 4.4988280516420796 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 2 last sent axes x: 0.6677713501979569
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 2 last sent axes y: 0.0017579225368808073
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 3 arrival tick: 8006 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 3 arrival x: 5.42686634396252 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 3 arrival y: 4.4988280516420796 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 3 last sent axes x: 0.19355875177275791
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 waypoint 3 last sent axes y: 0.0017579225368806733
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 first observed zero velocity tick: 8014 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 quiet tick: 8027 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 quiet x: 5.43670886364756 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 quiet y: 4.4988280516420796 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039797
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 90 attempt 0 arrival to quiet displacement tiles: 0.009842519685039797
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #37: 0.06330198578035909
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #37: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #49: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 0 arrival tick: 8064 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 0 arrival x: 6.264910065515039 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 0 arrival y: 4.554650059104747 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 0 last sent axes x: 0.539839626136891
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 0 last sent axes y: -0.12567587605869712
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 1 arrival tick: 8085 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 1 arrival x: 7.213611704986887 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 1 arrival y: 4.509787310181121 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 1 last sent axes x: 0.7218472195325129
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 1 last sent axes y: -0.024718049616845712
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 2 arrival tick: 8106 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 2 arrival x: 8.199413677743982 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 2 arrival y: 4.5007323873377825 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 2 last sent axes x: 0.7502866073063854
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 2 last sent axes y: -0.004051318605912249
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 3 arrival tick: 8126 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 3 arrival x: 9.15531918955502 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 3 arrival y: 4.500338686550381 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 3 last sent axes x: 0.8447771211792875
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 3 last sent axes y: -0.0005080298255716824
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 4 arrival tick: 8145 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 4 arrival x: 9.429227567223789 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 4 arrival y: 3.7354554340285793 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 4 last sent axes x: 0.17997754680211117
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 4 last sent axes y: -0.5970807888381452
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 5 arrival tick: 8165 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 5 arrival x: 9.484708072747507 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 5 arrival y: 2.8188274867045413 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 5 last sent axes x: 0.035337179948317206
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 5 last sent axes y: -0.789403644864928
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 6 arrival tick: 8199 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 6 arrival x: 9.499668104731976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 6 arrival y: 1.576352745341596 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 6 last sent axes x: 0.001088394083139443
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 waypoint 6 last sent axes y: -0.20901730698877147
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 first observed zero velocity tick: 8200 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 quiet tick: 8212 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 quiet x: 9.499668104731976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 quiet y: 1.576352745341596 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 91 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #38: 0.07635346669056711
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #38: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #50: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 0 arrival tick: 8238 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 0 arrival x: 8.83585660663257 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 0 arrival y: 1.5245057242872058 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 0 last sent axes x: -0.8265849811204555
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 0 last sent axes y: -0.06154351360471562
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 1 arrival tick: 8263 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 1 arrival x: 7.719026654525248 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 1 arrival y: 1.5040348452596626 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 1 last sent axes x: -0.557673840055586
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 1 last sent axes y: -0.009595574976107432
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 2 arrival tick: 8283 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 2 arrival x: 6.7800595761586635 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 2 arrival y: 1.5012790129729392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 2 last sent axes x: -0.7366201475157759
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 2 last sent axes y: -0.0030995852090698536
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 3 arrival tick: 8303 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 3 arrival x: 5.840295796631107 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 3 arrival y: 1.5012790129729392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 3 last sent axes x: -0.8145775532143774
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 3 last sent axes y: -0.0019185194594087262
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 4 arrival tick: 8327 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 4 arrival x: 4.759587135213786 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 4 arrival y: 1.5012790129729392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 4 last sent axes x: -0.55473503352934
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 4 last sent axes y: -0.001918519459409025
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 5 arrival tick: 8348 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 5 arrival x: 3.8154926470248114 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 5 arrival y: 1.5012790129729392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 5 last sent axes x: -0.7567035374663516
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 5 last sent axes y: -0.0019185194594087767
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 6 arrival tick: 8373 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 6 arrival x: 2.7107682375759947 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 6 arrival y: 1.5012790129729392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 6 last sent axes x: -0.54528621463171
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 6 last sent axes y: -0.0019185194594086466
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 7 arrival tick: 8403 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 7 arrival x: 1.5997446155287518 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 7 arrival y: 1.5012790129729392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 7 last sent axes x: -0.264183852426986
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 waypoint 7 last sent axes y: -0.0019185194594087713
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 first observed zero velocity tick: 8410 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 quiet tick: 8424 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 quiet x: 1.5863587887570982 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 quiet y: 1.5012790129729392 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 arrival to quiet sampled travel tiles: 0.013385826771653564
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 92 attempt 0 arrival to quiet displacement tiles: 0.013385826771653564
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #39: 0.08636825961994407
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #39: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #51: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 0 arrival tick: 8455 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 0 arrival x: 2.183209182457885 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 0 arrival y: 1.431593973602859 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 0 last sent axes x: 0.7846350452108101
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 0 last sent axes y: 0.17052242542248267
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 1 arrival tick: 8480 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 1 arrival x: 3.2904563180317967 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 1 arrival y: 1.4910159189946106 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 1 last sent axes x: 0.5434493812200221
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 1 last sent axes y: 0.022924940405722346
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 2 arrival tick: 8500 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 2 arrival x: 4.19594643002102 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 2 arrival y: 1.4988897638841046 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 2 last sent axes x: 0.757849683615236
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 2 last sent axes y: 0.0022558870486734262
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 3 arrival tick: 8520 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 3 arrival x: 5.153820445769047 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 3 arrival y: 1.4988897638841046 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 3 last sent axes x: 0.8493874415826469
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 3 last sent axes y: 0.0016653541738430712
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 4 arrival tick: 8555 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 4 arrival x: 6.434922807973773 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 4 arrival y: 1.4988897638841046 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 4 last sent axes x: 0.20214334709446022
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 waypoint 4 last sent axes y: 0.0016653541738433475
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 first observed zero velocity tick: 8562 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 quiet tick: 8568 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 quiet x: 6.434922807973773 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 quiet y: 1.4988897638841046 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 93 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #40: 0.06508666181524074
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #40: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #52: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #53: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 0 arrival tick: 8909 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 0 arrival x: 7.278635041853213 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 0 arrival y: 1.4581914279899895 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 0 last sent axes x: 0.5936616104485297
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 0 last sent axes y: 0.11231915722761437
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 1 arrival tick: 8929 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 1 arrival x: 8.191363817844481 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 1 arrival y: 1.4912550976116672 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 1 last sent axes x: 0.6938388687555285
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 1 last sent axes y: 0.018431820126858258
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 2 arrival tick: 8964 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 2 arrival x: 9.432283900837778 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 2 arrival y: 1.4983415165179952 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 2 last sent axes x: 0.17952690464884624
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 waypoint 2 last sent axes y: 0.002487725223007102
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 first observed zero velocity tick: 8971 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 quiet tick: 8977 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 quiet x: 9.432283900837778 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 quiet y: 1.4983415165179952 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 94 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #41: 0.06773640567086513
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #41: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #54: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 0 arrival tick: 9013 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 0 arrival x: 8.790157916585803 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 0 arrival y: 1.4373178944707494 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 0 last sent axes x: -0.812599079603116
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 0 last sent axes y: 0.1749286701048988
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 1 arrival tick: 9038 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 1 arrival x: 7.686060387311107 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 1 arrival y: 1.491228028838879 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 1 last sent axes x: -0.5560590849036657
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 1 last sent axes y: 0.02496898036372942
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 2 arrival tick: 9058 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 2 arrival x: 6.767184448550227 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 2 arrival y: 1.4979207713661682 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 2 last sent axes x: -0.7621916707634423
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 2 last sent axes y: 0.0037093758255782702
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 3 arrival tick: 9082 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 3 arrival x: 5.705373424928184 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 3 arrival y: 1.4979207713661682 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 3 last sent axes x: -0.5336506885733757
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 3 last sent axes y: 0.0031188429507474913
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 4 arrival tick: 9102 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 4 arrival x: 4.785294684770708 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 4 arrival y: 1.4979207713661682 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 4 last sent axes x: -0.71790265707732
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 4 last sent axes y: 0.003118842950747623
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 5 arrival tick: 9122 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 5 arrival x: 3.8498616139045696 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 5 arrival y: 1.4979207713661682 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 5 last sent axes x: -0.7492018696757514
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 5 last sent axes y: 0.0031188429507477185
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 6 arrival tick: 9157 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 6 arrival x: 2.5766332674478813 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 6 arrival y: 1.4979207713661682 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 6 last sent axes x: -0.2023514759749723
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 waypoint 6 last sent axes y: 0.0031188429507476474
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 first observed zero velocity tick: 9165 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 quiet tick: 9177 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 quiet x: 2.5663970469754402 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 quiet y: 1.4979207713661682 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 arrival to quiet sampled travel tiles: 0.010236220472441104
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 95 attempt 0 arrival to quiet displacement tiles: 0.010236220472441104
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #42: 0.06642959460037796
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #42: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #55: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 0 arrival tick: 9210 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 0 arrival x: 3.221908857999064 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 0 arrival y: 1.4396530548307342 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 0 last sent axes x: 0.6681209649699077
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 0 last sent axes y: 0.14367002405311177
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 1 arrival tick: 9243 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 1 arrival x: 4.416681282399065 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 1 arrival y: 1.4963261585255705 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 1 last sent axes x: 0.23363949372423723
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 waypoint 1 last sent axes y: 0.009644620479360395
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 first observed zero velocity tick: 9250 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 quiet tick: 9264 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 quiet x: 4.428492306021112 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 quiet y: 1.496719859312972 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 arrival to quiet sampled travel tiles: 0.01181758348016032
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 96 attempt 0 arrival to quiet displacement tiles: 0.01181758348016032
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #43: 0.07158288637031206
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #43: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #56: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #57: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 0 arrival tick: 9492 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 0 arrival x: 5.303381794510915 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 0 arrival y: 1.4638324993707312 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 0 last sent axes x: 0.5872501428792993
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 0 last sent axes y: 0.1091725107864234
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 1 arrival tick: 9512 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 1 arrival x: 6.22280348388801 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 1 arrival y: 1.49217175954359 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 1 last sent axes x: 0.7010100783516531
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 1 last sent axes y: 0.0182379295911791
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 2 arrival tick: 9532 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 2 arrival x: 7.1700243294107775 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 2 arrival y: 1.4988644898666976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 2 last sent axes x: 0.8132682676014648
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 2 last sent axes y: 0.0022937980747841846
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 3 arrival tick: 9557 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 3 arrival x: 8.28301645539503 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 3 arrival y: 1.4988644898666976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 3 last sent axes x: 0.5516564192696645
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 3 last sent axes y: 0.0017032651999536747
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 4 arrival tick: 9593 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 4 arrival x: 9.449158187678501 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 4 arrival y: 1.4988644898666976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 4 last sent axes x: 0.1553965767499651
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 waypoint 4 last sent axes y: 0.0017032651999535674
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 first observed zero velocity tick: 9599 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 quiet tick: 9606 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 quiet x: 9.449158187678501 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 quiet y: 1.4988644898666976 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 97 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #44: 0.0508544910838499
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #44: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #58: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 0 arrival tick: 9634 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 0 arrival x: 8.801126691615503 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 0 arrival y: 1.4362660646698469 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 0 last sent axes x: -0.8379105098642006
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 0 last sent axes y: 0.17886861953066302
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 1 arrival tick: 9658 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 1 arrival x: 7.718357012007999 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 1 arrival y: 1.4909591686187695 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 1 last sent axes x: -0.5661181951773546
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 1 last sent axes y: 0.02360061715058661
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 2 arrival tick: 9678 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 2 arrival x: 6.793577111367122 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 2 arrival y: 1.498045599729279 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 2 last sent axes x: -0.7350483815242194
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 2 last sent axes y: 0.003522133280912229
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 3 arrival tick: 9703 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 3 arrival x: 5.7089314420757855 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 3 arrival y: 1.498045599729279 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 3 last sent axes x: -0.5301294465782448
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 3 last sent axes y: 0.0029316004060814097
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 4 arrival tick: 9722 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 4 arrival x: 4.837671599556102 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 4 arrival y: 1.498045599729279 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 4 last sent axes x: -0.7238302339798236
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 4 last sent axes y: 0.002931600406081643
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 5 arrival tick: 9757 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 5 arrival x: 3.5770416782962626 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 5 arrival y: 1.498045599729279 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 5 last sent axes x: -0.20296409224754478
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 waypoint 5 last sent axes y: 0.0029316004060814245
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 first observed zero velocity tick: 9765 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 quiet tick: 9777 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 quiet x: 3.5668054578238215 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 quiet y: 1.498045599729279 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 arrival to quiet sampled travel tiles: 0.010236220472441104
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 98 attempt 0 arrival to quiet displacement tiles: 0.010236220472441104
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #45: 0.06683403979611431
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #45: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #59: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 waypoint 0 arrival tick: 9826 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 waypoint 0 arrival x: 4.432797742582888 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 waypoint 0 arrival y: 1.4815468906469695 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 waypoint 0 last sent axes x: 0.17462228376346475
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 waypoint 0 last sent axes y: 0.04775840418702575
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 first observed zero velocity tick: 9833 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 quiet tick: 9840 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 quiet x: 4.432797742582888 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 quiet y: 1.4815468906469695 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 arrival to quiet sampled travel tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 99 attempt 0 arrival to quiet displacement tiles: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #46: 0.06968974563557132
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #46: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #60: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #61: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 0 arrival tick: 10068 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 0 arrival x: 5.165081207149814 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 0 arrival y: 1.4315468906469688 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 0 last sent axes x: 0.9797909805402505
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 0 last sent axes y: 0.2000240846797571
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 1 arrival tick: 10092 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 1 arrival x: 6.270978879910736 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 1 arrival y: 1.4889881756391974 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 1 last sent axes x: 0.5945159321024007
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 1 last sent axes y: 0.02655710661994471
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 2 arrival tick: 10112 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 2 arrival x: 7.200483190000433 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 2 arrival y: 1.497649409899313 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 2 last sent axes x: 0.7486823389217074
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 2 last sent axes y: 0.006478622750270034
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 3 arrival tick: 10137 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 3 arrival x: 8.28788476480358 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 3 arrival y: 1.4980431106867145 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 3 last sent axes x: 0.536676789802502
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 3 last sent axes y: 0.002935333969928469
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 4 arrival tick: 10167 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 4 arrival x: 9.404420197874462 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 4 arrival y: 1.4980431106867145 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 4 last sent axes x: 0.2514405693300421
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 waypoint 4 last sent axes y: 0.0029353339699281934
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 first observed zero velocity tick: 10175 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 quiet tick: 10188 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 quiet x: 9.417018623071312 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 quiet y: 1.4980431106867145 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 arrival to quiet sampled travel tiles: 0.012598425196850727
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 100 attempt 0 arrival to quiet displacement tiles: 0.012598425196850727
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #47: 0.083004447668576
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #47: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #62: 1
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #63: 1
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 0 arrival tick: 10234 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 0 arrival x: 8.78591626086659 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 0 arrival y: 1.4236336618678171 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 0 last sent axes x: -0.7991499818510703
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 0 last sent axes y: 0.21730541271008608
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 1 arrival tick: 10258 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 1 arrival x: 7.712539787247977 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 1 arrival y: 1.4889305736083476 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 1 last sent axes x: -0.551486846226295
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 1 last sent axes y: 0.02723406084732181
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 2 arrival tick: 10278 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 2 arrival x: 6.790122091331508 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 2 arrival y: 1.4975918078684631 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 2 last sent axes x: -0.7275036467463908
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 2 last sent axes y: 0.006565025796545026
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 3 arrival tick: 10298 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 3 arrival x: 5.840515792118912 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 3 arrival y: 1.4979855086558647 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 3 last sent axes x: -0.7558524283358481
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 3 last sent axes y: 0.003021737016203092
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 4 arrival tick: 10319 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 4 arrival x: 4.844846500780333 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 4 arrival y: 1.4979855086558647 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 4 last sent axes x: -0.8473878614067175
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 4 last sent axes y: 0.003021737016203133
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 5 arrival tick: 10344 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 5 arrival x: 3.7023268157409657 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 5 arrival y: 1.4979855086558647 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 5 last sent axes x: -0.5373484913279847
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 5 last sent axes y: 0.003021737016203032
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 6 arrival tick: 10363 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 6 arrival x: 2.828704768496874 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 6 arrival y: 1.4979855086558647 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 6 last sent axes x: -0.7883327432964911
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 6 last sent axes y: 0.0030217370162030086
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 7 arrival tick: 10387 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 7 arrival x: 1.7294921700716799 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 7 arrival y: 1.4979855086558647 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 7 last sent axes x: -0.5958130582571254
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 7 last sent axes y: 0.0030217370162028087
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 8 arrival tick: 10406 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 8 arrival x: 1.5463580194957187 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 8 arrival y: 2.2679869701970934 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 8 last sent axes x: -0.11737167491286958
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 8 last sent axes y: 0.5883738754130204
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 9 arrival tick: 10425 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 9 arrival x: 1.5121169783174493 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 9 arrival y: 3.1625219173709445 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 9 last sent axes x: -0.029985320313328206
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 9 last sent axes y: 0.8292114475862252
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 10 arrival tick: 10461 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 10 arrival x: 1.501487227916145 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 10 arrival y: 4.4184057301475725 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 10 last sent axes x: -0.00223084187421771
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 waypoint 10 last sent axes y: 0.17435990871565094
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 first observed zero velocity tick: 10468 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 quiet tick: 10482 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 quiet x: 1.501487227916145 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 quiet y: 4.4270671474704075 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834986
+- 7 TR-054/DATA-002 earn a star then reload host: waypoint trace walk 101 attempt 0 arrival to quiet displacement tiles: 0.008661417322834986
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk drift after release tiles #48: 0.07294801453759962
+- 7 TR-054/DATA-002 earn a star then reload host: Settled walk corrections #48: 0
+- 7 TR-054/DATA-002 earn a star then reload host: cross attempts #64: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second: 0.9984588295610966
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds: 5.091179708999989 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick: 10803 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining: 1797 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow: 511576 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #2: 0.9984588295610966
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #2: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #2: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #2: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #2: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #2: 5.091179708999989 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #2: 10803 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #2: 1797 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #2: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #2: 511576 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #3: 1.0015548567675934 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #3: 20 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #3: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #3: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #3: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #3: 5.092082540999981 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #3: 11109 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #3: 1491 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #3: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #3: 516668 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #4: 1.0015548567675934 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #4: 20 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #4: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #4: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #4: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #4: 5.092082540999981 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #4: 11109 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #4: 1491 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #4: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #4: 516668 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #5: 1.000238827385551 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #5: 20 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #5: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #5: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #5: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #5: 5.082119584000029 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #5: 11414 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #5: 1186 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #5: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #5: 521750 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #6: 1.000238827385551 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #6: 20 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #6: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #6: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #6: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #6: 5.082119584000029 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #6: 11414 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #6: 1186 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #6: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #6: 521750 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #7: 1.0000243757257428 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #7: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #7: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #7: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #7: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #7: 5.066543165999988 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #7: 11718 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #7: 882 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #7: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #7: 526816 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #8: 1.0000243757257428 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #8: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #8: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #8: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #8: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #8: 5.066543165999988 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #8: 11718 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #8: 882 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #8: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #8: 526816 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #9: 1.0029194706546607 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #9: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #9: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #9: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #9: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #9: 5.085154041999951 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #9: 12024 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #9: 576 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #9: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #9: 531902 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #10: 1.0029194706546607 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #10: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #10: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #10: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #10: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #10: 5.085154041999951 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #10: 12024 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #10: 576 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #10: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #10: 531902 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #11: 0.999087963717055
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #11: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #11: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #11: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #11: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #11: 5.087973750000005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #11: 12329 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #11: 271 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #11: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #11: 536989 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion game seconds per real second #12: 0.999087963717055
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion longest host frame gap ms #12: 19 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion long-task count #12: 0
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion frame gaps over 50 ms #12: -1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion count source: longtask #12: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion realSeconds #12: 5.087973750000005 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion tick #12: 12329 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion remaining #12: 271 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion visibility: visible #12: 1
+- 7 TR-054/DATA-002 earn a star then reload host: Round completion browserNow #12: 536989 — retried
+- 7 TR-054/DATA-002 earn a star then reload host: console-menu-choose attempts: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: newRoom load event ms (bound 15000): 66.60904200002551 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 0 arrival tick: 72 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 0 arrival x: 2.1653543307086616 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 0 last sent axes x: 0.825
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 0 last sent axes y: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 1 arrival tick: 96 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 1 arrival x: 3.2503937007873986 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 1 last sent axes x: 0.6312992125984295
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 1 last sent axes y: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 2 arrival tick: 116 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 2 arrival x: 4.176771653543303 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 2 arrival y: 2.5 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 2 last sent axes x: 0.7771653543307173
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 2 last sent axes y: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 3 arrival tick: 141 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 3 arrival x: 5.319685039370071 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 3 arrival y: 2.5 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 3 last sent axes x: 0.5905511811023746
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 3 last sent axes y: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 4 arrival tick: 160 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 4 arrival x: 5.468004466081785 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 4 arrival y: 3.2823743612556378 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 4 last sent axes x: 0.08106416701905479
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 4 last sent axes y: 0.562068379376386
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 5 arrival tick: 193 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 5 arrival x: 5.497921114459064 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 5 arrival y: 4.416037410276966 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 5 last sent axes x: 0.0037088794925058165
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 waypoint 5 last sent axes y: 0.19326671923022254
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 first observed zero velocity tick: 200 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 quiet tick: 214 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 quiet x: 5.497921114459064 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 quiet y: 4.425879929962006 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039797
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 102 attempt 0 arrival to quiet displacement tiles: 0.009842519685039797
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles: 0.07414921811812596
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 0 arrival tick: 239 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 0 arrival x: 6.16202465181264 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 0 arrival y: 4.473822787125819 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 0 last sent axes x: 0.8298068993407709
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 0 last sent axes y: 0.06346512190158962
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 1 arrival tick: 264 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 1 arrival x: 7.28280400951285 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 1 arrival y: 4.496656066117439 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 1 last sent axes x: 0.5614239069905668
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 1 last sent axes y: 0.008559207910454359
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 2 arrival tick: 284 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 2 arrival x: 8.19146542683568 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 2 arrival y: 4.497443467692242 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 2 last sent axes x: 0.7669357180141947
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 2 last sent axes y: 0.00383479846163723
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 3 arrival tick: 304 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 3 arrival x: 9.151307946520731 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 3 arrival y: 4.497443467692242 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 3 last sent axes x: 0.855518395179535
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 3 last sent axes y: 0.0038347984616368927
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 4 arrival tick: 324 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 4 arrival x: 9.439496922898677 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 4 arrival y: 3.6946875621804347 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 4 last sent axes x: 0.17697508809292467
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 4 last sent axes y: -0.5766770125619907
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 5 arrival tick: 343 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 5 arrival x: 9.485528609524756 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 5 arrival y: 2.8264848117067896 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 5 last sent axes x: 0.03115590461050696
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 5 last sent axes y: -0.6999634380326265
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 6 arrival tick: 379 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 6 arrival x: 9.49930794181691 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 6 arrival y: 1.559186775957577 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 6 last sent axes x: 0.0016286384557371901
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 waypoint 6 last sent axes y: -0.16318961275526284
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 first observed zero velocity tick: 386 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 quiet tick: 400 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 quiet x: 9.49930794181691 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 quiet y: 1.550919059422144 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433012
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 103 attempt 0 arrival to quiet displacement tiles: 0.008267716535433012
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #2: 0.05092376220355892
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #2: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #2: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 0 arrival tick: 426 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 0 arrival x: 8.834611033165828 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 0 arrival y: 1.517488535170379 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 0 last sent axes x: -0.8248343795076034
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 0 last sent axes y: -0.04217141957345148
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 1 arrival tick: 451 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 1 arrival x: 7.727575561528465 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 1 arrival y: 1.5037097031679576 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 1 last sent axes x: -0.5480562556785241
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 1 last sent axes y: -0.008517310657447808
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 2 arrival tick: 471 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 2 arrival x: 6.793331342679669 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 2 arrival y: 1.5013475594644545 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 2 last sent axes x: -0.8250340592017041
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 2 last sent axes y: -0.0026118720715123307
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 3 arrival tick: 495 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 3 arrival x: 5.716559689136362 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 3 arrival y: 1.5013475594644545 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 3 last sent axes x: -0.579957643940764
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 3 last sent axes y: -0.0020213391966816202
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 4 arrival tick: 515 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 4 arrival x: 4.790969137955263 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 4 arrival y: 1.5013475594644545 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 4 last sent axes x: -0.7311387463029732
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 4 last sent axes y: -0.002021339196681958
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 5 arrival tick: 535 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 5 arrival x: 3.837425830868651 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 5 arrival y: 1.5013475594644545 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 5 last sent axes x: -0.8315324470903781
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 5 last sent axes y: -0.002021339196681975
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 6 arrival tick: 559 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 6 arrival x: 2.7567171694513295 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 6 arrival y: 1.5013475594644545 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 6 last sent axes x: -0.6183434707124289
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 6 last sent axes y: -0.002021339196681589
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 7 arrival tick: 594 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 7 arrival x: 1.5740400040970024 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 7 arrival y: 1.5013475594644545 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 7 last sent axes x: -0.17602063606676288
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 waypoint 7 last sent axes y: -0.002021339196681804
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 first observed zero velocity tick: 601 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 quiet tick: 614 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 quiet x: 1.5653785867741679 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 quiet y: 1.5013475594644545 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834541
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 104 attempt 0 arrival to quiet displacement tiles: 0.008661417322834541
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #3: 0.06539247300032043
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #3: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #3: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 0 arrival tick: 647 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 0 arrival x: 2.213410082837161 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 0 arrival y: 1.4375680319053985 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 0 last sent axes x: 0.7428770017285126
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 0 last sent axes y: 0.15978968442536673
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 1 arrival tick: 667 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 1 arrival x: 3.165004691577631 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 1 arrival y: 1.4855644826491052 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 1 last sent axes x: 0.8254408983834001
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 1 last sent axes y: 0.03464145427926472
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 2 arrival tick: 692 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 2 arrival x: 4.288997190643697 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 2 arrival y: 1.49658792163363 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 2 last sent axes x: 0.5485908282076821
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 2 last sent axes y: 0.008070873455066687
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 3 arrival tick: 712 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 3 arrival x: 5.21734364733661 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 3 arrival y: 1.4989501263580391 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 3 last sent axes x: 0.800165631357292
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 3 last sent axes y: 0.0045275663684526705
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 4 arrival tick: 745 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 4 arrival x: 6.434272781194877 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 4 arrival y: 1.4989501263580391 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 4 last sent axes x: 0.19366956836516713
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 waypoint 4 last sent axes y: 0.0015748104629412156
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 first observed zero velocity tick: 752 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 quiet tick: 767 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 quiet x: 6.444115300879917 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 quiet y: 1.4989501263580391 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039797
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 105 attempt 0 arrival to quiet displacement tiles: 0.009842519685039797
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #4: 0.05589455993570697
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #4: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #4: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #5: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 0 arrival tick: 1111 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 0 arrival x: 7.26417090357303 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 0 arrival y: 1.4561992272719673 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 0 last sent axes x: 0.5663420698373081
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 0 last sent axes y: 0.10703974176921448
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 1 arrival tick: 1131 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 1 arrival x: 8.194901541574266 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 1 arrival y: 1.4900457871395734 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 1 last sent axes x: 0.7617443734859677
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 1 last sent axes y: 0.024378967403385222
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 2 arrival tick: 1166 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 2 arrival x: 9.430703514331343 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 2 arrival y: 1.4991007099829092 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 2 last sent axes x: 0.16595260251873759
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 waypoint 2 last sent axes y: 0.0013489350256360967
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 first observed zero velocity tick: 1173 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 quiet tick: 1185 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 quiet x: 9.430703514331343 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 quiet y: 1.4991007099829092 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 arrival to quiet sampled travel tiles: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 106 attempt 0 arrival to quiet displacement tiles: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #5: 0.06930232065783372
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #5: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #6: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 0 arrival tick: 1219 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 0 arrival x: 8.761412175748656 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 0 arrival y: 1.4443763005340893 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 0 last sent axes x: -0.6637718069300761
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 0 last sent axes y: 0.1419001161280004
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 1 arrival tick: 1240 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 1 arrival x: 7.780102988297412 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 1 arrival y: 1.48884163217471 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 1 last sent axes x: -0.7933247712699805
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 1 last sent axes y: 0.031499045531918624
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 2 arrival tick: 1264 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 2 arrival x: 6.711227049536529 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 2 arrival y: 1.4978965794264083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 2 last sent axes x: -0.5459744325725112
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 2 last sent axes y: 0.003745682041489781
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 3 arrival tick: 1284 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 3 arrival x: 5.789179805442042 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 3 arrival y: 1.4978965794264083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 3 last sent axes x: -0.7260925428087337
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 3 last sent axes y: 0.0031551308603873546
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 4 arrival tick: 1304 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 4 arrival x: 4.837605002292436 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 4 arrival y: 1.4978965794264083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 4 last sent axes x: -0.8294389995016486
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 4 last sent axes y: 0.003155130860387617
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 5 arrival tick: 1329 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 5 arrival x: 3.7246128763081865 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 5 arrival y: 1.4978965794264083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 5 last sent axes x: -0.5695964798166101
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 5 last sent axes y: 0.00315513086038762
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 6 arrival tick: 1360 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 6 arrival x: 2.587211301505039 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 6 arrival y: 1.4978965794264083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 6 last sent axes x: -0.2613287632811809
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 waypoint 6 last sent axes y: 0.003155130860387734
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 first observed zero velocity tick: 1367 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 quiet tick: 1380 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 quiet x: 2.574219175520787 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 quiet y: 1.4978965794264083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 arrival to quiet sampled travel tiles: 0.012992125984252034
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 107 attempt 0 arrival to quiet displacement tiles: 0.012992125984252034
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #6: 0.07424897570401091
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #6: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #7: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 0 arrival tick: 1414 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 0 arrival x: 3.24193571095386 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 0 arrival y: 1.4431721699775883 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 0 last sent axes x: 0.6563877721518879
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 0 last sent axes y: 0.1437063119627519
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 1 arrival tick: 1448 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 1 arrival x: 4.418259892245933 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 1 arrival y: 1.4974860421445029 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 1 last sent axes x: 0.20646842934763607
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 waypoint 1 last sent axes y: 0.006723692688756976
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 first observed zero velocity tick: 1455 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 quiet tick: 1469 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 quiet x: 4.428496112718374 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 quiet y: 1.4978797429319044 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 arrival to quiet sampled travel tiles: 0.010243788843510147
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 108 attempt 0 arrival to quiet displacement tiles: 0.010243788843510147
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #7: 0.07153531565889858
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #7: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #8: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #9: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 0 arrival tick: 1698 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 0 arrival x: 5.2753465064191625 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 0 arrival y: 1.4778010027744224 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 0 last sent axes x: 0.5820589805287358
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 0 last sent axes y: 0.056329991901357845
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 1 arrival tick: 1718 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 1 arrival x: 6.202418877858361 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 1 arrival y: 1.4955160739099882 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 1 last sent axes x: 0.7434096290177943
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 1 last sent axes y: 0.01263125451629053
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 2 arrival tick: 1738 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 2 arrival x: 7.1579244891578675 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 2 arrival y: 1.4978782298176725 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 2 last sent axes x: 0.8408668468784668
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 2 last sent axes y: 0.0037731881483217856
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 3 arrival tick: 1762 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 3 arrival x: 8.248081969472826 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 3 arrival y: 1.4978782298176725 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 3 last sent axes x: 0.6377195654758018
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 3 last sent axes y: 0.0031826552734913168
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 4 arrival tick: 1793 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 4 arrival x: 9.403987481283865 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 4 arrival y: 1.4978782298176725 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 4 last sent axes x: 0.29047547098758775
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 waypoint 4 last sent axes y: 0.003182655273491441
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 first observed zero velocity tick: 1800 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 quiet tick: 1813 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 quiet x: 9.403987481283865 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 quiet y: 1.4978782298176725 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 arrival to quiet sampled travel tiles: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 109 attempt 0 arrival to quiet displacement tiles: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #8: 0.09603596023845845
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #8: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #10: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 0 arrival tick: 1847 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 0 arrival x: 8.743085481327725 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 0 arrival y: 1.4473681657996398 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 0 last sent axes x: -0.6244004703750088
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 0 last sent axes y: 0.13798700169750897
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 1 arrival tick: 1867 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 1 arrival x: 7.808232986789868 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 1 arrival y: 1.488683891141048 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 1 last sent axes x: -0.7687874855440974
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 1 last sent axes y: 0.02701124763359291
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 2 arrival tick: 1887 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 2 arrival x: 6.848020015282849 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 2 arrival y: 1.4973451254011636 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 2 last sent axes x: -0.854508012988362
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 2 last sent axes y: 0.00693504949749406
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 3 arrival tick: 1912 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 3 arrival x: 5.716917653078126 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 3 arrival y: 1.4977388261885651 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 3 last sent axes x: -0.5610064008770308
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 3 last sent axes y: 0.0033917607171520827
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 4 arrival tick: 1932 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 4 arrival x: 4.7925082042592315 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 4 arrival y: 1.4977388261885651 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 4 last sent axes x: -0.7334473457589258
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 4 last sent axes y: 0.0033917607171523342
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 5 arrival tick: 1967 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 5 arrival x: 3.568492456227736 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 5 arrival y: 1.4977388261885651 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 5 last sent axes x: -0.17832923552270727
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 waypoint 5 last sent axes y: 0.003391760717152183
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 first observed zero velocity tick: 1973 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 quiet tick: 1987 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 quiet x: 3.5594373381174997 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 quiet y: 1.4977388261885651 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 arrival to quiet sampled travel tiles: 0.009055118110236293
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 110 attempt 0 arrival to quiet displacement tiles: 0.009055118110236293
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #9: 0.05948033346829443
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #9: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #11: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 waypoint 0 arrival tick: 2030 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 waypoint 0 arrival x: 4.402744424731674 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 waypoint 0 arrival y: 1.483565597842108 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 waypoint 0 last sent axes x: 0.25749753613083554
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 waypoint 0 last sent axes y: 0.04177758748880646
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 first observed zero velocity tick: 2037 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 quiet tick: 2051 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 quiet x: 4.415736550715926 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 quiet y: 1.485534101779116 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 arrival to quiet sampled travel tiles: 0.013140408872660408
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 111 attempt 0 arrival to quiet displacement tiles: 0.013140408872660408
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #10: 0.08549614667683376
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #10: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #12: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #13: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 0 arrival tick: 2285 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 0 arrival x: 5.267444211396031 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 0 arrival y: 1.4544583110804905 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 0 last sent axes x: 0.6027706907799698
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 0 last sent axes y: 0.11791883259186287
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 1 arrival tick: 2305 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 1 arrival x: 6.182750901313675 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 1 arrival y: 1.4906633591768967 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 1 last sent axes x: 0.6790232543287013
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 1 last sent axes y: 0.02109157540788387
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 2 arrival tick: 2326 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 2 arrival x: 7.167373321639593 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 2 arrival y: 1.4977497902874062 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 2 last sent axes x: 0.8001211199028173
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 2 last sent axes y: 0.0033753145688906368
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 3 arrival tick: 2351 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 3 arrival x: 8.28469615628526 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 3 arrival y: 1.4977497902874062 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 3 last sent axes x: 0.5550423797453415
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 3 last sent axes y: 0.003375314568890938
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 4 arrival tick: 2385 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 4 arrival x: 9.434302455497864 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 4 arrival y: 1.4977497902874062 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 4 last sent axes x: 0.1705935608476881
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 waypoint 4 last sent axes y: 0.00337531456889063
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 first observed zero velocity tick: 2393 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 quiet tick: 2406 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 quiet x: 9.442963872820698 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 quiet y: 1.4977497902874062 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834097
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 112 attempt 0 arrival to quiet displacement tiles: 0.008661417322834097
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #11: 0.05708049796002262
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #11: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #14: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #15: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 0 arrival tick: 2445 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 0 arrival x: 8.768948124789192 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 0 arrival y: 1.4426316800511847 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 0 last sent axes x: -0.6821623446641085
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 0 last sent axes y: 0.1462887003956642
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 1 arrival tick: 2465 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 1 arrival x: 7.824646811353693 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 1 arrival y: 1.4859159093296006 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 1 last sent axes x: -0.802857041287477
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 1 last sent axes y: 0.03352542507517318
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 2 arrival tick: 2490 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 2 arrival x: 6.7073472256734465 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 2 arrival y: 1.4969393483141253 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 2 last sent axes x: -0.5395641455967851
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 2 last sent axes y: 0.0075437334343236104
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 3 arrival tick: 2510 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 3 arrival x: 5.801048013075025 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 3 arrival y: 1.4993015530385345 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 3 last sent axes x: -0.72027280701411
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 3 last sent axes y: 0.004000426347709732
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 4 arrival tick: 2535 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 4 arrival x: 4.686874784728574 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 4 arrival y: 1.4993015530385345 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 4 last sent axes x: -0.557280681029866
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 4 last sent axes y: 0.0010476704421983193
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 5 arrival tick: 2555 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 5 arrival x: 3.767977146933302 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 5 arrival y: 1.4993015530385345 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 5 last sent axes x: -0.7633830432345972
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 5 last sent axes y: 0.0010476704421984017
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 6 arrival tick: 2575 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 6 arrival x: 2.8207330524451155 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 6 arrival y: 1.4993015530385345 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 6 last sent axes x: -0.7946822558330282
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 6 last sent axes y: 0.0010476704421984277
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 7 arrival tick: 2600 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 7 arrival x: 1.708528328035669 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 7 arrival y: 1.4993015530385345 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 7 last sent axes x: -0.5578712322109834
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 7 last sent axes y: 0.001047670442198448
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 8 arrival tick: 2616 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 8 arrival x: 1.5484048872848735 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 8 arrival y: 2.159590574640086 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 8 last sent axes x: -0.11864700351125025
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 8 last sent axes y: 0.8352540508518606
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 9 arrival tick: 2639 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 9 arrival x: 1.5102335279246846 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 9 arrival y: 3.218960840460324 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 9 last sent axes x: -0.022436906060255293
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 9 last sent axes y: 0.6010862983646323
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 10 arrival tick: 2674 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 10 arrival x: 1.500391179098183 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 10 arrival y: 4.434687172921986 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 10 last sent axes x: -0.0005867686472747291
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 waypoint 10 last sent axes y: 0.17237868943591983
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 first observed zero velocity tick: 2681 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 quiet tick: 2695 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 quiet x: 1.500391179098183 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 quiet y: 4.443348590244821 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834986
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 113 attempt 0 arrival to quiet displacement tiles: 0.008661417322834986
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #12: 0.05665276028876271
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #12: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #16: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 waypoint 0 arrival tick: 3035 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 waypoint 0 arrival x: 2.427510382106766 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 waypoint 0 arrival y: 4.495664851108769 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 waypoint 0 last sent axes x: 0.1825533244776463
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 waypoint 0 last sent axes y: 0.01004603042345982
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 first observed zero velocity tick: 3043 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 quiet tick: 3056 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 quiet x: 2.4365655002170024 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 quiet y: 4.49605855189617 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 arrival to quiet sampled travel tiles: 0.009063672782064106
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 114 attempt 0 arrival to quiet displacement tiles: 0.009063672782064106
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #13: 0.0635568310716819
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #13: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #17: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 0 arrival tick: 3100 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 0 arrival x: 3.2711858191401593 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 0 arrival y: 4.542986051009587 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 0 last sent axes x: 0.5262921374314932
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 0 last sent axes y: -0.09754994265611389
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 1 arrival tick: 3121 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 1 arrival x: 4.216931274167903 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 1 arrival y: 4.508743534690142 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 1 last sent axes x: 0.7145428023806301
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 1 last sent axes y: -0.019610870941779435
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 2 arrival tick: 3142 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 2 arrival x: 5.189742670871774 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 2 arrival y: 4.50205080436703 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 2 last sent axes x: 0.7458978047159633
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 2 last sent axes y: -0.0030762065505458365
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 3 arrival tick: 3166 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 3 arrival x: 6.258246607879647 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 3 arrival y: 4.50205080436703 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 3 last sent axes x: 0.5781812692828925
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 3 last sent axes y: -0.0030762065505455464
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 4 arrival tick: 3186 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 4 arrival x: 7.197616686619801 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 4 arrival y: 4.50205080436703 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 4 last sent axes x: 0.8445198519600613
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 4 last sent axes y: -0.0030762065505455217
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 5 arrival tick: 3210 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 5 arrival x: 8.28580566299775 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 5 arrival y: 4.50205080436703 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 5 last sent axes x: 0.5569214267632148
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 5 last sent axes y: -0.003076206550545825
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 6 arrival tick: 3230 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 6 arrival x: 9.196829285045 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 6 arrival y: 4.50205080436703 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 6 last sent axes x: 0.7293623716450913
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 6 last sent axes y: -0.0030762065505456583
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 7 arrival tick: 3249 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 7 arrival x: 9.441385987950184 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 7 arrival y: 3.732676182807519 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 7 last sent axes x: 0.14874778972826438
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 7 last sent axes y: -0.5899591561010419
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 8 arrival tick: 3269 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 8 arrival x: 9.488608748924992 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 8 arrival y: 2.8324306524724463 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 8 last sent axes x: 0.024173490785739854
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 8 last sent axes y: -0.7112444039055194
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 9 arrival tick: 3304 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 9 arrival x: 9.499632187909514 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 9 arrival y: 1.5745798856898432 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 9 last sent axes x: 0.0005517181357293959
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 waypoint 9 last sent axes y: -0.19631864743240252
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 first observed zero velocity tick: 3311 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 quiet tick: 3325 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 quiet x: 9.499632187909514 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 quiet y: 1.5647373660048038 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039353
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 115 attempt 0 arrival to quiet displacement tiles: 0.009842519685039353
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #14: 0.06473841087773038
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #14: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #18: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Refused Cross host acknowledgement: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 0 arrival tick: 3358 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 0 arrival x: 8.801113854156156 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 0 arrival y: 1.5207114110731017 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 0 last sent axes x: -0.750931871126874
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 0 last sent axes y: -0.0499554089607539
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 1 arrival tick: 3383 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 1 arrival x: 7.721279378345712 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 1 arrival y: 1.5033899431051039 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 1 last sent axes x: -0.5297537131878582
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 1 last sent axes y: -0.008037670563167442
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 2 arrival tick: 3403 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 2 arrival x: 6.80986205551107 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 2 arrival y: 1.5010277383806947 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 2 last sent axes x: -0.7423521383847137
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 2 last sent axes y: -0.004494363476553582
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 3 arrival tick: 3428 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 3 arrival x: 5.702775441337844 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 3 arrival y: 1.5006340375932932 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 3 last sent axes x: -0.5268009572823568
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 3 last sent axes y: -0.0009510563899398105
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 4 arrival tick: 3448 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 4 arrival x: 4.800413236613436 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 4 arrival y: 1.5006340375932932 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 4 last sent axes x: -0.7500293037390539
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 4 last sent axes y: -0.0009510563899399896
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 5 arrival tick: 3469 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 5 arrival x: 3.802381740550447 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 5 arrival y: 1.5006340375932932 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 5 last sent axes x: -0.8445174927154327
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 5 last sent axes y: -0.0009510563899399576
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 6 arrival tick: 3489 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 6 arrival x: 3.5502979086872184 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 6 arrival y: 2.2985350571482734 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 6 last sent axes x: -0.12859646933004154
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 6 last sent axes y: 0.5218824536476697
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 7 arrival tick: 3509 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 7 arrival x: 3.508983707168194 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 7 arrival y: 3.219569319038526 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 7 last sent axes x: -0.021740991554148405
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 7 last sent axes y: 0.6390919008172565
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 8 arrival tick: 3544 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 8 arrival x: 3.5015035874744678 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 8 arrival y: 4.436473654000337 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 8 last sent axes x: -0.0022553812117018456
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 waypoint 8 last sent axes y: 0.16969896781839397
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 first observed zero velocity tick: 3551 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 quiet tick: 3564 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 quiet x: 3.5015035874744678 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 quiet y: 4.445135071323172 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834986
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 116 attempt 0 arrival to quiet displacement tiles: 0.008661417322834986
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #15: 0.05488552791043204
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #15: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #19: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #20: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 0 arrival tick: 3786 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 0 arrival x: 4.200276333790139 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 0 arrival y: 4.483278103840663 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 0 last sent axes x: 0.7488812818295644
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 0 last sent axes y: 0.041021461056891154
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 1 arrival tick: 3811 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 1 arrival x: 5.280138703171017 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 1 arrival y: 4.497844178790763 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 1 last sent axes x: 0.527626590912764
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 1 last sent axes y: 0.006186487719364741
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 2 arrival tick: 3831 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 2 arrival x: 6.211241065375738 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 2 arrival y: 4.498237879578165 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 2 last sent axes x: 0.8152250161096195
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 2 last sent axes y: 0.002643180632753108
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 3 arrival tick: 3851 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 3 arrival x: 7.165965474824553 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 3 arrival y: 4.498237879578165 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 3 last sent axes x: 0.8217210791017517
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 3 last sent axes y: 0.0026431806327531053
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 4 arrival tick: 3875 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 4 arrival x: 8.268721380336357 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 4 arrival y: 4.498237879578165 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 4 last sent axes x: 0.5990832838261684
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 4 last sent axes y: 0.0026431806327532176
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 5 arrival tick: 3895 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 5 arrival x: 9.199823742541088 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 5 arrival y: 4.498237879578165 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 5 last sent axes x: 0.7520360397316703
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 5 last sent axes y: 0.002643180632753067
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 6 arrival tick: 3915 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 6 arrival x: 9.449545369679907 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 6 arrival y: 3.700336860023183 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 6 last sent axes x: 0.12942210296045156
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 6 last sent axes y: -0.520190329404854
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 7 arrival tick: 3936 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 7 arrival x: 9.49125479580871 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 7 arrival y: 2.747767830052253 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 7 last sent axes x: 0.024926544175407985
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 7 last sent axes y: -0.7123417189416136
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 8 arrival tick: 3969 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 8 arrival x: 9.497947538335989 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 8 arrival y: 1.58204149759059 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 8 last sent axes x: 0.003078692496016463
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 waypoint 8 last sent axes y: -0.20692051410242032
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 first observed zero velocity tick: 3976 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 quiet tick: 3989 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 quiet x: 9.497947538335989 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 quiet y: 1.5718052771181492 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 arrival to quiet sampled travel tiles: 0.010236220472440882
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 117 attempt 0 arrival to quiet displacement tiles: 0.010236220472440882
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #16: 0.07183460461989359
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #16: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #21: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 0 arrival tick: 4016 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 0 arrival x: 8.783969080317926 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 0 arrival y: 1.5203279767576408 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 0 last sent axes x: -0.8236098785333512
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 0 last sent axes y: -0.05999293252182568
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 1 arrival tick: 4036 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 1 arrival x: 7.83170605734446 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 1 arrival y: 1.5034004048167113 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 1 last sent axes x: -0.7390852207984046
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 1 last sent axes y: -0.00805321670082795
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 2 arrival tick: 4057 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 2 arrival x: 6.840761175454699 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 2 arrival y: 1.5026130032419083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 2 last sent axes x: -0.836535463969451
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 2 last sent axes y: -0.003919504862862519
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 3 arrival tick: 4082 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 3 arrival x: 5.717926529785413 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 3 arrival y: 1.5026130032419083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 3 last sent axes x: -0.5619291647568576
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 3 last sent axes y: -0.003919504862862278
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 4 arrival tick: 4102 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 4 arrival x: 4.806902907738172 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 4 arrival y: 1.5026130032419083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 4 last sent axes x: -0.7349606608198562
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 4 last sent axes y: -0.0039195048628624845
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 5 arrival tick: 4122 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 5 arrival x: 3.838005269942899 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 5 arrival y: 1.5026130032419083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 5 last sent axes x: -0.9304331017647415
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 5 last sent axes y: -0.003919504862862594
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 6 arrival tick: 4155 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 6 arrival x: 2.5856430652184934 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 6 arrival y: 1.5026130032419083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 6 last sent axes x: -0.1987401883789205
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 waypoint 6 last sent axes y: -0.0039195048628623205
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 first observed zero velocity tick: 4163 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 quiet tick: 4177 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 quiet x: 2.575800545533454 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 quiet y: 1.5026130032419083 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039353
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 118 attempt 0 arrival to quiet displacement tiles: 0.009842519685039353
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #17: 0.0758455700032076
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #17: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #22: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 0 arrival tick: 4210 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 0 arrival x: 3.2088714116751875 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 0 arrival y: 1.438046074108049 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 0 last sent axes x: 0.7272440635895807
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 0 last sent axes y: 0.1555293140347766
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 1 arrival tick: 4245 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 1 arrival x: 4.436945983892831 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 1 arrival y: 1.498647598039621 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 1 last sent axes x: 0.16603771707413748
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 waypoint 1 last sent axes y: 0.005571910027182315
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 first observed zero velocity tick: 4252 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 quiet tick: 4265 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 quiet x: 4.445213700428264 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 quiet y: 1.4990412988270225 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 arrival to quiet sampled travel tiles: 0.008277085055759024
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 119 attempt 0 arrival to quiet displacement tiles: 0.008277085055759024
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #18: 0.05479468704813545
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #18: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #23: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #24: 1
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 0 arrival tick: 4496 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 0 arrival x: 5.236922846428463 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 0 arrival y: 1.4507785887173286 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 0 last sent axes x: 0.5646944705147869
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 0 last sent axes y: 0.10690298306573953
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 1 arrival tick: 4519 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 1 arrival x: 6.256174337022292 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 1 arrival y: 1.4924947789865155 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 1 last sent axes x: 0.6155416440728576
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 1 last sent axes y: 0.020706650417865118
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 2 arrival tick: 4542 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 2 arrival x: 7.274262874208371 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 2 arrival y: 1.4980064191515998 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 2 last sent axes x: 0.5701017516795716
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 2 last sent axes y: 0.002990371272600455
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 3 arrival tick: 4562 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 3 arrival x: 8.202215630113884 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 3 arrival y: 1.4980064191515998 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 3 last sent axes x: 0.7460860036480755
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 3 last sent axes y: 0.0029903712726003255
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 4 arrival tick: 4597 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 4 arrival x: 9.429774685232006 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 4 arrival y: 1.4980064191515998 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 4 last sent axes x: 0.1832907280575029
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 waypoint 4 last sent axes y: 0.0029903712726004387
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 first observed zero velocity tick: 4605 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 quiet tick: 4618 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 quiet x: 9.438829803342243 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 quiet y: 1.4980064191515998 — retried
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 arrival to quiet sampled travel tiles: 0.009055118110236293
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: waypoint trace walk 120 attempt 0 arrival to quiet displacement tiles: 0.009055118110236293
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk drift after release tiles #19: 0.06120267415520189
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: Settled walk corrections #19: 0
+- 8 TR-008 served plate returns dirty, refuses food, washes clean: cross attempts #25: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- TR-009 visual strip (separate throw; arc assertions use an unscreenshotted throw): triangle attempts: 1
+- 9 TR-009 raw throw travels on an arc and is caught: newRoom load event ms (bound 15000): 70.14537499996368 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 0 arrival y: 1.8003937007874036 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 0 last sent axes x: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 0 last sent axes y: -0.7500000000000029
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 1 arrival tick: 56 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 1 arrival x: 3.8318559455972387 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 1 arrival y: 1.58828260437278 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 1 last sent axes x: -0.9193294969214102
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 1 last sent axes y: -0.24341944020796605
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 2 arrival tick: 80 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 2 arrival x: 2.7150147506147424 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 2 arrival y: 1.512375308642256 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 2 last sent axes x: -0.6662229133236887
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 2 last sent axes y: -0.038641703120864
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 3 arrival tick: 99 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 3 arrival x: 1.8229120153282021 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 3 arrival y: 1.503320373594739 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 3 last sent axes x: -0.7223578240800129
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 3 last sent axes y: -0.007342746810245905
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 4 arrival tick: 120 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 4 arrival x: 0.83511673973765
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 4 arrival y: 1.5025329720199359 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 4 last sent axes x: -0.8257066056694679
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 4 last sent axes y: -0.00379945802990385
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 5 arrival tick: 149 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 5 arrival x: 0.5266788715946642
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 5 arrival y: 2.4104368060110577 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 5 last sent axes x: -0.056553740462862406
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 waypoint 5 last sent axes y: 0.19339990909364965
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 first observed zero velocity tick: 156 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 quiet tick: 170 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 quiet x: 0.5239229660828532
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 quiet y: 2.420279325696097 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 arrival to quiet sampled travel tiles: 0.010221066917911146
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 121 attempt 0 arrival to quiet displacement tiles: 0.010221066917911146
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk drift after release tiles: 0.08323277129634886
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk corrections: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 0 arrival tick: 188 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 0 arrival x: 4.199606299212598 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 0 last sent axes y: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 1 arrival tick: 219 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 1 arrival x: 5.402755905511807 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 1 last sent axes x: 0.26574803149606735
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 waypoint 1 last sent axes y: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 first observed zero velocity tick: 226 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 quiet tick: 240 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 quiet x: 5.402755905511807 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 quiet y: 2.5 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 arrival to quiet sampled travel tiles: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 122 attempt 0 arrival to quiet displacement tiles: 0
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk drift after release tiles #2: 0.09724409448819316
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk corrections #2: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 0 arrival tick: 258 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 0 arrival x: 3.2066929133858246 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 0 last sent axes y: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 1 arrival tick: 282 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 1 arrival x: 4.305018526796973 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 1 arrival y: 2.557042608076121 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 1 last sent axes x: 0.5562992125984314
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 1 last sent axes y: -0.04200000000000061
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 2 arrival tick: 302 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 2 arrival x: 4.470175234950341 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 2 arrival y: 1.746992273302721 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 2 last sent axes x: 0.07721746253511849
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 2 last sent axes y: -0.6362364414501439
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 3 arrival tick: 321 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 3 arrival x: 5.259939014477898 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 3 arrival y: 1.551322981964139 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 3 last sent axes x: 0.6081229743461445
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 3 last sent axes y: -0.1283624257021136
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 4 arrival tick: 341 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 4 arrival x: 6.193571701564999 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 4 arrival y: 1.5100087804451148 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 4 last sent axes x: 0.6904899018306943
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 4 last sent axes y: -0.023278601469530067
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 5 arrival tick: 370 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 5 arrival x: 6.4797453600085255 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 5 arrival y: 2.4251831698512203 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 5 last sent axes x: 0.050460700144692915
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 waypoint 5 last sent axes y: 0.19135910349088522
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 first observed zero velocity tick: 378 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 quiet tick: 385 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 quiet x: 6.482107564732935 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 quiet y: 2.434631988748858 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 arrival to quiet sampled travel tiles: 0.009739619588073067
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 123 attempt 0 arrival to quiet displacement tiles: 0.009739619588073067
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk drift after release tiles #3: 0.06777253230266335
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk corrections #3: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 0 arrival tick: 402 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 0 arrival x: 2.1996062992125984 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 0 last sent axes x: 0.7499999999999989
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 0 last sent axes y: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 1 arrival tick: 432 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 1 arrival x: 2.4823987924931488 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 1 arrival y: 1.5729651221773036 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 1 last sent axes x: 0.044118346693348805
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 waypoint 1 last sent axes y: -0.17440831318721461
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 first observed zero velocity tick: 439 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 quiet tick: 453 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 quiet x: 2.4847609972175584 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 quiet y: 1.564303704854469 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 arrival to quiet sampled travel tiles: 0.008977759252749063
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 124 attempt 0 arrival to quiet displacement tiles: 0.008977759252749063
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk drift after release tiles #4: 0.06608474607512634
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk corrections #4: 0
+- 9 TR-009 raw throw travels on an arc and is caught: cross attempts: 1
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 0 arrival tick: 479 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 0 arrival x: 1.8251201354661093 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 0 arrival y: 1.5218463227762575 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 0 last sent axes x: -0.8034767261626689
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 0 last sent axes y: -0.054019981239896785
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 1 arrival tick: 514 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 1 arrival x: 0.5704825100493623
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 1 arrival y: 1.5013752485090472 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 1 last sent axes x: -0.20611746586144564
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 waypoint 1 last sent axes y: -0.0020628727635708995
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 first observed zero velocity tick: 521 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 quiet tick: 534 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 quiet x: 0.5704825100493623
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 quiet y: 1.5013752485090472 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 arrival to quiet sampled travel tiles: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 125 attempt 0 arrival to quiet displacement tiles: 0
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk drift after release tiles #5: 0.07049592563630964
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk corrections #5: 0
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 0 arrival tick: 552 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 0 arrival x: 5.782775950699326 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 0 arrival y: 2.405480382100395 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 0 last sent axes x: -0.7245008992993692
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 0 last sent axes y: 0.140332931443913
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 1 arrival tick: 581 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 1 arrival x: 4.78756414288872 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 1 arrival y: 2.3760291699630174 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 1 last sent axes x: -0.6455881345206134
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 1 last sent axes y: 0.27743690951410593
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 2 arrival tick: 601 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 2 arrival x: 3.841977866037041 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 2 arrival y: 2.4703396683672425 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 2 last sent axes x: -0.8380807473306124
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 2 last sent axes y: 0.07222217242838018
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 3 arrival tick: 630 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 3 arrival x: 3.520923800363108 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 3 arrival y: 1.5674556179592087 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 3 last sent axes x: -0.0455589288911196
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 waypoint 3 last sent axes y: -0.14606531670259273
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 first observed zero velocity tick: 637 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 quiet tick: 650 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 quiet x: 3.5185615956386984 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 quiet y: 1.5599753029985788 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 arrival to quiet sampled travel tiles: 0.007844432616209245
+- 9 TR-009 raw throw travels on an arc and is caught: waypoint trace walk 126 attempt 0 arrival to quiet displacement tiles: 0.007844432616209245
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk drift after release tiles #6: 0.06278192257669306
+- 9 TR-009 raw throw travels on an arc and is caught: Settled walk corrections #6: 0
+- 9 TR-009 raw throw travels on an arc and is caught: triangle attempts: 1
+- 9 TR-009 raw throw travels on an arc and is caught: Throw acknowledged press tick: 671 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 1 tick: 695 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 2 tick: 707 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 3 tick: 710 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 4 tick: 713 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 5 tick: 716 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 6 tick: 719 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 7 tick: 722 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 8 tick: 725 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 9 tick: 727 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 10 tick: 729 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 11 tick: 731 — retried
+- 9 TR-009 raw throw travels on an arc and is caught: Throw strip frame 12 tick: 733 — retried
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- TR-009 visual strip (separate throw; arc assertions use an unscreenshotted throw): triangle attempts: 1
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 0 arrival tick: 41 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 0 arrival y: 1.8003937007874036 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 0 last sent axes x: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 0 last sent axes y: -0.7500000000000029
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 1 arrival tick: 61 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 1 arrival x: 3.6995724810303083 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 1 arrival y: 1.5532432342940399 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 1 last sent axes x: -0.5190437609155418
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 1 last sent axes y: -0.13714831600798827
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 2 arrival x: 2.78243652192552 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 2 arrival y: 1.5107464065904272 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 2 last sent axes x: -0.7111951504523013
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 2 last sent axes y: -0.028518898955215168
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 3 arrival tick: 101 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 3 arrival x: 1.8430881422197625 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 3 arrival y: 1.5020851601261302 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 3 last sent axes x: -0.8423857939449124
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 3 last sent axes y: -0.0037182730640257034
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 4 arrival tick: 125 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 4 arrival x: 0.7356078272591322
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 4 arrival y: 1.5020851601261302 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 4 last sent axes x: -0.6085298511249184
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 4 last sent axes y: -0.003127740189195613
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 5 arrival tick: 156 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 5 arrival x: 0.5119857800150371
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 5 arrival y: 2.433581223118256 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 5 last sent axes x: -0.03392355191231996
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 waypoint 5 last sent axes y: 0.19943131492891442
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 first observed zero velocity tick: 162 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 quiet tick: 169 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 quiet x: 0.5119857800150371
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 quiet y: 2.433581223118256 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 arrival to quiet sampled travel tiles: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 127 attempt 0 arrival to quiet displacement tiles: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk drift after release tiles: 0.0674915761042498
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk corrections: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 0 arrival tick: 186 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 0 arrival x: 4.165354330708661 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 0 last sent axes y: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 1 arrival tick: 221 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 1 arrival x: 5.419291338582673 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 1 last sent axes x: 0.21023622047244658
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 waypoint 1 last sent axes y: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 first observed zero velocity tick: 229 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 quiet tick: 242 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 quiet x: 5.429921259842516 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 quiet y: 2.5 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 arrival to quiet sampled travel tiles: 0.010629921259842412
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 128 attempt 0 arrival to quiet displacement tiles: 0.010629921259842412
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk drift after release tiles #2: 0.07007874015748428
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk corrections #2: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 0 arrival tick: 259 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 0 arrival x: 3.1622047244094467 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 0 last sent axes y: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 1 arrival tick: 280 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 1 arrival x: 4.156299212598421 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 1 arrival y: 2.5350000000000006 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 1 last sent axes x: 0.8255905511811101
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 1 last sent axes y: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 2 arrival tick: 300 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 2 arrival x: 4.435609195042516 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 2 arrival y: 1.7320282479885094 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 2 last sent axes x: 0.1556413255464624
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 2 last sent axes y: -0.5576880412741023
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 3 arrival tick: 320 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 3 arrival x: 5.267942201646905 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 3 arrival y: 1.5435857160319415 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 3 last sent axes x: 0.5547796109154682
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 3 last sent axes y: -0.10376440081956614
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 4 arrival tick: 340 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 4 arrival x: 6.189327771082887 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 4 arrival y: 1.5089479378785704 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 4 last sent axes x: 0.8657905766931949
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 4 last sent axes y: -0.024051333992137314
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 5 arrival tick: 369 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 5 arrival x: 6.482588043699642 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 5 arrival y: 2.428846736733497 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 5 last sent axes x: 0.04678722578912005
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 waypoint 5 last sent axes y: 0.1876354067107771
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 first observed zero velocity tick: 376 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 quiet tick: 390 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 quiet x: 6.4849502484240515 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 quiet y: 2.4382955556311345 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 arrival to quiet sampled travel tiles: 0.009739619588073067
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 129 attempt 0 arrival to quiet displacement tiles: 0.009739619588073067
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk drift after release tiles #3: 0.06351325434402
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk corrections #3: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 0 arrival tick: 407 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 0 arrival x: 2.1653543307086616 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 0 last sent axes x: 0.825
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 0 last sent axes y: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 1 arrival tick: 436 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 1 arrival x: 2.4767716535433073 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 1 arrival y: 1.5708661417322842 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 1 last sent axes x: 0.06141732283464612
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 waypoint 1 last sent axes y: -0.18425196850393835
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 first observed zero velocity tick: 444 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 quiet tick: 457 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 quiet x: 2.4830708661417327 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 quiet y: 1.5527559055118116 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 arrival to quiet sampled travel tiles: 0.019174481357300856
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 130 attempt 0 arrival to quiet displacement tiles: 0.019174481357300856
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk drift after release tiles #4: 0.05540560566912279
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk corrections #4: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: cross attempts: 1
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 0 arrival tick: 483 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 0 arrival x: 3.168139862434432 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 0 arrival y: 1.5157897986419377 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 0 last sent axes x: 0.9263030312204144
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 0 last sent axes y: -0.04611311270103374
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 1 arrival tick: 518 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 1 arrival x: 4.416520115608401 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 1 arrival y: 1.5020108690196827 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 1 last sent axes x: 0.1990387242251964
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 waypoint 1 last sent axes y: -0.003016303529524011
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 first observed zero velocity tick: 524 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 quiet tick: 539 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 quiet x: 4.416520115608401 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 quiet y: 1.5020108690196827 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 arrival to quiet sampled travel tiles: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 131 attempt 0 arrival to quiet displacement tiles: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk drift after release tiles #5: 0.08350409985293539
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk corrections #5: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: cross attempts #2: 1
+- 9 TR-009 chopped throw travels on an arc and is caught: cross attempts #3: 1
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 0 arrival tick: 764 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 0 arrival x: 3.833842950254072 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 0 arrival y: 1.427601420200784 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 0 last sent axes x: -0.7157250553023683
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 0 last sent axes y: 0.15347975946260353
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 1 arrival tick: 785 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 1 arrival x: 2.844521073070563 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 1 arrival y: 1.4858296594229214 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 1 last sent axes x: -0.8444539548045094
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 1 last sent axes y: 0.03660589384294951
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 2 arrival tick: 809 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 2 arrival x: 1.7595049519572523 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 2 arrival y: 1.4968530984074462 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 2 last sent axes x: -0.5569739633689488
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 2 last sent axes y: 0.007082557113239829
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 3 arrival tick: 842 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 3 arrival x: 0.5732937791024773
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 3 arrival y: 1.499215229906768 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 3 last sent axes x: -0.19143673164584185
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 waypoint 3 last sent axes y: 0.0011771551398477768
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 first observed zero velocity tick: 850 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 quiet tick: 863 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 quiet x: 0.5638449602048394
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 quiet y: 1.499215229906768 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 arrival to quiet sampled travel tiles: 0.009448818897637823
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 132 attempt 0 arrival to quiet displacement tiles: 0.009448818897637823
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk drift after release tiles #6: 0.06384978314494702
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk corrections #6: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 0 arrival tick: 881 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 0 arrival x: 5.784196612877886 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 0 arrival y: 2.406745140756079 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 0 last sent axes x: -0.7288862623886626
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 0 last sent axes y: 0.13782253955317947
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 1 arrival tick: 910 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 1 arrival x: 4.764326693829039 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 1 arrival y: 2.38908667115683 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 1 last sent axes x: -0.688812875389227
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 1 last sent axes y: 0.2868424342096378
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 2 arrival tick: 930 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 2 arrival x: 3.8234949481986162 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 2 arrival y: 2.4766796954228742 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 2 last sent axes x: -0.7985936745718923
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 2 last sent axes y: 0.05976538403959555
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 3 arrival tick: 960 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 3 arrival x: 3.5151055016395643 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 3 arrival y: 1.556242564463627 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 3 last sent axes x: -0.04037478789241739
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 waypoint 3 last sent axes y: -0.15109613016000775
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 first observed zero velocity tick: 967 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 quiet tick: 980 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 quiet x: 3.5131369977025564 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 quiet y: 1.5487622495029971 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 arrival to quiet sampled travel tiles: 0.0077349931907041624
+- 9 TR-009 chopped throw travels on an arc and is caught: waypoint trace walk 133 attempt 0 arrival to quiet displacement tiles: 0.0077349931907041624
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk drift after release tiles #7: 0.050500868163126815
+- 9 TR-009 chopped throw travels on an arc and is caught: Settled walk corrections #7: 0
+- 9 TR-009 chopped throw travels on an arc and is caught: triangle attempts: 1
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw acknowledged press tick: 1000 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 1 tick: 1031 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 2 tick: 1045 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 3 tick: 1047 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 4 tick: 1050 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 5 tick: 1052 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 6 tick: 1055 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 7 tick: 1058 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 8 tick: 1060 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 9 tick: 1062 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 10 tick: 1065 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 11 tick: 1068 — retried
+- 9 TR-009 chopped throw travels on an arc and is caught: Throw strip frame 12 tick: 1071 — retried
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- 9b TR-009 uncaught ingredient lands and can be picked up: newRoom load event ms (bound 15000): 65.2721250000177 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 0 arrival tick: 68 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 0 arrival x: 2.1653543307086616 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 0 last sent axes x: 0.825
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 0 last sent axes y: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 1 arrival tick: 98 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 1 arrival x: 2.481889763779527 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 1 arrival y: 1.56496062992126 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 1 last sent axes x: 0.06141732283464742
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 waypoint 1 last sent axes y: -0.2190944881889775
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 first observed zero velocity tick: 104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 quiet tick: 111 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 quiet x: 2.481889763779527 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 quiet y: 1.56496062992126 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 arrival to quiet sampled travel tiles: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 134 attempt 0 arrival to quiet displacement tiles: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: Settled walk drift after release tiles: 0.0674378535818588
+- 9b TR-009 uncaught ingredient lands and can be picked up: Settled walk corrections: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: cross attempts: 1
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 0 arrival tick: 137 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 0 arrival x: 1.823823705177684 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 0 arrival y: 1.5225032478430485 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 0 last sent axes x: -0.7991698760056218
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 0 last sent axes y: -0.055005368840083446
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 1 arrival tick: 173 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 1 arrival x: 0.5684110759050017
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 1 arrival y: 1.501638668028104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 1 last sent axes x: -0.17525440913309362
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 waypoint 1 last sent axes y: -0.002458002042155953
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 first observed zero velocity tick: 180 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 quiet tick: 194 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 quiet x: 0.5597496585821671
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 quiet y: 1.501638668028104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 arrival to quiet sampled travel tiles: 0.008661417322834652
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 135 attempt 0 arrival to quiet displacement tiles: 0.008661417322834652
+- 9b TR-009 uncaught ingredient lands and can be picked up: Settled walk drift after release tiles #2: 0.05977212505501091
+- 9b TR-009 uncaught ingredient lands and can be picked up: Settled walk corrections #2: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: triangle attempts: 1
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 0 arrival tick: 255 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 0 arrival x: 1.2546315483459465 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 0 arrival y: 1.501638668028104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 0 last sent axes x: 0.6219896853550954
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 0 last sent axes y: -0.002458002042156002
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 1 arrival tick: 275 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 1 arrival x: 2.1743165877160258 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 1 arrival y: 1.501638668028104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 1 last sent axes x: 0.6963991341739935
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 1 last sent axes y: -0.0024580020421558365
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 2 arrival tick: 300 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 2 arrival x: 3.290064619212087 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 2 arrival y: 1.501638668028104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 2 last sent axes x: 0.5446274806306896
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 2 last sent axes y: -0.00245800204215583
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 3 arrival tick: 334 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 3 arrival x: 4.427466194015235 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 3 arrival y: 1.501638668028104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 3 last sent axes x: 0.1737613388984105
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 waypoint 3 last sent axes y: -0.00245800204215612
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 first observed zero velocity tick: 341 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 quiet tick: 347 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 quiet x: 4.427466194015235 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 quiet y: 1.501638668028104 — retried
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 arrival to quiet sampled travel tiles: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: waypoint trace walk 136 attempt 0 arrival to quiet displacement tiles: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: Settled walk drift after release tiles #3: 0.07255231384002772
+- 9b TR-009 uncaught ingredient lands and can be picked up: Settled walk corrections #3: 0
+- 9b TR-009 uncaught ingredient lands and can be picked up: cross attempts #2: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- 10 TR-023 counter handoff preserves identity: newRoom load event ms (bound 15000): 66.17874999996275 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 0 arrival tick: 42 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 0 arrival x: 4.5 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 0 arrival y: 1.8346456692913407 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 0 last sent axes x: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 0 last sent axes y: -0.8250000000000023
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 1 arrival tick: 61 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 1 arrival x: 3.7228346456692902 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 1 arrival y: 1.562992125984254 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 1 last sent axes x: -0.5787401574803147
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 1 last sent axes y: -0.16122047244094823
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 2 arrival tick: 81 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 2 arrival x: 2.822304999248392 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 2 arrival y: 1.5106603425196485 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 2 last sent axes x: -0.7728275776127456
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 2 last sent axes y: -0.027801537401520478
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 3 arrival tick: 106 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 3 arrival x: 1.6939817915209066 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 3 arrival y: 1.50121170668473 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 3 last sent axes x: -0.6039648132656127
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 3 last sent axes y: -0.0029986623892993155
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 4 arrival tick: 126 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 4 arrival x: 0.8026432088437403
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 4 arrival y: 1.50121170668473 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 4 last sent axes x: -0.6500278053915948
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 4 last sent axes y: -0.0018175600270949703
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 5 arrival tick: 155 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 5 arrival x: 0.5218660334976101
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 5 arrival y: 2.4162556195828246 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 5 last sent axes x: -0.055239995128304874
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 waypoint 5 last sent axes y: 0.21183704306670778
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 first observed zero velocity tick: 163 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 quiet tick: 176 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 quiet x: 0.519110127985799
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 quiet y: 2.426885540842667 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 arrival to quiet sampled travel tiles: 0.010981358803922226
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 137 attempt 0 arrival to quiet displacement tiles: 0.010981358803922226
+- 10 TR-023 counter handoff preserves identity: Settled walk drift after release tiles: 0.07557063668848454
+- 10 TR-023 counter handoff preserves identity: Settled walk corrections: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 0 arrival tick: 195 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 0 arrival x: 4.206692913385827 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 0 last sent axes x: 0.8250000000000023
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 0 last sent axes y: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 1 arrival tick: 229 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 1 arrival x: 5.431889763779525 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 1 last sent axes x: 0.18011811023622498
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 waypoint 1 last sent axes y: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 first observed zero velocity tick: 237 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 quiet tick: 250 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 quiet x: 5.440944881889761 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 quiet y: 2.5 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 arrival to quiet sampled travel tiles: 0.009055118110236293
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 138 attempt 0 arrival to quiet displacement tiles: 0.009055118110236293
+- 10 TR-023 counter handoff preserves identity: Settled walk drift after release tiles #2: 0.05905511811023878
+- 10 TR-023 counter handoff preserves identity: Settled walk corrections #2: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 0 arrival tick: 268 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 0 arrival x: 3.1622047244094467 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 0 last sent axes x: 0.7500000000000022
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 0 last sent axes y: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 1 arrival tick: 292 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 1 arrival x: 4.259349235458388 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 1 arrival y: 2.550042608076121 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 1 last sent axes x: 0.5562992125984326
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 1 last sent axes y: -0.04200000000000063
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 2 arrival tick: 313 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 2 arrival x: 4.459657410721197 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 2 arrival y: 1.7004628229477934 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 2 last sent axes x: 0.10421467131978086
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 2 last sent axes y: -0.5203792737917685
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 3 arrival tick: 332 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 3 arrival x: 5.267487221865151 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 3 arrival y: 1.5375547747987064 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 3 last sent axes x: 0.6027061750762887
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 3 last sent axes y: -0.09648964251301959
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 4 arrival tick: 352 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 4 arrival x: 6.183827436240801 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 4 arrival y: 1.5084255279962326 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 4 last sent axes x: 0.7830961970665623
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 4 last sent axes y: -0.019133860900912795
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 5 arrival tick: 382 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 5 arrival x: 6.484614837815602 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 5 arrival y: 2.4403152917757596 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 5 last sent axes x: 0.04669979052069102
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 waypoint 5 last sent axes y: 0.17338533005289591
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 first observed zero velocity tick: 389 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 quiet tick: 403 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 quiet x: 6.489339247264422 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 quiet y: 2.4576381264214286 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 arrival to quiet sampled travel tiles: 0.017955518505498126
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 139 attempt 0 arrival to quiet displacement tiles: 0.017955518505498126
+- 10 TR-023 counter handoff preserves identity: Settled walk drift after release tiles #3: 0.04368271948924431
+- 10 TR-023 counter handoff preserves identity: Settled walk corrections #3: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 0 arrival tick: 421 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 0 arrival x: 2.1653543307086616 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 0 last sent axes x: 0.825
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 0 last sent axes y: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 1 arrival tick: 451 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 1 arrival x: 2.480462757319487 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 1 arrival y: 1.5677624755231523 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 1 last sent axes x: 0.05056570654045558
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 waypoint 1 last sent axes y: -0.17959646919024044
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 first observed zero velocity tick: 459 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 quiet tick: 472 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 quiet x: 2.485187166768306 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 quiet y: 1.5496522393026797 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 arrival to quiet sampled travel tiles: 0.01871632177008639
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 140 attempt 0 arrival to quiet displacement tiles: 0.01871632177008639
+- 10 TR-023 counter handoff preserves identity: Settled walk drift after release tiles #4: 0.0518147169838893
+- 10 TR-023 counter handoff preserves identity: Settled walk corrections #4: 0
+- 10 TR-023 counter handoff preserves identity: cross attempts: 1
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 0 arrival tick: 497 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 0 arrival x: 3.154708838171486 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 0 arrival y: 1.5181824945194176 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 0 last sent axes x: 0.8479712926658468
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 0 last sent axes y: -0.042624124756458
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 1 arrival tick: 522 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 1 arrival x: 4.265265922184477 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 1 arrival y: 1.5024355734540689 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 1 last sent axes x: 0.5646995419201378
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 1 last sent axes y: -0.006606116086614619
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 2 arrival tick: 542 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 2 arrival x: 5.182588756830144 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 2 arrival y: 1.5020418726666673 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 2 last sent axes x: 0.7595814316839186
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 2 last sent axes y: -0.0030628090000009035
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 3 arrival tick: 567 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 3 arrival x: 6.277470646593919 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 3 arrival y: 1.5020418726666673 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 3 last sent axes x: 0.534581431683922
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 3 last sent axes y: -0.0030628090000009785
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 4 arrival tick: 586 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 4 arrival x: 7.168021827696277 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 4 arrival y: 1.5020418726666673 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 4 last sent axes x: 0.8186365497941651
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 4 last sent axes y: -0.0030628090000011346
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 5 arrival tick: 622 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 5 arrival x: 8.43298245761754 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 5 arrival y: 1.5020418726666673 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 5 last sent axes x: 0.16253418758944355
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 waypoint 5 last sent axes y: -0.003062809000000873
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 first observed zero velocity tick: 629 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 quiet tick: 642 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 quiet x: 8.441250174152973 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 quiet y: 1.5020418726666673 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433678
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 141 attempt 0 arrival to quiet displacement tiles: 0.008267716535433678
+- 10 TR-023 counter handoff preserves identity: Settled walk drift after release tiles #5: 0.05878529817091069
+- 10 TR-023 counter handoff preserves identity: Settled walk corrections #5: 0
+- 10 TR-023 counter handoff preserves identity: cross attempts #2: 1
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 0 arrival tick: 682 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 0 arrival x: 7.80188009541281 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 0 arrival y: 1.435900140383202 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 0 last sent axes x: -0.7528201431192152
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 0 last sent axes y: 0.15874821462204725
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 1 arrival tick: 702 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 1 arrival x: 6.849143089398688 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 1 arrival y: 1.4842887680919263 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 1 last sent axes x: -0.7722786237092968
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 1 last sent axes y: 0.0336039322072751
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 2 arrival tick: 726 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 2 arrival x: 5.7519454885179515 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 2 arrival y: 1.4968865831477955 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 2 last sent axes x: -0.6513434296273204
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 2 last sent axes y: 0.007622881183818068
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 3 arrival tick: 747 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 3 arrival x: 4.790134464895907 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 3 arrival y: 1.4976739847225986 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 3 last sent axes x: -0.7298867367139386
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 3 last sent axes y: 0.0034890229161021833
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 4 arrival tick: 781 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 4 arrival x: 3.561000606628193 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 4 arrival y: 1.4976739847225986 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 4 last sent axes x: -0.16295760285567595
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 waypoint 4 last sent axes y: 0.0034890229161022284
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 first observed zero velocity tick: 788 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 quiet tick: 801 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 quiet x: 3.5527328900927597 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 quiet y: 1.4976739847225986 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433234
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 142 attempt 0 arrival to quiet displacement tiles: 0.008267716535433234
+- 10 TR-023 counter handoff preserves identity: Settled walk drift after release tiles #6: 0.052784164714484036
+- 10 TR-023 counter handoff preserves identity: Settled walk corrections #6: 0
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 0 arrival tick: 825 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 0 arrival x: 7.1574561333867734 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 0 arrival y: 2.4851819433157005 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 0 last sent axes x: 0.841513647798822
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 0 last sent axes y: 0.03698857882043234
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 1 arrival tick: 850 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 1 arrival x: 8.268850207255994 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 1 arrival y: 2.4965990830876255 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 1 last sent axes x: 0.5563703584073444
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 1 last sent axes y: 0.008054131274075163
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 2 arrival tick: 879 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 2 arrival x: 8.485156464457287 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 2 arrival y: 1.576417165182345 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 2 last sent axes x: 0.03939128756603633
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 waypoint 2 last sent axes y: -0.19966511785225796
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 first observed zero velocity tick: 887 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 quiet tick: 900 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 quiet x: 8.487124968394294 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 quiet y: 1.5665746454973057 — retried
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 arrival to quiet sampled travel tiles: 0.010037439987387268
+- 10 TR-023 counter handoff preserves identity: waypoint trace walk 143 attempt 0 arrival to quiet displacement tiles: 0.010037439987387268
+- 10 TR-023 counter handoff preserves identity: Settled walk drift after release tiles #7: 0.06780818432858865
+- 10 TR-023 counter handoff preserves identity: Settled walk corrections #7: 0
+- 10 TR-023 counter handoff preserves identity: cross attempts #3: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- 11 TR-004 service points, speed tip and expired order loss: newRoom load event ms (bound 15000): 70.08791700005531 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 0 arrival tick: 63 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 0 arrival x: 2.1795275590551193 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 0 last sent axes x: 0.9
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 0 last sent axes y: 0
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 1 arrival tick: 87 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 1 arrival x: 3.2736220472440944 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 1 last sent axes x: 0.5870078740157487
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 1 last sent axes y: 0
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 2 arrival tick: 107 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 2 arrival x: 4.207874015748028 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 2 arrival y: 2.5 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 2 last sent axes x: 0.8202755905511845
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 2 last sent axes y: 0
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 3 arrival tick: 127 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 3 arrival x: 5.164173228346452 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 3 arrival y: 2.5 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 3 last sent axes x: 0.8267716535433169
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 3 last sent axes y: 0
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 4 arrival tick: 142 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 4 arrival x: 5.392913385826764 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 4 arrival y: 3.1771653543307075 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 4 last sent axes x: 0.2651574803149694
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 4 last sent axes y: 0.7913385826771662
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 5 arrival tick: 180 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 5 arrival x: 5.495536332989811 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 5 arrival y: 4.435131683983122 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 5 last sent axes x: 0.013191563507411134
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 waypoint 5 last sent axes y: 0.16462530867098507
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 first observed zero velocity tick: 187 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 quiet tick: 200 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 quiet x: 5.496323734564615 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 quiet y: 4.443399400518555 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 arrival to quiet sampled travel tiles: 0.008305127208554473
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 144 attempt 0 arrival to quiet displacement tiles: 0.008305127208554473
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles: 0.05671986238708977
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 0 arrival tick: 226 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 0 arrival x: 6.162495093062039 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 0 arrival y: 4.480365507388427 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 0 last sent axes x: 0.8315373948902169
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 0 last sent axes y: 0.04775256045965211
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 1 arrival tick: 252 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 1 arrival x: 7.33252733961207 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 1 arrival y: 4.496506629530911 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 1 last sent axes x: 0.5523900929441015
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 1 last sent axes y: 0.008783362790245403
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 2 arrival tick: 271 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 2 arrival x: 8.192363659572996 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 2 arrival y: 4.4984750846511945 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 2 last sent axes x: 0.6598797074909037
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 2 last sent axes y: 0.002287373023208032
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 3 arrival tick: 292 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 3 arrival x: 9.170710116265921 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 3 arrival y: 4.4984750846511945 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 3 last sent axes x: 0.8122419122152932
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 3 last sent axes y: 0.0022873730232082804
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 4 arrival tick: 311 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 4 arrival x: 9.433158300722614 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 4 arrival y: 3.703663814858678 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 4 last sent axes x: 0.17349089537276832
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 4 last sent axes y: -0.5281335175636072
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 5 arrival tick: 331 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 5 arrival x: 9.485081147771513 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 5 arrival y: 2.7848946612626673 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 5 last sent axes x: 0.03536645659565492
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 5 last sent axes y: -0.7172190615021163
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 6 arrival tick: 366 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 6 arrival x: 9.498859979773941 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 6 arrival y: 1.5577804494678174 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 6 last sent axes x: 0.0017100303390879925
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 waypoint 6 last sent axes y: -0.15163130412298587
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 first observed zero velocity tick: 373 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 quiet tick: 387 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 quiet x: 9.498859979773941 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 quiet y: 1.5577804494678174 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 arrival to quiet sampled travel tiles: 0
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 145 attempt 0 arrival to quiet displacement tiles: 0
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #2: 0.05779169479102354
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #2: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #2: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 0 arrival tick: 412 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 0 arrival x: 8.83748880826143 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 0 arrival y: 1.5204248185251292 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 0 last sent axes x: -0.7494266327021912
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 0 last sent axes y: -0.04539474224337151
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 1 arrival tick: 433 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 1 arrival x: 7.843487302963961 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 1 arrival y: 1.5042845505391695 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 1 last sent axes x: -0.8252703245246836
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 1 last sent axes y: -0.009379581714265686
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 2 arrival tick: 457 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 2 arrival x: 6.731684028997056 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 2 arrival y: 1.5003476036860603 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 2 last sent axes x: -0.5996913978262935
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 2 last sent axes y: -0.0011119567101927153
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 3 arrival tick: 476 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 3 arrival x: 5.836802139233278 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 3 arrival y: 1.5003476036860603 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 3 last sent axes x: -0.7225260434955879
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 3 last sent axes y: -0.0005214055290903562
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 4 arrival tick: 501 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 4 arrival x: 4.720660406949815 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 4 arrival y: 1.5003476036860603 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 4 last sent axes x: -0.57016383877118
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 4 last sent axes y: -0.0005214055290904847
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 5 arrival tick: 521 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 5 arrival x: 3.794282454193911 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 5 arrival y: 1.5003476036860603 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 5 last sent axes x: -0.7384709253853554
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 5 last sent axes y: -0.0005214055290906433
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 6 arrival tick: 541 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 6 arrival x: 2.8486131628553295 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 6 arrival y: 1.5003476036860603 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 6 last sent axes x: -0.8554000592436249
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 6 last sent axes y: -0.0005214055290904238
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 7 arrival tick: 576 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 7 arrival x: 1.5722352100994252 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 7 arrival y: 1.5003476036860603 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 7 last sent axes x: -0.18984887814126397
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 waypoint 7 last sent axes y: -0.0005214055290906593
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 first observed zero velocity tick: 582 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 quiet tick: 589 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 quiet x: 1.5722352100994252 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 quiet y: 1.5003476036860603 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 arrival to quiet sampled travel tiles: 0
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 146 attempt 0 arrival to quiet displacement tiles: 0
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #3: 0.07223604644795194
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #3: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #3: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 0 arrival tick: 619 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 0 arrival x: 2.2627863912017876 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 0 arrival y: 1.4747570525049585 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 0 last sent axes x: 0.7219621454807824
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 0 last sent axes y: 0.07684079919531862
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 1 arrival tick: 638 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 1 arrival x: 3.1610798784952707 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 1 arrival y: 1.4948331695122299 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 1 last sent axes x: 0.7516779705821169
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 1 last sent axes y: 0.012474508750723038
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 2 arrival tick: 663 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 2 arrival x: 4.2972941512121 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 2 arrival y: 1.4979827269947172 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 2 last sent axes x: 0.5698068046779144
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 2 last sent axes y: 0.0030259095079241587
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 3 arrival tick: 683 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 3 arrival x: 5.202018560660916 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 3 arrival y: 1.4979827269947172 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 3 last sent axes x: 0.7440194031031125
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 3 last sent axes y: 0.0030259095079242628
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 4 arrival tick: 717 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 4 arrival x: 6.41343588349556 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 4 arrival y: 1.4979827269947172 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 4 last sent axes x: 0.22728711963855136
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 waypoint 4 last sent axes y: 0.003025909507924228
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 first observed zero velocity tick: 724 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 quiet tick: 738 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 quiet x: 6.424853206330206 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 quiet y: 1.4979827269947172 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 arrival to quiet sampled travel tiles: 0.011417322834645915
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 147 attempt 0 arrival to quiet displacement tiles: 0.011417322834645915
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #4: 0.07517386506777764
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #4: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #4: 1
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #5: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 0 arrival tick: 1073 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 0 arrival x: 7.306076491360662 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 0 arrival y: 1.463210922370417 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 0 last sent axes x: 0.5182474676834161
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 0 last sent axes y: 0.09711275030264153
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 1 arrival tick: 1092 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 1 arrival x: 8.187716849339719 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 1 arrival y: 1.4911568111462492 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 1 last sent axes x: 0.7772620774181801
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 1 last sent axes y: 0.022122556911600352
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 2 arrival tick: 1127 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 2 arrival x: 9.432970740856492 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 2 arrival y: 1.4978495536735383 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 2 last sent axes x: 0.1784966446207741
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 waypoint 2 last sent axes y: 0.0032256694896925977
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 first observed zero velocity tick: 1134 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 quiet tick: 1147 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 quiet x: 9.442025858966728 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 quiet y: 1.4978495536735383 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 arrival to quiet sampled travel tiles: 0.009055118110236293
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 148 attempt 0 arrival to quiet displacement tiles: 0.009055118110236293
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #5: 0.05801401079005567
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #5: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #6: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 0 arrival tick: 1180 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 0 arrival x: 8.799112473139962 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 0 arrival y: 1.4509991599727508 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 0 last sent axes x: -0.6748498120721473
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 0 last sent axes y: 0.11011543326922063
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 1 arrival tick: 1201 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 1 arrival x: 7.811389619953996 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 1 arrival y: 1.4883845299080998 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 1 last sent axes x: -0.7735224352902886
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 1 last sent axes y: 0.0274602894830154
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 2 arrival tick: 1226 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 2 arrival x: 6.702751451596583 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 2 arrival y: 1.499014268105223 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 2 last sent axes x: -0.5267649726704653
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 2 last sent axes y: 0.00443135374767714
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 3 arrival tick: 1245 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 3 arrival x: 5.801570349234381 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 3 arrival y: 1.499014268105223 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 3 last sent axes x: -0.7541271773948786
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 3 last sent axes y: 0.0014785978421657164
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 4 arrival tick: 1266 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 4 arrival x: 4.818499483092651 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 4 arrival y: 1.499014268105223 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 4 last sent axes x: -0.7889696970799214
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 4 last sent axes y: 0.0014785978421657654
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 5 arrival tick: 1291 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 5 arrival x: 3.697239640572968 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 5 arrival y: 1.499014268105223 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 5 last sent axes x: -0.5852295395996113
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 5 last sent axes y: 0.001478597842165662
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 6 arrival tick: 1321 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 6 arrival x: 2.5807042075021034 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 6 arrival y: 1.499014268105223 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 6 last sent axes x: -0.2167256025917379
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 waypoint 6 last sent axes y: 0.0014785978421656724
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 first observed zero velocity tick: 1328 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 quiet tick: 1342 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 quiet x: 2.5696805854548592 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 quiet y: 1.499014268105223 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 arrival to quiet sampled travel tiles: 0.011023622047244164
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 149 attempt 0 arrival to quiet displacement tiles: 0.011023622047244164
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #6: 0.06968755740231049
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #6: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #7: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 0 arrival tick: 1374 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 0 arrival x: 3.209050664195016 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 0 arrival y: 1.4521638744044354 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 0 last sent axes x: 0.6572901454397596
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 0 last sent axes y: 0.10836836162169333
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 1 arrival tick: 1409 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 1 arrival x: 4.426813957825561 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 1 arrival y: 1.4986096399921531 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 1 last sent axes x: 0.19304677979709303
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 waypoint 1 last sent axes y: 0.00503829591728194
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 first observed zero velocity tick: 1416 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 quiet tick: 1430 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 quiet x: 4.436656477510601 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 quiet y: 1.4990033407795547 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 arrival to quiet sampled travel tiles: 0.009850390553698697
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 150 attempt 0 arrival to quiet displacement tiles: 0.009850390553698697
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #7: 0.06335136281854319
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #7: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #8: 1
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #9: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 0 arrival tick: 1663 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 0 arrival x: 5.254313078633263 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 0 arrival y: 1.4543539871355993 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 0 last sent axes x: 0.5267980985855374
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 0 last sent axes y: 0.09917768071392433
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 1 arrival tick: 1683 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 1 arrival x: 6.16770545171915 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 1 arrival y: 1.4905612908964427 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 1 last sent axes x: 0.7399563392033675
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 1 last sent axes y: 0.019472530199694867
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 2 arrival tick: 1704 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 2 arrival x: 7.158627084643491 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 2 arrival y: 1.4980414227943535 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 2 last sent axes x: 0.8374507489256233
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 2 last sent axes y: 0.0035283986833000245
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 3 arrival tick: 1729 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 3 arrival x: 8.286579840548999 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 3 arrival y: 1.4980414227943535 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 3 last sent axes x: 0.5551696092552397
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 3 last sent axes y: 0.00293786580846999
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 4 arrival tick: 1759 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 4 arrival x: 9.410595588580506 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 4 arrival y: 1.4980414227943535 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 4 last sent axes x: 0.28410661712923857
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 waypoint 4 last sent axes y: 0.002937865808469707
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 first observed zero velocity tick: 1767 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 quiet tick: 1780 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 quiet x: 9.424768816926962 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 quiet y: 1.4980414227943535 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 arrival to quiet sampled travel tiles: 0.014173228346455957
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 151 attempt 0 arrival to quiet displacement tiles: 0.014173228346455957
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #8: 0.07525667366579163
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #8: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #10: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 0 arrival tick: 1813 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 0 arrival x: 8.821757729794994 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 0 arrival y: 1.4132529627834771 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 0 last sent axes x: -0.8092113978420956
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 0 last sent axes y: 0.2198843353523439
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 1 arrival tick: 1838 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 1 arrival x: 7.7105336082481175 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 1 arrival y: 1.4887912195351602 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 1 last sent axes x: -0.5455248218209966
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 1 last sent axes y: 0.02744309195710269
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 2 arrival tick: 1858 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 2 arrival x: 6.78850961311905 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 2 arrival y: 1.4974524537952758 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 2 last sent axes x: -0.7250849294277042
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 2 last sent axes y: 0.006774056906326128
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 3 arrival tick: 1878 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 3 arrival x: 5.8385096131190535 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 3 arrival y: 1.4982398553700789 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 3 last sent axes x: -0.8491030023557432
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 3 last sent axes y: 0.002640216944881657
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 4 arrival tick: 1899 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 4 arrival x: 4.8322104005206326 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 4 arrival y: 1.4982398553700789 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 4 last sent axes x: -0.8189848921195295
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 4 last sent axes y: 0.002640216944881827
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 5 arrival tick: 1937 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 5 arrival x: 3.558982054063944 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 5 arrival y: 1.4982398553700789 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 5 last sent axes x: -0.15284315983607275
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 waypoint 5 last sent axes y: 0.002640216944881847
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 first observed zero velocity tick: 1945 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 quiet tick: 1957 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 quiet x: 3.551501739103314 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 quiet y: 1.4982398553700789 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 arrival to quiet sampled travel tiles: 0.00748031496062973
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 152 attempt 0 arrival to quiet displacement tiles: 0.00748031496062973
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #9: 0.051531808039152624
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #9: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #11: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 waypoint 0 arrival tick: 2002 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 waypoint 0 arrival x: 4.4176434713867785 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 waypoint 0 arrival y: 1.4828855246614159 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 waypoint 0 last sent axes x: 0.26526707638439895
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 waypoint 0 last sent axes y: 0.05519927206299354
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 first observed zero velocity tick: 2009 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 quiet tick: 2023 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 quiet x: 4.431029298158432 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 quiet y: 1.4856414301732268 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 arrival to quiet sampled travel tiles: 0.01366657870685788
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 153 attempt 0 arrival to quiet displacement tiles: 0.01366657870685788
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #10: 0.0704494587629232
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #10: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #12: 1
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #13: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 0 arrival tick: 2257 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 0 arrival x: 5.267199063489222 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 0 arrival y: 1.453347824184266 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 0 last sent axes x: 0.5346344756323071
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 0 last sent axes y: 0.10777353931415232
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 1 arrival tick: 2281 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 1 arrival x: 6.289617149193658 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 1 arrival y: 1.4919158575283433 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 1 last sent axes x: 0.5328971108551803
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 1 last sent axes y: 0.01862227669961047
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 2 arrival tick: 2304 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 2 arrival x: 7.27503007095643 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 2 arrival y: 1.4978212106850104 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 2 last sent axes x: 0.5382422951401548
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 2 last sent axes y: 0.003268183972484342
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 3 arrival tick: 2327 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 3 arrival x: 8.297077315050922 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 3 arrival y: 1.4978212106850104 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 3 last sent axes x: 0.5276123738803155
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 3 last sent axes y: 0.0032681839724845656
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 4 arrival tick: 2362 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 4 arrival x: 9.434085189066689 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 4 arrival y: 1.4978212106850104 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 4 last sent axes x: 0.19217930301414257
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 waypoint 4 last sent axes y: 0.0032681839724843244
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 first observed zero velocity tick: 2370 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 quiet tick: 2383 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 quiet x: 9.443534007964328 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 quiet y: 1.4978212106850104 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 arrival to quiet sampled travel tiles: 0.009448818897638489
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 154 attempt 0 arrival to quiet displacement tiles: 0.009448818897638489
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #11: 0.05650801163951659
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #11: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #14: 1
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #15: 1
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 0 arrival tick: 2428 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 0 arrival x: 8.80377022843676 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 0 arrival y: 1.435222785488159 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 0 last sent axes x: -0.6830175473795531
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 0 last sent axes y: 0.14618156979925784
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 1 arrival tick: 2449 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 1 arrival x: 7.814504058128678 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 1 arrival y: 1.4867554795035833 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 1 last sent axes x: -0.7805307945964085
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 1 last sent axes y: 0.0328549589975477
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 2 arrival tick: 2474 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 2 arrival x: 6.720432818905125 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 2 arrival y: 1.497778918488108 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 2 last sent axes x: -0.5284838740269773
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 2 last sent axes y: 0.006284378173349513
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 3 arrival tick: 2492 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 3 arrival x: 5.84877927559804 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 3 arrival y: 1.497778918488108 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 3 last sent axes x: -0.8556492283576905
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 3 last sent axes y: 0.003331622267837778
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 4 arrival tick: 2517 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 4 arrival x: 4.717676913393317 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 4 arrival y: 1.497778918488108 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 4 last sent axes x: -0.5621452913498174
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 4 last sent axes y: 0.003331622267838103
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 5 arrival tick: 2537 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 5 arrival x: 3.7932674645744227 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 5 arrival y: 1.497778918488108 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 5 last sent axes x: -0.7345862362317123
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 5 last sent axes y: 0.0033316222678381356
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 6 arrival tick: 2562 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 6 arrival x: 2.7054721889838724 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 6 arrival y: 1.497778918488108 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 6 last sent axes x: -0.5332082834758093
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 6 last sent axes y: 0.0033316222678378697
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 7 arrival tick: 2582 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 7 arrival x: 1.8007477795350555 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 7 arrival y: 1.497778918488108 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 7 last sent axes x: -0.7528933228458906
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 7 last sent axes y: 0.003331622267837653
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 8 arrival tick: 2602 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 8 arrival x: 1.5511789315203872 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 8 arrival y: 2.2661389024539376 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 8 last sent axes x: -0.12814635003648656
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 8 last sent axes y: 0.5917365282088576
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 9 arrival tick: 2622 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 9 arrival x: 1.5094620724003591 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 9 arrival y: 3.1928629152062222 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 9 last sent axes x: -0.024230137109493427
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 9 last sent axes y: 0.7877966366806766
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 10 arrival tick: 2657 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 10 arrival x: 1.5023756412898497 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 10 arrival y: 4.4314223434061475 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 10 last sent axes x: -0.003563461934774335
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 waypoint 10 last sent axes y: 0.1879058549695172
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 first observed zero velocity tick: 2664 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 quiet tick: 2678 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 quiet x: 1.5023756412898497 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 quiet y: 4.440871162303785 — retried
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 arrival to quiet sampled travel tiles: 0.0094488188976376
+- 11 TR-004 service points, speed tip and expired order loss: waypoint trace walk 155 attempt 0 arrival to quiet displacement tiles: 0.0094488188976376
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk drift after release tiles #12: 0.059176541964222305
+- 11 TR-004 service points, speed tip and expired order loss: Settled walk corrections #12: 0
+- 11 TR-004 service points, speed tip and expired order loss: cross attempts #16: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- 11b TR-004 wrong dish is refused without consuming it: newRoom load event ms (bound 15000): 69.18158299999777 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 0 arrival tick: 65 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 0 arrival x: 2.1744094488188987 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 0 last sent axes x: 0.9
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 0 last sent axes y: 0
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 1 arrival tick: 89 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 1 arrival x: 3.2708661417322817 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 1 last sent axes x: 0.5917322834645689
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 1 last sent axes y: 0
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 2 arrival tick: 109 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 2 arrival x: 4.2157480314960605 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 2 arrival y: 2.5 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 2 last sent axes x: 0.8244094488189034
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 2 last sent axes y: 0
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 3 arrival tick: 133 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 3 arrival x: 5.281102362204718 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 3 arrival y: 2.5 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 3 last sent axes x: 0.5568897637795351
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 3 last sent axes y: 0
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 4 arrival tick: 149 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 4 arrival x: 5.448713800343836 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 4 arrival y: 3.158507736370887 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 4 last sent axes x: 0.1265355986968455
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 4 last sent axes y: 0.8364509938688663
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 5 arrival tick: 180 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 5 arrival x: 5.4967283482399 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 5 arrival y: 4.402122177892888 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 5 last sent axes x: 0.00845078472676285
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 waypoint 5 last sent axes y: 0.2649269693811387
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 first observed zero velocity tick: 181 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 quiet tick: 194 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 quiet x: 5.4967283482399 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 quiet y: 4.402122177892888 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 arrival to quiet sampled travel tiles: 0
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 156 attempt 0 arrival to quiet displacement tiles: 0
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk drift after release tiles: 0.09793248575253652
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk corrections: 0
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts: 1
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 0 arrival tick: 220 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 0 arrival x: 6.195153545090294 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 0 arrival y: 4.469838713325963 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 0 last sent axes x: 0.7608129894511716
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 0 last sent axes y: 0.07595059142837894
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 1 arrival tick: 240 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 1 arrival x: 7.161859571868314 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 1 arrival y: 4.491880687174461 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 1 last sent axes x: 0.8325834266961577
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 1 last sent axes y: 0.018674538144874377
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 2 arrival tick: 266 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 2 arrival x: 8.315773330776912 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 2 arrival y: 4.498573417497573 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 2 last sent axes x: 0.5503557518661348
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 2 last sent axes y: 0.0021398737536407033
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 3 arrival tick: 285 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 3 arrival x: 9.196088291406843 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 3 arrival y: 4.498573417497573 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 3 last sent axes x: 0.7600014211574516
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 3 last sent axes y: 0.002139873753640702
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 4 arrival tick: 305 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 4 arrival x: 9.454034728823308 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 4 arrival y: 3.674180361214418 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 4 last sent axes x: 0.15044396975716046
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 4 last sent axes y: -0.5695382583570592
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 5 arrival tick: 325 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 5 arrival x: 9.491421659805184 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 5 arrival y: 2.7592425904706146 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 5 last sent axes x: 0.02408681194827808
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 5 last sent axes y: -0.744338524309194
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 6 arrival tick: 361 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 6 arrival x: 9.498508090915683 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 6 arrival y: 1.542730406365177 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 6 last sent axes x: 0.0022378636264755477
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 waypoint 6 last sent axes y: -0.1503160819887104
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 first observed zero velocity tick: 368 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 quiet tick: 382 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 quiet x: 9.498508090915683 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 quiet y: 1.535250091404547 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 arrival to quiet sampled travel tiles: 0.007480314960629952
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 157 attempt 0 arrival to quiet displacement tiles: 0.007480314960629952
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk drift after release tiles #2: 0.03528164872486529
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk corrections #2: 0
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts #2: 1
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 0 arrival tick: 408 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 0 arrival x: 8.799244006827239 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 0 arrival y: 1.5112466456245417 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 0 last sent axes x: -0.7482174014269304
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 0 last sent axes y: -0.026907052781977584
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 1 arrival tick: 428 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 1 arrival x: 7.843361743981651 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 1 arrival y: 1.5025854113644261 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 1 last sent axes x: -0.8427961965877435
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 1 last sent axes y: -0.0068308546458790515
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 2 arrival tick: 452 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 2 arrival x: 6.735881429021026 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 2 arrival y: 1.5021917105770246 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 2 last sent axes x: -0.6089402537677581
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 2 last sent axes y: -0.003287565865536831
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 3 arrival tick: 472 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 3 arrival x: 5.816590090438351 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 3 arrival y: 1.5021917105770246 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 3 last sent axes x: -0.7583497025866608
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 3 last sent axes y: -0.003287565865536678
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 4 arrival tick: 496 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 4 arrival x: 4.727220011698194 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 4 arrival y: 1.5021917105770246 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 4 last sent axes x: -0.5888615136102858
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 4 last sent axes y: -0.0032875658655371455
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 5 arrival tick: 515 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 5 arrival x: 3.84808615343048 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 5 arrival y: 1.5021917105770246 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 5 last sent axes x: -0.7465386789646171
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 5 last sent axes y: -0.003287565865537065
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 6 arrival tick: 551 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 6 arrival x: 2.5764326101233967 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 6 arrival y: 1.5021917105770246 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 6 last sent axes x: -0.19614497817722087
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 waypoint 6 last sent axes y: -0.0032875658655367366
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 first observed zero velocity tick: 557 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 quiet tick: 571 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 quiet x: 2.5665900904383574 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 quiet y: 1.5021917105770246 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039353
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 158 attempt 0 arrival to quiet displacement tiles: 0.009842519685039353
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk drift after release tiles #3: 0.06662614906958121
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk corrections #3: 0
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts #3: 1
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 0 arrival tick: 606 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 0 arrival x: 3.2374562321706426 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 0 arrival y: 1.4431365924667878 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 0 last sent axes x: 0.6678313997755324
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 0 last sent axes y: 0.14316912704785026
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 1 arrival tick: 640 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 1 arrival x: 4.415175808689439 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 1 arrival y: 1.4966530260475148 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 1 last sent axes x: 0.20400794050915078
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 waypoint 1 last sent axes y: 0.007973216834239086
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 first observed zero velocity tick: 647 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 quiet tick: 660 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 quiet x: 4.42541202916188 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 quiet y: 1.4970467268349164 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 arrival to quiet sampled travel tiles: 0.010243788843510147
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 159 attempt 0 arrival to quiet displacement tiles: 0.010243788843510147
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk drift after release tiles #4: 0.07464641462344919
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk corrections #4: 0
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts #4: 1
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts #5: 1
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 0 arrival tick: 891 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 0 arrival x: 5.291565207923204 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 0 arrival y: 1.4602853988148172 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 0 last sent axes x: 0.5388332904773948
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 0 last sent axes y: 0.10268213799824692
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 1 arrival tick: 911 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 1 arrival x: 6.212847027026804 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 1 arrival y: 1.4921634547454148 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 1 last sent axes x: 0.7230151216851164
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 1 last sent axes y: 0.01884026127021248
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 2 arrival tick: 931 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 2 arrival x: 7.16439858121099 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 2 arrival y: 1.4988561850685225 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 2 last sent axes x: 0.8264312993499674
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 2 last sent axes y: 0.002306255272046752
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 3 arrival tick: 956 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 3 arrival x: 8.285264722943271 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 3 arrival y: 1.4988561850685225 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 3 last sent axes x: 0.5577328368449345
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 3 last sent axes y: 0.0017157223972160838
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 4 arrival tick: 986 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 4 arrival x: 9.41243007727398 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 4 arrival y: 1.4988561850685225 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 4 last sent axes x: 0.2600950415693379
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 waypoint 4 last sent axes y: 0.0017157223972163172
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 first observed zero velocity tick: 992 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 quiet tick: 999 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 quiet x: 9.41243007727398 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 quiet y: 1.4988561850685225 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 arrival to quiet sampled travel tiles: 0
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 160 attempt 0 arrival to quiet displacement tiles: 0
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk drift after release tiles #5: 0.08757739250993164
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk corrections #5: 0
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts #6: 1
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts #7: 1
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 0 arrival tick: 1043 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 0 arrival x: 8.788808030029893 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 0 arrival y: 1.4220845315252153 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 0 last sent axes x: -0.7202199190605845
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 0 last sent axes y: 0.19600706097989373
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 1 arrival tick: 1068 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 1 arrival x: 7.726302452817535 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 1 arrival y: 1.4889690954225692 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 1 last sent axes x: -0.543193836706619
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 1 last sent axes y: 0.025404624582682472
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 2 arrival tick: 1089 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 2 arrival x: 6.780262709656973 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 2 arrival y: 1.4988114320448895 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 2 last sent axes x: -0.7079901647857672
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 2 last sent axes y: 0.004735589531905292
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 3 arrival tick: 1109 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 3 arrival x: 5.844829638790834 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 3 arrival y: 1.4995988336196926 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 3 last sent axes x: -0.7640948518870376
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 3 last sent axes y: 0.0006017495704611643
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 4 arrival tick: 1131 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 4 arrival x: 4.8058532608380835 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 4 arrival y: 1.4995988336196926 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 4 last sent axes x: -0.8526775290523972
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 4 last sent axes y: 0.0006017495704609117
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 5 arrival tick: 1151 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 5 arrival x: 3.844829638790843 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 5 arrival y: 1.4995988336196926 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 5 last sent axes x: -0.8450003636980749
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 5 last sent axes y: 0.0006017495704608634
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 6 arrival tick: 1176 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 6 arrival x: 2.702703654538876 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 6 arrival y: 1.4995988336196926 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 6 last sent axes x: -0.5379137495248499
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 6 last sent axes y: 0.0006017495704610606
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 7 arrival tick: 1196 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 7 arrival x: 1.7826249143813984 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 7 arrival y: 1.4995988336196926 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 7 last sent axes x: -0.7138980014933568
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 7 last sent axes y: 0.0006017495704608773
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 8 arrival tick: 1216 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 8 arrival x: 1.550735150601872 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 8 arrival y: 2.296055526533078 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 8 last sent axes x: -0.13161453692642933
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 8 last sent axes y: 0.5279639542948708
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 9 arrival tick: 1236 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 9 arrival x: 1.5094096879235996 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 9 arrival y: 3.18740995512134 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 9 last sent axes x: -0.022972799601935774
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 9 last sent axes y: 0.7523496342471253
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 10 arrival tick: 1271 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 10 arrival x: 1.5023232568130902 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 10 arrival y: 4.428331588045673 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 10 last sent axes x: -0.003484885219635012
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 waypoint 10 last sent axes y: 0.18840812974251334
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 first observed zero velocity tick: 1278 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 quiet tick: 1292 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 quiet x: 1.5023232568130902 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 quiet y: 4.43778040694331 — retried
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 arrival to quiet sampled travel tiles: 0.0094488188976376
+- 11b TR-004 wrong dish is refused without consuming it: waypoint trace walk 161 attempt 0 arrival to quiet displacement tiles: 0.0094488188976376
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk drift after release tiles #6: 0.062262952727602384
+- 11b TR-004 wrong dish is refused without consuming it: Settled walk corrections #6: 0
+- 11b TR-004 wrong dish is refused without consuming it: cross attempts #8: 1
+- 11b TR-004 wrong dish is refused without consuming it: Refused Cross host acknowledgement: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: newRoom load event ms (bound 15000): 66.15600000007544 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 0 arrival tick: 63 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 0 arrival x: 2.1795275590551193 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 0 arrival y: 2.5 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 0 last sent axes x: 0.9
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 0 last sent axes y: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 1 arrival tick: 88 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 1 arrival x: 3.304330708661418 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 1 arrival y: 2.5 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 1 last sent axes x: 0.5822834645669297
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 1 last sent axes y: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 2 arrival tick: 107 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 2 arrival x: 4.187795275590548 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 2 arrival y: 2.5 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 2 last sent axes x: 0.7748031496063004
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 2 last sent axes y: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 3 arrival tick: 132 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 3 arrival x: 5.2653543307086546 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 3 arrival y: 2.5 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 3 last sent axes x: 0.561614173228354
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 3 last sent axes y: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 4 arrival tick: 151 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 4 arrival x: 5.45438574658864 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 4 arrival y: 3.2692851399352083 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 4 last sent axes x: 0.11743712814853859
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 4 last sent axes y: 0.5952848885223846
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 5 arrival tick: 186 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 5 arrival x: 5.498077081805718 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 5 arrival y: 4.432353429608624 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 5 last sent axes x: 0.005837133196932599
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 waypoint 5 last sent axes y: 0.1752887532248609
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 first observed zero velocity tick: 194 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 quiet tick: 207 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 quiet x: 5.498470782593119 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 quiet y: 4.441014846931459 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 arrival to quiet sampled travel tiles: 0.00867036045100239
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 162 attempt 0 arrival to quiet displacement tiles: 0.00867036045100239
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles: 0.05900497257347634
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: triangle attempts: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Refused Cross host acknowledgement: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 0 arrival tick: 244 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 0 arrival x: 6.16090741439407 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 0 arrival y: 4.480328713903512 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 0 last sent axes x: 0.7535692596401167
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 0 last sent axes y: 0.04485191440922003
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 1 arrival tick: 269 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 1 arrival x: 7.252594754182213 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 1 arrival y: 4.496076147462776 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 1 last sent axes x: 0.5293755852621135
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 1 last sent axes y: 0.008247983530244354
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 2 arrival tick: 290 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 2 arrival x: 8.19038228011762 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 2 arrival y: 4.498831991953681 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 2 last sent axes x: 0.741985634941679
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 2 last sent axes y: 0.0017520120694786742
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 3 arrival tick: 314 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 3 arrival x: 9.276602752558567 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 3 arrival y: 4.498831991953681 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 3 last sent axes x: 0.5778124065952136
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 3 last sent axes y: 0.0017520120694787021
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 4 arrival tick: 334 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 4 arrival x: 9.459592687990883 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 4 arrival y: 3.7177225488719987 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 4 last sent axes x: 0.0960440388798206
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 4 last sent axes y: -0.5244184689772882
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 5 arrival tick: 354 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 5 arrival x: 9.492258926019556 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 5 arrival y: 2.7889356331942103 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 5 last sent axes x: 0.022830912626720146
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 5 last sent axes y: -0.8125001356386827
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 6 arrival tick: 388 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 6 arrival x: 9.49934543035515 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 6 arrival y: 1.5795007636758307 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 6 last sent axes x: 0.0009818544672742667
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 waypoint 6 last sent axes y: -0.16885744472634392
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 first observed zero velocity tick: 395 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 quiet tick: 409 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 quiet x: 9.49934543035515 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 quiet y: 1.5712330471403977 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433012
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 163 attempt 0 arrival to quiet displacement tiles: 0.008267716535433012
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #2: 0.07123605453929967
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #2: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #2: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 0 arrival tick: 434 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 0 arrival x: 8.838516578636296 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 0 arrival y: 1.5240864554413072 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 0 last sent axes x: -0.7508943355653565
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 0 last sent axes y: -0.053832922760154396
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 1 arrival tick: 455 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 1 arrival x: 7.835859854875427 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 1 arrival y: 1.5055840803507718 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 1 last sent axes x: -0.8268119800869833
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 1 last sent axes y: -0.014281485907430285
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 2 arrival tick: 479 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 2 arrival x: 6.760275503418439 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 2 arrival y: 1.50125342050608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 2 last sent axes x: -0.5581297905607279
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 2 last sent axes y: -0.0018801307591198462
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 3 arrival tick: 499 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 3 arrival x: 5.845708574284584 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 3 arrival y: 1.50125342050608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 3 last sent axes x: -0.8315549874111283
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 3 last sent axes y: -0.0018801307591197432
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 4 arrival tick: 523 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 4 arrival x: 4.732322747512933 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 4 arrival y: 1.50125342050608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 4 last sent axes x: -0.6030116803245174
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 4 last sent axes y: -0.0018801307591200416
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 5 arrival tick: 543 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 5 arrival x: 3.795314873497188 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 5 arrival y: 1.50125342050608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 5 last sent axes x: -0.8280116803245215
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 5 last sent axes y: -0.0018801307591200746
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 6 arrival tick: 567 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 6 arrival x: 2.7157873144420726 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 6 arrival y: 1.50125342050608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 6 last sent axes x: -0.5593108929229523
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 6 last sent axes y: -0.0018801307591199052
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 7 arrival tick: 602 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 7 arrival x: 1.5709054246782959 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 7 arrival y: 1.50125342050608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 7 last sent axes x: -0.16836601103319157
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 waypoint 7 last sent axes y: -0.0018801307591199384
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 first observed zero velocity tick: 608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 quiet tick: 615 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 quiet x: 1.5709054246782959 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 quiet y: 1.50125342050608 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 arrival to quiet sampled travel tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 164 attempt 0 arrival to quiet displacement tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #3: 0.0709165023938332
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #3: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #3: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 0 arrival tick: 658 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 0 arrival x: 2.2236613301901054 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 0 arrival y: 1.4551904283800952 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 0 last sent axes x: 0.8030906818801952
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 0 last sent axes y: 0.1286316802645026
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 1 arrival tick: 678 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 1 arrival x: 3.1740770075614133 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 1 arrival y: 1.4898243898225043 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 1 last sent axes x: 0.804792198127293
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 1 last sent axes y: 0.02471106337898901
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 2 arrival tick: 702 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 2 arrival x: 4.247675805840078 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 2 arrival y: 1.4984856240826199 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 2 last sent axes x: 0.5391162124997223
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 2 last sent axes y: 0.002271563876070205
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 3 arrival tick: 722 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 3 arrival x: 5.181927774344012 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 3 arrival y: 1.4984856240826199 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 3 last sent axes x: 0.7883288109249257
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 3 last sent axes y: 0.0022715638760702627
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 4 arrival tick: 756 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 4 arrival x: 6.427203364895191 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 4 arrival y: 1.4984856240826199 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 4 last sent axes x: 0.19364377155485388
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 waypoint 4 last sent axes y: 0.0022715638760701278
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 first observed zero velocity tick: 763 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 quiet tick: 776 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 quiet x: 6.437045884580231 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 quiet y: 1.4984856240826199 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 arrival to quiet sampled travel tiles: 0.009842519685039797
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 165 attempt 0 arrival to quiet displacement tiles: 0.009842519685039797
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #4: 0.06297232711838407
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #4: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #4: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #5: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 0 arrival tick: 1135 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 0 arrival x: 7.25133492316989 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 0 arrival y: 1.439876691464238 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 0 last sent axes x: 0.5312653317805973
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 0 last sent axes y: 0.12798023839419373
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 1 arrival tick: 1156 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 1 arrival x: 8.20303154263163 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 1 arrival y: 1.4886671917737633 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 1 last sent axes x: 0.7448040772386278
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 1 last sent axes y: 0.02703629668452009
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 2 arrival tick: 1191 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 2 arrival x: 9.434898057445725 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 2 arrival y: 1.499690630758288 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 2 last sent axes x: 0.16910960674480194
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 waypoint 2 last sent axes y: 0.0004640538625678519
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 first observed zero velocity tick: 1198 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 quiet tick: 1211 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 quiet x: 9.434898057445725 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 quiet y: 1.499690630758288 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 arrival to quiet sampled travel tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 166 attempt 0 arrival to quiet displacement tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #5: 0.06510267762287378
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #5: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #6: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 0 arrival tick: 1241 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 0 arrival x: 8.75502294892534 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 0 arrival y: 1.4862588601261733 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 0 last sent axes x: -0.6534837492098672
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 0 last sent axes y: 0.03418812190421361
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 1 arrival tick: 1265 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 1 arrival x: 7.702288742447935 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 1 arrival y: 1.4968886105274777 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 1 last sent axes x: -0.526070908947493
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 1 last sent axes y: 0.007619840114295065
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 2 arrival tick: 1285 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 2 arrival x: 6.782611452733001 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 2 arrival y: 1.4992507542309808 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 2 last sent axes x: -0.7138754841242169
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 2 last sent axes y: 0.0017144015283591676
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 3 arrival tick: 1305 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 3 arrival x: 5.833005153520406 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 3 arrival y: 1.4992507542309808 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 3 last sent axes x: -0.82017702161919
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 3 last sent axes y: 0.0011238686535286824
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 4 arrival tick: 1329 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 4 arrival x: 4.741272870055844 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 4 arrival y: 1.4992507542309808 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 4 last sent axes x: -0.6128935570522671
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 4 last sent axes y: 0.0011238686535288609
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 5 arrival tick: 1349 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 5 arrival x: 3.8078083031267136 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 5 arrival y: 1.4992507542309808 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 5 last sent axes x: -0.7658463129577858
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 5 last sent axes y: 0.001123868653529012
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 6 arrival tick: 1384 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 6 arrival x: 2.5723752322605735 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 6 arrival y: 1.4992507542309808 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 6 last sent axes x: -0.18946836020188262
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 waypoint 6 last sent axes y: 0.001123868653528866
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 first observed zero velocity tick: 1392 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 quiet tick: 1405 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 quiet x: 2.562926413362936 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 quiet y: 1.4992507542309808 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 arrival to quiet sampled travel tiles: 0.0094488188976376
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 167 attempt 0 arrival to quiet displacement tiles: 0.0094488188976376
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #6: 0.06293087372622021
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #6: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #7: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 0 arrival tick: 1453 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 0 arrival x: 3.3318240511582125 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 0 arrival y: 1.4728728014750747 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 0 last sent axes x: 0.5191930571209502
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 0 last sent axes y: 0.08439158518896248
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 1 arrival tick: 1483 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 1 arrival x: 4.424567000762665 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 1 arrival y: 1.4988532714406653 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 1 last sent axes x: 0.19996052247805202
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 waypoint 1 last sent axes y: 0.0023106440201043094
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 first observed zero velocity tick: 1490 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 quiet tick: 1496 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 quiet x: 4.424567000762665 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 quiet y: 1.4988532714406653 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 arrival to quiet sampled travel tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 168 attempt 0 arrival to quiet displacement tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #7: 0.07544171498798626
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #7: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #8: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #9: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 0 arrival tick: 1756 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 0 arrival x: 5.265486532284251 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 0 arrival y: 1.4550753786264619 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 0 last sent axes x: 0.5395654771641755
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 0 last sent axes y: 0.10282000292644906
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 1 arrival tick: 1776 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 1 arrival x: 6.178525416465981 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 1 arrival y: 1.4920723253165427 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 1 last sent axes x: 0.7957573800460318
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 1 last sent axes y: 0.021339160137931357
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 2 arrival tick: 1801 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 2 arrival x: 7.293864247864357 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 2 arrival y: 1.4991588174479582 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 2 last sent axes x: 0.5353847305656662
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 2 last sent axes y: 0.0018523250091647975
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 3 arrival tick: 1821 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 3 arrival x: 8.213942988021834 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 3 arrival y: 1.4991588174479582 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 3 last sent axes x: 0.7190461478885071
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 3 last sent axes y: 0.0012617738280628619
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 4 arrival tick: 1856 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 4 arrival x: 9.438352436840745 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 4 arrival y: 1.4991588174479582 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 4 last sent axes x: 0.16392803765227126
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 waypoint 4 last sent axes y: 0.0012617738280627584
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 first observed zero velocity tick: 1863 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 quiet tick: 1877 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 quiet x: 9.446620153376179 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 quiet y: 1.4991588174479582 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 arrival to quiet sampled travel tiles: 0.008267716535433678
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 169 attempt 0 arrival to quiet displacement tiles: 0.008267716535433678
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #8: 0.05338647407039118
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #8: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #10: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 0 arrival tick: 1911 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 0 arrival x: 8.80567527148641 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 0 arrival y: 1.434591888314099 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 0 last sent axes x: -0.760875111954023
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 0 last sent axes y: 0.16307279745011127
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 1 arrival tick: 1931 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 1 arrival x: 7.848243158082429 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 1 arrival y: 1.4861272141504094 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 1 last sent axes x: -0.8523992870467165
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 1 last sent axes y: 0.03615956175171792
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 2 arrival tick: 1955 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 2 arrival x: 6.765981392549891 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 2 arrival y: 1.4971506653391153 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 2 last sent axes x: -0.5690508289823187
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 2 last sent axes y: 0.0066362067157364
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 3 arrival tick: 1975 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 3 arrival x: 5.817162494912098 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 3 arrival y: 1.4975443661265169 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 3 last sent axes x: -0.8064524037854703
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 3 last sent axes y: 0.003683450810224722
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 4 arrival tick: 1999 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 4 arrival x: 4.734091628770368 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 4 arrival y: 1.4975443661265169 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 4 last sent axes x: -0.59562563213193
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 4 last sent axes y: 0.0036834508102245303
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 5 arrival tick: 2035 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 5 arrival x: 3.56086328231368 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 5 arrival y: 1.4975443661265169 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 5 last sent axes x: -0.18519256126579312
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 waypoint 5 last sent axes y: 0.0036834508102248213
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 first observed zero velocity tick: 2042 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 quiet tick: 2048 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 quiet x: 3.56086328231368 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 quiet y: 1.4975443661265169 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 arrival to quiet sampled travel tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 170 attempt 0 arrival to quiet displacement tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #9: 0.06091280055715133
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #9: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #11: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 waypoint 0 arrival tick: 2097 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 waypoint 0 arrival x: 4.443146746880611 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 waypoint 0 arrival y: 1.4873081456540747 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 waypoint 0 last sent axes x: 0.14728775369483338
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 waypoint 0 last sent axes y: 0.032029907503140144
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 first observed zero velocity tick: 2105 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 quiet tick: 2118 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 quiet x: 4.450627061841241 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 quiet y: 1.488882948803681 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 arrival to quiet sampled travel tiles: 0.007644286550767028
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 171 attempt 0 arrival to quiet displacement tiles: 0.007644286550767028
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #10: 0.050609049089369224
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #10: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #12: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #13: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 0 arrival tick: 2369 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 0 arrival x: 5.245378529976566 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 0 arrival y: 1.448541903848069 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 0 last sent axes x: 0.5472865357438118
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 0 last sent axes y: 0.11025801036962939
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 1 arrival tick: 2389 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 1 arrival x: 6.181412126876629 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 1 arrival y: 1.489857629189477 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 1 last sent axes x: 0.7914064292175799
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 1 last sent axes y: 0.027612845285358508
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 2 arrival tick: 2414 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 2 arrival x: 7.285722686434681 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 2 arrival y: 1.4981251870705536 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 2 last sent axes x: 0.552912033340104
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 2 last sent axes y: 0.0028122193941694253
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 3 arrival tick: 2434 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 3 arrival x: 8.205407725804758 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 3 arrival y: 1.4981251870705536 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 3 last sent axes x: 0.7637388049936503
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 3 last sent axes y: 0.0028122193941696855
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 4 arrival tick: 2469 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 4 arrival x: 9.431391977773266 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 4 arrival y: 1.4981251870705536 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 4 last sent axes x: 0.1808647892456123
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 waypoint 4 last sent axes y: 0.002812219394169416
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 first observed zero velocity tick: 2476 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 quiet tick: 2482 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 quiet x: 9.431391977773266 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 quiet y: 1.4981251870705536 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 arrival to quiet sampled travel tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 172 attempt 0 arrival to quiet displacement tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #11: 0.0686336334269459
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #11: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #14: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #15: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: triangle attempts #2: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Refused Cross host acknowledgement #2: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 0 arrival tick: 2546 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 0 arrival x: 8.75309167240249 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 0 arrival y: 1.486268219588045 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 0 last sent axes x: -0.6482246297011787
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 0 last sent axes y: 0.03653628743581512
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 1 arrival tick: 2570 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 1 arrival x: 7.706261427805082 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 1 arrival y: 1.4972916829809322 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 1 last sent axes x: -0.5343921417076202
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 1 last sent axes y: 0.007015231434113323
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 2 arrival tick: 2589 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 2 arrival x: 6.8204346561515425 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 2 arrival y: 1.4976853837683337 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 2 last sent axes x: -0.7942346613926657
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 2 last sent axes y: 0.003471924347499245
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 3 arrival tick: 2614 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 3 arrival x: 5.7050803254428875 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 3 arrival y: 1.4976853837683337 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 3 last sent axes x: -0.5338015905265329
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 3 last sent axes y: 0.0034719243474993808
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 4 arrival tick: 2634 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 4 arrival x: 4.7850015852854115 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 4 arrival y: 1.4976853837683337 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 4 last sent axes x: -0.7174630078493746
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 4 last sent axes y: 0.003471924347499368
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 5 arrival tick: 2654 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 5 arrival x: 3.83382048292321 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 5 arrival y: 1.4976853837683337 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 5 last sent axes x: -0.8237622204478064
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 5 last sent axes y: 0.0034719243474994927
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 6 arrival tick: 2679 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 6 arrival x: 2.711379538041322 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 6 arrival y: 1.4976853837683337 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 6 last sent axes x: -0.5467937165108032
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 6 last sent axes y: 0.0034719243474991943
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 7 arrival tick: 2698 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 7 arrival x: 1.8235842624507728 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 7 arrival y: 1.4976853837683337 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 7 last sent axes x: -0.8013212755659234
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 7 last sent axes y: 0.0034719243474991817
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 8 arrival tick: 2718 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 8 arrival x: 1.5546926819133713 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 8 arrival y: 2.2966732924267372 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 8 last sent axes x: -0.14168469216139631
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 8 last sent axes y: 0.5276278566354841
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 9 arrival tick: 2738 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 9 arrival x: 1.511413992627468 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 9 arrival y: 3.2156927465341445 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 9 last sent axes x: -0.02715807328636703
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 9 last sent axes y: 0.716363452487216
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 10 arrival tick: 2772 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 10 arrival x: 1.501571656005148 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 10 arrival y: 4.415275796781312 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 10 last sent axes x: -0.0023574840077219515
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 waypoint 10 last sent axes y: 0.21685008435558822
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 first observed zero velocity tick: 2779 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 quiet tick: 2793 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 quiet x: 1.501571656005148 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 quiet y: 4.426299418828556 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 arrival to quiet sampled travel tiles: 0.01102362204724372
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 173 attempt 0 arrival to quiet displacement tiles: 0.01102362204724372
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #12: 0.07371733695411899
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #12: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #16: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 0 arrival tick: 2820 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 0 arrival x: 1.501571656005148 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 0 arrival y: 3.768819103867928 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 0 last sent axes x: -0.002357484007722185
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 0 last sent axes y: -0.7894491282428362
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 1 arrival tick: 2844 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 1 arrival x: 1.501571656005148 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 1 arrival y: 2.7188191038679297 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 1 last sent axes x: -0.0023574840077223175
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 1 last sent axes y: -0.5555908605263049
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 2 arrival tick: 2875 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 2 arrival x: 1.501571656005148 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 2 arrival y: 1.5983466629230494 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 2 last sent axes x: -0.002357484007722052
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 waypoint 2 last sent axes y: -0.23610267154992806
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 first observed zero velocity tick: 2882 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 quiet tick: 2888 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 quiet x: 1.501571656005148 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 quiet y: 1.5983466629230494 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 arrival to quiet sampled travel tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 174 attempt 0 arrival to quiet displacement tiles: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #13: 0.09835922026276141
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #13: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #17: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 0 arrival tick: 2915 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 0 arrival x: 2.1787370103358574 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 0 arrival y: 1.5318112298521835 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 0 last sent axes x: 0.9023669254410963
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 0 last sent axes y: -0.08905542745544057
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 1 arrival tick: 2939 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 1 arrival x: 3.2651420206764774 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 1 arrival y: 1.5050445171644937 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 1 last sent axes x: 0.5944129532372524
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 1 last sent axes y: -0.011110082833354452
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 2 arrival tick: 2963 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 2 arrival x: 4.281276003304797 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 2 arrival y: 1.5022886726735891 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 2 last sent axes x: 0.5524954438617007
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 2 last sent axes y: -0.0034330090103837927
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 3 arrival tick: 2983 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 3 arrival x: 5.19033112141503 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 3 arrival y: 1.5022886726735891 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 3 last sent axes x: 0.6954088296884776
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 3 last sent axes y: -0.0034330090103838916
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 4 arrival tick: 3018 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 4 arrival x: 6.430094900942583 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 4 arrival y: 1.5022886726735891 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 4 last sent axes x: 0.1857631603971471
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 waypoint 4 last sent axes y: -0.00343300901038365
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 first observed zero velocity tick: 3026 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 quiet tick: 3039 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 quiet x: 6.439543719840221 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 quiet y: 1.5022886726735891 — retried
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 arrival to quiet sampled travel tiles: 0.0094488188976376
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: waypoint trace walk 175 attempt 0 arrival to quiet displacement tiles: 0.0094488188976376
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk drift after release tiles #14: 0.06049958539828639
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: Settled walk corrections #14: 0
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #18: 1
+- 12 TR-042 raw/chopped/cooked/plated/burnt on station and in hand: cross attempts #19: 1
+- TV expands game: TV expands game presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- Start selected game: Start selected game presses: 1
+- Ready seat 1 with own Circle: seat 1 Circle presses: 1
+- Ready seat 2 with own Circle: seat 2 Circle presses: 1
+- Ready seat 3 with own Circle: seat 3 Circle presses: 1
+- Ready seat 4 with own Circle: seat 4 Circle presses: 1
+- Ready seat 5 with own Circle: seat 5 Circle presses: 1
+- Ready seat 6 with own Circle: seat 6 Circle presses: 1
+- Ready seat 7 with own Circle: seat 7 Circle presses: 1
+- Ready seat 8 with own Circle: seat 8 Circle presses: 1
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: newRoom load event ms (bound 15000): 67.8714579999214 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 waypoint 0 arrival tick: 56 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 waypoint 0 arrival x: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 waypoint 0 arrival y: 2.424015748031496 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 waypoint 0 last sent axes x: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 waypoint 0 last sent axes y: 0.18188976377952826
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 first observed zero velocity tick: 63 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 quiet tick: 76 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 quiet x: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 quiet y: 2.4330708661417324 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 arrival to quiet sampled travel tiles: 0.009055118110236293
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 176 attempt 0 arrival to quiet displacement tiles: 0.009055118110236293
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles: 0.0669291338582676
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 waypoint 0 arrival tick: 109 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 waypoint 0 arrival x: 1.5456692913385852 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 waypoint 0 last sent axes x: -0.15826771653543686
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 waypoint 0 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 first observed zero velocity tick: 116 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 quiet tick: 122 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 quiet x: 1.5456692913385852 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 quiet y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 arrival to quiet sampled travel tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 177 attempt 0 arrival to quiet displacement tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles #2: 0.045669291338585216
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections #2: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 0 arrival tick: 141 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 0 arrival x: 5.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 0 arrival y: 2.2153543307086614 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 0 last sent axes x: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 0 last sent axes y: 0.825
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 1 arrival tick: 160 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 1 arrival x: 4.738458454184369 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 1 arrival y: 2.4447267915442565 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 1 last sent axes x: -0.5702861064734062
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 1 last sent axes y: 0.13310666307731528
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 2 arrival tick: 180 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 2 arrival x: 3.833324498037047 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 2 arrival y: 2.4880207581595375 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 2 last sent axes x: -0.7982150935122642
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 2 last sent axes y: 0.02977988638273968
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 3 arrival tick: 214 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 3 arrival x: 2.58890411335452 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 3 arrival y: 2.4547623148684945 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 3 last sent axes x: -0.2323107242121286
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 waypoint 3 last sent axes y: 0.08886873350671776
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 first observed zero velocity tick: 221 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 quiet tick: 235 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 quiet x: 2.5770930897324726 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 quiet y: 2.459093023529912 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 arrival to quiet sampled travel tiles: 0.012579956935961029
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 178 attempt 0 arrival to quiet displacement tiles: 0.012579956935961029
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles #3: 0.08727385180237786
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections #3: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 0 arrival tick: 252 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 0 arrival x: 5.834645669291339 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 0 last sent axes x: -0.8250000000000023
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 0 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 1 arrival tick: 272 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 1 arrival x: 5.552080278526935 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 1 arrival y: 2.2787550666018603 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 1 last sent axes x: -0.1348133311762285
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 1 last sent axes y: 0.5734028331680758
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 2 arrival tick: 292 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 2 arrival x: 4.7445627601365175 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 2 arrival y: 2.462829482351819 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 2 last sent axes x: -0.6178283921732778
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 2 last sent axes y: 0.09414160324392419
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 3 arrival tick: 312 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 3 arrival x: 3.8086395176214762 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 3 arrival y: 2.452911854746871 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 3 last sent axes x: -0.6969694884926427
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 3 last sent axes y: 0.0399848738800485
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 4 arrival tick: 386 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 4 arrival x: 2.832704806856006 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 4 arrival y: 2.401981520722164 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 4 last sent axes x: -0.5097208150203373
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 4 last sent axes y: 0.1470287461816868
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 5 arrival tick: 417 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 5 arrival x: 2.521674524500285 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 5 arrival y: 1.5574626183357987 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 5 last sent axes x: -0.06794485761656759
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 waypoint 5 last sent axes y: -0.17359550230684684
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 first observed zero velocity tick: 424 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 quiet tick: 430 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 quiet x: 2.521674524500285 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 quiet y: 1.5574626183357987 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 arrival to quiet sampled travel tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 179 attempt 0 arrival to quiet displacement tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles #4: 0.06141447319906864
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections #4: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 0 arrival tick: 449 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 0 arrival x: 6.793307086614173 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 0 last sent axes x: -0.8250000000000023
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 0 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 1 arrival tick: 473 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 1 arrival x: 5.713779527559057 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 1 last sent axes x: -0.5562992125984261
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 1 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 2 arrival tick: 494 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 2 arrival x: 5.52928649195135 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 2 arrival y: 2.3100449758971635 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 2 last sent axes x: -0.0864494229663924
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 2 last sent axes y: 0.5624915912723653
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 3 arrival tick: 514 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 3 arrival x: 4.718021551355098 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 3 arrival y: 2.4749775674865595 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 3 last sent axes x: -0.6406150041979985
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 3 last sent axes y: 0.075919475541814
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 4 arrival tick: 533 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 4 arrival x: 3.8252234367726694 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 4 arrival y: 2.474451286875735 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 4 last sent axes x: -0.8043882671200514
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 4 last sent axes y: 0.012734488685484761
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 5 arrival tick: 558 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 5 arrival x: 2.814828011023978 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 5 arrival y: 2.4070944094357256 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 5 last sent axes x: -0.5589603758610729
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 5 last sent axes y: 0.1390424039219039
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 6 arrival tick: 618 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 6 arrival x: 1.7699477383130322 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 6 arrival y: 2.290530146482675 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 6 last sent axes x: -0.4224392139494632
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 6 last sent axes y: 0.31420658249516875
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 7 arrival tick: 790 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 7 arrival x: 1.5208878521351707 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 7 arrival y: 3.2645423311391975 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 7 last sent axes x: -0.05667701792502534
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 7 last sent axes y: 0.6496742423609884
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 8 arrival tick: 825 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 8 arrival x: 1.5008105762751958 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 8 arrival y: 4.442008403365806 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 8 last sent axes x: -0.0018064155938956265
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 waypoint 8 last sent axes y: 0.17379841857334044
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 first observed zero velocity tick: 832 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 quiet tick: 839 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 quiet x: 1.5008105762751958 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 quiet y: 4.442008403365806 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 arrival to quiet sampled travel tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 180 attempt 0 arrival to quiet displacement tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles #5: 0.05799726126362317
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections #5: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 0 arrival tick: 858 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 0 arrival x: 7.780708661417316 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 0 last sent axes x: -0.6749999999999909
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 0 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 1 arrival tick: 878 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 1 arrival x: 6.833070866141729 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 1 last sent axes x: -0.8202755905511748
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 1 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 2 arrival tick: 903 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 2 arrival x: 5.71496062992126 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 2 last sent axes x: -0.5545275590551176
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 2 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 3 arrival tick: 923 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 3 arrival x: 5.535149175204634 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 3 arrival y: 2.2623058898392463 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 3 last sent axes x: -0.0852040777675781
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 3 last sent axes y: 0.5691395904379802
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 4 arrival tick: 943 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 4 arrival x: 4.728033519544506 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 4 arrival y: 2.454982818647808 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 4 last sent axes x: -0.5457904367970755
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 4 last sent axes y: 0.10591159879994236
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 5 arrival tick: 963 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 5 arrival x: 3.8136140236815095 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 5 arrival y: 2.469018007994471 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 5 last sent axes x: -0.751927087767976
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 5 last sent axes y: 0.023846950358625392
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 6 arrival tick: 979 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 6 arrival x: 3.5803093756894104 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 6 arrival y: 3.173338525885787 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 6 last sent axes x: -0.22673518773409268
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 6 last sent axes y: 0.9068133802480534
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 7 arrival tick: 1004 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 7 arrival x: 3.509897952187888 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 7 arrival y: 4.288404083893567 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 7 last sent axes x: -0.02783905426608292
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 7 last sent axes y: 0.545937181246265
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 8 arrival tick: 1034 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 8 arrival x: 2.5510581930368197 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 8 arrival y: 4.464041779408462 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 8 last sent axes x: -0.13859516357097867
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 waypoint 8 last sent axes y: 0.09232315765896251
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 first observed zero velocity tick: 1041 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 quiet tick: 1048 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 quiet x: 2.5510581930368197 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 quiet y: 4.464041779408462 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 arrival to quiet sampled travel tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 181 attempt 0 arrival to quiet displacement tiles: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles #6: 0.06244944118480837
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections #6: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 0 arrival tick: 1066 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 0 arrival x: 8.834645669291334 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 0 last sent axes x: -0.8249999999999903
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 0 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 1 arrival tick: 1092 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 1 arrival x: 7.685826771653529 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 1 last sent axes x: -0.5562992125984022
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 1 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 2 arrival tick: 1112 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 2 arrival x: 6.770866141732273 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 2 last sent axes x: -0.6868110236220304
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 2 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 3 arrival tick: 1132 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 3 arrival x: 5.825984251968495 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 3 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 3 last sent axes x: -0.8049212598425077
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 3 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 4 arrival tick: 1151 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 4 arrival x: 5.563464244019283 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 4 arrival y: 2.2678669416829287 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 4 last sent axes x: -0.14480266524152066
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 4 last sent axes y: 0.533042107160647
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 5 arrival tick: 1172 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 5 arrival x: 4.719413960434383 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 5 arrival y: 2.4642395567611497 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 5 last sent axes x: -0.5677036178169308
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 5 last sent axes y: 0.09320759399213291
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 6 arrival tick: 1192 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 6 arrival x: 3.8081570748744413 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 6 arrival y: 2.4723731753758913 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 6 last sent axes x: -0.7693534823268858
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 6 last sent axes y: 0.01644236356112872
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 7 arrival tick: 1212 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 7 arrival x: 3.5508222570938663 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 7 arrival y: 3.2645313494737853 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 7 last sent axes x: -0.12938299194001343
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 7 last sent axes y: 0.6106832907499525
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 8 arrival tick: 1246 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 8 arrival x: 3.502026216791827 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 8 arrival y: 4.44072242668881 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 8 last sent axes x: -0.005401529912150887
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 waypoint 8 last sent axes y: 0.15033368280143206
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 first observed zero velocity tick: 1254 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 quiet tick: 1261 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 quiet x: 3.5016325160044253 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 quiet y: 4.44820274164944 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 arrival to quiet sampled travel tiles: 0.007490668342693351
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 182 attempt 0 arrival to quiet displacement tiles: 0.007490668342693351
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles #7: 0.051822978312128856
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections #7: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 0 arrival tick: 1278 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 0 arrival x: 9.84330708661417 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 0 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 0 last sent axes x: -0.8249999999999903
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 0 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 1 arrival tick: 1303 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 1 arrival x: 8.701181102362192 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 1 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 1 last sent axes x: -0.6242125984251743
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 1 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 2 arrival tick: 1322 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 2 arrival x: 7.803149606299191 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 2 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 2 last sent axes x: -0.780118110236188
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 2 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 3 arrival tick: 1347 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 3 arrival x: 6.7232283464566756 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 3 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 3 last sent axes x: -0.5356299212598133
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 3 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 4 arrival tick: 1366 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 4 arrival x: 5.834251968503922 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 4 arrival y: 1.5 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 4 last sent axes x: -0.7446850393700573
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 4 last sent axes y: 0
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 5 arrival tick: 1382 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 5 arrival x: 5.5939466914993945 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 5 arrival y: 2.183418626839055 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 5 last sent axes x: -0.23301248912408257
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 5 last sent axes y: 0.780663934052685
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 6 arrival tick: 1407 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 6 arrival x: 5.513331484523808 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 6 arrival y: 3.294533462773315 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 6 last sent axes x: -0.03594210867547791
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 6 last sent axes y: 0.5337903570211295
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 7 arrival tick: 1427 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 7 arrival x: 5.503882836484705 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 7 arrival y: 4.220102314920016 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 7 last sent axes x: -0.009367543507399169
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 7 last sent axes y: 0.7930725491801242
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 8 arrival tick: 1457 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 8 arrival x: 4.55291075056284 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 8 arrival y: 4.4625063949494965 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 8 last sent axes x: -0.14255510222221138
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 waypoint 8 last sent axes y: 0.09521678552851254
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 first observed zero velocity tick: 1464 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 quiet tick: 1471 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 quiet x: 4.545824136389612 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 quiet y: 4.467230804398316 — retried
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 arrival to quiet sampled travel tiles: 0.008517050257001436
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: waypoint trace walk 183 attempt 0 arrival to quiet displacement tiles: 0.008517050257001436
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk drift after release tiles #8: 0.05633534996993643
+- 13 TR-022 eight cooks push through narrowest corridor for 20 seconds: Settled walk corrections #8: 0
+- 4 D-480 labelled station with 1 cooks: labelled-station-1-cooks: seat 1 native canvas edge pixels: 2849 — retried
+- 4 D-480 labelled station with 1 cooks: rice-1-cooks: seat 1 native canvas edge pixels: 1822 — retried
+- 4 D-480 labelled station with 2 cooks: labelled-station-2-cooks: seat 1 native canvas edge pixels: 1256 — retried
+- 4 D-480 labelled station with 2 cooks: labelled-station-2-cooks: seat 2 native canvas edge pixels: 1570 — retried
+- 4 D-480 labelled station with 2 cooks: rice-2-cooks: seat 1 native canvas edge pixels: 652 — retried
+- 4 D-480 labelled station with 2 cooks: rice-2-cooks: seat 2 native canvas edge pixels: 1148 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 1 native canvas edge pixels: 390 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 2 native canvas edge pixels: 384 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 3 native canvas edge pixels: 351 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 4 native canvas edge pixels: 103 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 5 native canvas edge pixels: 390 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 6 native canvas edge pixels: 392 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 7 native canvas edge pixels: 392 — retried
+- 4 D-480 labelled station with 8 cooks: labelled-station-8-cooks: seat 8 native canvas edge pixels: 388 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 1 native canvas edge pixels: 252 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 2 native canvas edge pixels: 259 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 3 native canvas edge pixels: 56 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 4 native canvas edge pixels: 53 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 5 native canvas edge pixels: 294 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 6 native canvas edge pixels: 296 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 7 native canvas edge pixels: 299 — retried
+- 4 D-480 labelled station with 8 cooks: rice-8-cooks: seat 8 native canvas edge pixels: 254 — retried
+- 4 D-480 unlabelled counter with 1 cook: unlabelled-counter-1-cook: seat 1 native canvas edge pixels: 2062 — retried
+
+Soft check failures:
+None
+
+Independent step failures:
+None
+
+Room creation failure diagnostics (console, pairing requests and WebSockets, including timing):
+None
+
+Expected errors (count):
+None
+
+## Real server
+
+| Screenshot | What it shows | Looked at by |
+|---|---|---|
+| ![01-host-level-2-1920.jpg](01-host-level-2-1920.jpg) | | |
+| ![02-host-level-2-1280.jpg](02-host-level-2-1280.jpg) | | |
+| ![03-host-level-3-1920.jpg](03-host-level-3-1920.jpg) | | |
+| ![04-host-level-3-1280.jpg](04-host-level-3-1280.jpg) | | |
+| ![05-host-level-4-1920.jpg](05-host-level-4-1920.jpg) | | |
+| ![06-host-level-4-1280.jpg](06-host-level-4-1280.jpg) | | |
+| ![07-host-level-5-1920.jpg](07-host-level-5-1920.jpg) | | |
+| ![08-host-level-5-1280.jpg](08-host-level-5-1280.jpg) | | |
+| ![09-host-level-6-1920.jpg](09-host-level-6-1920.jpg) | | |
+| ![10-host-level-6-1280.jpg](10-host-level-6-1280.jpg) | | |
+| ![11-host-burnt-before-fire.jpg](11-host-burnt-before-fire.jpg) | | |
+| ![21-host-fire-drawn.jpg](21-host-fire-drawn.jpg) | | |
+| ![31-host-extinguished-station.jpg](31-host-extinguished-station.jpg) | | |
+| ![50-host-extinguished-through-next-spread.jpg](50-host-extinguished-through-next-spread.jpg) | | |
+| ![51-host-level-4-burnt-no-fire.jpg](51-host-level-4-burnt-no-fire.jpg) | | |
+| ![52-host-held-item-acceptance-glows.jpg](52-host-held-item-acceptance-glows.jpg) | | |
+| ![53-host-before-target-press.jpg](53-host-before-target-press.jpg) | | |
+| ![54-host-carrying-before-target-press.jpg](54-host-carrying-before-target-press.jpg) | | |
+| ![55-host-after-target-press.jpg](55-host-after-target-press.jpg) | | |
+| ![56-host-north-counter-depth.jpg](56-host-north-counter-depth.jpg) | | |
+| ![57-host-south-counter-depth.jpg](57-host-south-counter-depth.jpg) | | |
+| ![58-host-stocked-kopitiam-first-shift.jpg](58-host-stocked-kopitiam-first-shift.jpg) | | |
+| ![59-host-stocked-kopitiam-coffee-break.jpg](59-host-stocked-kopitiam-coffee-break.jpg) | | |
+| ![60-host-stocked-hawker-wok-line.jpg](60-host-stocked-hawker-wok-line.jpg) | | |
+| ![61-host-stocked-hawker-satay-supper.jpg](61-host-stocked-hawker-satay-supper.jpg) | | |
+| ![62-host-stocked-pasar-laksa-lane.jpg](62-host-stocked-pasar-laksa-lane.jpg) | | |
+| ![63-host-stocked-pasar-rojak-night.jpg](63-host-stocked-pasar-rojak-night.jpg) | | |
+| ![64-host-pasar-rojak-night-before-pickup-1920.jpg](64-host-pasar-rojak-night-before-pickup-1920.jpg) | | |
+| ![65-host-pasar-rojak-night-before-pickup-1280.jpg](65-host-pasar-rojak-night-before-pickup-1280.jpg) | | |
+| ![66-host-stocked-zi-char-toast-shift.jpg](66-host-stocked-zi-char-toast-shift.jpg) | | |
+| ![67-host-stocked-zi-char-full-house.jpg](67-host-stocked-zi-char-full-house.jpg) | | |
+| ![68-host-zero-stars-before-round.jpg](68-host-zero-stars-before-round.jpg) | | |
+| ![69-host-earned-stars-results.jpg](69-host-earned-stars-results.jpg) | | |
+| ![70-host-stars-level-select.jpg](70-host-stars-level-select.jpg) | | |
+| ![71-host-stars-after-host-reload.jpg](71-host-stars-after-host-reload.jpg) | | |
+| ![72-host-dirty-return-in-hand.jpg](72-host-dirty-return-in-hand.jpg) | | |
+| ![73-host-dirty-plate-refused-at-plating.jpg](73-host-dirty-plate-refused-at-plating.jpg) | | |
+| ![74-host-washed-plate-reused.jpg](74-host-washed-plate-reused.jpg) | | |
+| ![75-host-caught-raw.jpg](75-host-caught-raw.jpg) | | |
+| ![89-host-caught-chopped.jpg](89-host-caught-chopped.jpg) | | |
+| ![103-host-uncaught-item-landed.jpg](103-host-uncaught-item-landed.jpg) | | |
+| ![104-host-landed-item-picked-up.jpg](104-host-landed-item-picked-up.jpg) | | |
+| ![105-host-handoff-on-counter.jpg](105-host-handoff-on-counter.jpg) | | |
+| ![106-host-handoff-in-second-hand.jpg](106-host-handoff-in-second-hand.jpg) | | |
+| ![107-host-service-base-plus-tip.jpg](107-host-service-base-plus-tip.jpg) | | |
+| ![108-host-expired-order-loss.jpg](108-host-expired-order-loss.jpg) | | |
+| ![109-host-wrong-dish-refused.jpg](109-host-wrong-dish-refused.jpg) | | |
+| ![110-host-rice-raw-in-hand.jpg](110-host-rice-raw-in-hand.jpg) | | |
+| ![111-host-rice-raw-on-station.jpg](111-host-rice-raw-on-station.jpg) | | |
+| ![112-host-rice-processed-on-station.jpg](112-host-rice-processed-on-station.jpg) | | |
+| ![113-host-rice-processed-in-hand.jpg](113-host-rice-processed-in-hand.jpg) | | |
+| ![114-host-chicken-raw-in-hand.jpg](114-host-chicken-raw-in-hand.jpg) | | |
+| ![115-host-chicken-raw-on-station.jpg](115-host-chicken-raw-on-station.jpg) | | |
+| ![116-host-chicken-processed-on-station.jpg](116-host-chicken-processed-on-station.jpg) | | |
+| ![117-host-chicken-processed-in-hand.jpg](117-host-chicken-processed-in-hand.jpg) | | |
+| ![118-host-cucumber-processed-on-station.jpg](118-host-cucumber-processed-on-station.jpg) | | |
+| ![119-host-cucumber-processed-in-hand.jpg](119-host-cucumber-processed-in-hand.jpg) | | |
+| ![120-host-plated-on-station.jpg](120-host-plated-on-station.jpg) | | |
+| ![121-host-plated-in-hand.jpg](121-host-plated-in-hand.jpg) | | |
+| ![122-host-burnt-on-station.jpg](122-host-burnt-on-station.jpg) | | |
+| ![123-host-burnt-in-hand.jpg](123-host-burnt-in-hand.jpg) | | |
+| ![124-host-corridor-eight-cooks-ready.jpg](124-host-corridor-eight-cooks-ready.jpg) | | |
+| ![138-host-corridor-final.jpg](138-host-corridor-final.jpg) | | |
+| ![139-host-labelled-station-1-cooks.jpg](139-host-labelled-station-1-cooks.jpg) | | |
+| ![140-host-labelled-station-2-cooks.jpg](140-host-labelled-station-2-cooks.jpg) | | |
+| ![141-host-labelled-station-8-cooks.jpg](141-host-labelled-station-8-cooks.jpg) | | |
+| ![142-host-unlabelled-counter-1-cook.jpg](142-host-unlabelled-counter-1-cook.jpg) | | |
+
+## Strips
+
+| Screenshot | What it shows | Looked at by |
+|---|---|---|
+| ![20-strip-fire-start.jpg](20-strip-fire-start.jpg) | | |
+| ![30-strip-fire-spread.jpg](30-strip-fire-spread.jpg) | | |
+| ![40-strip-extinguisher-puts-fire-out.jpg](40-strip-extinguisher-puts-fire-out.jpg) | | |
+| ![49-strip-extinguisher-through-next-spread.jpg](49-strip-extinguisher-through-next-spread.jpg) | | |
+| ![88-strip-TR-009-raw-visual-strip-separate-throw-arc-assertions-use-an-unscreenshotted-throw.jpg](88-strip-TR-009-raw-visual-strip-separate-throw-arc-assertions-use-an-unscreenshotted-throw.jpg) | | |
+| ![102-strip-TR-009-chopped-visual-strip-separate-throw-arc-assertions-use-an-unscreenshotted-throw.jpg](102-strip-TR-009-chopped-visual-strip-separate-throw-arc-assertions-use-an-unscreenshotted-throw.jpg) | | |
+| ![137-strip-eight-cooks-narrowest-corridor-20s.jpg](137-strip-eight-cooks-narrowest-corridor-20s.jpg) | | |
+
+| Acceptance statement | Pass / fail | Evidence |
+|---|---|---|
+| | | |

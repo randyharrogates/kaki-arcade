@@ -1,0 +1,24 @@
+{
+  "ignitionBracket": {
+    "lastNoFireTick": 1628,
+    "firstOriginFireTick": 1630
+  },
+  "putOutTick": 3043,
+  "lastOriginBurningTick": 3034,
+  "extinguishedStillTick": 3043,
+  "putOutStripTicks": [
+    3043,
+    3049,
+    3055,
+    3060,
+    3067,
+    3067,
+    3067,
+    3067
+  ],
+  "ignitionMin": 1629,
+  "ignitionMax": 1630,
+  "k": 4,
+  "nextEventTick": 3069,
+  "reset": false
+}

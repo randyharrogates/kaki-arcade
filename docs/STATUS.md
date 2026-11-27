@@ -6,6 +6,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 Wok Kaki’s mounted renderer passed all 12 kitchen layouts at 720p and 1080p. The first shift uses 19% more screen area and the tutorial uses 28% more. [Rendered stages](../uat/evidence/T-73-kitchen-space/stages-1920.jpg)
 
+The eight-controller Wok Kaki co-op run completed 331 steps. Its 74 stills and strips cover all eight stocked kitchens, fire and extinguishing, plate washing and reuse, and a 367-point shift whose earned star remained visible after host reload. [Paired co-op run](../uat/evidence/T-19-wok-coverage/ring-final-1127/REPORT.md)
+
 **Last updated:** 2026-11-27 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
