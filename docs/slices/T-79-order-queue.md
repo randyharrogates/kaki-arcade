@@ -12,6 +12,6 @@ The browser fixture mounted eight co-op shifts, three team arenas and the guided
 
 Review: clean. The independent review checked overflow displacement, full-size headings, each ticket’s station route and the queued coffee instructions.
 
-## Requests
+## Integrated verification
 
-Verify the integrated renderer through the T-07 host scenario and retain the shared-screen readability check for the physical TV.
+The integrated renderer passed its T-07 scenario. All 44 captures were reviewed. At both host resolutions each team showed Kaya toast set, Kopi / teh and Char kway teow together. The fixed cap-marker samples measured 3.623:1 for seat one and 3.358:1 for seat five. Physical TV readability remains open. [Team queues at 720p](../../uat/evidence/T-07-tv-renderer/compact-queue-1127/107-host-versus-cards-showcase-1280.jpg) · [Run report](../../uat/evidence/T-07-tv-renderer/compact-queue-1127/REPORT.md)

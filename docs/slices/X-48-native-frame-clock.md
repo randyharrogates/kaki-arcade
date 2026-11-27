@@ -15,3 +15,7 @@ Review: clean.
 ## Requests
 
 Repeat both production eight-controller benchmarks on the 60 Hz displays. Keep the 16.7 ms p95 and 50 ms maximum budgets. Treat the earlier collected intervals as synthetic-clock diagnostics.
+
+## Production results
+
+On both games Chrome reported a 0.1 ms clock tick and macOS reported 60 Hz at each endpoint. The eight-player Wok Kaki round sampled 12,674 frames, with p95 17.4 ms and maximum 33.4 ms. Ali Bomb sampled 13,118 frames, with p95 17.4 ms and maximum 33.3 ms. Neither recorded a browser long task. Both missed the 16.7 ms p95 budget. These runs establish the frame interval distribution. They do not establish the cause. [Wok Kaki report](../../uat/evidence/tabao-rush-console/native-clock-1127/PERF.md) · [Ali Bomb report](../../uat/evidence/peek-poker-console/native-clock-1127/PERF.md)
