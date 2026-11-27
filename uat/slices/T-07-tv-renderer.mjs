@@ -134,17 +134,15 @@ export default async function tabaoScreen(h){
           const c=rgb.map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
           return (c[0]??0)*0.2126+(c[1]??0)*0.7152+(c[2]??0)*0.0722;
         };
-        // Fixed 1280-px windows for the FULL_KITCHEN north fixture after T-31.
-        // Cook x=1560: (1560 × 0.9466127 + 51.2518) × 2/3 = 1018.645.
-        // kitchenFit y=-75.5928; marker/cap rows come from the live render at this fit,
-        // verified offline on north-seat-1-1280-lossless.png in rounds 3/5.
-        // Fixed windows fail loudly if the fixture fit changes again.
+        // D-473 lossless fixture windows at 1280 px. In the expanded kitchen the
+        // cook centre projects to x=1033. The marker lower stroke crosses row 89,
+        // and the unoccluded central cap stripe spans rows 143–147.
         let edge=Infinity,cap=Infinity;
         let capRgb=[0,0,0];
-        for(let y=81;y<=144;y++)for(let x=(y<=83?1017:1012);x<=(y<=83?1021:1016);x++){
-          if(y>83&&y<140)continue;
+        for(let y=88;y<=147;y++)for(let x=1031;x<=1035;x++){
+          if(y>90&&y<143)continue;
           const i=(y*canvas.width+x)*4,l=luminance([data[i]??0,data[i+1]??0,data[i+2]??0]);
-          if(y<=83)edge=Math.min(edge,l);else if(y>=140&&l<cap){cap=l;capRgb=[data[i]??0,data[i+1]??0,data[i+2]??0];}
+          if(y<=90)edge=Math.min(edge,l);else if(y>=143&&l<cap){cap=l;capRgb=[data[i]??0,data[i+1]??0,data[i+2]??0];}
         }
         bitmap.close();return {ratio:(cap+0.05)/(edge+0.05),capRgb};
       },png);
