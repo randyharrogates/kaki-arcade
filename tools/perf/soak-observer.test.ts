@@ -12,7 +12,7 @@ function observer() {
     __soak: SoakBrowserState;
     __kakiSoakControlReceipt: (receipt: {seat:number; control:string; seq:number; held:boolean; at:number}) => void;
     __kakiSoakTapReceipt: (receipt: { connectionId: string; seat: number; control: string; value: string; reason: string; at: number }) => void;
-    __kakiSoak: (event: { kind: 'step'; inputs: { frames: Map<string, { held: number; axes: number[] }>; actions: { player: string; control: string; value: string }[] } }) => void;
+    __kakiSoak: (event: { kind: 'step'; inputs: { frames: Map<string, { held: number; pressed?: number; axes: number[] }>; actions: { player: string; control: string; value: string }[] } }) => void;
   };
   runInNewContext(`(() => {${body}\n})()`, { window, performance: { timeOrigin: 1000, now: () => 100 } });
   const arm: SoakArm = { player: 'seat-1', control: 'answer', value: '0', continuous: false,
@@ -74,4 +74,19 @@ it('matches calibrated release receipts to the held arm, control, seat and newer
   window.__soak.arm = nextArm;
   window.__kakiSoakControlReceipt({ ...receipt, held: false, seq: 12, at: 1160 });
   expect(nextArm.hostReleaseReceiptMs).toBeUndefined();
+});
+
+
+it('matches a recovered button edge even when another button is still held', () => {
+  const { window, arm } = observer();
+  arm.continuous = true;
+  arm.buttonMask = 16;
+  const step = (pressed: number) => window.__kakiSoak({ kind: 'step', inputs: {
+    frames: new Map([['seat-1', { held: 32, pressed, axes: [0, 0] }]]), actions: [],
+  } });
+  step(32);
+  expect(arm.appliedMs).toBeNull();
+  step(16);
+  expect(arm.appliedMs).toBe(1200);
+  expect(arm.hostReleaseEvidenceMs).toBe(1200);
 });

@@ -177,7 +177,7 @@ const scenario = {
         const arm = state.arm;
         if (arm && !arm.continuous && arm.player === `seat-${String(receipt.seat)}` && arm.control === receipt.control && arm.value === receipt.value && arm.pressedMs !== null && receipt.at + state.offsetMs >= arm.pressedMs && !arm.refusal) arm.refusal = { ...receipt, at: receipt.at + state.offsetMs };
       });
-      Reflect.set(window, '__kakiSoak', /** @param {{kind:'step', inputs:{frames:ReadonlyMap<string,{held:number,axes:readonly number[]}>,actions:readonly {player:string,control:string,value?:string|number}[]}} | {kind:'layout'|'view',seat:number,revision:number|null} | {kind:'complete',gameId:string} | {kind:'error',message:string} | {kind:'connection',connected:boolean}} event */ event => {
+      Reflect.set(window, '__kakiSoak', /** @param {import('../../apps/web/src/session-adapter.ts').SoakEvent} event */ event => {
         const now = performance.timeOrigin + performance.now() + state.offsetMs;
         if (event.kind === 'error') {
           /** @type {unknown} */ const binding = Reflect.get(window, '__soakSessionError');
