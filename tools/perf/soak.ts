@@ -219,6 +219,7 @@ export function assessSoak(result: SoakResult): Assessment {
 
 /** Harness-injected browser state, never imported by the application. */
 export interface SoakArm {
+  buttonMask?: number;
   player: string; control: string; value: string | number; continuous: boolean;
   hostReleaseEvidenceMs?: number;
   hostReleaseReceiptMs?: number;

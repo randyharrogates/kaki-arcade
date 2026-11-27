@@ -2,6 +2,7 @@ import { installLiveSoak, sampleAgreement, saveLiveReplay } from './soak-live.mj
 import { openSync, writeSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { FACE_SHAPE, PAD_BUTTON_BIT } from '../../packages/platform/src/game/layout.js';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
@@ -193,8 +194,10 @@ const scenario = {
         if (event.kind === 'connection' && !event.connected) state.disconnected = true;
         if (event.kind !== 'step' || !state.arm) return;
         const arm = state.arm, frame = event.inputs.frames.get(arm.player);
-        const held = !!frame && (frame.held !== 0 || frame.axes.some(axis => axis !== 0));
-        if (arm.pressedMs !== null && arm.appliedMs === null && (arm.continuous ? held : event.inputs.actions.some(a => a.player === arm.player && a.control === arm.control && a.value === arm.value))) arm.appliedMs = now;
+        const held = !!frame && (arm.buttonMask ? (frame.held & arm.buttonMask) !== 0 : frame.held !== 0 || frame.axes.some(axis => axis !== 0));
+        // A recovered press and release can reach the same simulation step.
+        const pressed = !!frame && !!arm.buttonMask && (frame.pressed & arm.buttonMask) !== 0;
+        if (arm.pressedMs !== null && arm.appliedMs === null && (arm.continuous ? held || pressed : event.inputs.actions.some(a => a.player === arm.player && a.control === arm.control && a.value === arm.value))) arm.appliedMs = now;
         // A neutral frame is host evidence independently of the later driver release marker.
         if (arm.continuous && arm.appliedMs !== null && frame && !held) arm.hostReleaseEvidenceMs = now;
         if (arm.releasedMs !== null && arm.clearedMs === null && frame && !held) arm.clearedMs = now;
@@ -464,7 +467,9 @@ const scenario = {
         const detail = await bounded('describe gameplay target', () => target.evaluate(node => ({ control: node.closest('[data-part]')?.getAttribute('data-part') ?? '', kind: node.closest('[data-kind]')?.getAttribute('data-kind'), id: node.getAttribute('data-control') ?? '', question: [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button')].map(button => button.textContent).join('|') })));
         targetProbe = false;
         // Game buttons send continuous frames; options and grid send discrete actions.
-        const arm = { player: `seat-${String(i + 1)}`, control: detail.control, value: detail.kind === 'grid' ? Number(detail.id.split(':').at(-1)) : detail.id.slice(detail.control.length + 1), continuous: moving || detail.kind === 'button' || detail.kind === 'dpad', pressedMs: null, appliedMs: null, releasedMs: null, clearedMs: null };
+        const face = detail.kind === 'button' ? Object.entries(FACE_SHAPE).find(([, shape]) => shape === detail.id)?.[0] : undefined;
+        const buttonMask = face ? 1 << PAD_BUTTON_BIT[/** @type {keyof typeof FACE_SHAPE} */ (face)] : 0;
+        const arm = { buttonMask, player: `seat-${String(i + 1)}`, control: detail.control, value: detail.kind === 'grid' ? Number(detail.id.split(':').at(-1)) : detail.id.slice(detail.control.length + 1), continuous: moving || detail.kind === 'button' || detail.kind === 'dpad', pressedMs: null, appliedMs: null, releasedMs: null, clearedMs: null };
         const offset = await calibrate(phone, `phone-${String(i + 1)}`);
         await bounded('arm host input', () => h.host.evaluate(arm => { const state = window.__soak; state.arm = arm; }, arm));
         // Trusted input timestamps are copied back without putting timing in the protocol.
@@ -665,7 +670,12 @@ const scenario = {
         while (performance.now() - gameStart < 900000) {
           completed = await bounded('read game completion', () => h.host.evaluate(game => window.__soak.completed.includes(game), game));
           if (completed) break;
-          for (const [i, phone] of h.phones.entries()) {
+          // Give seats with fewer observed inputs first access to each new question.
+          // One host observation is armed at a time, so presses stay sequential.
+          const seats = Array.from(h.phones.entries()).sort(([a], [b]) =>
+            ((result.inputs[a]?.length ?? 0) - (counts[a] ?? 0)) -
+            ((result.inputs[b]?.length ?? 0) - (counts[b] ?? 0)));
+          for (const [i, phone] of seats) {
             if (!await inPlay()) break;
             await input(phone, i);
           }
@@ -682,7 +692,7 @@ const scenario = {
         if (enabledPhones.size !== 8) throw Error(`Game ${game}: no controller for whole play phase on phones ${h.phones.map((_, i) => enabledPhones.has(i) ? null : i + 1).filter(i => i !== null).join(', ')}`);
         if (result.inputs.some((samples, i) => samples.length === counts[i])) throw Error(`Game ${game} completed without inputs from every phone`);
         cycled.add(game); Object.assign(result, { cycleCompletedGames: [...cycled] });
-        if (game === 'peek-poker' && !liveChecks.replay) await bounded('save completed replay', () => saveLiveReplay(h.host, h.evidence)).then(replay => { liveChecks.replay = replay; }).catch((/** @type {unknown} */ e) => { diagnosticNotes.push(`PLAT-032: ${String(e)}`); });
+        if (game === 'peek-poker' && !liveChecks.replay) await bounded('save completed replay', () => saveLiveReplay(h.host, h.evidence), 30000).then(replay => { liveChecks.replay = replay; }).catch((/** @type {unknown} */ e) => { diagnosticNotes.push(`PLAT-032: ${String(e)}`); });
         if (warmed) result.completedGames.push(game);
         step = `${game}: results`;
         if (!await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible()) await keyPress('Enter');
@@ -714,7 +724,7 @@ const scenario = {
       for (const [i, phone] of h.phones.entries()) await h.shot(`soak-failed-phone-${String(i + 1)}`, phone, undefined, false).catch(() => undefined);
     }
     finally {
-      if (!liveChecks.replay) await bounded('save replay', () => saveLiveReplay(h.host, h.evidence)).then(replay => { liveChecks.replay = replay; }).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`PLAT-032: ${String(error)}`); });
+      if (!liveChecks.replay) await bounded('save replay', () => saveLiveReplay(h.host, h.evidence), 30000).then(replay => { liveChecks.replay = replay; }).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`PLAT-032: ${String(error)}`); });
       clearInterval(progress);
       clearInterval(heapTimer);
       await heapPending.catch((/** @type {unknown} */ error) => { result.crashes.push(`Pending heap: ${String(error)}`); });

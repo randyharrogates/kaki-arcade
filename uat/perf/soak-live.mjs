@@ -111,8 +111,13 @@ export async function sampleAgreement(/** @type {Page} */ host, /** @type {Page[
 }
 
 export async function saveLiveReplay(/** @type {Page} */ host, /** @type {string} */ evidence) {
-  const recording = await host.evaluate(() => { const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLive')); return /** @type {Live} */ (raw).recording; });
-  await writeFile(join(evidence, 'PLAT-032-inputs.json.gz'), gzipSync(JSON.stringify(recording)));
+  // Transfer the already JSON-safe recording as one string across the browser boundary.
+  const json = await host.evaluate(() => {
+    const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLive'));
+    return JSON.stringify(/** @type {Live} */ (raw).recording);
+  });
+  const recording = /** @type {LiveRecording|null} */ (JSON.parse(json));
+  await writeFile(join(evidence, 'PLAT-032-inputs.json.gz'), gzipSync(json));
   if (!recording?.finalHash) throw Error('PLAT-032 missing completed live round');
   return { file: 'PLAT-032-inputs.json.gz', seed: recording.seed, steps: recording.inputs.length, hostHash: recording.finalHash, nodeHash: replayLive(peekPoker, recording) };
 }
