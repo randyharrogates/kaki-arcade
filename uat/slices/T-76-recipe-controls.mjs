@@ -28,15 +28,11 @@ export default async function recipeControls(h) {
           }
           return original(array);
         };
-        Reflect.set(window, '__restoreRecipeSeed', () => { crypto.getRandomValues = original; });
+        window.addEventListener('uat-restore-recipe-seed', () => { crypto.getRandomValues = original; }, { once: true });
       }, coffee ? 18 : 67);
       try { await start(h, phones, coffee ? 1 : 5); }
       finally {
-        await h.host.evaluate(() => {
-          const restore = /** @type {() => void} */ (Reflect.get(window, '__restoreRecipeSeed'));
-          restore();
-          Reflect.deleteProperty(window, '__restoreRecipeSeed');
-        });
+        await h.host.evaluate(() => window.dispatchEvent(new Event('uat-restore-recipe-seed')));
       }
       const opening = await view(h.host);
       assert.equal(opening.kitchens[0]?.orders[0]?.dish, dish, 'Seeded customer orders the target recipe');
