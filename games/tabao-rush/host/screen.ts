@@ -1,4 +1,6 @@
 import { potFoodInset } from './occupied-acceptance';
+import { stationWork, workBeat, workWave } from './station-work';
+import type { Work } from './station-work';
 import { cookFrame } from './cook-motion';
 import { tabaoRush } from '../src/rules/game';
 import { observeSprite, resetAnnotations, lazyCrossInputs } from './uat-observer';
@@ -24,9 +26,9 @@ import { createStationHints, stationName } from './station-hints';
 import { PLAQUE_Y, MARKER_OUTER_RADIUS, createPanels } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
-import { Application, Container, Sprite, Texture } from 'pixi.js';
+import { Application, Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
-import { ON_COLOUR } from '../../../packages/ui/src/colour';
+import { ON_COLOUR, TIMBER_WORK_RING, TEAM_THEMES } from '../../../packages/ui/src/colour';
 import { fontStack } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
 import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, transportTick, lerp, TILE, DEPTH, projectX, projectY as coopProjectY } from './model';
@@ -36,6 +38,8 @@ import type { Packed, Animation } from './assets';
 const depthOrder=(a:Container,b:Container)=>a.zIndex-b.zIndex;
 // reduced-motion: prepared easing table only; draw uses motion.matches to settle kitchen movement immediately.
 const kitchenMoveCurve = Array.from({ length: duration.slow + 1 }, (_, i) => bezierAt(bezier.inOut, i / duration.slow));
+const coffeeTint=Number.parseInt(TIMBER_WORK_RING.face.slice(1),16);
+const waterTint=Number.parseInt(TEAM_THEMES.blue.colour.slice(1),16);
 const NEUTRAL_TINT=Number.parseInt(ON_COLOUR.slice(1),16);
 /** PERF-024: atlas frame textures share one source; count its physical RGBA pixels once. */
 export function uploadedTextureBytes(textures: readonly Texture[]): number {
@@ -100,6 +104,18 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const headFrames=Array.from({length:8},()=>({name:'',frames:Array<Packed|undefined>(8),masks:Array<Packed|undefined>(8)}));
   const fireAnimation=assets.animations.get('tabao-rush-effects:fire');
   const fireFrames=fireAnimation?.frames?.map(id=>assets.frames.get(id)) ?? [];
+  const workAtTile=new Int32Array(Math.max(selectedLevel.tiles.length,TUTORIAL_LEVEL.tiles.length,(initial.view as View).level.tiles.length));
+  const stationJobs:(Work|undefined)[]=Array.from({length:stationCapacity});
+  const turnedAt=new Float64Array(stationCapacity).fill(-1000);
+  const steamFrames=assets.animations.get('tabao-rush-effects:steam')?.frames?.map(id=>assets.frames.get(id));
+  const waterFrames=assets.animations.get('tabao-rush-effects:spray')?.frames?.map(id=>assets.frames.get(id));
+  // The top 19 source pixels are the whisk. The lower half is the icon's
+  // printed bowl; the real worktop already supplies the dish and ingredients.
+  const mixIcon=assets.frames.get('step-mix');
+  const whiskRect=mixIcon?.texture.frame;
+  const whisk=mixIcon&&whiskRect?{...mixIcon,texture:new Texture({source:mixIcon.texture.source,
+    frame:new Rectangle(whiskRect.x,whiskRect.y,whiskRect.width,Math.min(19/(mixIcon.divisor??1),whiskRect.height))})}:undefined;
+  const blade=assets.frames.get('step-spread');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let heads=initial.heads;
   let view = initial.view as View, previous = view, publishedAt = performance.now(), frame = 0, destroyed = false;
@@ -129,7 +145,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const n = pool.take(); if(!n)return; const f = packed.frame, a = (anchor===undefined?undefined:f.anchors[anchor]) ?? f.anchor;
     setDepth(n,y*10+pool.used/10000);if(!n.sprite.parent)stage.addChild(n.sprite); n.sprite.texture = packed.texture; n.sprite.visible = true; n.sprite.alpha=1;
     // bakedOutline pixels already contain ink; item sprites receive no extra outline.
-    n.baseScale=scale*(packed.divisor??assets.divisor);n.sprite.pivot.set(0,0);n.sprite.scale.set(n.baseScale);n.sprite.tint=tint ?? NEUTRAL_TINT;
+    n.baseScale=scale*(packed.divisor??assets.divisor);n.sprite.pivot.set(0,0);n.sprite.rotation=0;n.sprite.scale.set(n.baseScale);n.sprite.tint=tint ?? NEUTRAL_TINT;
     // ART-PIPELINE §10: full-resolution source anchors (including nested anchors) at both details; scale before translation.
     n.x=x+(f.trim[0]-a[0])*scale;n.y=y+(f.trim[1]-a[1])*scale;
     const index=pool.used-1,slot=index*2,same=vm.ids[index]===identity;vm.ids[index]=identity; const oldX=vm.positions[slot],oldY=vm.positions[slot+1];n.oldX=same&&oldX!==undefined&&Number.isFinite(oldX)?oldX:n.x;n.oldY=same&&oldY!==undefined&&Number.isFinite(oldY)?oldY:n.y;vm.positions[slot]=n.x;vm.positions[slot+1]=n.y;n.controlled=controlled;
@@ -347,7 +363,56 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const model=itemModels(item);
     const fit=counter||held?Math.min(itemBox.width/Math.max(1,model.right-model.left),(held?itemBox.heldHeight:itemBox.height)/Math.max(1,model.bottom-model.top)):flightFit;
     if(counter&&!stationAnchor){x-=(model.left+model.right)*fit/2;y-=(model.top+model.bottom)*fit/2;}
-    for(let i=0;i<model.used;i++){const draw=model.draws[i];if(draw){const node=place(draw.packed,x+draw.x*fit,y+draw.y*fit,undefined,draw.scale*fit,undefined,controlled,item.id*(ITEM_DRAW_CAP+1)+i+1);if(node)setDepth(node,y*10+i/10000);}}
+    const stationIndex=counter&&!motion.matches&&item.place.kind==='counter'?workAtTile[item.place.tile]:undefined;
+    const job=stationIndex===undefined?undefined:stationJobs[stationIndex];
+    const beat=workBeat(view.tick);
+    for(let i=0;i<model.used;i++){
+      const draw=model.draws[i];if(!draw)continue;
+      let dx=0,dy=0;
+      if(job==='mix'&&i>0){dx=5*workWave(beat,2*i);dy=3*workWave(beat,2*i+2);}
+      if(job==='wash'){dx=7*workWave(beat);dy=2*workWave(beat,2);}
+      if(job==='stir'){dx=6*workWave(beat);dy=-7*Math.max(0,workWave(beat,2));}
+      if(job==='turn'&&stationIndex!==undefined)dy=-14*Math.sin(Math.PI*(view.tick-(turnedAt[stationIndex] ?? view.tick))/24);
+      const node=place(draw.packed,x+draw.x*fit+dx,y+draw.y*fit+dy,undefined,draw.scale*fit,undefined,controlled,item.id*(ITEM_DRAW_CAP+1)+i+1);
+      if(node)setDepth(node,y*10+i/10000);
+    }
+  }
+  /** Reuse the reserved station effect slot. Ready, paused manual work and
+   * reduced motion retain the existing stationary glyph and progress segments. */
+  function showWork(job:Work,tile:number){
+    const beat=workBeat(view.tick),wave=workWave(beat);
+    const row=Math.floor(tile/view.level.width);
+    let x=worldX(tile%view.level.width+0.5)+space[13];
+    let y=worldY(row+0.5)-space[34];
+    let angle=0,scale:number,tint:number|undefined;
+    let frame:Packed|undefined;
+    if(job==='spread'||job==='mix'){
+      frame=job==='spread'?blade:whisk;scale=1.25;
+      x+=job==='spread'?10*wave:10*workWave(beat,2);
+      y+=job==='spread'?-6:-7+5*wave;
+      angle=job==='spread'?-0.25+0.25*wave:0.5*wave;
+    }else if(job==='wash'||job==='brew'){
+      frame=waterFrames?.[Math.floor(beat/2)];
+      x+=job==='wash'?-27+6*wave:-10;
+      y+=job==='wash'?-30-5*workWave(beat,2):-62+beat*3;
+      tint=job==='wash'?waterTint:coffeeTint;
+      angle=job==='wash'?0.75:1.72;
+      scale=job==='wash'?0.74:0.68;
+    }else{
+      frame=steamFrames?.[Math.floor(beat/2)];
+      x+=22+5*wave-(job==='simmer'?potFoodInset:0);
+      y-=10+beat*2;
+      scale=job==='sizzle'||job==='turn'?1.05:1.27;
+    }
+    const node=place(frame,x,y,undefined,scale,tint,false,-20000-tile);
+    if(!node)return;
+    if(angle){
+      const dx=node.x-x,dy=node.y-y;
+      node.x=x+dx*Math.cos(angle)-dy*Math.sin(angle);
+      node.y=y+dx*Math.sin(angle)+dy*Math.cos(angle);
+      node.sprite.rotation=angle;
+    }
+    setDepth(node,counterDepth(row,view.level.height)+(view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0)*10+0.9);
   }
   let publishedCards=-1,publishedOverflow=-1;
   let boundsReady = false;
@@ -422,6 +487,16 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       sprite.visible=!!packed;
       if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width))*10;}
     }
+    workAtTile.fill(-1);
+    for(let i=0;i<view.stations.length;i++){
+      const station=view.stations[i];if(!station)continue;
+      const old=previous.stations[i];
+      if(view.level.id!==previous.level.id||!station.turned||old?.tile!==station.tile||old.contents?.id!==station.contents?.id||view.tick<previous.tick)turnedAt[i]=-1000;
+      else if(!old.turned)turnedAt[i]=view.tick;
+      const job=stationWork(station,view.tick-(turnedAt[i] ?? -1000)<25);
+      stationJobs[i]=job;
+      if(job)workAtTile[station.tile]=i;
+    }
     drawItems();drawSabo();
     for(let i=0;i<view.cooks.length;i++){
       const cook=view.cooks[i];if(!cook || poseActions[i]!=='carry-walk')continue;
@@ -429,7 +504,12 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if(node)setDepth(node,worldY(cook.y)*10+0.5);
     }
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){
-      const s=view.stations[stationIndex];if(!s?.fire)continue;
+      const s=view.stations[stationIndex];if(!s)continue;
+      if(!s.fire){
+        const job=stationJobs[stationIndex];
+        if(!motion.matches&&job&&job!=='chop')showWork(job,s.tile);
+        continue;
+      }
       const frame=stationFrames.get(s.type)?.frame,root=frame?.anchors.root,anchor=frame?.anchors.fire;
       const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width+0.5)+(anchor?.[0] ?? 96)-(root?.[0] ?? 96),worldY(Math.floor(s.tile/view.level.width)+0.5)+(anchor?.[1] ?? 120)-(root?.[1] ?? 128),'origin',1,undefined,false,-10000-s.tile);
       if(fire){setDepth(fire,fireDepth(worldY(Math.floor(s.tile/view.level.width))));if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)fire.observedFire=s.tile;}
@@ -572,5 +652,5 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   };
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); const occluderTextures = occluders.map(entry => entry.sprite.texture); app.destroy(true,{children:true}); panels.destroy(); hints.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const texture of occluderTextures)texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, pause() { cancelAnimationFrame(frame); }, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); const occluderTextures = occluders.map(entry => entry.sprite.texture); app.destroy(true,{children:true}); panels.destroy(); hints.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); for(const texture of occluderTextures)texture.destroy(); whisk?.texture.destroy(); assets.destroy(); }, capacity: pool.entries.length };
 }
