@@ -29,3 +29,5 @@ Run the X-13 late-watcher scenario in the next main-branch UAT batch.
 The versus and screen tests passed all 94 cases. The station glow tests passed, and all 31 target-highlight cases passed using Python 3.11 with Pillow for the raster fixtures. TypeScript, ESLint and the design lint passed.
 
 Review: clean. Independent review checked successive seat claims, bot identity, kitchen ownership, TV labelling and target tint.
+
+The integrated X-13 run completed the three-against-one scenario, including bot top-up, a fifth phone joining as a watcher, and cleanup. The paired host and phone captures retained the original bot numbers. [Host after the late join](../../uat/evidence/X-13-wok-kaki-versus/timber-versus-1127/97-host-tv-mid-round-watcher-bots-retained.jpg)

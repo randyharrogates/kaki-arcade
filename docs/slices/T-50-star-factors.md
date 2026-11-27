@@ -25,3 +25,5 @@ Node tests and `uat/slices/T-19-wok-coverage.mjs` for the approved rules.
 Run the T-19 star persistence scenario in the next main-branch UAT batch.
 
 Review: clean. Independent review checked the seeded matrix, threshold boundaries and the live T-19 expiry reserve.
+
+The integrated T-19 run completed the natural round with 367 points and one star. Captures 68–71 show zero stars before play, one star at results, and one star on the picker before and after reloading the host. Human calibration of difficulty remains under OQ-032. [Paired round and reload](../../uat/evidence/T-19-wok-coverage/ring-final-1127/REPORT.md)

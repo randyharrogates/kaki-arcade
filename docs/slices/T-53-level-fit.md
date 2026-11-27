@@ -23,3 +23,5 @@ Integrator to run the existing X-13 slice once with its standard flags, inspect 
 - The new `tools/uat/wok-level-fit.test.ts` exercises a moving Pixi kitchen after the rail has disappeared. It injects missing geometry, a screenshot failure, bad bounds, resize/restore failures, unavailable evidence storage and a parking failure. These tests run without a browser.
 
 Review: clean. Independent reviewer confirmed camera settling across the full transition, soft capture failures and viewport restoration on the existing gameplay path.
+
+The integrated X-13 run recorded 16 viewport-fit measurements at 1280×720 and 1920×1080. They cover both Zi char shifts and all three Versus arenas, with both art detail settings for each arena. The scenario passed and the captures were reviewed. [Paired camera and fit evidence](../../uat/evidence/X-13-wok-kaki-versus/timber-versus-1127/REPORT.md)
