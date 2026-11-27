@@ -1,7 +1,7 @@
 import { postconditions } from '../../tools/uat/postconditions';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
-import { tvAction, changeSetting, focusSetting, settingRow, remotePress, visible, canContinue } from '../../tools/uat/tv-select';
+import { tvAction, changeSetting, focusSetting, settingRow, remotePress, remoteStep, visible, canContinue } from '../../tools/uat/tv-select';
 // RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -307,9 +307,35 @@ export default async function setup(h) {
   }, 480000); // A real thirty-question match takes about five minutes of wall time even on the fake clock.
   await h.step('Team availability and team confirmation', async () => {
     if (h.maxPhones === 1) {
-      // D-355: the TV Teams row explains why solo teams are unavailable.
-      await check("R-04-setup.mjs assertion 302", async () => { assert.match(await settingRow(h, 'Teams').innerText(), /(?:Unavailable|at least|another|2 players)/); }); await shot('solo-teams-disabled-667', leader);
-      await check("Unavailable Teams is outside the selection focus", async () => { assert.equal(await settingRow(h, 'Teams').getAttribute('data-focused'), null, 'Unavailable Teams is outside the selection focus'); });
+      const teams = settingRow(h, 'Teams');
+      await focusSetting(h, leader, 'Teams');
+      await leader.locator('.phone-menu-status[aria-label="Teams off"]').waitFor();
+      await check('Solo Teams explains the two-player minimum on the focused row', async () => {
+        assert.equal(await teams.getAttribute('data-focused'), 'true');
+        assert.equal(await teams.locator('dd').innerText(), 'Off · Teams need 2 players');
+      });
+      await shot('solo-teams-disabled-667', leader);
+      await shot('solo-teams-disabled-tv', h.host);
+      // One Circle attempts the toggle. Down on the same ordered control channel
+      // gives a positive host acknowledgement before checking the refused value.
+      const lastToggleSend = () => leader.evaluate(() => {
+        /** @type {unknown} */ const collected = Reflect.get(window, '__uatMenuSends');
+        const sends = /** @type {{entries: {sequence: number; sent: boolean; raw: string}[]}} */ (collected);
+        return sends.entries.findLast(entry => {
+          /** @type {unknown} */ const payload = JSON.parse(entry.raw);
+          const message = /** @type {{t?: string; data?: {control?: string; key?: string}}} */ (payload);
+          return entry.sent && message.t === 'action' && message.data?.control === 'console-menu' && message.data.key === 'Enter';
+        })?.sequence ?? 0;
+      });
+      const before = await lastToggleSend();
+      await remoteStep(leader, 'Circle');
+      await h.until(async () => await lastToggleSend() > before, { label: 'Solo leader sent the Teams toggle', timeoutMs: 3000 });
+      await remotePress(h, leader, 'Down', async () => await settingRow(h, '○ Start').getAttribute('data-focused') === 'true',
+        'Move from solo Teams to Start', { expect: 'move', delta: 1 });
+      await check('One phone cannot enable Teams', async () => {
+        assert.equal(await teams.locator('dd').innerText(), 'Off · Teams need 2 players');
+        assert.equal(await teams.getAttribute('data-focused'), 'false');
+      });
     } else {
       await size(leader, 844); await click('Teams'); await shot('teams-on-setup-leader-844', leader); await shot('teams-on-tv', h.host);
       await click('Start'); // D-355: team choices are on the TV.

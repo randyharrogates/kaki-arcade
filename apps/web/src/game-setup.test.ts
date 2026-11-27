@@ -44,14 +44,14 @@ it('PLAT-006 validates all four kinds, refuses cross-field changes and permits m
   expect(settingChange(schema, stranded.settings, 'items', []).settings.items).toEqual([]);
   expect(reconcileSettings(schema, { ...defaults, size: 99, time: 15 })).toMatchObject({ size: 3, time: 15 });
 });
-async function hostFixture(index = 0) {
+async function hostFixture(index = 0, peers = ['one', 'two']) {
   const clock = new Clock(); const storage = new MemoryStorage(); let cb: DialCallbacks | undefined; let serial = 0;
   let resolve: ((value: PreparedSetup) => void) | undefined;
   const session = { setup: vi.fn<(id: string, teams: boolean) => Promise<PreparedSetup>>(() => new Promise<PreparedSetup>(done => { resolve = done; })), start: vi.fn(() => Promise.resolve()), stop: vi.fn() };
   const host = createHost({ clock, storage, session, mintToken: () => String(++serial).padStart(32, '0'), dial: (_c, callbacks) => { cb = callbacks; return Promise.resolve({ credentials: { code: CODE, hostToken: SECRET }, reopened: false, stop() { /* Fixture. */ } }); } }, () => undefined);
   await host.start();
   const messages: HostMessage[] = [];
-  for (const id of ['one', 'two']) { cb?.peer(id, { sendHost(message) { messages.push(message); return true; }, bindIdentity() { /* Fixture. */ }, close() { /* Fixture. */ } }); cb?.control(id, { v: 1, t: 'hello', name: id }); }
+  for (const id of peers) { cb?.peer(id, { sendHost(message) { messages.push(message); return true; }, bindIdentity() { /* Fixture. */ }, close() { /* Fixture. */ } }); cb?.control(id, { v: 1, t: 'hello', name: id }); }
   const input = (action: 'open' | 'select' | 'start' | 'back' | 'next') => { clock.advance(150); host.leaderInput('one', action); };
   input('open'); for (let step = 0; step < index; step++) input('next'); input('select');
   const finish = async (nextSchema = schema) => { resolve?.({ context: { ...EMPTY_SETUP, teams: session.setup.mock.calls.at(-1)?.[1] ?? false }, schema: nextSchema }); await Promise.resolve(); await Promise.resolve(); };
@@ -214,6 +214,24 @@ it('PLAT-025 allows Teams off after the second player leaves and refuses turning
   f.host.teamInput('one', 'teams-toggle');
   expect(f.host.teamSetup?.enabled).toBe(false);
   f.host.stop();
+});
+
+it('RZ-012 PLAT-025 lets the solo leader focus Teams and refuses each remote toggle', async () => {
+  const f = await hostFixture(2, ['one']);
+  try {
+    await f.finish();
+    const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+    for (const row of fields.keys()) {
+      expect(f.host.teamSetup?.focus?.row).toBe(row);
+      key('ArrowDown');
+    }
+    for (const toggle of ['ArrowLeft', 'ArrowRight', 'Enter']) {
+      key(toggle);
+      expect(f.host.teamSetup).toMatchObject({ screen: 'choice', focus: { row: fields.length, option: null }, enabled: false, teamsReason: 'Teams need 2 players' });
+    }
+    key('ArrowDown');
+    expect(f.host.teamSetup?.focus).toEqual({ row: fields.length + 1, option: null });
+  } finally { f.host.stop(); }
 });
 
 it('CTRL-009 PLAT-006 keeps Rabakz teams on after load failure with a watching TV seat', async () => {
