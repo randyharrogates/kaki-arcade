@@ -1,0 +1,2702 @@
+{
+  "slice": "R-04-setup",
+  "status": "failed",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "error": "AssertionError [ERR_ASSERTION]: App faults found (remaining R-04 steps completed)\n+ actual - expected\n\n+ [\n+   Error: Unavailable Teams is outside the selection focus: Unavailable Teams is outside the selection focus\n+   \n+   'false' !== null\n+   \n+       at file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:13:24\n+       at async Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:174:11)\n+       ... 6 lines matching cause stack trace ...\n+       at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:131:5)\n+       at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8 {\n+     [cause]: AssertionError [ERR_ASSERTION]: Unavailable Teams is outside the selection focus\n+     \n+     'false' !== null\n+     \n+         at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:312:92\n+         at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:13\n+         at async Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:174:11)\n+         at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:23\n+         at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:312:7\n+         at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n+         at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:194:26)\n+         at async setup (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:308:3)\n+         at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:121:7)\n+         at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:131:5) {\n+       actual: 'false',\n+       code: 'ERR_ASSERTION',\n+       diff: 'simple',\n+       expected: null,\n+       generatedMessage: false,\n+       operator: 'strictEqual'\n+     }\n+   }\n+ ]\n- []\n\n    at setup (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:320:10)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:121:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:131:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/run.mjs:36:8",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs R-04-setup --phones 1 --timeout-min 25 --max-mb 64 --out setup-solo-1127",
+  "commit": "5a1a77f2f600d81ea0fdad69d409fe8fae621d4f",
+  "viewports": [
+    "667×375",
+    "844×390",
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 3672.898625,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 205.44362499999988,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 275.8068750000002,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 248.03608300000087,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 236.12695800000074,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Open settings and mirror default values",
+      "ms": 3183.3194170000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Collapse TV settings",
+      "ms": 154.5231670000012,
+      "status": "completed",
+      "notes": {
+        "Collapse TV settings presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 228.44116700000086,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 230.47345900000073,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Collapse TV settings",
+      "ms": 156.76254100000006,
+      "status": "completed",
+      "notes": {
+        "Collapse TV settings presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 194.16412500000115,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 218.7062500000011,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Hints in later shifts to On",
+      "ms": 188.78720799999792,
+      "status": "completed",
+      "notes": {
+        "Change Hints in later shifts to On presses": 1
+      }
+    },
+    {
+      "name": "Collapse TV settings",
+      "ms": 163.28229199999987,
+      "status": "completed",
+      "notes": {
+        "Collapse TV settings presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 229.54750000000058,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 200.93987500000003,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 217.47770899999887,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Other installed schemas need no console-specific code",
+      "ms": 5330.457541000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Categories",
+      "ms": 190.3633329999975,
+      "status": "completed",
+      "notes": {
+        "Focus Categories presses": 1
+      }
+    },
+    {
+      "name": "Open category choices",
+      "ms": 171.8696659999987,
+      "status": "completed",
+      "notes": {
+        "Open category choices presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 9.908625000000029,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 182.64424999999756,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 230.1089580000007,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 9.632207999999082,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 177.4918749999997,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 188.0320410000022,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 195.18937500000175,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 191.380083,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 204.74058299999888,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 215.02237499999683,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 205.71716699999888,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 187.9899579999983,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 193.57566700000098,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 178.1995420000021,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 179.62545799999862,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 168.98316700000214,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 179.52254099999845,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 174.56233299999803,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 179.66829099999813,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 174.44874999999956,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 189.20812500000102,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 176.59191599999758,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 192.669249999999,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 180.52937499999825,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 189.2679169999974,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 173.7887499999997,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "TV category tick changes",
+      "ms": 160.89683399999922,
+      "status": "completed",
+      "notes": {
+        "TV category tick changes presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 162.12054200000057,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "Reopen categories with reduced motion",
+      "ms": 169.71516600000177,
+      "status": "completed",
+      "notes": {
+        "Reopen categories with reduced motion presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 5.9198749999995925,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 184.94383300000118,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Close reduced-motion categories",
+      "ms": 144.96249999999782,
+      "status": "completed",
+      "notes": {
+        "Close reduced-motion categories presses": 1
+      }
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 187.76645799999824,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 6.666332999997394,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 190.046875,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 180.00025000000096,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 185.29000000000087,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 181.81212500000038,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 189.21195799999987,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 186.57025000000067,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 197.41716700000325,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 176.64758299999812,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 173.3160829999979,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 181.03862500000105,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 192.30591699999786,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 172.3467079999973,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 190.44579199999862,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Food",
+      "ms": 148.88262499999837,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Food presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 191.35475000000224,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · History",
+      "ms": 422.9702499999985,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · History presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 190.53187500000058,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Life",
+      "ms": 170.12225000000035,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Life presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 198.1140000000014,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Nature",
+      "ms": 188.7373750000006,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Nature presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 219.10029199999917,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Places",
+      "ms": 200.8391249999986,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Places presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 176.8183339999996,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 138.66958299999897,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 7.994915999999648,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 195.4975000000013,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 196.35554200000115,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 185.5279589999991,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 223.7007080000003,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 181.81979200000205,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 191.93166599999677,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 195.85170800000196,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 197.5982920000024,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 204.36779199999728,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 199.10812499999884,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 198.51145800000086,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 258.17079200000444,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Arts and sport",
+      "ms": 155.4839159999974,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Arts and sport presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 215.9365420000031,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 168.76737500000309,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · History",
+      "ms": 158.1702079999959,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · History presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 206.31812499999796,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 204.1021249999976,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 245.0069999999978,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 205.40375000000495,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 146.9594999999972,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 27.75254199999472,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 231.03516699999454,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 185.82870800000092,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 175.8257500000036,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 222.51549999999406,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 228.1047499999986,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 217.71450000000186,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 239.03545900000609,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 164.96670900000026,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 204.01837499999965,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 220.5697500000024,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 191.8856670000023,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 202.1339169999992,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Arts and sport",
+      "ms": 193.90170800000487,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Arts and sport presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 218.04550000000017,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 215.4527089999974,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · History",
+      "ms": 149.04533300000185,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · History presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 239.2040829999969,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 184.0358750000014,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 315.14970899999753,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 168.20429200000217,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "Expand categories in D-424 tabs and contain scrolling above Who’s in",
+      "ms": 23209.982207999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 161.60550000000512,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 15.248165999997582,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 199.04204099999333,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 188.16245799999888,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 201.81950000000506,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 252.13237500000105,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 203.85933400000067,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 268.39949999999953,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 199.5459159999955,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 184.47125000000233,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 207.55604100000346,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 204.51120799999626,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 235.51962499999354,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 188.10529099999985,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Arts and sport",
+      "ms": 196.3387920000023,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Arts and sport presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 202.09537499999715,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Food",
+      "ms": 212.22958300000028,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Food presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 223.53708400000323,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · History",
+      "ms": 150.49829200000386,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · History presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 207.8236670000042,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 227.13095799999428,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Nature",
+      "ms": 185.93770800000493,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Nature presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 198.27804200000537,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Places",
+      "ms": 170.6419160000005,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Places presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 159.28679099999863,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "Focus Difficulty",
+      "ms": 207.56074999999691,
+      "status": "completed",
+      "notes": {
+        "Focus Difficulty presses": 1
+      }
+    },
+    {
+      "name": "Focus Difficulty",
+      "ms": 194.0677080000023,
+      "status": "completed",
+      "notes": {
+        "Focus Difficulty presses": 1
+      }
+    },
+    {
+      "name": "Refuse Difficulty",
+      "ms": 240.80583299999853,
+      "status": "completed",
+      "notes": {
+        "Refuse Difficulty presses": 1
+      }
+    },
+    {
+      "name": "RZ-011 refuses Hard for Singapore Life and keeps the chosen difficulty",
+      "ms": 7054.117458000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Categories",
+      "ms": 225.32445800000278,
+      "status": "completed",
+      "notes": {
+        "Focus Categories presses": 1
+      }
+    },
+    {
+      "name": "Focus Categories",
+      "ms": 208.73016700000153,
+      "status": "completed",
+      "notes": {
+        "Focus Categories presses": 1
+      }
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 185.2957499999975,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 14.388291999996,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 170.09170799999993,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 237.46687499999825,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 208.96058300000004,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 172.97520800000348,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 225.5095829999991,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 178.53250000000116,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 213.1090419999964,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 245.04970900000626,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 190.93658300000243,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 199.35662500000035,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 264.3033329999962,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 223.4955409999966,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 186.2477080000026,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 187.43266700000095,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 185.6857500000042,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Life",
+      "ms": 203.92445800000132,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Life presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 246.6481660000063,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 193.03279199999815,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 163.52241700000013,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "Focus Questions",
+      "ms": 239.60112500000105,
+      "status": "completed",
+      "notes": {
+        "Focus Questions presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 50",
+      "ms": 195.2272079999966,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 50 presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 50",
+      "ms": 189.8778749999983,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 50 presses": 1
+      }
+    },
+    {
+      "name": "Focus Categories",
+      "ms": 196.17654200000106,
+      "status": "completed",
+      "notes": {
+        "Focus Categories presses": 1
+      }
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 205.45383300000685,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 9.645042000003741,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 227.89887500000623,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 243.5242500000022,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 174.13550000000396,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 211.3789159999942,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 187.03175000000192,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 194.7271249999976,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 168.42608300000575,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 193.0692080000008,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 187.57424999999785,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 188.4786249999961,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 187.7014579999959,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 196.04212499999994,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Arts and sport",
+      "ms": 190.42279199999757,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Arts and sport presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 187.5877079999991,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 196.54712499999732,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 212.05475000000297,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 195.4733339999948,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 187.35137499999837,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 192.1831250000032,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "Focus Questions",
+      "ms": 187.51958300000115,
+      "status": "completed",
+      "notes": {
+        "Focus Questions presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 10",
+      "ms": 187.2413749999978,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 10 presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 10",
+      "ms": 207.3494589999973,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 10 presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 30",
+      "ms": 191.12704200000007,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 30 presses": 1
+      }
+    },
+    {
+      "name": "Refuse Questions",
+      "ms": 203.7407910000038,
+      "status": "completed",
+      "notes": {
+        "Refuse Questions presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 10",
+      "ms": 192.38212499999645,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 10 presses": 1
+      }
+    },
+    {
+      "name": "Focus Categories",
+      "ms": 196.15612500000134,
+      "status": "completed",
+      "notes": {
+        "Focus Categories presses": 1
+      }
+    },
+    {
+      "name": "Open TV categories",
+      "ms": 174.42583300000115,
+      "status": "completed",
+      "notes": {
+        "Open TV categories presses": 1
+      }
+    },
+    {
+      "name": "Open Around the world tab",
+      "ms": 9.006583000002138,
+      "status": "completed",
+      "notes": {
+        "Open Around the world tab presses": 0
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 191.43424999999843,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 203.36420799999905,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 198.38454199999978,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 197.15162500000588,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 252.4391670000041,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 168.99337500000547,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 260.471749999997,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 198.77516699999978,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 177.6323329999941,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 207.53041600000142,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Open Singapore tab",
+      "ms": 211.1682920000021,
+      "status": "completed",
+      "notes": {
+        "Open Singapore tab presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 180.43583300000319,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 175.97037500000442,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Food",
+      "ms": 160.86062500000116,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Food presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 232.79912499999773,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · History",
+      "ms": 203.36158300000534,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · History presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 187.93820899999992,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Life",
+      "ms": 205.09437500000058,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Life presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 189.4961670000048,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Nature",
+      "ms": 148.3142499999958,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Nature presses": 1
+      }
+    },
+    {
+      "name": "Move category focus",
+      "ms": 215.2015420000098,
+      "status": "completed",
+      "notes": {
+        "Move category focus presses": 1
+      }
+    },
+    {
+      "name": "Toggle Singapore · Places",
+      "ms": 169.0279589999991,
+      "status": "completed",
+      "notes": {
+        "Toggle Singapore · Places presses": 1
+      }
+    },
+    {
+      "name": "Close categories",
+      "ms": 158.74945799999114,
+      "status": "completed",
+      "notes": {
+        "Close categories presses": 1
+      }
+    },
+    {
+      "name": "RZ-001/010 category changes may strand 50 questions and disable Start",
+      "ms": 17987.208832999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus Questions",
+      "ms": 278.3842500000028,
+      "status": "completed",
+      "notes": {
+        "Focus Questions presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 30",
+      "ms": 350.3030829999916,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 30 presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 10",
+      "ms": 286.40691599999263,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 10 presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 30",
+      "ms": 178.69150000000081,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 30 presses": 1
+      }
+    },
+    {
+      "name": "TV value changes use base crossfades and reduced-motion swaps",
+      "ms": 1934.5906660000037,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 216.09470800000418,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 197.20291700000234,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 220.04733299999498,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 227.86133299999346,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 222.2757500000007,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 208.2184169999964,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Start thirty questions with the chosen settings",
+      "ms": 2261.2863329999964,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1604.3992089999956,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1938.6913340000028,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2070.0909170000086,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2152.5672909999994,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2343.717417000007,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 254.3619580000086,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2269.371708000006,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2935.6653329999826,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1971.2139169999864,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2081.7622499999998,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2066.4391250000044,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 232.49308300000848,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1674.7895829999761,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1909.5773340000014,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1853.2571249999746,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2112.031707999995,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2272.172458999994,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 203.190042000002,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2146.760500000004,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1950.8367499999877,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1880.914374999993,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 2272.4487910000025,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1792.4833750000107,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 157.56570799998008,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1474.330500000011,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1666.91287499998,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1679.8792079999694,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1676.3730420000502,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1754.067624999967,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 186.69141700002365,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1459.0101250000298,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1767.67758399999,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1087.6545840000035,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1711.3241669999552,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 1750.8077920000069,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 0
+      }
+    },
+    {
+      "name": "Continue TV scoreboard",
+      "ms": 150.680250000034,
+      "status": "completed",
+      "notes": {
+        "Continue TV scoreboard presses": 1
+      }
+    },
+    {
+      "name": "Results back to picker",
+      "ms": 142.43820799997775,
+      "status": "completed",
+      "notes": {
+        "Results back to picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 166.95558300003177,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Questions to 10",
+      "ms": 161.4292500000447,
+      "status": "completed",
+      "notes": {
+        "Change Questions to 10 presses": 1
+      }
+    },
+    {
+      "name": "Retain settings across the completed match, picker and a leader reload",
+      "ms": 253345.090125,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Team availability and team confirmation",
+      "ms": 300.9732920000097,
+      "status": "failed",
+      "error": "Team availability and team confirmation: Unavailable Teams is outside the selection focus: AssertionError [ERR_ASSERTION]: Unavailable Teams is outside the selection focus\n\n'false' !== null\n\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:312:92\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:13\n    at async Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:174:11)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:23\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:312:7\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:194:26)\n    at async setup (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:308:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:121:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:131:5)",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 426 (Upgrade Required)",
+      "url": "http://127.0.0.1:6851/rooms/MDRXCSYV/host",
+      "expected": true
+    },
+    {
+      "page": "host",
+      "kind": "requestfailed",
+      "text": "net::ERR_ABORTED",
+      "url": "http://127.0.0.1:6851/rooms/MDRXCSYV/host",
+      "expected": true
+    }
+  ],
+  "shotStates": [
+    {
+      "file": "01-phone1-setup-leader-default-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-setup-leader-default-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-setup-tv-default.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-setup-tv-default-720.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone1-peek-poker-rounds-leader-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-peek-poker-rounds-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-wok-later-shift-hints-on-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-tabao-settings-remote-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-categories-world-top-tv-1080.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-categories-world-bottom-tv-1080.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-categories-world-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-categories-world-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-categories-singapore-top-tv-1080.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-categories-singapore-bottom-tv-1080.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-categories-singapore-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone1-categories-singapore-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-categories-focus-reduced-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone1-categories-group-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-setup-tv-categories.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-setup-tv-categories-720.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-long-categories-phone.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-long-categories-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-difficulty-refused-leader-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-difficulty-refused-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-difficulty-refused-tv-720.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone1-start-blocked-leader-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-start-blocked-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone1-length-50-unavailable-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-tv-value-change-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-tv-value-change-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-tv-value-change-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-tv-value-change-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-tv-value-change-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-tv-value-change-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-tv-value-change-reduced-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-host-tv-value-change-reduced-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-host-tv-value-change-reduced-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-host-tv-value-change-reduced-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-host-tv-value-change-reduced-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-host-tv-value-change-reduced-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-host-match-started-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "44-phone1-settings-kept-leader-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-phone1-leader-reload-setup-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-phone1-solo-teams-disabled-667.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [
+    {
+      "label": "Unavailable Teams is outside the selection focus",
+      "step": "Team availability and team confirmation",
+      "error": "AssertionError [ERR_ASSERTION]: Unavailable Teams is outside the selection focus\n\n'false' !== null\n\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:312:92\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:11:13\n    at async Harness.check (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:174:11)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/postconditions.ts:17:23\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:312:7\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/core.ts:235:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/harness.ts:194:26)\n    at async setup (file:///Users/randy/projects/personal/web-apps/kaki-arcade/uat/slices/R-04-setup.mjs:308:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:121:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade/tools/uat/runner.ts:131:5)",
+      "screenshots": [
+        "47-host-failure.png",
+        "48-phone1-failure.png"
+      ]
+    }
+  ],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-setup-leader-default-667.jpg",
+    "02-phone1-setup-leader-default-844.jpg",
+    "03-host-setup-tv-default.jpg",
+    "04-host-setup-tv-default-720.jpg",
+    "05-phone1-peek-poker-rounds-leader-667.jpg",
+    "06-host-peek-poker-rounds-tv.jpg",
+    "07-host-wok-later-shift-hints-on-tv.jpg",
+    "08-phone1-tabao-settings-remote-844.jpg",
+    "09-host-categories-world-top-tv-1080.jpg",
+    "10-host-categories-world-bottom-tv-1080.jpg",
+    "11-phone1-categories-world-667.jpg",
+    "12-phone1-categories-world-844.jpg",
+    "13-host-categories-singapore-top-tv-1080.jpg",
+    "14-host-categories-singapore-bottom-tv-1080.jpg",
+    "15-phone1-categories-singapore-667.jpg",
+    "16-phone1-categories-singapore-844.jpg",
+    "17-host-categories-focus-reduced-tv.jpg",
+    "18-phone1-categories-group-844.jpg",
+    "19-host-setup-tv-categories.jpg",
+    "20-host-setup-tv-categories-720.jpg",
+    "21-phone1-long-categories-phone.jpg",
+    "22-host-long-categories-tv.jpg",
+    "23-phone1-difficulty-refused-leader-667.jpg",
+    "24-host-difficulty-refused-tv.jpg",
+    "25-host-difficulty-refused-tv-720.jpg",
+    "26-phone1-start-blocked-leader-844.jpg",
+    "27-host-start-blocked-tv.jpg",
+    "28-phone1-length-50-unavailable-844.jpg",
+    "35-strip-tv-value-change.jpg",
+    "42-strip-tv-value-change-reduced.jpg",
+    "43-host-match-started-tv.jpg",
+    "44-phone1-settings-kept-leader-844.jpg",
+    "45-phone1-leader-reload-setup-667.jpg",
+    "46-phone1-solo-teams-disabled-667.jpg",
+    "47-host-failure.png",
+    "48-phone1-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-setup-leader-default-667.jpg",
+      "bytes": 122955
+    },
+    {
+      "file": "02-phone1-setup-leader-default-844.jpg",
+      "bytes": 148282
+    },
+    {
+      "file": "03-host-setup-tv-default.jpg",
+      "bytes": 202691
+    },
+    {
+      "file": "04-host-setup-tv-default-720.jpg",
+      "bytes": 111686
+    },
+    {
+      "file": "05-phone1-peek-poker-rounds-leader-667.jpg",
+      "bytes": 121480
+    },
+    {
+      "file": "06-host-peek-poker-rounds-tv.jpg",
+      "bytes": 203319
+    },
+    {
+      "file": "07-host-wok-later-shift-hints-on-tv.jpg",
+      "bytes": 210164
+    },
+    {
+      "file": "08-phone1-tabao-settings-remote-844.jpg",
+      "bytes": 150814
+    },
+    {
+      "file": "09-host-categories-world-top-tv-1080.jpg",
+      "bytes": 213035
+    },
+    {
+      "file": "10-host-categories-world-bottom-tv-1080.jpg",
+      "bytes": 207059
+    },
+    {
+      "file": "11-phone1-categories-world-667.jpg",
+      "bytes": 127857
+    },
+    {
+      "file": "12-phone1-categories-world-844.jpg",
+      "bytes": 153691
+    },
+    {
+      "file": "13-host-categories-singapore-top-tv-1080.jpg",
+      "bytes": 204376
+    },
+    {
+      "file": "14-host-categories-singapore-bottom-tv-1080.jpg",
+      "bytes": 200257
+    },
+    {
+      "file": "15-phone1-categories-singapore-667.jpg",
+      "bytes": 127857
+    },
+    {
+      "file": "16-phone1-categories-singapore-844.jpg",
+      "bytes": 153691
+    },
+    {
+      "file": "17-host-categories-focus-reduced-tv.jpg",
+      "bytes": 212952
+    },
+    {
+      "file": "18-phone1-categories-group-844.jpg",
+      "bytes": 153101
+    },
+    {
+      "file": "19-host-setup-tv-categories.jpg",
+      "bytes": 208198
+    },
+    {
+      "file": "20-host-setup-tv-categories-720.jpg",
+      "bytes": 114707
+    },
+    {
+      "file": "21-phone1-long-categories-phone.jpg",
+      "bytes": 155659
+    },
+    {
+      "file": "22-host-long-categories-tv.jpg",
+      "bytes": 210622
+    },
+    {
+      "file": "23-phone1-difficulty-refused-leader-667.jpg",
+      "bytes": 123708
+    },
+    {
+      "file": "24-host-difficulty-refused-tv.jpg",
+      "bytes": 217486
+    },
+    {
+      "file": "25-host-difficulty-refused-tv-720.jpg",
+      "bytes": 120955
+    },
+    {
+      "file": "26-phone1-start-blocked-leader-844.jpg",
+      "bytes": 152484
+    },
+    {
+      "file": "27-host-start-blocked-tv.jpg",
+      "bytes": 228766
+    },
+    {
+      "file": "28-phone1-length-50-unavailable-844.jpg",
+      "bytes": 148689
+    },
+    {
+      "file": "35-strip-tv-value-change.jpg",
+      "bytes": 1292747
+    },
+    {
+      "file": "42-strip-tv-value-change-reduced.jpg",
+      "bytes": 1274992
+    },
+    {
+      "file": "43-host-match-started-tv.jpg",
+      "bytes": 225625
+    },
+    {
+      "file": "44-phone1-settings-kept-leader-844.jpg",
+      "bytes": 148688
+    },
+    {
+      "file": "45-phone1-leader-reload-setup-667.jpg",
+      "bytes": 121918
+    },
+    {
+      "file": "46-phone1-solo-teams-disabled-667.jpg",
+      "bytes": 122028
+    },
+    {
+      "file": "47-host-failure.png",
+      "bytes": 639889
+    },
+    {
+      "file": "48-phone1-failure.png",
+      "bytes": 166592
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 41275
+    },
+    {
+      "file": "category-pools.json",
+      "bytes": 12008
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 1088
+    },
+    {
+      "file": "run.json",
+      "bytes": 66740
+    }
+  ],
+  "totalBytes": 8820168,
+  "maxBytes": 67108864
+}

@@ -1,0 +1,51 @@
+[
+  {
+    "reason": "slice failure",
+    "capturedAt": "2026-11-27T02:14:41.978Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6850/play?code=MDRXCSYV",
+        "second": 0,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "resume",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 6,
+        "ratePerSecond": 6
+      },
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-control",
+        "t": "resume",
+        "control": null,
+        "count": 1,
+        "ratePerSecond": 1
+      }
+    ]
+  }
+]
