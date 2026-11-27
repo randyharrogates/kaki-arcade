@@ -17,8 +17,29 @@ export default async function recipeControls(h) {
     }
     await h.step('Follow phone instructions for ' + dish, async () => {
       const coffee = dish === 'kopi-teh';
-      await start(h, phones, coffee ? 1 : 5);
+      // Pick a repeatable session with an open order for the dish this test will prepare.
+      // The real order generator, its deadlines and the customer queue still run.
+      await h.host.evaluate(seed => {
+        const original = crypto.getRandomValues.bind(crypto);
+        crypto.getRandomValues = array => {
+          if (array instanceof Uint32Array && array.length === 1) {
+            array[0] = seed;
+            return array;
+          }
+          return original(array);
+        };
+        Reflect.set(window, '__restoreRecipeSeed', () => { crypto.getRandomValues = original; });
+      }, coffee ? 18 : 67);
+      try { await start(h, phones, coffee ? 1 : 5); }
+      finally {
+        await h.host.evaluate(() => {
+          const restore = /** @type {() => void} */ (Reflect.get(window, '__restoreRecipeSeed'));
+          restore();
+          Reflect.deleteProperty(window, '__restoreRecipeSeed');
+        });
+      }
       const opening = await view(h.host);
+      assert.equal(opening.kitchens[0]?.orders[0]?.dish, dish, 'Seeded customer orders the target recipe');
       const level = opening.level;
       assert.equal(level.id, coffee ? 'kopitiam-coffee-break' : 'pasar-rojak-night');
       // This kitchen has stationary access to every recipe station around the trolley circuit.
@@ -90,9 +111,8 @@ export default async function recipeControls(h) {
       }
       await cross(h, phone);
       await walkTo(station('serving'));
-      // Orders arrive naturally during real paired play.
-      await h.until(async () => (await view(h.host)).kitchens[0]?.orders.some(o => o.dish === dish) === true,
-        { label: 'Matching order for ' + dish, timeoutMs: 160000 });
+      assert.ok((await view(h.host)).kitchens[0]?.orders.some(o => o.dish === dish),
+        'Target order is still open when the cook reaches Serve');
       await hint(coffee ? '✕ Serve drink' : '✕ Serve rojak');
       const completed = (await view(h.host)).kitchens[0]?.completed;
       assert.equal(typeof completed, 'number');
