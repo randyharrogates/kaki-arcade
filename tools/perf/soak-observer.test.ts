@@ -81,9 +81,11 @@ it('matches a recovered button edge even when another button is still held', () 
   const { window, arm } = observer();
   arm.continuous = true;
   arm.buttonMask = 16;
-  const step = (pressed: number) => window.__kakiSoak({ kind: 'step', inputs: {
-    frames: new Map([['seat-1', { held: 32, pressed, axes: [0, 0] }]]), actions: [],
-  } });
+  const step = (pressed: number) => {
+    window.__kakiSoak({ kind: 'step', inputs: {
+      frames: new Map([['seat-1', { held: 32, pressed, axes: [0, 0] }]]), actions: [],
+    } });
+  };
   step(32);
   expect(arm.appliedMs).toBeNull();
   step(16);
