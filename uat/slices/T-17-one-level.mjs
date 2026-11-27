@@ -121,7 +121,7 @@ export async function stick(phone,x,y,msOrAcknowledgement) {
 /** Hold real pointer input until the host acknowledges it; always release on failure.
  * @param {Harness} h @param {Page} phone @param {string} control
  * @param {() => Promise<boolean>} done @param {string} label @param {() => Promise<unknown>} seen */
-async function holdUntil(h,phone,control,done,label,seen) {
+export async function holdUntil(h,phone,control,done,label,seen) {
   const box=await phone.locator(`[data-part="${control}"] button`).boundingBox();assert.ok(box);
   await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);await phone.mouse.down();
   try {
@@ -132,7 +132,7 @@ async function holdUntil(h,phone,control,done,label,seen) {
 }
 /** Pick up or put down once, waiting for the held item ID to change before walking.
  * @param {Harness} h @param {Page} phone */
-async function cross(h,phone) {
+export async function cross(h,phone) {
   const before=await view(h.host),cook=before.cooks[0];assert.ok(cook);
   const held=(/** @type {import('../../games/tabao-rush/host/model.ts').View} */ state)=>state.items.find(item=>item.place.kind==='held'&&item.place.cook===cook.id);
   const previous=held(before)?.id;
@@ -145,7 +145,7 @@ async function cross(h,phone) {
 }
 /** Wait for the targeted station's same ingredient to finish, holding circle for chopping.
  * @param {Harness} h @param {Page} phone @param {string} kind */
-async function workUntil(h,phone,kind) {
+export async function workUntil(h,phone,kind) {
   const before=await view(h.host),cook=before.cooks[0];assert.ok(cook);
   const station=before.stations.find(s=>s.tile===cook.targetTile);assert.ok(station?.contents,`Target ${kind} station tile ${String(cook.targetTile)} must contain an ingredient: ${JSON.stringify(station)}`);
   const itemId=station.contents.id,output=kind==='rice'?'cooked':'chopped';
@@ -160,7 +160,7 @@ async function workUntil(h,phone,kind) {
   catch(error) {throw new Error(`${label}: state seen ${JSON.stringify(await seen())}`,{cause:error});}
 }
 /** @param {Harness} h @param {Page} phone @param {number} tile */
-async function walk(h,phone,tile) {
+export async function walk(h,phone,tile) {
   const snapshot=await view(h.host),level=snapshot.level,w=level.width;
   const directions=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
   const anchor=level.tiles[tile];
