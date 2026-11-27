@@ -10,6 +10,8 @@ The renderer uses a pre-rendered Blender table, individual occupied seat layers,
 
 Independent review verified the private-view delivery gate, punctuation and word matching, score-record replay and transport decoding. The installed model qualifies all three curated clues for each of the 80 nouns at the 95 setting. The production game payload measured 96,009 bytes gzip in the initial integration build.
 
+A [three-controller paired match](../../uat/evidence/TT-01-turing-terrain/paired-final/REPORT.md) completed with all setters rotating and all three players on two points. The test submits an invalid secret-word clue, an unrelated clue, a qualifying clue, an accepted answer variant and two winning guesses in the same round. The saved TV, phone and result screens were visually reviewed.
+
 Review: clean
 
 ## Requests

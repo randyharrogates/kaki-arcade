@@ -16,7 +16,7 @@ export default async function terrain(h) {
   }
   const leader = phones[0]; assert.ok(leader);
   await pickGame(h, leader, 'turing-terrain');
-  await changeSetting(h, leader, 'Setter turns each', 1);
+  await changeSetting(h, leader, 'Setter turns each', 1, Array.from({length:10}, (_, i) => String(i + 1)));
   await changeSetting(h, leader, 'Similarity target', '95', ['85','90','95']);
   await h.shot('leader-setup', h.host);
   await tvAction(h, leader, 'Start');
@@ -28,12 +28,21 @@ export default async function terrain(h) {
       return phone;
     }));
     setters.push(phones.indexOf(setter));
-    const secret = await setter.locator('.ka-private-block').first().innerText();
+    await h.host.getByText(new RegExp('^Round ' + String(n + 1) + ' /')).waitFor();
+    const livePanel = setter.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-private-panel:not(.ka-private-ghost)');
+    await livePanel.getByText('Send one to three words.', {exact:true}).waitFor();
+    const block = livePanel.locator(':scope > .ka-private-block:not(.ka-private-ghost)');
+    await block.first().waitFor();
+    const secret = await block.first().innerText();
     const noun = bank.find(item => item.word.toLowerCase() === secret.trim().toLowerCase());
     assert.ok(noun, 'Setter owns a bank word');
     const other = phones.filter(phone => phone !== setter);
     const [first, second] = other; assert.ok(first && second);
-    for (const page of [h.host, ...other]) assert.equal(await page.getByText(secret.trim(), {exact:true}).count(), 0);
+    for (const phone of other) await phone.getByText('Watch the clues on the TV.', {exact:true}).first().waitFor();
+    for (const page of [h.host, ...other]) {
+      const matches = await page.getByText(secret.trim(), {exact:true}).evaluateAll(nodes => nodes.map(node => node.outerHTML.slice(0, 200)));
+      assert.deepEqual(matches, [], 'Secret visible on ' + (page === h.host ? 'TV' : 'phone ' + String(phones.indexOf(page))) + ' during round ' + String(n + 1));
+    }
     /** @param {string} text */
     const submitClue = async text => {
       await setter.getByRole('textbox', { name:'Your clue' }).fill(text);
