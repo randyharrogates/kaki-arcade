@@ -13,7 +13,7 @@ T-72 through T-74 and A-20 are integrated locally. Mounted stage checks passed f
 
 The subsequent local co-op run completed all 331 steps, including a natural shift, results and saved stars after reload. The Versus run completed 69 steps with no independent or soft failures. Its captures show both teams’ tickets, trade and dirty-plate throws, team balancing, a late watcher, a moving trolley and bot cleanup. The paired pictures exposed empty shared worktops while the adjacent count signs showed four available. T-75 then added the actual chicken and plate to those shelves. Mounted checks verified independent depletion and refill at 720p and 1080p. The 69-step paired run predates T-75. [Co-op report](uat/evidence/T-19-wok-coverage/ring-final-1127/REPORT.md) · [Versus report](uat/evidence/X-13-wok-kaki-versus/ring-final-8p-1127/REPORT.md) · [Shelf comparison](uat/evidence/T-75-pantry-stock/pantry.jpg)
 
-The next playtest priority is Randy’s solo Rojak and kopi feedback. T-76 covers the control and next-step instructions. T-77 covers motion at active kitchen stations. The manual playtest stack was stopped at Randy’s request.
+The next playtest priority is Randy’s solo Rojak and kopi feedback. T-76 covers the control and next-step instructions. T-77 covers motion at active kitchen stations. The manual playtest stack was stopped at Randy’s request. The 27 November private tutorial rerun completed all nine Satay lessons with three browser controllers, replayed the shift without repeating the tutorial and skipped from lesson two in a fresh room with reduced motion enabled. The 32 captures show the host and phone steps, replay and skip. [Tutorial rerun](uat/evidence/T-10-tutorial/private-repeat-1127/REPORT.md)
 
 ## Codex integration update · 26 November
 
