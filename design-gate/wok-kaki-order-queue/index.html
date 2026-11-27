@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wok Kaki · Order tickets</title>
+<style>
+@font-face{font-family:DM;src:url(../../packages/ui/fonts/dmsans.woff2)}
+@font-face{font-family:SerifDM;src:url(../../packages/ui/fonts/dmserifdisplay.woff2)}
+@font-face{font-family:Mono;src:url(../../packages/ui/fonts/jetbrainsmono.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#2b2118;background:#eee9e1;font:16px DM,sans-serif}
+main{max-width:1280px;margin:auto;padding:24px 0}header,section{padding:0 18px}h1,h2{font-family:SerifDM,serif;font-weight:400}h1{margin:0 0 12px}h2{font-size:23px;margin:16px 0 6px}p{margin:0 0 12px}nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}button{font:inherit;color:inherit;background:#fffcf6;border:1px solid #887966;border-radius:6px;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#403327;color:white}
+.frame{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden}.screen{width:1280px;height:720px;transform-origin:0 0;position:absolute;background:url(versus.jpg) center/cover}
+.lane{--team:#a63525;width:506px;color:#2b2118;background:#eee9e1;padding:5px 5px 6px;border-radius:5px}.screen .lane{position:absolute;top:544px;left:31px;height:137px}.screen .blue{left:auto;right:31px}.blue{--team:#285e97}.tickets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ticket{background:#fffaf1;border:1px solid #cdbfab;border-top:4px solid var(--team);border-radius:6px 6px 3px 3px;display:grid;grid-template-columns:40px 1fr;align-content:center;align-items:center;column-gap:4px;padding:4px 6px 7px;position:relative;height:64px}
+.dish{width:40px;height:40px;object-fit:contain;grid-row:1/3}.number{font:12px Mono,monospace;color:var(--team)}.name{font:18px/1.04 SerifDM,serif}.time{position:absolute;bottom:3px;left:6px;right:6px;height:4px;background:#d9cebc}.time i{display:block;height:100%;background:#82642f}
+.route{display:flex;align-items:center;justify-content:space-between;padding:5px 7px;background:#fffcf6;border-bottom:2px solid #cdbfab;margin-top:4px;border-radius:4px;min-height:45px;font-size:16px;font-weight:650}.step{display:flex;align-items:center;gap:4px;line-height:1.05}.step img{width:24px;height:24px;object-fit:contain}.arrow{color:#75685a}.serve{display:inline-block;width:23px;height:14px;border:2px solid currentColor;border-radius:14px 14px 2px 2px;position:relative;color:#804831}.serve:after{content:"";position:absolute;bottom:-5px;left:-2px;width:23px;border-bottom:2px solid}
+[data-mode=lead] .tickets{grid-template-columns:1.618fr 1fr 1fr}[data-mode=lead] .ticket:not(:first-child){grid-template-columns:28px 1fr}[data-mode=lead] .ticket:not(:first-child) .dish{width:28px;height:28px}[data-mode=lead] .ticket:not(:first-child) .name{font-size:16px}
+[data-mode=current] .screen .lane{display:none}.examples{display:flex;gap:12px;flex-wrap:wrap}.examples .lane{max-width:100%}
+</style>
+<main data-mode="equal">
+<header><h1>Wok Kaki order tickets</h1><nav aria-label="Ticket layout"><button data-choice="current">Current game</button><button data-choice="equal" aria-pressed="true">Three equal tickets</button><button data-choice="lead">Larger lead ticket</button></nav></header>
+<div class="frame"><div class="screen" aria-label="Versus kitchen with sample order queues"></div></div>
+<section><h2>Co-op with different orders</h2><div class="examples"></div></section>
+<section><h2>Layout comparison</h2><p>Three equal tickets give every dish the same readable space. A larger lead ticket gives the first order 1.618 times the width of each following order. Each team has one recipe strip for the order due first.</p><p>Both designs reuse the packed dish and step artwork. Each visible ticket needs one timer. Each kitchen needs one recipe strip. Runtime frame cost still needs measurement in the game.</p></section>
+</main>
+<script>
+const main=document.querySelector('main'),screen=document.querySelector('.screen'),frame=document.querySelector('.frame');
+const assets='../../assets/src/tabao-rush/';
+const names={'chicken-rice':'Chicken rice','rojak':'Rojak','kopi-teh':'Kopi / teh'};
+const step=(symbol,label)=>'<span class="step">'+(symbol==='serve'?'<i class="serve"></i>':'<img alt="" src="'+assets+'step-icons/'+symbol+'.png">')+label+'</span>';
+function lane(dishes,blue=false){
+ const el=document.createElement('div');el.className='lane'+(blue?' blue':'');
+ const times=blue?[58,71,96]:[36,64,85];
+ const tickets=dishes.map((dish,i)=>'<div class="ticket"><img class="dish" alt="" src="'+assets+'items/icon-'+dish+'.png"><span class="number">'+String(i+1).padStart(2,'0')+'</span><span class="name">'+names[dish]+'</span><span class="time"><i style="width:'+times[i]+'%"></i></span></div>');
+ const steps=dishes[0]==='rojak'?[['chop','Chop pineapple,<br>turnip &amp; cucumber'],['plate','Plate'],['mix','Hold ○ mix'],['serve','Serve']]:[['rice','Cook rice'],['chop','Chop chicken<br>&amp; cucumber'],['plate','Plate'],['serve','Serve']];
+ el.innerHTML='<div class="tickets">'+tickets.join('')+'</div><div class="route">'+steps.map(s=>step(...s)).join('<span class="arrow">→</span>')+'</div>';return el;
+}
+screen.append(lane(Array(3).fill('chicken-rice')),lane(Array(3).fill('chicken-rice'),true));
+document.querySelector('.examples').append(lane(['rojak','kopi-teh','chicken-rice']));
+function select(choice){main.dataset.mode=choice;for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.choice===choice));}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>select(b.dataset.choice);
+new ResizeObserver(()=>screen.style.transform='scale('+frame.clientWidth/1280+')').observe(frame);
+</script>
+</html>
