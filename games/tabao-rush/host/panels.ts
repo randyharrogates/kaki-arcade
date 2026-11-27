@@ -172,6 +172,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   for(const piece of pieces)floorLayer.addChild(piece.sprite);
   const pieceRasters=new Set(pieces);
   type PieceRaster=ReturnType<typeof raster> & {paints:boolean};
+  const pantryShelves:{level:string;tile:number;ingredient:string;plates:boolean;sprite:Sprite}[]=[];
   const preparedPieces=new Map<View['level'],Map<number,PieceRaster>>();
   function drawPiece(r:ReturnType<typeof raster>, candidate:View['level'], tile:number, action:string, label:string, stock:number){
     r.ctx.clearRect(-r.sprite.pivot.x,-r.sprite.pivot.y,r.canvas.width,r.canvas.height);
@@ -192,6 +193,23 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     if(preparedPieces.has(candidate))return;
     const prepared=new Map<number,PieceRaster>();
     for(const twist of candidate.twists??[])if(twistHasPlaque(candidate,twist.kind,true))for(const [index,tile] of (twist.tiles??[]).entries()){
+      if(twist.kind==='shared-pantry'){
+        const plates=index===1,ingredient=twist.ingredient??'';
+        const packed=assets.frames.get(plates?'container-plate-clean':'item-'+ingredient+'-raw');
+        if(packed){
+          const sprite=new Sprite(packed.texture),divisor=packed.divisor??assets.divisor;
+          const width=packed.frame.rect[2],height=packed.frame.rect[3];
+          sprite.pivot.set(width/(2*divisor),height/(2*divisor));
+          sprite.scale.set(divisor*Math.min(space[89]/width,space[55]/height));
+          const row=Math.floor(tile/candidate.width);
+          // The baked top shelf is centred 0.20 tiles towards the camera, at height 1.09.
+          const top=bakedLevels.has(candidate.id)?versusProjectY(row+0.7,candidate.height,1.09):versusProjectY(row+0.5,candidate.height);
+          sprite.position.set(projectX(tile%candidate.width+0.5,candidate.width),top);
+          sprite.zIndex=versusProjectY(row,candidate.height)*10+0.5;
+          sprite.visible=false;stage.addChild(sprite);
+          pantryShelves.push({level:candidate.id,tile,ingredient:plates?'plates':ingredient,plates,sprite});
+        }
+      }
       const label=twist.kind==='shared-pantry'?displayName(index===0?twist.ingredient??'':'plates'):twist.kind==='gold-order'?'Gold order':twist.kind==='trade-across'?'Throw across':'Sabo hatch';
       const r={...raster(STATION_WIDTH,Math.ceil(TILE*DEPTH)),paints:floorTagRun(candidate,tile)?.first===tile};sizePlaqueRaster(r,candidate,tile,label,true,twist.kind==='shared-pantry');r.sprite.visible=false;floorLayer.addChild(r.sprite);prepared.set(tile,r);pieceRasters.add(r);
     }
@@ -205,6 +223,11 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let goldDish:string|null=null;
   function updateVersus(view:View){
     versus.update(view);
+    for(let i=0;i<pantryShelves.length;i++){
+      const shelf=pantryShelves[i];if(!shelf)continue;
+      const stock=shelf.plates?view.pantry?.plates:view.pantry?.ingredient;
+      shelf.sprite.visible=versus.visible&&view.level.id===shelf.level&&(stock??0)>0;
+    }
     for(let i=0;i<teamPanels.length;i++){
       const r=teamPanels[i],row=versus.teams[i],edge=trim[i];if(!r||!row||!edge)continue;
       r.sprite.visible=versus.visible;edge.sprite.visible=versus.visible;
@@ -587,7 +610,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     positionNotes();
   }
-  return {layer,glows,targetHighlights,trolleySign:trolleyPlaque.sprite,routeRows,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return panelContentReservations(versusPrepared,!!currentView?.level.twists?.some(twist=>twist.kind==='gold-order'),cardHeight,sideHud);},reservedSprites:[...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[warningArt.texture,...targetHighlights.textures,...overflows.map(r=>r.texture),...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...Array.from(pieceRasters,r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){warningArt.texture.destroy(true);for(const r of overflows)r.texture.destroy(true);glows.destroy();targetHighlights.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieceRasters)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  return {layer,glows,pantryShelves,targetHighlights,trolleySign:trolleyPlaque.sprite,routeRows,orderBox,get visibleOrders(){return visibleOrders;},contentReservations(){return panelContentReservations(versusPrepared,!!currentView?.level.twists?.some(twist=>twist.kind==='gold-order'),cardHeight,sideHud);},reservedSprites:[...cards.map(card=>card.sprite),...hud.map(panel=>panel.sprite),...teamPanels.map(panel=>panel.sprite)],update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[warningArt.texture,...targetHighlights.textures,...overflows.map(r=>r.texture),...Array.from(routeRows.values(),r=>r.texture),...glows.textures,...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...Array.from(pieceRasters,r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){warningArt.texture.destroy(true);for(const r of overflows)r.texture.destroy(true);glows.destroy();targetHighlights.destroy();for(const row of routeRows.values())row.texture.destroy(true);gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieceRasters)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }
 
 /** TR-032 / PLAT-034: the actual card row and its reserved overflow gutter. */

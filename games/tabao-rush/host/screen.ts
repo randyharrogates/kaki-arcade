@@ -473,6 +473,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       glows: panels.glows.sprites.flatMap((row,si)=>row.map((sprite,ci)=>({tile:view.stations[si]?.tile ?? -1,cook:view.cooks[ci]?.id ?? '',...observeSprite(sprite)}))),
       stationHints: hints.active.map(({tile,name,sprite})=>({tile,text:name,...observeSprite(sprite)})),
       stationSymbols: [...panels.stations.filter(entry=>entry.sprite.visible).map(entry=>({tile:entry.tile,operation:entry.type,...observeSprite(entry.sprite)})),...panels.labels.filter(entry=>entry.sprite.visible&&!entry.name).map(entry=>({tile:entry.tile,operation:entry.operation,...observeSprite(entry.sprite)}))],
+      pantryStock:panels.pantryShelves.filter(s=>s.sprite.visible).map(s=>({tile:s.tile,ingredient:s.ingredient,...observeSprite(s.sprite)})),
       twistSymbols: panels.versus.pieces.slice(0,panels.versus.count).flatMap((piece,index)=>{
         const sprite=panels.pieces[index]?.sprite;
         return sprite?.visible?[{tile:piece.tile,kind:piece.kind,stock:piece.kind==='shared-pantry'?piece.stock:null,ingredient:piece.label||null,...observeSprite(sprite)}]:[];
