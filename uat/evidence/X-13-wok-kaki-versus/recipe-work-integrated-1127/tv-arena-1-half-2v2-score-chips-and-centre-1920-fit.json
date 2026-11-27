@@ -1,0 +1,55 @@
+{
+  "screenshot": "49-host-tv-arena-1-half-2v2-score-chips-and-centre.jpg",
+  "level": "arena-1",
+  "phase": "play",
+  "tick": 31,
+  "hostTime": 672473,
+  "cooks": [
+    {
+      "id": "seat-1",
+      "x": 2.5,
+      "y": 2.5
+    },
+    {
+      "id": "seat-2",
+      "x": 12.5,
+      "y": 2.5
+    },
+    {
+      "id": "seat-3",
+      "x": 3.5,
+      "y": 2.5
+    },
+    {
+      "id": "seat-4",
+      "x": 11.5,
+      "y": 2.5
+    }
+  ],
+  "viewport": [
+    1920,
+    1080
+  ],
+  "document": [
+    1920,
+    1080
+  ],
+  "scroll": [
+    0,
+    0
+  ],
+  "canvas": {
+    "x": 0,
+    "y": 0,
+    "width": 1920,
+    "height": 1080
+  },
+  "kitchen": {
+    "x": 55.982627578718784,
+    "y": 102.69923995656893,
+    "width": 1808.0347448425623,
+    "height": 733.0401737242128,
+    "visible": true,
+    "alpha": 1
+  }
+}

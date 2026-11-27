@@ -12,4 +12,4 @@ The paired X-13 stock capture compares its simulation snapshot with the item ide
 
 ## Requests
 
-Review the mounted pantry evidence and repeat the X-13 stock capture in the next integrated batch.
+The integrated X-13 repeat completed all 69 steps at commit f56974232. The 66 stills and strips cover both detail levels, all three arenas, a late watcher, bot balancing, throws, the moving trolley and results. The paired pantry captures show the chicken and plate on their respective shelves with four items available on the two side signs. No step, room, soft or independent failure was recorded. This build predates T-79. [Full-detail pantry](../../uat/evidence/X-13-wok-kaki-versus/recipe-work-integrated-1127/06-host-tv-gold-order-offered-plaque-and-shared-pantry.jpg) · [Paired report](../../uat/evidence/X-13-wok-kaki-versus/recipe-work-integrated-1127/REPORT.md)

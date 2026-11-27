@@ -1,0 +1,76 @@
+{
+  "states": [
+    {
+      "ms": 286.3230409999378,
+      "url": "http://127.0.0.1:6850/play?code=V95CHYZ2",
+      "text": "Joining the room… Connecting to the host.\nKaki Arcade\n\nJoin the room on the TV\n\nRoom code\n8 characters, as shown on the TV\nYour name\nJoin\n1 to 12 visible characters\nJoining the room…\n\nConnecting to the host.",
+      "gameplay": false,
+      "controls": [],
+      "tick": 47,
+      "timer": {
+        "remaining": 12553,
+        "total": 12600
+      },
+      "watcher": null
+    },
+    {
+      "ms": 401.3214159999043,
+      "url": "http://127.0.0.1:6850/play?code=V95CHYZ2",
+      "text": "5\nLate watcher\n✓\n↻\n!\nConnected\nMenu\nCircle\nCross\nSquare\nTriangle\nWatch until the next round\n\nKeep your screen on",
+      "gameplay": true,
+      "controls": [
+        "unused-stick",
+        "unused-face-right",
+        "unused-face-bottom",
+        "unused-face-left",
+        "unused-face-top",
+        "watch"
+      ],
+      "tick": 56,
+      "timer": {
+        "remaining": 12544,
+        "total": 12600
+      },
+      "watcher": {
+        "team": 1,
+        "id": "seat-5",
+        "seat": 5,
+        "name": "Late watcher",
+        "colour": "seat-5",
+        "joinedMidGame": true,
+        "spectating": true
+      }
+    }
+  ],
+  "finalPhone": "5\nLate watcher\n✓\n↻\n!\nConnected\nMenu\nCircle\nCross\nSquare\nTriangle\nWatch until the next round\n\nKeep your screen on",
+  "motionDismissed": false,
+  "newIdentityChosen": false,
+  "clock": {
+    "ms": 1613.8589159999974,
+    "before": {
+      "tick": 32,
+      "timer": {
+        "remaining": 12568,
+        "total": 12600
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "after": {
+      "tick": 128,
+      "timer": {
+        "remaining": 12472,
+        "total": 12600
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "tickDelta": 96,
+    "timerDelta": 96
+  },
+  "appFaults": []
+}

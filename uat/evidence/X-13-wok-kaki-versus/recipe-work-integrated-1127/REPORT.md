@@ -1,0 +1,5728 @@
+# X-13-wok-kaki-versus UAT evidence
+
+Status: **completed-awaiting-visual-review**
+
+Host browser: chromium 156.0.8078.4
+Phone browser: chromium (legacy iPhone emulation) 156.0.8078.4
+
+TR-052/053/056/057/058, seed 808. Real paired controllers, full and half detail. T-16 integration required for level 7. Automated bot scores do not establish human playtest/star fairness (D-376). Every still and strip awaits integrator visual review. zi-char-full-house: 7 bots + idle human; results score text 974 points · 1 of 3 stars; served 13. zi-char-toast-shift: 2 bots + idle human; results score text 668 points · 1 of 3 stars; served 8.
+
+Automated execution only. Visual review and acceptance decisions are pending.
+
+Command: `node tools/uat/run.mjs X-13-wok-kaki-versus --phones 8 --timeout-min 50 --max-mb 128 --out recipe-work-integrated-1127`
+Commit: `f5697423249de4809f49ff6deb9d2f4a669a7b5a`
+Viewports: 1920×1080, 1280×720, 844×390
+
+| Timing | ms | Status |
+|---|---:|---|
+| Create room through host page | 907.7 | completed |
+| console-menu-choose acknowledged | 432.8 | completed |
+| Focus Teams | 152.9 | completed |
+| TV Teams On (TR-052) | 163.7 | completed |
+| Focus ○ Start | 151.1 | completed |
+| console-menu-choose acknowledged | 174.2 | completed |
+| console-menu-choose acknowledged | 319.2 | completed |
+| arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058) | 221349.3 | completed |
+| Create room through host page | 849.3 | completed |
+| console-menu-choose acknowledged | 592.1 | completed |
+| Focus Teams | 222.2 | completed |
+| TV Teams On (TR-052) | 189.2 | completed |
+| Focus ○ Start | 192.0 | completed |
+| console-menu-choose acknowledged | 260.9 | completed |
+| console-menu-choose acknowledged | 447.2 | completed |
+| arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058) | 220946.4 | completed |
+| Create room through host page | 841.4 | completed |
+| console-menu-choose acknowledged | 537.2 | completed |
+| Focus Teams | 227.8 | completed |
+| TV Teams On (TR-052) | 198.5 | completed |
+| Focus ○ Start | 186.3 | completed |
+| console-menu-choose acknowledged | 250.8 | completed |
+| console-menu-choose acknowledged | 397.9 | completed |
+| arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058) | 220157.2 | completed |
+| Create room through host page | 836.5 | completed |
+| console-menu-choose acknowledged | 539.2 | completed |
+| Focus Teams | 235.1 | completed |
+| TV Teams On (TR-052) | 208.8 | completed |
+| Focus ○ Start | 196.3 | completed |
+| console-menu-choose acknowledged | 263.7 | completed |
+| console-menu-choose acknowledged | 420.5 | completed |
+| arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058) | 220083.8 | completed |
+| Create room through host page | 882.7 | completed |
+| console-menu-choose acknowledged | 584.7 | completed |
+| Focus Teams | 219.4 | completed |
+| TV Teams On (TR-052) | 186.2 | completed |
+| Focus ○ Start | 178.7 | completed |
+| console-menu-choose acknowledged | 269.3 | completed |
+| console-menu-choose acknowledged | 346.9 | completed |
+| arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058) | 220229.4 | completed |
+| Create room through host page | 870.8 | completed |
+| console-menu-choose acknowledged | 573.4 | completed |
+| Focus Teams | 236.1 | completed |
+| TV Teams On (TR-052) | 187.5 | completed |
+| Focus ○ Start | 170.6 | completed |
+| console-menu-choose acknowledged | 251.5 | completed |
+| console-menu-choose acknowledged | 353.3 | completed |
+| arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058) | 220177.6 | completed |
+| Create room through host page | 858.0 | completed |
+| console-menu-choose acknowledged | 541.3 | completed |
+| Focus Teams | 246.8 | completed |
+| TV Teams On (TR-052) | 194.7 | completed |
+| Focus ○ Start | 180.3 | completed |
+| console-menu-choose acknowledged | 267.7 | completed |
+| console-menu-choose acknowledged | 403.6 | completed |
+| console-menu-choose acknowledged | 1225.5 | completed |
+| 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058) | 224600.5 | completed |
+| Create room through host page | 918.1 | completed |
+| console-menu-choose acknowledged | 603.6 | completed |
+| Focus Teams | 200.7 | completed |
+| Focus ○ Start | 216.4 | completed |
+| console-menu-choose acknowledged | 442.5 | completed |
+| zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16) | 220063.0 | completed |
+| Create room through host page | 1005.3 | completed |
+| console-menu-choose acknowledged | 600.2 | completed |
+| Focus Teams | 225.5 | completed |
+| Focus ○ Start | 188.5 | completed |
+| console-menu-choose acknowledged | 481.1 | completed |
+| zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16) | 218602.8 | completed |
+
+Attempt counts (above 1 are retries; flags also mark 0 presses and click timeouts):
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- TV Teams On (TR-052): TV Teams On (TR-052) presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): newRoom load event ms (bound 15000): 242.00541699999985 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 0 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 2 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 3 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 2 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #3: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 2 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 3 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #4: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 nudge presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #3: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #4: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #5: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #6: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 nudge presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #7: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #8: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #9: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #3: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #3: 0 — no press needed, already in state
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #10: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #11: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #12: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #13: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #4: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #4: 0 — no press needed, already in state
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #14: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #15: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 52 seat 1 presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 52 seat 1 nudge presses: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #16: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host Playwright clock installed: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second: 0.9998007563059618
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds: 5.000996416999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick: 2542 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining: 10058 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow: 51934 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second: 0.9998007563059618
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds: 5.000996416999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick: 2542 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms: -1.5927089999968302
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #2: 1.001053275930562 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #2: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #2: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #2: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #2: 5.011388292000003 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #2: 2843 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #2: 9757 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #2: 56946 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #2: 1.001053275930562 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #2: 5.011388292000003 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #2: 2843 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #2: -1.0934999999954016
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #2: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #3: 0.9992278410466251
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #3: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #3: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #3: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #3: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #3: 5.053902415999997 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #3: 3146 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #3: 9454 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #3: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #3: 62000 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #3: 0.9992278410466251
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #3: 5.053902415999997 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #3: 3146 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #3: -1.4956250000032014
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #3: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #4: 1.002876589850112 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #4: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #4: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #4: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #4: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #4: 5.052133750000008 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #4: 3450 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #4: 9150 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #4: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #4: 67051 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #4: 1.002876589850112 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #4: 5.052133750000008 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #4: 3450 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #4: -1.7880419999928563
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #4: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #5: 0.9979964804877602
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #5: 40 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #5: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #5: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #5: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #5: 5.0267378339999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #5: 3751 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #5: 8849 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #5: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #5: 72078 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #5: 0.9979964804877602
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #5: 5.0267378339999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #5: 3751 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #5: -1.814708999991126
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #5: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #6: 0.9995447370617171
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #6: 21 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #6: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #6: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #6: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #6: 5.052300124999994 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #6: 4054 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #6: 8546 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #6: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #6: 77131 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #6: 0.9995447370617171
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #6: 5.052300124999994 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #6: 4054 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #6: -1.5265419999996084
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #6: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #7: 0.9989166570616107
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #7: 21 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #7: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #7: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #7: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #7: 5.1055310409999946 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #7: 4360 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #7: 8240 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #7: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #7: 82236 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #7: 0.9989166570616107
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #7: 5.1055310409999946 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #7: 4360 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #7: -1.7680420000033337
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #7: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #8: 0.9989132172654228
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #8: 25 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #8: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #8: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #8: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #8: 5.0221246250000116 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #8: 4661 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #8: 7939 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #8: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #8: 87258 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #8: 0.9989132172654228
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #8: 5.0221246250000116 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #8: 4661 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #8: -1.7782499999957508
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #8: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #9: 1.0037772317514497 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #9: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #9: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #9: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #9: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #9: 5.047600708999991 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #9: 4965 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #9: 7635 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #9: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #9: 92305 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #9: 1.0037772317514497 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #9: 5.047600708999991 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #9: 4965 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #9: -1.5570839999927557
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #9: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #10: 1.000138053727252 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #10: 40 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #10: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #10: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #10: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #10: 5.065967291000008 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #10: 5269 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #10: 7331 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #10: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #10: 97372 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #10: 1.000138053727252 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #10: 5.065967291000008 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #10: 5269 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #10: -0.9618750000008731
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #10: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #11: 0.9988808799458416
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #11: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #11: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #11: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #11: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #11: 5.022287209000002 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #11: 5570 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #11: 7030 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #11: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #11: 102394 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #11: 0.9988808799458416
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #11: 5.022287209000002 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #11: 5570 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #11: -1.19241699999111
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #11: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #12: 1.0008925700302078 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #12: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #12: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #12: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #12: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #12: 5.045496540999986 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #12: 5873 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #12: 6727 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #12: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #12: 107440 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #12: 1.0008925700302078 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #12: 5.045496540999986 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #12: 5873 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #12: -1.2602089999927557
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #12: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #13: 0.998374673998444
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #13: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #13: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #13: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #13: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #13: 5.0415274590000045 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #13: 6175 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #13: 6425 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #13: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #13: 112481 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #13: 0.998374673998444
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #13: 5.0415274590000045 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #13: 6175 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #13: -1.4144589999923483
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #13: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #14: 1.0029215838770722 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #14: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #14: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #14: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #14: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #14: 5.0020527500000025 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #14: 6476 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #14: 6124 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #14: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #14: 117483 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #14: 1.0029215838770722 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #14: 5.0020527500000025 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #14: 6476 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #14: -1.3386250000039581
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #14: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #15: 0.9965462614500143
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #15: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #15: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #15: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #15: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #15: 5.017328540999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #15: 6776 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #15: 5824 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #15: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #15: 122500 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #15: 0.9965462614500143
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #15: 5.017328540999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #15: 6776 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #15: -1.5351249999948777
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #15: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #16: 0.9990465743398282
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #16: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #16: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #16: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #16: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #16: 5.021454249999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #16: 7077 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #16: 5523 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #16: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #16: 127522 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #16: 0.9990465743398282
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #16: 5.021454249999995 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #16: 7077 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #16: -1.426500000001397
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #16: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #17: 1.0023848074390214 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #17: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #17: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #17: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #17: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #17: 5.0379853750000185 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #17: 7380 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #17: 5220 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #17: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #17: 132560 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #17: 1.0023848074390214 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #17: 5.0379853750000185 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #17: 7380 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #17: -1.0419999999867287
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #17: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #18: 0.9978319869829176
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #18: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #18: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #18: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #18: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #18: 5.044269375000003 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #18: 7682 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #18: 4918 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #18: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #18: 137604 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #18: 0.9978319869829176
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #18: 5.044269375000003 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #18: 7682 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #18: -1.565833999979077
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #18: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #19: 1.0011357687051279 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #19: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #19: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #19: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #19: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #19: 5.044270874999987 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #19: 7985 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #19: 4615 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #19: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #19: 142648 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #19: 1.0011357687051279 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #19: 5.044270874999987 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #19: 7985 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #19: -1.7873339999932796
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #19: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #20: 0.9992108845674899
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #20: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #20: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #20: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #20: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #20: 5.104027666999988 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #20: 8291 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #20: 4309 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #20: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #20: 147752 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #20: 0.9992108845674899
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #20: 5.104027666999988 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #20: 8291 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #20: -2.0488339999865275
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #20: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #21: 0.9991363960616678
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #21: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #21: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #21: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #21: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #21: 5.071046042000002 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #21: 8595 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #21: 4005 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #21: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #21: 152823 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #21: 0.9991363960616678
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #21: 5.071046042000002 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #21: 8595 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #21: -1.7843749999883585
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #21: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #22: 1.0031001652683773 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #22: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #22: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #22: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #22: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #22: 5.051007708000019 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #22: 8899 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #22: 3701 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #22: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #22: 157875 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #22: 1.0031001652683773 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #22: 5.051007708000019 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #22: 8899 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #22: -1.1311249999853317
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #22: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #23: 1.0006727890073874 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #23: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #23: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #23: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #23: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #23: 5.096571082999988 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #23: 9205 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #23: 3395 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #23: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #23: 162971 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #23: 1.0006727890073874 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #23: 5.096571082999988 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #23: 9205 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #23: -1.8119589999841992
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #23: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #24: 0.9974166010722186
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #24: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #24: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #24: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #24: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #24: 5.096499624999996 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #24: 9510 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #24: 3090 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #24: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #24: 168068 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #24: 0.9974166010722186
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #24: 5.096499624999996 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #24: 9510 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #24: -1.654500000004191
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #24: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #25: 0.9990586819964195
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #25: 21 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #25: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #25: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #25: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #25: 5.088122875000001 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #25: 9815 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #25: 2785 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #25: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #25: 173155 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #25: 0.9990586819964195
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #25: 5.088122875000001 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #25: 9815 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #25: -2.154999999998836
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #25: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #26: 1.0014176795947778 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #26: 20 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #26: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #26: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #26: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #26: 5.009564708999998 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #26: 10116 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #26: 2484 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #26: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #26: 178165 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #26: 1.0014176795947778 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #26: 5.009564708999998 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #26: 10116 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #26: -1.755208999995375
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #26: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #27: 0.9998513720935385
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #27: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #27: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #27: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #27: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #27: 5.000743249999999 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #27: 10416 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #27: 2184 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #27: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #27: 183166 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #27: 0.9998513720935385
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #27: 5.000743249999999 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #27: 10416 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #27: -1.2746249999909196
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #27: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #28: 0.9998888947960676
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #28: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #28: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #28: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #28: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #28: 5.033892625000008 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #28: 10718 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #28: 1882 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #28: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #28: 188200 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #28: 0.9998888947960676
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #28: 5.033892625000008 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #28: 10718 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #28: -1.7416669999947771
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #28: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #29: 1.000674834299514 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #29: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #29: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #29: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #29: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #29: 5.029938958000013 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #29: 11020 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #29: 1580 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #29: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #29: 193230 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #29: 1.000674834299514 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #29: 5.029938958000013 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #29: 11020 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #29: -1.0316670000029262
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #29: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #30: 1.0023338645399131 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #30: 21 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #30: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #30: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #30: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #30: 5.004985707999993 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #30: 11321 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #30: 1279 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #30: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #30: 198235 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #30: 1.0023338645399131 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #30: 5.004985707999993 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #30: 11321 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #30: -1.2460419999842998
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #30: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #31: 0.9983569424915328
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #31: 19 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #31: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #31: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #31: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #31: 5.041616999999999 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #31: 11623 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #31: 977 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #31: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #31: 203276 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #31: 0.9983569424915328
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #31: 5.041616999999999 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #31: 11623 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #31: -1.993291999999201
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #31: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #32: 0.998501907117909
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #32: 22 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #32: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #32: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #32: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #32: 5.024193375000003 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #32: 11924 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #32: 676 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #32: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #32: 208301 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #32: 0.998501907117909
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #32: 5.024193375000003 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #32: 11924 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #32: -1.3227919999917503
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #32: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #33: 1.0016619787707086 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #33: 21 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #33: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #33: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #33: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #33: 5.0748989589999836 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #33: 12229 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #33: 371 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #33: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #33: 213376 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #33: 1.0016619787707086 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #33: 5.0748989589999836 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #33: 12229 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #33: -1.8707920000015292
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #33: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #34: 0.9995908193785012
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #34: 27 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #34: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #34: -1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #34: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #34: 5.052067208000023 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #34: 12532 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #34: 68 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #34: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #34: 218428 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #34: 0.9995908193785012
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #34: 5.052067208000023 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #34: 12532 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #34: -1.8569589999970049
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #34: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock frames: 10800 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock elapsedMs: 172849 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock advanceMs: 1141 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock droppedMs: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock resyncs: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock debtAtCap: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean frame ms: 16.004537037037036 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean advance ms: 0.10564814814814814
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxFrameMs: 39 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxAdvanceMs: 17 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 0: 491 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 1: 10247 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 2: 62 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 3: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 4: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 5: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 6: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round real seconds: 172.95544841699999 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds: 172.73333333333332 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds per real second: 0.9987157670619827
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round remaining seconds: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): served dishes: 1
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): trolley moved: 0
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-0: expired: 7 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-1: expired: 7 — retried
+- arena-1-full-2v2: TV cooks, centre interaction and team results (TR-052/058): completed: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- TV Teams On (TR-052): TV Teams On (TR-052) presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): newRoom load event ms (bound 15000): 134.63441700002295 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 1 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 0 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 2 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 1 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #2: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 3 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 2 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #3: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 2 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 3 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #4: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 2 seat 1 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 2 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 37 seat 1 presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 37 seat 1 nudge presses: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host Playwright clock installed: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second: 0.9985708077434443
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds: 5.090608792000014 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick: 799 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining: 11801 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow: 244269 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second: 0.9985708077434443
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds: 5.090608792000014 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick: 799 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms: 0.2817499999946449
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #2: 0.9999536316517871
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #2: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #2: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #2: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #2: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #2: 5.016899291999987 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #2: 1100 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #2: 11500 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #2: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #2: 249286 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #2: 0.9999536316517871
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #2: 5.016899291999987 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #2: 1100 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #2: 0.5649160000029951
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #2: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #3: 0.9991185943612483
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #3: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #3: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #3: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #3: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #3: 5.004410915999993 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #3: 1400 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #3: 11200 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #3: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #3: 254290 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #3: 0.9991185943612483
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #3: 5.004410915999993 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #3: 1400 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #3: 0.43079099999158643
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #3: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #4: 0.9998020964850232
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #4: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #4: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #4: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #4: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #4: 5.084339542000031 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #4: 1705 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #4: 10895 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #4: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #4: 259374 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #4: 0.9998020964850232
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #4: 5.084339542000031 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #4: 1705 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #4: 0.07650000002468005
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #4: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #5: 1.0017921275442538 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #5: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #5: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #5: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #5: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #5: 5.090876499999955 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #5: 2011 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #5: 10589 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #5: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #5: 264465 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #5: 1.0017921275442538 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #5: 5.090876499999955 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #5: 2011 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #5: -0.12174999999115244
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #5: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #6: 0.9984603758083873
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #6: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #6: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #6: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #6: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #6: 5.074479458000045 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #6: 2315 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #6: 10285 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #6: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #6: 269540 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #6: 0.9984603758083873
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #6: 5.074479458000045 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #6: 2315 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #6: 0.5229580000159331
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #6: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #7: 0.9988917080896372
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #7: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #7: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #7: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #7: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #7: 5.055603084000002 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #7: 2618 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #7: 9982 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #7: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #7: 274595 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #7: 0.9988917080896372
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #7: 5.055603084000002 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #7: 2618 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #7: -0.11883400002261624
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #7: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #8: 1.0041249204817497 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #8: 19 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #8: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #8: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #8: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #8: 5.0624511249999635 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #8: 2923 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #8: 9677 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #8: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #8: 279657 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #8: 1.0041249204817497 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #8: 5.0624511249999635 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #8: 2923 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #8: -0.11295899999095127
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #8: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #9: 0.9964491764562035
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #9: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #9: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #9: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #9: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #9: 5.051269499999995 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #9: 3225 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #9: 9375 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #9: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #9: 284709 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #9: 0.9964491764562035
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #9: 5.051269499999995 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #9: 3225 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #9: 0.13724999997066334
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #9: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #10: 0.9997590007831485
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #10: 19 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #10: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #10: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #10: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #10: 5.084558707999997 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #10: 3530 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #10: 9070 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #10: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #10: 289794 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #10: 0.9997590007831485
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #10: 5.084558707999997 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #10: 3530 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #10: -0.078125
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #10: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #11: 1.0010253885800127 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #11: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #11: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #11: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #11: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #11: 5.0947758750000505 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #11: 3836 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #11: 8764 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #11: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #11: 294889 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #11: 1.0010253885800127 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #11: 5.0947758750000505 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #11: 3836 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #11: 0.25220799999078736
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #11: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #12: 1.0017376946726413 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #12: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #12: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #12: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #12: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #12: 5.074515374999959 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #12: 4141 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #12: 8459 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #12: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #12: 299965 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #12: 1.0017376946726413 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #12: 5.074515374999959 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #12: 4141 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #12: -0.16058399999747053
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #12: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #13: 0.9975671870720548
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #13: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #13: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #13: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #13: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #13: 5.062315667000017 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #13: 4444 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #13: 8156 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #13: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #13: 305025 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #13: 0.9975671870720548
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #13: 5.062315667000017 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #13: 4444 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #13: 0.3148749999818392
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #13: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #14: 1.002510217600073 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #14: 19 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #14: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #14: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #14: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #14: 5.020730207999994 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #14: 4746 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #14: 7854 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #14: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #14: 310046 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #14: 1.002510217600073 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #14: 5.020730207999994 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #14: 4746 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #14: 0.6637079999782145
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #14: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #15: 0.9983120788948052
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #15: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #15: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #15: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #15: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #15: 5.008453875000007 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #15: 5046 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #15: 7554 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #15: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #15: 315054 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #15: 0.9983120788948052
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #15: 5.008453875000007 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #15: 5046 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #15: 0.21324999997159466
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #15: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #16: 1.0007765909311241 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #16: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #16: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #16: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #16: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #16: 5.012773792000022 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #16: 5347 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #16: 7253 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #16: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #16: 320067 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #16: 1.0007765909311241 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #16: 5.012773792000022 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #16: 5347 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #16: 0.14179099997272715
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #16: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #17: 0.9998194576014494
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #17: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #17: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #17: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #17: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #17: 5.000902874999971 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #17: 5647 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #17: 6953 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #17: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #17: 325068 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #17: 0.9998194576014494
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #17: 5.000902874999971 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #17: 5647 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #17: 0.5429160000057891
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #17: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #18: 0.9994260664762638
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #18: 19 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #18: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #18: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #18: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #18: 5.036223791000026 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #18: 5949 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #18: 6651 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #18: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #18: 330104 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #18: 0.9994260664762638
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #18: 5.036223791000026 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #18: 5949 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #18: -0.0690840000170283
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #18: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #19: 1.0015311984676842 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #19: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #19: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #19: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #19: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #19: 5.025638083999977 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #19: 6251 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #19: 6349 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #19: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #19: 335130 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #19: 1.0015311984676842 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #19: 5.025638083999977 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #19: 6251 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #19: 0.45133299997542053
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #19: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #20: 0.9981130870390131
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #20: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #20: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #20: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #20: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #20: 5.0428487500000045 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #20: 6553 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #20: 6047 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #20: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #20: 340173 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #20: 0.9981130870390131
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #20: 5.0428487500000045 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #20: 6553 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #20: 0.6165410000248812
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #20: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #21: 1.0025450906771682 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #21: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #21: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #21: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #21: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #21: 5.003931207999995 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #21: 6854 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #21: 5746 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #21: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #21: 345177 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #21: 1.0025450906771682 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #21: 5.003931207999995 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #21: 6854 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #21: 0.7073749999981374
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #21: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #22: 0.9966816232863863
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #22: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #22: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #22: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #22: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #22: 5.016647125000017 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #22: 7154 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #22: 5446 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #22: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #22: 350193 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #22: 0.9966816232863863
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #22: 5.016647125000017 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #22: 7154 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #22: -0.05658400000538677
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #22: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #23: 1.0009848477082597 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #23: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #23: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #23: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #23: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #23: 5.0117308750000085 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #23: 7455 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #23: 5145 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #23: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #23: 355205 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #23: 1.0009848477082597 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #23: 5.0117308750000085 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #23: 7455 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #23: 0.4261660000192933
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #23: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #24: 1.0005246106201688 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #24: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #24: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #24: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #24: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #24: 5.014036250000005 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #24: 7756 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #24: 4844 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #24: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #24: 360219 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #24: 1.0005246106201688 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #24: 5.014036250000005 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #24: 7756 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #24: 0.2937909999745898
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #24: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #25: 1.000151877367876 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #25: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #25: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #25: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #25: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #25: 5.03256899999996 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #25: 8058 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #25: 4542 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #25: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #25: 365252 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #25: 1.000151877367876 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #25: 5.03256899999996 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #25: 8058 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #25: 0.6711660000146367
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #25: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #26: 0.9994170368311739
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #26: 19 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #26: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #26: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #26: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #26: 5.086298458000004 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #26: 8363 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #26: 4237 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #26: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #26: 370338 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #26: 0.9994170368311739
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #26: 5.086298458000004 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #26: 8363 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #26: 0.2787910000188276
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #26: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #27: 0.9999529438143893
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #27: 19 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #27: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #27: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #27: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #27: 5.0002352919999975 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #27: 8663 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #27: 3937 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #27: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #27: 375338 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #27: 0.9999529438143893
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #27: 5.0002352919999975 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #27: 8663 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #27: 0.09270799998193979
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #27: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #28: 1.0015772445749922 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #28: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #28: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #28: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #28: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #28: 5.042047458000016 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #28: 8966 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #28: 3634 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #28: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #28: 380381 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #28: 1.0015772445749922 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #28: 5.042047458000016 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #28: 8966 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #28: 0.2569999999832362
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #28: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #29: 0.998752378041396
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #29: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #29: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #29: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #29: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #29: 5.039620875000022 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #29: 9268 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #29: 3332 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #29: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #29: 385420 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #29: 0.998752378041396
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #29: 5.039620875000022 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #29: 9268 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #29: 0.5162080000154674
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #29: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #30: 1.0029205176548917 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #30: 19 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #30: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #30: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #30: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #30: 5.0352943339999765 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #30: 9571 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #30: 3029 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #30: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #30: 390455 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #30: 1.0029205176548917 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #30: 5.0352943339999765 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #30: 9571 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #30: -0.4183750000083819
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #30: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #31: 0.996586740079016
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #31: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #31: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #31: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #31: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #31: 5.033848500000022 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #31: 9872 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #31: 2728 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #31: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #31: 395489 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #31: 0.996586740079016
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #31: 5.033848500000022 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #31: 9872 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #31: -0.24920900003053248
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #31: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #32: 0.9994462056816125
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #32: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #32: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #32: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #32: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #32: 5.102825916000001 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #32: 10178 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #32: 2422 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #32: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #32: 400592 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #32: 0.9994462056816125
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #32: 5.102825916000001 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #32: 10178 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #32: 0.28754099999787286
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #32: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #33: 1.0020763514168767 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #33: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #33: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #33: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #33: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #33: 5.0728004169999625 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #33: 10483 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #33: 2117 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #33: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #33: 405665 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #33: 1.0020763514168767 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #33: 5.0728004169999625 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #33: 10483 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #33: 0.06799999997019768
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #33: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #34: 1.000934229990853 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #34: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #34: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #34: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #34: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #34: 5.045286542000016 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #34: 10786 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #34: 1814 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #34: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #34: 410710 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #34: 1.000934229990853 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #34: 5.045286542000016 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #34: 10786 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #34: 0.5299579999991693
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #34: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #35: 0.9952421104867849
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #35: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #35: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #35: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #35: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #35: 5.074142208000005 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #35: 11089 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #35: 1511 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #35: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #35: 415784 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #35: 0.9952421104867849
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #35: 5.074142208000005 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #35: 11089 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #35: -0.11004200001480058
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #35: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #36: 1.0045687002787866 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #36: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #36: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #36: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #36: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #36: 5.010442125000002 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #36: 11391 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #36: 1209 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #36: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #36: 420795 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #36: 1.0045687002787866 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #36: 5.010442125000002 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #36: 11391 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #36: 0.0681660000118427
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #36: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #37: 0.9981334986202782
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #37: 22 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #37: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #37: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #37: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #37: 5.042745624999982 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #37: 11693 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #37: 907 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #37: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #37: 425837 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #37: 0.9981334986202782
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #37: 5.042745624999982 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #37: 11693 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #37: -0.02275000000372529
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #37: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #38: 1.001175241631367 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #38: 20 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #38: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #38: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #38: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #38: 5.0107777919999785 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #38: 11994 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #38: 606 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #38: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #38: 430848 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #38: 1.001175241631367 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #38: 5.0107777919999785 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #38: 11994 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #38: -0.35320900002261624
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #38: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #39: 0.9986401077057311
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #39: 21 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #39: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #39: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #39: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #39: 5.023498083000013 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #39: 12295 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #39: 305 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #39: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #39: 435872 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #39: 0.9986401077057311
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #39: 5.023498083000013 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #39: 12295 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #39: 0.13929099997039884
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #39: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #40: 1.0017718799189874 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #40: 24 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #40: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #40: -1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #40: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #40: 5.007793458 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #40: 12596 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #40: 4 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #40: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #40: 440880 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #40: 1.0017718799189874 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #40: 5.007793458 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #40: 12596 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #40: 0.025458000018261373
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #40: 1
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock frames: 12625 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock elapsedMs: 201999 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock advanceMs: 1079 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock droppedMs: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock resyncs: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock debtAtCap: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean frame ms: 15.999920792079209 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean advance ms: 0.08546534653465347
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxFrameMs: 22 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxAdvanceMs: 7 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 0: 616 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 1: 11898 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 2: 111 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 3: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 4: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 5: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 6: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round real seconds: 201.924136917 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds: 201.88333333333333 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds per real second: 0.9997979261702455
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round remaining seconds: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): served dishes: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): trolley moved: 0
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-0: expired: 7 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-1: expired: 7 — retried
+- arena-2-full-2v2: TV cooks, centre interaction and team results (TR-052/058): completed: 0
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- TV Teams On (TR-052): TV Teams On (TR-052) presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): newRoom load event ms (bound 15000): 110.85120899998583 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 0 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 2 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 3 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 2 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #3: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 2 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 3 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #4: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 nudge presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #3: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #4: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #5: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #6: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 nudge presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #7: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #8: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #9: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #3: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #3: 0 — no press needed, already in state
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #10: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #11: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #12: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #13: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #4: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #4: 0 — no press needed, already in state
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #14: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #15: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 78 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 78 seat 1 nudge presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #16: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 79 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 79 seat 1 nudge presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #17: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 66 seat 1 presses: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 66 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host Playwright clock installed: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second: 1.000730995944948 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms: 22 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds: 5.046311166999978 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick: 2814 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining: 9786 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow: 498423 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second: 1.000730995944948 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds: 5.046311166999978 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick: 2814 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms: 0.006374999997206032
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #2: 1.0006981844240193 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #2: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #2: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #2: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #2: 5.063131667000008 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #2: 3118 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #2: 9482 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #2: 503486 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #2: 1.0006981844240193 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #2: 5.063131667000008 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #2: 3118 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #2: -0.10195899999234825
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #2: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #3: 0.998590080381024
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #3: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #3: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #3: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #3: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #3: 5.023749750000017 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #3: 3419 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #3: 9181 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #3: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #3: 508510 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #3: 0.998590080381024
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #3: 5.023749750000017 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #3: 3419 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #3: 0.14595799997914582
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #3: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #4: 1.0027875774183321 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #4: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #4: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #4: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #4: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #4: 5.085822875000012 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #4: 3725 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #4: 8875 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #4: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #4: 513595 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #4: 1.0027875774183321 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #4: 5.085822875000012 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #4: 3725 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #4: -0.26783399999840185
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #4: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #5: 0.9959007775392698
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #5: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #5: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #5: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #5: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #5: 5.0038452079999844 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #5: 4024 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #5: 8576 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #5: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #5: 518599 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #5: 0.9959007775392698
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #5: 5.0038452079999844 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #5: 4024 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #5: -0.22404200001619756
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #5: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #6: 1.003986611144725 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #6: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #6: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #6: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #6: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #6: 5.046548042000039 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #6: 4328 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #6: 8272 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #6: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #6: 523646 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #6: 1.003986611144725 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #6: 5.046548042000039 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #6: 4328 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #6: 0.03445799998007715
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #6: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #7: 0.9973742970206911
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #7: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #7: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #7: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #7: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #7: 5.063294707999914 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #7: 4631 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #7: 7969 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #7: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #7: 528709 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #7: 0.9973742970206911
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #7: 5.063294707999914 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #7: 4631 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #7: 0.03295799996703863
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #7: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #8: 0.9997901764192728
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #8: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #8: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #8: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #8: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #8: 5.034389667000039 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #8: 4933 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #8: 7667 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #8: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #8: 533744 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #8: 0.9997901764192728
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #8: 5.034389667000039 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #8: 4933 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #8: -0.10483399999793619
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #8: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #9: 1.000436017975833 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #9: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #9: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #9: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #9: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #9: 5.031139666000032 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #9: 5235 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #9: 7365 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #9: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #9: 538775 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #9: 1.000436017975833 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #9: 5.031139666000032 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #9: 5235 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #9: -0.13508400006685406
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #9: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #10: 1.0008890877553176 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #10: 22 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #10: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #10: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #10: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #10: 5.112121541999979 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #10: 5542 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #10: 7058 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #10: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #10: 543887 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #10: 1.0008890877553176 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #10: 5.112121541999979 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #10: 5542 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #10: -0.3422499999869615
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #10: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #11: 1.0024574683062433 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #11: 19 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #11: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #11: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #11: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #11: 5.037620207999949 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #11: 5845 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #11: 6755 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #11: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #11: 548924 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #11: 1.0024574683062433 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #11: 5.037620207999949 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #11: 5845 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #11: -0.8145420000655577
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #11: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #12: 0.9981059374490381
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #12: 19 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #12: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #12: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #12: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #12: 5.059583167000092 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #12: 6148 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #12: 6452 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #12: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #12: 553984 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #12: 0.9981059374490381
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #12: 5.059583167000092 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #12: 6148 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #12: -0.2724999999627471
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #12: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #13: 0.9988466401749172
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #13: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #13: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #13: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #13: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #13: 5.005773457999923 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #13: 6448 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #13: 6152 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #13: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #13: 558990 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #13: 0.9988466401749172
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #13: 5.005773457999923 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #13: 6448 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #13: 0.08654099993873388
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #13: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #14: 0.9997433108730982
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #14: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #14: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #14: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #14: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #14: 5.034625667000073 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #14: 6750 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #14: 5850 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #14: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #14: 564024 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #14: 0.9997433108730982
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #14: 5.034625667000073 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #14: 6750 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #14: -0.5876670000143349
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #14: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #15: 0.9996611000576887
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #15: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #15: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #15: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #15: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #15: 5.03503970799991 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #15: 7052 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #15: 5548 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #15: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #15: 569059 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #15: 0.9996611000576887
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #15: 5.03503970799991 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #15: 7052 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #15: -0.7867499999701977
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #15: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #16: 1.0019895590380596 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #16: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #16: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #16: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #16: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #16: 5.05660625000007 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #16: 7356 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #16: 5244 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #16: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #16: 574116 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #16: 1.0019895590380596 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #16: 5.05660625000007 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #16: 7356 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #16: -0.38150000001769513
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #16: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #17: 1.000839192024847 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #17: 23 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #17: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #17: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #17: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #17: 5.012460250000004 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #17: 7657 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #17: 4943 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #17: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #17: 579128 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #17: 1.000839192024847 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #17: 5.012460250000004 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #17: 7657 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #17: -0.8234170000068843
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #17: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #18: 0.9983176709349133
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #18: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #18: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #18: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #18: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #18: 5.091899583999999 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #18: 7962 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #18: 4638 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #18: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #18: 584220 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #18: 0.9983176709349133
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #18: 5.091899583999999 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #18: 7962 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #18: -0.7888749999692664
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #18: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #19: 0.9978244157489766
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #19: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #19: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #19: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #19: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #19: 5.094416666000034 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #19: 8267 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #19: 4333 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #19: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #19: 589315 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #19: 0.9978244157489766
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #19: 5.094416666000034 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #19: 8267 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #19: -0.2039590000640601
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #19: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #20: 1.0042053879686186 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #20: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #20: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #20: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #20: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #20: 5.095239208999905 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #20: 8574 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #20: 4026 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #20: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #20: 594410 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #20: 1.0042053879686186 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #20: 5.095239208999905 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #20: 8574 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #20: -0.2925420000683516
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #20: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #21: 0.9953938399401204
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #21: 22 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #21: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #21: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #21: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #21: 5.039881166000035 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #21: 8875 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #21: 3725 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #21: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #21: 599450 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #21: 0.9953938399401204
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #21: 5.039881166000035 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #21: 8875 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #21: -0.6311249999562278
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #21: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #22: 1.0011987631156787 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #22: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #22: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #22: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #22: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #22: 5.07724691700004 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #22: 9180 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #22: 3420 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #22: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #22: 604527 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #22: 1.0011987631156787 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #22: 5.07724691700004 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #22: 9180 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #22: -0.2743750000372529
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #22: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #23: 1.0008760241552699 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #23: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #23: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #23: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #23: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #23: 5.0122757920000005 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #23: 9481 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #23: 3119 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #23: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #23: 609539 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #23: 1.0008760241552699 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #23: 5.0122757920000005 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #23: 9481 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #23: -0.4614170000422746
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #23: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #24: 0.9993252734441167
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #24: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #24: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #24: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #24: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #24: 5.036731749999919 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #24: 9783 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #24: 2817 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #24: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #24: 614576 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #24: 0.9993252734441167
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #24: 5.036731749999919 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #24: 9783 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #24: -0.22079200006555766
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #24: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #25: 1.0041738899281405 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #25: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #25: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #25: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #25: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #25: 5.062204250000068 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #25: 10088 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #25: 2512 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #25: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #25: 619638 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #25: 1.0041738899281405 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #25: 5.062204250000068 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #25: 10088 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #25: -0.260041999979876
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #25: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #26: 0.9961180354200134
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #26: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #26: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #26: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #26: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #26: 5.036217082999996 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #26: 10389 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #26: 2211 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #26: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #26: 624675 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #26: 0.9961180354200134
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #26: 5.036217082999996 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #26: 10389 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #26: -0.06408399995416403
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #26: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #27: 1.0027865974341632 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #27: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #27: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #27: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #27: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #27: 5.002726082999958 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #27: 10690 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #27: 1910 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #27: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #27: 629677 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #27: 1.0027865974341632 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #27: 5.002726082999958 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #27: 10690 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #27: -0.6314590000547469
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #27: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #28: 0.9961159555932473
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #28: 20 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #28: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #28: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #28: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #28: 5.002764291999978 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #28: 10989 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #28: 1611 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #28: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #28: 634680 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #28: 0.9961159555932473
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #28: 5.002764291999978 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #28: 10989 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #28: -0.432708999956958
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #28: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #29: 0.9997605000624803
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #29: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #29: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #29: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #29: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #29: 5.084551083000028 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #29: 11294 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #29: 1306 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #29: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #29: 639765 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #29: 0.9997605000624803
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #29: 5.084551083000028 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #29: 11294 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #29: 0.13862500002142042
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #29: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #30: 1.0046280793381535 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #30: 19 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #30: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #30: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #30: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #30: 5.093095417000004 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #30: 11601 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #30: 999 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #30: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #30: 644857 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #30: 1.0046280793381535 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #30: 5.093095417000004 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #30: 11601 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #30: -1.169084000051953
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #30: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #31: 0.9985062380515196
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #31: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #31: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #31: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #31: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #31: 5.024171582999989 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #31: 11902 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #31: 698 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #31: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #31: 649882 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #31: 0.9985062380515196
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #31: 5.024171582999989 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #31: 11902 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #31: -0.30591700004879385
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #31: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #32: 0.9989071475536391
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #32: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #32: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #32: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #32: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #32: 5.0388400420000545 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #32: 12204 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #32: 396 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #32: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #32: 654921 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #32: 0.9989071475536391
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #32: 5.0388400420000545 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #32: 12204 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #32: -0.6055840000044554
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #32: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #33: 1.0003905801248656 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #33: 21 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #33: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #33: -1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #33: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #33: 5.064688499999931 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #33: 12508 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #33: 92 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #33: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #33: 659985 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #33: 1.0003905801248656 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #33: 5.064688499999931 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #33: 12508 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #33: -0.4751669999677688
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #33: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock frames: 10523 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock elapsedMs: 168368 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock advanceMs: 1124 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock droppedMs: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock resyncs: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock debtAtCap: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean frame ms: 16 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean advance ms: 0.10681364629858406
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxFrameMs: 22 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxAdvanceMs: 6 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 0: 487 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 1: 9970 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 2: 66 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 3: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 4: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 5: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 6: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round real seconds: 168.29426054200002 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds: 168.25 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds per real second: 0.9997370050418982
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round remaining seconds: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): served dishes: 1
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): trolley moved: 0
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-0: expired: 6 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-1: expired: 7 — retried
+- arena-3-full-2v2: TV cooks, centre interaction and team results (TR-052/058): completed: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- TV Teams On (TR-052): TV Teams On (TR-052) presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): newRoom load event ms (bound 15000): 76.8101659999229 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 0 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 2 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 3 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 2 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #3: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 2 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 3 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #4: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 nudge presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #3: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #4: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #5: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #6: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 nudge presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #7: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #8: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #9: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #3: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #3: 0 — no press needed, already in state
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #10: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #11: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #12: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #13: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #4: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #4: 0 — no press needed, already in state
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #14: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #15: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 52 seat 1 presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 52 seat 1 nudge presses: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #16: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host Playwright clock installed: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second: 0.9993864795795518
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds: 5.103130875000032 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick: 2541 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining: 10059 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow: 714319 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second: 0.9993864795795518
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds: 5.103130875000032 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick: 2541 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms: -0.5306670001009479
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #2: 1.0019118803508098 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #2: 19 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #2: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #2: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #2: 5.056998291000025 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #2: 2845 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #2: 9755 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #2: 719376 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #2: 1.0019118803508098 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #2: 5.056998291000025 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #2: 2845 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #2: -0.6052500000223517
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #2: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #3: 0.9982344711577883
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #3: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #3: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #3: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #3: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #3: 5.075627833999926 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #3: 3149 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #3: 9451 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #3: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #3: 724452 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #3: 0.9982344711577883
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #3: 5.075627833999926 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #3: 3149 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #3: -0.2428749999962747
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #3: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #4: 1.0006836520112625 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #4: 37 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #4: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #4: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #4: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #4: 5.046549915999989 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #4: 3452 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #4: 9148 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #4: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #4: 729499 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #4: 1.0006836520112625 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #4: 5.046549915999989 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #4: 3452 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #4: -0.5857500000856817
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #4: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #5: 0.999040313482921
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #5: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #5: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #5: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #5: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #5: 5.004803042000043 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #5: 3752 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #5: 8848 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #5: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #5: 734503 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #5: 0.999040313482921
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #5: 5.004803042000043 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #5: 3752 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #5: -0.671875
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #5: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #6: 0.9991544115717536
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #6: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #6: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #6: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #6: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #6: 5.020912292000022 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #6: 4053 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #6: 8547 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #6: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #6: 739524 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #6: 0.9991544115717536
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #6: 5.020912292000022 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #6: 4053 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #6: -0.7444590000668541
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #6: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #7: 1.0024139547236888 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #7: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #7: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #7: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #7: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #7: 5.054465415999992 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #7: 4357 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #7: 8243 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #7: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #7: 744579 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #7: 1.0024139547236888 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #7: 5.054465415999992 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #7: 4357 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #7: -0.1682499999878928
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #7: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #8: 0.9974933602244213
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #8: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #8: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #8: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #8: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #8: 5.045981792000006 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #8: 4659 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #8: 7941 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #8: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #8: 749625 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #8: 0.9974933602244213
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #8: 5.045981792000006 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #8: 4659 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #8: -1.7767500000772998
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #8: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #9: 0.9995570466893134
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #9: 22 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #9: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #9: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #9: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #9: 5.068911958000041 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #9: 4963 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #9: 7637 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #9: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #9: 754694 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #9: 0.9995570466893134
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #9: 5.068911958000041 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #9: 4963 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #9: -0.07479199999943376
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #9: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #10: 1.0023007280865415 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #10: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #10: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #10: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #10: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #10: 5.0217795840000035 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #10: 5265 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #10: 7335 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #10: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #10: 759716 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #10: 1.0023007280865415 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #10: 5.0217795840000035 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #10: 5265 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #10: -0.49479200004134327
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #10: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #11: 0.9999577321156078
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #11: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #11: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #11: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #11: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #11: 5.066880832999945 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #11: 5569 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #11: 7031 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #11: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #11: 764782 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #11: 0.9999577321156078
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #11: 5.066880832999945 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #11: 5569 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #11: -0.7547090000007302
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #11: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #12: 0.9977375141044927
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #12: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #12: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #12: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #12: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #12: 5.028042541999952 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #12: 5870 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #12: 6730 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #12: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #12: 769811 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #12: 0.9977375141044927
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #12: 5.028042541999952 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #12: 5870 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #12: -0.18691700010094792
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #12: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #13: 1.0039271374541598 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #13: 19 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #13: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #13: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #13: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #13: 5.096651416000095 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #13: 6177 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #13: 6423 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #13: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #13: 774907 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #13: 1.0039271374541598 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #13: 5.096651416000095 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #13: 6177 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #13: -0.8259170000674203
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #13: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #14: 0.988190948008076
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #14: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #14: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #14: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #14: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #14: 5.144080041999929 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #14: 6482 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #14: 6118 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #14: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #14: 780051 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #14: 0.988190948008076
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #14: 5.144080041999929 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #14: 6482 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #14: -3.5613340000854805
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #14: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #15: 1.0087691033081863 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #15: 38 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #15: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #15: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #15: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #15: 5.072188124999986 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #15: 6789 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #15: 5811 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #15: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #15: 785123 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #15: 1.0087691033081863 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #15: 5.072188124999986 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #15: 6789 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #15: -1.106834000092931
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #15: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #16: 1.00294852983304 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #16: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #16: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #16: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #16: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #16: 5.101624375000014 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #16: 7096 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #16: 5504 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #16: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #16: 790226 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #16: 1.00294852983304 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #16: 5.101624375000014 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #16: 7096 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #16: -0.19291700003668666
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #16: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #17: 0.997603705432541
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #17: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #17: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #17: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #17: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #17: 5.112250457999995 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #17: 7402 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #17: 5198 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #17: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #17: 795337 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #17: 0.997603705432541
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #17: 5.112250457999995 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #17: 7402 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #17: -0.8700420000823215
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #17: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #18: 0.9993815339869158
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #18: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #18: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #18: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #18: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #18: 5.069802167000017 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #18: 7706 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #18: 4894 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #18: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #18: 800407 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #18: 0.9993815339869158
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #18: 5.069802167000017 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #18: 7706 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #18: -0.5677500000456348
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #18: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #19: 0.9984897925760372
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #19: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #19: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #19: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #19: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #19: 5.007562458000029 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #19: 8006 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #19: 4594 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #19: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #19: 805415 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #19: 0.9984897925760372
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #19: 5.007562458000029 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #19: 8006 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #19: -0.09995900001376867
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #19: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #20: 1.0025603092069149 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #20: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #20: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #20: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #20: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #20: 5.003855250000022 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #20: 8307 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #20: 4293 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #20: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #20: 810419 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #20: 1.0025603092069149 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #20: 5.003855250000022 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #20: 8307 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #20: -0.25508400006219745
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #20: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #21: 0.9999653582100679
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #21: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #21: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #21: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #21: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #21: 5.01684045899997 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #21: 8608 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #21: 3992 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #21: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #21: 815436 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #21: 0.9999653582100679
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #21: 5.01684045899997 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #21: 8608 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #21: -0.49074999999720603
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #21: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #22: 0.9986565241554736
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #22: 19 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #22: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #22: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #22: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #22: 5.006726416000048 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #22: 8908 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #22: 3692 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #22: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #22: 820442 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #22: 0.9986565241554736
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #22: 5.006726416000048 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #22: 8908 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #22: -0.6230000000214204
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #22: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #23: 1.0019753074808528 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #23: 19 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #23: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #23: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #23: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #23: 5.089945791999926 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #23: 9214 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #23: 3386 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #23: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #23: 825532 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #23: 1.0019753074808528 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #23: 5.089945791999926 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #23: 9214 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #23: -0.9333750000223517
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #23: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #24: 1.00199865656108 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #24: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #24: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #24: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #24: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #24: 5.039926916999975 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #24: 9517 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #24: 3083 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #24: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #24: 830572 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #24: 1.00199865656108 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #24: 5.039926916999975 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #24: 9517 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #24: -0.5152090000919998
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #24: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #25: 0.9955267251015884
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #25: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #25: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #25: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #25: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #25: 5.022466875000042 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #25: 9817 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #25: 2783 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #25: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #25: 835594 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #25: 0.9955267251015884
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #25: 5.022466875000042 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #25: 9817 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #25: -1.136875000083819
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #25: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #26: 1.000347938608747 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #26: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #26: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #26: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #26: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #26: 5.114886999999988 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #26: 10124 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #26: 2476 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #26: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #26: 840709 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #26: 1.000347938608747 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #26: 5.114886999999988 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #26: 10124 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #26: -0.8592500000959262
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #26: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #27: 1.001597813092382 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #27: 21 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #27: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #27: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #27: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #27: 5.04194391599996 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #27: 10427 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #27: 2173 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #27: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #27: 845751 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #27: 1.001597813092382 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #27: 5.04194391599996 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #27: 10427 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #27: -0.6906670000171289
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #27: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #28: 0.9993313867545186
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #28: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #28: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #28: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #28: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #28: 5.103412209000089 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #28: 10733 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #28: 1867 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #28: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #28: 850855 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #28: 0.9993313867545186
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #28: 5.103412209000089 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #28: 10733 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #28: -0.587792000034824
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #28: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #29: 1.0017924613328526 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #29: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #29: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #29: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #29: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #29: 5.074237957999925 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #29: 11038 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #29: 1562 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #29: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #29: 855929 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #29: 1.0017924613328526 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #29: 5.074237957999925 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #29: 11038 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #29: -0.11337500007357448
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #29: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #30: 1.000569110587877 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #30: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #30: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #30: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #30: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #30: 5.080442000000039 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #30: 11343 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #30: 1257 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #30: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #30: 861009 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #30: 1.000569110587877 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #30: 5.080442000000039 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #30: 11343 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #30: -0.6503750000847504
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #30: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #31: 0.9998270152230191
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #31: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #31: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #31: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #31: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #31: 5.100882375000045 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #31: 11649 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #31: 951 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #31: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #31: 866110 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #31: 0.9998270152230191
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #31: 5.100882375000045 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #31: 11649 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #31: -0.2945420000469312
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #31: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #32: 0.9988103752925326
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #32: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #32: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #32: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #32: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #32: 5.005955207999912 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #32: 11949 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #32: 651 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #32: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #32: 871116 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #32: 0.9988103752925326
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #32: 5.005955207999912 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #32: 11949 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #32: -0.6260000000474975
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #32: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #33: 1.0012394578756454 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #33: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #33: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #33: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #33: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #33: 5.010456417000038 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #33: 12250 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #33: 350 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #33: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #33: 876126 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #33: 1.0012394578756454 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #33: 5.010456417000038 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #33: 12250 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #33: -1.0709999999962747
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #33: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #34: 0.999295471972847
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #34: 20 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #34: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #34: -1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #34: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #34: 5.070238791999989 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #34: 12554 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #34: 46 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #34: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #34: 881197 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #34: 0.999295471972847
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #34: 5.070238791999989 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #34: 12554 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #34: -1.1227920000674203
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #34: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock frames: 10809 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock elapsedMs: 172959 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock advanceMs: 1035 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock droppedMs: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock resyncs: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock debtAtCap: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean frame ms: 16.001387732445185 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean advance ms: 0.09575353871773522
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxFrameMs: 36 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxAdvanceMs: 3 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 0: 875 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 1: 9491 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 2: 443 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 3: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 4: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 5: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 6: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round real seconds: 172.88321012499998 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds: 172.86666666666667 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds per real second: 0.9999043084732095
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round remaining seconds: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): served dishes: 1
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): trolley moved: 0
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-0: expired: 7 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-1: expired: 7 — retried
+- arena-1-half-2v2: TV cooks, centre interaction and team results (TR-052/058): completed: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- TV Teams On (TR-052): TV Teams On (TR-052) presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): newRoom load event ms (bound 15000): 87.90583299996797 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 1 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 0 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 2 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 1 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #2: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 3 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 2 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #3: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 2 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 3 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #4: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 2 seat 1 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 2 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 37 seat 1 presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 37 seat 1 nudge presses: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host Playwright clock installed: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second: 0.9985401113644726
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds: 5.074074250000064 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick: 793 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining: 11807 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow: 905754 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second: 0.9985401113644726
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds: 5.074074250000064 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick: 793 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms: -1.535291999927722
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #2: 1.0013923935149158 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #2: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #2: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #2: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #2: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #2: 5.09290866700001 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #2: 1099 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #2: 11501 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #2: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #2: 910847 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #2: 1.0013923935149158 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #2: 5.09290866700001 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #2: 1099 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #2: -1.2480419999919832
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #2: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #3: 1.0002274124259796 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #3: 25 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #3: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #3: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #3: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #3: 5.0821775829999245 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #3: 1404 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #3: 11196 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #3: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #3: 915929 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #3: 1.0002274124259796 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #3: 5.0821775829999245 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #3: 1404 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #3: -1.697916999924928
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #3: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #4: 0.9985232173125586
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #4: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #4: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #4: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #4: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #4: 5.007394834000035 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #4: 1704 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #4: 10896 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #4: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #4: 920937 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #4: 0.9985232173125586
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #4: 5.007394834000035 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #4: 1704 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #4: -0.9984999999869615
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #4: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #5: 1.0030461028568118 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #5: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #5: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #5: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #5: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #5: 5.001431790999952 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #5: 2005 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #5: 10595 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #5: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #5: 925938 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #5: 1.0030461028568118 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #5: 5.001431790999952 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #5: 2005 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #5: -1.5907090000109747
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #5: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #6: 0.9980009458222577
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #6: 22 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #6: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #6: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #6: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #6: 5.010015292000025 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #6: 2305 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #6: 10295 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #6: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #6: 930948 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #6: 0.9980009458222577
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #6: 5.010015292000025 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #6: 2305 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #6: -1.1564589999616146
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #6: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #7: 1.000490166131954 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #7: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #7: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #7: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #7: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #7: 5.06418437500007 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #7: 2609 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #7: 9991 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #7: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #7: 936012 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #7: 1.000490166131954 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #7: 5.06418437500007 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #7: 2609 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #7: -1.4917920000152662
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #7: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #8: 1.00060047670142 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #8: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #8: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #8: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #8: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #8: 5.013656082999892 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #8: 2910 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #8: 9690 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #8: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #8: 941026 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #8: 1.00060047670142 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #8: 5.013656082999892 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #8: 2910 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #8: -0.9970840000314638
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #8: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #9: 0.9970322420041015
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #9: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #9: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #9: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #9: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #9: 5.014882959000068 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #9: 3210 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #9: 9390 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #9: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #9: 946041 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #9: 0.9970322420041015
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #9: 5.014882959000068 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #9: 3210 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #9: -1.2361249999376014
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #9: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #10: 1.0001531956620295 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #10: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #10: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #10: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #10: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #10: 5.08255470800004 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #10: 3515 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #10: 9085 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #10: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #10: 951123 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #10: 1.0001531956620295 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #10: 5.08255470800004 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #10: 3515 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #10: -1.6552919999230653
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #10: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #11: 1.0025533678350356 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #11: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #11: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #11: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #11: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #11: 5.037138332999893 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #11: 3818 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #11: 8782 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #11: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #11: 956160 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #11: 1.0025533678350356 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #11: 5.037138332999893 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #11: 3818 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #11: -1.7052499999990687
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #11: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #12: 0.9981259856056621
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #12: 22 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #12: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #12: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #12: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #12: 5.092877459000098 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #12: 4123 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #12: 8477 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #12: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #12: 961253 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #12: 0.9981259856056621
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #12: 5.092877459000098 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #12: 4123 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #12: -1.7717089999932796
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #12: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #13: 0.9997505851644616
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #13: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #13: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #13: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #13: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #13: 5.101272332999971 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #13: 4429 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #13: 8171 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #13: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #13: 966355 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #13: 0.9997505851644616
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #13: 5.101272332999971 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #13: 4429 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #13: -0.9915000000037253
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #13: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #14: 1.0020266480145745 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #14: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #14: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #14: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #14: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #14: 5.08968499999994 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #14: 4735 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #14: 7865 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #14: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #14: 971445 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #14: 1.0020266480145745 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #14: 5.08968499999994 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #14: 4735 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #14: -1.0285839999560267
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #14: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #15: 1.0011284942205445 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #15: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #15: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #15: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #15: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #15: 5.0942511670000385 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #15: 5041 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #15: 7559 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #15: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #15: 976538 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #15: 1.0011284942205445 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #15: 5.0942511670000385 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #15: 5041 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #15: -1.650958999991417
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #15: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #16: 0.998689394939791
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #16: 19 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #16: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #16: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #16: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #16: 5.006561624999973 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #16: 5341 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #16: 7259 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #16: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #16: 981545 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #16: 0.998689394939791
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #16: 5.006561624999973 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #16: 5341 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #16: -1.8734169999370351
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #16: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #17: 0.9994231118117457
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #17: 19 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #17: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #17: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #17: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #17: 5.086267541000037 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #17: 5646 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #17: 6954 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #17: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #17: 986631 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #17: 0.9994231118117457
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #17: 5.086267541000037 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #17: 5646 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #17: -1.9162500000093132
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #17: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #18: 0.999518101125379
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #18: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #18: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #18: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #18: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #18: 5.085784166999976 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #18: 5951 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #18: 6649 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #18: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #18: 991717 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #18: 0.999518101125379
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #18: 5.085784166999976 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #18: 5951 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #18: -1.8320420000236481
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #18: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #19: 0.9986119045865262
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #19: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #19: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #19: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #19: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #19: 5.040329792000004 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #19: 6253 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #19: 6347 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #19: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #19: 996758 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #19: 0.9986119045865262
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #19: 5.040329792000004 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #19: 6253 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #19: -1.3960840000072494
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #19: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #20: 1.0012251139529116 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #20: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #20: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #20: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #20: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #20: 5.077113291000016 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #20: 6558 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #20: 6042 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #20: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #20: 1001836 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #20: 1.0012251139529116 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #20: 5.077113291000016 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #20: 6558 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #20: -1.2946249999804422
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #20: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #21: 0.9990962993743057
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #21: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #21: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #21: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #21: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #21: 5.104613041999983 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #21: 6864 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #21: 5736 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #21: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #21: 1006940 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #21: 0.9990962993743057
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #21: 5.104613041999983 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #21: 6864 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #21: -1.4313339999644086
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #21: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #22: 1.0009166423776727 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #22: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #22: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #22: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #22: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #22: 5.028723791999975 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #22: 7166 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #22: 5434 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #22: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #22: 1011968 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #22: 1.0009166423776727 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #22: 5.028723791999975 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #22: 7166 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #22: -1.5173749999376014
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #22: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #23: 1.001794054435873 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #23: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #23: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #23: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #23: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #23: 5.090866708000074 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #23: 7472 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #23: 5128 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #23: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #23: 1017059 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #23: 1.001794054435873 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #23: 5.090866708000074 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #23: 7472 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #23: -1.5494999999646097
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #23: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #24: 0.9979359932912405
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #24: 22 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #24: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #24: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #24: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #24: 5.060444791999995 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #24: 7775 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #24: 4825 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #24: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #24: 1022120 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #24: 0.9979359932912405
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #24: 5.060444791999995 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #24: 7775 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #24: -1.0080420000012964
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #24: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #25: 0.9983977783200907
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #25: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #25: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #25: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #25: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #25: 5.041410791000002 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #25: 8077 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #25: 4523 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #25: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #25: 1027161 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #25: 0.9983977783200907
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #25: 5.041410791000002 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #25: 8077 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #25: -1.1944169999333099
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #25: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #26: 1.0045465711714041 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #26: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #26: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #26: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #26: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #26: 5.093508666999988 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #26: 8384 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #26: 4216 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #26: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #26: 1032254 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #26: 1.0045465711714041 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #26: 5.093508666999988 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #26: 8384 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #26: -1.4689169999910519
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #26: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #27: 0.9971786262363752
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #27: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #27: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #27: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #27: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #27: 5.064288249999983 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #27: 8687 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #27: 3913 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #27: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #27: 1037319 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #27: 0.9971786262363752
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #27: 5.064288249999983 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #27: 8687 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #27: -1.0879590000258759
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #27: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #28: 1.0012331200849283 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #28: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #28: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #28: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #28: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #28: 5.09371883300005 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #28: 8993 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #28: 3607 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #28: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #28: 1042413 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #28: 1.0012331200849283 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #28: 5.09371883300005 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #28: 8993 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #28: -1.369708999991417
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #28: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #29: 1.0009680290078047 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #29: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #29: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #29: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #29: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #29: 5.111718374999938 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #29: 9300 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #29: 3300 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #29: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #29: 1047524 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #29: 1.0009680290078047 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #29: 5.111718374999938 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #29: 9300 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #29: -1.2447089998750016
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #29: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #30: 1.0017530759361764 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #30: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #30: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #30: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #30: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #30: 5.091074959000107 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #30: 9606 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #30: 2994 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #30: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #30: 1052615 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #30: 1.0017530759361764 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #30: 5.091074959000107 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #30: 9606 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #30: -1.4925839999923483
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #30: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #31: 0.998799428302328
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #31: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #31: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #31: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #31: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #31: 5.072756874999962 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #31: 9910 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #31: 2690 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #31: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #31: 1057688 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #31: 0.998799428302328
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #31: 5.072756874999962 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #31: 9910 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #31: -0.9068749999860302
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #31: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #32: 0.9977934924652814
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #32: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #32: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #32: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #32: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #32: 5.027760458000004 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #32: 10211 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #32: 2389 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #32: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #32: 1062716 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #32: 0.9977934924652814
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #32: 5.027760458000004 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #32: 10211 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #32: -1.9339589999290183
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #32: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #33: 1.0006329824461313 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #33: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #33: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #33: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #33: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #33: 5.0801177079998885 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #33: 10516 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #33: 2084 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #33: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #33: 1067796 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #33: 1.0006329824461313 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #33: 5.0801177079998885 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #33: 10516 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #33: -2.1308749999152496
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #33: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #34: 0.9986212308052445
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #34: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #34: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #34: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #34: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #34: 5.023593041999964 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #34: 10817 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #34: 1783 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #34: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #34: 1072819 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #34: 0.9986212308052445
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #34: 5.023593041999964 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #34: 10817 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #34: -1.6674169999314472
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #34: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #35: 1.0011065696775994 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #35: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #35: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #35: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #35: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #35: 5.044418000000063 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #35: 11120 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #35: 1480 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #35: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #35: 1077864 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #35: 1.0011065696775994 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #35: 5.044418000000063 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #35: 11120 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #35: -1.12520900007803
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #35: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #36: 0.9997338904396782
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #36: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #36: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #36: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #36: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #36: 5.084686417000135 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #36: 11425 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #36: 1175 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #36: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #36: 1082949 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #36: 0.9997338904396782
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #36: 5.084686417000135 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #36: 11425 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #36: -1.2619589999085292
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #36: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #37: 0.997981631882863
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #37: 21 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #37: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #37: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #37: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #37: 5.0268126249997875 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #37: 11726 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #37: 874 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #37: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #37: 1087975 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #37: 0.997981631882863
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #37: 5.0268126249997875 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #37: 11726 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #37: -1.9917090000817552
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #37: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #38: 1.002028756342671 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #38: 23 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #38: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #38: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #38: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #38: 5.089674291000003 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #38: 12032 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #38: 568 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #38: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #38: 1093065 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #38: 1.002028756342671 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #38: 5.089674291000003 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #38: 12032 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #38: -2.076333999983035
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #38: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #39: 0.9997075120448008
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #39: 20 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #39: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #39: -1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #39: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #39: 5.101492125000106 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #39: 12338 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #39: 262 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #39: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #39: 1098166 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #39: 0.9997075120448008
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #39: 5.101492125000106 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #39: 12338 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #39: -2.0328340000705793
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #39: 1
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock frames: 12629 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock elapsedMs: 202063 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock advanceMs: 1317 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock droppedMs: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock resyncs: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock debtAtCap: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean frame ms: 15.999920817166839 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean advance ms: 0.10428379127405178
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxFrameMs: 23 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxAdvanceMs: 2 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 0: 571 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 1: 11992 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 2: 66 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 3: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 4: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 5: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 6: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round real seconds: 201.98137429200008 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds: 201.96666666666667 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds per real second: 0.999927183259422
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round remaining seconds: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): served dishes: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): trolley moved: 0
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-0: expired: 7 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-1: expired: 7 — retried
+- arena-2-half-2v2: TV cooks, centre interaction and team results (TR-052/058): completed: 0
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- TV Teams On (TR-052): TV Teams On (TR-052) presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): newRoom load event ms (bound 15000): 103.08120799995959 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 1 reaches cook 0 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 2 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 2 reaches cook 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 3 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 3 reaches cook 2 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #3: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 2 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Seat 4 reaches cook 3 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): circle presses #4: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 15 seat 1 nudge presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 1 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #3: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 76 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #4: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #5: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #6: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 22 seat 1 nudge presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #7: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #8: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #9: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #3: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #3: 0 — no press needed, already in state
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #10: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 3 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #11: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 presses #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 4 seat 1 nudge presses #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #12: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #13: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 presses #4: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 77 seat 1 nudge presses #4: 0 — no press needed, already in state
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #14: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #15: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 78 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 78 seat 1 nudge presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #16: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 79 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 79 seat 1 nudge presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): cross presses #17: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 66 seat 1 presses: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Face tile 66 seat 1 nudge presses: 0 — no press needed, already in state
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host Playwright clock installed: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second: 1.0005559214597455 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms: 27 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds: 5.03053674999997 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick: 2780 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining: 9820 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow: 1159334 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second: 1.0005559214597455 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds: 5.03053674999997 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick: 2780 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms: -0.7735419999808073
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #2: 0.9988295927697215
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #2: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #2: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #2: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #2: 5.089289875000016 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #2: 3085 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #2: 9515 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #2: 1164424 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #2: 0.9988295927697215
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #2: 5.089289875000016 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #2: 3085 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #2: -0.539666999829933
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #2: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #3: 1.0001498586509823 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #3: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #3: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #3: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #3: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #3: 5.082571665999946 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #3: 3390 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #3: 9210 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #3: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #3: 1169506 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #3: 1.0001498586509823 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #3: 5.082571665999946 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #3: 3390 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #3: -0.6837499998509884
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #3: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #4: 1.0014332436157594 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #4: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #4: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #4: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #4: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #4: 5.059415291999932 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #4: 3694 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #4: 8906 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #4: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #4: 1174566 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #4: 1.0014332436157594 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #4: 5.059415291999932 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #4: 3694 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #4: -0.05700000002980232
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #4: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #5: 1.0001631966288025 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #5: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #5: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #5: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #5: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #5: 5.099167832999956 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #5: 4000 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #5: 8600 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #5: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #5: 1179665 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #5: 1.0001631966288025 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #5: 5.099167832999956 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #5: 4000 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #5: -0.944958999985829
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #5: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #6: 0.9992015681025589
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #6: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #6: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #6: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #6: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #6: 5.020675334000028 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #6: 4301 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #6: 8299 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #6: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #6: 1184686 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #6: 0.9992015681025589
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #6: 5.020675334000028 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #6: 4301 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #6: -0.2344589999411255
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #6: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #7: 0.9977960442684577
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #7: 23 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #7: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #7: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #7: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #7: 5.077858041000087 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #7: 4605 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #7: 7995 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #7: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #7: 1189763 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #7: 0.9977960442684577
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #7: 5.077858041000087 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #7: 4605 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #7: -0.7178340000100434
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #7: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #8: 1.0007474800680773 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #8: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #8: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #8: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #8: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #8: 5.1128449170000385 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #8: 4912 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #8: 7688 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #8: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #8: 1194877 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #8: 1.0007474800680773 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #8: 5.1128449170000385 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #8: 4912 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #8: -0.37970900000073016
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #8: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #9: 1.0006534796280382 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #9: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #9: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #9: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #9: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #9: 5.046702082999982 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #9: 5215 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #9: 7385 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #9: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #9: 1199923 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #9: 1.0006534796280382 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #9: 5.046702082999982 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #9: 5215 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #9: -0.5474590000230819
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #9: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #10: 0.9988532331839639
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #10: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #10: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #10: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #10: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #10: 5.005740416999906 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #10: 5515 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #10: 7085 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #10: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #10: 1204928 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #10: 0.9988532331839639
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #10: 5.005740416999906 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #10: 5515 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #10: -1.0600419999100268
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #10: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #11: 1.0031303854436686 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #11: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #11: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #11: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #11: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #11: 5.050855541999917 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #11: 5819 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #11: 6781 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #11: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #11: 1209979 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #11: 1.0031303854436686 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #11: 5.050855541999917 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #11: 5819 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #11: -0.9922089998144656
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #11: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #12: 0.9990006460888559
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #12: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #12: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #12: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #12: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #12: 5.071735125000123 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #12: 6123 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #12: 6477 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #12: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #12: 1215052 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #12: 0.9990006460888559
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #12: 5.071735125000123 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #12: 6123 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #12: -1.166709000011906
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #12: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #13: 0.9988699793716295
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #13: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #13: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #13: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #13: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #13: 5.105769624999957 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #13: 6429 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #13: 6171 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #13: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #13: 1220158 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #13: 0.9988699793716295
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #13: 5.105769624999957 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #13: 6429 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #13: -0.664583999896422
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #13: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #14: 0.9995430588906202
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #14: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #14: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #14: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #14: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #14: 5.0022857500000395 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #14: 6729 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #14: 5871 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #14: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #14: 1225160 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #14: 0.9995430588906202
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #14: 5.0022857500000395 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #14: 6729 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #14: -0.500874999910593
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #14: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #15: 1.0001128233158871 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #15: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #15: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #15: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #15: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #15: 5.099424666000065 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #15: 7035 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #15: 5565 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #15: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #15: 1230259 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #15: 1.0001128233158871 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #15: 5.099424666000065 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #15: 7035 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #15: -1.0332919999491423
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #15: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #16: 1.001625618738238 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #16: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #16: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #16: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #16: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #16: 5.1083624169998805 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #16: 7342 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #16: 5258 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #16: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #16: 1235367 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #16: 1.001625618738238 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #16: 5.1083624169998805 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #16: 7342 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #16: -0.8647920000366867
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #16: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #17: 1.0008564624083385 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #17: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #17: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #17: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #17: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #17: 5.078983375000069 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #17: 7647 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #17: 4953 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #17: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #17: 1240446 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #17: 1.0008564624083385 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #17: 5.078983375000069 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #17: 7647 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #17: -0.5284589999355376
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #17: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #18: 0.9979290680854038
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #18: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #18: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #18: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #18: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #18: 5.093882416999898 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #18: 7952 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #18: 4648 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #18: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #18: 1245540 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #18: 0.9979290680854038
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #18: 5.093882416999898 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #18: 7952 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #18: -0.9474169998429716
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #18: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #19: 1.000668217729888 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #19: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #19: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #19: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #19: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #19: 5.063283291000174 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #19: 8256 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #19: 4344 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #19: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #19: 1250603 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #19: 1.000668217729888 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #19: 5.063283291000174 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #19: 8256 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #19: -1.2499589999206364
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #19: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #20: 1.0011235140250563 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #20: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #20: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #20: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #20: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #20: 5.060980584000005 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #20: 8560 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #20: 4040 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #20: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #20: 1255664 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #20: 1.0011235140250563 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #20: 5.060980584000005 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #20: 8560 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #20: -1.0705839998554438
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #20: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #21: 0.9977920886300212
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #21: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #21: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #21: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #21: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #21: 5.061174624999985 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #21: 8863 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #21: 3737 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #21: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #21: 1260726 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #21: 0.9977920886300212
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #21: 5.061174624999985 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #21: 8863 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #21: -0.7078749998472631
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #21: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #22: 1.0000570033147969 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #22: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #22: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #22: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #22: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #22: 5.083043582999846 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #22: 9168 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #22: 3432 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #22: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #22: 1265808 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #22: 1.0000570033147969 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #22: 5.083043582999846 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #22: 9168 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #22: -1.1140840000007302
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #22: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #23: 1.0000724138148118 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #23: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #23: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #23: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #23: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #23: 5.016303416999988 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #23: 9469 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #23: 3131 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #23: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #23: 1270825 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #23: 1.0000724138148118 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #23: 5.016303416999988 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #23: 9469 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #23: -0.5740419998764992
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #23: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #24: 0.9988230231195591
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #24: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #24: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #24: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #24: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #24: 5.022578125 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #24: 9770 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #24: 2830 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #24: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #24: 1275848 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #24: 0.9988230231195591
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #24: 5.022578125 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #24: 9770 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #24: -1.0370419998653233
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #24: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #25: 0.9996912422914271
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #25: 19 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #25: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #25: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #25: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #25: 5.051559708000161 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #25: 10073 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #25: 2527 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #25: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #25: 1280899 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #25: 0.9996912422914271
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #25: 5.051559708000161 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #25: 10073 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #25: -0.7243749999906868
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #25: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #26: 1.0022371246374064 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #26: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #26: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #26: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #26: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #26: 5.07198666699999 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #26: 10378 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #26: 2222 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #26: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #26: 1285972 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #26: 1.0022371246374064 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #26: 5.07198666699999 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #26: 10378 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #26: -1.4035000000149012
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #26: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #27: 0.9984550153223716
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #27: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #27: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #27: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #27: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #27: 5.024429332999978 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #27: 10679 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #27: 1921 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #27: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #27: 1290995 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #27: 0.9984550153223716
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #27: 5.024429332999978 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #27: 10679 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #27: -1.176458999980241
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #27: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #28: 1.004626897821462 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #28: 21 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #28: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #28: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #28: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #28: 5.076511500000023 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #28: 10985 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #28: 1615 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #28: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #28: 1296072 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #28: 1.004626897821462 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #28: 5.076511500000023 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #28: 10985 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #28: -0.2877919999882579
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #28: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #29: 0.9964772243774898
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #29: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #29: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #29: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #29: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #29: 5.101304082999937 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #29: 11290 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #29: 1310 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #29: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #29: 1301173 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #29: 0.9964772243774898
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #29: 5.101304082999937 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #29: 11290 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #29: -1.3114589999895543
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #29: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #30: 0.9991524753778704
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #30: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #30: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #30: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #30: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #30: 5.104326041999972 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #30: 11596 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #30: 1004 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #30: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #30: 1306278 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #30: 0.9991524753778704
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #30: 5.104326041999972 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #30: 11596 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #30: -0.46320899995043874
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #30: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #31: 1.000267702793151 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #31: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #31: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #31: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #31: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #31: 5.081972874999978 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #31: 11901 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #31: 699 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #31: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #31: 1311360 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #31: 1.000267702793151 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #31: 5.081972874999978 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #31: 11901 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #31: -0.4229999999515712
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #31: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #32: 1.0037933565571246 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #32: 20 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #32: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #32: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #32: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #32: 5.047519624999957 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #32: 12205 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #32: 395 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #32: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #32: 1316407 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #32: 1.0037933565571246 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #32: 5.047519624999957 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #32: 12205 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #32: -0.6970839998684824
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #32: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion game seconds per real second #33: 0.9958493482103591
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion longest host frame gap ms #33: 22 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion long-task count #33: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion frame gaps over 50 ms #33: -1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion count source: longtask #33: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion realSeconds #33: 5.004103624999988 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion tick #33: 12504 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion remaining #33: 96 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion visibility: visible #33: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Round completion browserNow #33: 1321411 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 game seconds per real second #33: 0.9958493482103591
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample real seconds #33: 5.004103624999988 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 sample tick #33: 12504 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 browser minus Node elapsed ms #33: -0.9987500000279397
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): D-466 visibility visible #33: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock frames: 10557 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock elapsedMs: 168912 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock advanceMs: 1035 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock droppedMs: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock resyncs: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock debtAtCap: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean frame ms: 16 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock mean advance ms: 0.09803921568627451
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxFrameMs: 24 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock maxAdvanceMs: 6 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 0: 469 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 1: 10041 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 2: 47 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 3: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 4: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 5: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): host clock steps per frame 6: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round real seconds: 168.89028733299997 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds: 168.81666666666666 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round game seconds per real second: 0.9995640917693025
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): natural round remaining seconds: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): served dishes: 1
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): trolley moved: 0
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-0: expired: 6 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): Final round view kitchen team-1: expired: 7 — retried
+- arena-3-half-2v2: TV cooks, centre interaction and team results (TR-052/058): completed: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- TV Teams On (TR-052): TV Teams On (TR-052) presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 2 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): newRoom load event ms (bound 15000): 95.00058300001547 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 1 reaches cook 1 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 1 reaches cook 0 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): circle presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 2 reaches cook 2 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 2 reaches cook 1 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): circle presses #2: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 3 reaches cook 3 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 3 reaches cook 2 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): circle presses #3: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 4 reaches cook 2 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Seat 4 reaches cook 3 presses: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): circle presses #4: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host Playwright clock installed: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second: 0.9989624709615873
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds: 5.0886129169999625 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick: 690 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining: 11910 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow: 1345863 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second: 0.9989624709615873
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds: 5.0886129169999625 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick: 690 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms: -8.583042000187561
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #2: 0.9993823735015029
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #2: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #2: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #2: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #2: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #2: 5.086474875000072 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #2: 995 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #2: 11605 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #2: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #2: 1350949 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #2: 0.9993823735015029
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #2: 5.086474875000072 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #2: 995 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #2: -8.96508300001733
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #2: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #3: 1.0019817008281295 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #3: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #3: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #3: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #3: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #3: 5.023378499999875 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #3: 1297 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #3: 11303 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #3: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #3: 1355973 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #3: 1.0019817008281295 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #3: 5.023378499999875 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #3: 1297 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #3: -8.725292000221089
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #3: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #4: 1.0012170513742975 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #4: 23 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #4: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #4: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #4: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #4: 5.093800583000062 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #4: 1603 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #4: 10997 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #4: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #4: 1361067 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #4: 1.0012170513742975 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #4: 5.093800583000062 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #4: 1603 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #4: -8.208958000177518
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #4: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #5: 0.9986504623269452
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #5: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #5: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #5: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #5: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #5: 5.056824375000084 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #5: 1906 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #5: 10694 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #5: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #5: 1366124 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #5: 0.9986504623269452
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #5: 5.056824375000084 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #5: 1906 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #5: -8.401833000127226
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #5: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #6: 0.9993637634546692
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #6: 22 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #6: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #6: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #6: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #6: 5.003183207999915 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #6: 2206 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #6: 10394 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #6: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #6: 1371127 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #6: 0.9993637634546692
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #6: 5.003183207999915 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #6: 2206 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #6: -8.315542000113055
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #6: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #7: 0.9993415136242618
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #7: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #7: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #7: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #7: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #7: 5.019972249999875 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #7: 2507 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #7: 10093 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #7: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #7: 1376148 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #7: 0.9993415136242618
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #7: 5.019972249999875 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #7: 2507 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #7: -8.172875000163913
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #7: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #8: 1.0028945511828464 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #8: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #8: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #8: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #8: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #8: 5.101898959000129 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #8: 2814 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #8: 9786 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #8: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #8: 1381248 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #8: 1.0028945511828464 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #8: 5.101898959000129 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #8: 2814 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #8: -8.855625000083819
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #8: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #9: 0.9973950120855456
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #9: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #9: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #9: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #9: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #9: 5.0130589580000375 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #9: 3114 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #9: 9486 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #9: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #9: 1386262 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #9: 0.9973950120855456
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #9: 5.0130589580000375 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #9: 3114 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #9: -8.957500000018626
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #9: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #10: 0.9992658754004502
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #10: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #10: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #10: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #10: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #10: 5.08706787499995 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #10: 3419 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #10: 9181 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #10: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #10: 1391349 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #10: 0.9992658754004502
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #10: 5.08706787499995 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #10: 3419 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #10: -8.142250000033528
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #10: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #11: 1.0017562570705552 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #11: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #11: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #11: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #11: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #11: 5.091058791999938 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #11: 3725 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #11: 8875 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #11: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #11: 1396440 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #11: 1.0017562570705552 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #11: 5.091058791999938 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #11: 3725 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #11: -8.448250000132248
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #11: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #12: 0.9986849815505451
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #12: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #12: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #12: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #12: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #12: 5.006583749999991 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #12: 4025 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #12: 8575 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #12: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #12: 1401446 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #12: 0.9986849815505451
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #12: 5.006583749999991 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #12: 4025 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #12: -8.983583000022918
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #12: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #13: 1.0026360334600728 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #13: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #13: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #13: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #13: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #13: 5.003477333000163 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #13: 4326 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #13: 8274 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #13: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #13: 1406450 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #13: 1.0026360334600728 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #13: 5.003477333000163 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #13: 4326 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #13: -9.365250000031665
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #13: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #14: 0.9986418636541919
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #14: 25 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #14: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #14: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #14: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #14: 5.023489249999868 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #14: 4627 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #14: 7973 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #14: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #14: 1411474 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #14: 0.9986418636541919
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #14: 5.023489249999868 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #14: 4627 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #14: -8.570958000142127
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #14: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #15: 0.998288643267531
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #15: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #15: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #15: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #15: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #15: 5.058657166999998 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #15: 4930 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #15: 7670 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #15: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #15: 1416532 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #15: 0.998288643267531
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #15: 5.058657166999998 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #15: 4930 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #15: -9.084333000006154
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #15: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #16: 1.0042675566031338 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #16: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #16: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #16: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #16: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #16: 5.094923790999921 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #16: 5237 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #16: 7363 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #16: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #16: 1421627 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #16: 1.0042675566031338 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #16: 5.094923790999921 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #16: 5237 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #16: -8.310250000096858
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #16: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #17: 0.9956628676569053
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #17: 23 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #17: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #17: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #17: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #17: 5.021780125000048 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #17: 5537 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #17: 7063 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #17: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #17: 1426649 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #17: 0.9956628676569053
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #17: 5.021780125000048 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #17: 5537 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #17: -8.562667000107467
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #17: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #18: 1.0015549466786626 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #18: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #18: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #18: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #18: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #18: 5.108722874999978 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #18: 5844 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #18: 6756 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #18: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #18: 1431758 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #18: 1.0015549466786626 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #18: 5.108722874999978 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #18: 5844 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #18: -8.279083000030369
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #18: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #19: 1.0014172028584063 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #19: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #19: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #19: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #19: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #19: 5.059496334000025 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #19: 6148 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #19: 6452 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #19: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #19: 1436818 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #19: 1.0014172028584063 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #19: 5.059496334000025 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #19: 6148 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #19: -9.153167000040412
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #19: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #20: 0.9972043114289724
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #20: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #20: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #20: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #20: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #20: 5.047444416000042 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #20: 6450 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #20: 6150 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #20: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #20: 1441864 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #20: 0.9972043114289724
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #20: 5.047444416000042 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #20: 6450 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #20: -12.225833000149578
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #20: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #21: 1.00325636155176 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #21: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #21: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #21: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #21: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #21: 5.033608749999898 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #21: 6753 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #21: 5847 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #21: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #21: 1446898 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #21: 1.00325636155176 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #21: 5.033608749999898 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #21: 6753 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #21: -8.959375000093132
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #21: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #22: 1.0003132685700256 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #22: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #22: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #22: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #22: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #22: 5.03175704200007 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #22: 7055 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #22: 5545 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #22: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #22: 1451930 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #22: 1.0003132685700256 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #22: 5.03175704200007 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #22: 7055 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #22: -8.240083000157028
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #22: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #23: 0.9979079206737057
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #23: 19 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #23: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #23: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #23: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #23: 5.043885541999946 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #23: 7357 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #23: 5243 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #23: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #23: 1456974 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #23: 0.9979079206737057
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #23: 5.043885541999946 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #23: 7357 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #23: -8.625
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #23: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #24: 1.001136667661195 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #24: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #24: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #24: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #24: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #24: 5.077561833000043 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #24: 7662 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #24: 4938 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #24: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #24: 1462051 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #24: 1.001136667661195 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #24: 5.077561833000043 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #24: 7662 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #24: -9.155417000176385
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #24: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #25: 1.0006853208281254 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #25: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #25: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #25: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #25: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #25: 5.046541500000051 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #25: 7965 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #25: 4635 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #25: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #25: 1467099 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #25: 1.0006853208281254 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #25: 5.046541500000051 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #25: 7965 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #25: -10.961542000062764
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #25: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #26: 0.9982256953473797
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #26: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #26: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #26: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #26: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #26: 5.025583583000116 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #26: 8266 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #26: 4334 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #26: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #26: 1472124 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #26: 0.9982256953473797
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #26: 5.025583583000116 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #26: 8266 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #26: -14.20416700001806
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #26: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #27: 1.0020938339308896 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #27: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #27: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #27: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #27: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #27: 5.072711916999891 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #27: 8571 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #27: 4029 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #27: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #27: 1477196 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #27: 1.0020938339308896 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #27: 5.072711916999891 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #27: 8571 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #27: -8.759208000032231
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #27: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #28: 0.999798476050556
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #28: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #28: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #28: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #28: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #28: 5.034347874999978 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #28: 8873 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #28: 3727 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #28: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #28: 1482230 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #28: 0.999798476050556
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #28: 5.034347874999978 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #28: 8873 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #28: -9.00400000018999
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #28: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #29: 1.0004500308680548 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #29: 19 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #29: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #29: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #29: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #29: 5.097705874999985 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #29: 9179 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #29: 3421 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #29: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #29: 1487328 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #29: 1.0004500308680548 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #29: 5.097705874999985 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #29: 9179 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #29: -8.757582999998704
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #29: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #30: 0.9998598066077582
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #30: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #30: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #30: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #30: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #30: 5.084046083000023 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #30: 9484 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #30: 3116 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #30: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #30: 1492412 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #30: 0.9998598066077582
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #30: 5.084046083000023 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #30: 9484 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #30: -9.173500000033528
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #30: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #31: 0.9959501970371812
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #31: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #31: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #31: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #31: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #31: 5.104003541999962 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #31: 9789 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #31: 2811 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #31: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #31: 1497516 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #31: 0.9959501970371812
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #31: 5.104003541999962 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #31: 9789 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #31: -9.17462500021793
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #31: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #32: 1.0016191520688988 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #32: 19 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #32: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #32: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #32: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #32: 5.041836499999976 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #32: 10092 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #32: 2508 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #32: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #32: 1502558 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #32: 1.0016191520688988 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #32: 5.041836499999976 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #32: 10092 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #32: -8.306083000032231
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #32: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #33: 1.0012758576994267 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #33: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #33: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #33: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #33: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #33: 5.09350141700008 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #33: 10398 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #33: 2202 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #33: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #33: 1507652 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #33: 1.0012758576994267 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #33: 5.09350141700008 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #33: 10398 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #33: -8.0693330001086
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #33: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #34: 0.9986164906515997
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #34: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #34: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #34: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #34: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #34: 5.09037591599999 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #34: 10703 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #34: 1897 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #34: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #34: 1512742 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #34: 0.9986164906515997
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #34: 5.09037591599999 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #34: 10703 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #34: -9.29050000011921
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #34: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #35: 1.0002924447041972 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #35: 19 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #35: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #35: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #35: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #35: 5.031861792000011 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #35: 11005 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #35: 1595 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #35: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #35: 1517774 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #35: 1.0002924447041972 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #35: 5.031861792000011 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #35: 11005 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #35: -8.279458000091836
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #35: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #36: 1.0009739710187975 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #36: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #36: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #36: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #36: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #36: 5.0117853329998905 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #36: 11306 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #36: 1294 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #36: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #36: 1522785 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #36: 1.0009739710187975 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #36: 5.0117853329998905 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #36: 11306 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #36: -8.927917000139132
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #36: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #37: 0.9991866338637887
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #37: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #37: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #37: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #37: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #37: 5.020750375000062 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #37: 11607 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #37: 993 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #37: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #37: 1527806 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #37: 0.9991866338637887
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #37: 5.020750375000062 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #37: 11607 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #37: -8.776750000193715
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #37: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #38: 0.997980264059692
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #38: 21 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #38: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #38: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #38: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #38: 5.110321500000079 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #38: 11913 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #38: 687 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #38: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #38: 1532917 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #38: 0.997980264059692
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #38: 5.110321500000079 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #38: 11913 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #38: -8.395083000184968
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #38: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #39: 1.003794884785936 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #39: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #39: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #39: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #39: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #39: 5.014304624999873 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #39: 12215 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #39: 385 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #39: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #39: 1537931 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #39: 1.003794884785936 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #39: 5.014304624999873 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #39: 12215 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #39: -8.418375000124797
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #39: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion game seconds per real second #40: 0.9954604423621327
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion longest host frame gap ms #40: 20 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion long-task count #40: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion frame gaps over 50 ms #40: -1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion count source: longtask #40: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion realSeconds #40: 5.006058625000064 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion tick #40: 12514 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion remaining #40: 86 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion visibility: visible #40: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Round completion browserNow #40: 1542938 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 game seconds per real second #40: 0.9954604423621327
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample real seconds #40: 5.006058625000064 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 sample tick #40: 12514 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 browser minus Node elapsed ms #40: -8.545917000155896
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): D-466 visibility visible #40: 1
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock frames: 12737 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock elapsedMs: 203793 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock advanceMs: 3380 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock droppedMs: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock resyncs: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock debtAtCap: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock mean frame ms: 16.00007851142341 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock mean advance ms: 0.2653686111329198
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock maxFrameMs: 22 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock maxAdvanceMs: 3 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock steps per frame 0: 759 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock steps per frame 1: 11728 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock steps per frame 2: 250 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock steps per frame 3: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock steps per frame 4: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock steps per frame 5: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): host clock steps per frame 6: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): natural round real seconds: 203.7515446250001 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): natural round game seconds: 203.68333333333334 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): natural round game seconds per real second: 0.9996652231923331
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): natural round remaining seconds: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): served dishes: 15 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): trolley moved: 0
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Final round view kitchen team-0: expired: 10 — retried
+- 3 humans against 1: Ready top-up, late watcher, bot work and cleanup (TR-052/053/056/058): Final round view kitchen team-1: expired: 0
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): newRoom load event ms (bound 15000): 143.75941599998623 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size path reaches 4 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size path reaches 8 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 2 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 3 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 4 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 5 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 6 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 7 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 8 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): circle presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Return to cook grid presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Seat 1 reaches cook 0 presses: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): circle presses #2: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host Playwright clock installed: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second: 1.0021252937843936 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds: 5.02265870800009 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick: 853 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining: 11747 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow: 1573329 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second: 1.0021252937843936 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds: 5.02265870800009 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick: 853 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms: 0.37229100009426475
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #2: 0.9995561560357553
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #2: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #2: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #2: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #2: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #2: 5.08559054200002 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #2: 1158 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #2: 11442 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #2: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #2: 1578414 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #2: 0.9995561560357553
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #2: 5.08559054200002 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #2: 1158 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #2: 0.20637500006705523
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #2: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #3: 1.000347248022793 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #3: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #3: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #3: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #3: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #3: 5.031586124999914 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #3: 1460 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #3: 11140 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #3: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #3: 1583446 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #3: 1.000347248022793 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #3: 5.031586124999914 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #3: 1460 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #3: 0.3052499999757856
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #3: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #4: 1.0009081678362337 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #4: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #4: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #4: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #4: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #4: 5.0620694580001295 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #4: 1764 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #4: 10836 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #4: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #4: 1588508 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #4: 1.0009081678362337 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #4: 5.0620694580001295 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #4: 1764 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #4: 0.4094160001259297
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #4: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #5: 0.9985171938213809
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #5: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #5: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #5: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #5: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #5: 5.07419070799998 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #5: 2068 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #5: 10532 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #5: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #5: 1593582 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #5: 0.9985171938213809
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #5: 5.07419070799998 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #5: 2068 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #5: 0.2930410001426935
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #5: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #6: 0.9996906935738318
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #6: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #6: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #6: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #6: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #6: 5.018218833999941 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #6: 2369 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #6: 10231 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #6: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #6: 1598600 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #6: 0.9996906935738318
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #6: 5.018218833999941 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #6: 2369 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #6: -0.19029199983924627
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #6: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #7: 0.9986354985802977
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #7: 41 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #7: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #7: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #7: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #7: 5.040210707999998 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #7: 2671 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #7: 9929 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #7: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #7: 1603641 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #7: 0.9986354985802977
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #7: 5.040210707999998 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #7: 2671 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #7: 0.597291000187397
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #7: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #8: 1.0026061721013313 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #8: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #8: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #8: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #8: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #8: 5.036873041999992 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #8: 2974 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #8: 9626 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #8: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #8: 1608677 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #8: 1.0026061721013313 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #8: 5.036873041999992 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #8: 2974 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #8: 0.04500000015832484
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #8: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #9: 0.9986832412056064
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #9: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #9: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #9: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #9: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #9: 5.073347040999914 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #9: 3278 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #9: 9322 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #9: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #9: 1613751 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #9: 0.9986832412056064
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #9: 5.073347040999914 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #9: 3278 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #9: 0.23158300016075373
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #9: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #10: 1.0013218195849323 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #10: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #10: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #10: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #10: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #10: 5.0100442920001225 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #10: 3579 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #10: 9021 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #10: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #10: 1618761 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #10: 1.0013218195849323 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #10: 5.0100442920001225 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #10: 3579 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #10: 0.3946250001899898
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #10: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #11: 0.9997452974480524
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #11: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #11: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #11: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #11: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #11: 5.017944750000024 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #11: 3880 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #11: 8720 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #11: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #11: 1623779 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #11: 0.9997452974480524
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #11: 5.017944750000024 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #11: 3880 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #11: -0.27337499987334013
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #11: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #12: 0.999233890354141
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #12: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #12: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #12: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #12: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #12: 5.037192374999868 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #12: 4182 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #12: 8418 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #12: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #12: 1628816 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #12: 0.999233890354141
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #12: 5.037192374999868 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #12: 4182 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #12: 0.28125
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #12: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #13: 1.0012591330248874 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #13: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #13: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #13: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #13: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #13: 5.027003666999983 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #13: 4484 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #13: 8116 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #13: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #13: 1633843 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #13: 1.0012591330248874 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #13: 5.027003666999983 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #13: 4484 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #13: 0.08333300007507205
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #13: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #14: 0.999242200240512
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #14: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #14: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #14: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #14: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #14: 5.053829791000113 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #14: 4787 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #14: 7813 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #14: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #14: 1638898 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #14: 0.999242200240512
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #14: 5.053829791000113 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #14: 4787 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #14: 0.4404580001719296
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #14: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #15: 0.9980591278627334
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #15: 23 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #15: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #15: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #15: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #15: 5.076519542000024 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #15: 5091 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #15: 7509 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #15: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #15: 1643973 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #15: 0.9980591278627334
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #15: 5.076519542000024 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #15: 5091 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #15: -0.23112499993294477
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #15: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #16: 1.0029701894078509 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #16: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #16: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #16: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #16: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #16: 5.06827958299988 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #16: 5396 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #16: 7204 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #16: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #16: 1649043 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #16: 1.0029701894078509 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #16: 5.06827958299988 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #16: 5396 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #16: -0.7262499998323619
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #16: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #17: 0.9998885450793098
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #17: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #17: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #17: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #17: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #17: 5.08389995900006 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #17: 5701 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #17: 6899 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #17: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #17: 1654126 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #17: 0.9998885450793098
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #17: 5.08389995900006 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #17: 5701 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #17: -0.6174170000012964
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #17: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #18: 0.9979763976776388
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #18: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #18: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #18: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #18: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #18: 5.076940375000006 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #18: 6005 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #18: 6595 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #18: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #18: 1659204 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #18: 0.9979763976776388
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #18: 5.076940375000006 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #18: 6005 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #18: 0.2862909999676049
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #18: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #19: 1.0037299049664172 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #19: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #19: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #19: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #19: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #19: 5.047838708000024 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #19: 6309 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #19: 6291 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #19: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #19: 1664250 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #19: 1.0037299049664172 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #19: 5.047838708000024 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #19: 6309 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #19: 0.08633300010114908
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #19: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #20: 0.9983453821660666
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #20: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #20: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #20: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #20: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #20: 5.075063957999926 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #20: 6613 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #20: 5987 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #20: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #20: 1669325 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #20: 0.9983453821660666
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #20: 5.075063957999926 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #20: 6613 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #20: 0.06200000015087426
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #20: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #21: 0.998387702254582
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #21: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #21: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #21: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #21: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #21: 5.074848834000062 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #21: 6917 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #21: 5683 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #21: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #21: 1674400 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #21: 0.998387702254582
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #21: 5.074848834000062 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #21: 6917 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #21: -1.1916669998317957
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #21: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #22: 1.0038614624467692 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #22: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #22: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #22: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #22: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #22: 5.030574624999892 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #22: 7220 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #22: 5380 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #22: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #22: 1679431 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #22: 1.0038614624467692 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #22: 5.030574624999892 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #22: 7220 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #22: 0.5582910000812262
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #22: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #23: 0.996908173607584
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #23: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #23: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #23: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #23: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #23: 5.048943791000172 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #23: 7522 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #23: 5078 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #23: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #23: 1684480 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #23: 0.996908173607584
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #23: 5.048943791000172 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #23: 7522 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #23: 0.24120800010859966
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #23: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #24: 0.9984081505414237
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #24: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #24: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #24: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #24: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #24: 5.041358416999923 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #24: 7824 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #24: 4776 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #24: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #24: 1689521 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #24: 0.9984081505414237
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #24: 5.041358416999923 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #24: 7824 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #24: -0.3598340000025928
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #24: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #25: 1.002986896627807 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #25: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #25: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #25: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #25: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #25: 5.051578125 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #25: 8128 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #25: 4472 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #25: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #25: 1694573 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #25: 1.002986896627807 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #25: 5.051578125 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #25: 8128 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #25: 0.06366600003093481
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #25: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #26: 0.999125167994529
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #26: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #26: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #26: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #26: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #26: 5.021059249999933 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #26: 8429 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #26: 4171 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #26: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #26: 1699594 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #26: 0.999125167994529
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #26: 5.021059249999933 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #26: 8429 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #26: 0.4233750000130385
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #26: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #27: 0.9987341368431103
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #27: 19 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #27: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #27: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #27: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #27: 5.13983966700011 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #27: 8737 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #27: 3863 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #27: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #27: 1704736 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #27: 0.9987341368431103
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #27: 5.13983966700011 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #27: 8737 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #27: -3.988292000023648
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #27: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #28: 1.0014919284169208 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #28: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #28: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #28: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #28: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #28: 5.092402499999851 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #28: 9043 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #28: 3557 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #28: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #28: 1709827 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #28: 1.0014919284169208 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #28: 5.092402499999851 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #28: 9043 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #28: -0.6537499998230487
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #28: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #29: 0.9987271390398866
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #29: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #29: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #29: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #29: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #29: 5.006372416000115 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #29: 9343 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #29: 3257 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #29: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #29: 1714833 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #29: 0.9987271390398866
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #29: 5.006372416000115 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #29: 9343 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #29: 0.21487500006332994
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #29: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #30: 0.9989304953280712
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #30: 22 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #30: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #30: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #30: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #30: 5.07209129199991 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #30: 9647 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #30: 2953 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #30: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #30: 1719907 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #30: 0.9989304953280712
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #30: 5.07209129199991 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #30: 9647 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #30: -0.14670899999327958
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #30: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #31: 1.002200714863879 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #31: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #31: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #31: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #31: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #31: 5.088800999999978 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #31: 9953 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #31: 2647 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #31: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #31: 1724995 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #31: 1.002200714863879 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #31: 5.088800999999978 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #31: 9953 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #31: 0.06258300016634166
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #31: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #32: 0.9985461697892724
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #32: 19 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #32: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #32: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #32: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #32: 5.023970667000161 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #32: 10254 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #32: 2346 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #32: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #32: 1730018 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #32: 0.9985461697892724
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #32: 5.023970667000161 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #32: 10254 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #32: 0.34975000005215406
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #32: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #33: 0.9995308452095204
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #33: 21 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #33: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #33: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #33: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #33: 5.002346875000047 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #33: 10554 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #33: 2046 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #33: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #33: 1735020 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #33: 0.9995308452095204
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #33: 5.002346875000047 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #33: 10554 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #33: -0.16887499997392297
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #33: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #34: 1.001765743137566 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #34: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #34: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #34: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #34: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #34: 5.091010582999792 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #34: 10860 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #34: 1740 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #34: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #34: 1740111 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #34: 1.001765743137566 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #34: 5.091010582999792 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #34: 10860 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #34: -0.17691699997521937
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #34: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #35: 0.9985394308562258
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #35: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #35: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #35: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #35: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #35: 5.074077708000084 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #35: 11164 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #35: 1436 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #35: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #35: 1745187 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #35: 0.9985394308562258
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #35: 5.074077708000084 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #35: 11164 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #35: -0.6186669999733567
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #35: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #36: 1.0003669142455744 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #36: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #36: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #36: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #36: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #36: 5.031487208999926 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #36: 11466 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #36: 1134 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #36: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #36: 1750218 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #36: 1.0003669142455744 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #36: 5.031487208999926 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #36: 11466 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #36: -0.6739169999491423
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #36: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #37: 0.9999977941225167
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #37: 22 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #37: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #37: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #37: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #37: 5.100011249999981 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #37: 11772 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #37: 828 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #37: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #37: 1755318 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #37: 0.9999977941225167
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #37: 5.100011249999981 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #37: 11772 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #37: -0.6182499998249114
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #37: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #38: 0.9985602854694033
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #38: 22 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #38: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #38: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #38: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #38: 5.057281041000039 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #38: 12075 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #38: 525 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #38: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #38: 1760373 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #38: 0.9985602854694033
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #38: 5.057281041000039 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #38: 12075 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #38: -0.6001669999677688
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #38: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #39: 1.0020270791531882 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #39: 20 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #39: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #39: -1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #39: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #39: 5.039783959000139 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #39: 12378 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #39: 222 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #39: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #39: 1765414 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #39: 1.0020270791531882 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #39: 5.039783959000139 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #39: 12378 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #39: 0.2117910000961274
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #39: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock frames: 12564 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock elapsedMs: 201039 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock advanceMs: 9567 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock droppedMs: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock resyncs: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock debtAtCap: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock mean frame ms: 16.00119388729704 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock mean advance ms: 0.7614613180515759
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock maxFrameMs: 39 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock maxAdvanceMs: 5 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 0: 585 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 1: 11896 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 2: 83 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 3: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 4: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 5: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 6: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): natural round real seconds: 201.02410858300001 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): natural round game seconds: 200.91666666666666 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): natural round game seconds per real second: 0.9994655272091955
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): natural round remaining seconds: 0
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): served dishes: 13 — retried
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): trolley moved: 1
+- zi-char-full-house: 7 bots and one idle human (TR-053; T-12b/T-16): Final round view kitchen coop: expired: 9 — retried
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- Focus Teams: Focus Teams presses: 1
+- Focus ○ Start: Focus ○ Start presses: 1
+- console-menu-choose acknowledged: console-menu-choose acknowledged presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): newRoom load event ms (bound 15000): 155.93325000000186 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Team size path reaches 4 presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Team size path reaches 8 presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 2 presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Team size reaches 3 presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): circle presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Return to cook grid presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Seat 1 reaches cook 0 presses: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): circle presses #2: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host Playwright clock installed: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second: 1.0010625065259164 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds: 5.01134208299988 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick: 843 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining: 11757 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow: 1792036 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second: 1.0010625065259164 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds: 5.01134208299988 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick: 843 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms: 0.045374999986961484
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #2: 0.9997449577364035
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #2: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #2: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #2: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #2: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #2: 5.05128829200007 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #2: 1146 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #2: 11454 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #2: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #2: 1797087 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #2: 0.9997449577364035
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #2: 5.05128829200007 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #2: 1146 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #2: -0.2160409998614341
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #2: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #3: 0.9984676168351264
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #3: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #3: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #3: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #3: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #3: 5.04105816600006 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #3: 1448 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #3: 11152 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #3: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #3: 1802128 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #3: 0.9984676168351264
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #3: 5.04105816600006 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #3: 1448 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #3: -0.02829099982045591
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #3: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #4: 1.003334592322173 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #4: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #4: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #4: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #4: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #4: 5.099661374999909 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #4: 1755 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #4: 10845 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #4: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #4: 1807228 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #4: 1.003334592322173 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #4: 5.099661374999909 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #4: 1755 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #4: 0.2204170001205057
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #4: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #5: 0.9969445717618265
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #5: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #5: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #5: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #5: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #5: 5.032041709000012 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #5: 2056 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #5: 10544 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #5: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #5: 1812260 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #5: 0.9969445717618265
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #5: 5.032041709000012 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #5: 2056 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #5: 0.02850000001490116
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #5: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #6: 1.0013544791911424 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #6: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #6: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #6: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #6: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #6: 5.093101499999873 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #6: 2362 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #6: 10238 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #6: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #6: 1817353 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #6: 1.0013544791911424 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #6: 5.093101499999873 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #6: 2362 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #6: 0.09295900003053248
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #6: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #7: 0.9989347240628388
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #7: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #7: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #7: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #7: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #7: 5.022016500000143 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #7: 2663 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #7: 9937 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #7: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #7: 1822375 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #7: 0.9989347240628388
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #7: 5.022016500000143 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #7: 2663 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #7: -0.11379099986515939
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #7: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #8: 0.9989570692323531
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #8: 23 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #8: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #8: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #8: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #8: 5.105324499999871 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #8: 2969 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #8: 9631 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #8: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #8: 1827480 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #8: 0.9989570692323531
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #8: 5.105324499999871 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #8: 2969 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #8: -0.4275409998372197
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #8: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #9: 0.9996140517858143
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #9: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #9: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #9: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #9: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #9: 5.051949790999992 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #9: 3272 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #9: 9328 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #9: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #9: 1832532 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #9: 0.9996140517858143
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #9: 5.051949790999992 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #9: 3272 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #9: -0.3512079999782145
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #9: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #10: 1.0023747628152069 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #10: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #10: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #10: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #10: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #10: 5.104544584000018 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #10: 3579 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #10: 9021 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #10: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #10: 1837637 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #10: 1.0023747628152069 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #10: 5.104544584000018 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #10: 3579 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #10: 0.010459000011906028
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #10: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #11: 0.9999269655337608
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #11: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #11: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #11: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #11: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #11: 5.017033082999988 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #11: 3880 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #11: 8720 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #11: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #11: 1842654 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #11: 0.9999269655337608
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #11: 5.017033082999988 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #11: 3880 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #11: -0.09375
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #11: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #12: 0.999717794118044
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #12: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #12: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #12: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #12: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #12: 5.051425542000215 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #12: 4183 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #12: 8417 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #12: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #12: 1847705 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #12: 0.999717794118044
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #12: 5.051425542000215 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #12: 4183 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #12: -0.15933299995958805
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #12: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #13: 1.0019996338784836 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #13: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #13: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #13: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #13: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #13: 5.106455624999944 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #13: 4490 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #13: 8110 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #13: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #13: 1852812 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #13: 1.0019996338784836 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #13: 5.106455624999944 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #13: 4490 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #13: 0.3357090000063181
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #13: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #14: 0.9963877221692998
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #14: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #14: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #14: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #14: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #14: 5.034853957999963 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #14: 4791 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #14: 7809 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #14: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #14: 1857847 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #14: 0.9963877221692998
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #14: 5.034853957999963 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #14: 4791 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #14: 0.07162500009872019
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #14: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #15: 1.000187716815175 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #15: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #15: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #15: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #15: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #15: 5.049052207999862 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #15: 5094 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #15: 7506 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #15: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #15: 1862896 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #15: 1.000187716815175 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #15: 5.049052207999862 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #15: 5094 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #15: 0.16820900002494454
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #15: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #16: 1.0026737994811696 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #16: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #16: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #16: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #16: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #16: 5.053155542000197 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #16: 5398 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #16: 7202 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #16: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #16: 1867949 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #16: 1.0026737994811696 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #16: 5.053155542000197 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #16: 5398 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #16: -0.29241600004024804
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #16: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #17: 0.9986956414165389
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #17: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #17: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #17: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #17: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #17: 5.106660916999914 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #17: 5704 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #17: 6896 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #17: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #17: 1873056 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #17: 0.9986956414165389
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #17: 5.106660916999914 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #17: 5704 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #17: 0.1431250001769513
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #17: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #18: 0.9979592549215426
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #18: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #18: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #18: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #18: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #18: 5.1104290829999375 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #18: 6010 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #18: 6590 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #18: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #18: 1878166 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #18: 0.9979592549215426
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #18: 5.1104290829999375 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #18: 6010 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #18: -0.2422909999731928
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #18: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #19: 1.0046665263127665 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #19: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #19: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #19: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #19: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #19: 5.009954249999952 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #19: 6312 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #19: 6288 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #19: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #19: 1883176 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #19: 1.0046665263127665 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #19: 5.009954249999952 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #19: 6312 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #19: 0.11504200007766485
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #19: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #20: 0.9954883224864474
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #20: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #20: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #20: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #20: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #20: 5.022660625000019 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #20: 6612 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #20: 5988 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #20: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #20: 1888199 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #20: 0.9954883224864474
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #20: 5.022660625000019 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #20: 6612 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #20: 0.44379200018011034
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #20: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #21: 1.0022487999180834 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #21: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #21: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #21: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #21: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #21: 5.071927583000157 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #21: 6917 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #21: 5683 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #21: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #21: 1893271 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #21: 1.0022487999180834 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #21: 5.071927583000157 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #21: 6917 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #21: -0.023290999932214618
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #21: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #22: 0.9997592246534102
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #22: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #22: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #22: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #22: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #22: 5.101228249999927 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #22: 7223 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #22: 5377 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #22: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #22: 1898372 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #22: 0.9997592246534102
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #22: 5.101228249999927 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #22: 7223 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #22: -0.07762499991804361
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #22: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #23: 0.999807422208119
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #23: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #23: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #23: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #23: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #23: 5.0843124589999205 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #23: 7528 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #23: 5072 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #23: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #23: 1903456 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #23: 0.999807422208119
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #23: 5.0843124589999205 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #23: 7528 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #23: -0.22379099996760488
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #23: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #24: 0.9991569490090559
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #24: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #24: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #24: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #24: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #24: 5.020899541000137 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #24: 7829 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #24: 4771 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #24: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #24: 1908477 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #24: 0.9991569490090559
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #24: 5.020899541000137 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #24: 7829 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #24: 0.31000000005587935
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #24: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #25: 1.0029085093306602 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #25: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #25: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #25: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #25: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #25: 5.018736291999929 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #25: 8131 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #25: 4469 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #25: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #25: 1913495 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #25: 1.0029085093306602 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #25: 5.018736291999929 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #25: 8131 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #25: -0.36758299986831844
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #25: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #26: 0.9961124506448982
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #26: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #26: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #26: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #26: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #26: 5.103172167000128 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #26: 8436 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #26: 4164 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #26: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #26: 1918599 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #26: 0.9961124506448982
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #26: 5.103172167000128 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #26: 8436 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #26: -0.17249999986961484
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #26: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #27: 1.0039603604197 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #27: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #27: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #27: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #27: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #27: 5.063280915999785 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #27: 8741 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #27: 3859 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #27: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #27: 1923662 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #27: 1.0039603604197 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #27: 5.063280915999785 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #27: 8741 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #27: -0.5121249998919666
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #27: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #28: 0.9989111119696168
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #28: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #28: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #28: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #28: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #28: 5.005450375000015 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #28: 9041 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #28: 3559 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #28: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #28: 1928668 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #28: 0.9989111119696168
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #28: 5.005450375000015 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #28: 9041 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #28: 0.11616700002923608
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #28: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #29: 0.9972292792825113
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #29: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #29: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #29: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #29: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #29: 5.047318042000057 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #29: 9343 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #29: 3257 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #29: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #29: 1933715 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #29: 0.9972292792825113
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #29: 5.047318042000057 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #29: 9343 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #29: -0.3283750000409782
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #29: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #30: 1.0042714050718577 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #30: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #30: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #30: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #30: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #30: 5.061712708000094 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #30: 9648 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #30: 2952 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #30: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #30: 1938777 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #30: 1.0042714050718577 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #30: 5.061712708000094 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #30: 9648 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #30: -0.01258299988694489
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #30: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #31: 0.9971854440182453
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #31: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #31: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #31: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #31: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #31: 5.047539916999871 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #31: 9950 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #31: 2650 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #31: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #31: 1943824 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #31: 0.9971854440182453
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #31: 5.047539916999871 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #31: 9950 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #31: -0.4899999999906868
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #31: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #32: 1.000742686869788 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #32: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #32: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #32: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #32: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #32: 5.029597917000064 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #32: 10252 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #32: 2348 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #32: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #32: 1948854 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #32: 1.000742686869788 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #32: 5.029597917000064 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #32: 10252 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #32: 0.10224999999627471
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #32: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #33: 0.9983205661068153
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #33: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #33: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #33: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #33: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #33: 5.025105999999912 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #33: 10553 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #33: 2047 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #33: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #33: 1953879 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #33: 0.9983205661068153
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #33: 5.025105999999912 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #33: 10553 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #33: -0.14112499984912574
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #33: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #34: 1.0022792108320302 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #34: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #34: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #34: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #34: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #34: 5.0884024579999965 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #34: 10859 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #34: 1741 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #34: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #34: 1958967 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #34: 1.0022792108320302 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #34: 5.0884024579999965 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #34: 10859 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #34: -0.18649999983608723
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #34: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #35: 0.9995490363076861
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #35: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #35: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #35: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #35: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #35: 5.035604208000004 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #35: 11161 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #35: 1439 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #35: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #35: 1964004 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #35: 0.9995490363076861
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #35: 5.035604208000004 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #35: 11161 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #35: -0.3187080000061542
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #35: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #36: 0.9989101424409004
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #36: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #36: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #36: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #36: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #36: 5.022140084000071 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #36: 11462 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #36: 1138 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #36: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #36: 1969026 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #36: 0.9989101424409004
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #36: 5.022140084000071 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #36: 11462 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #36: -0.09870800003409386
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #36: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #37: 1.003220838970352 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #37: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #37: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #37: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #37: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #37: 5.000560666000005 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #37: 11763 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #37: 837 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #37: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #37: 1974025 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #37: 1.003220838970352 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #37: 5.000560666000005 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #37: 11763 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #37: -0.40570799983106554
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #37: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #38: 0.9989640562531531
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #38: 20 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #38: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #38: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #38: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #38: 5.10528879199992 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #38: 12069 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #38: 531 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #38: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #38: 1979131 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #38: 0.9989640562531531
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #38: 5.10528879199992 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #38: 12069 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #38: 0.06108400016091764
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #38: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion game seconds per real second #39: 0.9969607601543876
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion longest host frame gap ms #39: 22 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion long-task count #39: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion frame gaps over 50 ms #39: -1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion count source: longtask #39: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion realSeconds #39: 5.031960000000195 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion tick #39: 12370 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion remaining #39: 230 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion visibility: visible #39: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Round completion browserNow #39: 1984163 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 game seconds per real second #39: 0.9969607601543876
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample real seconds #39: 5.031960000000195 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 sample tick #39: 12370 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 browser minus Node elapsed ms #39: -0.15037499996833503
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): D-466 visibility visible #39: 1
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock frames: 12573 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock elapsedMs: 201169 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock advanceMs: 4731 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock droppedMs: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock resyncs: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock debtAtCap: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock mean frame ms: 16.000079535512608 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock mean advance ms: 0.37628251014077785
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock maxFrameMs: 21 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock maxAdvanceMs: 5 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 0: 608 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 1: 11860 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 2: 105 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 3: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 4: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 5: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): host clock steps per frame 6: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): natural round real seconds: 201.1583379579999 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): natural round game seconds: 201.08333333333334 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): natural round game seconds per real second: 0.9996271363870475
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): natural round remaining seconds: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): served dishes: 8 — retried
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): trolley moved: 0
+- zi-char-toast-shift: 2 bots and one idle human (TR-053; T-12b/T-16): Final round view kitchen coop: expired: 4 — retried
+
+Soft check failures:
+None
+
+Independent step failures:
+None
+
+Room creation failure diagnostics (console, pairing requests and WebSockets, including timing):
+None
+
+Expected errors (count):
+None
+
+## Real server
+
+| Screenshot | What it shows | Looked at by |
+|---|---|---|
+| ![01-host-tv-2v2-team-selection.jpg](01-host-tv-2v2-team-selection.jpg) | | |
+| ![02-host-tv-arena-1-full-2v2-cook-picker.jpg](02-host-tv-arena-1-full-2v2-cook-picker.jpg) | | |
+| ![03-host-tv-arena-1-full-2v2-score-chips-and-centre.jpg](03-host-tv-arena-1-full-2v2-score-chips-and-centre.jpg) | | |
+| ![04-host-tv-arena-1-full-2v2-score-chips-and-centre-1280.jpg](04-host-tv-arena-1-full-2v2-score-chips-and-centre-1280.jpg) | | |
+| ![05-host-tv-arena-1-full-2v2-shared-pantry-stock.jpg](05-host-tv-arena-1-full-2v2-shared-pantry-stock.jpg) | | |
+| ![06-host-tv-gold-order-offered-plaque-and-shared-pantry.jpg](06-host-tv-gold-order-offered-plaque-and-shared-pantry.jpg) | | |
+| ![14-host-tv-arena-1-full-2v2-gold-served-score-chips.jpg](14-host-tv-arena-1-full-2v2-gold-served-score-chips.jpg) | | |
+| ![15-host-tv-arena-1-full-2v2-results-team-marks.jpg](15-host-tv-arena-1-full-2v2-results-team-marks.jpg) | | |
+| ![16-host-tv-2v2-team-selection.jpg](16-host-tv-2v2-team-selection.jpg) | | |
+| ![17-host-tv-arena-2-full-2v2-cook-picker.jpg](17-host-tv-arena-2-full-2v2-cook-picker.jpg) | | |
+| ![18-host-tv-arena-2-full-2v2-score-chips-and-centre.jpg](18-host-tv-arena-2-full-2v2-score-chips-and-centre.jpg) | | |
+| ![19-host-tv-arena-2-full-2v2-score-chips-and-centre-1280.jpg](19-host-tv-arena-2-full-2v2-score-chips-and-centre-1280.jpg) | | |
+| ![29-host-tv-tv-arena-2-full-2v2-trade-throw-arc-landed.jpg](29-host-tv-tv-arena-2-full-2v2-trade-throw-arc-landed.jpg) | | |
+| ![30-host-tv-arena-2-full-2v2-results-team-marks.jpg](30-host-tv-arena-2-full-2v2-results-team-marks.jpg) | | |
+| ![31-host-tv-2v2-team-selection.jpg](31-host-tv-2v2-team-selection.jpg) | | |
+| ![32-host-tv-arena-3-full-2v2-cook-picker.jpg](32-host-tv-arena-3-full-2v2-cook-picker.jpg) | | |
+| ![33-host-tv-arena-3-full-2v2-score-chips-and-centre.jpg](33-host-tv-arena-3-full-2v2-score-chips-and-centre.jpg) | | |
+| ![34-host-tv-arena-3-full-2v2-score-chips-and-centre-1280.jpg](34-host-tv-arena-3-full-2v2-score-chips-and-centre-1280.jpg) | | |
+| ![35-host-tv-arena-3-full-2v2-shared-pantry-stock.jpg](35-host-tv-arena-3-full-2v2-shared-pantry-stock.jpg) | | |
+| ![45-host-tv-tv-arena-3-full-2v2-sabo-dirty-plate-arc-landed.jpg](45-host-tv-tv-arena-3-full-2v2-sabo-dirty-plate-arc-landed.jpg) | | |
+| ![46-host-tv-arena-3-full-2v2-results-team-marks.jpg](46-host-tv-arena-3-full-2v2-results-team-marks.jpg) | | |
+| ![47-host-tv-2v2-team-selection.jpg](47-host-tv-2v2-team-selection.jpg) | | |
+| ![48-host-tv-arena-1-half-2v2-cook-picker.jpg](48-host-tv-arena-1-half-2v2-cook-picker.jpg) | | |
+| ![49-host-tv-arena-1-half-2v2-score-chips-and-centre.jpg](49-host-tv-arena-1-half-2v2-score-chips-and-centre.jpg) | | |
+| ![50-host-tv-arena-1-half-2v2-score-chips-and-centre-1280.jpg](50-host-tv-arena-1-half-2v2-score-chips-and-centre-1280.jpg) | | |
+| ![51-host-tv-arena-1-half-2v2-shared-pantry-stock.jpg](51-host-tv-arena-1-half-2v2-shared-pantry-stock.jpg) | | |
+| ![52-host-tv-gold-order-offered-plaque-and-shared-pantry.jpg](52-host-tv-gold-order-offered-plaque-and-shared-pantry.jpg) | | |
+| ![60-host-tv-arena-1-half-2v2-gold-served-score-chips.jpg](60-host-tv-arena-1-half-2v2-gold-served-score-chips.jpg) | | |
+| ![61-host-tv-arena-1-half-2v2-results-team-marks.jpg](61-host-tv-arena-1-half-2v2-results-team-marks.jpg) | | |
+| ![62-host-tv-2v2-team-selection.jpg](62-host-tv-2v2-team-selection.jpg) | | |
+| ![63-host-tv-arena-2-half-2v2-cook-picker.jpg](63-host-tv-arena-2-half-2v2-cook-picker.jpg) | | |
+| ![64-host-tv-arena-2-half-2v2-score-chips-and-centre.jpg](64-host-tv-arena-2-half-2v2-score-chips-and-centre.jpg) | | |
+| ![65-host-tv-arena-2-half-2v2-score-chips-and-centre-1280.jpg](65-host-tv-arena-2-half-2v2-score-chips-and-centre-1280.jpg) | | |
+| ![75-host-tv-tv-arena-2-half-2v2-trade-throw-arc-landed.jpg](75-host-tv-tv-arena-2-half-2v2-trade-throw-arc-landed.jpg) | | |
+| ![76-host-tv-arena-2-half-2v2-results-team-marks.jpg](76-host-tv-arena-2-half-2v2-results-team-marks.jpg) | | |
+| ![77-host-tv-2v2-team-selection.jpg](77-host-tv-2v2-team-selection.jpg) | | |
+| ![78-host-tv-arena-3-half-2v2-cook-picker.jpg](78-host-tv-arena-3-half-2v2-cook-picker.jpg) | | |
+| ![79-host-tv-arena-3-half-2v2-score-chips-and-centre.jpg](79-host-tv-arena-3-half-2v2-score-chips-and-centre.jpg) | | |
+| ![80-host-tv-arena-3-half-2v2-score-chips-and-centre-1280.jpg](80-host-tv-arena-3-half-2v2-score-chips-and-centre-1280.jpg) | | |
+| ![81-host-tv-arena-3-half-2v2-shared-pantry-stock.jpg](81-host-tv-arena-3-half-2v2-shared-pantry-stock.jpg) | | |
+| ![91-host-tv-tv-arena-3-half-2v2-sabo-dirty-plate-arc-landed.jpg](91-host-tv-tv-arena-3-half-2v2-sabo-dirty-plate-arc-landed.jpg) | | |
+| ![92-host-tv-arena-3-half-2v2-results-team-marks.jpg](92-host-tv-arena-3-half-2v2-results-team-marks.jpg) | | |
+| ![93-host-tv-3-humans-against-1-team-selection.jpg](93-host-tv-3-humans-against-1-team-selection.jpg) | | |
+| ![94-host-tv-3v1-before-ready-no-bots.jpg](94-host-tv-3v1-before-ready-no-bots.jpg) | | |
+| ![95-host-tv-3v1-ready-balances-to-3v3.jpg](95-host-tv-3v1-ready-balances-to-3v3.jpg) | | |
+| ![96-phone5-phone-mid-round-watcher-bots-retained.jpg](96-phone5-phone-mid-round-watcher-bots-retained.jpg) | | |
+| ![97-host-tv-mid-round-watcher-bots-retained.jpg](97-host-tv-mid-round-watcher-bots-retained.jpg) | | |
+| ![107-host-tv-3v3-results-human-team-marks.jpg](107-host-tv-3v3-results-human-team-marks.jpg) | | |
+| ![108-host-tv-next-round-picker-bots-removed.jpg](108-host-tv-next-round-picker-bots-removed.jpg) | | |
+| ![109-host-tv-zi-char-full-house-8-cook-bot-picker.jpg](109-host-tv-zi-char-full-house-8-cook-bot-picker.jpg) | | |
+| ![110-host-tv-zi-char-full-house-bots-round-start.jpg](110-host-tv-zi-char-full-house-bots-round-start.jpg) | | |
+| ![111-host-tv-zi-char-full-house-bots-round-start-1280.jpg](111-host-tv-zi-char-full-house-bots-round-start-1280.jpg) | | |
+| ![121-host-tv-zi-char-full-house-results-recorded-score.jpg](121-host-tv-zi-char-full-house-results-recorded-score.jpg) | | |
+| ![122-host-tv-zi-char-toast-shift-3-cook-bot-picker.jpg](122-host-tv-zi-char-toast-shift-3-cook-bot-picker.jpg) | | |
+| ![123-host-tv-zi-char-toast-shift-bots-round-start.jpg](123-host-tv-zi-char-toast-shift-bots-round-start.jpg) | | |
+| ![124-host-tv-zi-char-toast-shift-bots-round-start-1280.jpg](124-host-tv-zi-char-toast-shift-bots-round-start-1280.jpg) | | |
+| ![134-host-tv-zi-char-toast-shift-results-recorded-score.jpg](134-host-tv-zi-char-toast-shift-results-recorded-score.jpg) | | |
+
+## Strips
+
+| Screenshot | What it shows | Looked at by |
+|---|---|---|
+| ![13-strip-tv-gold-order-offer-shared-pantry-and-clock.jpg](13-strip-tv-gold-order-offer-shared-pantry-and-clock.jpg) | | |
+| ![28-strip-tv-arena-2-full-2v2-trade-throw-arc.jpg](28-strip-tv-arena-2-full-2v2-trade-throw-arc.jpg) | | |
+| ![44-strip-tv-arena-3-full-2v2-sabo-dirty-plate-arc.jpg](44-strip-tv-arena-3-full-2v2-sabo-dirty-plate-arc.jpg) | | |
+| ![59-strip-tv-gold-order-offer-shared-pantry-and-clock.jpg](59-strip-tv-gold-order-offer-shared-pantry-and-clock.jpg) | | |
+| ![74-strip-tv-arena-2-half-2v2-trade-throw-arc.jpg](74-strip-tv-arena-2-half-2v2-trade-throw-arc.jpg) | | |
+| ![90-strip-tv-arena-3-half-2v2-sabo-dirty-plate-arc.jpg](90-strip-tv-arena-3-half-2v2-sabo-dirty-plate-arc.jpg) | | |
+| ![106-strip-tv-3v3-bots-work-without-sabo.jpg](106-strip-tv-3v3-bots-work-without-sabo.jpg) | | |
+| ![120-strip-tv-zi-char-full-house-bots-moving-trolley.jpg](120-strip-tv-zi-char-full-house-bots-moving-trolley.jpg) | | |
+| ![133-strip-tv-zi-char-toast-shift-bots-two-workers-serving.jpg](133-strip-tv-zi-char-toast-shift-bots-two-workers-serving.jpg) | | |
+
+| Acceptance statement | Pass / fail | Evidence |
+|---|---|---|
+| | | |

@@ -1,0 +1,50 @@
+{
+  "screenshot": "123-host-tv-zi-char-toast-shift-bots-round-start.jpg",
+  "level": "zi-char-toast-shift",
+  "phase": "play",
+  "tick": 51,
+  "hostTime": 1778824,
+  "cooks": [
+    {
+      "id": "seat-1",
+      "x": 1.5,
+      "y": 1.5
+    },
+    {
+      "id": "wok-bot-2",
+      "x": 5.949999999999988,
+      "y": 1.5
+    },
+    {
+      "id": "wok-bot-3",
+      "x": 7.049999999999987,
+      "y": 1.5
+    }
+  ],
+  "viewport": [
+    1920,
+    1080
+  ],
+  "document": [
+    1920,
+    1080
+  ],
+  "scroll": [
+    0,
+    0
+  ],
+  "canvas": {
+    "x": 0,
+    "y": 0,
+    "width": 1920,
+    "height": 1080
+  },
+  "kitchen": {
+    "x": 55.982627578718784,
+    "y": 58.69923995656896,
+    "width": 1808.0347448425623,
+    "height": 733.0401737242128,
+    "visible": true,
+    "alpha": 1
+  }
+}
