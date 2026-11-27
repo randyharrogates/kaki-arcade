@@ -4,8 +4,6 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 const colourModule=/** @type {unknown} */ (await import(new URL('../../packages/ui/src/colour.ts',import.meta.url).href));
 const {PLAYER_COLOURS}=/** @type {typeof import('../../packages/ui/src/colour')} */ (colourModule);
-const recipeModule=/** @type {unknown} */ (await import(new URL('../../games/tabao-rush/host/view-model.ts',import.meta.url).href));
-const {RECIPE_LABELS}=/** @type {typeof import('../../games/tabao-rush/host/view-model')} */ (recipeModule);
 const demo=`/@fs${new URL('../../games/tabao-rush/dev/index.html',import.meta.url).pathname}`;
 /** @param {import('playwright').Page} page @param {string} name @param {number} at */
 async function fixture(page,name,at=0){
@@ -19,7 +17,7 @@ export default async function tabaoScreen(h){
     await resizeViewport(h.host, {width,height});await h.host.goto(`${h.origin}${demo}?players=${String(players)}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     assert.equal(await h.host.locator('canvas').count(),1);
-    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'3');
+    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'6');
     const hud=await h.host.locator('[data-tr-hud]').getAttribute('data-tr-hud');assert.ok(hud);
     assert.deepEqual(JSON.parse(hud),[208,120,20,2]);
     await h.shot(`${String(players)}-cooks-${String(width)}-showcase`);
@@ -161,7 +159,7 @@ export default async function tabaoScreen(h){
     await h.host.goto(`${h.origin}/host/tabao-renderer?players=8&fixture=${encodeURIComponent(demo.replace('index.html','renderer.fixture.ts'))}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trProductionReady==='1'&&document.documentElement.dataset.trReady==='1');
     assert.equal(await h.host.locator('canvas').count(),1);
-    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'3');
+    assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'6');
     assert.equal(await h.host.locator('[data-tr-pool-overflow]').getAttribute('data-tr-pool-overflow'),'0');
   });
   await h.step('Versus visible card titles and complete routes at both TV sizes',async()=>{
@@ -169,44 +167,25 @@ export default async function tabaoScreen(h){
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     const dishes=await h.host.locator('html').getAttribute('data-tr-versus-dishes');
     assert.equal(dishes,JSON.stringify(['char-kway-teow','kopi-teh','kaya-toast']),'pinned drinks, T-21 widest-title case and toast dishes');
-    h.coverage+=` Versus fixture queues Kopi / teh, Char kway teow and Kaya toast set; only Char kway teow is visible, with +2 per team: ${dishes}.`;
+    h.coverage+=` Versus fixture queues Kopi / teh, Char kway teow and Kaya toast set; all three dishes have a visible ticket per team: ${dishes}.`;
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
       await resizeViewport(h.host, {width,height});
       for(const state of ['showcase','exit']){
       await fixture(h.host,state);
-      const titleChecks=await h.host.evaluate(async base=>{
-        const textModule=/** @type {unknown} */(await import(`${base}text.ts`));
-        const text=/** @type {typeof import('../../games/tabao-rush/host/text')} */(textModule);
-        const ticketModule=/** @type {unknown} */(await import(`${base}timber-ticket.ts`));
-        const ticket=/** @type {typeof import('../../games/tabao-rush/host/timber-ticket')} */(ticketModule);
-        const modelModule=/** @type {unknown} */(await import(`${base}view-model.ts`));
-        const model=/** @type {typeof import('../../games/tabao-rush/host/view-model')} */(modelModule);
-        const layoutModule=/** @type {unknown} */(await import(`${base}card-layout.ts`));
-        const layout=/** @type {typeof import('../../games/tabao-rush/host/card-layout')} */(layoutModule);
-        const card=layout.cardLayout(true);
-        const root=document.querySelector('canvas')?.parentElement;
-        const view=/** @type {HTMLElement&{__trView:import('../../games/tabao-rush/host/model').View}} */(root).__trView;
-        const ctx=document.createElement('canvas').getContext('2d');if(!ctx)throw new Error('Title measurement canvas unavailable');
-        let inkFits=true;
-        ctx.fillText=(value,x,_y,maxWidth)=>{inkFits &&= maxWidth===undefined&&x>=0&&x+ctx.measureText(value).width<=card.width-text.CARD_INSET;};
-        return view.kitchens.map(kitchen=>kitchen.orders.slice(0,card.count).map(order=>{
-          const recipe=model.RECIPE_LABELS.get(order.dish);if(!recipe)throw new Error(`Unknown recipe ${order.dish}`);
-          inkFits=true;
-          const words=/** @type {string[]} */([]);ctx.fillText=(value,x,_y,maxWidth)=>{words.push(value);inkFits &&= maxWidth===undefined&&x>=8&&x+ctx.measureText(value).width<=card.width-8;};
-          text.fittedText(ctx,recipe.name,55,34,34,card.width-55-8-42,true,34,1);
-          const route=ticket.ticketLayout(ctx,order.dish,card.width);
-          return {dish:order.dish,name:recipe.name,icons:recipe.icons,title:words.join(' '),
-            fits:inkFits,
-            rowFits:route.every(stop=>stop.lines.length<=2 && stop.centre-stop.width/2>=8 && stop.centre+stop.width/2<=card.width-8)};
-        }));
-      },`${h.origin}/@fs${new URL('../../games/tabao-rush/host/',import.meta.url).pathname}`);
-      assert.equal(titleChecks.length,2,'both versus kitchens are visible');
-      for(const kitchen of titleChecks){
-        const dish=state==='showcase'?'char-kway-teow':'kopi-teh';
-        assert.deepEqual(kitchen.map(card=>card.dish),[dish],'only the oldest card is visible; overflow counts the hidden cards');
-        assert.deepEqual(kitchen.map(card=>card.name),[RECIPE_LABELS.get(dish)?.name]);
-        for(const card of kitchen)assert.deepEqual(card.icons,state==='showcase'?RECIPE_LABELS.get('char-kway-teow')?.icons:['portion-kopi-cooked'],'D-391 visible recipe portions include the drink cup');
-        for(const card of kitchen){assert.equal(card.title,card.name,'complete title is retained');assert.ok(card.fits&&card.rowFits,`${card.name} title and complete route fit`);}
+      const observed=await h.host.evaluate(()=>{
+        const root=/** @type {HTMLElement&{__trObserve():{tickets:Array<{kitchen:string,dish:string,icon:boolean,route:string[]}>}}} */(document.querySelector('canvas')?.parentElement);
+        return root.__trObserve().tickets;
+      });
+      const teams=new Set(observed.map(ticket=>ticket.kitchen));
+      assert.equal(teams.size,2);
+      const expected=state==='showcase'?['kaya-toast','kopi-teh','char-kway-teow']:['kaya-toast','kopi-teh'];
+      for(const team of teams){
+        const tickets=observed.filter(ticket=>ticket.kitchen===team);
+        assert.deepEqual(tickets.map(ticket=>ticket.dish),expected,'earliest deadline appears first');
+        for(const ticket of tickets){
+          assert.ok(ticket.icon,'dish picture is visible');
+          assert.match(ticket.route.join(' '),/→.*Serve/,'ticket includes its station sequence');
+        }
       }
       await h.shot(`versus-cards-${state}-${String(width)}`);
       }

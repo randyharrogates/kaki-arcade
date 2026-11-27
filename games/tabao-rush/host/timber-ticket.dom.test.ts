@@ -50,16 +50,19 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
           const mode = ${JSON.stringify(mode)};
           const words = [], rows = new Map(), overflow = [];
           const {teamTheme} = await import('/games/tabao-rush/host/versus-model.ts');
+          const {queueGeometry,QUEUE_ROUTE_HEIGHT,QUEUE_TICKET_HEIGHT,QUEUE_GAP} = await import('/games/tabao-rush/host/order-queue.ts');
+          const queue=queueGeometry(mode==='versus');
           const draw = CanvasRenderingContext2D.prototype.fillText;
           CanvasRenderingContext2D.prototype.fillText = function(value, x, y, ...rest) {
             if (this.canvas.width === 55 && this.canvas.height === 55 && value.startsWith('+')) overflow.push([value,this.fillStyle]);
-            if ([440,670].includes(this.canvas.width) && [110,178].includes(this.canvas.height)) {
+            if ((this.canvas.width===queue.routeWidth && this.canvas.height===QUEUE_ROUTE_HEIGHT) || (this.canvas.width===queue.width && this.canvas.height===QUEUE_TICKET_HEIGHT)) {
               const glyph = this.measureText(value);
-              if (this.canvas.height === 110) {
+              if (this.canvas.height === QUEUE_ROUTE_HEIGHT) {
                 const row = rows.get(this.canvas) ?? []; row.push(value); rows.set(this.canvas, row);
               }
-              words.push({value, left:x-glyph.actualBoundingBoxLeft, right:x+glyph.actualBoundingBoxRight,
-                top:y-glyph.actualBoundingBoxAscent, bottom:y+glyph.actualBoundingBoxDescent, font:this.font,
+              const m=this.getTransform();
+              words.push({value, left:m.e+m.a*(x-glyph.actualBoundingBoxLeft), right:m.e+m.a*(x+glyph.actualBoundingBoxRight),
+                top:m.f+y-glyph.actualBoundingBoxAscent, bottom:m.f+y+glyph.actualBoundingBoxDescent, font:this.font,
                 height:this.canvas.height});
             }
             return draw.call(this, value, x, y, ...rest);
@@ -82,19 +85,13 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
             publication = game.publicView(full);
             window.teamQueues = publication.kitchens.map(k => ({total:k.orders.length,max:k.maximum,cooks:k.cooks}));
             window.teamColours = [teamTheme(0).colour,teamTheme(1).colour];
-            const {ticketLayout,TIMBER_ROUTE_Y} = await import('/games/tabao-rush/host/timber-ticket.ts');
-            const typography = document.createElement('canvas').getContext('2d');
-            window.captionBands = ticketLayout(typography,'chicken-rice',670).flatMap(step=>step.lines.map((line,i)=>{
-              const glyph = typography.measureText(line);
-              return {left:step.centre-glyph.width/2,width:glyph.width,top:TIMBER_ROUTE_Y+44+5+(i+1)*21-glyph.actualBoundingBoxAscent,
-                height:glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent};
-            }));
           }
           const {roomCodeScreenFixture}=await import('/apps/web/src/room-code-test-fixture.ts');
           const code=roomCodeScreenFixture(); code.show(publication.phase); await code.ready;
           const screen = await createScreen(document.querySelector('main'), {view:publication,width:innerWidth,height:innerHeight,contentBounds:code.contentBounds}, () => false);
           await new Promise(requestAnimationFrame);
           await new Promise(requestAnimationFrame);
+          window.captionBands=words.filter(w=>w.height===QUEUE_ROUTE_HEIGHT && ['Cook rice','Chop chicken','& cucumber','Plate','Serve'].includes(w.value)).slice(0,5).map(w=>({left:w.left,width:w.right-w.left,top:QUEUE_TICKET_HEIGHT+QUEUE_GAP+w.top,height:w.bottom-w.top}));
           window.ticketOverflow = overflow; window.ticketWords = words; window.ticketRows = Array.from(rows.values());
           window.showRecipes = async () => {
             const menu=['rojak','kopi-teh','kaya-toast'];
@@ -114,16 +111,16 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
       }));
       expect(result.error).toBeUndefined();
       const words = result.words ?? [];
-      const route = words.filter(word => word.height === 110);
+      const route = words.filter(word => word.height === 55);
       const complete = (row:string[]) => row.filter(word => word !== '→').join(' ');
       expect(result.rows.some(row => complete(row) === 'Chop satay Grill satay Chop cucumber Plate Serve' && row.filter(w=>w==='→').length === 4)).toBe(true);
       expect(result.rows.some(row => complete(row) === 'Cook rice Chop chicken & cucumber Plate Serve')).toBe(true);
       for (const word of route) {
         expect(word.font).toContain('21px');
         expect(word.left).toBeGreaterThanOrEqual(8);
-        expect(word.right).toBeLessThanOrEqual((mode === 'versus' ? 670 : 440) - 8);
+        expect(word.right).toBeLessThanOrEqual((mode === 'versus' ? 670 : 754) - 7);
         expect(word.top).toBeGreaterThanOrEqual(0);
-        expect(word.bottom).toBeLessThanOrEqual(110 - 5);
+        expect(word.bottom).toBeLessThanOrEqual(55 - 2);
       }
       if (mode === 'tutorial') {
         const rail = page.locator('.tr-tutorial-rail');
@@ -138,9 +135,9 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
         expect(ticket.y + ticket.height).toBeLessThanOrEqual(lessons.y);
         expect(hint.y + hint.height).toBeLessThanOrEqual(panel.y + panel.height);
       } else {
-        const titles = words.filter(word => word.font.includes('34px')).map(word => word.value);
-        expect(titles).toEqual(mode === 'versus' ? ['Chicken rice','Chicken rice'] : mode === 'pasar-rojak-night' ? ['Satay','Rojak','Chicken rice'] : Array(3).fill('Chicken rice'));
-        expect(words.filter(word => /^0[1-3]$/.test(word.value))).toHaveLength(mode === 'versus' ? 2 : 3);
+        const titles = words.filter(word => word.height===118 && word.font.includes('34px')).map(word => word.value);
+        expect(titles).toEqual(mode === 'versus' ? Array(6).fill('Chicken rice') : mode === 'pasar-rojak-night' ? ['Satay','Rojak','Chicken rice','Kopi / teh'] : Array(4).fill('Chicken rice'));
+        expect(words.filter(word => /^\d{2}$/.test(word.value))).toHaveLength(mode === 'versus' ? 6 : 4);
       }
       expect(requested.some(url => url.includes('tabao-rush-level-'+scene+'-full.')),scene).toBe(true);
       await page.waitForSelector('.room-code-chip:not([data-outgoing])');
@@ -191,7 +188,7 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
         expect(ownership.borders).toEqual(ownership.colours);
         expect(ownership.inks).toHaveLength(10);
         for (const pixels of ownership.inks) expect(pixels).toBeGreaterThan(12);
-        expect(ownership.overflow).toEqual(ownership.colours.map(colour=>['+4',colour]));
+        expect(ownership.overflow).toEqual(ownership.colours.map(colour=>['+2',colour]));
       }
       const evidence = process.env.KAKI_EVIDENCE_DIR;
       if (evidence) {
@@ -201,6 +198,9 @@ it('TR-032 draws complete tickets on the first shift, Satay trolley, versus and 
       if(mode==='pasar-rojak-night'){
         const rows=await page.evaluate(async()=>await (Reflect.get(window,'showRecipes') as ()=>Promise<string[][]>)());
         const captions=rows.map(complete);
+        const ticketLines=await page.evaluate(()=>(Reflect.get(window,'ticketWords') as {height:number;value:string}[])
+          .filter(word=>word.height===118).map(word=>word.value).join(' '));
+        expect(ticketLines).toContain('Brew → Fill cup → Serve');
         expect(captions.some(row=>row.includes('Hold ○ mix'))).toBe(true);
         expect(captions.some(row=>row==='Hold ○ brew Fill cup Serve')).toBe(true);
         expect(captions.some(row=>row.includes('Hold ○ brew')&&row.includes('spread'))).toBe(true);

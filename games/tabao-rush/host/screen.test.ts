@@ -2,7 +2,6 @@ import { FLOOR_TAG_DEPTH } from './floor-tags';
 import { HUD_GOLD } from './content-bounds';
 import { cardPosition, scorePopPlacement, coopNoticeSlot, sideNoticeSlot } from './card-layout';
 import { cardLayout } from './card-layout';
-import { ROUTE_CARD } from './text';
 import type { Item } from '../src/rules/state';
 import { readFileSync } from 'node:fs';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -757,11 +756,13 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
   const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
   const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
   expect(panels.routeRows.size).toBe(7);
-  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===cardLayout(versus).width&&texture.source.pixelHeight===178);
+  const {queueGeometry,QUEUE_TICKET_HEIGHT,QUEUE_ROUTE_HEIGHT}=await import('./order-queue');
+  const queue=queueGeometry(versus);
+  const cardTextures=panels.textures.filter(texture=>texture.source.pixelWidth===queue.width&&texture.source.pixelHeight===QUEUE_TICKET_HEIGHT);
   expect(cardTextures).toHaveLength(12);
-  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*cardLayout(versus).width*178*4);
+  expect(cardTextures.reduce((bytes,texture)=>bytes+texture.source.pixelWidth*texture.source.pixelHeight*4,0)).toBe(12*queue.width*QUEUE_TICKET_HEIGHT*4);
   for(const row of panels.routeRows.values()){
-    expect(row.canvas.width).toBe(cardLayout(versus).width);expect(row.canvas.height).toBe(178-68);
+    expect(row.canvas.width).toBe(queue.routeWidth);expect(row.canvas.height).toBe(QUEUE_ROUTE_HEIGHT);
   }
   expect(draws.every(calls=>calls.length===0)).toBe(true);
   if(!versus){
@@ -770,8 +771,7 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
     const kitchen=view.kitchens[0];if(!kitchen)throw new Error('Fixture');
     panels.update({...view,kitchens:[{...kitchen,orders:[{id:1,dish:'chicken-rice',remaining:2400,total:3600,warning:false,arrivalStep:0}]}]},true);
     const layer=stage.children.find(s=>s.zIndex===100000);
-    const card=layer?.children.find(s=>s.children.length===3&&s.visible);
-    const row=card?.children[2] as Pixi.Sprite;
+    const row=layer?.children.find(s=>s.visible&&(s as Pixi.Sprite).texture===panels.routeRows.get('chicken-rice')?.texture) as Pixi.Sprite;
     expect(row.visible).toBe(true);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
     const active={...view,tick:179,kitchens:[{...kitchen,orders:[{id:1,dish:'chicken-rice',remaining:2400,total:3600,warning:false,arrivalStep:0}]}]};
     panels.update(active,false);expect(row.texture).toBe(panels.routeRows.get('chicken-rice')?.texture);
@@ -782,6 +782,31 @@ it.each([false,true])('TR-032 caches only the chosen route rows and fixed card p
     expect(row.alpha).toBe(1);
     expect({rasters:metrics.rasters,textures:metrics.textures}).toEqual(allocated);
     const count=draws.slice(0,7).map(c=>c.length);panels.update(view,true);expect(draws.slice(0,7).map(c=>c.length)).toEqual(count);
+  }
+  if(versus){
+    const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;
+    if(!state)throw Error('Missing test kitchen');
+    const view=tabaoRush.publicView(state) as View;
+    const kitchen=required(view.kitchens[0]);
+    const order=(id:number,dish:string,remaining:number)=>({id,dish,remaining,total:3600,warning:false,arrivalStep:0});
+    const red=[order(1,'rojak',300),order(2,'satay',120)];
+    const blue=[order(1,'kopi-teh',240),order(2,'chicken-rice',240)];
+    const show=(redOrders:typeof red)=>{panels.update({...view,versus:true,kitchens:[{...kitchen,id:'red',orders:redOrders},{...kitchen,id:'blue',orders:blue}]},true);};
+    const visibleRoutes=()=>panels.layer.children.filter(s=>s.visible&&[...panels.routeRows.values()].some(row=>row.texture===(s as Pixi.Sprite).texture)).map(s=>(s as Pixi.Sprite).texture);
+    show(red);
+    expect(visibleRoutes()).toEqual(['satay','kopi-teh'].map(dish=>panels.routeRows.get(dish)?.texture));
+    show(red.slice(0,1));
+    expect(visibleRoutes()).toEqual(['rojak','kopi-teh'].map(dish=>panels.routeRows.get(dish)?.texture));
+    const crowded=[...red,order(3,'kopi-teh',200),order(4,'kaya-toast',60)];
+    show(crowded.slice(0,3));
+    show(crowded);
+    panels.render(view.tick+1,false);
+    expect(panels.observeTickets().filter(t=>t.kitchen==='red').map(t=>t.dish)).toEqual(['kaya-toast','satay','kopi-teh']);
+    show(crowded.slice(0,3));
+    panels.render(view.tick+60,false);
+    expect(panels.observeTickets().filter(t=>t.kitchen==='red').map(t=>t.dish)).toEqual(['satay','kopi-teh','rojak']);
+    show([]);
+    expect(visibleRoutes()).toEqual([panels.routeRows.get('kopi-teh')?.texture]);
   }
   panels.destroy();
 });
@@ -821,12 +846,12 @@ it.each([false,true])('TR-032 overflow follows its own row and only rerasterises
   const view=tabaoRush.publicView(state) as View;
   const kitchen=view.kitchens[0];if(!kitchen)throw new Error('Fixture');
   const orders=Array.from({length:6},(_,id)=>({id,dish:'laksa',remaining:2400,total:3600,warning:false,arrivalStep:0}));
-  const publication={...view,versus,stations:[],kitchens:versus?[{...kitchen,id:'red',orders:orders.slice(0,3)},{...kitchen,id:'blue',orders:orders.slice(3)}]:[{...kitchen,orders}]};
+  const publication={...view,versus,stations:[],kitchens:versus?[{...kitchen,id:'red',orders},{...kitchen,id:'blue',orders}]:[{...kitchen,orders}]};
   fillText.mockClear();inks.length=0;panels.update(publication,true);
   const {teamTheme}=await import('./versus-model');if(versus)expect(inks).toEqual([teamTheme(0).colour,teamTheme(1).colour]);
-  expect(fillText.mock.calls.filter(c=>c[0].startsWith('+')).map(c=>c[0])).toEqual(versus?['+2','+2']:['+3']);
+  expect(fillText.mock.calls.filter(c=>c[0].startsWith('+')).map(c=>c[0])).toEqual(versus?['+3','+3']:[]);
   const badges=panels.layer.children.filter(c=>c instanceof Sprite&&c.visible&&c.texture.source.pixelWidth===55);
-  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[0,1].map(team=>[cardPosition(true,team,0)+cardLayout(true).width+8,cardLayout(true).y]):[[1414,ROUTE_CARD.y]]);
+  expect(badges.map(c=>[c.x,c.y])).toEqual(versus?[0,1].map(team=>[cardPosition(true,team,0)+cardLayout(true).width+8,cardLayout(true).y]):[]);
   for(const factor of [1,2/3])for(const badge of badges){
     const badgeWidth=55;
     expect((badge.x+badgeWidth)*factor).toBeLessThanOrEqual(1865*factor);
@@ -1119,8 +1144,8 @@ it.each([1920,1280])('TR-032 co-op HUD chips draw above every order card through
   const screen=required(await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view:publication(935,2),width:startWidth,height:startWidth*9/16},()=>false));
   const scene=apps.stages.at(-1) as unknown as Pixi.Container;
   const hudLayer=required(scene.children.find(child=>child.zIndex===100000));
-  // The pool is the first 12 groups with three children (paper, icon, route).
-  const cards=hudLayer.children.filter(child=>child.zIndex===0&&child.children.length===3).slice(0,12);
+  // The pool is the first 12 groups with two children (paper and dish picture).
+  const cards=hudLayer.children.filter(child=>child.zIndex===0&&child.children.length===2).slice(0,12);
   expect(cards).toHaveLength(12);
   const chips=required(hudLayer.children.find(child=>child.zIndex===1));
   expect(chips.children).toHaveLength(3);
