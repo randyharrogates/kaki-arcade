@@ -2,7 +2,7 @@ import type { LiveRecording } from './replay.js';
 import type { Assessment } from './metrics.js';
 import { assessSoak, type SoakResult } from './soak.js';
 export interface LiveChecks {
-  agreement: { seat: number; phase: string; matches: boolean; scoreChecked: boolean; gamePhase: string | null }[];
+  agreement: { seat: number; phase: string; matches: boolean; scoreChecked: boolean; hostCompletedDuringSample?: boolean; gamePhase: string | null }[];
   loss: { burstDropped: number; frames: number; dropped: number; releaseDrops: number; advances: number; invalid: number }[];
   releases: { seat: number; latencyMs: number | null; limitMs: number; hostSequenceAdvanced: boolean }[];
   replay: { seed: number; steps: number; hostHash: string; nodeHash: string; file: string } | null;
@@ -12,7 +12,7 @@ export function assessLiveSoak(result: SoakResult & { liveChecks?: LiveChecks })
   const live = result.liveChecks;
   const stability = assessSoak(result);
   const seatsCovered = (rows: { seat: number }[], seats: number[]) => seats.every(seat => rows.some(row => row.seat === seat));
-  const agreement = !!live && seatsCovered(live.agreement.filter(s => s.scoreChecked && s.gamePhase !== null), [1, 2, 3, 4, 5, 6, 7, 8]) && live.agreement.every(s => s.matches && s.phase === 'playing');
+  const agreement = !!live && seatsCovered(live.agreement.filter(s => s.phase === 'playing' && s.scoreChecked && s.gamePhase !== null), [1, 2, 3, 4, 5, 6, 7, 8]) && live.agreement.every(s => s.matches && (s.phase === 'playing' || (s.phase === 'results' && s.hostCompletedDuringSample === true)));
   const loss = !!live && live.loss.length === 3 && live.loss.every(s => s.burstDropped === 5 && s.frames >= 8 && s.dropped > 0 && s.releaseDrops > 0 && s.advances > 0 && s.invalid === 0) &&
     seatsCovered(live.releases, [1, 2, 3]) && live.releases.every(s => s.hostSequenceAdvanced && s.latencyMs !== null && Number.isFinite(s.latencyMs) && s.latencyMs >= -2 && s.latencyMs <= s.limitMs && s.limitMs === 8 * 1000 / 60);
   const replay = live?.replay;

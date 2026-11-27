@@ -1,4 +1,4 @@
-import { assessLiveSoak } from './live-soak.js';
+import { assessLiveSoak, type LiveChecks } from './live-soak.js';
 import { writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -28,7 +28,7 @@ export interface Scenario {
 }
 export interface Capture {
   readonly build: string;
-  soak?: SoakResult;
+  soak?: SoakResult & { liveChecks?: LiveChecks };
   quiesceFrames?(boundary?: string): Promise<void>;
   roundStart(): Promise<void>;
   roundEnd(): Promise<void>;
@@ -214,7 +214,17 @@ export async function browserScenario(h: Harness, scenario: Scenario, headed: bo
     const path = join(folder, 'raw.json.gz');
     await writeFile(path, gzipSync(JSON.stringify({ raw, soak: capture.soak })));
     const diagnostics = new Set(['inputs', 'views', 'pressLog', 'phoneReceipts', 'hostReceipts', 'interruptedPressReceipts']);
-    soakExport = Object.fromEntries(Object.entries(capture.soak).map(([key, value]) => [key, diagnostics.has(key) ? { sidecar: path, key: `soak.${key}`, count: Array.isArray(value) ? value.length : undefined } : value]));
+    const compactSoak = Object.fromEntries(Object.entries(capture.soak).map(([key, value]) => [key, diagnostics.has(key) ? { sidecar: path, key: `soak.${key}`, count: Array.isArray(value) ? value.length : undefined } : value]));
+    if (capture.soak.liveChecks) {
+      const { agreement, ...checks } = capture.soak.liveChecks;
+      const agreementFile = 'private-view-agreement.json.gz';
+      await writeFile(join(h.evidence, agreementFile), gzipSync(JSON.stringify(agreement)));
+      compactSoak.liveChecks = { ...checks, agreement: {
+        file: agreementFile, count: agreement.length,
+        mismatches: agreement.filter(sample => !sample.matches).length,
+      } };
+    }
+    soakExport = compactSoak;
     rawExport = { cycles: raw.cycles, clockTickMs: raw.clockTickMs, longTasksSupported: raw.longTasksSupported, hidden: raw.hidden, sidecar: path, frameHistogramMs: Object.fromEntries([...new Set(raw.frames.map(Math.floor))].sort((a, b) => a - b).map(bin => [bin, raw.frames.filter(value => Math.floor(value) === bin).length])), frames: summary(raw.frames), longTasks: summary(raw.longTasks), slowFrameCount: raw.slowFrames.length, longTaskEntryCount: raw.longTaskEntries.length };
     rawNotes.push(`Complete raw frame/slow-frame/long-task samples and soak observations/receipts/press logs: ${path} (gzip JSON, outside evidence budget). Preact debug mode: ${process.env.KAKI_SOAK_PREACT_DEBUG === 'off' ? 'off' : 'default (enabled in development)'}.`);
   }

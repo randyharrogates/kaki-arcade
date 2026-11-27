@@ -41,3 +41,19 @@ it('PLAT-032 mismatch fails independently', () => {
   const checks = live(); must(checks.replay).nodeHash = 'different';
   expect(assessLiveSoak(result(checks)).map(a => a.status)).toEqual(['pass', 'pass', 'fail']);
 });
+
+it('accepts a verified playing-to-results transition only alongside all eight in-game score checks', () => {
+  const checks = live();
+  const transition = { seat: 1, phase: 'results', gamePhase: null, matches: true, scoreChecked: false, hostCompletedDuringSample: true };
+  checks.agreement.push(transition);
+  const status = () => assessLiveSoak(result(checks))[0]?.status;
+  expect(status()).toBe('pass');
+  transition.hostCompletedDuringSample = false;
+  expect(status()).toBe('fail');
+  transition.hostCompletedDuringSample = true;
+  transition.matches = false;
+  expect(status()).toBe('fail');
+  transition.matches = true;
+  checks.agreement.shift();
+  expect(status()).toBe('fail');
+});

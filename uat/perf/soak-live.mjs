@@ -93,7 +93,18 @@ export async function sampleAgreement(/** @type {Page} */ host, /** @type {Page[
     const offset = (before + performance.timeOrigin + performance.now()) / 2 - expected.now;
     const actual = /** @type {{seat:number,phase:string,privateView:{revision?:number,blocks?:{kind:string,label?:string,value?:unknown}[]}|null}|undefined} */ (await phone.evaluate(() => { const raw = /** @type {unknown} */ (Reflect.get(window, '__kakiSoakPhone')); return raw; }));
     if (!expected.playing) continue;
-    const latest = await host.evaluate(seat => { const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLive')); return /** @type {Live} */ (raw).expected[String(seat)]?.at(-1); }, i + 1);
+    const after = await host.evaluate(seat => {
+      const raw = /** @type {unknown} */ (Reflect.get(window, '__soakLive'));
+      const state = /** @type {Live} */ (raw);
+      return { playing: state.playing, latest: state.expected[String(seat)]?.at(-1) };
+    }, i + 1);
+    // The round driver awaits this sample before it can start another match.
+    if (!after.playing && actual?.phase === 'results') {
+      samples.push({ seat: i + 1, phase: actual.phase, gamePhase: null, scoreChecked: false,
+        matches: actual.seat === i + 1, hostCompletedDuringSample: true });
+      continue;
+    }
+    const latest = after.latest;
     const history = [...expected.history ?? []];
     if (latest && latest.at !== history.at(-1)?.at) history.push(latest);
     if (!history.length || actual?.phase !== 'playing') {
