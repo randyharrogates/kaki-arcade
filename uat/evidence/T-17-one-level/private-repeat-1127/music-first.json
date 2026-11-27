@@ -1,0 +1,16 @@
+{
+  "round": "first",
+  "room": "DB83JNRP",
+  "expected": "music-b-arcade",
+  "observed": {
+    "phase": "play",
+    "level": "kopitiam-first-shift",
+    "tick": 18,
+    "music": {
+      "track": "music-b-arcade",
+      "requested": "music-b-arcade",
+      "paused": false,
+      "unlocked": true
+    }
+  }
+}
