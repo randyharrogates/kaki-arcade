@@ -8,6 +8,8 @@ Wok Kaki’s mounted renderer passed all 12 kitchen layouts at 720p and 1080p. T
 
 The eight-controller Wok Kaki co-op run completed 331 steps. Its 74 stills and strips cover all eight stocked kitchens, fire and extinguishing, plate washing and reuse, and a 367-point shift whose earned star remained visible after host reload. [Paired co-op run](../uat/evidence/T-19-wok-coverage/ring-final-1127/REPORT.md)
 
+The integrated rojak and kopi guidance passed mounted phone checks at three landscape sizes. Worktop animation passed mounted checks for co-op, tutorial and versus. The private paired scenario follows a single cook through both recipes to service. Its result is pending. [Recipe guidance](slices/T-76-recipe-controls.md) · [Station animations](slices/T-77-station-animations.md)
+
 **Last updated:** 2026-11-27 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
