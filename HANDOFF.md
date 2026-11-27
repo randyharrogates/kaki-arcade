@@ -273,7 +273,7 @@ D-564 selects the filling action ring, a persistent ready checkmark and bare idl
 | Budget | State | What to do |
 |---|---|---|
 | PERF-040 game step ≤ 3.34 ms | Assessed pass 2026-11-26 at load 2.51 to 2.54. Each game exceeded 10,000 eight-player samples | See `uat/evidence/simulation/codex-post-merge-1126/PERF.md` |
-| PERF-001 frame p95 ≤ 16.7 ms | Open. Prior diagnostics show p95 ~18.0 ms on Wok Kaki and Ali Bomb | Check the OS-reported modes at both endpoints. Earlier both external displays reported 60 Hz. At 14:22 SGT the LG reported 75 Hz and the built-in display had no reported rate. Profile any assessed failure (OQ-074) |
+| PERF-001 frame p95 ≤ 16.7 ms | Open. Prior diagnostics show p95 ~18.0 ms on Wok Kaki and Ali Bomb | Check the OS-reported modes at both endpoints. At 10:35 SGT on 27 November, macOS reported 60.00 Hz for both online displays, LG FULL HD at 1920×1080 and S27H85x at 1440×2560. The integrated Wok Kaki and Ali Bomb production Chrome checks are queued after the private paired runs. The performance runner records the display mode again at each endpoint. Profile any assessed failure (OQ-074) |
 | Tutorial perf (TR-055) | Diagnostic only (p95 18.2, 1,199 frames) | Rerun under the PERF-001 conditions |
 | PERF-012, PERF-020, PERF-021 | In progress | PERF-020 passes emulated (174 ms, 165 KB). Real mid-range phone needed |
 | PERF-022 TV shell ≤ 1.5 MB | Batch 19 measured 948,487 B gzip with the three shipped fonts | Check the production budget on every merged build |
