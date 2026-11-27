@@ -11,6 +11,7 @@ import { validateLevel } from '../levels/validator';
 import { createRound, tabaoRush } from './game';
 import { takeCooks } from './picker.fixture';
 import { advanceVersus, GOLD_INTERVAL, PANTRY_REFILL, SABO_FLIGHT, versusResults } from './versus';
+import { botInputs } from './bots';
 import { inventory } from './state';
 import { ageOrders } from './orders';
 import type { Item, TabaoState } from './state';
@@ -44,6 +45,24 @@ function hold(state: TabaoState, team: number, item: Partial<Item>): TabaoState 
   const id = cookId(state, team);
   return { ...state, inventory: inventory([{ id: 1000 + team, kind: 'raw', ...item, place: { kind: 'held', cook: id } }]) };
 }
+it.each([0, 1, 2])('can put a dirty dish back on either team’s returns in arena %i', arena => {
+  for (const team of [0, 1]) {
+    let state = hold(setup(arena), team, { kind: 'dirty-plate', container: 'plate' });
+    const id = cookId(state, team);
+    const cook = required(state.cooks.find(c => c.id === id));
+    const returns = required(Object.values(state.stations ?? {}).find(s => s.kitchen === cook.kitchen && s.type === 'return-counter'));
+    const sink = required(Object.values(state.stations ?? {}).find(s => s.kitchen === cook.kitchen && s.type === 'sink'));
+    const dirty = required(state.inventory.held[id]);
+    state = { ...state, stations: { ...state.stations, [sink.tile]: { ...sink, content: { ...dirty, id: 2000, place: { kind: 'counter', tile: sink.tile } } } },
+      cooks: state.cooks.map(c => c === cook ? { ...c, targetTile: returns.tile } : c) };
+    const botState = { ...state, players: state.players.map(p => p.id === id ? { ...p, bot: true } : p) };
+    expect(botInputs(botState, createTick()).state.botPlans?.[id]?.work).toBe(returns.tile);
+    state = itemPress(state, id, 'cross');
+    expect(state.inventory.held[id]).toBeUndefined();
+    expect(state.stations?.[returns.tile]?.supply?.at(-1)).toMatchObject({ id: dirty.id, kind: 'dirty-plate' });
+    expect(itemPress(state, id, 'cross').inventory.held[id]).toEqual(dirty);
+  }
+});
 const dish: Partial<Item> = { kind: 'dish', container: 'plate', contents: [
   { id: 1100, kind: 'cooked', ingredient: 'rice', processes: ['rice'] },
   { id: 1101, kind: 'chopped', ingredient: 'chicken', processes: ['chop'] },

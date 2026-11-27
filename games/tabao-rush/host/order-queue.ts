@@ -47,6 +47,7 @@ export function compactStationRoute(ctx: CanvasRenderingContext2D, dish: string,
   const labels = routeChips(dish).map(stop => stop.operation === 'mix' ? 'Mix'
     : stop.operation === 'spread' ? 'Spread'
     : stop.operation === 'drinks' ? 'Brew'
+    : stop.operation === 'pot' ? stop.word
     : stop.word === 'Fill cup' ? 'Fill cup'
     : stop.word === 'Plate · bowl' ? 'Bowl' : stationLabel(stop.operation));
   const full = labels.join(' → ');

@@ -40,6 +40,18 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   const recipes = state.level.allowedDishes;
   const drinks = recipes?.some(d => d === 'kopi-teh' || d === 'kaya-toast');
   const rojakLevel = recipes?.includes('rojak');
+  if (held?.kind === 'dirty-plate') {
+    if (target?.type === 'return-counter') return '✕ Return dirty dish';
+    if (target?.type === 'sink') return target.content ? 'Sink busy · Take dish to Dishes' : '✕ Put dish in Wash';
+  }
+  if (target?.type === 'grill' && !held && target.content && !target.turned &&
+    target.progress >= Math.ceil(target.total / 2) && target.progress < target.total) return 'Press ○ to turn';
+  if (target?.type === 'pot' && held?.ingredient === 'noodles' && held.kind === 'raw') {
+    if (!target.content) return 'Cook broth here first';
+    if (target.content.ingredient === 'laksa-broth' && target.content.kind !== 'burnt' && !target.content.contents?.length) {
+      return target.progress < target.total ? 'Wait for broth' : '✕ Add noodles';
+    }
+  }
   if (!drinks && !rojakLevel) return;
   function findStation(type: Station['type'], accept: (content: Item | null) => boolean): Station | undefined {
     for (const key in state.stations) {

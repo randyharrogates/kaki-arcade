@@ -145,7 +145,7 @@ export function routeChips(dish:string) {
   const chips:{word:string;operation:string}[]=[];
   for(const stop of DISH_ROUTES.get(dish) ?? []){
     const last=chips.at(-1);
-    if(last?.operation===stop.operation)last.word+=', '+stop.word.slice(stationLabel(stop.operation).length+1);
+    if(last?.operation===stop.operation && stop.word.startsWith(stationLabel(stop.operation)+' '))last.word+=', '+stop.word.slice(stationLabel(stop.operation).length+1);
     else chips.push({word:stop.word,operation:stop.operation});
   }
   return chips;

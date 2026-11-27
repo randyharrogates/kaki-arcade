@@ -231,7 +231,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
     const bots = s.cooks.filter(other => other.kitchen === c.kitchen && s.players.find(p => p.id === other.id)?.bot);
     if (!containerOf(held) && stations.some(t => t.fire) && s.level.extinguisherTile !== undefined && s.inventory.counters[s.level.extinguisherTile] && bots.every(other => !!s.inventory.held[other.id]) && bots.findLast(other=>{ const item=s.inventory.held[other.id]; return item && !containerOf(item) && item.kind!=='extinguisher'; })?.id === c.id) return result(find('bin'));
     if (held.kind === 'burnt') return result(find('bin'));
-    if (held.kind === 'dirty-plate') return result(find('sink', t => !t.content));
+    if (held.kind === 'dirty-plate') return result(find('sink', t => !t.fire && !t.content) ?? find('return-counter'));
     const toast = kitchenStations.find(t => t.type === 'plating' && s.botJobs?.[t.tile]?.dish === 'kaya-toast' && t.content && containerOf(t.content) === 'plate' && !t.content.cup);
     if (containerOf(held) === 'cup' && held.contents?.length && Object.values(s.botJobs ?? {}).some(j => j.dish === 'kaya-toast')) return result(toast);
     const completed=checkRecipe(held);
@@ -370,10 +370,10 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
 function support(s: TabaoState, c: Cook, reserved: Set<number>): BotTask | undefined {
   const stations = Object.values(s.stations ?? {}).filter(t => !t.fire && !reserved.has(t.tile) && (!t.kitchen || t.kitchen === c.kitchen));
   const held = s.inventory.held[c.id];
-  const target = held?.kind === 'dirty-plate' ? stations.find(t => t.type === 'sink' && !t.content)
+  const target = held?.kind === 'dirty-plate' ? (stations.find(t => t.type === 'sink' && !t.content) ?? stations.find(t => t.type === 'return-counter'))
     : held?.kind === 'burnt' ? stations.find(t => t.type === 'bin')
     : held?.contents?.length ? undefined : held ? stations.find(t => t.type === 'dish-rack' && t.container === containerOf(held))
-    : stations.find(t => t.type === 'sink' && t.content) ?? stations.find(t => t.content?.kind === 'burnt') ?? stations.find(t => t.type === 'return-counter' && t.supply?.length);
+    : stations.find(t => t.type === 'sink' && t.content) ?? stations.find(t => t.content?.kind === 'burnt') ?? (stations.some(t => t.type === 'sink' && !t.content) ? stations.find(t => t.type === 'return-counter' && t.supply?.length) : undefined);
   return target ? { tile: target.tile, act: target.type === 'sink' && Boolean(target.content) && target.progress < target.total } : undefined;
 }
 /** TR-006/TR-053: observable supply deadlock, rather than ordinary order waiting. */
