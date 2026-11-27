@@ -285,7 +285,7 @@ D-564 selects the filling action ring, a persistent ready checkmark and bare idl
 
 - **Real devices:**
   - K-07: real iPhone and Android, tilt and shake over HTTPS (OQ-064);
-  - S-03b: real-TV stress page (bundle in `/tmp`);
+  - S-03b: the archive is restored as local branch `issue/S-03-stress-page`. Local branch `issue/S-03b-tv-readout` at `7cb08da4` adds a TV-readable result. Open the standalone build with `?tv=1` and keep it visible for 70 seconds. Photograph the result, including frame intervals and the texture estimate. The TCL run is pending.
   - S-05;
   - X-09: TV at 3 m, autoplay, pad;
   - REL-005: TCL Q65 browser.
@@ -298,6 +298,15 @@ D-564 selects the filling action ring, a persistent ready checkmark and bare idl
 - **Rabakz:**
   - the first AI-written batch waits for Randy's seeded sample (D-539, `.claude/commands/rabakz-write.md`);
   - Randy completed the existing Singapore pack’s 30-question spot-check in D-316. The seeded review above applies to a new authoring batch.
+
+#### One-phone playtest for the deferred device session
+
+Use one phone as the controller and the TV as the host. Record the game, stage, device/browser and what happened if anything is hard to see, hear or do.
+
+- In Wok Kaki, try Coffee break and Pasar rojak night. From your normal TV seat, identify the ingredient before pickup, match the order icon to its station, and watch the action ring while brewing or mixing. At the plating counter the phone should say when to fill the cup or mix the three chopped ingredients. Listen for preparation, readiness and service during play.
+- In Ali Bomb, play one solo match and select Play again. Check that you can distinguish the card markers from your seat and hear the music change between matches. Adjust Effects and Music individually in the pause panel.
+- In solo Rabakz, check question and option readability, answer feedback and sound. On the physical TV, switch away from the question tab for about eight seconds and return. Record whether the timer, reveal and scores recover.
+- For phone sleep/rejoin, lock the phone during a shift, wake it, and check your cook number and input. Record the phone OS and browser. Test motion permission in the HTTPS device session. The local HTTP playtest covers the button fallback.
 
 ### P4 — open questions waiting on Randy (do not decide these)
 
