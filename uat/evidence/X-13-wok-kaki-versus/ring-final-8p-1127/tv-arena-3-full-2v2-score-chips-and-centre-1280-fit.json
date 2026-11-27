@@ -1,0 +1,55 @@
+{
+  "screenshot": "34-host-tv-arena-3-full-2v2-score-chips-and-centre-1280.jpg",
+  "level": "arena-3",
+  "phase": "play",
+  "tick": 63,
+  "hostTime": 452433,
+  "cooks": [
+    {
+      "id": "seat-1",
+      "x": 2.5,
+      "y": 2.5
+    },
+    {
+      "id": "seat-2",
+      "x": 12.5,
+      "y": 2.5
+    },
+    {
+      "id": "seat-3",
+      "x": 3.5,
+      "y": 2.5
+    },
+    {
+      "id": "seat-4",
+      "x": 11.5,
+      "y": 2.5
+    }
+  ],
+  "viewport": [
+    1280,
+    720
+  ],
+  "document": [
+    1280,
+    720
+  ],
+  "scroll": [
+    0,
+    0
+  ],
+  "canvas": {
+    "x": 0,
+    "y": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "kitchen": {
+    "x": 55.982627578718784,
+    "y": 102.69923995656893,
+    "width": 1808.0347448425623,
+    "height": 733.0401737242128,
+    "visible": true,
+    "alpha": 1
+  }
+}
