@@ -208,6 +208,23 @@ it.each(['rojak','kopi-teh'])('TR-032 explains %s on the cook’s own phone thro
   j.press();expect(j.state.kitchens?.[0]?.completed).toBeGreaterThan(0);
 });
 
+it('TR-032 guides a cook back to the brewed kopi they parked before fetching a cup', () => {
+  const j = new Journey(1);
+  j.state = withOrder({ ...j.state, level: { ...j.state.level, allowedDishes: ['kopi-teh'] } }, 'kopi-teh');
+  const heading = () => tabaoRush.controllerLayout(j.state, 'p0').controls.find(c => c.id === 'header-heading');
+  j.process('kopi', 'drinks');
+  expect(heading()).toMatchObject({ text: 'Park brew. Get a cup' });
+  j.walk(width + 30); j.press();
+  j.getContainer('cup');
+  expect(heading()).toMatchObject({ text: 'Get brew from counter' });
+  j.walk(width + 30);
+  expect(heading()).toMatchObject({ text: '✕ Take brewed drink' });
+  j.press(); j.walk(station('plating'));
+  expect(heading()).toMatchObject({ text: '✕ Fill cup here' });
+  j.press(); j.press();
+  expect(checkRecipe(required(j.state.inventory.held.p0))).toEqual({ dish: 'kopi-teh' });
+});
+
 it('TR-032 sends a new private layout only when the instruction changes during continuous input',()=>{
   const at=station('drinks');
   const game:typeof tabaoRush={...tabaoRush,init(...args:Parameters<typeof tabaoRush.init>){

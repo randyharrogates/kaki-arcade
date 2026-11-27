@@ -20,6 +20,10 @@ function cleanCup(item: Item) {
   return containerOf(item) === 'cup' && item.kind !== 'dirty-plate' && !item.contents?.length;
 }
 
+function brewedDrink(item: Item | undefined) {
+  return item?.kind === 'cooked' && drink(item.ingredient);
+}
+
 /** A private suggestion for the cook's real inventory and reachable target.
  * Cup filling and rojak mixing both take place on the plating worktop. */
 export function recipeInstruction(state: TabaoState, id: string): string | undefined {
@@ -98,8 +102,15 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
     return;
   }
   if (drinks) {
+    if (cell?.kind === 'counter' && tile !== null && brewedDrink(state.inventory.counters[tile])) return '✕ Take brewed drink';
     if (target?.type === 'drinks' && item && drink(item.ingredient)) return item.kind === 'cooked' ? '✕ Take brewed drink' : item.kind === 'raw' ? 'Hold ○ to brew' : undefined;
     if (onPlate && item && cleanCup(item)) {
+      // Co-op cooks share the countertops. Versus kitchens have separate supplies.
+      if (!state.versus) {
+        for (const key in state.inventory.counters) {
+          if (brewedDrink(state.inventory.counters[Number(key)])) return 'Get brew from counter';
+        }
+      }
       const brewing = findStation('drinks', p => !!p && drink(p.ingredient) && p.kind !== 'burnt');
       if (brewing) return brewing.content?.kind === 'cooked' ? 'Get brew from Drinks' : 'Hold ○ at Drinks';
       const crate = state.level.tiles.find(t => t.kind === 'station' && drink(t.ingredient) && (!t.kitchen || t.kitchen === own));
