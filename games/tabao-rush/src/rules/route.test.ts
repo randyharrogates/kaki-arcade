@@ -16,7 +16,7 @@ it('TR-032 derives every recipe operation and the final serving stop from the re
     expect(dishRoute(recipe.id)).toContain(' → ');
   }
   expect(dishRoute('satay')).toBe('Chop satay → Grill satay → Chop cucumber → Plate → Serve');
-  expect(dishRoute('laksa')).toContain('Soup broth → Soup noodles → Plate · bowl');
+  expect(dishRoute('laksa')).toContain('Cook broth → Add noodles → Plate · bowl');
   expect(dishRoute('rojak')).toContain('Chop turnip → Chop cucumber');
 });
 it('TR-036 names rack contents, dirty returns and shared unnumbered plating counters', () => {

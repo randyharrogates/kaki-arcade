@@ -157,6 +157,22 @@ class Journey {
   }
 }
 
+it('shows the cook when to add noodles and when to turn the grill', () => {
+  const j = new Journey();
+  const hint = () => tabaoRush.controllerLayout(j.state, 'p0').controls.find(p => p.id === 'header-heading');
+  j.walk(crate('laksa-broth')); j.press(); j.walk(station('pot')); j.press();
+  j.walk(crate('noodles')); j.press(); j.walk(station('pot'));
+  expect(hint()).toMatchObject({ text: 'Wait for broth' });
+  j.wait(COOK_STEPS);
+  expect(hint()).toMatchObject({ text: '✕ Add noodles' });
+  j.press();
+  j.walk(crate('bread')); j.press(); j.walk(station('grill')); j.press();
+  j.wait(COOK_STEPS / 2);
+  expect(hint()).toMatchObject({ text: 'Press ○ to turn' });
+  j.tick(circle);
+  expect(hint()).not.toEqual(expect.objectContaining({ text: 'Press ○ to turn' }));
+});
+
 it.each(['rojak','kopi-teh'])('TR-032 explains %s on the cook’s own phone through assembly and service',dish=>{
   const j=new Journey(2);
   j.state=withOrder({...j.state,level:{...j.state.level,allowedDishes:[dish]}},dish);

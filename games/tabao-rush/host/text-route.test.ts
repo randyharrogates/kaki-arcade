@@ -5,7 +5,7 @@ import { ticketLayout } from './timber-ticket';
 import { glyphWidths } from './text-widths.fixture';
 
 it('TR-032 groups consecutive same-station ingredients and retains every operation',()=>{
-  expect(routeChips('laksa').map(s=>s.word)).toEqual(['Soup broth, noodles','Plate · bowl','Serve']);
+  expect(routeChips('laksa').map(s=>s.word)).toEqual(['Cook broth','Add noodles','Plate · bowl','Serve']);
   expect(routeChips('chicken-rice').map(s=>s.word)).toEqual(['Cook rice','Chop chicken, cucumber','Plate','Serve']);
   expect(routeChips('rojak').map(s=>s.word)).toEqual(['Chop pineapple, turnip, cucumber','Plate','Hold ○ mix','Serve']);
   expect(routeChips('satay').map(s=>s.word)).toEqual(['Chop satay','Grill satay','Chop cucumber','Plate','Serve']);

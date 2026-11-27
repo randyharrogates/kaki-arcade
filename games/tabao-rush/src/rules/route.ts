@@ -16,6 +16,10 @@ export const DISH_ROUTES = new Map(RECIPES.map(recipe => {
     for (const operation of part.steps) {
       if (operation === 'spread') continue;
       const ingredient=ingredientName(part.ingredient).toLowerCase();
+      if (operation === 'pot' && recipe.potSequence) {
+        stops.push({ word: part.ingredient === recipe.potSequence[0] ? 'Cook broth' : 'Add noodles', operation });
+        continue;
+      }
       const word = operation === 'drinks' ? 'Hold ○ brew' : stationLabel(operation) + ' ' + ingredient;
       stops.push({word, operation});
     }

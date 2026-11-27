@@ -158,7 +158,10 @@ export function stationCross(state: TabaoState, cook: Cook): TabaoState {
         [cook.id]: { ...taken, place: { kind: 'held', cook: cook.id } } } },
         stations: { ...state.stations, [tile]: { ...station, supply: station.supply.slice(1) } } };
     }
-    if (held && station.type === 'dish-rack' && containerOf(held) === (station.container ?? 'plate') && accepts('dish-rack', held)) return { ...state,
+    const canReturn = station.type === 'return-counter'
+      ? held?.kind === 'dirty-plate' && kitchenId(station.kitchen) === kitchenId(cook.kitchen)
+      : held && containerOf(held) === (station.container ?? 'plate') && accepts('dish-rack', held);
+    if (held && canReturn) return { ...state,
       inventory: { ...state.inventory, held: { ...state.inventory.held, [cook.id]: undefined } },
       stations: { ...state.stations, [tile]: { ...station, supply: [...(station.supply ?? []), { ...held, place: { kind: 'counter', tile } }] } } };
     return state;
