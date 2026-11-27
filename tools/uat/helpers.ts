@@ -10,6 +10,14 @@ export function trackClock(page: Page) {
   const clock = page.clock;
   if (clocks.has(clock)) return;
   const state = { installed: false, paused: false }; clocks.set(clock, state);
+  // These public calls can install Playwright's clock implicitly as well.
+  const implicit: Partial<Pick<Page['clock'], 'fastForward' | 'setFixedTime' | 'setSystemTime'>> = clock;
+  const fastForward = implicit.fastForward?.bind(clock);
+  if (fastForward) clock.fastForward = async ticks => { await fastForward(ticks); state.installed = true; };
+  for (const key of ['setFixedTime', 'setSystemTime'] as const) {
+    const setTime = implicit[key]?.bind(clock);
+    if (setTime) clock[key] = async time => { await setTime(time); state.installed = true; };
+  }
   const runFor = clock.runFor.bind(clock);
   clock.runFor = async ticks => { await runFor(ticks); state.installed = true; };
   const install = clock.install.bind(clock), pauseAt = clock.pauseAt.bind(clock), resume = clock.resume.bind(clock);

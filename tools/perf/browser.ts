@@ -6,6 +6,7 @@ import { gzipSync } from 'node:zlib';
 /// <reference lib="dom" />
 import { roundEndReleases, inputOutcomes, assessSoak, viewTimingDiagnostics, inputLatencyDiagnostics, inputLatencyMarkdown, cycleHeapDiagnostics } from './soak.js';
 import type { SoakResult } from './soak.js';
+import { clockInstalled } from '../uat/helpers.js';
 import { osRefresh } from './display.js';
 import type { Page } from 'playwright';
 import type { Harness } from '../uat/harness.js';
@@ -86,6 +87,11 @@ export async function startFrames(page: Page) {
   collectors.set(page, collector);
 }
 export async function browserScenario(h: Harness, scenario: Scenario, headed: boolean, command = '', build = 'development', memoryGate?: object) {
+  h.nativeHostClock = scenario.busiestRound === true;
+  function assertFrameClock() {
+    if (h.nativeHostClock && clockInstalled(h.host)) throw new Error('PERF-001 requires native animation frames throughout the measured round');
+  }
+  assertFrameClock();
   const environment = machine(), tick = clockTick();
   await h.host.addInitScript(() => {
     const peers: WeakRef<RTCPeerConnection>[] = [];
@@ -119,8 +125,8 @@ export async function browserScenario(h: Harness, scenario: Scenario, headed: bo
   let osRefreshHzEnd: number | null = null;
   const clocks: { offsetMs: number; uncertaintyMs: number; clockTickMs: number }[] = [];
   const capture: Capture = { build, inputs, events, quiesceFrames: boundary => quiesceFrames(h.host, boundary),
-    async roundStart() { if (roundStart !== undefined) throw new Error('Round already started'); await stopFrames(h.host); await startFrames(h.host); roundStart = performance.now(); },
-    async roundEnd() { if (roundStart === undefined || roundRaw) throw new Error('Round not active'); roundSeconds = (performance.now() - roundStart) / 1000; roundRaw = await stopFrames(h.host); osRefreshHzEnd = osRefresh(); },
+    async roundStart() { assertFrameClock(); if (roundStart !== undefined) throw new Error('Round already started'); await stopFrames(h.host); await startFrames(h.host); roundStart = performance.now(); },
+    async roundEnd() { assertFrameClock(); if (roundStart === undefined || roundRaw) throw new Error('Round not active'); roundSeconds = (performance.now() - roundStart) / 1000; roundRaw = await stopFrames(h.host); osRefreshHzEnd = osRefresh(); },
     async observe(page) {
     let best = { offsetMs: 0, uncertaintyMs: Infinity };
     for (let i = 0; i < 5; i++) {

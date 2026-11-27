@@ -18,7 +18,7 @@ vi.mock('./report.js', () => ({ writeReport: (_root: string, _name: string, repo
 async function runScenario(run: (h: Harness, c: Capture, advance: (ms: number) => void) => Promise<void>, roundFrames = 600, direct = false, options: Partial<Scenario> = {}, build = 'production') {
   let now = 0, starts = 0;
   const clock = vi.spyOn(performance, 'now').mockImplementation(() => now);
-  const host = { addInitScript: () => Promise.resolve(), evaluate: (fn: () => unknown) => {
+  const host = { clock: { setFixedTime: vi.fn(), setSystemTime: vi.fn(), fastForward: vi.fn(), install: vi.fn(), runFor: vi.fn(), pauseAt: vi.fn(), resume: vi.fn() }, addInitScript: () => Promise.resolve(), evaluate: (fn: () => unknown) => {
     const code = String(fn);
     if (code.includes('document.addEventListener')) { starts++; return Promise.resolve(); }
     if (code.includes('__kakiPerfStop')) return Promise.resolve({ clockTickMs: 0.1, frames: Array.from({ length: starts > 1 ? roundFrames : 1000 }, () => starts > 1 ? 16 : 100), slowFrames: [], longTaskEntries: [], longTasks: [], hidden: false, longTasksSupported: true });
@@ -34,6 +34,22 @@ async function runScenario(run: (h: Harness, c: Capture, advance: (ms: number) =
   } finally { clock.mockRestore(); }
   return saved.report;
 }
+it('rejects a Playwright clock installed before or during a measured round (PERF-001)', async () => {
+  for (const before of [true, false]) {
+    await expect(runScenario(async (h, capture) => {
+      if (before) await h.host.clock.install();
+      await capture.roundStart();
+      if (!before) await h.host.clock.install();
+      await capture.roundEnd();
+    })).rejects.toThrow('requires native animation frames');
+  }
+});
+it.each(['fastForward','setFixedTime','setSystemTime'] as const)('rejects an implicitly installed clock via %s (PERF-001)', async method => {
+  await expect(runScenario(async (h, capture) => {
+    await h.host.clock[method](500);
+    await capture.roundStart();
+  })).rejects.toThrow('requires native animation frames');
+});
 it('excludes lobby frames and lobby duration, and rejects a short round (PERF-001)', async () => {
   await expect(runScenario(async (_h, capture) => { await capture.roundStart(); await capture.roundEnd(); })).rejects.toThrow('Performance');
   expect(saved.report?.assessments[0]?.status).toBe('insufficient samples');
