@@ -42,11 +42,12 @@ async function kitchenSigns(host) {
   return host.evaluate(()=>{
     /** @typedef {ReturnType<typeof import('../../games/tabao-rush/host/uat-observer').observeSprite>} Sprite */
     /** @typedef {{tile:number,kind:string,stock:number|null,ingredient:string|null}&Sprite} PantrySign */
-    const root=/** @type {{__trView:View,__trObserve:()=>{twistSymbols:PantrySign[],trolleySymbol:({tile:number}&Sprite)|null}}} */ (/** @type {unknown} */ (document.querySelector('[data-tr-texture-bytes]')));
+    const root=/** @type {{__trView:View,__trObserve:()=>{twistSymbols:PantrySign[],pantryStock:({tile:number,ingredient:string}&Sprite)[],trolleySymbol:({tile:number}&Sprite)|null}}} */ (/** @type {unknown} */ (document.querySelector('[data-tr-texture-bytes]')));
     const state=root.__trView, observed=root.__trObserve();
     return {
       expected:(state.level.twists ?? []).filter(t=>t.kind==='shared-pantry').flatMap(t=>
         (t.tiles ?? []).map((tile,index)=>({tile,ingredient:index===0?t.ingredient:'plates',stock:index===0?state.pantry?.ingredient:state.pantry?.plates}))),
+      supplies:observed.pantryStock,
       pantry:observed.twistSymbols.filter(s=>s.kind==='shared-pantry'),
       columns:state.level.width,rows:state.level.height,trolleyTile:state.trolley?.tile ?? null,trolley:observed.trolleySymbol,
     };
@@ -617,11 +618,18 @@ export default async function versusUat(h) {
       await check('X-13-wok-kaki-versus post-condition 330', () => { assert.deepEqual([0,1].map(t=>v.players.filter(p=>p.team===t).length),[2,2]); });
       await captureLevelFit(h, check, `arena-${String(arena)}`, `tv-${name}-score-chips-and-centre`, () => park(h,phones));
       const p=phones[0];assert.ok(p);
+      const signs=await kitchenSigns(h.host);
+      const expectedSupplies=signs.expected.filter(s=>(s.stock??0)>0).map(({tile,ingredient})=>({tile,ingredient}));
+      assert.deepEqual(signs.supplies.map(({tile,ingredient})=>({tile,ingredient})),expectedSupplies,'Each stocked worktop displays its ingredient or plates');
+      const pantryFit=kitchenFit(signs.columns,signs.rows,true);
+      for(const supply of signs.supplies){
+        const centre=projectX(supply.tile%signs.columns+.5,signs.columns)*pantryFit.scale+pantryFit.x;
+        assert.ok(supply.visible&&supply.alpha>0&&supply.width>=45&&supply.height>=45&&Math.abs(supply.x+supply.width/2-centre)<1,'Full-size supply is centred on the shared worktop');
+      }
       if(arena===2) {
         await face(h,p,1,station(await view(h.host),1,'crate','cucumber'));await cross(h,p,1);
         await face(h,p,1,37);await flight(h,p,1,'triangle',`tv-${name}-trade-throw-arc`,'trade');
       }else {
-        const signs=await kitchenSigns(h.host);
         assert.ok(signs.expected.length>=2,'Both pantry supplies are present');
         assert.deepEqual(signs.pantry.map(({tile,ingredient,stock})=>({tile,ingredient,stock})),signs.expected);
         assert.ok(signs.pantry.every(s=>s.visible&&s.alpha>0&&s.width>0&&s.height>0),'Pantry quantities have visible signs');
