@@ -220,6 +220,24 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     if (c.kind === 'options' && c.options.length === 1 && width !== undefined) loneWidths[c.id] = width;
   }
   const visible = visibleParts(layout, leader);
+  const body = visible.filter(control => !isHeaderControl(control));
+  const entry = body[0];
+  if (entry?.kind === 'text-entry' && body.length === 1) {
+    const margin = space[13], gap = space[13];
+    const width = area.width - 2 * margin, height = area.height - 2 * margin;
+    const portrait = area.width < area.height;
+    const formHeight = PHONE.line.body + 2 * PHONE.tappable + 2 * gap;
+    const formWidth = portrait ? width : Math.max(PHONE.optionWidth, Math.floor((width - gap) / 2));
+    const panel = { left: margin, top: margin, width: portrait ? width : width - gap - formWidth,
+      height: portrait ? height - gap - formHeight : height };
+    const metrics = panelMetrics(blocks, panel.width, panel.height, gap);
+    const part: PlacedPart = { control: entry, left: portrait ? margin : margin + panel.width + gap,
+      top: portrait ? margin + panel.height + gap : margin, width: formWidth,
+      height: portrait ? formHeight : height };
+    return { parts: [part], margin, gap, required: { width: Math.max(area.width, 2 * margin + PHONE.optionWidth),
+      height: Math.max(area.height, 2 * margin + formHeight) }, panel, metrics,
+      fits: formWidth >= PHONE.optionWidth && part.height >= formHeight && panel.width > 0 && panel.height > 0 && metrics.fits };
+  }
   const choices = visible.find(c => c.kind === 'options' && c.options.length === 4);
   const auxiliary = visible.find(c => c.kind === 'options' && c.options.length === 1);
   if (area.width < area.height && choices?.kind === 'options' && visible.every(c => c === choices || c === auxiliary)) {

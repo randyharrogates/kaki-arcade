@@ -84,6 +84,7 @@ export type {
   SwipeControl,
   SwipeDirection,
   TextControl,
+  TextEntryControl,
   TiltControl,
 } from './layout';
 export {

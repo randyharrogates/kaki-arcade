@@ -9,10 +9,11 @@ import { wokSettings } from '../../../games/tabao-rush/src/settings';
 import { meta as peekPoker } from '../../../games/peek-poker/src/meta';
 // Metadata has no package subpath yet; retain the existing metadata-only picker import.
 import { meta as rabakz } from '../../../games/rabakz/src/meta';
+import { meta as terrain } from './games/turing-terrain/src/meta';
 import { RABAKZ_CONTINUE } from './menu-continue';
 import type { HostScreen, LoadedGame } from './session-adapter';
 export const consoleE2eEnabled = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fixture') === 'console-e2e';
-export const gameMetas: readonly GameMeta[] = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz];
+export const gameMetas: readonly GameMeta[] = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz, terrain];
 export { loadControllerImages } from './controller-image-declarations';
 let tabaoModule: typeof TabaoModule | undefined;
 let lastTabaoLevel: string | undefined;
@@ -28,6 +29,7 @@ export async function loadGame(id: string) {
       return levelId ? module.createRound({ levelId }) : module.createLevelSelect(lastTabaoLevel);
     }
     case 'peek-poker': return register((await import('../../../games/peek-poker/src/index')).peekPoker);
+    case 'turing-terrain': return register((await import('./games/turing-terrain/src/index')).createTuringTerrain());
     case 'rabakz': {
       const module = await import('@kaki/game-rabakz');
       return register(module.rabakz);
@@ -97,6 +99,22 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
     },
     screen: async () => (await import('../../../games/tabao-rush/host')).ConsoleScreen,
     viewKey: async () => (await import('../../../games/tabao-rush/host')).createPublicViewKey(),
+  },
+  'turing-terrain': {
+    screen: async () => {
+      const table = await import('./games/turing-terrain/host');
+      await table.prepareTerrainArt();
+      return table.TerrainScreen as HostScreen;
+    },
+    viewKey: async () => (await import('./games/turing-terrain/host')).terrainViewKey,
+    data: {
+      'semantic-model': async () => {
+        const response = await fetch('/api/turing-terrain/ready');
+        if (!response.ok) throw new Error('Turing Terrain needs its local word model. See tools/terrain/README.md.');
+        const info = await response.json() as { revision: string };
+        return info.revision;
+      },
+    },
   },
   'peek-poker': {
     record: async () => {

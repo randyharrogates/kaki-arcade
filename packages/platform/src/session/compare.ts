@@ -40,6 +40,7 @@ function control(a: LayoutControl, b: LayoutControl): boolean {
     case 'tilt': return b.kind === 'tilt';
     case 'button': return b.kind === 'button' && (a.button === b.button && a.label === b.label && a.colour === b.colour && a.disabled === b.disabled);
     case 'shake': return b.kind === 'shake' && (a.button === b.button);
+    case 'text-entry': return b.kind === 'text-entry' && a.label === b.label && a.submitLabel === b.submitLabel && a.maxLength === b.maxLength;
     case 'swipe': return b.kind === 'swipe' && (a.label === b.label);
     case 'options': return b.kind === 'options' && (a.size === b.size && options(a.options, b.options));
     case 'grid': return b.kind === 'grid' && (a.rows === b.rows && a.cols === b.cols && cells(a.cells, b.cells));

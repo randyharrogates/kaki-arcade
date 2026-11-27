@@ -97,7 +97,7 @@ export function pickerLayout(tiles: ReadonlyMap<string, HTMLElement>, focus: str
     tile.dataset.focused = String(focused);
     tile.dataset.expanded = String(detail);
     tile.style.gridColumn = detail ? '1 / -1' : focused ? '1' : '2';
-    tile.style.gridRow = detail ? '1 / -1' : focused ? '1 / 3' : String(++row);
+    tile.style.gridRow = detail ? '1 / -1' : focused ? `1 / ${String(Math.max(2, tiles.size))}` : String(++row);
   }
   return pickerRects(tiles);
 }

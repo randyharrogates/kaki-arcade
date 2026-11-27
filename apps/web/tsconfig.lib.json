@@ -16,7 +16,8 @@
     ]
   },
   "include": [
-    "src"
+    "src",
+    "src/games/turing-terrain/src/secrets.json"
   ],
   "exclude": [
     "src/**/*.test.ts",

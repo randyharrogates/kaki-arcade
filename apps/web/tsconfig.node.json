@@ -3,6 +3,7 @@
   "include": [
     "vite.config.ts",
     "atlas-assets.ts",
+    "terrain-scorer.ts",
     "atlas-assets.test.ts"
   ]
 }

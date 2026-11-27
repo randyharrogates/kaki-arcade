@@ -106,6 +106,22 @@ function Target(props: { box?:Size; selectionFade?: boolean; id: string; label: 
   }, []);
   return h('button', { ref: root, type: 'button', class: `ka-layout-target${props.item?.image ? ' ka-layout-picture-cell' : ''}${props.item?.faceDown ? ' ka-layout-card-back' : ''}${props.face && !props.item?.faceDown ? ` ka-kit-${faceShape[props.face]}` : ''}${props.held && props.face && !props.item?.faceDown ? ' ka-layout-face' : ''}`, 'data-target': props.id, 'data-control': props.id, 'data-held': 'false', 'data-state': props.item?.state ?? 'plain', 'data-focus': String(props.item?.focus === true), 'aria-disabled':disabled, 'aria-label': props.face && props.disabled && ['Circle', 'Cross', 'Square', 'Triangle'].includes(props.label) ? `${({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' })[props.face]}, not used here` : props.label, 'aria-pressed': props.item?.state === undefined ? undefined : props.item.state === 'selected', style: props.item?.colour && !props.item.image && !disabled && !props.item.faceDown ? { background: colourTokenVar(props.item.colour) } : undefined }, props.item?.faceDown ? null : shape(props.face), h('span', null, props.item?.faceDown ? null : props.content ?? props.label), props.item?.badge && h('span', { class: 'ka-layout-badge', style: { backgroundColor: colourTokenVar(props.item.badge.colour) }, 'aria-label': `${props.item.badge.label ?? `Seat ${props.item.badge.text}`}${props.item.badge.tick ? ', Ready' : ''}` }, props.item.badge.text, props.item.badge.tick && h('span', { class: 'ka-layout-ready', 'aria-hidden': 'true' }, '✓')));
 }
+function TextEntry({ control, submit }: { control: Extract<LayoutPart, { kind: 'text-entry' }>; submit: (value: string) => void }) {
+  const [draft, setDraft] = useState('');
+  return h('form', {
+    class: 'ka-text-entry',
+    onSubmit: (event: SubmitEvent) => {
+      event.preventDefault();
+      const value = draft.trim();
+      if (value) { submit(value); setDraft(''); }
+    },
+  }, h('label', null, control.label, h('input', {
+    type: 'text', value: draft, maxLength: control.maxLength, autoComplete: 'off',
+    autoCapitalize: 'none', spellCheck: false, enterKeyHint: 'send',
+    onInput: (event: Event) => { setDraft((event.currentTarget as HTMLInputElement).value); },
+  })), h('button', { type: 'submit', class: 'ka-layout-target', disabled: !draft.trim() }, control.submitLabel));
+}
+
 function Part({ control: c, layout, output, width, height, gap, readOnly = false, images, capture, onLabelFits }: { onLabelFits?: ((fits:boolean) => void) | undefined; capture?: { left: number; top: number; width: number; height: number } | undefined; images?: Readonly<Record<string,string>> | undefined; readOnly?:boolean; control: LayoutPart; layout: Layout; output: LayoutEngineProps['onOutput']; width:number; height:number; gap:number }) {
   const group = useRef<HTMLDivElement>(null);
   const measurement = labelMeasurementSignature(c,width,height,gap,readOnly);
@@ -142,6 +158,7 @@ function Part({ control: c, layout, output, width, height, gap, readOnly = false
       return h(Target, { ...(c.kind === 'options' || c.kind === 'grid' ? { box:labelCellBox(c.kind,width,height,columns,rows,gap) } : {}), selectionFade, key:item.id ?? index, id:`${c.id}:${item.id ?? String(index)}`, label:label || `Cell ${String(index+1)}`, content, item, value:c.kind === 'grid' ? index : item.id ?? '', output:send, ...(item.face ? { face:item.face } : {}) });
     }));
   }
+  if (c.kind === 'text-entry') content = h(TextEntry, { key: layout.inputEpoch ?? c.id, control: c, submit: value => { send('choose', value); } });
   if (c.kind === 'swipe') content = h(SwipePart, { label:c.label ?? 'Swipe', choose: direction => { send('choose',direction); } });
   return h('div', { class:'ka-layout-content', 'data-kind':c.kind },content);
 }

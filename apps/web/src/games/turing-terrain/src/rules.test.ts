@@ -1,0 +1,184 @@
+import { describe, expect, it, vi } from 'vitest';
+import { checkLayout, checkPrivateView, createTick, driveStep, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
+import type { PlayerInfo, PlayerAction, Tick } from '@kaki/platform';
+import { hashState } from '@kaki/sim-core';
+import { createMatch, replayMatch } from '@kaki/platform/harness';
+import { createTuringTerrain } from './index';
+import { controlId, initTerrain, turn } from './rules';
+import type { TerrainState } from './rules';
+import bank from './secrets.json';
+
+const players: PlayerInfo[] = ['Ari', 'Mei', 'Jo', 'Lin', 'Bo', 'Sol', 'Rae', 'Cal'].map((name, i) => ({
+  id: name, seat: i + 1, name, colour: `seat-${String(i + 1)}` as PlayerInfo['colour'],
+}));
+function start(count = 3, target = 90, turns = 1): TerrainState {
+  const state = initTerrain(42, players.slice(0, count), { target, turns });
+  const harbour = bank.find(entry => entry.word === 'harbour');
+  if (!harbour) throw new Error('Missing harbour fixture');
+  return { ...state, setterReady: true, turns: state.turns.map((t, i) => i === 0 ? { ...t, ...harbour } : t) };
+}
+const game = createTuringTerrain(() => Promise.reject(new Error('Unexpected model call during replay')));
+function step(state: TerrainState, tick: Partial<Tick> = {}): TerrainState {
+  return driveStep(game, state, createTick(tick), STEP_MS);
+}
+function press(state: TerrainState, player: string, value: string): PlayerAction {
+  return { player, control: controlId(state), revision: game.controllerLayout(state, player).revision, value };
+}
+function send(state: TerrainState, player: string, value: string): TerrainState {
+  return step(state, { actions: [press(state, player, value)] });
+}
+function score(state: TerrainState, value: number | null): TerrainState {
+  const req = state.pending;
+  if (!req) throw new Error('Expected pending clue');
+  return step(state, { gameData: { round: req.round, submitted: req.submitted, score: value } });
+}
+function repeat(state: TerrainState, times: number): TerrainState {
+  for (let i = 0; i < times; i++) state = step(state);
+  return state;
+}
+
+describe('Turing Terrain', () => {
+  it('draws fresh nouns for a complete 8-seat, 10-turn rotation and defaults to five turns', () => {
+    const state = initTerrain(98765, players, { target: 95, turns: 10 });
+    expect(state.turns).toHaveLength(80);
+    expect(new Set(state.turns.map(t => t.word)).size).toBe(80);
+    expect(state.turns.map(t => t.setter)).toEqual(Array.from({ length: 10 }, () => players.map(p => p.id)).flat());
+    expect(game.settings).toMatchObject({ fields: [{ default: 90 }, { default: 5 }] });
+  });
+
+  it('shows the word only to the setter, rejects forbidden and repeated clues privately, accepts names', () => {
+    let state = start();
+    const observer = game.privateView(state, 'Jo');
+    expect(JSON.stringify(observer)).not.toContain('harbour');
+    expect(JSON.stringify(game.privateView(state, 'Ari'))).toContain('harbour');
+    expect(JSON.stringify(game.publicView(state))).not.toContain('harbour');
+    expect(game.controllerLayout(state, 'Jo').controls).toEqual([]);
+    for (const text of ['Pearl Harbour', 'Harbors', 'Pearl-harbour', 'Pearl, Harbour.', 'one two three four']) {
+      state = send(state, 'Ari', text);
+      expect(state.pending).toBeNull();
+      expect(game.privateView(state, 'Jo')).toEqual(observer);
+      expect(game.publicView(state).clues).toEqual([]);
+    }
+    state = send(state, 'Ari', 'Pearl River');
+    expect(state.pending?.clue).toBe('Pearl River');
+    state = score(state, 52);
+    state = send(state, 'Ari', '  PEARL   RIVER ');
+    expect(state.pending).toBeNull();
+    expect(JSON.stringify(game.privateView(state, 'Ari'))).toContain('already been used');
+    expect(checkLayout(game.controllerLayout(state, 'Ari'))).toEqual([]);
+    expect(checkPrivateView(game.privateView(state, 'Ari'))).toEqual([]);
+  });
+
+  it.each(['St. Louis', 'Washington, D.C.', "St. John’s"])('accepts the proper name %s', name => {
+    expect(send(start(), 'Ari', name).pending?.clue).toBe(name);
+  });
+
+  it('keeps a fresh setter clock until the matching round is delivered', () => {
+    const waiting = { ...start(), setterReady: false };
+    const late = repeat(waiting, 3700);
+    expect(late.phase).toBe('clue');
+    expect(late.remaining).toBe(3600);
+    expect(step(late, { gameData: { setterReady: -1 } }).remaining).toBe(3600);
+    expect(step(late, { gameData: { setterReady: 0 } }).remaining).toBe(3599);
+  });
+
+  it('qualifies immediately but delays the displayed score for 30 ticks', () => {
+    const state = score(send(start(), 'Ari', 'sheltered port'), 90);
+    expect(state.phase).toBe('guess');
+    expect(state.remaining).toBe(2700);
+    expect(game.controllerLayout(state, 'Mei').controls[0]).toMatchObject({ kind: 'text-entry' });
+    expect(game.publicView(repeat(state, 29)).clues[0]?.score).toBeNull();
+    expect(game.publicView(repeat(state, 30)).clues[0]?.score).toBe(90);
+  });
+
+  it('locks all guesses privately, flips them together and awards all correct players on the same tick', () => {
+    let state = score(send(start(), 'Ari', 'port'), 95);
+    state = send(state, 'Mei', ' Harbours ');
+    expect(game.publicView(state).players.find(p => p.id === 'Mei')).toMatchObject({ score: 0, locked: true });
+    expect(game.publicView(state).players.find(p => p.id === 'Mei')).not.toHaveProperty('answer');
+    expect(JSON.stringify(game.privateView(state, 'Jo'))).not.toContain('Harbours');
+    expect(checkLayout(game.controllerLayout(state, 'Mei'))).toEqual([]);
+    state = send(state, 'Jo', 'harbor');
+    expect(state.phase).toBe('answers');
+    expect(game.publicView(state).players.map(p => p.answer)).toEqual([undefined, 'Harbours', 'harbor']);
+    expect(game.publicView(state)).not.toHaveProperty('secret');
+    state = repeat(state, 38);
+    expect(game.results(state).players.map(p => p.score)).toEqual([0, 0, 0]);
+    state = step(state);
+    expect(game.publicView(state)).toMatchObject({ phase: 'reveal', secret: 'harbour' });
+    expect(game.results(state).players.map(p => [p.id, p.score, p.place])).toEqual([['Mei', 1, 1], ['Jo', 1, 1], ['Ari', 0, 3]]);
+    state = repeat(state, 300);
+    expect(state.phase).toBe('clue');
+    expect(game.publicView(state).setterId).toBe('Mei');
+    expect(game.publicView(state).players.some(p => p.locked || p.awarded)).toBe(false);
+  });
+
+  it('awards the setter for misses and blanks, while pre-qualification timeout gives nobody points', () => {
+    const forfeited = repeat(start(), 3600);
+    expect(forfeited.phase).toBe('forfeit');
+    expect(game.results(forfeited).players.every(p => p.score === 0)).toBe(true);
+    const qualified = score(send(start(), 'Ari', 'port'), 90);
+    const missed = send(qualified, 'Mei', 'port');
+    const reveal = repeat(missed, 2699 + 39);
+    expect(reveal.phase).toBe('reveal');
+    expect(game.publicView(reveal).players.find(p => p.id === 'Jo')?.answer).toBe('');
+    expect(game.results(reveal).players[0]).toMatchObject({ id: 'Ari', score: 1 });
+  });
+
+  it('holds a timely final clue for its receipt and never revives an expired request', () => {
+    const pending = send(repeat(start(), 3599), 'Ari', 'Port');
+    expect(pending.remaining).toBe(0);
+    expect(score(pending, 90).phase).toBe('guess');
+    expect(score(pending, 89).phase).toBe('forfeit');
+    expect(score(pending, null).phase).toBe('forfeit');
+    const expired = repeat(pending, 600);
+    expect(expired.phase).toBe('forfeit');
+    const stale = step(expired, { gameData: { round: 0, submitted: pending.tick, score: 100 } });
+    expect(stale.clues).toEqual([]);
+  });
+
+  it('removes a departing setter from future laps and safely handles empty rooms', () => {
+    let state = start(3, 90, 2);
+    state = game.leave(state, 'Ari');
+    expect(state.phase).toBe('forfeit');
+    expect(state.turns.map(t => t.setter)).toEqual(['Ari', 'Mei', 'Jo', 'Mei', 'Jo']);
+    expect(turn(repeat(state, 300)).setter).toBe('Mei');
+    state = game.leave(game.leave(state, 'Jo'), 'Mei');
+    expect(game.publicView(state).players).toEqual([]);
+    expect(game.results(state).players).toEqual([]);
+  });
+
+  it('retains a single scored tick surrounded by ordinary ticks in a compressed match replay', async () => {
+    const scorer = vi.fn(() => Promise.resolve(97));
+    const live = createTuringTerrain(scorer);
+    const match = createMatch(live, { seed: 77, players: 2, hashEvery: 1 });
+    match.tap('p1', controlId(match.state), 'Mary Poppins');
+    match.step(2);
+    await vi.waitFor(() => { expect(scorer).toHaveBeenCalledTimes(1); });
+    match.step(5);
+    expect(match.publicView().phase).toBe('guess');
+    const replay = replayMatch(game, match.recording());
+    expect(replay.divergence).toBeNull();
+    expect(replay.finalHash).toBe(hashState(match.state));
+    expect(scorer).toHaveBeenCalledTimes(1);
+  });
+
+  it('executes the model once on the host and replays its tick without another request', async () => {
+    const scorer = vi.fn(() => Promise.resolve(90));
+    const live = createTuringTerrain(scorer);
+    const initial = live.init(55, players.slice(0, 2), { target: 90, turns: 1 }, EMPTY_SETUP);
+    const action = press(initial, 'Ari', 'Mary Poppins');
+    const tick = createTick({ actions: [action], gameData: { setterReady: 0 } });
+    const pending = driveStep(live, initial, tick, STEP_MS);
+    expect(live.sampleHostData?.(pending, () => true)).toBeUndefined();
+    expect(live.sampleHostData?.(pending, () => true)).toBeUndefined();
+    await vi.waitFor(() => { expect(scorer).toHaveBeenCalledTimes(1); });
+    const data = live.sampleHostData?.(pending, () => true);
+    expect(data).toEqual({ round: 0, submitted: 1, score: 90 });
+    if (data === undefined) throw new Error('Missing receipt');
+    const receiptTick = createTick({ gameData: data });
+    expect(hashState(driveStep(live, pending, receiptTick, STEP_MS))).toBe(hashState(
+      driveStep(game, driveStep(game, initial, tick, STEP_MS), receiptTick, STEP_MS)));
+    expect(live.sampleHostData?.(pending, () => true)).toBeUndefined();
+  });
+});

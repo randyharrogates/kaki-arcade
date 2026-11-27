@@ -70,6 +70,7 @@ export interface Match<State, Settings extends object, View> {
 }
 
 function sameTick(a: Tick, b: Tick, offset: number): boolean {
+  if (a.gameData !== undefined || b.gameData !== undefined) return false;
   if (a.leader !== b.leader || a.actions.length || b.actions.length || a.frames.size !== b.frames.size ||
     a.disconnected.length !== b.disconnected.length || a.disconnected.some((id, i) => id !== b.disconnected[i])) return false;
   for (const [id, x] of a.frames) {
@@ -255,7 +256,8 @@ export function createMatch<State, Settings extends object, View>(game: GameModu
         const frames = reorderFrames ? new Map(players.flatMap(p => {
           const frame = sampled.get(p.id); return frame ? [[p.id, frame] as const] : [];
         })) : sampled;
-        const tick = createTick({ ...(hostTime === undefined ? {} : { hostTime }), frames, actions, leader: leader(), disconnected: absent, connected });
+        const gameData = game.sampleHostData?.(state, id => !disconnected.has(id));
+        const tick = createTick({ ...(gameData === undefined ? {} : { gameData }), ...(hostTime === undefined ? {} : { hostTime }), frames, actions, leader: leader(), disconnected: absent, connected });
         state = driveStep(game, state, tick, STEP_MS); steps += 1; taken += 1; actions = []; record({ kind: 'tick', tick });
       }
       return taken;

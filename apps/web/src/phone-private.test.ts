@@ -174,3 +174,22 @@ it('PERF-030 throwing diagnostics cannot prevent private view/layout delivery or
     expect(f.sent).toContainEqual(expect.objectContaining({ t: 'action' }));
   } finally { f.phone.stop(); globalThis.__kakiSoakReceipt = undefined; Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
 });
+
+it('TT-01 submits private text through an authenticated action on the live layout and refuses it while disconnected', () => {
+  const f = fixture();
+  f.room('playing');
+  f.privateView(7, 'Harbour');
+  f.send({ v: 1, t: 'layout', rev: 4, layout: { revision: 4, privatePick: true, portraitRemote: true,
+    controls: [{ kind: 'text-entry', id: 'clue-1', label: 'Your clue', submitLabel: 'Send clue', maxLength: 64 }] } });
+  expect(f.view.gameLayout?.revision).toBe(4);
+  const output = { revision: 4, control: 'clue-1', phase: 'choose', value: 'Pearl diving' } as const;
+  f.phone.controllerInput(output);
+  const message = { v: 1, t: 'action', rev: 4, viewRev: 7, data: { control: 'clue-1', value: 'Pearl diving' } };
+  expect(f.sent.at(-1)).toEqual(message);
+  f.disconnect();
+  const count = f.sent.length;
+  f.phone.controllerInput(output);
+  expect(f.sent).toHaveLength(count);
+  expect(f.view.gamePrivateView).toBeNull();
+  f.phone.stop();
+});

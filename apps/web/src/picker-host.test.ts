@@ -158,14 +158,13 @@ it('PLAT-020 keeps navigation before the latest queued action', async () => {
 
 it('PLAT-020 keeps three quick Next presses and drops a phone stale revision', async () => {
   const { host, clock, callbacks } = await trailingFixture();
-  const original = host.picker.focus;
   const stale = host.picker.revision;
   host.leaderInput('one', 'next');
   host.leaderInput('one', 'next');
   host.leaderInput('one', 'next');
   callbacks?.control('one', { v: 1, t: 'picker-input', input: 'select', revision: stale });
   clock.advance(duration.fast);
-  expect(host.picker.focus).toBe(original);
+  expect(host.picker.focus).toBe('turing-terrain');
   expect(host.picker.screen).toBe('picker');
   host.stop();
 });
@@ -182,10 +181,10 @@ it('PLAT-020 applies bounded navigation around the latest action in arrival orde
   host.stop();
 });
 
-it('PLAT-020 counts five quick Next presses modulo three games', async () => {
+it('PLAT-020 counts five quick Next presses modulo four games', async () => {
   const { host, clock } = await trailingFixture();
   for (let i = 0; i < 5; i++) host.leaderInput('one', 'next');
   clock.advance(duration.fast);
-  expect(host.picker.focus).toBe('rabakz');
+  expect(host.picker.focus).toBe('peek-poker');
   host.stop();
 });

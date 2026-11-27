@@ -7,6 +7,7 @@ export type LayoutPart = Base & (
   | { readonly kind: 'dpad' | 'tilt' }
   | { readonly kind: 'button'; readonly button: Face | 'shoulder-left' | 'shoulder-right'; readonly label: string; readonly disabled?: boolean; readonly colour?: ColourTokenName }
   | { readonly kind: 'shake'; readonly button: Face | 'shoulder-left' | 'shoulder-right' }
+  | { readonly kind: 'text-entry'; readonly label: string; readonly submitLabel: string; readonly maxLength: number }
   | { readonly kind: 'swipe'; readonly label?: string }
   | { readonly kind: 'options'; readonly options: readonly (Item & { readonly id: string; readonly label: string })[]; readonly size?: 'large' }
   | { readonly kind: 'grid'; readonly rows: number; readonly cols: number; readonly cells: readonly Item[] }

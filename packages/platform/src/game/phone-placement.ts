@@ -57,7 +57,7 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   const faces = controls.filter(c => c.kind === 'button' && c.button.startsWith('face'));
   const shoulders = controls.filter(c => c.kind === 'button' && c.button.startsWith('shoulder'));
   const moving = controls.filter(c => c.kind === 'stick' || c.kind === 'dpad' || c.kind === 'swipe');
-  const panels = controls.filter(c => ['options', 'grid', 'cards', 'text'].includes(c.kind));
+  const panels = controls.filter(c => ['options', 'grid', 'cards', 'text', 'text-entry'].includes(c.kind));
   // A picture grid beside its instructions follows the board's primary/secondary split.
   const pictures = panels.find(c => c.kind === 'grid' && c.cells.every(cell => cell.image));
   if (pictures?.kind === 'grid' && controls.every(c => ['grid', 'text', 'options'].includes(c.kind))) {
@@ -150,6 +150,7 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   for (const [i, c] of panels.entries()) {
     const width = (panelMin[i] ?? 0) + (fixedOption(c) ? 0 : extra);
     let height = bodyH;
+    if (c.kind === 'text-entry') height = Math.max(bodyH, PHONE.line.body + 2 * PHONE.tappable + 2 * gap);
     if (c.kind === 'grid') height = c.rows * floor.inPlayHeight + (c.rows-1) * gridGap;
     if (c.kind === 'options') height = c.options.length > 1 ? Math.max(bodyH,Math.ceil(c.options.length/2)*floor.inPlayHeight+(Math.ceil(c.options.length/2)-1)*gap) : c.size === 'large' ? space[144] : floor.inPlayHeight;
     if (c.kind === 'cards') height = Math.max(c.tappable ? PHONE.cardTappable.height : PHONE.card.height,((width-Math.max(0,c.cards.length-1)*gap)/Math.max(1,c.cards.length))*(c.tappable ? PHONE.cardTappable.height/PHONE.cardTappable.width : PHONE.card.height/PHONE.card.width)); // Board 4 card aspect, not spacing.

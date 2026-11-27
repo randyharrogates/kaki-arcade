@@ -159,7 +159,16 @@ export interface TimerControl extends ControlBase {
   readonly remainingMs: number;
   readonly paused?: boolean;
 }
+/** One private, explicitly submitted string. Draft keystrokes stay on the phone. */
+export interface TextEntryControl extends ControlBase {
+  readonly kind: 'text-entry';
+  readonly label: string;
+  readonly submitLabel: string;
+  readonly maxLength: number;
+}
+
 export type LayoutControl =
+  | TextEntryControl
   | TimerControl
   | StickControl
   | DpadControl
@@ -321,6 +330,7 @@ const CONTROL_KEYS: Record<LayoutControl['kind'], readonly string[]> = {
   shake: ['button'],
   tilt: [],
   swipe: ['label'],
+  'text-entry': ['label', 'submitLabel', 'maxLength'],
   options: ['options', 'size'],
   grid: ['rows', 'cols', 'cells'],
   cards: ['cards', 'tappable'],
@@ -497,6 +507,12 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
       break;
     case 'shake':
       problems.oneOf(`${where} button`, control.button, PAD_BUTTONS);
+      break;
+    case 'text-entry':
+      problems.text(`${where} label`, control.label, PHONE_LIMITS.optionLabel);
+      problems.text(`${where} submitLabel`, control.submitLabel, PHONE_LIMITS.buttonLabel);
+      if (!isWhole(control.maxLength, 1) || control.maxLength > 64)
+        problems.add(where, 'text-entry maxLength must be an integer from 1 to 64');
       break;
     case 'swipe':
       problems.text(`${where} label`, control.label, PHONE_LIMITS.buttonLabel, false);
@@ -808,6 +824,7 @@ export function footprintOf(part: LayoutControl | PanelBlock): {
   width: number;
   height: number;
 } {
+  if (part.kind === 'text-entry') return { width: PHONE.optionWidth, height: PHONE.line.body + 2 * PHONE.tappable + 2 * PHONE.rowGap };
   if (part.kind === 'timer') return { width: PHONE.play.width, height: PHONE.line.note };
   if (part.kind === 'grid')
     return gridBox(
@@ -930,6 +947,9 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
         });
         break;
       }
+      case 'text-entry':
+        panel.push(() => ({ what: control.id, ...footprintOf(control) }));
+        break;
       case 'grid': {
         const box = gridBox(`grid "${control.id}"`, control.rows, control.cols, PHONE.inPlay);
         panel.push(() => box);
@@ -1152,6 +1172,9 @@ export function rejectAction(
       if (card === undefined) return `"${control.id}" has no card ${JSON.stringify(value)}`;
       return card.state === 'disabled' ? `card "${card.id}" is disabled` : null;
     }
+    case 'text-entry':
+      return typeof value === 'string' && value.trim().length > 0 && value.length <= control.maxLength && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value)
+        ? null : 'Invalid text submission';
     case 'swipe':
       return typeof value === 'string' && SWIPES.includes(value)
         ? null
@@ -1201,6 +1224,9 @@ export function tapSignature(layout: ControllerLayout, ignoreLabels = false): st
             audience,
             control.cards.map((card) => [card.id, ignoreLabels ? null : card.label, card.faceDown === true]),
           ]);
+        break;
+      case 'text-entry':
+        parts.push([control.id, audience, control.maxLength, ignoreLabels ? null : control.label, ignoreLabels ? null : control.submitLabel]);
         break;
       case 'swipe':
         parts.push([control.id, audience, ignoreLabels ? null : control.label]);

@@ -1,8 +1,10 @@
+import terrain from './images/turing-terrain.webp';
 import tabao from './images/tabao-rush.webp';
 import poker from './images/peek-poker.webp';
 import rabakz from './images/rabakz.webp';
 
 export const shellPictures: Record<string, { src: string; alt: string }> = {
+  'turing-terrain': { src: terrain, alt: 'Four players seated around a round clue table' },
   'tabao-rush': { src: tabao, alt: 'Three cooks preparing food together in a hawker kitchen' },
   'peek-poker': { src: poker, alt: 'A hand choosing from a four by four grid of face-down cards on green felt' },
   rabakz: { src: rabakz, alt: 'Four coloured answer cards behind phones used as quiz buzzers' },

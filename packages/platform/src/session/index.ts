@@ -202,6 +202,14 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   // An in-place game may change and hand back the same layout or view object, so identity
   // proves nothing there: always compare against the clone that was sent (D-082).
   const inPlace = stepModeOf(o.game) === 'in-place';
+  function outputsDelivered(id: string): boolean {
+    const seat = seats.find(s => s.player.id === id);
+    if (!loop || !seat?.connected || seat.blocked || paused) return false;
+    const isLeader = id === leader;
+    const layout = layoutFor(o.game.controllerLayout(loop.state, id), isLeader);
+    return sameLayout(seat.layout, timerPauseLayout(layout, paused))
+      && sameView(seat.view, privateViewFor(o.game.privateView(loop.state, id), isLeader));
+  }
   function output(): void {
     if (!loop) return;
     operation = 'publicView';
@@ -372,6 +380,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         return tick;
       },
       step(state, input, dt) {
+        const hostData = o.game.sampleHostData?.(state, outputsDelivered);
+        if (hostData !== undefined) input = { ...input, gameData: hostData };
         operation = 'record'; o.record?.(input, loop?.tick ?? 0); o.recordInput?.({ kind: 'tick', tick: input }, loop?.tick ?? 0);
         operation = 'step'; const next = driveStep(o.game, state, input, dt, refusedTap);
         for (const action of input.actions) {

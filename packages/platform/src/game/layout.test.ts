@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { layoutFor } from './layout';
+import { layoutFor, rejectAction } from './layout';
+import { placeController } from './private-placement';
 import {
   BUTTON,
   PAD_BUTTON_BIT,
@@ -195,7 +196,7 @@ describe('checkLayout', () => {
     expect(one({ kind: 'slider', id: 'volume' })).toMatch(
       new RegExp(
         'kind "slider" is not in the schema; use one of stick, dpad, ' +
-          'button, shake, tilt, swipe, options, grid, cards, text',
+          'button, shake, tilt, swipe, text-entry, options, grid, cards, text',
         '',
       ),
     );
@@ -569,4 +570,28 @@ it('C-99 input epochs validate and survive audience filtering', () => {
   expect(checkLayout(layout)).toEqual([]);
   expect(layoutFor(layout, false)).toEqual({ revision: 1, inputEpoch: 2, controls: [] });
   expect(checkLayout({ ...layout, inputEpoch: -1 }).join()).toContain('inputEpoch');
+});
+
+describe('TT-01 private text submission', () => {
+  const entry = { kind: 'text-entry', id: 'clue-1', label: 'Your clue', submitLabel: 'Send clue', maxLength: 64 } as const;
+  const layout = { revision: 1, privatePick: true, controls: [entry] };
+  it('accepts a bounded multiword clue and rejects empty, out-of-range and control-character values', () => {
+    expect(checkLayout(layout)).toEqual([]);
+    const check = (value: string | number) => rejectAction(layout, { player: 'p1', control: entry.id, revision: 1, value }, true);
+    expect(check('Mary Poppins')).toBeNull();
+    for (const value of [' ', 'x'.repeat(65), 'Mary\nPoppins', 42]) expect(check(value)).toBeTruthy();
+    expect(checkLayout({ ...layout, controls: [{ ...entry, maxLength: 65 }] })).not.toEqual([]);
+  });
+  it('fits a setter’s private clue form beside their secret and preserves input floors in portrait', () => {
+    const view = { revision: 1, blocks: [{ kind: 'text' as const, text: 'Harbour', tone: 'title' as const }, { kind: 'text' as const, text: 'Send a clue of one to three words.' }] };
+    expect(checkPhoneFit(layout, view)).toEqual([]);
+    for (const area of [{ width: 800, height: 314 }, { width: 360, height: 415 }]) {
+      const placement = placeController(layout, view, area, true, {}, area);
+      expect(placement.fits).toBe(true);
+      const part = placement.parts[0];
+      expect(part?.width).toBeGreaterThanOrEqual(PHONE.optionWidth);
+      expect(part?.height).toBeGreaterThanOrEqual(2 * PHONE.tappable);
+      expect(placement.panel).toBeTruthy();
+    }
+  });
 });

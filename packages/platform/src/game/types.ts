@@ -144,6 +144,8 @@ export interface PlayerAction {
 }
 /** What one step is given besides the state. Borrowed: read it, never keep any part of it. */
 export interface StepInputs {
+  /** A trusted host-side data result recorded with this tick. Never supplied by a phone. */
+  readonly gameData?: JsonValue;
   /** Host milliseconds, spread evenly over this frame’s steps; recorded for exact replay.
    * Absent in legacy replays and callers using simulation ticks only. Same origin as receivedAt. */
   readonly hostTime?: number;
@@ -353,6 +355,9 @@ export interface GameModule<
    * the match has fewer players than `meta.players.min` or, in teams, an empty team.
    */
   step(state: State, inputs: StepInputs, dtMs: number): State;
+  /** Optional live host adapter. The session records its result before invoking the pure step.
+   * Replays consume the recorded result without invoking any external service. */
+  sampleHostData?(state: State, outputsDelivered: (id: PlayerId) => boolean): JsonValue | undefined;
   /** Pure semantic validation. Retired taps require explicit game opt-in; null admits. */
   actionReason?(state: State, action: PlayerAction): string | null;
   /** Optional final outcome for a batch whose earlier actions can close later ones. */
