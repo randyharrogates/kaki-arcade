@@ -1,4 +1,5 @@
 import { PLAYER_COLOURS } from '@kaki/ui';
+import { crewIndex } from './crew-motion';
 import { art, project, wallMasks } from './artwork';
 import type { RoomArt } from './artwork';
 import { foldRow, makeRoomMotion } from './room-motion';
@@ -8,7 +9,8 @@ import type { Arena, Load, Mover, Point } from '../src/types';
 import { FURNITURE, STAGES } from '../src/stages';
 
 const tau=Math.PI*2;
-const skin=['#c68a60','#a76d49','#e2ac84','#825a43','#ca966e','#b07753','#e2ad80','#a26b4d']; // design-lint-ignore-line: Blender crew skin materials continue across the articulated elbow
+const fur=['#855134','#282d32','#946b46','#ca7e43','#86684e','#795747','#403c35','#67784b']; // design-lint-ignore-line: matches the eight Blender fur, feather and scale materials
+const jackets=['#408d8d','#d77741','#9f6350','#4c78a4','#738355','#527b72','#bb9755','#806d92']; // design-lint-ignore-line: matches the eight Blender work jackets
 const pants='#21495b',sock='#334e56'; // design-lint-ignore-line: articulated legs match the baked shorts and boot materials
 const column=(angle:number,n:number) => (Math.round(angle/tau*n)%n+n)%n;
 const screen=(p:Joint) => project(p.x,p.y,p.z);
@@ -47,10 +49,10 @@ export function makeScene(canvas: HTMLCanvasElement, images:RoomArt, stage:numbe
   function bodyPart(row:number,p:Joint,angle:number) {
     const pos=screen(p),c=column(angle,16),scale=px/83;
     // All bearings of a given miniature part share this padded visible rectangle.
-    const rect=row<8 ? [10,0,76,104] as const : row===8 ? [28,98,40,36] as const : [32,106,32,28] as const;
+    const rect=row<8 ? [0,0,96,122] as const : row===8 ? [28,98,40,36] as const : [32,106,32,28] as const;
     const [left,top,w,h]=rect;
     ctx.drawImage(images.movers,(c*96+left)*imageScale,(row*140+top)*imageScale,w*imageScale,h*imageScale,
-      pos.x+(left-48)*scale,pos.y+(top-121)*scale,w*scale,h*scale);
+      pos.x+(left-48)*scale,pos.y+(top-(row===1 || row===3 || row===5 ? 128 : 121))*scale,w*scale,h*scale);
   }
   function segment(a:Joint,b:Joint,width:number,colour:string) {
     const p=screen(a),q=screen(b);
@@ -58,8 +60,8 @@ export function makeScene(canvas: HTMLCanvasElement, images:RoomArt, stage:numbe
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
   }
   function arm(l:Limb,which:number,m:Mover,angle:number) {
-    segment(l.root,l.bend,.195,PLAYER_COLOURS[m.seat-1]?.colour??paper);
-    segment(l.bend,l.tip,.13,skin[m.seat-1]??paper);
+    segment(l.root,l.bend,.195,jackets[crewIndex(m)]??paper);
+    segment(l.bend,l.tip,.13,fur[crewIndex(m)]??paper);
     bodyPart((l.open ? 9 : 11)+which,l.tip,angle);
   }
   function actor(m:Mover,rig:Rig) {
@@ -72,7 +74,7 @@ export function makeScene(canvas: HTMLCanvasElement, images:RoomArt, stage:numbe
       bodyPart(8,leg.tip,rig.angle);
     }
     arm(rig.arms[far],far,m,rig.angle);
-    bodyPart(m.seat-1,rig.center,rig.angle);
+    bodyPart(crewIndex(m),rig.center,rig.angle);
     arm(rig.arms[near],near,m,rig.angle);
   }
   function paintPiece(p:Piece) {
@@ -156,8 +158,8 @@ export function makeScene(canvas: HTMLCanvasElement, images:RoomArt, stage:numbe
       shadow(mover,.33,.17,.18);
       const joints=[rig.center,...rig.arms.flatMap(a=>[a.root,a.bend,a.tip]),...rig.legs.flatMap(l=>[l.root,l.bend,l.tip])].map(screen);
       const c=screen(rig.center);
-      const actorBounds={left:Math.min(c.x-px*.48,...joints.map(p=>p.x-px*.24)),
-        right:Math.max(c.x+px*.48,...joints.map(p=>p.x+px*.24)),top:Math.min(c.y-px*1.58,...joints.map(p=>p.y-px*.22)),
+      const actorBounds={left:Math.min(c.x-px*.58,...joints.map(p=>p.x-px*.24)),
+        right:Math.max(c.x+px*.58,...joints.map(p=>p.x+px*.24)),top:Math.min(c.y-px*1.58,...joints.map(p=>p.y-px*.22)),
         bottom:Math.max(...joints.map(p=>p.y+px*.24))};
       add(rig.center,actorBounds,()=>{actor(mover,rig);});
       // At the far end of a long load the furniture may layer in front of the mover.
@@ -172,7 +174,7 @@ export function makeScene(canvas: HTMLCanvasElement, images:RoomArt, stage:numbe
         const layer=Math.max(0,itemDepth-endDepth)+px*.045;
         add(hand.tip,bounds(screen(hand.tip),px*.37,px*.37,px*.37,px*.37),()=>{
           const cuff={x:hand.tip.x*.79+hand.bend.x*.21,y:hand.tip.y*.79+hand.bend.y*.21,z:hand.tip.z*.79+hand.bend.z*.21};
-          segment(cuff,hand.tip,.13,skin[mover.seat-1]??paper);
+          segment(cuff,hand.tip,.13,fur[crewIndex(mover)]??paper);
           bodyPart((hand.open ? 9 : 11)+i,hand.tip,rig.angle);
         },layer);
       }

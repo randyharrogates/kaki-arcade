@@ -1,3 +1,4 @@
+import { crewGesture, crewIndex } from './crew-motion';
 import { carryMode, eventsOf, gripPoint } from '../src/feedback';
 import type { LiftEvent } from '../src/feedback';
 import { FURNITURE } from '../src/stages';
@@ -106,6 +107,10 @@ export function makeMotion(reduced:boolean) {
     if (held && handle) g.grip={id:held.id,lift:liftHeight,angle:held.angle,reach:dist(handle,mover)};
     const gripAngle=(released ? savedGrip?.angle : undefined)??target?.angle??angle;
     const gait = g;
+    const delivery=recent(arena,tick,e=>e.kind==='delivery' && dist(e,mover)<3.4);
+    const signatureAge=delivery ? tick-delivery.tick : tick;
+    const signature=!reduced && mover.connected && !active && !reaching && age>=14 && travel<.001
+      && signatureAge<(delivery ? 33 : 52);
     function arm(side:number):Limb {
       const shoulder=local(center,angle,.01,side*.24,center.z+1.04);
       const loose=local(center,angle,.025+side*(gait.side===0 ? 1 : -1)*liftFoot,side*.31,center.z+.66);
@@ -129,6 +134,9 @@ export function makeMotion(reduced:boolean) {
         const stretched=local(center,angle,.74,side*.19,center.z+1.18);
         tip=age<3 ? blend(windup,stretched,ease(age/3)) : blend(stretched,loose,ease((age-3)/10));
         open=age>=2;
+      } else if (signature) {
+        const gesture=crewGesture(crewIndex(mover),side,signatureAge,!!delivery);
+        tip=blend(loose,local(center,angle,gesture.forward,gesture.side,center.z+gesture.height),gesture.weight);
       }
       const elbow=blend(shoulder,tip,.50);
       const bend=local(elbow,angle,-.11,side*.09,elbow.z-.10);

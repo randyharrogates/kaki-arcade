@@ -3,6 +3,7 @@ import { BUTTON, createTick } from '@kaki/platform/kit';
 import { advanceLift, initLift } from '../src/rules';
 import { gripPoint, signal } from '../src/feedback';
 import { loadPose, makeMotion } from './motion';
+import { crewIndex } from './crew-motion';
 
 function need<T>(v:T|undefined):T {
   if(v===undefined) throw Error('Missing First Flat fixture');
@@ -79,5 +80,28 @@ describe('world-space mover animation',()=>{
     expect(loadPose(arena,sofa,10)).toMatchObject({z:0,mode:'waiting'});
     need(arena.movers[1]).connected=false;
     expect(loadPose(arena,sofa,10)).toMatchObject({z:.26,mode:'dolly'});
+  });
+});
+
+describe('neighbourhood mover gestures',()=>{
+  it('uses the character selection independently of the seat and preserves earlier replays',()=>{
+    expect(crewIndex({seat:8,characterIndex:0})).toBe(0);
+    expect(crewIndex({seat:1,characterIndex:7})).toBe(7);
+    expect(crewIndex({seat:8})).toBe(7);
+  });
+  it('draws eight different ready poses and eight cheers while keeping every load grip identical',()=>{
+    const {arena,mover,sofa}=fixture();
+    const hands=(index:number,tick:number,reduced=false)=>{
+      const player={...mover,characterIndex:index};
+      return makeMotion(reduced)(arena,player,tick).arms.map(arm=>arm.tip);
+    };
+    const variants=(tick:number,reduced=false)=>new Set(Array.from({length:8},(_,i)=>JSON.stringify(hands(i,tick,reduced)))).size;
+    expect(variants(18)).toBe(8);
+    expect(variants(18,true)).toBe(1);
+    signal(arena,90,'delivery',mover,null,sofa.id);
+    expect(variants(106)).toBe(8);
+    mover.holding=sofa.id;
+    sofa.holders=[mover.id];
+    expect(variants(106)).toBe(1);
   });
 });
