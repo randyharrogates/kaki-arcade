@@ -7,7 +7,7 @@ import { createSoundEngine } from '../../../packages/platform/src/sound';
 import { LiftScreen } from '../../../apps/web/src/games/lift-lobby/host/index';
 import * as simulation from '../../../apps/web/src/games/lift-lobby/src/rules';
 import { project,art } from '../../../apps/web/src/games/lift-lobby/host/artwork';
-import { rehearsal } from './first-flat.mjs';
+import { rehearsal } from '../../../tools/lift-lobby/first-flat.ts';
 
 window.begin=async (split,half)=>{
   const {snapshots,events}=rehearsal(simulation,split);
