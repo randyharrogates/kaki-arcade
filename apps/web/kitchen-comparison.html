@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kopitiam · Kitchen comparison</title>
+<style id="board-style">
+:root{color-scheme:dark;font:16px/1.45 var(--ka-font-body);color:var(--ka-bg);background:var(--ka-ink)}*{box-sizing:border-box}body{margin:0;padding:2vw}header,nav,.panels{display:flex;gap:13px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font:500 clamp(24px,3vw,46px) var(--ka-font-display);margin:0}h2{font-size:16px}button,a{font:inherit;color:inherit;background:var(--ka-ink);border:1px solid var(--ka-accent);border-radius:5px;padding:5px 13px;cursor:pointer;text-decoration:none}a[aria-current]{background:var(--ka-chip)}.panels{align-items:start}.panels section{min-width:0;flex:1 1 320px}.stage{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;background:var(--ka-ink)}.stage canvas{width:100%!important;height:100%!important;display:block}.stage>[data-tr-texture-bytes]{width:100%;height:100%}small{color:var(--ka-bg)}p{margin:13px 0}button:focus-visible,a:focus-visible{outline:3px solid var(--ka-target-ring)}
+</style></head>
+<body><header><h1>Kopitiam first shift</h1><nav><a href="?mode=both">Side by side</a><a href="?mode=sprite">Current</a><a href="?mode=mesh">Live 3D</a><a href="?room=1">Pair phones</a></nav></header>
+<main tabindex="-1" aria-label="Playable kitchen"><div class="panels"><section id="sprite"><h2>Current kitchen</h2><div class="stage"></div></section><section id="mesh"><h2>Live 3D kitchen</h2><div class="stage"><canvas width="1920" height="1080"></canvas></div></section></div>
+<p><button id="replay">Replay handoff</button> <button id="play">Play from start</button> <output id="status" aria-live="polite">Preparing kitchen…</output></p>
+<small>Red cook: WASD + Space. Blue cook: arrows + Enter. Face the open counter near the right end of the back row and press to set down or pick up the bowl.</small></main>
+<script type="module" src="/src/kitchen-comparison-entry.ts"></script></body></html>

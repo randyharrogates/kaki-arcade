@@ -1,0 +1,608 @@
+{
+  "browser": "158.0.8127.37",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "phones": 2,
+  "mode": "Current kitchen plus live 3D mirror",
+  "samples": [
+    {
+      "sequence": 0,
+      "inputMs": 6.7001953125,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 3
+    },
+    {
+      "sequence": 2,
+      "inputMs": 3.100341796875,
+      "receiptMs": 0.600341796875,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 4,
+      "inputMs": 3.400146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 6,
+      "inputMs": 2.699951171875,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.099853515625
+    },
+    {
+      "sequence": 8,
+      "inputMs": 3.5,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 10,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 12,
+      "inputMs": 3.300048828125,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 14,
+      "inputMs": 3.100341796875,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 16.2001953125
+    },
+    {
+      "sequence": 16,
+      "inputMs": 3.2001953125,
+      "receiptMs": 0.5,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 18,
+      "inputMs": 3.2001953125,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 20,
+      "inputMs": 2.800048828125,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 22,
+      "inputMs": 3,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 24,
+      "inputMs": 3.500244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.2001953125
+    },
+    {
+      "sequence": 26,
+      "inputMs": 3.30029296875,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 28,
+      "inputMs": 3.199951171875,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 30,
+      "inputMs": 3.000244140625,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 32,
+      "inputMs": 3.199951171875,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.2998046875
+    },
+    {
+      "sequence": 34,
+      "inputMs": 3.000244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 36,
+      "inputMs": 3.000244140625,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 38,
+      "inputMs": 3.199951171875,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.2998046875
+    },
+    {
+      "sequence": 40,
+      "inputMs": 3.100341796875,
+      "receiptMs": 0.2001953125,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 42,
+      "inputMs": 3.10009765625,
+      "receiptMs": 0.300048828125,
+      "feedbackMs": 16.39990234375
+    },
+    {
+      "sequence": 44,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.099853515625
+    },
+    {
+      "sequence": 46,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 48,
+      "inputMs": 2.800048828125,
+      "receiptMs": 0.699951171875,
+      "feedbackMs": 16.099853515625
+    },
+    {
+      "sequence": 50,
+      "inputMs": 2.800048828125,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.39990234375
+    },
+    {
+      "sequence": 52,
+      "inputMs": 3,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 54,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 56,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 58,
+      "inputMs": 2.7001953125,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 60,
+      "inputMs": 3,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 62,
+      "inputMs": 2.800048828125,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.099853515625
+    },
+    {
+      "sequence": 64,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 66,
+      "inputMs": 2.80029296875,
+      "receiptMs": 0.30029296875,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 68,
+      "inputMs": 3,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 70,
+      "inputMs": 3.000244140625,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 72,
+      "inputMs": 3.2001953125,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.2001953125
+    },
+    {
+      "sequence": 74,
+      "inputMs": 2.800048828125,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.099853515625
+    },
+    {
+      "sequence": 76,
+      "inputMs": 3.10009765625,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 78,
+      "inputMs": 2.7001953125,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 80,
+      "inputMs": 3,
+      "receiptMs": 0.5,
+      "feedbackMs": 16.099853515625
+    },
+    {
+      "sequence": 82,
+      "inputMs": 2.60009765625,
+      "receiptMs": 0.5,
+      "feedbackMs": 17.39990234375
+    },
+    {
+      "sequence": 84,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 86,
+      "inputMs": 2.800048828125,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 88,
+      "inputMs": 2.600341796875,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 15.900146484375
+    },
+    {
+      "sequence": 90,
+      "inputMs": 2.7001953125,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 92,
+      "inputMs": 2.600341796875,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 94,
+      "inputMs": 2.7001953125,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 96,
+      "inputMs": 3.100341796875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.2001953125
+    },
+    {
+      "sequence": 98,
+      "inputMs": 2.900146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.39990234375
+    },
+    {
+      "sequence": 1,
+      "inputMs": 13.80029296875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.7001953125
+    },
+    {
+      "sequence": 3,
+      "inputMs": 12.80029296875,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 5,
+      "inputMs": 12.500244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 7,
+      "inputMs": 13.000244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.39990234375
+    },
+    {
+      "sequence": 9,
+      "inputMs": 13.000244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.300048828125
+    },
+    {
+      "sequence": 11,
+      "inputMs": 13.000244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.60009765625
+    },
+    {
+      "sequence": 13,
+      "inputMs": 12.900146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 15,
+      "inputMs": 13.10009765625,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 17,
+      "inputMs": 12.600341796875,
+      "receiptMs": 0.400390625,
+      "feedbackMs": 15.900146484375
+    },
+    {
+      "sequence": 19,
+      "inputMs": 13.2001953125,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 21,
+      "inputMs": 12.80029296875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 23,
+      "inputMs": 12.600341796875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 25,
+      "inputMs": 13.100341796875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.300048828125
+    },
+    {
+      "sequence": 27,
+      "inputMs": 13.30029296875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 29,
+      "inputMs": 12.7001953125,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 15.699951171875
+    },
+    {
+      "sequence": 31,
+      "inputMs": 12.600341796875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.699951171875
+    },
+    {
+      "sequence": 33,
+      "inputMs": 12.900146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.2998046875
+    },
+    {
+      "sequence": 35,
+      "inputMs": 12.500244140625,
+      "receiptMs": 0.600341796875,
+      "feedbackMs": 15.800048828125
+    },
+    {
+      "sequence": 37,
+      "inputMs": 13.10009765625,
+      "receiptMs": 0.800048828125,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 39,
+      "inputMs": 12.80029296875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 41,
+      "inputMs": 13.10009765625,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 43,
+      "inputMs": 13.100341796875,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 15.900146484375
+    },
+    {
+      "sequence": 45,
+      "inputMs": 12.7001953125,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 15.599853515625
+    },
+    {
+      "sequence": 47,
+      "inputMs": 12.60009765625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 49,
+      "inputMs": 12.7001953125,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 15.699951171875
+    },
+    {
+      "sequence": 51,
+      "inputMs": 12.7001953125,
+      "receiptMs": 0.300048828125,
+      "feedbackMs": 16.099853515625
+    },
+    {
+      "sequence": 53,
+      "inputMs": 12.500244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.300048828125
+    },
+    {
+      "sequence": 55,
+      "inputMs": 12.900146484375,
+      "receiptMs": 0.60009765625,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 57,
+      "inputMs": 12.900146484375,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.89990234375
+    },
+    {
+      "sequence": 59,
+      "inputMs": 12.80029296875,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 61,
+      "inputMs": 13.000244140625,
+      "receiptMs": 0.30029296875,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 63,
+      "inputMs": 12.800048828125,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 15.89990234375
+    },
+    {
+      "sequence": 65,
+      "inputMs": 12.7001953125,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 15.89990234375
+    },
+    {
+      "sequence": 67,
+      "inputMs": 13.30029296875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.5
+    },
+    {
+      "sequence": 69,
+      "inputMs": 12.600341796875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16.300048828125
+    },
+    {
+      "sequence": 71,
+      "inputMs": 12.5,
+      "receiptMs": 0.5,
+      "feedbackMs": 15.89990234375
+    },
+    {
+      "sequence": 73,
+      "inputMs": 12.80029296875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 75,
+      "inputMs": 12.400146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 15.89990234375
+    },
+    {
+      "sequence": 77,
+      "inputMs": 12.500244140625,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 15.5
+    },
+    {
+      "sequence": 79,
+      "inputMs": 13.100341796875,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 81,
+      "inputMs": 13.000244140625,
+      "receiptMs": 0.7001953125,
+      "feedbackMs": 16.10009765625
+    },
+    {
+      "sequence": 83,
+      "inputMs": 13.000244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 85,
+      "inputMs": 12.80029296875,
+      "receiptMs": 0.30029296875,
+      "feedbackMs": 16.199951171875
+    },
+    {
+      "sequence": 87,
+      "inputMs": 12.900146484375,
+      "receiptMs": 0.400146484375,
+      "feedbackMs": 15.800048828125
+    },
+    {
+      "sequence": 89,
+      "inputMs": 13.500244140625,
+      "receiptMs": 0.400390625,
+      "feedbackMs": 16.400146484375
+    },
+    {
+      "sequence": 91,
+      "inputMs": 12.7001953125,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.2001953125
+    },
+    {
+      "sequence": 93,
+      "inputMs": 12.500244140625,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.800048828125
+    },
+    {
+      "sequence": 95,
+      "inputMs": 13.100341796875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.900146484375
+    },
+    {
+      "sequence": 97,
+      "inputMs": 12.900146484375,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 16
+    },
+    {
+      "sequence": 99,
+      "inputMs": 13.100341796875,
+      "receiptMs": 0.500244140625,
+      "feedbackMs": 15.900146484375
+    }
+  ]
+}
