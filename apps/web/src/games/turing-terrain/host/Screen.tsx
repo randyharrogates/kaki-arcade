@@ -90,7 +90,7 @@ function Guest({ player, place, setter, phase }: { player: Player; place: number
         data-face={publicAnswers && !setter || undefined}>{label}</div>
       {settled && <div class="tt-award">
         <b class="tt-point">{player.belowTargetPoints === null ? `Score ${String(player.score)}` : `+${String(award)}`}</b>
-        <span>{reasons.join(' · ') || (phase === 'forfeit' ? 'Time expired' : setter ? 'No missed guesses' : 'No correct guess')}</span>
+        <span>{reasons.join(' · ') || (phase === 'forfeit' ? 'Round forfeited' : setter ? 'No missed guesses' : 'No correct guess')}</span>
       </div>}
     </div>
   </>;
@@ -142,7 +142,7 @@ function phaseText(view: TerrainView, setter?: Player) {
     case 'clue': return `${setter?.name ?? 'The setter'} is giving clues`;
     case 'guess': return view.clues.at(-1)?.score === null ? 'Scoring the clue' : 'Target reached · Guess now';
     case 'answers': return 'Guesses revealed';
-    case 'forfeit': return 'Time expired';
+    case 'forfeit': return 'Round forfeited';
     case 'over': return 'Match complete';
     case 'reveal': return 'The secret word';
   }

@@ -77,9 +77,13 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
     await paint({ ...next, phase: 'answers', players: answers });
     expect(await page.locator('.tt-player-state[data-face]').count()).toBe(7);
     expect(await page.locator('.tt-point,.tt-secret').count()).toBe(0);
-    await paint({ ...next, phase: 'reveal', secret: 'Harbour', players: answers.map((p,i) => ({ ...p, awarded: i === 0 ? 500 : i === 1 ? 150 : Number(i === 2) * 100 })) });
+    await paint({ ...next, phase: 'reveal', secret: 'Harbour', players: answers.map((p,i) => {
+      const awarded = i === 0 ? 500 : i === 1 ? 150 : Number(i === 2) * 100;
+      const belowTargetPoints = i === 0 ? 0 : 1600;
+      return { ...p, awarded, belowTargetPoints, score: awarded + belowTargetPoints };
+    }) });
     expect(await page.locator('.tt-secret').textContent()).toBe('Harbour');
-    expect(await page.locator('.tt-point').allTextContents()).toEqual(['+500', '+150', '+100', '+0', '+0', '+0', '+0', '+0']);
+    expect(await page.locator('.tt-point').allTextContents()).toEqual(['+500', '+1750', '+1700', '+1600', '+1600', '+1600', '+1600', '+1600']);
     const evidenceDir = process.env.KAKI_TERRAIN_EVIDENCE_DIR;
     if (evidenceDir) {
       await mkdir(evidenceDir, { recursive: true });
