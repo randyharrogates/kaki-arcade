@@ -1,6 +1,7 @@
 import { walkToAccess } from './journey.fixture';
 import { expect, it } from 'vitest';
-import { LEVELS } from './catalogue';
+import { recipeInstruction } from '../rules/recipe-instruction';
+import { ARENAS, LEVELS } from './catalogue';
 import { loadLevel } from './loader';
 import { Journey, circle } from '../rules/recipe-journey.fixture';
 import { COOK_STEPS, WORK_STEPS, ASSEMBLY_STEPS, RETURN_STEPS, FIRE_STEPS, BURN_STEPS, EXTINGUISH_STEPS } from '../rules/stations';
@@ -12,7 +13,7 @@ class Cook extends Journey {
     super();
     const loaded = loadLevel(def, 808, [player]).state;
     if (!loaded?.kitchens) throw new Error('load');
-    this.state = { ...loaded, endTick: 10 ** 9, kitchens: loaded.kitchens.map(k => ({ ...k, nextArrival: 10 ** 9,
+    this.state = { ...loaded, phase: 'play', endTick: 10 ** 9, kitchens: loaded.kitchens.map(k => ({ ...k, nextArrival: 10 ** 9,
       orders: [{ id: 0, dish, arrivalStep: 0, remaining: 10 ** 8, total: 10 ** 8, warning: false }] })) };
   }
   a(p: (a: Anchor) => boolean) { const x = this.def.stations.find(p); if (!x) throw new Error('Missing anchor'); return x.tile; }
@@ -42,7 +43,7 @@ class Cook extends Journey {
     if (id === 'satay') { this.container('plate'); this.prep('satay', 'chop'); this.go(this.st('grill')); this.press(); this.wait(COOK_STEPS / 2); this.tick(circle); this.wait(COOK_STEPS / 2 + 2); this.press(); this.add(); this.prep('cucumber', 'chop'); this.add(); }
     if (id === 'laksa') { this.container('bowl'); this.go(this.crate('laksa-broth')); this.press(); const pot = this.st('pot'); this.go(pot); this.press(); const t0 = this.state.tick; this.go(this.crate('noodles')); this.press(); this.go(pot); expect(this.state.tick - t0).toBeLessThan(COOK_STEPS + BURN_STEPS); for (let i = 0; i < 2000 && (this.state.stations?.[pot]?.progress ?? 0) < (this.state.stations?.[pot]?.total ?? 1); i++) this.tick(); this.press(); this.press(); this.add(); }
     if (id === 'rojak') { this.container('plate'); for (const i of ['pineapple', 'turnip', 'cucumber']) { this.prep(i, 'chop'); this.add(); } this.wait(ASSEMBLY_STEPS + 2, circle); }
-    if (id === 'kaya-toast') { this.container('plate'); this.prep('bread', 'grill'); this.add(); this.wait(ASSEMBLY_STEPS + 2, circle); this.go(this.stash, this.stashFacing); this.press(); this.go(P); this.press(); }
+    if (id === 'kaya-toast') { this.container('plate'); this.prep('bread', 'grill'); this.add(); expect(recipeInstruction(this.state, 'p0')).toBe('Hold ○ to spread kaya'); this.wait(ASSEMBLY_STEPS + 2, circle); this.go(this.stash, this.stashFacing); this.press(); this.go(P); this.press(); }
     if (id !== 'kopi-teh') this.press(); // pick up dish
     const held = this.state.inventory.held.p0;
     if (!held) throw new Error(id + ': nothing held; plating=' + JSON.stringify(this.state.stations?.[P]?.content));
@@ -52,11 +53,86 @@ class Cook extends Journey {
     return this.state.serviceEvents;
   }
 }
+for (const level of [...LEVELS, ...ARENAS]) it('shows rice prep clues in ' + level.name, () => {
+  for (const [team, kitchen] of level.kitchens.entries()) {
+    const state = loadLevel(level, 808, level.kitchens.map((_, i) => ({
+      ...player, id: 'p' + String(i), seat: i + 1, team: i === 0 ? 0 as const : 1 as const,
+    }))).state;
+    if (!state) throw new Error('Level failed to load');
+    const id = 'p' + String(team);
+    const crate = level.stations.find(s => s.kitchen === kitchen && s.ingredient === 'rice');
+    const cooker = level.stations.find(s => s.kitchen === kitchen && s.kind === 'rice');
+    if (!crate || !cooker) throw new Error('Missing rice equipment');
+    const face = (tile: number) => state.cooks.map(c => c.id === id ? { ...c, targetTile: tile } : c);
+    const before = { ...state, phase: 'play' as const, cooks: face(crate.tile) };
+    expect(recipeInstruction(before, id)).toBe('✕ Take rice');
+    const after = { ...before, cooks: face(cooker.tile), inventory: { ...state.inventory, held: {
+      [id]: { id: 700, kind: 'raw' as const, ingredient: 'rice', place: { kind: 'held' as const, cook: id } },
+    } } };
+    expect(recipeInstruction(after, id)).toBe('✕ Load rice');
+  }
+});
 for (const level of LEVELS) for (const dish of level.allowedDishes) it(level.id + ' ' + dish, () => {
   const cook = new Cook(level, dish);
   cook.make(dish);
   expect(cook.state.kitchens?.[0]?.completed).toBe(1);
 });
+it('guides each addition to chicken rice when rojak is also ordered', () => {
+  const level = LEVELS.find(l => l.allowedDishes.includes('rojak') && l.allowedDishes.includes('chicken-rice'));
+  if (!level) throw new Error('Missing shared cucumber stage');
+  const cook = new Cook(level, 'chicken-rice');
+  const kitchens = cook.state.kitchens;
+  if (!kitchens) throw new Error('Missing kitchens');
+  cook.state = { ...cook.state, kitchens: kitchens.map(k => ({ ...k, orders: [
+    ...k.orders, ...k.orders.map(o => ({ ...o, id: o.id + 1, dish: 'rojak' })),
+  ] })) };
+  cook.container('plate');
+  for (const [name, station] of [['rice', 'rice'], ['chicken', 'chop'], ['cucumber', 'chop']] as const) {
+    cook.prep(name, station);
+    cook.go(cook.P);
+    expect(recipeInstruction(cook.state, 'p0')).toBe('✕ Add ' + name + ' to plate');
+    cook.press();
+  }
+  expect(recipeInstruction(cook.state, 'p0')).toBe('✕ Take finished dish');
+});
+
+it('guides a cook adding noodles after the broth is already in a bowl', () => {
+  const level = LEVELS.find(l => l.allowedDishes.includes('laksa'));
+  if (!level) throw new Error('Missing laksa stage');
+  const cook = new Cook(level, 'laksa');
+  const instruction = () => recipeInstruction(cook.state, 'p0');
+  cook.container('bowl');
+  cook.prep('laksa-broth', 'pot');
+  expect(instruction()).toBe('Get noodles or ✕ take broth');
+  cook.press(); cook.add();
+  expect(instruction()).toBe('Add noodles to broth');
+  cook.go(cook.crate('noodles')); cook.press(); cook.go(cook.st('pot'));
+  expect(instruction()).toBe('Take noodles to broth bowl');
+  cook.go(cook.P);
+  expect(instruction()).toBe('✕ Add noodles');
+  cook.press();
+  expect(instruction()).toBe('✕ Take finished dish');
+});
+
+it('guides a level eight cook through washing and returning a used cup', () => {
+  const level = LEVELS.find(l => l.ordinal === 8);
+  if (!level) throw new Error('Missing full-house stage');
+  const cook = new Cook(level, 'kopi-teh');
+  const instruction = () => recipeInstruction(cook.state, 'p0');
+  cook.make('kopi-teh');
+  cook.wait(RETURN_STEPS + 2);
+  cook.go(cook.st('return-counter'));
+  expect(instruction()).toBe('✕ Take dirty dish');
+  cook.press(); cook.go(cook.st('sink'));
+  expect(instruction()).toBe('✕ Put dish in Wash');
+  cook.press();
+  expect(instruction()).toBe('Hold ○ to wash');
+  cook.wait(WORK_STEPS + 2, circle);
+  expect(instruction()).toBe('✕ Take clean cup');
+  cook.press(); cook.go(cook.rack('cup'));
+  expect(instruction()).toBe('✕ Return clean cup');
+});
+
 it.each(LEVELS.slice(1))('wash loop $id', level => {
   const cook = new Cook(level, 'chicken-rice');
   const racks = () => level.stations.filter(s => s.kind === 'dish-rack' && (s.container ?? 'plate') === 'plate').reduce((n, s) => n + (cook.state.stations?.[s.tile]?.supply?.length ?? 0), 0);

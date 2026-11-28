@@ -1,7 +1,10 @@
-import { assemblyAction, checkRecipe, containerOf, RECIPES } from './recipes';
+import { assemblyAction, CAPACITY, checkRecipe, containerOf, potAddition, RECIPES } from './recipes';
 import { kitchenId } from './orders';
+import { ingredientName } from './ingredient-names';
+import { stationLabel } from './route';
+import { accepts } from './stations';
 import { FLOOR_LIMIT } from './items';
-import type { Food, Item, Station, TabaoState } from './state';
+import type { Food, Item, Station, TabaoState, Tile } from './state';
 
 const rojak = RECIPES.find(r => r.id === 'rojak');
 const fruit = rojak?.ingredients.map(part => part.ingredient) ?? [];
@@ -35,6 +38,82 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   const own = kitchenId(cook.kitchen);
   const held = state.inventory.held[id];
   if (target?.fire || (cell?.kind === 'station' && cell.kitchen && cell.kitchen !== own)) return;
+  const namedIngredient = cell?.kind === 'station' ? cell.ingredient : undefined;
+  const specific = menuInstruction(state, own, tile, cell, target, held);
+  if (specific) return specific;
+
+  const item = target?.content;
+  if (!held) {
+    if (namedIngredient && state.inventory.floorCount < FLOOR_LIMIT) return '✕ Take ' + ingredientName(namedIngredient).toLowerCase();
+    const supply = target?.supply?.[0];
+    if (supply) return supply.kind === 'dirty-plate' ? '✕ Take dirty dish' : '✕ Take clean ' + (supply.container ?? 'plate');
+    if (!item) return;
+    if (item.kind === 'burnt') return '✕ Take burnt food to Bin';
+    if (target.type === 'sink') return item.kind === 'dirty-plate' ? 'Hold ○ to wash' : '✕ Take clean ' + (item.container ?? 'plate');
+    if (target.type === 'plating') {
+      if (assemblyAction(item)?.action === 'spread') return 'Hold ○ to spread kaya';
+      if (item.contents?.some(p => p.ingredient === 'bread' && p.processes?.includes('spread')) && !item.cup) return 'Add a filled cup to toast';
+      if (item.container === 'bowl' && item.contents?.length === 1 && item.contents[0]?.ingredient === 'laksa-broth') return 'Add noodles to broth';
+      if ('dish' in checkRecipe(item)) return '✕ Take finished dish';
+      return;
+    }
+    if (target.type === 'pot' && item.kind === 'cooked' && item.ingredient === 'laksa-broth') {
+      return item.contents?.length ? '✕ Take laksa' : 'Get noodles or ✕ take broth';
+    }
+    if (target.progress === target.total) return '✕ Take ' + ingredientName(item.ingredient ?? 'food').toLowerCase();
+    if (target.type === 'chop') return 'Hold ○ to chop';
+    if (target.type === 'wok') return 'Hold ○ to stir faster';
+    return;
+  }
+  if (held.kind === 'dirty-plate') return 'Take dirty dish to Wash';
+  if (held.kind === 'burnt') return target?.type === 'bin' && !item ? '✕ Discard burnt food' : 'Take burnt food to Bin';
+  const container = containerOf(held);
+  if (container) {
+    if (target?.type === 'dish-rack' && accepts('dish-rack', held) && container === (target.container ?? 'plate')) return '✕ Return clean ' + container;
+    if (target?.type === 'plating' && !item) return '✕ Set ' + container + ' here';
+    if (!held.contents?.length && !held.cup) return 'Set ' + container + ' on plating counter';
+    const result = checkRecipe(held);
+    if ('dish' in result && state.kitchens?.some(k => k.id === own && k.orders.some(o => o.dish === result.dish))) {
+      return target?.type === 'serving' ? '✕ Serve dish' : 'Take dish to Serve';
+    }
+    return;
+  }
+  if (!held.ingredient) return;
+  const name = ingredientName(held.ingredient).toLowerCase();
+  // The current menu only shares ingredients when their preparation agrees.
+  const part = ingredientParts.get(held.ingredient);
+  const next = part?.steps[held.processes?.length ?? 0];
+  if (next && next !== 'spread') {
+    if (held.ingredient === 'noodles') return 'Add noodles to cooked broth';
+    if (target?.type === next && !item && accepts(next, held)) return '✕ Load ' + name;
+    return 'Take ' + name + ' to ' + stationLabel(next);
+  }
+  if (part) {
+    const vessel = held.ingredient === 'laksa-broth' ? 'bowl' : 'plate';
+    if (target?.type === 'plating' && item?.container === vessel && item.kind !== 'dirty-plate' && !item.cup && accepts('plating', held)) {
+      if (fitsRecipe(item, held)) {
+        return '✕ Add ' + name + ' to ' + vessel;
+      }
+    }
+    return 'Take ' + name + ' to a ' + vessel;
+  }
+  return;
+}
+
+function fitsRecipe(vessel: Item, held: Item): boolean {
+  const container = containerOf(vessel);
+  if (!container || vessel.kind === 'dirty-plate' || vessel.cup) return false;
+  const contents = vessel.contents ?? [];
+  if (contents.length + 1 + (held.contents?.length ?? 0) > CAPACITY[container] ||
+    contents.some(f => f.ingredient === held.ingredient)) return false;
+  return RECIPES.some(r => r.container === container && r.ingredients.some(p => p.ingredient === held.ingredient) &&
+    contents.every(f => r.ingredients.some(p => p.ingredient === f.ingredient)));
+}
+
+const ingredientParts = new Map(RECIPES.flatMap(recipe => recipe.ingredients.map(p => [p.ingredient, p] as const)));
+
+function menuInstruction(state: TabaoState, own: string, tile: number | null, cell: Tile | undefined,
+  target: Station | undefined, held: Item | undefined): string | undefined {
   const onPlate = target?.type === 'plating';
   const item = target?.content;
   const recipes = state.level.allowedDishes;
@@ -46,13 +125,6 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   }
   if (target?.type === 'grill' && !held && target.content && !target.turned &&
     target.progress >= Math.ceil(target.total / 2) && target.progress < target.total) return 'Press ○ to turn';
-  if (target?.type === 'pot' && held?.ingredient === 'noodles' && held.kind === 'raw') {
-    if (!target.content) return 'Cook broth here first';
-    if (target.content.ingredient === 'laksa-broth' && target.content.kind !== 'burnt' && !target.content.contents?.length) {
-      return target.progress < target.total ? 'Wait for broth' : '✕ Add noodles';
-    }
-  }
-  if (!drinks && !rojakLevel) return;
   function findStation(type: Station['type'], accept: (content: Item | null) => boolean): Station | undefined {
     for (const key in state.stations) {
       const station = state.stations[Number(key)];
@@ -60,6 +132,20 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
     }
     return undefined;
   }
+  if (held?.ingredient === 'noodles' && held.kind === 'raw') {
+    const awaitingNoodles = (bowl: Item | null) => {
+      const broth = bowl?.contents?.[0];
+      return !!bowl && bowl.container === 'bowl' && bowl.kind !== 'dirty-plate' && bowl.contents?.length === 1 &&
+        !!broth && potAddition({ ...broth, place: bowl.place }, held);
+    };
+    if (onPlate && awaitingNoodles(item ?? null)) return '✕ Add noodles';
+    if (target?.type === 'pot' && item?.ingredient === 'laksa-broth' && item.kind !== 'burnt' && !item.contents?.length) {
+      return target.progress < target.total ? 'Wait for broth' : '✕ Add noodles';
+    }
+    if (findStation('plating', awaitingNoodles)) return 'Take noodles to broth bowl';
+    if (target?.type === 'pot' && !item) return 'Cook broth here first';
+  }
+  if (!drinks && !rojakLevel) return;
   function park(name: string, next: string) {
     if (cell?.kind === 'counter' && tile !== null && !state.inventory.counters[tile] && !state.inventory.reserved[tile]) return '✕ Park ' + name + ' here';
     return 'Park ' + name + '. ' + next;
@@ -72,7 +158,10 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   const ordered = (dish: string) => state.kitchens?.some(k => k.id === own && k.orders.some(o => o.dish === dish)) === true;
   if (held) {
     if (held.kind === 'dirty-plate' || held.kind === 'burnt') return;
-    if (drinks && cleanCup(held)) return stageContainer('cup');
+    if (drinks && cleanCup(held)) {
+      if (target?.type === 'dish-rack' && target.container === 'cup') return '✕ Return clean cup';
+      return stageContainer('cup');
+    }
     if (drinks && drink(held.ingredient)) {
       if (held.kind === 'raw') {
         if (target?.type === 'drinks' && !item) return '✕ Load ' + held.ingredient;
@@ -109,6 +198,7 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
     if (held.kind === 'chopped') {
       const canAdd = (p: Item) => fruitPlate(p) && !p.contents?.some(f => f.ingredient === held.ingredient);
       if (onPlate && item && canAdd(item)) return '✕ Add fruit to plate';
+      if (onPlate && item && held.ingredient === 'cucumber' && fitsRecipe(item, held)) return '✕ Add cucumber to plate';
       return findStation('plating', p => !!p && canAdd(p)) ? 'Take fruit to plate' : park('fruit', 'Get a plate');
     }
     return;
