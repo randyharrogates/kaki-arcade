@@ -47,7 +47,7 @@ function gauge(ctx,x,y,fraction) {
     if(fill>0){ctx.fillStyle='#33775d';ctx.beginPath();ctx.roundRect(left+3,top+3,fill,h-6,Math.min(3,fill/2));ctx.fill();}
     ctx.fillStyle='#f7e9c9';for(const n of [1,2,3])ctx.fillRect(left+3+(w-6)*n/4,top+3,1,3);
 }
-function marks(ctx,canvas,v,accepted,keyboard) {
+function marks(ctx,canvas,v,accepted) {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const point=projection(canvas,v.level);
     const stations=new Map(v.stations.map(s=>[s.tile,s]));
@@ -112,7 +112,7 @@ function marks(ctx,canvas,v,accepted,keyboard) {
         const cargo=carry?.ingredient??carry?.container??carry?.kind;
         chip(ctx,x,y,String(player.botSeat??player.seat)+(cargo?' · '+title(cargo):''),colourFor(v,index),'#211810',17);
         if(!player.bot && cook.actions){
-            const keys=keyboard?['Space','E']:['✕','○'];
+            const keys=['✕','○'];
             const prompts=[cook.actions.cross,cook.actions.circle].flatMap((verb,i)=>
                 verb && verb!=='nothing'?[keys[i]+' '+verb.replaceAll('-',' ')]:[]);
             if(prompts.length)chip(ctx,x,y-24,prompts.join(' · '),ink,paper,15);
@@ -143,7 +143,7 @@ export function stage(root,detail='full') {
         lastTick=v.tick;panel.dataset.tick=String(v.tick);
         panel.currentView=v;
         if(!acceptance)acceptance=createAcceptanceGrid(v.stations.length);
-        acceptance.update(v);draw(v);marks(ctx,labels,v,acceptance.accepted,options.keyboard);sound(v,options.sound,options.soundHistory);
+        acceptance.update(v);draw(v);marks(ctx,labels,v,acceptance.accepted);sound(v,options.sound,options.soundHistory);
         const k=v.kitchens[0];if(!k)return;
         const key=k.orders.map(o=>o.id+'-'+o.dish).join('/');
         if(signature!==key){
@@ -176,7 +176,7 @@ export function stage(root,detail='full') {
         const order=k.orders.reduce((best,o)=>!best||o.remaining<best.remaining?o:best,null);
         const r=order&&recipes.get(order.dish);
         const route=r?r.name+'   /   '+(r.id==='laksa'?'Cook broth at Soup → Add raw noodles when ready → Put laksa in a bowl at Plate → Serve':routes.get(r.id)):'Waiting for the next ticket';
-        foot.textContent=options.keyboard ? (route+(options.clue?'   ·   '+options.clue:'')).replaceAll('✕','Space').replaceAll('○','E') : route;
+        foot.textContent=route;
     }
     return {update,destroy(){draw.destroy();panel.remove();}};
 }

@@ -446,7 +446,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if(!stagePublished){stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale);}stagePublished=true;
     }
     if (motion.matches) {stage.position.set(stageTo,stageToY);stage.scale.set(stageToScale); }
-    if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
+    if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
     if (boundsReady && (viewportChanged || view.phase !== previous.phase || view.tutorial?.step !== previous.tutorial?.step || currentBounds !== options.contentBounds)) { currentBounds = options.contentBounds; currentBounds?.(measureContent); }
     const kitchenTexture = kitchenTextures.get(view.level.id);

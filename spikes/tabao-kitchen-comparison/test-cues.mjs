@@ -1,37 +1,31 @@
+import {phoneShift} from './phone-fixture.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 
-const evidence=new URL('../../uat/evidence/T-86-kitchen-comparison/recipe-cues/',import.meta.url);
+const evidence=new URL('../../uat/evidence/T-86-kitchen-comparison/phone-controls/',import.meta.url);
 await mkdir(evidence,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal']});
 try{
-    const page=await browser.newPage({viewport:{width:1920,height:1080}});
-    await page.goto(process.argv[2]+'/kitchen-comparison.html?shift=1');
-    await page.getByText('Start shift',{exact:true}).click();
+    const {page,button,steer}=await phoneShift(browser,process.argv[2]);
     const human=()=>document.querySelector('[data-full-stage]').currentView.cooks[0];
-    await page.keyboard.down('KeyS');
-    await page.waitForFunction(()=>document.querySelector('[data-full-stage]').currentView.cooks[0].y>=3.45);
-    await page.keyboard.up('KeyS');await page.keyboard.down('KeyA');
-    await page.waitForFunction(()=>{const v=document.querySelector('[data-full-stage]').currentView;return v.level.tiles[v.cooks[0].targetTile]?.ingredient==='pineapple';});
-    await page.keyboard.up('KeyA');await page.keyboard.press('Space');
+    await steer(0,1,()=>document.querySelector('[data-full-stage]').currentView.cooks[0].y>=3.45);
+    await steer(-1,0,()=>{const v=document.querySelector('[data-full-stage]').currentView;return v.level.tiles[v.cooks[0].targetTile]?.ingredient==='pineapple';});
+    await button('cross').tap();
     await page.waitForFunction(()=>document.querySelector('[data-full-stage]').currentView.items.some(i=>i.place.cook==='seat-1'&&i.ingredient==='pineapple'));
     await page.screenshot({path:new URL('destinations.jpg',evidence).pathname});
-    await page.keyboard.down('KeyW');
-    await page.waitForFunction(()=>document.querySelector('[data-full-stage]').currentView.cooks[0].y<=2.45);
-    await page.keyboard.up('KeyW');
+    await steer(0,-1,()=>document.querySelector('[data-full-stage]').currentView.cooks[0].y<=2.45);
+
     await page.evaluate(()=>{
         window.dashFrames=[];
         const record=()=>{const v=document.querySelector('[data-full-stage]').currentView;
             window.dashFrames.push(v);if(window.dashFrames.length<40)requestAnimationFrame(record);};
         requestAnimationFrame(record);
     });
-    await page.keyboard.down('KeyD');await page.waitForTimeout(95);await page.keyboard.press('KeyQ');
+    await button('square').tap();
     await page.waitForFunction(()=>!!document.querySelector('[data-full-stage]').currentView.cooks[0].dashReadyAt);
-    await page.keyboard.up('KeyD');
     const dash=await page.evaluate(human);assert.ok(dash.dashReadyAt>0);
     await page.waitForFunction(()=>window.dashFrames.length===40);
-    await page.getByRole('button',{name:'Pause'}).click();
     const strip=await page.evaluate(async(url)=>{
         const frames=window.dashFrames,first=frames.findIndex(v=>v.cooks[0].dashReadyAt);
         if(first<1)throw Error('Missing launch frame');
@@ -53,14 +47,14 @@ try{
     // Station-guide closeup using the real Full House view with a ready pot and an active laksa ticket.
     await page.evaluate(async(url)=>{
         const original=document.querySelector('[data-full-stage]'), v=original.currentView;
-        document.querySelector('.shift-curtain').hidden=true;
-        const root=original.parentNode;original.remove();
+
+        const root=document.body.appendChild(document.createElement('div'));root.style.cssText='position:fixed;inset:0;z-index:10000';
         const {stage}=await import(url);
         const pot=v.stations.find(s=>s.type==='pot'), broth={id:9999,kind:'cooked',ingredient:'laksa-broth',processes:['pot'],place:{kind:'counter',tile:pot.tile}};
         const k=v.kitchens[0],order={...k.orders[0],dish:'laksa'};
-        stage(root).update({...v,kitchens:[{...k,orders:[order]}],stations:v.stations.map(s=>s===pot?{...s,contents:broth,status:'done',progress:s.total}:s)},{keyboard:true});
+        stage(root).update({...v,kitchens:[{...k,orders:[order]}],stations:v.stations.map(s=>s===pot?{...s,contents:broth,status:'done',progress:s.total}:s)});
     },'/@fs'+new URL('./stage.js',import.meta.url).pathname);
-    await page.locator('.ticket-method').waitFor();
-    assert.match(await page.locator('.ticket-method').innerText(),/raw noodles/);
+    await page.locator('.ticket-method').last().waitFor();
+    assert.match(await page.locator('.ticket-method').last().innerText(),/raw noodles/);
     await page.screenshot({path:new URL('laksa.jpg',evidence).pathname});
 }finally{await browser.close();}

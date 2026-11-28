@@ -348,7 +348,7 @@ it('CTRL-009 PLAT-006 PLAT-021 TV keys keep the earliest phone leader and local-
   host.stop();
 });
 
-it('CTRL-009 Wok Kaki still starts with the TV seat alone', async () => {
+it('CTRL-009 Wok Kaki requires a phone when the TV seat is alone', async () => {
   let now = 1000; const start = vi.fn(() => Promise.resolve());
   const host = createHost({ clock: { now: () => now, schedule: () => 1, cancel() { /* fixture */ } },
     storage: { getItem: () => null, setItem() { /* fixture */ }, removeItem() { /* fixture */ } },
@@ -357,7 +357,8 @@ it('CTRL-009 Wok Kaki still starts with the TV seat alone', async () => {
   }, () => undefined);
   await host.start(); host.joinLocal(localPlayer());
   for (const action of ['open', 'select', 'start'] as const) { now += 1000; host.keyboard(action); }
-  expect(start).toHaveBeenCalledWith('tabao-rush', host.room, undefined, expect.objectContaining({ firstInRoom: true, assignTeam: expect.any(Function) as unknown }));
+  expect(start).not.toHaveBeenCalled();
+  expect(host.picker.error).toMatch(/phone/i);
   host.stop();
 });
 

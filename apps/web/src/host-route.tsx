@@ -82,6 +82,7 @@ function hasSavedRoom(): boolean {
   try { return window.sessionStorage.getItem(HOST_STORAGE_KEY) !== null; } catch { return false; }
 }
 export function HostLobby() {
+  const phonesOnly = document.documentElement.hasAttribute('data-phone-controllers');
   useEffect(() => { void preloadShellPictures().catch(() => undefined); }, []);
   const remote = useMemo(settingsRemote, []);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -190,6 +191,11 @@ export function HostLobby() {
   useEffect(() => {
     const { held, sample, key, clear, remember } = keyboard;
     const selectionKey = (event: KeyboardEvent): void => {
+      // Phone menu commands dispatch synthetic keys. Only physical host keys are excluded.
+      if ((phonesOnly || displays.get()?.gameId === 'tabao-rush') && event.isTrusted &&
+          !event.metaKey && !event.ctrlKey && !event.altKey && (event.key.length === 1 || event.key.startsWith('Arrow') || ['Enter','Escape'].includes(event.key))) {
+        event.preventDefault(); event.stopImmediatePropagation(); return;
+      }
       if (qrDialog.current?.open) {
         // The dialog owns Escape, Tab and button activation. Keep the live session mounted.
         event.stopImmediatePropagation();
@@ -208,8 +214,9 @@ export function HostLobby() {
     const disconnected = (event: GamepadEvent): void => { previous[event.gamepad.index]?.fill(false); if (padSlot.current === event.gamepad.index) padSlot.current = undefined; };
     document.addEventListener('visibilitychange', hidden);
     window.addEventListener('gamepaddisconnected', disconnected);
-    const keyboardTick = window.setInterval(() => { if (host.current?.room.players.some(isLocalSeat)) tickLocalInput('keyboard', padSlot.current, local, padSlot.current === undefined ? sample() : held, null); }, 1000 / 60);
-    const stopPolling = watchGamepads(window, navigator, pads => {
+    const keyboardTick = phonesOnly ? undefined : window.setInterval(() => { if (host.current?.room.players.some(isLocalSeat)) tickLocalInput('keyboard', padSlot.current, local, padSlot.current === undefined ? sample() : held, null); }, 1000 / 60);
+    const stopPolling = phonesOnly ? () => undefined : watchGamepads(window, navigator, pads => {
+      if (displays.get()?.gameId === 'tabao-rush') return;
       if (qrDialog.current?.open) {
         gamepadPoll(previous, pads, padSlot.current, host.current?.room.phase ?? 'lobby', actions);
         if (padSlot.current !== undefined) tickLocalInput('gamepad', padSlot.current, local, held, null);
@@ -228,7 +235,7 @@ export function HostLobby() {
       if (host.current?.room.players.some(isLocalSeat)) tickLocalInput('gamepad', padSlot.current, local, padSlot.current === undefined ? held : sample(), document.hidden || padSlot.current === undefined ? null : pads[padSlot.current] ?? null);
     }, setPadConnected);
     return () => { document.removeEventListener('visibilitychange', hidden); window.removeEventListener('gamepaddisconnected', disconnected); stopPolling(); window.clearInterval(keyboardTick); window.removeEventListener('keydown', selectionKey, true); window.removeEventListener('keydown', key); window.removeEventListener('keyup', key); window.removeEventListener('blur', clear); window.removeEventListener('focusin', remember); };
-  }, [keyboard, local]);
+  }, [keyboard, local, phonesOnly, displays]);
   const action = (element: HTMLButtonElement | null): void => { element?.focus(); };
   const settingsAvailable = canOpenSettings(view.pairing, room);
   const showPadHint = padConnected && !room.players.some(isLocalSeat);
@@ -251,7 +258,7 @@ export function HostLobby() {
   }, [showQr, keyboard]);
   useEffect(() => { if (lobbyVisible || !view.qrPayload || recovery) setQrOpen(false); }, [lobbyVisible, view.qrPayload, recovery]);
   const lobby = <main tabIndex={-1} inert={settingsOpen} class="screen lobby" aria-label="Host lobby">
-    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}{!showPadHint && <span ref={settingsHint} class="settings-hint" role="button" tabIndex={-1} aria-keyshortcuts="S" aria-disabled={!settingsAvailable} onClick={() => { if (settingsAvailable) remote.command('open'); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat && settingsAvailable) remote.command('open'); } }}>S: settings</span>}{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="player-count">{view.count}</span></header>
+    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound} phonesOnly={phonesOnly}>{phonesOnly ? <span>Use your phone to choose a game</span> : <>{room.players.length > 0 && <span>Enter: pick a game</span>}{!showPadHint && <span ref={settingsHint} class="settings-hint" role="button" tabIndex={-1} aria-keyshortcuts="S" aria-disabled={!settingsAvailable} onClick={() => { if (settingsAvailable) remote.command('open'); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat && settingsAvailable) remote.command('open'); } }}>S: settings</span>}{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</>}</SoundHint></p></div><span class="player-count">{view.count}</span></header>
     <section class="ka-panel join-panel" aria-label="Join the room">
       <Overlap identity={view.pairing + view.joinLink}>
         {view.qrPayload ? <div class="join-content">
@@ -269,7 +276,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <><MenuFocus/>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}{showQr && <dialog ref={qrDialog} class="room-recovery" aria-label="Reconnect players" onCancel={event => {
+  return <><MenuFocus/>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen phonesOnly={phonesOnly} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}{showQr && <dialog ref={qrDialog} class="room-recovery" aria-label="Reconnect players" onCancel={event => {
       event.preventDefault();
       if (!recovery) setQrOpen(false);
     }}>
@@ -305,11 +312,11 @@ export function SessionSurface({ displays, room, picker, lobby, teamSetup, start
     window.addEventListener('keydown', used, true);
     return () => { window.removeEventListener('keydown', used, true); };
   }, []);
-  const keyboard = finalHintKeyboard(keyboardLeader(room, localDevice), lastInput);
+  const keyboard = session?.gameId !== 'tabao-rush' && finalHintKeyboard(keyboardLeader(room, localDevice), lastInput);
   useEffect(() => {
     if (!session?.finalScreen) return;
     const key = (event: KeyboardEvent): void => { hostResultsKey(event, continued, back); };
     window.addEventListener('keydown', key); return () => { window.removeEventListener('keydown', key); };
   }, [session?.finalScreen, continued, back]);
-  return <div class="host-shell"><Overlap fade surface prepared={session?.preparedResults && !session.results ? { identity: 'results', content: <MemoResults active={false} prewarmed session={{ ...session, results: session.preparedResults }} room={room} back={back} again={again} keyboard={keyboard}/> } : undefined} identity={teamSetup?.screen === 'teams' ? 'teams' : hostScreen(session, picker.screen === 'lobby')}>{active => teamSetup?.screen === 'teams' ? <TeamSetup localDevice={localDevice} move={id => { command('teams-focus', id); }} setup={teamSetup} room={room} game={gameMetas.find(g => g.id === picker.focus)?.name ?? ''} start={() => { if (active) startTeams(); }}/> : session ? session.results && !session.finalScreen ? <MemoResults prewarmed={!!session.preparedResults} active={active} session={session} room={room} back={back} again={again} keyboard={keyboard}/> : Screen ? <><HostGameScreen localLeader={room.players.some(isLocalSeat)} starting={<GamePicker state={{ ...picker, screen: 'starting' }} room={room} localDevice={localDevice} setup={teamSetup}/>} Screen={Screen} {...(session.detail ? { detail: session.detail } : {})} view={session.view as never} width={size.width} height={size.height} ready={session.ready} sound={activeScreenSound(active, sound)} soundHistory={session.soundHistory} clockResync={session.clockResync}/>{session.finalScreen && <GameFinalHint theme={sessionRegistrations[session.gameId]?.finalHintTheme} keyboard={keyboard}/>}</> : <main class="screen room-status session-placeholder" aria-label="Game screen"><h1>This game’s screen is not built yet</h1><ol class="picker-players" aria-label="Players">{room.players.map(p => <li class="ka-panel" key={p.seat}><span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span>{p.name}</li>)}</ol></main> : picker.screen === 'lobby' ? lobby : <GamePicker state={picker} room={room} localDevice={localDevice} setup={teamSetup}/>}</Overlap></div>;
+  return <div class="host-shell"><Overlap fade surface prepared={session?.preparedResults && !session.results ? { identity: 'results', content: <MemoResults active={false} prewarmed session={{ ...session, results: session.preparedResults }} room={room} back={back} again={again} keyboard={keyboard}/> } : undefined} identity={teamSetup?.screen === 'teams' ? 'teams' : hostScreen(session, picker.screen === 'lobby')}>{active => teamSetup?.screen === 'teams' ? <TeamSetup localDevice={localDevice} move={id => { command('teams-focus', id); }} setup={teamSetup} room={room} game={gameMetas.find(g => g.id === picker.focus)?.name ?? ''} start={() => { if (active) startTeams(); }}/> : session ? session.results && !session.finalScreen ? <MemoResults prewarmed={!!session.preparedResults} active={active} session={session} room={room} back={back} again={again} keyboard={keyboard}/> : Screen ? <><HostGameScreen localLeader={session.gameId !== 'tabao-rush' && room.players.some(isLocalSeat)} starting={<GamePicker state={{ ...picker, screen: 'starting' }} room={room} localDevice={localDevice} setup={teamSetup}/>} Screen={Screen} {...(session.detail ? { detail: session.detail } : {})} view={session.view as never} width={size.width} height={size.height} ready={session.ready} sound={activeScreenSound(active, sound)} soundHistory={session.soundHistory} clockResync={session.clockResync}/>{session.finalScreen && <GameFinalHint theme={sessionRegistrations[session.gameId]?.finalHintTheme} keyboard={keyboard}/>}</> : <main class="screen room-status session-placeholder" aria-label="Game screen"><h1>This game’s screen is not built yet</h1><ol class="picker-players" aria-label="Players">{room.players.map(p => <li class="ka-panel" key={p.seat}><span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span>{p.name}</li>)}</ol></main> : picker.screen === 'lobby' ? lobby : <GamePicker state={picker} room={room} localDevice={localDevice} setup={teamSetup}/>}</Overlap></div>;
 }

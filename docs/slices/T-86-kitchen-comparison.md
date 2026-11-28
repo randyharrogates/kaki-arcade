@@ -2,7 +2,7 @@
 
 ## Close-out
 
-This local design experiment exercises TR-001 and TR-060 and measures aspects of PERF-001, PERF-010 and PERF-012. From the worktree, start `pnpm dev` with the host's LAN IP in `KAKI_HOST`. Open `/kitchen-comparison.html` on the host. Select **Replay handoff** to follow the same two inputs in the shipping sprite renderer and an original, instanced WebGL 2 kitchen. Select **Play from start** for two keyboard players. **Pair phones** opens the normal local lobby. Join with two controllers, start Wok the Fudge, and select Kopitiam first shift. The first human cook begins with the bowl in the comparison room.
+This local design experiment exercises TR-001 and TR-060 and measures aspects of PERF-001, PERF-010 and PERF-012. From the worktree, start `pnpm dev` with the host's LAN IP in `KAKI_HOST`. Open `/kitchen-comparison.html` on the host. Select **Replay handoff** to follow the same two inputs in the shipping sprite renderer and an original, instanced WebGL 2 kitchen. The comparison replays the scripted two-cook handoff. **Pair phones** opens the normal local lobby. Join with two controllers, start Wok the Fudge, and select Kopitiam first shift. The first human cook begins with the bowl in the comparison room.
 
 The initial comparison used a fixed orthographic camera looking down at 60 degrees. The worktops, cooks, hands and bowl have geometry and use the depth buffer. The live scene focuses on identifying the carrier and recognising a transfer. Its materials, animation and station detail are prototype quality. The current kitchen includes its normal tickets, HUD and effects. This experiment does not establish visual parity or the cost of a fully featured 3D round.
 
@@ -39,7 +39,7 @@ Randy to review the playable board before changing the approved rendering approa
 
 Randy selected the perspective stall and requested a playable stage with the original layout. The full-stage entry reads the authored Zi char full house level and runs its existing 210-second round, orders, recipes, scoring, bot actions, fires and moving trolley. The 3D TV renderer uses the selected cook heads and projects carry, workstation and hazard cues onto the same playing field.
 
-Open `/kitchen-comparison.html?shift=1` on the dev server for one keyboard player and seven helpers. Use WASD or arrows to move, Space to pick up or put down, hold E to work, Q to dash, R to throw and Escape to pause. The results screen offers replay. For phones, open `/kitchen-comparison.html?room=full` on the host and join the room from the QR code. Select Wok the Fudge, co-op, and Zi char full house.
+Open `/kitchen-comparison.html?room=full` on the host TV and scan its QR code with a phone on the same network. On the phone choose Wok the Fudge, co-op, and Zi char full house. The earlier shift link also opens pairing.
 
 The eight-controller run on Apple M3 and Chrome 158.0.8127.37 reached the regular room results. Its 12,549 browser frame intervals measured 16.7 ms p95 with zero over 50 ms. Across 104 touchscreen presses over WebRTC, touch-to-host-step entry measured 16.8 ms p95 and touch-to-controller pressed-style observation measured 16.0 ms p95. The eight controller pages shared the host computer. Physical phone input, TV display delay and wireless-network variation require a hardware session.
 
@@ -77,5 +77,15 @@ TR-033 destination brackets and seat numbers now use the same cached acceptance 
 The dash uses a launch lean, split stride, braking pose and a dust trail anchored at the previous published position. Reduced-motion mode omits these cosmetic movements. A real keyboard pickup and dash exercised the TV indications. The ready-broth screenshot uses a staged view. Tests covered both recipes through service, both toast assembly directions, and accepting-station visibility.
 
 [Station destinations](../../uat/evidence/T-86-kitchen-comparison/recipe-cues/destinations.jpg) · [Laksa ticket and pot](../../uat/evidence/T-86-kitchen-comparison/recipe-cues/laksa.jpg) · [Keyboard dash](../../uat/evidence/T-86-kitchen-comparison/recipe-cues/dash.png)
+
+Review: clean
+
+## Mobile controllers
+
+Randy selected phone-only play for this kitchen on 29 November. This revises the Wok Kaki local participation choice in D-230. Its arcade metadata uses the existing spectator role for a local seat. The prototype lobby accepts phone pairing, and the historical quick-shift URL opens that same lobby. The visual comparison still runs its automatic handoff. Earlier keyboard run measurements above describe the retired prototype.
+
+Verified a single emulated phone joining from the old shift URL, selecting Zi char full house, moving, picking up pineapple, chopping, collecting and throwing it. The phone dash test also pressed movement, dash and pause on the TV and checked the cook position, dash cooldown and pause panel. Mobile menu forwarding, the tutorial skip and face-button prompts were exercised in Chrome. The 600-frame art sample recorded 16.7 ms p95.
+
+[Mobile stage](../../uat/evidence/T-86-kitchen-comparison/phone-controls/stage.jpg) · [Phone-triggered dash](../../uat/evidence/T-86-kitchen-comparison/phone-controls/dash.png)
 
 Review: clean

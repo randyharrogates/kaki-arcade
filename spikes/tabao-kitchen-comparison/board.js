@@ -37,36 +37,18 @@ async function board() {
             throw Error(problems.join(', '));
         return seedHandoff(state);
     }
-    let state = seed(), view = tabaoRush.publicView(state), automatic = true, stage = 0;
+    let state = seed(), view = tabaoRush.publicView(state), stage = 0;
     const sprite = mode === 'mesh' ? null : ConsoleScreen.mount(document.querySelector('#sprite .stage'), options(view));
     await sprite?.ready;
-    let last = 0, debt = 0, frames = [], latencies = [], timing = false, sequence = 0;
-    const keys = new Set(), press = [null, null], cross = 1 << BUTTON.FACE_BOTTOM;
-    function reset(auto) {
+    let last = 0, debt = 0, frames = [], timing = false, sequence = 0;
+    const cross = 1 << BUTTON.FACE_BOTTOM;
+    function reset() {
         state = seed();
-        automatic = auto;
         stage = 0;
-        keys.clear();
-        press.fill(null);
         debt = 0;
-        status.value = auto ? 'Two cooks cross the aisle.' : 'You control both cooks.';
+        status.value = 'Two cooks cross the aisle.';
     }
-    document.querySelector('#replay').onclick = () => reset(true);
-    document.querySelector('#play').onclick = () => { reset(false); document.querySelector('main').focus(); };
-    const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Enter'];
-    addEventListener('keydown', e => {
-        if (!controls.includes(e.code) || e.target.closest('button,a'))
-            return;
-        e.preventDefault();
-        if (e.repeat)
-            return;
-        automatic = false;
-        keys.add(e.code);
-        if (e.code === 'Space' || e.code === 'Enter')
-            press[e.code === 'Space' ? 0 : 1] = e.timeStamp;
-    });
-    addEventListener('keyup', e => keys.delete(e.code));
-    addEventListener('blur', () => { keys.clear(); press.fill(null); });
+    document.querySelector('#replay').onclick = reset;
     // Drive the same stick and action bits as the phone. Ownership changes only in game.step.
     function route() {
         const a = state.cooks[0], b = state.cooks[1], axes = [[0, 0], [0, 0]];
@@ -119,24 +101,13 @@ async function board() {
         return { axes, action };
     }
     function tick() {
-        const auto = automatic ? route() : null;
-        const directions = [['KeyD', 'KeyA', 'KeyS', 'KeyW'], ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp']];
-        const inputs = new Map(players.map((p, i) => {
-            const [r, l, d, u] = directions[i], axes = auto?.axes[i] ?? [Number(keys.has(r)) - Number(keys.has(l)), Number(keys.has(d)) - Number(keys.has(u))];
-            const pressed = auto?.action === i || press[i] !== null ? cross : 0;
-            return [p.id, { axes: [...axes, 0, 0], held: pressed, pressed, released: 0, seq: sequence, age: 0 }];
+        const {axes,action}=route();
+        const inputs=new Map(players.map((player,i)=>{
+            const pressed=action===i?cross:0;
+            return [player.id,{axes:[...axes[i],0,0],held:pressed,pressed,released:0,seq:sequence,age:0}];
         }));
         sequence++;
-        const before = state;
-        state = tabaoRush.step(state, createTick({ frames: inputs }), 1 / 60);
-        if (timing)
-            for (let i = 0; i < press.length; i++)
-                if (press[i] !== null) {
-                    const id = players[i].id;
-                    if (state.inventory.held[id]?.id !== before.inventory.held[id]?.id)
-                        latencies.push(performance.now() - press[i]);
-                }
-        press.fill(null);
+        state=tabaoRush.step(state,createTick({frames:inputs}),1/60);
     }
     function render(time) {
         const elapsed = last ? time - last : 0;
@@ -153,13 +124,13 @@ async function board() {
         draw?.(view);
         requestAnimationFrame(render);
     }
-    window.kitchenTrial = { start() { frames = []; latencies = []; timing = true; }, stop() {
+    window.kitchenTrial = { start() { frames = []; timing = true; }, stop() {
             timing = false;
             const summary = v => ({ n: v.length, p50: nearestRank(v, .5), p95: nearestRank(v, .95), max: v.length ? Math.max(...v) : null });
-            return { frameMs: summary(frames), framesOver50: frames.filter(t => t > 50).length, inputToStepMs: summary(latencies) };
+            return { frameMs: summary(frames), framesOver50: frames.filter(t => t > 50).length };
         },
         state: () => ({ stage, x: state.cooks[0].x, target: state.cooks[0].targetTile, owner: state.inventory.held[players[1].id]?.id, tick: state.tick }) };
-    reset(true);
+    reset();
     requestAnimationFrame(render);
 }
 async function phoneRoom() {
@@ -183,6 +154,6 @@ async function phoneRoom() {
     document.body.className = 'ka-surface';
     await import('../../apps/web/src/main.tsx');
 }
-(params.get('room')==='full' ? import('./full-shift.js').then(m=>m.fullRoom())
-    : params.has('shift') ? import('./full-shift.js').then(m=>m.quickShift())
+(params.get('room')==='full' || params.has('shift') ? import('./full-shift.js').then(m=>m.fullRoom())
+
     : params.has('room') ? phoneRoom() : board()).catch(error => { document.body.append(String(error)); console.error(error); });

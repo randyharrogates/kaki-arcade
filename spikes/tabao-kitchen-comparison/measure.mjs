@@ -25,29 +25,14 @@ try {
         if (mode === 'both')
             await page.screenshot({ path: new URL('handoff.png', out).pathname });
         else {
-            // One motion workload per renderer, followed by local input sampling in the same run.
+            // One motion workload per renderer, measured over three automatic handoffs.
             await page.evaluate(() => window.kitchenTrial.start());
             for (let i = 0; i < 3; i++) {
                 await page.locator('#replay').click();
                 await page.waitForFunction(() => window.kitchenTrial.state().stage === 6);
             }
             const motion = await page.evaluate(() => window.kitchenTrial.stop());
-            await page.locator('#play').click();
-            await page.keyboard.down('KeyD');
-            await page.waitForFunction(() => window.kitchenTrial.state().x >= 8.45);
-            await page.keyboard.up('KeyD');
-            await page.keyboard.down('KeyW');
-            await page.waitForFunction(() => window.kitchenTrial.state().target === 8);
-            await page.keyboard.up('KeyW');
-            await page.evaluate(() => window.kitchenTrial.start());
-            for (let i = 0; i < 120; i++) {
-                await page.keyboard.press('Space');
-                await page.waitForTimeout(56 + (i % 7) * 3);
-            }
-            const readings = await page.evaluate(() => window.kitchenTrial.stop());
-            assert.equal(readings.inputToStepMs.n, 120);
-            results.runs.push({ mode, motionFrames: motion.frameMs, motionOver50: motion.framesOver50, ...readings });
-            console.log(mode, readings);
+            results.runs.push({mode,motionFrames:motion.frameMs,motionOver50:motion.framesOver50});
         }
         await page.close();
     }

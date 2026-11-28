@@ -1,24 +1,21 @@
+import {phoneShift} from './phone-fixture.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
-const output=new URL('../../uat/evidence/T-86-kitchen-comparison/cooking-art/',import.meta.url);
+const output=new URL('../../uat/evidence/T-86-kitchen-comparison/phone-controls/',import.meta.url);
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal']});
 try{
-    const page=await browser.newPage({viewport:{width:1920,height:1080}});
-    page.on('pageerror',e=>console.error(e.message));
-    await page.goto(process.argv[2]+'/kitchen-comparison.html?shift=1');
-    await page.getByRole('button',{name:'Start shift'}).click();
+    const {page,button}=await phoneShift(browser,process.argv[2]);
     await page.waitForFunction(()=>document.querySelectorAll('.ticket-dish').length>0 &&
         [...document.querySelectorAll('.shift-tickets img')].every(im=>im.complete && im.naturalWidth>0));
-    await page.keyboard.down('KeyD');await page.waitForTimeout(150);await page.keyboard.press('KeyQ');await page.keyboard.up('KeyD');
+    await button('square').tap();
     await page.waitForFunction(()=>document.querySelector('[data-full-stage]').currentView.cooks[0].dashReadyAt>0);
     await page.screenshot({path:new URL('stage.jpg',output).pathname});
     const frames=await page.evaluate(async()=>{let prev;const times=[];await new Promise(resolve=>{
         function frame(t){if(prev)times.push(t-prev);prev=t;if(times.length===600)resolve();else requestAnimationFrame(frame);}
         requestAnimationFrame(frame);
     });return times.sort((a,b)=>a-b);});
-    await page.getByRole('button',{name:'Pause'}).click();
     // Inspect both ends of each stroke at game scale, using representative working-station views.
     const examples=await page.evaluate(async(url)=>{
         const {kitchen}=await import(url);
