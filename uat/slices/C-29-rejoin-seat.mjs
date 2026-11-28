@@ -16,16 +16,25 @@ export default async function rejoinSeat(h) {
   await pickGame(h, second, 'rabakz');
   await tvAction(h, third, 'Start');
   await h.host.locator('.rz-question').waitFor();
+  const recovery = h.host.getByRole('dialog', { name: 'Reconnect players', exact: true });
+  const qrButton = h.host.getByRole('button', { name: 'Show join QR code', exact: true });
   const answerMap = await loadAnswerMap(h.host);
   const q = (await readRabakz(h.host)).question;
-  assert.ok(q && answerMap[q.id]);
-  await second.getByRole('button', { name: answerMap[q.id], exact: true }).click();
+  assert.ok(q);
+  const correct = answerMap[q.id]; assert.ok(correct);
+  await qrButton.click();
+  await recovery.getByRole('button', { name: 'Close QR code', exact: true }).waitFor();
+  await second.getByRole('button', { name: correct, exact: true }).click();
   await h.host.locator('.rz-frame[data-reveal="true"]').waitFor();
+  await h.host.keyboard.press('ArrowDown');
+  await h.host.keyboard.press('Escape');
+  await recovery.waitFor({ state: 'detached' });
+  assert.equal(await qrButton.evaluate(button => document.activeElement === button), true);
+  assert.equal(await h.host.locator('.host-pause:not([inert])').count(), 0);
   const earned = (await readRabakz(h.host)).players.find(player => player.name === 'Randy')?.score;
   assert.ok(earned && earned > 0);
   const profiles = pages.map(phone => phone.context());
   const identities = await Promise.all(pages.map(phone => phone.locator('.ka-controller-player').innerText()));
-  const recovery = h.host.getByRole('complementary', { name: 'Reconnect players' });
   await Promise.all([second.close(), third.close()]);
   await h.host.waitForTimeout(4500);
   assert.equal(await recovery.count(), 0);
@@ -44,7 +53,6 @@ export default async function rejoinSeat(h) {
   await Promise.all(returning.map(async (phone,i) => {
     await phone.locator('.ka-controller-player').waitFor({timeout:45000});
     assert.equal(await phone.locator('.ka-controller-player').innerText(), identities[i]);
-
   }));
   for (const [i, phone] of returning.entries()) await h.shot('same-seat-' + String(i + 1), phone);
   await recovery.waitFor({state:'detached'});

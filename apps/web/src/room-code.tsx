@@ -8,7 +8,7 @@ import { selectRoomCode, subscribeRoomCode } from './room-code-state';
 import type { sessionDisplayStore } from './session-display';
 import './room-code.css';
 import { fadeChip, discardUnsafeChip, chipClearsContent, reconcileChipPlacement, chipPlacementVisible, retainFallbackPlacement } from './room-code-fade';
-export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = false }: { displays: ReturnType<typeof sessionDisplayStore>; codeGroups: string[]; joinLink: string; playing: boolean; showJoin?: boolean }) {
+export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = false, openQr }: { displays: ReturnType<typeof sessionDisplayStore>; codeGroups: string[]; joinLink: string; playing: boolean; showJoin?: boolean; openQr?: (trigger: HTMLButtonElement) => void }) {
   const [display, setDisplay] = useState(() => selectRoomCode(displays.get()));
   const [fallback, setFallback] = useState(false);
   const [size, setSize] = useState(0);
@@ -107,16 +107,17 @@ export function RoomCode({ displays, codeGroups, joinLink, playing, showJoin = f
   }, [placement, display.waiting]);
   useEffect(() => subscribeRoomCode(displays, setDisplay), [displays]);
   useEffect(() => () => { stopFade.current?.(); }, []);
+  const qrButton = openQr && joinLink && <button class="room-code-open" aria-label="Show join QR code" title="Show join QR code" onClick={event => { openQr(event.currentTarget); }}/>;
   if (joining && joinLink && !placement?.compact) {
     // Before a pick measurement commits, never inherit the smaller play-chip width.
     const box={...(placement?.rect ?? joinCorner([]).rect),width:codePlacement().width};
-    return <div class="screen room-code-chip-layer"><aside ref={chip} data-fit={!display.hasScreen ? 'fallback' : placement ? fallback ? 'fallback' : 'fits' : undefined} data-corner={placement?.corner ?? (!display.hasScreen ? 'top-right' : undefined)} class="room-code-chip room-code-join ka-panel" aria-label="Join this room" style={{left:`${String(box.x)}px`,top:`${String(box.y)}px`,width:`${String(box.width)}px`,visibility:placement || !display.hasScreen ? undefined : 'hidden'}}><strong>{codeGroups.join(' ')}</strong><span>{new URL(joinLink).host}/play</span></aside></div>;
+    return <div class="screen room-code-chip-layer"><aside ref={chip} data-fit={!display.hasScreen ? 'fallback' : placement ? fallback ? 'fallback' : 'fits' : undefined} data-corner={placement?.corner ?? (!display.hasScreen ? 'top-right' : undefined)} class="room-code-chip room-code-join ka-panel" aria-label="Join this room" style={{left:`${String(box.x)}px`,top:`${String(box.y)}px`,width:`${String(box.width)}px`,visibility:placement || !display.hasScreen ? undefined : 'hidden'}}>{qrButton}<strong>{codeGroups.join(' ')}</strong><span>{new URL(joinLink).host}/play</span></aside></div>;
   }
   if (!playing || !display.hasScreen || !placement) return null;
   const box = { ...placement.rect, width: space[233]+space[55]+space[13], height: space[89] };
   return <div class="screen room-code-chip-layer" data-theme={display.gameId}>
     {!display.waiting && <aside ref={chip} data-compact={placement.compact ? 'true' : undefined} data-corner={placement.corner} data-fit={fallback ? 'fallback' : 'fits'} class="room-code-chip ka-panel" data-game={display.gameId} aria-label="Join this room" style={{ left: `${String(box.x)}px`, top: `${String(box.y)}px`, width: `${String(box.width)}px`, height: `${String(box.height)}px` }}>
-      <strong>{codeGroups.join(' ')}</strong>
+      {qrButton}<strong>{codeGroups.join(' ')}</strong>
     </aside>}
   </div>;
 }
