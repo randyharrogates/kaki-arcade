@@ -15,6 +15,14 @@ A moving crew clears Singapore flats, shops and event spaces. Each job begins wi
 | LL-007 | Original looping background music and action effects are mandatory. Cues cover grips, release/throw, collisions, delivery, time pressure and results. Honour the host’s music and effects settings, avoid doubled versus music, and pair important audio with a visible cue. |
 | LL-008 | Use the existing arcade room, shared selection, manual pause, reconnect and results flow. Preserve the current host performance and preload budgets. Measure a full eight-player co-op room and two busy versus panes on supported hardware before release. |
 
+## Choose a mover
+
+Each phone chooses one of eight Singapore neighbourhood animals in workwear. The TV shows the whole crew, including which player owns each mover. Each animal can belong to one player at a time, across both teams. Two simultaneous taps on one animal must resolve to a single owner. A returning player keeps their choice when they reclaim their seat.
+
+The roster includes a smooth-coated otter, oriental pied hornbill, Sunda pangolin, community cat, long-tailed macaque, wild boar, common myna and Asian water monitor. Give each an identifiable silhouette, work outfit and signature animation. Check the lineup from behind and with the torso obscured by a load at the four-versus-four camera size. Keep player and team identification legible independently of fur, feather or uniform colour.
+
+All eight use identical movement, reach, collision, grip strength and throw timing. Character animations can convey personality while idle or celebrating. An accepted grip, drop or direction change must interrupt a flourish immediately. Review the crew holding the same sofa to check hand contact, ground contact and release.
+
 ## Campaign
 
 | Job | Route and signature task | Optional challenge intent |
