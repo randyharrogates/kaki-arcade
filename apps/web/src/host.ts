@@ -52,6 +52,7 @@ export interface HostDependencies {
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
   session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit' | 'setup', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
   phonePress?: () => void;
+  menuCovered?: () => boolean;
   menuInput?: (key: string, leader: boolean) => void;
   consoleSettings?: (action: SettingsAction) => void;
   online?: { subscribe(callback: () => void): () => void };
@@ -177,6 +178,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     teamSetup = { ...teamSetup, revision: ++teamRevision }; sendTeams(); publish();
   }
   function teamInput(id: string, message: PhoneMessage): void {
+    if (deps.menuCovered?.()) return;
     if (!roomAdapter || !teamSetup || message.t !== 'action' || message.viewRev !== teamSetup.revision) return;
     const actor = roomAdapter.room.players.find(p => p.connectionId === id && p.disconnectedAt === null);
     const data = message.data;
@@ -268,6 +270,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     }
   }
   function sessionInput(id: string, message: PhoneMessage): void {
+    if (deps.menuCovered?.()) return;
     if (message.t !== 'action' || !roomAdapter) return;
     const data = message.data;
     if (!data || typeof data !== 'object' || Array.isArray(data)) return;
@@ -372,6 +375,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   let flushing = false;
   let trailing: unknown;
   function input(id: string, message: PhoneMessage): void {
+    if (deps.menuCovered?.()) return;
     if (stopped || !roomAdapter || message.t !== 'picker-input' || (pairing === 'closed-room' && roomAdapter.room.phase !== 'results')) return;
     const room = roomAdapter.room;
     // Validate now to prevent an unauthorised/stale packet replacing a deliberate press.

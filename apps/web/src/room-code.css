@@ -6,3 +6,5 @@
 .room-code-chip span { display: block; min-width: 0; }
 
 .room-code-join span { white-space: normal; overflow-wrap: anywhere; }
+
+.room-code-chip .room-code-open { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; cursor: pointer; pointer-events: auto; background: transparent; border: none; }
