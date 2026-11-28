@@ -1,4 +1,4 @@
-import { assemblyAction, checkRecipe, containerOf, RECIPES } from './recipes';
+import { assemblyAction, CAPACITY, checkRecipe, containerOf, potAddition, RECIPES } from './recipes';
 import { kitchenId } from './orders';
 import { ingredientName } from './ingredient-names';
 import { stationLabel } from './route';
@@ -57,6 +57,9 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
       if ('dish' in checkRecipe(item)) return '✕ Take finished dish';
       return;
     }
+    if (target.type === 'pot' && item.kind === 'cooked' && item.ingredient === 'laksa-broth') {
+      return item.contents?.length ? '✕ Take laksa' : 'Get noodles or ✕ take broth';
+    }
     if (target.progress === target.total) return '✕ Take ' + ingredientName(item.ingredient ?? 'food').toLowerCase();
     if (target.type === 'chop') return 'Hold ○ to chop';
     if (target.type === 'wok') return 'Hold ○ to stir faster';
@@ -87,11 +90,24 @@ export function recipeInstruction(state: TabaoState, id: string): string | undef
   }
   if (part) {
     const vessel = held.ingredient === 'laksa-broth' ? 'bowl' : 'plate';
-    if (target?.type === 'plating' && item?.container === vessel && item.kind !== 'dirty-plate' &&
-      !(item.contents?.length || item.cup) && accepts('plating', held)) return '✕ Add ' + name + ' to ' + vessel;
+    if (target?.type === 'plating' && item?.container === vessel && item.kind !== 'dirty-plate' && !item.cup && accepts('plating', held)) {
+      if (fitsRecipe(item, held)) {
+        return '✕ Add ' + name + ' to ' + vessel;
+      }
+    }
     return 'Take ' + name + ' to a ' + vessel;
   }
   return;
+}
+
+function fitsRecipe(vessel: Item, held: Item): boolean {
+  const container = containerOf(vessel);
+  if (!container || vessel.kind === 'dirty-plate' || vessel.cup) return false;
+  const contents = vessel.contents ?? [];
+  if (contents.length + 1 + (held.contents?.length ?? 0) > CAPACITY[container] ||
+    contents.some(f => f.ingredient === held.ingredient)) return false;
+  return RECIPES.some(r => r.container === container && r.ingredients.some(p => p.ingredient === held.ingredient) &&
+    contents.every(f => r.ingredients.some(p => p.ingredient === f.ingredient)));
 }
 
 const ingredientParts = new Map(RECIPES.flatMap(recipe => recipe.ingredients.map(p => [p.ingredient, p] as const)));
@@ -109,13 +125,6 @@ function menuInstruction(state: TabaoState, own: string, tile: number | null, ce
   }
   if (target?.type === 'grill' && !held && target.content && !target.turned &&
     target.progress >= Math.ceil(target.total / 2) && target.progress < target.total) return 'Press ○ to turn';
-  if (target?.type === 'pot' && held?.ingredient === 'noodles' && held.kind === 'raw') {
-    if (!target.content) return 'Cook broth here first';
-    if (target.content.ingredient === 'laksa-broth' && target.content.kind !== 'burnt' && !target.content.contents?.length) {
-      return target.progress < target.total ? 'Wait for broth' : '✕ Add noodles';
-    }
-  }
-  if (!drinks && !rojakLevel) return;
   function findStation(type: Station['type'], accept: (content: Item | null) => boolean): Station | undefined {
     for (const key in state.stations) {
       const station = state.stations[Number(key)];
@@ -123,6 +132,20 @@ function menuInstruction(state: TabaoState, own: string, tile: number | null, ce
     }
     return undefined;
   }
+  if (held?.ingredient === 'noodles' && held.kind === 'raw') {
+    const awaitingNoodles = (bowl: Item | null) => {
+      const broth = bowl?.contents?.[0];
+      return !!bowl && bowl.container === 'bowl' && bowl.kind !== 'dirty-plate' && bowl.contents?.length === 1 &&
+        !!broth && potAddition({ ...broth, place: bowl.place }, held);
+    };
+    if (onPlate && awaitingNoodles(item ?? null)) return '✕ Add noodles';
+    if (target?.type === 'pot' && item?.ingredient === 'laksa-broth' && item.kind !== 'burnt' && !item.contents?.length) {
+      return target.progress < target.total ? 'Wait for broth' : '✕ Add noodles';
+    }
+    if (findStation('plating', awaitingNoodles)) return 'Take noodles to broth bowl';
+    if (target?.type === 'pot' && !item) return 'Cook broth here first';
+  }
+  if (!drinks && !rojakLevel) return;
   function park(name: string, next: string) {
     if (cell?.kind === 'counter' && tile !== null && !state.inventory.counters[tile] && !state.inventory.reserved[tile]) return '✕ Park ' + name + ' here';
     return 'Park ' + name + '. ' + next;
@@ -175,6 +198,7 @@ function menuInstruction(state: TabaoState, own: string, tile: number | null, ce
     if (held.kind === 'chopped') {
       const canAdd = (p: Item) => fruitPlate(p) && !p.contents?.some(f => f.ingredient === held.ingredient);
       if (onPlate && item && canAdd(item)) return '✕ Add fruit to plate';
+      if (onPlate && item && held.ingredient === 'cucumber' && fitsRecipe(item, held)) return '✕ Add cucumber to plate';
       return findStation('plating', p => !!p && canAdd(p)) ? 'Take fruit to plate' : park('fruit', 'Get a plate');
     }
     return;

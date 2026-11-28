@@ -77,6 +77,43 @@ for (const level of LEVELS) for (const dish of level.allowedDishes) it(level.id 
   cook.make(dish);
   expect(cook.state.kitchens?.[0]?.completed).toBe(1);
 });
+it('guides each addition to chicken rice when rojak is also ordered', () => {
+  const level = LEVELS.find(l => l.allowedDishes.includes('rojak') && l.allowedDishes.includes('chicken-rice'));
+  if (!level) throw new Error('Missing shared cucumber stage');
+  const cook = new Cook(level, 'chicken-rice');
+  const kitchens = cook.state.kitchens;
+  if (!kitchens) throw new Error('Missing kitchens');
+  cook.state = { ...cook.state, kitchens: kitchens.map(k => ({ ...k, orders: [
+    ...k.orders, ...k.orders.map(o => ({ ...o, id: o.id + 1, dish: 'rojak' })),
+  ] })) };
+  cook.container('plate');
+  for (const [name, station] of [['rice', 'rice'], ['chicken', 'chop'], ['cucumber', 'chop']] as const) {
+    cook.prep(name, station);
+    cook.go(cook.P);
+    expect(recipeInstruction(cook.state, 'p0')).toBe('✕ Add ' + name + ' to plate');
+    cook.press();
+  }
+  expect(recipeInstruction(cook.state, 'p0')).toBe('✕ Take finished dish');
+});
+
+it('guides a cook adding noodles after the broth is already in a bowl', () => {
+  const level = LEVELS.find(l => l.allowedDishes.includes('laksa'));
+  if (!level) throw new Error('Missing laksa stage');
+  const cook = new Cook(level, 'laksa');
+  const instruction = () => recipeInstruction(cook.state, 'p0');
+  cook.container('bowl');
+  cook.prep('laksa-broth', 'pot');
+  expect(instruction()).toBe('Get noodles or ✕ take broth');
+  cook.press(); cook.add();
+  expect(instruction()).toBe('Add noodles to broth');
+  cook.go(cook.crate('noodles')); cook.press(); cook.go(cook.st('pot'));
+  expect(instruction()).toBe('Take noodles to broth bowl');
+  cook.go(cook.P);
+  expect(instruction()).toBe('✕ Add noodles');
+  cook.press();
+  expect(instruction()).toBe('✕ Take finished dish');
+});
+
 it('guides a level eight cook through washing and returning a used cup', () => {
   const level = LEVELS.find(l => l.ordinal === 8);
   if (!level) throw new Error('Missing full-house stage');
