@@ -65,12 +65,12 @@ function Guest({ player, place, setter, phase }: { player: Player; place: number
       <img src={chair.picture} alt=""/>
       <i style={{ backgroundColor: colourTokenVar(player.colour), maskImage: `url("${chair.cloth}")` }}/>
     </div>
-    <div class="tt-player" data-locked={player.locked || undefined} data-winner={player.awarded || undefined}
+    <div class="tt-player" data-locked={player.locked || undefined} data-winner={player.awarded > 0 || undefined}
       style={{ left: anchor.x, top: anchor.y }} data-long-name={player.name.length > 10 || undefined}>
       <div class="tt-name"><small style={{ backgroundColor: colourTokenVar(player.colour) }}>{player.seat}</small><b title={player.name}>{player.name}</b></div>
       <div key={publicAnswers && !setter ? 'public' : player.locked ? 'tile' : 'waiting'} class="tt-player-state"
         data-face={publicAnswers && !setter || undefined}>{label}</div>
-      {player.awarded && <b class="tt-point" aria-label="One point">+1</b>}
+      {player.awarded > 0 && <b class="tt-point">+{player.awarded}</b>}
     </div>
   </>;
 }
@@ -116,9 +116,9 @@ function phaseText(view: TerrainView, setter?: Player) {
 }
 
 function ruleText(phase: TerrainView['phase'], target: number) {
-  if (phase === 'clue') return `1–3 words per clue · Stay silent · Reach ${String(target)} in 60s or forfeit`;
-  if (phase === 'guess') return 'Stay silent · One guess each · Correct: +1 each · All miss: setter +1';
-  return 'Each correct guess earns 1 point · Setter scores if all miss';
+  if (phase === 'clue') return `1–3 words per clue · Stay silent · Reach ${String(target)} in 90s or forfeit · Below target: others +1 each`;
+  if (phase === 'guess') return 'Stay silent · One guess each · Correct +1 · Streak +0.5 · Setter +1 per miss';
+  return 'Correct +1 · Consecutive correct guess +1.5 total · Setter +1 per miss';
 }
 
 export function TerrainScreen({ view, width, height, sound, soundHistory, contentBounds }: Props) {
@@ -159,14 +159,14 @@ export function TerrainScreen({ view, width, height, sound, soundHistory, conten
   const winners = view.players.filter(p => p.awarded);
   let summary = view.phase === 'clue' ? `Target similarity · ${String(view.target)}` : '';
   if (view.phase === 'guess') summary = `${String(view.players.filter(p => p.locked && p.id !== view.setterId).length)} of ${String(Math.max(0,view.players.length-1))} guesses locked in`;
-  if (view.phase === 'forfeit') summary = 'No points awarded';
-  if (view.phase === 'reveal' && winners.length) summary = winners.map(p => p.name).join(' & ') + ' +1';
+  if (view.phase === 'forfeit') summary = 'Target missed · Guessing skipped';
+  if (view.phase === 'reveal' && winners.length) summary = winners.map(p => `${p.name} +${String(p.awarded)}`).join(' · ');
 
   return <section ref={board} class="tt-screen" data-theme="peek-poker" aria-label="Turing Terrain" style={{ width: `${String(width)}px`, height: `${String(height)}px` }}>
     <div class="tt-stage-space">
       <div class="tt-stage" style={{ backgroundImage: `url("${tableArt}")` }}>
         <header class="tt-brand"><h1>Turing Terrain</h1><p>Round {view.round} / {view.rounds} · Target {view.target}</p></header>
-        {timed && <Clock seconds={Math.ceil(view.ticksRemaining / 60)} total={view.phase === 'clue' ? 60 : 45}/>}
+        {timed && <Clock seconds={Math.ceil(view.ticksRemaining / 60)} total={view.phase === 'clue' ? 90 : 45}/>}
         {view.players.map(p => <Guest key={p.id} player={p} place={places.get(p.id) ?? p.seat-1} setter={p.id === view.setterId} phase={view.phase}/>)}
         <Microphone place={places.get(view.setterId)}/>
         <section class="tt-centre">

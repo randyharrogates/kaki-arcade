@@ -18,7 +18,7 @@ export interface TerrainView {
     score: number;
     locked: boolean;
     answer?: string;
-    awarded: boolean;
+    awarded: number;
   }[];
   clues: readonly { text: string; score: number | null; tick: number }[];
   secret?: string;

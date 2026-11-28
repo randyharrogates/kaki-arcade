@@ -4,7 +4,7 @@ import type { PlayerInfo, PlayerAction, Tick } from '@kaki/platform';
 import { hashState } from '@kaki/sim-core';
 import { createMatch, replayMatch } from '@kaki/platform/harness';
 import { createTuringTerrain } from './index';
-import { controlId, initTerrain, turn } from './rules';
+import { controlId, initTerrain, saveWordHistory, turn } from './rules';
 import type { TerrainState } from './rules';
 import bank from './secrets.json';
 
@@ -43,7 +43,27 @@ describe('Turing Terrain', () => {
     expect(state.turns).toHaveLength(80);
     expect(new Set(state.turns.map(t => t.word)).size).toBe(80);
     expect(state.turns.map(t => t.setter)).toEqual(Array.from({ length: 10 }, () => players.map(p => p.id)).flat());
-    expect(game.settings).toMatchObject({ fields: [{ default: 90 }, { default: 5 }] });
+    expect(game.settings).toMatchObject({ fields: [{ default: 90, options: Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map(value => ({ value })) }, { default: 5 }] });
+  });
+
+  it('shuffles by match seed and exhausts the vocabulary across saved matches', () => {
+    const settings = { target: 90, turns: 10 };
+    expect(bank.length).toBeGreaterThanOrEqual(580);
+    const first = initTerrain(10, players, settings);
+    expect(first.turns).toEqual(initTerrain(10, players, settings).turns);
+    expect(first.turns).not.toEqual(initTerrain(11, players, settings).turns);
+    expect(saveWordHistory(first)).toEqual([turn(first).word]);
+    let history: string[] = [];
+    const played: string[] = [];
+    while (played.length <= bank.length) {
+      const match = game.init(10, players, settings, { ...EMPTY_SETUP, saved: history });
+      const words = match.turns.map(t => t.word);
+      expect(new Set(words).size).toBe(words.length);
+      played.push(...words);
+      history = saveWordHistory({ ...match, round: words.length - 1 });
+    }
+    expect(new Set(played.slice(0, bank.length)).size).toBe(bank.length);
+    expect(history).toEqual(played.slice(bank.length));
   });
 
   it('shows the word only to the setter, rejects forbidden and repeated clues privately, accepts names', () => {
@@ -75,11 +95,17 @@ describe('Turing Terrain', () => {
 
   it('keeps a fresh setter clock until the matching round is delivered', () => {
     const waiting = { ...start(), setterReady: false };
-    const late = repeat(waiting, 3700);
+    const late = repeat(waiting, 5500);
     expect(late.phase).toBe('clue');
-    expect(late.remaining).toBe(3600);
-    expect(step(late, { gameData: { setterReady: -1 } }).remaining).toBe(3600);
-    expect(step(late, { gameData: { setterReady: 0 } }).remaining).toBe(3599);
+    expect(late.remaining).toBe(5400);
+    expect(step(late, { gameData: { setterReady: -1 } }).remaining).toBe(5400);
+    expect(step(late, { gameData: { setterReady: 0 } }).remaining).toBe(5399);
+  });
+
+  it.each(Array.from({ length: 20 }, (_, i) => (i + 1) * 5))('qualifies a clue at the selected target of %i', target => {
+    const pending = send(start(3, target), 'Ari', 'port');
+    expect(score(pending, target - 1).phase).toBe('clue');
+    expect(score(pending, target).phase).toBe('guess');
   });
 
   it('qualifies immediately but delays the displayed score for 30 ticks', () => {
@@ -114,7 +140,7 @@ describe('Turing Terrain', () => {
   });
 
   it('awards the setter for misses and blanks, while pre-qualification timeout gives nobody points', () => {
-    const forfeited = repeat(start(), 3600);
+    const forfeited = repeat(start(), 5400);
     expect(forfeited.phase).toBe('forfeit');
     expect(game.results(forfeited).players.every(p => p.score === 0)).toBe(true);
     const qualified = score(send(start(), 'Ari', 'port'), 90);
@@ -122,11 +148,48 @@ describe('Turing Terrain', () => {
     const reveal = repeat(missed, 2699 + 39);
     expect(reveal.phase).toBe('reveal');
     expect(game.publicView(reveal).players.find(p => p.id === 'Jo')?.answer).toBe('');
-    expect(game.results(reveal).players[0]).toMatchObject({ id: 'Ari', score: 1 });
+    expect(game.results(reveal).players[0]).toMatchObject({ id: 'Ari', score: 2 });
+  });
+
+  it('awards correct guessers and the setter together when some guesses miss', () => {
+    let state = score(send(start(4), 'Ari', 'port'), 90);
+    state = send(state, 'Mei', 'harbour');
+    state = send(state, 'Jo', 'pier');
+    state = send(state, 'Lin', 'dock');
+    const reveal = game.publicView(repeat(state, 39));
+    expect(reveal.players.map(p => [p.score, p.awarded])).toEqual([[2, 2], [1, 1], [0, 0], [0, 0]]);
+  });
+
+  it('gives every non-setter one point per scored low clue', () => {
+    let state = score(send(start(), 'Ari', 'port'), 89);
+    expect(state.players.map(p => p.score)).toEqual([0, 1, 1]);
+    state = send(state, 'Ari', 'port');
+    expect(state.pending).toBeNull();
+    state = score(send(state, 'Ari', 'dock'), null);
+    expect(state.players.map(p => p.score)).toEqual([0, 1, 1]);
+    state = score(send(state, 'Ari', 'bay'), 0);
+    state = score(send(state, 'Ari', 'marina'), 90);
+    expect(state.players.map(p => p.score)).toEqual([0, 2, 2]);
+  });
+
+  it('bonuses consecutive correct guesses across setter turns and resets on a blank', () => {
+    let state = start(2, 90, 5);
+    const awards = [];
+    for (let round = 0; round < 9; round++) {
+      const active = turn(state);
+      const guesser = active.setter === 'Ari' ? 'Mei' : 'Ari';
+      state = step(state, { gameData: { setterReady: state.round } });
+      state = score(send(state, active.setter, 'sample clue'), 90);
+      state = round === 6 ? step({ ...state, remaining: 1 }) : send(state, guesser, active.word);
+      state = repeat(state, 39);
+      if (guesser === 'Mei') awards.push(state.players[1]?.awarded);
+      state = repeat(state, 300);
+    }
+    expect(awards).toEqual([1, 1.5, 1.5, 0, 1]);
   });
 
   it('holds a timely final clue for its receipt and never revives an expired request', () => {
-    const pending = send(repeat(start(), 3599), 'Ari', 'Port');
+    const pending = send(repeat(start(), 5399), 'Ari', 'Port');
     expect(pending.remaining).toBe(0);
     expect(score(pending, 90).phase).toBe('guess');
     expect(score(pending, 89).phase).toBe('forfeit');

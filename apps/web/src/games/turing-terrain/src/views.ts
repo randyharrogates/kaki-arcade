@@ -18,7 +18,7 @@ export function publicView(state: TerrainState): TerrainView {
       text, tick, score: state.tick - tick >= scoreDelay || guessesVisible ? score : null,
     })),
     players: state.players.map(p => ({
-      ...p.info, score: p.score, awarded: p.awarded, locked: p.answer !== null,
+      ...p.info, score: p.score, awarded: Number(p.awarded), locked: p.answer !== null,
       ...(guessesVisible && p.info.id !== active.setter ? { answer: p.answer ?? '' } : {}),
     })),
   };
