@@ -110,7 +110,7 @@ export function liftMusicBeat(stage: number, beat: number): SoundCue {
   };
 }
 
-export type LiftCue = 'grip' | 'lift' | 'set-down' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'wet-wheel' | 'blocked';
+export type LiftCue = 'grip' | 'lift' | 'set-down' | 'scrape' | 'throw' | 'land' | 'bump' | 'delivery' | 'warning' | 'finish' | 'catch' | 'gate' | 'help' | 'fold' | 'unlock' | 'wheel' | 'step' | 'wet-step' | 'wet-wheel' | 'blocked';
 const resonance: Partial<Record<Kind,number>> = {
   box:.72, crate:.82, sofa:.58, bed:.76, chiller:1.6, washer:1.45, trolley:1.8, fan:1.3, piano:.9,
 };
@@ -155,6 +155,9 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
       case 'land':
         strike(0,112,48,0.24,0.38); strike(0.014,420,144,0.095,0.17,'triangle');
         strike(0.14,151,71,0.075,0.09); break;
+      case 'scrape':
+        strike(0,185,79,.115,.20,'sawtooth');
+        strike(.028,550,245,.13,.06,'triangle'); break;
       case 'bump':
         strike(0,190,65,0.13,0.29,'triangle');
         strike(0.014,940,320,0.062,0.13,'triangle'); break;
@@ -181,7 +184,7 @@ const eventCues: Partial<Record<LiftEventKind, LiftCue>> = {
   delivery:'delivery', transfer:'gate', blocked:'blocked', miss:'help', fold:'fold', unlock:'unlock', catch:'catch',
 };
 const priority: readonly LiftCue[] = [
-  'step','wheel','help','grip','set-down','lift','throw','land','bump','catch','blocked','gate','fold','delivery','unlock',
+  'step','wheel','help','grip','set-down','lift','throw','land','bump','scrape','catch','blocked','gate','fold','delivery','unlock',
 ];
 /** The public simulation clock owns the beat. Frozen or repeated views never retrigger audio. */
 export function playLiftAudio(previous: LiftView | null, next: LiftView, sound: Sound): void {
@@ -200,25 +203,33 @@ export function playLiftAudio(previous: LiftView | null, next: LiftView, sound: 
     const before = previous.arenas.find(a => a.team === arena.team);
     if (!before) continue;
     const effect = crewEffect(before,arena,previous.tick,next);
-    if (effect) sound.play(liftEffect(effect.cue,next.arenas.length===1 ? 0 : arena.team===0 ? -1 : 1,effect.material,effect.afterLower),'effects');
+    if (effect) {
+      const local=effect.contactPan??0;
+      const side=next.arenas.length===1 ? local : (arena.team===0 ? -1 : 1)+local*.35;
+      sound.play(liftEffect(effect.cue,side,effect.material,effect.afterLower),'effects');
+    }
   }
 }
 
-export function crewEffect(before: Arena, arena: Arena, previousTick: number, next: LiftView): {cue: LiftCue; material?: Kind; afterLower?: boolean} | undefined {
+export function crewEffect(before: Arena, arena: Arena, previousTick: number, next: LiftView): {cue: LiftCue; material?: Kind; afterLower?: boolean; contactPan?:number} | undefined {
   const cursor = eventsOf(before).at(-1)?.seq ?? 0;
-  let cue: LiftCue | undefined, material: Kind | undefined, afterLower=false;
+  let cue: LiftCue | undefined, material: Kind | undefined, contactPan:number|undefined, afterLower=false;
   for (const event of eventsOf(arena)) {
     if (event.seq<=cursor || next.tick-event.tick>12) continue;
     // Gravity produces an unowned landing. Held placement and support changes are gentler.
-    const candidate = event.kind==='land' && event.mover!==null ? 'set-down' : eventCues[event.kind];
+    if(event.kind==='impact' && event.snag===false) continue;
+    const candidate = event.kind==='impact' && event.snag ? 'scrape' : event.kind==='land' && event.mover!==null ? 'set-down' : eventCues[event.kind];
     if (!candidate || cue && priority.indexOf(candidate)<priority.indexOf(cue)) continue;
     if ((candidate==='help' || candidate==='bump') && arena.events.some(e=>e.seq<event.seq
       && e.kind===event.kind && e.mover===event.mover && e.item===event.item && event.tick-e.tick<24)) continue;
     cue=candidate;
+    // Stage metres follow the same left-to-right axis for both crews. Keep the local
+    // position inside each team's stereo field when there are two viewports.
+    contactPan=candidate==='scrape' ? Math.max(-1,Math.min(1,(event.x-10)/10)) : undefined;
     afterLower=event.kind==='delivery' && arena.events.some(e=>e.tick===event.tick && e.item===event.item && e.kind==='land' && e.mover!==null);
     material=event.item===null ? undefined : arena.items.find(i=>i.id===event.item)?.kind;
   }
-  if (cue) return {cue,...(material ? {material} : {}),...(afterLower ? {afterLower} : {})};
+  if (cue) return {cue,...(material ? {material} : {}),...(afterLower ? {afterLower} : {}),...(contactPan===undefined ? {} : {contactPan})};
 
   // Do not backfill motion sounds after a gap between renders.
   if (next.over || next.tick-previousTick>=8 || Math.floor(next.tick/18)===Math.floor(previousTick/18)) return;

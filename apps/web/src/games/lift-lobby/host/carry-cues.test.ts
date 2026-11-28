@@ -1,0 +1,97 @@
+import {it,expect} from 'vitest';
+import {advanceLift,initLift} from '../src/rules';
+import {gripPoint3D,signal} from '../src/feedback';
+import {makeMotion} from './motion';
+import {crewEffect} from './audio';
+import {dollyOffset,openEnd,returningSeatScale} from './carry-cues';
+import {earlyCatch,handoff} from '../../../../../../tools/lift-lobby/handoff';
+import {rehearsal} from '../../../../../../tools/lift-lobby/first-flat';
+
+function required<T>(v:T|undefined):T {if(v===undefined)throw Error('Missing fixture');return v;}
+const room=()=>initLift([{id:'a',name:'A',seat:1,colour:'seat-1'},{id:'b',name:'B',seat:2,colour:'seat-2'}],{stage:1},false,null);
+it('shows the available heavy handle, raises both bodies and preserves gloves through a handoff',()=>{
+  const arena=required(room().arenas[0]),sofa=required(arena.items.find(i=>i.kind==='sofa'));
+  const first=required(arena.movers[0]),next=required(arena.movers[1]);
+  first.x=sofa.x-sofa.w/2-.4;first.y=sofa.y;next.x=sofa.x+sofa.w/2+.4;next.y=sofa.y;
+  first.holding=sofa.id;sofa.holders=[first.id];
+  expect(openEnd(arena,sofa)).toBe(1);
+  const sample=makeMotion(false);
+  const waiting=sample(arena,first,15);
+  expect(waiting.arms.every(a=>!a.open)).toBe(true);
+  next.holding=sofa.id;sofa.holders.push(next.id);
+  signal(arena,16,'grip',next,next.id,sofa.id,1);signal(arena,16,'lift',sofa,next.id,sofa.id);
+  const taking=sample(arena,first,17),balanced=sample(arena,first,30);
+  expect(balanced.center.z-taking.center.z).toBeGreaterThan(.12);
+  expect(balanced.arms[0].tip).toEqual(taking.arms[0].tip);
+  sofa.holders=[first.id];next.holding=null;
+  const end=gripPoint3D(sofa,next);signal(arena,32,'release',end,next.id,sofa.id,end.end,undefined,end.z);
+  expect(sample(arena,next,33).arms.every(a=>a.open)).toBe(true);
+  expect(sample(arena,first,33).arms[0].tip).toEqual(balanced.arms[0].tip);
+});
+it('moves the solo dolly in from outside the load and then leaves it under the cargo',()=>{
+  const a=required(room().arenas[0]),item=required(a.items.find(i=>i.kind==='sofa'));
+  signal(a,10,'lift',item,'a',item.id);
+  expect(dollyOffset(a,item,10,false)).toBeGreaterThan(item.h);
+  expect(dollyOffset(a,item,16,false)).toBeCloseTo((item.h+.36)/2);
+  expect(dollyOffset(a,item,22,false)).toBe(0);
+  expect(dollyOffset(a,item,11,true)).toBe(0);
+});
+it('plays one scrape during a real sustained jamb snag, then clears on retreat',()=>{
+  const {snapshots}=rehearsal({advanceLift,initLift});
+  let scrapes=0,braced=0,cleared=false;
+  for(let i=1;i<snapshots.length;i++) {
+    const snap=required(snapshots[i]),prior=required(snapshots[i-1]);
+    const a=required(snap.state.arenas[0]),b=required(prior.state.arenas[0]);
+    const sofa=required(a.items.find(o=>o.kind==='sofa'));
+    if(crewEffect(b,a,prior.state.tick,snap.state)?.cue==='scrape')scrapes++;
+    if(sofa.snag && snap.label==='Brace at the jamb')braced++;
+    if(braced>0 && !sofa.snag && snap.label==='Back away')cleared=true;
+  }
+  expect(scrapes).toBe(1);expect(braced).toBe(10);expect(cleared).toBe(true);
+});
+it('reacts in the incoming direction on a catch, shows open hands on a miss, and preserves the rail on a glance',()=>{
+  const arena=required(room().arenas[0]),m=required(arena.movers[0]),carton=required(arena.items[0]);
+  m.x=carton.x-.65;m.y=carton.y;m.holding=carton.id;carton.holders=[m.id];
+  signal(arena,10,'catch',carton,m.id,carton.id,0,undefined,.62,undefined,{x:.16,y:0});
+  const sample=makeMotion(false);
+  const recoil=sample(arena,m,15);
+  expect(recoil.center.x-sample(arena,m,30).center.x).toBeGreaterThan(.12);
+  carton.holders=[];m.holding=null;carton.z=1.15;carton.vz=.13;
+  signal(arena,34,'miss',m,m.id);
+  const miss=sample(arena,m,41);
+  expect(miss.arms.every(a=>a.open&&a.tip.z>1)).toBe(true);
+  const sofa=required(arena.items.find(i=>i.kind==='sofa'));
+  m.x=sofa.x-sofa.w/2-.43;m.y=sofa.y;m.holding=sofa.id;sofa.holders=[m.id,'b'];
+  for(let t=60;t<92;t++) {
+    m.x-=.05;sofa.x-=.05;
+    const rig=sample(arena,m,t,1),grip=gripPoint3D(sofa,m);
+    expect(rig.arms[0].tip.x).toBeCloseTo(grip.x);
+    if(t===87)expect(Math.abs(rig.torsoTurn??0)).toBeGreaterThan(.7);
+  }
+});
+it('pulses only a reconnected seat and gives reduced motion a static acknowledgement',()=>{
+  expect(returningSeatScale(undefined,true,120,false)).toBe(1);
+  expect(returningSeatScale(100,true,115,false)).toBeGreaterThan(1.22);
+  expect(returningSeatScale(100,true,130,true)).toBe(1.18);
+  expect(returningSeatScale(100,false,115,false)).toBe(1);
+  expect(returningSeatScale(100,true,190,false)).toBe(1);
+});
+
+it('preserves the first carrier through a normal controller handoff to a newly joined third player',()=>{
+  const run=rehearsal({advanceLift,initLift});
+  const paired=required(run.snapshots.find(s=>s.label==='Back the sofa toward the jamb'));
+  const replacement=handoff(paired.state);
+  expect(replacement.every(s=>s.arenas[0]?.items.find(i=>i.kind==='sofa')?.holders.includes('p1'))).toBe(true);
+  const events=required(replacement.at(-1)?.arenas[0]).events;
+  expect(events.findLast(e=>e.kind==='release')?.mover).toBe('p2');
+  expect(events.findLast(e=>e.kind==='lift')?.mover).toBe('p3');
+});
+
+it('keeps a missed throw in the air when the receiver reaches early using real controls',()=>{
+  const {snapshots}=rehearsal({advanceLift,initLift});
+  const ready=required(snapshots.findLast(s=>s.label==='Face the catcher'));
+  const missed=earlyCatch(ready.state);
+  const a=required(missed.at(-1)?.arenas[0]);
+  expect(a.movers[1]?.holding).toBeNull();expect(a.items[0]?.z).toBeGreaterThan(.65);
+  expect(a.events.findLast(e=>e.kind==='miss')?.mover).toBe('p2');
+});
