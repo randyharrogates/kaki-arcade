@@ -10,6 +10,8 @@ Contact speed controls settling strength. A moving table tips toward its struck 
 
 The mesh validator checked 61 indexed meshes with 521,576 non-degenerate triangles and 3,935,258 aggregate gzip bytes. Targeted tests cover soft and hard contact, caster travel, independent finishes, the gate hinge, opening cue, the wedding lock and reverse-direction blocked transfers.
 
+Review: clean at `37a23b510`. The independent reviewer reopened both corrected boards and verified the baked latch attachment, contact-local tabletop response, lifted casters and reduced-motion wheel behavior. TypeScript project build, changed-file ESLint, design lint and targeted tests passed.
+
 ## Requests
 
 LL-17 supplies the presentation clock through the final 32 ticks after a cleared arena. LL-18 supplies the mover's hand pose beside the folding-counter latch. Confirm both on the integrated build, including a team that finishes first.
