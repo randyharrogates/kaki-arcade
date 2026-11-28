@@ -33,7 +33,10 @@ in vec4 surface;
 in vec3 n;
 in vec3 shadowCoord;
 out vec4 pixel;
+// Screen-door fade keeps furniture at its real dimensions throughout delivery.
+const int bayer[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
 void main() {
+  if(surface.a<0. && float(bayer[(int(gl_FragCoord.x)&3)+4*(int(gl_FragCoord.y)&3)])+.5>(1.+surface.a)*16.) discard;
   vec3 normal=normalize(n);
   float diffuse=max(0.,dot(normal,vec3(-.48,.36,.80)));
   float visibility=1.;
@@ -50,7 +53,7 @@ void main() {
   vec3 sky=mix(vec3(.32,.33,.36),vec3(.78,.83,.89),normal.z*.5+.5);
   vec3 irradiance=sky+vec3(.82,.74,.62)*diffuse*visibility;
   vec3 colour=surface.rgb*pow(irradiance,vec3(.4545));
-  pixel=vec4(mix(colour,surface.rgb,surface.a),1.);
+  pixel=vec4(mix(colour,surface.rgb,max(0.,surface.a)),1.);
 }`;
 const depthVertex = `#version 300 es
 ${attributes}
@@ -91,16 +94,29 @@ function depthTarget(gl:WebGL2RenderingContext,size:number) {
   return {framebuffer, texture};
 }
 
-export interface Instance { matrix:Matrix; colour:Vector; unlit:boolean }
-export type Queue = Map<string,Instance[]>;
+export type Queue = Map<string,{data:Float32Array; count:number}>;
+export function clearQueue(queue:Queue) {
+  for(const batch of queue.values()) batch.count=0;
+}
+export function add(queue:Queue,key:string,matrix:Matrix,colour:Vector=white,unlit=false,opacity=1) {
+  let batch=queue.get(key);
+  if(!batch) {batch={data:new Float32Array(80),count:0};queue.set(key,batch);}
+  const offset=batch.count*20;
+  if(offset+20>batch.data.length) {
+    const larger=new Float32Array(batch.data.length*2);
+    larger.set(batch.data);batch.data=larger;
+  }
+  batch.data.set(matrix,offset);batch.data.set(colour,offset+16);
+  batch.data[offset+19]=unlit ? 1 : opacity-1;
+  batch.count++;
+}
 export const white:Vector=[1,1,1];
 
 export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower:boolean) {
   const material=program(gl,vertex,fragment), depth=program(gl,depthVertex,depthFragment);
   const projection=gl.getUniformLocation(material,'projection');
   const size=lower?512:1024, staticShadow=depthTarget(gl,size), shadows=depthTarget(gl,size);
-  const resources=new Map<string,{vao:WebGLVertexArrayObject; vertices:WebGLBuffer;indices:WebGLBuffer;instances:WebGLBuffer;count:number}>();
-  let staging=new Float32Array(640);
+  const resources=new Map<string,{vao:WebGLVertexArrayObject; vertices:WebGLBuffer;indices:WebGLBuffer;instances:WebGLBuffer;count:number;capacity:number}>();
   for (const [name,data] of meshes) {
     const vao=gl.createVertexArray(),vertices=gl.createBuffer(),indices=gl.createBuffer(),instances=gl.createBuffer();
     gl.bindVertexArray(vao);
@@ -114,7 +130,7 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
     }
     for (let loc=0;loc<=7;loc++) gl.enableVertexAttribArray(loc);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,data.indices,gl.STATIC_DRAW);
-    resources.set(name,{vao,vertices,indices,instances,count:data.indices.length});
+    resources.set(name,{vao,vertices,indices,instances,count:data.indices.length,capacity:0});
   }
   const shadowProjection=gl.getUniformLocation(depth,'projection');
   gl.useProgram(material);
@@ -127,23 +143,23 @@ export function device(gl:WebGL2RenderingContext, meshes:Map<string,Mesh>, lower
     for (const [key,items] of queue) {
       const r=resources.get(key);
       if (!r) throw new Error('Missing Lift Lobby model '+key);
-      const length=items.length*20;
-      if (staging.length<length) staging=new Float32Array(length*2);
-      items.forEach((item,i)=>{
-        staging.set(item.matrix,i*20); staging.set(item.colour,i*20+16); staging[i*20+19]=Number(item.unlit);
-      });
+      if(!items.count) continue;
       gl.bindBuffer(gl.ARRAY_BUFFER,r.instances);
-      gl.bufferData(gl.ARRAY_BUFFER,staging.subarray(0,length),gl.DYNAMIC_DRAW);
+      if(r.capacity<items.data.byteLength) {
+        r.capacity=items.data.byteLength;
+        gl.bufferData(gl.ARRAY_BUFFER,r.capacity,gl.DYNAMIC_DRAW);
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,items.data,0,items.count*20);
     }
   }
   function draw(queue:Queue) {
     let triangles=0;
     for (const [key,items] of queue) {
       const r=resources.get(key);
-      if (!r || !items.length) continue;
+      if (!r || !items.count) continue;
       gl.bindVertexArray(r.vao);
-      gl.drawElementsInstanced(gl.TRIANGLES,r.count,gl.UNSIGNED_INT,0,items.length);
-      triangles+=r.count*items.length/3;
+      gl.drawElementsInstanced(gl.TRIANGLES,r.count,gl.UNSIGNED_INT,0,items.count);
+      triangles+=r.count*items.count/3;
     }
     return triangles;
   }

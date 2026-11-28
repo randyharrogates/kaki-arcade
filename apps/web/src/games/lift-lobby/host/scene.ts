@@ -7,10 +7,10 @@ import type { RoomArt } from './artwork';
 import { crewIndex } from './crew-motion';
 import { makeMotion, loadPose } from './motion';
 import type { Joint } from './motion';
-import { device, white } from './gpu';
+import { add, clearQueue, device, white } from './gpu';
 import type { Queue } from './gpu';
-import { basis, gameCamera, origin, pose, rod } from './transforms';
-import type { Matrix, Vector } from './transforms';
+import { gameCamera, makeTransforms, origin } from './transforms';
+import type { Vector } from './transforms';
 
 const colour=(hex:string):Vector=>[0,2,4].map(i=>parseInt(hex.slice(i+1,i+3),16)/255) as [number,number,number];
 const seat=PLAYER_COLOURS.map(p=>colour(p.colour));
@@ -18,11 +18,7 @@ const fur=['855134','282d32','946b46','ca7e43','86684e','795747','403c35','67784
 const jacket=['408d8d','d77741','9f6350','4c78a4','738355','527b72','bb9755','806d92'].map(s=>colour('#'+s));
 const blue:Vector=[.13,.29,.36], dark:Vector=[.10,.12,.14], gold:Vector=[.94,.70,.21], paper:Vector=[.98,.94,.83];
 const scaled=(v:Vector,s:number):Vector=>[v[0]*s,v[1]*s,v[2]*s];
-function add(q:Queue,key:string,matrix:Matrix,tint:Vector=white,unlit=false) {
-  let list=q.get(key);
-  if (!list) {list=[];q.set(key,list);}
-  list.push({matrix,colour:tint,unlit});
-}
+const {basis,pose,rod}=makeTransforms();
 const digits=['','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg'];
 const bars=[
   [0,.50,.27,.065],[.27,.25,.065,.22],[.27,-.25,.065,.22],[0,-.50,.27,.065],
@@ -63,11 +59,12 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   }
   canvas.addEventListener('webglcontextlost',lost);
   canvas.addEventListener('webglcontextrestored',restored);
+  const solid:Queue=new Map(),labels:Queue=new Map();
   function draw(arena:Arena,tick:number) {
     if(dead || !gl) return;
     latest=arena;latestTick=tick;
     if(gl.isContextLost() || (previous===arena && tick===lastTick)) return;
-    const solid:Queue=new Map(),labels:Queue=new Map();
+    clearQueue(solid);clearQueue(labels);
     const line=(a:Joint,b:Joint,r:number,c:Vector)=>{add(solid,'round',rod(a,b,r),c);};
     const events=eventsOf(arena);
     if(job.fold) {
@@ -79,9 +76,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       const {z,mode,opacity}=loadPose(arena,item,tick);
       if(opacity<=0) continue;
       const transform={...item,z};
-      // Final receipt confirmation shrinks the delivered cargo only after it comes to rest.
-      const scale=item.delivered ? Math.max(.02,opacity) : 1;
-      add(solid,'furniture-'+item.kind,pose(transform,item.angle,item.pitch,item.roll,scale,scale,scale));
+      add(solid,'furniture-'+item.kind,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
       if(mode==='dolly') {
         add(solid,'block',pose(at(0,0,-.07),item.angle,item.pitch,item.roll,item.w*.49,item.h*.54,.045),gold);

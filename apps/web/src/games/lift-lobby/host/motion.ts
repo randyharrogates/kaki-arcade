@@ -8,7 +8,7 @@ import type { Arena, Load, Mover, Point } from '../src/types';
 export interface Joint extends Point { z: number }
 export interface Limb { root: Joint; bend: Joint; tip: Joint; open: boolean }
 export interface Rig { center: Joint; angle: number; arms: [Limb,Limb]; legs: [Limb,Limb] }
-interface Gait { at: Point; angle: number; feet: [Point,Point]; start: Point; step: number; side: 0|1; tick:number; height:number; grip?: { id:number; lift:number; angle:number; reach:number } }
+interface Gait { at: Point; angle: number; feet: [Point,Point]; start: Point; step: number; side: 0|1; tick:number; height:number; grip?: { id:number; angle:number; reach:number } }
 export const clamp = (v:number) => Math.min(1,Math.max(0,v));
 const ease = (v:number) => { const t=clamp(v); return t*t*(3-2*t); };
 const mix = (a:number,b:number,t:number) => a+(b-a)*t;
@@ -89,13 +89,14 @@ export function makeMotion(reduced:boolean) {
     const bend=solo ? .13 : weight ? .08 : 0;
     const pickup=action && (action.kind==='grip' || action.kind==='catch') ? 1-ease((age-3)/10) : 0;
     const tossPrep=action?.kind==='throw' ? 1-ease(age/3) : 0;
-    const crouch=bend+brace*.14+pickup*.18+tossPrep*.10+(released ? .19*(1-ease((age-6)/8)) : 0);
+    const lowering=held?.lowering;
+    const lowerBend=lowering ? .19*ease((7-lowering.remaining)/6) : released ? .19*(1-ease((age-6)/8)) : 0;
+    const crouch=bend+brace*.14+pickup*.18+tossPrep*.10+lowerBend;
     const center=local(origin,angle,(active ? .04 : 0)+brace*.05,0,floor-crouch+liftFoot*.15);
     const savedGrip=target && g.grip?.id===target.id ? g.grip : undefined;
     const restHeight=target && FURNITURE[target.kind].heavy ? .52 : .31;
-    const liftHeight=held ? loadPose(arena,held,tick).z : (savedGrip?.lift??0)*(1-ease(age/7));
-    const targetZ=heldGrip?.z ?? (released ? action.z : undefined) ?? restHeight+liftHeight;
-    if (held && handle) g.grip={id:held.id,lift:liftHeight,angle:held.angle,reach:dist(handle,mover)};
+    const targetZ=heldGrip?.z ?? (released ? action.z : undefined) ?? (target?.z??floor)+restHeight;
+    if (held && handle) g.grip={id:held.id,angle:held.angle,reach:dist(handle,mover)};
     const gripAngle=(released ? savedGrip?.angle : undefined)??target?.angle??angle;
     const gait = g;
     const delivery=recent(arena,tick,e=>e.kind==='delivery' && dist(e,mover)<3.4);
@@ -120,8 +121,8 @@ export function makeMotion(reduced:boolean) {
         }
         let reach=1;
         if (released) reach=(1-ease((age-7)/7))*(1-ease((dist(handle,mover)-(savedGrip?.reach??.96))/.30));
-        else if (action?.kind==='grip') reach=ease((age+1)/4);
-        tip=blend(loose,contact,reach);open=released ? age>=7 : action?.kind==='grip' && age<3;
+        else if (!lowering && action?.kind==='grip') reach=ease((age+1)/4);
+        tip=blend(loose,contact,reach);open=released || (!lowering && action?.kind==='grip' && age<3);
       } else if (reaching) {
         const extent=Math.sin(clamp((age+1)/15)*Math.PI);
         tip=blend(loose,local(center,angle,.58,side*.21,center.z+.72),extent);

@@ -58,6 +58,30 @@ describe('world-space mover animation',()=>{
     expect(Math.abs(rig.arms[0].tip.z-rig.arms[1].tip.z)).toBeGreaterThan(.03);
     expect(rig.legs[1].tip.z).toBeCloseTo(.42);
   });
+  it('follows every real set-down pose and opens exactly when support contact is signalled',()=>{
+    const state=initLift([{id:'m',seat:1,name:'M',colour:'seat-1'}],{stage:1},false,null);
+    let current=state;
+    const crew=need(state.arenas[0]),m=need(crew.movers[0]),box=need(crew.items.find(i=>i.kind==='box'));
+    m.x=box.x-.62;m.y=box.y;m.holding=box.id;box.holders=[m.id];box.z=.54;
+    const sample=makeMotion(false);
+    let lastZ=box.z,descending=0,contact=false;
+    for(let step=0;step<9;step++) {
+      const command={held:0,pressed:step===0?1<<BUTTON.FACE_BOTTOM:0,released:0,axes:[0,0,0,0],age:0,seq:step};
+      current=advanceLift(current,createTick({frames:new Map([[m.id,command]])}));
+      const arena=need(current.arenas[0]),item=need(arena.items[box.id]),mover=need(arena.movers[0]);
+      const hands=sample(arena,mover,current.tick).arms;
+      if(item.lowering) {
+        expect(item.z).toBeLessThan(lastZ);lastZ=item.z;descending++;
+        expect(hands.every(arm=>!arm.open)).toBe(true);
+        expect((hands[0].tip.z+hands[1].tip.z)/2).toBeCloseTo(gripPoint3D(item,mover).z);
+      }
+      if(arena.events.some(e=>e.tick===current.tick && e.kind==='land')) {
+        expect(hands.every(arm=>arm.open)).toBe(true);
+        expect(item.z).toBeCloseTo(0);contact=true;break;
+      }
+    }
+    expect(descending).toBeGreaterThan(2);expect(contact).toBe(true);
+  });
   it('lowers the load to its contact shadow before the hands open and the receipt fades',()=>{
     const {arena,sofa,mover}=fixture(),sample=makeMotion(false);
     sofa.delivered=true;
@@ -65,7 +89,7 @@ describe('world-space mover animation',()=>{
     signal(arena,20,'release',gripPoint(sofa,mover),mover.id,sofa.id);
     signal(arena,20,'delivery',sofa,null,sofa.id);
     expect(loadPose(arena,sofa,20).z).toBe(sofa.z);
-    expect(sample(arena,mover,22).arms[0].open).toBe(false);
+    expect(sample(arena,mover,20).arms[0].open).toBe(true);
     expect(loadPose(arena,sofa,27)).toMatchObject({z:0,opacity:1});
     expect(sample(arena,mover,27).arms[0].open).toBe(true);
     expect(loadPose(arena,sofa,39).opacity).toBe(0);

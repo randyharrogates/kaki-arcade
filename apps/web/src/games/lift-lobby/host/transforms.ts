@@ -3,18 +3,24 @@ import type { Joint } from './motion';
 export type Matrix = Float32Array<ArrayBuffer>;
 export type Vector = readonly [number,number,number];
 export const origin:Joint = {x:0,y:0,z:0};
-export function basis(x:Vector,y:Vector,z:Vector,p:Joint):Matrix {
-  return new Float32Array([...x,0,...y,0,...z,0,p.x,p.y,p.z,1]);
-}
-export function pose(p:Joint,yaw=0,pitch=0,roll=0,sx=1,sy=1,sz=1):Matrix {
-  const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch),d=Math.cos(roll),e=Math.sin(roll);
-  return basis([sx*c*a,sx*s*a,-sx*b], [sy*(c*b*e-s*d),sy*(s*b*e+c*d),sy*a*e],
-    [sz*(c*b*d+s*e),sz*(s*b*d-c*e),sz*a*d],p);
-}
-export function rod(a:Joint,b:Joint,r:number):Matrix {
-  const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
-  return pose({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2},
-    Math.atan2(dy,dx),Math.atan2(Math.hypot(dx,dy),dz),0,r,r,Math.hypot(dx,dy,dz)/2+r*.35);
+/** Transforms are copied into an instance batch immediately after calculation. */
+export function makeTransforms() {
+  const scratch=new Float32Array(16);
+  function basis(x:Vector,y:Vector,z:Vector,p:Joint):Matrix {
+    scratch.set(x,0);scratch.set(y,4);scratch.set(z,8);
+    scratch[12]=p.x;scratch[13]=p.y;scratch[14]=p.z;scratch[15]=1;return scratch;
+  }
+  function pose(p:Joint,yaw=0,pitch=0,roll=0,sx=1,sy=1,sz=1):Matrix {
+    const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch),d=Math.cos(roll),e=Math.sin(roll);
+    return basis([sx*c*a,sx*s*a,-sx*b], [sy*(c*b*e-s*d),sy*(s*b*e+c*d),sy*a*e],
+      [sz*(c*b*d+s*e),sz*(s*b*d-c*e),sz*a*d],p);
+  }
+  function rod(a:Joint,b:Joint,r:number):Matrix {
+    const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
+    return pose({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:(a.z+b.z)/2},
+      Math.atan2(dy,dx),Math.atan2(Math.hypot(dx,dy),dz),0,r,r,Math.hypot(dx,dy,dz)/2+r*.35);
+  }
+  return {basis,pose,rod};
 }
 export function clipMatrix(right:Vector,up:Vector,eye:Vector,focus:Joint,halfW:number,halfH:number,depth:number):Matrix {
   const dot=(a:Vector) => a[0]*focus.x+a[1]*focus.y+a[2]*focus.z;

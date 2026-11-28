@@ -3,7 +3,7 @@ import type { Sound } from '@kaki/platform';
 import { expect, it, vi } from 'vitest';
 import { signal } from '../src/feedback';
 import { advanceLift, initLift } from '../src/rules';
-import { crewEffect, liftStageMusic, playLiftAudio } from './audio';
+import { crewEffect, liftEffect, liftStageMusic, playLiftAudio } from './audio';
 
 const sound = () => ({play:vi.fn<Sound['play']>(), getLevel:()=>70, setLevel:vi.fn()});
 const roster = [
@@ -120,4 +120,14 @@ it('releases a waiting sofa handle without a floor-contact sound',()=>{
   if(!before||!after) throw Error('Expected crew');
   expect(after.events.filter(e=>e.tick===released.tick).map(e=>e.kind)).toEqual(['release']);
   expect(crewEffect(before,after,held.tick,released)).toBeUndefined();
+});
+
+it.each(['set-down','delivery'] as const)('sounds the material contact on the authoritative %s tick',cue=>{
+  const node={connect:vi.fn(),disconnect:vi.fn()};
+  const param={value:0,setValueAtTime:vi.fn(),exponentialRampToValueAtTime:vi.fn(),setTargetAtTime:vi.fn()};
+  const ctx={currentTime:0,state:'running',destination:node,createDynamicsCompressor:()=>{throw Error('unused');},
+    createOscillator:()=>({...node,type:'sine',frequency:param,start:vi.fn(),stop:vi.fn(),addEventListener:vi.fn()}),
+    createGain:()=>({...node,gain:{...param,setValueAtTime:vi.fn()}})};
+  liftEffect(cue,0,'sofa',true)(ctx,12.25,node);
+  expect(param.setValueAtTime).toHaveBeenCalledWith(166*.58,12.25);
 });
