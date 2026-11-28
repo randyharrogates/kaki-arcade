@@ -177,7 +177,7 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
 }
 
 const eventCues: Partial<Record<LiftEventKind, LiftCue>> = {
-  grip:'grip', lift:'lift', release:'set-down', throw:'throw', land:'land', impact:'bump',
+  grip:'grip', lift:'lift', throw:'throw', land:'land', impact:'bump',
   delivery:'delivery', transfer:'gate', blocked:'blocked', miss:'help', fold:'fold', unlock:'unlock', catch:'catch',
 };
 const priority: readonly LiftCue[] = [

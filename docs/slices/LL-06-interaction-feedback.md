@@ -16,6 +16,8 @@ The preview board now includes the new event sounds, wet and dry motion and a fi
 
 The revised Lift Lobby test run passed 32 checks, including the overlap and timing regressions. The final focused collision and route run passed 16 checks. Full-workspace TypeScript, changed-file ESLint and design lint passed in the dependency-installed checkout.
 
+The final audio regression grips and releases a waiting sofa with a second mover present. Opening the hand alone stays quiet. The weighted placement remains tied to a mover-owned landing.
+
 ## Requests
 
 The integrator owns the full main batch check, independent review, sound-enabled TV playtest and capture of the new room and actor motion. Use a recent frame from each crew to consume its event sequence. Use the actual event tick to age effects across pauses and intermittent render frames.

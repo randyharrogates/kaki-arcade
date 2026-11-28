@@ -1,7 +1,8 @@
+import { BUTTON, createTick } from '@kaki/platform/kit';
 import type { Sound } from '@kaki/platform';
 import { expect, it, vi } from 'vitest';
 import { signal } from '../src/feedback';
-import { initLift } from '../src/rules';
+import { advanceLift, initLift } from '../src/rules';
 import { crewEffect, liftStageMusic, playLiftAudio } from './audio';
 
 const sound = () => ({play:vi.fn<Sound['play']>(), getLevel:()=>70, setLevel:vi.fn()});
@@ -95,4 +96,19 @@ it('distinguishes wet and dry footsteps and plays wheel accents only on the grou
   expect(crewEffect(before,a,17,step)).toBeUndefined();
   wheel.z=0;expect(crewEffect(before,a,17,step)?.cue).toBe('wet-wheel');
   wheel.x=4;expect(crewEffect(before,a,17,step)?.cue).toBe('wheel');
+});
+
+it('releases a waiting sofa handle without a floor-contact sound',()=>{
+  const view=initLift(roster,{stage:1},false,null), arena=view.arenas[0];
+  const sofa=arena?.items.find(i=>i.kind==='sofa'), mover=arena?.movers[0];
+  if(!arena||!sofa||!mover) throw Error('Expected sofa and mover');
+  mover.x=sofa.x-sofa.w/2-.35; mover.y=sofa.y;
+  const press=createTick({frames:new Map([[mover.id,{
+    pressed:1<<BUTTON.FACE_BOTTOM,held:0,released:0,axes:[0,0,0,0],age:0,seq:0,
+  }]])});
+  const held=advanceLift(view,press), released=advanceLift(held,press);
+  const before=held.arenas[0],after=released.arenas[0];
+  if(!before||!after) throw Error('Expected crew');
+  expect(after.events.filter(e=>e.tick===released.tick).map(e=>e.kind)).toEqual(['release']);
+  expect(crewEffect(before,after,held.tick,released)).toBeUndefined();
 });
