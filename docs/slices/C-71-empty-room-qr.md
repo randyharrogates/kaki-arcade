@@ -4,6 +4,8 @@
 
 PLAT-001 and PLAT-034. When every controller disconnects, the TV presents the same room QR and code over the current screen. The session remains mounted and a returning seat clears the recovery view. A terminal room exposes the existing new-room action on the TV. The ordinary lobby already displays the QR. Tests cover an empty roster, held seats, returning controllers, menu screens, a manually paused match and terminal pairing.
 
+Review: clean
+
 ## Requests
 
 Exercise simultaneous phone disconnects in the integrated playtest.

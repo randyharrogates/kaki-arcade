@@ -1,5 +1,5 @@
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
-import { tvAction, focusPauseControl, remoteControl } from '../../tools/uat/tv-select';
+import { tvAction, focusPauseControl } from '../../tools/uat/tv-select';
 // PLAT-030, PLAT-033 (console seam only), NN-1, NN-2; PLAT-007/009/023, CTRL-003.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -132,26 +132,20 @@ export default async function consoleE2e(h) {
         const failures = targets.filter(r => Number(r.width) < 55 || Number(r.height) < 55 || !r.inside);
         assert.deepEqual(targets.map(target => target.name).sort(), ['Back', 'Choose', 'Square, not used here', 'Triangle, not used here'], `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
         assert.ok(failures.length === 0, `D-355 remote targets retain the 55px touch floor and viewport clearance (${role}): ${JSON.stringify(failures)}`);
-        for (const name of ['Resume', 'Quit to picker']) {
+        for (const name of ['Resume', 'Back to game setup', 'Quit to picker']) {
           const button = h.host.getByRole('dialog', { name: 'Paused', exact: true }).getByRole('button', { name, exact: true });
           const r = await button.boundingBox(); assert.ok(r && r.width >= 89 && r.height >= 68);
         }
         if (role === 'non-leader') {
           await focusPauseControl(h, phone, 'Quit to picker');
-          // Negative checks get one real press and a full host-observation window, never retries.
-          await remoteControl(phone, 'Circle').click();
-          let polls = 0;
-          await h.until(async () => {
-            assert.equal(await h.host.getByRole('dialog', { name: 'Paused', exact: true }).count(), 1, 'Non-leader cannot quit');
-            assert.equal(await total(), frozenTotal, 'Denied quit retains the real game');
-            return ++polls >= 5;
-          }, { label: 'Follower quit stays refused', stepMs: 100, timeoutMs: 1800 });
+          assert.equal(await h.host.evaluate(() => document.activeElement?.textContent.trim()), 'Quit to picker');
+          assert.equal(await total(), frozenTotal, 'Navigating a paused menu keeps the game frozen');
         }
         await h.shot(`paused-${role}-${String(width)}-${String(height)}`, phone);
         await phone.setViewportSize({ width: 844, height: 390 });
       }
     }
-    await Promise.all([h.frameStrip('phone-resume'), tvAction(h, leader, 'Resume')]);
+    await Promise.all([h.frameStrip('phone-resume'), tvAction(h, last, 'Resume')]);
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });
     await h.host.waitForFunction(value => document.querySelector('[data-console-step]')?.textContent !== value, frozen);
     await shots('05-phone-resumed');
@@ -159,8 +153,8 @@ export default async function consoleE2e(h) {
   await h.step('Phone pause and keyboard resume', async () => {
     await tvAction(h, last, 'Menu');
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
-    // D-355: disabled phone command lists are replaced by a remote. Quit retains leader-only authority on TV.
-    assert.equal(await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).getAttribute('data-leader-only'), 'true');
+    // Any active seat can select either exit on the shared pause menu.
+    assert.equal(await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).isEnabled(), true);
     await shots('06-phone-paused');
     await Promise.all([h.frameStrip('keyboard-resume'), h.host.keyboard.press('Enter')]);
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });

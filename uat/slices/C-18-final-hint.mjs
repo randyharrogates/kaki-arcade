@@ -127,7 +127,7 @@ export default async function finalHint(h) {
       for (const keyboard of [false, true]) {
         if (keyboard) await h.host.keyboard.press('Shift');
         // D-352: current GameFinalHint copy, shared by all games.
-        await h.host.getByText(keyboard ? 'Enter: Continue' : '○ Leader continues', { exact: true }).waitFor();
+        await h.host.getByText(keyboard ? 'Enter: Continue' : '○ Continue', { exact: true }).waitFor();
         for (const width of (count < 8 || scoring ? [1920] : [1920, 1280, 3840])) {
           await h.step(`${match}: ${String(width)} ${keyboard ? 'keyboard' : 'phone'} band clearance`, async () => {
             await resizeViewport(h.host, { width, height: width * 1080 / 1920 });

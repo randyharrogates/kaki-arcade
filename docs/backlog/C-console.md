@@ -276,3 +276,7 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-108 | Wok Kaki order cards re-rasterised on every patience change (PERF-001 frame time) | PERF-001 | — | — | merged (frames >20 ms 47 → 2) |
 | C-109 | Wok Kaki round end: one 52–64 ms TV frame as the round finishes (PERF-001 no frame over 50 ms) | PERF-001 | C-108 | — | merged (round-end frame 52–64 → 47 ms) |
 | C-110 | Wok Kaki round end: results layer prepared in the last 3 s and promoted in place, game screen disposed after the results paint (PERF-001 no frame over 50 ms) | PERF-001 | C-109 | — | merged (max frame 33 ms through teardown; two reviews, five slices) |
+
+### Shared control and seat recovery · 2026-11-28
+
+[Seat recovery](../slices/C-88-seat-recovery.md), [manual pause](../slices/C-91-manual-pause.md), [unattended QR](../slices/C-71-empty-room-qr.md) and [shared selection](../slices/C-118-shared-selection.md) implement D-570.

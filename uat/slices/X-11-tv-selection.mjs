@@ -422,18 +422,11 @@ export default async function tvSelection(h) {
     await leader().locator('.phone-game-page[data-lobby-home="true"] [data-part="console-menu-choose"] button').click();
     await until(() => visible(picker()), 'picker mounted');
     const before = await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
-    // A follower has no remote at all. A real press on the same screen position must be inert.
-    await check('X-11-tv-selection post-condition 220', async () => { assert.equal(await follower().locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-layout-part').count(), 5); assert.equal(await follower().locator('.ka-stick[aria-disabled="true"], button[aria-disabled="true"]').count(), 5); });
-    const box = await control(leader(), 'Right').boundingBox(); assert.ok(box);
-    await follower().mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await h.until(() => false, { label: 'negative observation window', timeoutMs: 500 }).catch(/** @param {unknown} error */ error => {
-      if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
-    });
-    await check('X-11-tv-selection post-condition 226', async () => { assert.equal(await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game'), before); });
-    await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'leader moves highlight', { expect: 'move', delta: 1 });
+    await press(follower(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'second player moves highlight', { expect: 'move', delta: 1 });
+    await press(leader(), 'Left', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') === before, 'first player moves the same highlight', { expect: 'move', delta: -1 });
     await h.shot('01-picker-leader-moved-highlight-tv-1920');
     await matrix(leader(), '01-picker-leader', [landscape, portrait], 'remote');
-    await matrix(follower(), '01-picker-non-leader-inert', [landscape], 'remote');
+    await matrix(follower(), '01-picker-second-controller', [landscape], 'remote');
     await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects highlighted game', { expect: 'group' });
     await h.shot('01-picker-circle-selected-tv-1920');
   }, 180000);
@@ -589,7 +582,7 @@ export default async function tvSelection(h) {
     await h.shot('04b-keyboard-leader-team-hints-presentation-fixture-tv-1920');
   });
 
-  await step('05 PLAT-023 non-leader pauses question; all eight remotes drive TV; leader-only Quit', async () => {
+  await step('05 PLAT-023 non-leader pauses question; all eight remotes drive TV and a guest can quit', async () => {
     await ensureMatch();
     await tvAction(h, follower(), 'Menu');
     const panel = h.host.locator('.host-pause:not([inert])');
@@ -609,13 +602,8 @@ export default async function tvSelection(h) {
       await press(follower(), 'Down', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'focus Quit on TV', { expect: 'move', delta: 1 });
     }
     await check('X-11-tv-selection post-condition 405', async () => { assert.equal(await h.host.evaluate(() => document.activeElement?.textContent.trim()), 'Quit to picker'); });
-    await control(follower(), 'Circle').click();
-    await h.until(() => false, { label: 'Quit refusal observation', timeoutMs: 500 }).catch(/** @param {unknown} error */ error => {
-      if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
-    });
-    assert.ok(await visible(panel), 'non-leader cannot Quit');
-    await h.shot('05-non-leader-circle-cannot-quit-tv-1920');
-    await press(leader(), 'Circle', () => visible(picker()), 'leader Circle quits to picker', { expect: 'group' });
+    await press(follower(), 'Circle', () => visible(picker()), 'second player quits to picker', { expect: 'group' });
+    await h.shot('05-second-player-quit-to-picker');
     matchReady = false;
   }, 240000);
 
@@ -626,33 +614,34 @@ export default async function tvSelection(h) {
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now() + 100));
   }
   const scoreboard = () => h.host.locator('.rz-block:not([inert]) .rz-results:not([data-final="true"])');
-  await step('06 RZ-032 scoreboard leader Choose=Continue; follower Place/Team score/Your points', async () => {
+  await step('06 RZ-032 shared scoreboard Continue and personal Place, Team score and Your points', async () => {
     await ensureMatch(); await pauseClock();
     await until(() => visible(scoreboard()), 'first five-question scoreboard', 240000);
     await until(() => visible(control(leader(), 'Circle')), 'scoreboard leader remote');
-    await check('X-11-tv-selection post-condition 427', async () => { assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0); });
-    // D-375: followers retain their personal scoreboard view.
-    for (const label of ['Place', 'Team score', 'Your points']) {
-      const stat = follower().getByText(new RegExp(`^${label}\\b`));
-      await until(() => visible(stat), `scoreboard follower ${label}`);
-      const text = await stat.innerText();
-      const value = text.trim() === label ? await stat.locator('..').innerText() : text;
-      await check('X-11-tv-selection post-condition 434', () => { assert.match(value, label === 'Place' ? /^Place\s*=?\d+(?:st|nd|rd|th)?$/ : new RegExp(`^${label}\\s+-?\\d+$`), `scoreboard follower ${label} value: ${value}`); });
+    await check('X-11-tv-selection post-condition 427', async () => { assert.equal(await follower().locator('[data-part="console-menu-choose"]:visible').count(), 1); });
+    for (const phone of [leader(), follower()]) {
+      const summary = phone.locator('.phone-results-summary .phone-menu-stats');
+      for (const label of ['Place', 'Team score', 'Your points']) {
+        const stat = summary.getByText(label, {exact:true}).locator('..').locator(':scope > span').last();
+        await until(() => visible(stat), `scoreboard ${label}`);
+        await check('X-11 scoreboard personal stat', async () => {
+          assert.match(await stat.innerText(), label === 'Place' ? /^=?\d+(?:st|nd|rd|th)$/ : /^-?\d+$/);
+        });
+      }
     }
-    await check('X-11-tv-selection post-condition 436', async () => { assert.match(await scoreboard().innerText(), /○ Leader continues/); });
+    await check('X-11-tv-selection post-condition 436', async () => { assert.match(await scoreboard().innerText(), /○ Continue/); });
     assert.ok(await visible(leader().locator('.phone-menu-actions .phone-session-button')));
-    assert.ok(await visible(follower().locator('.ka-controller-header > .phone-session-button')));
+    assert.ok(await visible(follower().locator('.phone-menu-actions .phone-session-button')));
     await h.shot('06-rabakz-scoreboard-tv-1920');
     // Phone-only evidence waits must not consume the scoreboard's 20 s TV budget.
     // Use the phone as the wait clock, leaving the paused TV untouched.
     for (const [index, phone] of [leader(), follower()].entries()) {
-      const name = `06-scoreboard-${index === 0 ? 'leader-choose-continues-menu-beside-leave' : 'non-leader-watch-tv-menu-chip'}`;
+      const name = `06-scoreboard-seat-${String(index+1)}-continue-and-stats`;
       for (const size of [landscape, portrait]) {
         await resizePhone(phone, size);
         await waitFor(phone, async () => await phone.evaluate(height => Math.abs((document.querySelector('.phone-game-page, .phone-page')?.getBoundingClientRect().height ?? 0) - height) < 2, size.height), { page: phone, label: `${name}: rotation layout`, timeoutMs: 15000 });
         if (size === portrait) {
-          // D-355: this follower layout is not a selection remote. The hidden
-          // engine has no measurable private panel; assert the rotate-only UI.
+          // The scoreboard controls require landscape on every phone.
           assert.equal(await visible(phone.locator('.ka-controller-portrait')), true);
           assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0);
           await h.shot(`${name}-${String(size.width)}x${String(size.height)}`, phone);
@@ -666,7 +655,7 @@ export default async function tvSelection(h) {
       // Retain the engine fit assertion after restoring its visible viewport.
       await waitFor(phone, async () => await phone.locator('.ka-layout-engine[data-fits="false"]').count() === 0, { page: phone, label: `${name}: restored controller fit`, timeoutMs: 15000 });
     }
-    await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'leader Circle continues scoreboard', { expect: 'group' });
+    await press(follower(), 'Circle', () => visible(h.host.locator('.rz-question')), 'second phone continues scoreboard', { expect: 'group' });
     await h.shot('06-circle-continued-next-question-tv-1920');
   }, 300000);
 
@@ -686,7 +675,7 @@ export default async function tvSelection(h) {
         await resizePhone(phone, size);
         await until(() => visible(phone.locator('.phone-menu-stats')), 'Results stats after rotation');
         await check(`D-436 platform Results ${String(index)} status`, async () => {
-          assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), [index === 0 ? '○ Play again · ✕ Game picker' : 'WWWWWWWWWWWW chooses']);
+          assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Play again · ✕ Game picker']);
         });
         await check(`D-436 platform Results ${String(index)} stats`, async () => {
           assert.match((await phone.locator('.phone-menu-stats').innerText()).trim(), /^Place =?\d+(?:st|nd|rd|th) · Score \d+$/u);

@@ -10,6 +10,8 @@ During a match the host holds the seat. On return to Results or the lobby it giv
 
 Focused checks cover eight simultaneous signalling replacements, a lost acknowledgement, a three-player reverse-order return after four minutes away, closed-tab storage, a stale writer and explicit admission after expiry. All 394 targeted tests passed, including the production signalling reducer and simulated WebRTC match coverage. TypeScript, ESLint and design lint passed.
 
+Review: clean
+
 ## Requests
 
 Include browser-close and simultaneous return in the integrated room playtest.

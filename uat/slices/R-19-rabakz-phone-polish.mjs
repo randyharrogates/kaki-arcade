@@ -19,8 +19,7 @@ export default async function phonePolish(h) {
     await leader.locator('[data-part="console-menu-stick"]').waitFor();
     await leader.getByRole('button',{name:'Choose',exact:true}).waitFor();
     await leader.getByRole('button',{name:'Back',exact:true}).waitFor();
-    // D-377: Watch the TV belongs to the scoreboard; the Results leader
-    // has its remote, Leave and personal stats (C-68 places stats below the bar).
+    // Both scoring screens show a shared remote and each phone’s own stats.
     const results = await leader.locator('.phone-game-page[data-results="true"]').count() > 0;
     if (results) {
       await leader.getByRole('button',{name:'Leave',exact:true}).waitFor();
@@ -35,22 +34,20 @@ export default async function phonePolish(h) {
         await check('R-19-rabakz-phone-polish post-condition 34', () => { assert.equal(status, '○ Continue', `App fault: Results leader status must describe Continue, got ${JSON.stringify(status)}`); });
       });
     } else {
-      await check('D-377 scoreboard leader status', async () => { assert.deepEqual(await leader.locator('.phone-menu-status').allTextContents(), ['Watch the TV']); });
-      // D-375/R-21: non-leaders keep their Place and Score on the scoreboard; only the leader gets the remote.
-      for (const follower of phones.slice(1)) {
-        await check('D-375 scoreboard follower stats', async () => {
-        const place = follower.getByText(/^Place\b/);
-        await place.waitFor();
-        const text = await place.innerText();
-        await check('R-19-rabakz-phone-polish post-condition 43', async () => { assert.match(text.trim() === 'Place' ? await place.locator('..').innerText() : text, /^Place\s*=?\d+(?:st|nd|rd|th)?$/); });
+      for (const phone of phones) {
+        await check('Shared scoreboard Continue and place', async () => {
+          assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Continue']);
+          const stats = phone.locator('.phone-results-summary .phone-menu-stats');
+          assert.match(await stats.innerText(), /Place =?\d+(?:st|nd|rd|th)/);
+          assert.ok(await phone.locator('[data-part="console-menu-choose"] button').isVisible());
         });
       }
     }
     await check('R-19-rabakz-phone-polish post-condition 46', async () => { assert.equal(await leader.getByRole('button',{name:'Continue',exact:true}).count(),0); });
     await check('R-19-rabakz-phone-polish post-condition 47', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),4,'Standard four faces on the phone'); });
     if (!results) {
-      const hint = h.host.getByText('○ Leader continues', { exact: false });
-      await h.until(() => hint.isVisible(), { label: 'TV leader continues hint', timeoutMs: 10000 });
+      const hint = h.host.getByText('○ Continue', { exact: false });
+      await h.until(() => hint.isVisible(), { label: 'TV Continue hint', timeoutMs: 10000 });
     }
   }
   // R-08's read-only public-view seam. Inputs always travel from the phones.
@@ -270,7 +267,6 @@ export default async function phonePolish(h) {
             const player = totals.players[i]; assert.ok(player);
             const expected = placing(totals,player,teams);
             if (phone === leader) {
-              // D-355/D-400: the leader has the remote, so its place is on the TV.
               // Team scoreboard player rows rank members within their own team.
               const peers = teams ? totals.players.filter(p => p.team === player.team) : totals.players;
               const rank = 1 + peers.filter(p => p.score > player.score).length;
@@ -282,9 +278,12 @@ export default async function phonePolish(h) {
                 const teamPanel = h.host.locator('.rz-team-panel').filter({has:h.host.getByText(`${team === 0 ? 'Red' : 'Blue'} team`,{exact:true})});
                 await check('R-19-rabakz-phone-polish post-condition 272', async () => { assert.equal(await teamPanel.locator(':scope > span').first().textContent(),expected.replace(/st|nd$/u,''),'Leader team place on TV'); });
               }
-            } else {
-              await panel(phone).getByText(expected,{exact:true}).waitFor();
-              if (teams) await panel(phone).getByText(`${player.team === 0 ? 'Red' : 'Blue'} team`,{exact:true}).waitFor();
+            }
+            const stats = phone.locator('.phone-results-summary .phone-menu-stats');
+            assert.ok((await stats.innerText()).includes('Place ' + expected));
+            if (teams) {
+              assert.equal(await phone.locator('.ka-controller-badge').getAttribute('aria-label'), player.team === 0 ? 'Red team' : 'Blue team');
+              assert.ok((await stats.innerText()).includes('Your points ' + String(player.score)));
             }
             await h.settleAnimations(phone);
             await h.shot(`${mode}-place-phone${String(i+1)}`,phone);
@@ -333,30 +332,20 @@ export default async function phonePolish(h) {
         appFaults.push(error instanceof Error ? error : new Error(String(error)));
       }
       for (const [i,phone] of phones.entries()) {
-        if (phone === leader) {
-          await check(`${mode} leader platform Results status`, async () => {
-            // Host Results can render before its view reaches the phone (rerun 13).
-            // Require the complete, exact status; a retained Continue must time out.
-            await h.until(async () => {
-              const statuses = await phone.locator('.phone-menu-status').allTextContents();
-              return statuses.length === 1 && statuses[0] === '○ Play again · ✕ Game picker';
-            }, { label: `${mode} leader receives platform Results status`, page: phone, timeoutMs: 10000 });
-            assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Play again · ✕ Game picker']);
-          });
-          await phone.locator('[data-part="console-menu-stick"]').waitFor();
-          await phone.getByRole('button',{name:'Choose',exact:true}).waitFor();
-          await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
-          await phone.getByRole('button',{name:'Leave',exact:true}).waitFor();
-          await check('R-19-rabakz-phone-polish post-condition 330', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),4,'Leader Results has exactly four standard faces'); });
-        } else {
-          // menuScreen(results) is true for all seats; controllerLayout returns
-          // four unused faces for followers. Their status names the leader.
-          await phone.locator('.phone-game-page[data-results="true"]').waitFor();
-          await check('R-19-rabakz-phone-polish post-condition 335', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),4,'Follower Results keeps four unused faces'); });
-          await check(`${mode} follower platform Results status`, async () => {
-            assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['R19Mango chooses']);
-          });
-        }
+        await check(`${mode} seat ${String(i + 1)} platform Results status`, async () => {
+          // Host Results can render before its view reaches the phone (rerun 13).
+          // Require the complete, exact status; a retained Continue must time out.
+          await h.until(async () => {
+            const statuses = await phone.locator('.phone-menu-status').allTextContents();
+            return statuses.length === 1 && statuses[0] === '○ Play again · ✕ Game picker';
+          }, { label: `${mode} seat ${String(i + 1)} receives platform Results status`, page: phone, timeoutMs: 10000 });
+          assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), ['○ Play again · ✕ Game picker']);
+        });
+        await phone.locator('[data-part="console-menu-stick"]').waitFor();
+        await phone.getByRole('button',{name:'Choose',exact:true}).waitFor();
+        await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
+        await phone.getByRole('button',{name:'Leave',exact:true}).waitFor();
+        await check('R-19-rabakz-phone-polish post-condition 330', async () => { assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),4,'Results has exactly four standard faces'); });
         await checkResultsStats(phone, totals, i, teams, 'after-continue');
         await h.settleAnimations(phone);
         await h.shot(`${mode}-final-place-phone${String(i+1)}`,phone);

@@ -247,6 +247,7 @@ export function HostLobby() {
     const trigger = qrTrigger.current;
     if (trigger?.isConnected) trigger.focus();
     qrTrigger.current = null;
+    return undefined;
   }, [showQr, keyboard]);
   useEffect(() => { if (lobbyVisible || !view.qrPayload || recovery) setQrOpen(false); }, [lobbyVisible, view.qrPayload, recovery]);
   const lobby = <main tabIndex={-1} inert={settingsOpen} class="screen lobby" aria-label="Host lobby">

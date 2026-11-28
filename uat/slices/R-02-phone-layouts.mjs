@@ -38,8 +38,7 @@ export default async function phoneLayouts(h) {
     for (const [width, height] of [[667, 375], [844, 390]]) {
       assert.ok(width && height);
       for (const [i, phone] of phones.entries()) {
-        assert.equal(await guest.getByRole('button', { name: 'Skip', exact: true }).count(), 0, 'Guest never sees Skip at a capture');
-        assert.equal(await leader.getByRole('button', { name: 'Skip', exact: true }).count(), ['answering','locked-out','unlocked','locked-in','four-longest-options'].includes(name) ? 1 : 0, 'Leader Skip follows the question phase at every capture');
+        for (const participant of phones) assert.equal(await participant.getByRole('button', { name: 'Skip', exact: true }).count(), ['answering','locked-out','unlocked','locked-in','four-longest-options'].includes(name) ? 1 : 0, 'Skip follows the question phase on each phone');
         await resizeViewport(phone, { width, height });
         await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         assert.equal(await h.settleAnimations(phone), false, 'Phone layout transition must settle before measuring');
@@ -71,7 +70,7 @@ export default async function phoneLayouts(h) {
         if (name === 'four-longest-options') {
           // D-127: the group shares 34 px if every option fits, otherwise 21 px.
           // bold only at the 21 px step (round 13 scoped bold labels), regular at 34 px.
-          assert.equal(await phone.getByRole('button', { name: 'Skip', exact: true }).count(), i === 0 ? 1 : 0);
+          assert.equal(await phone.getByRole('button', { name: 'Skip', exact: true }).count(), 1);
           assert.ok(await phone.locator('[data-part="answer"] button > span').evaluateAll(labels => labels.length === 4 && new Set(labels.map(label => getComputedStyle(label).fontSize)).size === 1 && new Set(labels.map(label => getComputedStyle(label).fontWeight)).size === 1), 'Four longest options share one font size and weight');
           assert.deepEqual(await phone.locator('[data-part="answer"] button > span').evaluateAll(longestFaults), [], `Four longest options (${String(width)}, phone ${String(i + 1)})`);
         }
@@ -88,7 +87,7 @@ export default async function phoneLayouts(h) {
   const q = (await readRabakz(h.host)).question; assert.ok(q);
   const right = answers[q.id]; assert.ok(right, `Shipped answer for ${q.id}`);
   const wrong = q.options.filter(text => text !== right); assert.ok(wrong[0] && wrong[1]);
-  assert.equal(await guest.getByRole('button', { name: 'Skip', exact: true }).count(), 0);
+  assert.equal(await guest.getByRole('button', { name: 'Skip', exact: true }).count(), 1);
   await capture('answering');
   // Console pause is distinct from holding the test clock above (C-15).
   for (const phone of phones) await resizeViewport(phone, {width:667,height:375});
@@ -184,7 +183,7 @@ export default async function phoneLayouts(h) {
       }
       // This isolated game-layout fixture bypasses the console menu adapter deliberately.
       // Keep its game-level Continue assertion; the paired path above uses D-355 Circle.
-      assert.equal(await phone.getByRole('button',{name:'Continue',exact:true}).count(),state === 'scoreboard' && i === 0 ? 1 : 0);
+      assert.equal(await phone.getByRole('button',{name:'Continue',exact:true}).count(),state === 'scoreboard' ? 1 : 0);
       await h.shot(`${state}-${String(width)}-phone${String(i+1)}`,phone);
     }
   }

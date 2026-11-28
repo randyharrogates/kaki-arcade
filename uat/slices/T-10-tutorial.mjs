@@ -140,7 +140,7 @@ export default async function tutorial(h) {
     await panel.getByText(`Satay · step ${String(step)} of 9`,{exact:true}).waitFor();
     await panel.getByRole('heading',{name:lesson.title,exact:true}).waitFor();
     await panel.getByText(lesson.instruction,{exact:true}).waitFor();
-    await panel.getByText('Leader: Skip at the top of your phone',{exact:true}).waitFor();
+    await panel.getByText('Skip at the top of your phone',{exact:true}).waitFor();
     const rows = panel.locator('.tr-tutorial-steps li');
     assert.equal(await rows.count(),5);
     assert.equal(await panel.locator('li[data-state="current"]').count(),1);
@@ -158,7 +158,7 @@ export default async function tutorial(h) {
       return parseFloat(style.borderTopWidth)>0 && style.borderTopStyle==='solid' && style.borderTopColor!=='rgba(0, 0, 0, 0)';
     }), 'Tutorial target has a visible ring stroke');
     await h.shot(`phone-leader-step-${String(step)}`, leader); await h.shot(`phone-cook-step-${String(step)}`, other);
-    assert.equal(await other.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0);
+    assert.equal(await other.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 1);
     if (step === 1) { await resizeViewport(h.host, { width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await resizeViewport(h.host, { width: 1920, height: 1080 }); }
   }
   /** Hold circle until the same ingredient on the faced board is chopped.
@@ -271,7 +271,7 @@ export default async function tutorial(h) {
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
   }, 270000);
-  await h.step('New room with reduced motion and leader skip at step two', async () => {
+  await h.step('New room with reduced motion and second cook skips at step two', async () => {
     await h.newRoom();
     for (const [index, phone] of phones.entries()) {
       await phone.emulateMedia({ reducedMotion: 'reduce' });
@@ -281,7 +281,7 @@ export default async function tutorial(h) {
     }
     await h.host.emulateMedia({ reducedMotion: 'reduce' }); await start(); await transfer(9,true,'pick satay'); await lessonAdvanced(1);
     await h.host.locator('.tr-tutorial[data-step="2"]').waitFor(); await h.shot('tv-skip-step-2');
-    await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).click();
+    await other.getByRole('button', { name: 'Skip tutorial', exact: true }).click();
     await lessonAdvanced(9);
     await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' }); assert.equal((await view(h.host)).phase, 'play'); await h.shot('tv-skipped-real-round');
   }, 120000);

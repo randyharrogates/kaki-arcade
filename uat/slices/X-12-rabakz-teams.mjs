@@ -422,7 +422,7 @@ export default async function teamsAndClocks(h) {
         const header = phone.locator('.ka-controller-header');
         if (final) {
           await check(`${label} ${String(role)} final status`, async () => {
-            assert.deepEqual(await header.locator('.phone-menu-status').allTextContents(), [index === 0 ? '○ Continue' : 'X12Guest1 chooses']);
+            assert.deepEqual(await header.locator('.phone-menu-status').allTextContents(), ['○ Continue']);
           });
           await check(`${label} ${String(role)} personal Results score`, async () => {
             const totals = await view(), player = need(totals.players[Number(index)]);
@@ -447,7 +447,7 @@ export default async function teamsAndClocks(h) {
         } else if (width === 390) {
           assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible(), 'D-454 scoreboard portrait rotate prompt');
           assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0, 'Scoreboard controls hidden only in portrait');
-        } else if (index === 0) {
+        } else {
           assert.ok(await phone.locator('[data-part="console-menu-choose"] button').isVisible(), 'Circle remote');
           const menu = phone.getByRole('button', { name: 'Menu', exact: true });
           const leave = phone.getByRole('button', { name: 'Leave', exact: true });
@@ -486,41 +486,38 @@ export default async function teamsAndClocks(h) {
           await writeFile(joinPath(h.evidence, `${label}-${String(role)}-${String(width)}x${String(height)}-header-faults.json`), JSON.stringify(headerFaults, null, 2) + '\n');
           try { await check('X-12-rabakz-teams post-condition 315', () => { assert.deepEqual(headerFaults, [], `D-413 header containment and separation at ${String(width)}×${String(height)}`); }); }
           catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
-          await check('X-12-rabakz-teams post-condition 317', async () => { assert.doesNotMatch(await phone.locator('.ka-controller-shell').innerText(), /Place|Team score|Your points/); });
+          const totals = await view(), player = need(totals.players[Number(index)]);
+          const team = need(player.team), teamScore = need(totals.teamScores[team]);
+          const teamName = team === 0 ? 'Red team' : 'Blue team';
+          const place = 1 + totals.teamScores.filter(score => score > teamScore).length;
+          const tied = totals.teamScores.filter(score => score === teamScore).length > 1;
+          const ordinal = place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th';
+          const stats = phone.locator('.phone-results-summary .phone-menu-stats');
+          await check('X-12 scoreboard team placing and personal points', async () => {
+            assert.equal((await stats.innerText()).trim(), `Place ${tied ? '=' : ''}${String(place)}${ordinal} · Team score ${String(teamScore)} · Your points ${String(player.score)}`);
+          });
           await check('X-12-rabakz-teams post-condition 318', async () => { assert.match(await h.host.locator('body').innerText(), /continue/i); });
           try { await fits(phone, '.ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part]'); }
           catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
-        } else {
-          const panel = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
-          if (width === 390) {
-            await check(`${label} non-leader portrait rotate-only`, async () => {
-              assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible());
-              assert.ok(!await panel.isVisible());
-              assert.ok(!await phone.locator('.phone-game-controls').isVisible());
-            });
-          } else for (const text of ['Place', 'Red team', 'Team score', 'Your points']) await check('X-12-rabakz-teams post-condition 339', async () => { assert.ok((await panel.innerText()).includes(text)); });
           await check('X-12-rabakz-teams post-condition 325', async () => { const badge = header.locator('.ka-controller-badge');
-            assert.equal(await badge.getAttribute('title'), 'Red team');
-            assert.equal(await badge.getAttribute('aria-label'), 'Red team');
+            assert.equal(await badge.getAttribute('title'), teamName);
+            assert.equal(await badge.getAttribute('aria-label'), teamName);
             assert.ok(await badge.isVisible());
-            assert.ok(await badge.evaluate(el => {
+            assert.ok(await badge.evaluate((el, teamColour) => {
               const box = el.getBoundingClientRect(), header = el.closest('.ka-controller-header')?.getBoundingClientRect();
-              const probe = document.createElement('span'); probe.style.backgroundColor = 'var(--ka-team-red)'; el.append(probe);
+              const probe = document.createElement('span'); probe.style.backgroundColor = `var(--ka-team-${teamColour})`; el.append(probe);
               const colour = getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor; probe.remove();
               return colour && !!header && box.left >= header.left - 1 && box.right <= header.right + 1 && box.top >= header.top - 1 && box.bottom <= header.bottom + 1 && box.left >= 0 && box.right <= innerWidth;
-            }), 'D-438 team colour and fully contained chip');
+            }, team === 0 ? 'red' : 'blue'), 'D-438 team colour and fully contained chip');
             if (need(width) <= 667) {
-              assert.deepEqual(await badge.evaluate(el => ({ label: getComputedStyle(el.querySelector('.ka-controller-badge-label') ?? el).display, initial: el.getAttribute('data-short-label'), after: getComputedStyle(el, '::after').content, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })), { label: 'none', initial: 'R', after: '"R"', width: 34, height: 34 }, 'D-438 compact colour disc and initial');
-            } else assert.equal(await badge.innerText(), 'Red team'); });
-          // Delivery strips leader-only Continue, so gameplayWatchHeading currently
-          // misses this scoreboard. Keep the intended status strict and collect the
-          // app fault without a missing-element innerText timeout stopping the slice.
-          try {
-            await check('X-12-rabakz-teams post-condition 330', async () => { assert.deepEqual(await header.locator('.ka-controller-heading').allTextContents(), ['Watch the TV'], `${label} non-leader scoreboard heading at ${String(width)}×${String(height)}`); });
-          } catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
-          await fits(phone, '.ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-private-panel:not(.ka-private-ghost) > *');
+              assert.deepEqual(await badge.evaluate(el => ({ label: getComputedStyle(el.querySelector('.ka-controller-badge-label') ?? el).display, initial: el.getAttribute('data-short-label'), after: getComputedStyle(el, '::after').content, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })), { label: 'none', initial: teamName[0], after: JSON.stringify(teamName[0]), width: 34, height: 34 }, 'D-438 compact colour disc and initial');
+            } else assert.equal(await badge.innerText(), teamName); });
+          await check('X-12 scoreboard Continue status', async () => {
+            assert.deepEqual(await header.locator('.phone-menu-status').allTextContents(), ['○ Continue']);
+          });
+          await fits(phone, '.ka-controller-header, .phone-results-summary, .phone-menu-stats');
         }
-        await shot(`${label}-${String(role)}-${String(width)}x${String(height)}-${final && width === 390 ? 'rotate-only' : final ? 'compact-heading' : index === 0 ? 'remote-menu-leave' : 'team-stats-watch-tv'}-phone`, phone);
+        await shot(`${label}-${String(role)}-${String(width)}x${String(height)}-${final && width === 390 ? 'rotate-only' : final ? 'compact-heading' : 'remote-team-stats'}-phone`, phone);
       }
       await resizeViewport(phone, { width: 844, height: 390 });
     }

@@ -1,0 +1,253 @@
+{
+  "slice": "C-29-rejoin-seat",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "webkit",
+      "version": "27.2"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- C-29-rejoin-seat --phones 3 --out shared-recovery-webkit-1128 --phone-browser webkit",
+  "commit": "eb6ebf045c44e1d3f86b737b16a2ff5c5004201d",
+  "viewports": [
+    "1920×1080",
+    "1280×720",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 915.3411669999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 2127.5628749999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Randy",
+      "ms": 402.69725000000017,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Cloud",
+      "ms": 418.1024589999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 141.48191599999973,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 126.12729200000012,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 134.01187500000015,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 191.1994169999998,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 131.30587500000001,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 124.21670900000026,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 125.35608400000001,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 134.41854199999943,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 126.62487499999952,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 170.01416700000027,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 1338.7377500000002
+    },
+    {
+      "name": "Randy",
+      "ms": 104.5406669999993
+    },
+    {
+      "name": "Cloud",
+      "ms": 115.96758300000056
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-continues-with-one-controller.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "02-host-room-qr-1920.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "03-host-room-qr-1280.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "04-page-same-seat-1.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "05-page-same-seat-2.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "06-page-same-seat-3.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "07-phone4-offline-seat-choice.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-manual-pause-destinations.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-same-game-setup.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-continues-with-one-controller.jpg",
+    "02-host-room-qr-1920.jpg",
+    "03-host-room-qr-1280.jpg",
+    "04-page-same-seat-1.jpg",
+    "05-page-same-seat-2.jpg",
+    "06-page-same-seat-3.jpg",
+    "07-phone4-offline-seat-choice.jpg",
+    "08-host-manual-pause-destinations.jpg",
+    "09-host-same-game-setup.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-continues-with-one-controller.jpg",
+      "bytes": 275250
+    },
+    {
+      "file": "02-host-room-qr-1920.jpg",
+      "bytes": 103048
+    },
+    {
+      "file": "03-host-room-qr-1280.jpg",
+      "bytes": 73040
+    },
+    {
+      "file": "04-page-same-seat-1.jpg",
+      "bytes": 297457
+    },
+    {
+      "file": "05-page-same-seat-2.jpg",
+      "bytes": 300662
+    },
+    {
+      "file": "06-page-same-seat-3.jpg",
+      "bytes": 299576
+    },
+    {
+      "file": "07-phone4-offline-seat-choice.jpg",
+      "bytes": 199022
+    },
+    {
+      "file": "08-host-manual-pause-destinations.jpg",
+      "bytes": 159821
+    },
+    {
+      "file": "09-host-same-game-setup.jpg",
+      "bytes": 120176
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2860
+    },
+    {
+      "file": "run.json",
+      "bytes": 5423
+    }
+  ],
+  "totalBytes": 1836372,
+  "maxBytes": 12582912
+}

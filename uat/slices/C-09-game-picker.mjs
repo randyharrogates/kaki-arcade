@@ -68,7 +68,7 @@ export default async function picker(h) {
     // D-355: the game name/focus is announced visually on TV; phone live text no longer names it.
     for (const page of [leader, watcher]) await page.locator('.phone-menu-status').waitFor();
     await check('C-09-game-picker post-condition 65', async () => { assert.equal(await leader.locator('[data-part="console-menu-choose"] button').count(), 1); });
-    await check('C-09-game-picker post-condition 66', async () => { assert.equal(await watcher.locator('[data-part="console-menu-choose"] button').count(), 0); });
+    await check('C-09-game-picker post-condition 66', async () => { assert.equal(await watcher.locator('[data-part="console-menu-choose"] button').count(), 1); });
   };
   await h.step('Real leader and watcher follow focus, expand, collapse and start', async () => {
     await action(leader, 'Pick a game'); await follows('Wok the Fudge'); await watchTileSettles(h.host); await capture('real-picker');
@@ -82,7 +82,7 @@ export default async function picker(h) {
       const animations = document.getAnimations().filter(a => a.playState === 'running' || a.pending);
       for (const animation of animations) { animation.pause(); animation.currentTime = 150; }
     });
-    await action(leader, 'Next'); await midMove;
+    await action(watcher, 'Next'); await midMove;
     await check('C-09 focus frame text containment', () => assertTileFrame(h.host, 'focus')); await h.shot('real-focus-150ms', h.host, undefined, false);
     await h.host.evaluate(() => { for (const animation of document.getAnimations()) if (animation.playState === 'paused') animation.play(); });
     await follows('Ali Bomb'); await capture('real-focus');
@@ -171,7 +171,7 @@ export default async function picker(h) {
     await action(leader, 'Pick a game'); await follows('Wok the Fudge');
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle'); await h.waitSeated(watcher, 'Pebble Puff');
     await check('C-09-game-picker post-condition 168', async () => { assert.equal(await h.host.locator('.picker-stage').count(), 0); });
-    for (const [page, instruction] of /** @type {[import('playwright').Page,string][]} */ ([[leader, "Pick a game when everyone’s in."], [watcher, 'Waiting for the leader to pick a game.']])) {
+    for (const [page, instruction] of /** @type {[import('playwright').Page,string][]} */ ([[leader, "Pick a game when everyone’s in."], [watcher, "Pick a game when everyone’s in."]])) {
       const status = page.locator('.ka-controller-heading .phone-menu-status');
       await status.filter({ hasText: instruction }).waitFor({ state: 'visible' });
       assert.ok((await status.innerText()).includes(instruction));
@@ -268,8 +268,7 @@ export default async function picker(h) {
           // D-355/D-436: starting has the seated header and body transition;
           // picker/start (including empty and failed start) have the remote status.
           const starting = state === '&state=starting';
-          const leaderName = state.includes('players=0') ? 'The leader' : names ? 'WWWWWWWWWWWW' : 'Cloud Noodle';
-          const expected = role === 'leader' ? 'Watch the TV' : `${leaderName} chooses`;
+          const expected = 'Watch the TV';
           await stateCheck('seated identity', async () => {
             const player = page.locator('.ka-controller-player');
             assert.ok((await player.innerText()).includes(names ? 'WWWWWWWWWWWW' : role === 'leader' ? 'Cloud Noodle' : 'Pebble Puff'));

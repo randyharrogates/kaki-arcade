@@ -6,6 +6,8 @@ PLAT-023, PLAT-034 and PLAT-035. A disconnected seat keeps its place in the simu
 
 Targeted session, adapter, host, phone and menu tests covered simultaneous disconnects, reconnecting during a deliberate pause, and shared exit commands. Mounted Chromium checked the new TV menu within its safe area at 720p and 1080p. [Rendered options](../../design-gate/pause-return/index.html)
 
+Review: clean
+
 ## Requests
 
 Integrate with the reconnect and shared selection changes. Use the updated C-29 paired scenario for the integrated check.

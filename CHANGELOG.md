@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-28 — Shared controls and returning seats
+
+- PLAT-007/034. Reopening the controller in the same browser can recover its seat. A retry keeps the original credential, including simultaneous reconnects in a full room. Confirmed seat expiry requires an explicit new join.
+- PLAT-023/035. The game continues through browser disconnects. Players can pause manually, resume, return to the same game’s setup or quit to the picker. When every participant disconnects the TV displays the current room QR.
+- PLAT-006/020/025. All connected players can use the game picker, setup, team selection, scoreboard and results controls.
+
 ## 2026-11-28 — Guess awards and kitchen guidance
 
 - Turing Terrain awards 150 once for a correct guess, plus a flat 50 on a streak. Below-target clues pay zero. The setter earns 100 per wrong or blank guess.
