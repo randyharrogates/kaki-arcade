@@ -83,3 +83,33 @@ it('distinguishes a caught throw from an actual floor landing',()=>{
   for(let i=0;i<60;i++)state=advanceLift(state,createTick());
   expect(state.arenas[0]?.events.filter(e=>e.kind==='land')).toHaveLength(1);
 });
+
+it('settles a moving solo dolly once when the missing partner reconnects',()=>{
+  let state=initLift(players,{stage:1},false,null);
+  const a=state.arenas[0],heavy=a?.items.find(i=>i.kind==='sofa'),m=a?.movers[0],p=a?.movers[1];
+  if (!a||!heavy||!m||!p) throw Error('Missing crew');
+  heavy.holders=[m.id];m.holding=heavy.id;m.x=heavy.x-heavy.w/2-.35;m.y=heavy.y;
+  p.connected=false;
+  const frames=new Map([[m.id,{held:0,pressed:0,released:0,axes:[1,0,0,0],age:0,seq:0}]]);
+  state=advanceLift(state,createTick({frames,disconnected:[p.id]}));
+  const rolling=state.arenas[0]?.items[heavy.id];expect(rolling?.vx).toBeGreaterThan(0);
+  state=advanceLift(state,createTick({frames}));
+  const after=state.arenas[0]?.items[heavy.id];expect(after).toMatchObject({x:rolling?.x,vx:0,vy:0,holders:[m.id]});
+  state=advanceLift(state,createTick({frames}));
+  expect(state.arenas[0]?.events.filter(e=>e.kind==='land')).toMatchObject([{item:heavy.id,mover:m.id,tick:2}]);
+});
+
+it('preserves catch height and lets the mover walk out after releasing an overlapping carton',()=>{
+  let state=initLift(players,{stage:1},false,null);
+  const a=state.arenas[0],m=a?.movers[1],carton=a?.items[0];if(!a||!m||!carton)throw Error('Missing fixture');
+  carton.x=5.0275;carton.y=9.61;carton.z=.7;
+  m.x=5.669717;m.y=9.635767;
+  state=tap(state,m.id,BUTTON.FACE_BOTTOM);
+  expect(state.arenas[0]?.events.find(e=>e.kind==='catch')?.z).toBe(.7);
+  state=tap(state,m.id,BUTTON.FACE_BOTTOM);
+  const walk=(x:number)=>createTick({frames:new Map([[m.id,{held:0,pressed:0,released:0,axes:[x,0,0,0],age:0,seq:0}]])});
+  state=advanceLift(state,walk(-1));
+  expect(state.arenas[0]?.movers[1]?.x).toBe(m.x);
+  for(let i=0;i<4;i++)state=advanceLift(state,walk(1));
+  expect(state.arenas[0]?.movers[1]?.x).toBeCloseTo(m.x+.3);
+});

@@ -247,7 +247,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
       signal(arena,tick,'reach',handle,mover.id,touched?.id??null,handle.end);
       if (!target) signal(arena,tick,'miss',handle,mover.id,touched?.id??null,handle.end);
       if (target) {
-        signal(arena,tick,target.z>0 ? 'catch' : 'grip',handle,mover.id,target.id,handle.end);
+        signal(arena,tick,target.z>0 ? 'catch' : 'grip',handle,mover.id,target.id,handle.end,undefined,target.z>0 ? target.z : undefined);
         mover.holding = target.id;
         target.holders.push(mover.id);
         if (carryMode(arena,target)!=='waiting') signal(arena,tick,'lift',target,mover.id,target.id,handle.end);
@@ -284,14 +284,34 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
     }
   }
 }
+// A catch can place a mover partly inside a load's footprint. After release, allow an
+// outward step through that existing overlap while keeping walls and other loads solid.
+function walkClear(from: Point, to: Point, stage: Stage, arena: Arena) {
+  const next = person(to);
+  if (!inside(next,FIELD) || walls(stage).some(w=>overlaps(next,w))
+    || stage.fold && !arena.folded && overlaps(next,bodyOf(stage.fold))) return false;
+  const prior=person(from);
+  return arena.items.every(item=>{
+    if (item.delivered || !overlaps(next,item)) return true;
+    if (!overlaps(prior,item)) return false;
+    const local = (p: Point) => {
+      const dx=p.x-item.x,dy=p.y-item.y,c=Math.cos(item.angle),s=Math.sin(item.angle);
+      const extent=RADIUS*(Math.abs(c)+Math.abs(s));
+      return Math.min(item.w/2+extent-Math.abs(dx*c+dy*s),item.h/2+extent-Math.abs(dy*c-dx*s),
+        item.w/2*Math.abs(c)+item.h/2*Math.abs(s)+RADIUS-Math.abs(dx),
+        item.w/2*Math.abs(s)+item.h/2*Math.abs(c)+RADIUS-Math.abs(dy));
+    };
+    return local(to)<=local(from) && Math.hypot(to.x-item.x,to.y-item.y)>Math.hypot(from.x-item.x,from.y-item.y);
+  });
+}
 function freeWalk(m: Mover, direction: Point, arena: Arena, stage: Stage) {
   if (direction === still || m.holding !== null)
     return;
   m.angle = Math.atan2(direction.y, direction.x);
   const x = m.x + direction.x * WALK, y = m.y + direction.y * WALK;
-  if (clear(person({ x, y: m.y }), stage, arena))
+  if (walkClear(m,{ x, y: m.y },stage,arena))
     m.x = x;
-  if (clear(person({ x: m.x, y }), stage, arena))
+  if (walkClear(m,{ x: m.x, y },stage,arena))
     m.y = y;
 }
 function impact(arena: Arena, tick: number, item: Load, contact: Point & {end: GripEnd}) {
@@ -310,8 +330,11 @@ function blocker(body: Body, stage: Stage, arena: Arena, except: number) {
 function moveHeld(item: Load, arena: Arena, stage: Stage, inputs: StepInputs, tick: number) {
   const holders = arena.movers.filter(m => m.holding === item.id);
   const connected = arena.movers.filter(m => m.connected).length;
-  if (!holders.length || (FURNITURE[item.kind].heavy && holders.length < 2 && connected > 1))
+  if (!holders.length || (FURNITURE[item.kind].heavy && holders.length < 2 && connected > 1)) {
+    item.vx=0;
+    item.vy=0;
     return;
+  }
   let x = 0, y = 0, spin = 0;
   for (const mover of holders) {
     const v = axis(inputs, mover), rx = mover.x - item.x, ry = mover.y - item.y;
@@ -438,8 +461,10 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       continue;
     if (item.holders.length) {
       const prior=old.items[item.id];
-      if(prior?.holders.length && carryMode(old,prior)==='waiting' && carryMode(arena,item)==='dolly') {
-        signal(arena,tick,'lift',item,item.holders[0]??null,item.id);
+      if (prior?.holders.length) {
+        const was=carryMode(old,prior), now=carryMode(arena,item);
+        if (was==='waiting' && now==='dolly') signal(arena,tick,'lift',item,item.holders[0]??null,item.id);
+        if (was==='dolly' && now==='waiting') signal(arena,tick,'land',item,item.holders[0]??null,item.id);
       }
       moveHeld(item, arena, stage, inputs, tick);
     }

@@ -2,7 +2,7 @@ import type { Sound } from '@kaki/platform';
 import { expect, it, vi } from 'vitest';
 import { signal } from '../src/feedback';
 import { initLift } from '../src/rules';
-import { liftStageMusic, playLiftAudio } from './audio';
+import { crewEffect, liftStageMusic, playLiftAudio } from './audio';
 
 const sound = () => ({play:vi.fn<Sound['play']>(), getLevel:()=>70, setLevel:vi.fn()});
 const roster = [
@@ -62,4 +62,37 @@ it('suppresses repeated jamb rattle and old events after a skipped render',()=>{
   signal(updated,15,'catch',{x:5,y:5},'one',0);
   playLiftAudio(next,fresh,mixer);
   expect(mixer.play.mock.calls.map(c=>c[1])).toEqual(['effects']);
+});
+
+it('prioritises blocked lift feedback over setting down and sounds thrown landings distinctly',()=>{
+  const view=initLift(roster,{stage:3},false,null), before=view.arenas[0];
+  if (!before) throw Error('Missing arena');
+  const a=structuredClone(before), at={x:8,y:5}, step={...view,tick:1};
+  signal(a,1,'land',at,'one',0);signal(a,1,'release',at,'one',0);
+  expect(crewEffect(before,a,0,step)?.cue).toBe('set-down');
+  signal(a,1,'blocked',at,'one',0);
+  expect(crewEffect(before,a,0,step)?.cue).toBe('blocked');
+  const placed=structuredClone(before);
+  signal(placed,1,'land',at,'one',0); signal(placed,1,'delivery',at,null,0);
+  expect(crewEffect(before,placed,0,step)).toMatchObject({cue:'delivery',afterLower:true});
+  const flight=structuredClone(before);signal(flight,1,'land',at,null,0);
+  expect(crewEffect(before,flight,0,step)?.cue).toBe('land');
+  signal(flight,1,'delivery',at,null,0);
+  expect(crewEffect(before,flight,0,step)?.afterLower).toBeUndefined();
+});
+
+it('distinguishes wet and dry footsteps and plays wheel accents only on the ground',()=>{
+  const view=initLift(roster,{stage:7},false,null), before=view.arenas[0];
+  if(!before) throw Error('Missing arena');
+  const a=structuredClone(before),m=a.movers[0],prior=before.movers[0],wheel=a.items.find(i=>i.kind==='trolley');
+  if (!m||!prior||!wheel) throw Error('Missing movers or trolley');
+  const step={...view,tick:18};
+  m.x=4;m.y=7;prior.x=3.95;prior.y=7;
+  expect(crewEffect(before,a,17,step)?.cue).toBe('step');
+  m.x=12;prior.x=11.95;
+  expect(crewEffect(before,a,17,step)?.cue).toBe('wet-step');
+  m.x=prior.x;wheel.x=12;wheel.y=7;wheel.vx=.07;wheel.z=.5;
+  expect(crewEffect(before,a,17,step)).toBeUndefined();
+  wheel.z=0;expect(crewEffect(before,a,17,step)?.cue).toBe('wet-wheel');
+  wheel.x=4;expect(crewEffect(before,a,17,step)?.cue).toBe('wheel');
 });
