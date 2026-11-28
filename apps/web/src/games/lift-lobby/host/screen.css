@@ -17,3 +17,15 @@
 .ll-game[data-lift-mode=versus] .ll-arena:first-child .ll-tally { border-inline-start:8px solid var(--ka-team-red); }
 .ll-game[data-lift-mode=versus] .ll-arena:last-child .ll-tally { border-inline-start:8px solid var(--ka-team-blue); }
 .ll-tally[data-bump=true] { outline:5px double currentColor; }
+.ll-game[data-finished=true] .ll-arena { display:grid; grid-template-columns:minmax(0,1.618fr) minmax(0,1fr); align-items:center; gap:21px; padding:0 3vw; }
+.ll-game[data-finished=true] .ll-tally { left:3vw; top:3vh; }
+.ll-game[data-finished=true] .ll-room { border-radius:13px; height:auto; }
+.ll-game[data-finished=true] .ll-report { position:relative; inset:auto; justify-self:stretch; padding:clamp(13px,2vw,34px); border-top:8px solid var(--ka-accent); background-image:var(--ka-panel-treatment); }
+.ll-game[data-finished=true] .ll-outcome { margin-top:13px; }
+.ll-metrics { display:grid; grid-template-columns:1fr auto; gap:0 13px; margin:21px 0 0; font-size:clamp(14px,1.45vw,28px); }
+.ll-key,.ll-value { padding:8px 0; border-top:1px solid currentColor; }
+.ll-value { margin:0; font-weight:bold; font-variant-numeric:tabular-nums; text-align:right; }
+.ll-game[data-finished=true][data-lift-mode=versus] .ll-arena { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; padding:0 2vw 1vh; gap:5px; }
+.ll-game[data-finished=true][data-lift-mode=versus] .ll-room { max-height:100%; }
+.ll-game[data-finished=true][data-lift-mode=versus] .ll-report { padding:8px 21px; }
+.ll-game[data-finished=true][data-lift-mode=versus] .ll-metrics { grid-template-columns:auto 1fr auto 1fr; gap:0 13px; margin-top:8px; }

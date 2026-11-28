@@ -45,19 +45,27 @@ export const LiftScreen: MountedHostScreen = {
       const canvas = node('canvas','ll-room');
       canvas.setAttribute('aria-label', split ? 'Crew ' + String(team+1) + ' moving floor' : 'Moving floor');
       const report = node('div','ll-report');
+      const slip = node('small','ll-location','Delivery receipt');
       const heading = node('h2','ll-outcome');
       const detail = node('p','ll-detail');
-      report.append(heading,detail);
+      const metrics = node('dl','ll-metrics');
+      const rows = ['Crew score','Elapsed','Previous best','Challenge'].map(label => {
+        const value = node('dd','ll-value');
+        metrics.append(node('dt','ll-key',label), value);
+        return value;
+      });
+      report.append(slip,heading,detail,metrics);
       report.hidden = true;
       panel.append(canvas,tally,report);
       boards.append(panel);
-      return {canvas,tally,report,heading,detail,draw: undefined as ReturnType<typeof makeScene> | undefined};
+      return {canvas,tally,report,heading,detail,rows,draw: undefined as ReturnType<typeof makeScene> | undefined};
     }
     function paint(opts: ScreenProps) {
       const v = opts.view as LiftView;
       const stage = getStage(v.stage);
       const split = v.mode === 'versus';
       screen.dataset.liftMode = v.mode;
+      screen.dataset.finished = String(v.over);
       screen.dataset.liftStage = String(v.stage);
       if (import.meta.env.DEV) Reflect.set(screen,'__liftView',v);
       location.textContent = 'JOB ' + String(stage.id).padStart(2,'0') + '  /  ' + stage.location;
@@ -79,7 +87,11 @@ export const LiftScreen: MountedHostScreen = {
         p.report.hidden = !v.over && a.finishTick === null;
         if (!p.report.hidden) {
           p.heading.textContent = a.medal ? a.medal + ' medal' : v.remaining === 0 ? 'Time’s up' : 'Race finished';
-          p.detail.textContent = (a.finishTick === null ? 'Delivered ' + String(a.delivered) + ' of ' + String(a.total) : 'Packed in ' + clock(a.finishTick / 60)) + (a.bestTicks === null ? '' : ' · Previous best ' + clock(a.bestTicks / 60)) + (a.finishTick === null ? '' : a.challengeMet ? ' · Challenge complete' : ' · Challenge missed');
+          p.detail.textContent = 'Delivered ' + String(a.delivered) + ' of ' + String(a.total);
+          const elapsed = a.finishTick === null ? stage.seconds - v.remaining : a.finishTick / 60;
+          const values = [String(a.score),clock(elapsed),a.bestTicks === null ? 'No clear yet' : clock(a.bestTicks / 60),
+            a.finishTick === null ? 'Unfinished' : a.challengeMet ? 'Complete' : 'Missed'];
+          p.rows.forEach((row,index) => { row.textContent = values[index] ?? ''; });
         }
       }
       if (opts.sound) playLiftAudio(previous,v,opts.sound);
