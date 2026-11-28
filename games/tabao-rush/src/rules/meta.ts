@@ -4,7 +4,7 @@ import type { GameMeta } from '@kaki/platform';
 export const meta: GameMeta = {
     music: ['music-b-arcade', 'music-c-gamelan'],
     id: 'tabao-rush',
-    name: 'Wok Kaki',
+    name: 'Wok the Fudge',
     blurb: 'Move together around a Singapore hawker stall.',
     players: { min: 1, max: 8 },
     teams: 'optional',

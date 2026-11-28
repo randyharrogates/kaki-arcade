@@ -309,7 +309,7 @@ export default async function coverage(h) {
       const parts=r.sprites.filter(s=>s.cook===actor.id&&s.visible);assert.ok(parts.length);
       assert.ok(parts.every(s=>ring.zIndex<s.zIndex),'Frame below acting cook');
     });
-    const canvas=await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').boundingBox();assert.ok(canvas);
+    const canvas=await h.host.locator('canvas[aria-label="Wok the Fudge kitchen"]').boundingBox();assert.ok(canvas);
     const viewport=h.host.viewportSize();assert.ok(viewport);
     const x=Math.max(0,Math.floor(canvas.x+ring.x*canvas.width/1920)),y=Math.max(0,Math.floor(canvas.y+ring.y*canvas.height/1080));
     const clip={x,y,width:Math.min(viewport.width-x,Math.ceil(ring.width*canvas.width/1920)),height:Math.min(viewport.height-y,Math.ceil(ring.height*canvas.height/1080))};
@@ -446,7 +446,7 @@ export default async function coverage(h) {
     // Narrow snapshots only during ignition and persistence windows.
     const firePoll=()=>h.host.evaluate(()=>{
       const element=/** @type {Element & {__trView:{tick:number,stations:{tile:number,fire:boolean}[]}}|null} */ (document.querySelector('[data-tr-texture-bytes]'));
-      if(!element)throw new Error('Wok Kaki public view is unavailable');
+      if(!element)throw new Error('Wok the Fudge public view is unavailable');
       const v=element.__trView;
       return {tick:v.tick,stations:v.stations.map(({tile,fire})=>({tile,fire}))};
     });
@@ -828,7 +828,7 @@ export default async function coverage(h) {
     await evidence(h,'unlabelled-counter-1-cook');
   });
   await writeFile(join(h.evidence,'coverage-faults.json'),JSON.stringify({faults:faults.map(e=>e.message),independent:h.independentFailures},null,2));
-  if(faults.length)throw new AggregateError(faults,'T-19 Wok Kaki independent app faults');
+  if(faults.length)throw new AggregateError(faults,'T-19 Wok the Fudge independent app faults');
 }
 /** @param {View} v @param {string} kind */
 function appliance(v,kind) {const tile=v.level.tiles.findIndex(t=>t.kind==='station'&&!t.ingredient&&t.stationType===kind);assert.ok(tile>=0,`Appliance ${kind}`);return tile;}

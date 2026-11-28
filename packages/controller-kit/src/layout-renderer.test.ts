@@ -751,7 +751,7 @@ it('CTRL-001 CTRL-002 D-441 measures header pseudo targets against the unscaled 
 });
 
 
-it.each(['lobby leader', 'lobby follower', 'paused', 'results', 'Ali Bomb watch', 'Rabakz ineligible question', 'Wok Kaki play'])('CTRL-001/002 %s has one button per face part even during an outgoing layout fade', screen => {
+it.each(['lobby leader', 'lobby follower', 'paused', 'results', 'Ali Bomb watch', 'Rabakz ineligible question', 'Wok the Fudge play'])('CTRL-001/002 %s has one button per face part even during an outgoing layout fade', screen => {
   vi.useFakeTimers();
   vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
   const watch = layoutFixtures.watch, play = layoutFixtures['stick-faces'];
@@ -763,7 +763,7 @@ it.each(['lobby leader', 'lobby follower', 'paused', 'results', 'Ali Bomb watch'
     : [{ kind: 'stick', id: 'console-menu-stick' }, { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }, { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' }] };
   const layout = phoneLayout(screen === 'Ali Bomb watch' ? watch
     : screen === 'Rabakz ineligible question' ? { revision: 1, controls: [{ kind: 'timer', id: 'timer', totalMs: 10000, remainingMs: 5000 }] }
-    : screen === 'Wok Kaki play' ? play : menu, { leader: screen !== 'lobby follower' });
+    : screen === 'Wok the Fudge play' ? play : menu, { leader: screen !== 'lobby follower' });
   const tree = engine(layout);
   const parts = children(tree).filter(node => (node.props as Record<string, unknown>)['data-part']);
   const faces = parts.filter(node => layout.controls.some(c => c.id === (node.props as Record<string, unknown>)['data-part'] && c.kind === 'button'));

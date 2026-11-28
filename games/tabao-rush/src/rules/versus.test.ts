@@ -1,3 +1,4 @@
+import { rackGuide } from './rack-guide';
 import * as fs from 'node:fs';
 import { VersusModel } from '../../host/versus-model';
 import type { View } from '../../host/model';
@@ -82,6 +83,15 @@ it('TR-052 seats by team, keeps co-op unchanged and rejects empty or oversized t
   expect(() => tabaoRush.init(1, people.map(p => ({ ...p, team: 0 })), {}, context)).toThrow('at least one');
   const uneven = people.filter(p => p.team === 0 || p.seat === 2);
   expect(setup(0, uneven).cooks).toHaveLength(5);
+});
+it('points both teams to clean plates at the stocked shared pantry', () => {
+  const state = setup();
+  const stations = Object.fromEntries(Object.values(state.stations ?? {}).map(s =>
+    [s.tile, s.type === 'dish-rack' ? {...s,supply:[]} : s]));
+  const pantry = required(state.level.twists?.find(t => t.kind === 'shared-pantry')?.tiles?.[1]);
+  for (const rack of Object.values(stations).filter(s => s.type === 'dish-rack' && s.container === 'plate')) {
+    expect(rackGuide({...state,stations},rack)).toEqual({tile:pantry,source:'pantry'});
+  }
 });
 it('TR-058 pantry is reachable by both teams, first come first served, capped slow refill', () => {
   let s = face(face(setup(), 0, 22), 1, 22);

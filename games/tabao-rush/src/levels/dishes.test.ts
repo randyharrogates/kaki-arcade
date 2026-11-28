@@ -126,6 +126,13 @@ it('identifies an empty level eight cup rack and names Wash', () => {
   if (!station) throw new Error('Missing cup rack');
   cook.state = { ...cook.state, stations: { ...cook.state.stations, [rack]: { ...station, supply: [] } } };
   expect(recipeInstruction(cook.state,'p0')).toBe('Cups empty · Check Wash');
+  const plate = cook.state.stations?.[cook.P];
+  const cup = supply[0];
+  if (!plate || !cup) throw new Error('Missing plating fixture');
+  cook.state = { ...cook.state, stations: { ...cook.state.stations, [cook.P]: {
+    ...plate, content: { ...cup, place: {kind:'counter',tile:cook.P} },
+  } } };
+  expect(recipeInstruction(cook.state,'p0')).toBe('Clean cup on counter');
 });
 
 it('guides a level eight cook through washing and returning a used cup', () => {

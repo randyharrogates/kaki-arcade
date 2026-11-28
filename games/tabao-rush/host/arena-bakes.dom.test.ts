@@ -49,7 +49,7 @@ it('TR-052/TR-057/TR-058 shows each packed arena beneath the versus HUD at both 
       await page.addStyleTag({ content: await readFile(new URL('../../../packages/ui/tokens.css', import.meta.url), 'utf8') });
       await page.waitForSelector('html[data-ready="1"]');
       expect(bakes).toHaveLength(1); expect(bakes[0]).toContain(`tabao-rush-level-${arena}-${detail}.`);
-      expect(await page.locator('canvas[aria-label="Wok Kaki kitchen"]').count()).toBe(1);
+      expect(await page.locator('canvas[aria-label="Wok the Fudge kitchen"]').count()).toBe(1);
       // Produces a real 1920 × 1080 review image with the bake and production HUD.
       const evidenceDir = process.env.KAKI_EVIDENCE_DIR;
       if (evidenceDir) {

@@ -6,7 +6,7 @@ nothing to install.
 
 v1 ships three original games:
 
-- **Wok Kaki** — real-time co-op cooking in a Singapore hawker centre.
+- **Wok the Fudge** — real-time co-op cooking in a Singapore hawker centre.
 - **Ali Bomb** — a memory game scored with poker hands.
 - **Rabakz** — a trivia night where everyone answers at once on their phone.
 

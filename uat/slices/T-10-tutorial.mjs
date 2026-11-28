@@ -221,7 +221,7 @@ export default async function tutorial(h) {
     await crossUntil(h,leader,'seat-1',false,'serve satay',async()=>(await view(h.host)).phase==='play');
     await lessonAdvanced(9);await h.shot('tv-first-real-round');
   },120000);
-  await h.step('NET-001 phones receive Wok Kaki controls during the first dish', async () => {
+  await h.step('NET-001 phones receive Wok the Fudge controls during the first dish', async () => {
     for (const [index, phone] of phones.entries()) {
       await h.check(`Seat ${String(index + 1)} exchanges inputs and controller messages`, async () => {
         const wire = await phoneWire(phone);
@@ -241,7 +241,7 @@ export default async function tutorial(h) {
             if (view === null) nullViews++;
             // assertControllerMessages has already validated the shell view kind.
             else assert.ok(typeof view === 'object' && !Array.isArray(view) && 'kind' in view,
-              'Wok Kaki never sends a non-null game private view');
+              'Wok the Fudge never sends a non-null game private view');
             continue;
           }
           const layout = packet.value.layout;
@@ -251,8 +251,8 @@ export default async function tutorial(h) {
               && typeof control === 'object' && !Array.isArray(control) && control.id === 'wok-toss')) kitchenLayouts++;
         }
         assert.ok(nullViews > 0, 'Phone received the empty game private view');
-        assert.ok(kitchenLayouts > 0, 'Capture includes a Wok Kaki gameplay layout');
-        const seat = `Wok Kaki seat ${String(index + 1)}`;
+        assert.ok(kitchenLayouts > 0, 'Capture includes a Wok the Fudge gameplay layout');
+        const seat = `Wok the Fudge seat ${String(index + 1)}`;
         h.note(`${seat} input messages`, wire.inputs);
         h.note(`${seat} control messages`, wire.received.length);
         h.note(`${seat} kitchen layouts`, kitchenLayouts);

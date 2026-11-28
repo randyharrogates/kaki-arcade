@@ -149,6 +149,16 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       !assets.frames.get('item-'+cell.ingredient+'-raw')?.texture.source.resource;
   }
   const targetHighlights=createTargetHighlights(stage,levels,versusPrepared,fallbackName);
+  const guideTexture = targetHighlights.variants[targetHighlights.heights.indexOf(0)]?.[0]?.[0];
+  const vesselRings = Array.from({length:8}, () => {
+    const sprite = new Sprite(guideTexture);
+    sprite.pivot.set(TILE / 2, TILE * DEPTH / 2);
+    sprite.tint = TIMBER_WORK_RING.gold;
+    sprite.visible = false;
+    sprite.zIndex = 20001;
+    stage.addChild(sprite);
+    return { sprite, origin: -1, target: -1, until: 0 };
+  });
   const routeRows=new Map<string,ReturnType<typeof raster>>();
   const shortRoutes=new Map<string,string[]>();
   const firstShift = !versusPrepared && levels.length > 0 && levels.every(level => level.id === TIMBER_LEVEL || level.id === 'tutorial');
@@ -284,7 +294,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   warningArt.ctx.lineJoin='round';
   paintWarning(warningArt.ctx,5,5,SEAT_NUMERAL,TIMBER_WORK_RING.gold);
   warningArt.texture.source.update();
-  const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());const burnWarning=new Sprite(warningArt.texture);burnWarning.visible=false;cue.sprite.addChild(cueRaster.sprite,...art,burnWarning);cueRaster.sprite.visible=false;stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,burnWarning,workingBadge:cueRaster.sprite,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',rackStock:-1,notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
+  const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cueRaster=raster(TILE,TILE*DEPTH);const cue={...cueRaster,sprite:new Container()};const art=Array.from({length:11},()=>new Sprite());const burnWarning=new Sprite(warningArt.texture);burnWarning.visible=false;cue.sprite.addChild(cueRaster.sprite,...art,burnWarning);cueRaster.sprite.visible=false;stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,burnWarning,workingBadge:cueRaster.sprite,art,body:undefined as ReturnType<Assets['frames']['get']>,layers:[] as readonly string[],note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',rackStock:-1,guideTile:-1,guideSource:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
   // Small, pre-Ready plaque strips; their bounds are already covered by the kitchen rectangle.
   const washDirections = new Map(levels.map(level => [level.id,level.tiles.map((cell,tile) => {
     if (cell.kind !== 'station' || cell.stationType !== 'dish-rack') return undefined;
@@ -357,6 +367,36 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     glows.update(view);
     targetHighlights.update(view,reduced);
+    for (let seat=0; seat<vesselRings.length; seat++) {
+      const ring=vesselRings[seat], cook=view.cooks[seat];
+      if (!ring) continue;
+      let rack: View['stations'][number] | undefined;
+      if (cook && cook.targetTile !== null) {
+        for (let i=0; i<view.stations.length; i++) {
+          const station=view.stations[i];
+          if (station?.tile===cook.targetTile && station.type==='dish-rack') { rack=station; break; }
+        }
+      }
+      const guide=rack?.rackGuide;
+      let canUse=!!guide && !!cook;
+      if (canUse && cook) {
+        for (let i=0; i<view.items.length; i++) {
+          const place=view.items[i]?.place;
+          if (place?.kind==='held' && place.cook===cook.id) { canUse=false; break; }
+        }
+      }
+      const tile=canUse && guide ? guide.tile : -1;
+      if (ring.target===tile && ring.origin===(rack?.tile ?? -1) && !levelChanged && view.tick>=tick) continue;
+      ring.origin=rack?.tile ?? -1;
+      ring.target=tile;
+      ring.sprite.visible=tile>=0;
+      if (!ring.sprite.visible) continue;
+      const floor=guide?.source==='floor';
+      ring.sprite.position.set(projectX(tile%view.level.width+.5,view.level.width)+(floor?0:space[13]),
+        projectY(Math.floor(tile/view.level.width)+.5,view.level.height)-(floor?0:space[34]));
+      ring.sprite.scale.set(0.8);
+      ring.until=view.tick+90;
+    }
     for(let i=0;i<labels.length;i++){const r=labels[i];if(r)r.sprite.visible=r.level===view.level.id;}
     if(level!==view.level||view.tick<tick){for(let cardIndex=0;cardIndex<cards.length;cardIndex++){const card=cards[cardIndex];if(!card)continue;card.sprite.visible=false;card.id=-1;}servedAt=-1000;rushShownStep=-1;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop){pop.sprite.visible=false;pop.step=-1000;}}}
     if(!currentViewSeen){rushShownStep=lunchRushStep(view) ?? -1;currentViewSeen=true;}
@@ -487,12 +527,20 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const rackStock = station.type === 'dish-rack' ? station.supply.length : -1;
       const rejection=station.rejection===r.rejectionRef?r.rejection:station.rejection?rejectionText(station.rejection):'';
       r.rejectionRef=station.rejection;
+      if (r.guideTile !== (station.rackGuide?.tile ?? -1) || r.guideSource !== (station.rackGuide?.source ?? '')) {
+        r.nameTile = -1; // The cabinet's destination changed while its stock stayed at zero.
+      }
       if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type||r.rackStock!==rackStock){
         r.ctx.clearRect(0,0,r.canvas.width,r.canvas.height);
         r.rackStock = rackStock;
+        const guide = station.rackGuide;
+        r.guideTile = guide?.tile ?? -1;
+        r.guideSource = guide?.source ?? '';
         const cell = view.level.tiles[station.tile];
         if (rackStock >= 0 && cell?.kind === 'station') {
-          paintStationSymbol(r.ctx,assets,cell.container ?? 'plate',TILE/2,PLAQUE_Y,rackStock,washDirections.get(view.level.id)?.[station.tile]);
+          paintStationSymbol(r.ctx,assets,cell.container ?? 'plate',TILE/2,PLAQUE_Y,rackStock,
+            guide ? Math.atan2((Math.floor(guide.tile/view.level.width)-Math.floor(station.tile/view.level.width))*DEPTH, guide.tile%view.level.width-station.tile%view.level.width) : washDirections.get(view.level.id)?.[station.tile],
+            guide && guide.source!=='wash' ? cell.container ?? 'plate' : 'sink');
         } else if (r.sprite.visible) paintStationSymbol(r.ctx,assets,station.type,TILE/2,PLAQUE_Y);
         r.texture.source.update();r.nameLevel=view.level;r.nameTile=station.tile;r.nameType=station.type;
       }
@@ -611,6 +659,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const popHeldBox={x:0,y:0,width:0,height:0},popBox={x:0,y:0,width:0,height:0};
   function render(nowTick:number,reduced:boolean){
     targetHighlights.render(nowTick,reduced);
+    for (let i=0; i<vesselRings.length; i++) {
+      const ring=vesselRings[i];
+      if (ring?.sprite.visible && nowTick >= ring.until) ring.sprite.visible=false;
+    }
     for(let i=0;i<teamPanels.length;i++){const r=teamPanels[i],row=versus.teams[i];if(!r||!row)continue;const age=(nowTick-row.servedAt)*1000/60/duration.base;r.sprite.scale.set(reduced||age<0||age>=1?1:1-(PULSE_SCALE-1)*Math.sin(age*Math.PI));}
     if(gold){
       const progress=reduced?1:Math.max(0,Math.min(1,(nowTick-goldArrivalAt)*1000/60/duration.base));

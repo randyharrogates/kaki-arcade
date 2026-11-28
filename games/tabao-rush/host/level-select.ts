@@ -13,11 +13,11 @@ export function createLevelSelectScreen(root: HTMLElement, previews: ReadonlyMap
   const header = document.createElement('header');
   const title = document.createElement('div');
   const heading = document.createElement('h1'); heading.textContent = 'Pick a level';
-  const subtitle = document.createElement('p'); subtitle.textContent = 'Wok Kaki · Co-op'; title.append(heading, subtitle);
+  const subtitle = document.createElement('p'); subtitle.textContent = 'Wok the Fudge · Co-op'; title.append(heading, subtitle);
   const chooser = document.createElement('p'); header.append(title, chooser); screen.append(header);
   const grid = document.createElement('div'); grid.className = 'tr-level-grid'; screen.append(grid);
   const levels = selectionLevels(teams);
-  subtitle.textContent = teams ? 'Wok Kaki · Versus' : 'Wok Kaki · Co-op';
+  subtitle.textContent = teams ? 'Wok the Fudge · Versus' : 'Wok the Fudge · Co-op';
   const cards = levels.map((level, index) => {
     const card = document.createElement('article'); card.className = 'tr-level-card';
     const image = document.createElement('img'); const source = previews.get(level.id); if (source) image.src = source; image.alt = `${level.name} kitchen`; image.width = 416; image.height = 234;
@@ -56,7 +56,7 @@ export function createLevelSelectScreen(root: HTMLElement, previews: ReadonlyMap
 export async function createSelectorScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   const url = new URL('../../../assets/dist/manifest.json', import.meta.url);
   const response = await fetch(url);
-  if (!response.ok) throw new Error('Wok Kaki manifest unavailable');
+  if (!response.ok) throw new Error('Wok the Fudge manifest unavailable');
   const manifest = await response.json() as AssetManifest;
   const previews = new Map<string, string>();
   const detail = initial.detail ?? 'full';

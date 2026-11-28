@@ -1,3 +1,4 @@
+import { rackGuide } from './rack-guide';
 import { TUTORIAL_SERVE_STEP } from './tutorial-constants';
 import { arriveOrders, completeOrder, kitchenId } from './orders';
 import { secondsToSteps } from '@kaki/platform';
@@ -336,7 +337,9 @@ export function advanceStations(state: TabaoState): TabaoState {
 
 /** Public renderer/sound data; no implementation bookkeeping or wall-clock derivation. */
 export function stationViews(state: TabaoState) {
-  return Object.values(prepareStations(state).stations ?? {}).map((station) => ({
+  const prepared = prepareStations(state);
+  return Object.values(prepared.stations ?? {}).map((station) => ({
+    ...(station.type === 'dish-rack' && !station.supply?.length ? { rackGuide: rackGuide(prepared, station) } : {}),
     supply: station.supply ?? [],
     rejection: station.rejection && state.tick <= station.rejection.until ? station.rejection.reason : null,
     id: station.id, tile: station.tile, type: station.type, contents: station.content,

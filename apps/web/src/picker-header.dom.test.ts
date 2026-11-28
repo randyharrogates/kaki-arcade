@@ -43,7 +43,7 @@ it('PLAT-020 keeps heading, count, controls and real room chip disjoint at both 
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
       await page.evaluate(width => { document.documentElement.style.setProperty('--screen-scale', String(width / 1920)); }, width);
-      for (const expanded of [false, true]) for (const name of ['WWWWWWWWWWWW', 'WWWWWWWWWWWWWW', 'Abcdefghijkl']) for (const localDevice of ['keyboard', 'controller']) for (const error of expanded ? [undefined, 'Could not load Wok Kaki. Try again.', 'Could not start the game. Please try again.', 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.'] : [undefined]) {
+      for (const expanded of [false, true]) for (const name of ['WWWWWWWWWWWW', 'WWWWWWWWWWWWWW', 'Abcdefghijkl']) for (const localDevice of ['keyboard', 'controller']) for (const error of expanded ? [undefined, 'Could not load Wok the Fudge. Try again.', 'Could not start the game. Please try again.', 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.'] : [undefined]) {
         await page.evaluate(({ expanded, name, localDevice, error }) => { (Reflect.get(window, 'showPicker') as (expanded: boolean, name: string, localDevice: string, error?: string) => void)(expanded, name, localDevice, error); }, { expanded, name, localDevice, error });
         const heading = page.locator('.picker-screen header .incoming h1');
         await expect.poll(() => heading.textContent()).toBe(expanded ? `${name} starts with ${localDevice === 'keyboard' ? 'Enter' : '○'}` : 'Pick a game');
@@ -134,7 +134,7 @@ it('PLAT-020 keeps heading, count, controls and real room chip disjoint at both 
           return { whiteSpace: getComputedStyle(node).whiteSpace, lines: new Set([...range.getClientRects()].map(rect => rect.top)).size };
         })).toEqual({ whiteSpace: 'nowrap', lines: 1 });
       }
-      for (const error of [undefined, 'Could not load Wok Kaki. Try again.']) {
+      for (const error of [undefined, 'Could not load Wok the Fudge. Try again.']) {
         await page.evaluate(error => {
           (Reflect.get(window, 'showPicker') as (expanded: boolean, name: string, device: string, error?: string) => void)(true, 'Abcdefghijkl', 'keyboard', error);
         }, error);

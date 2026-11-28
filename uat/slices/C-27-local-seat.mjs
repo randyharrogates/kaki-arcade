@@ -14,7 +14,7 @@ export default async function localSeat(h) {
     await route.fulfill({ response, body: source.replace('runner = next;', `runner = next;
       Reflect.set(window, 'c27Public', () => next.state ? loaded.game.publicView(next.state) : null);`) });
   });
-  await h.step('CTRL-009: lone keyboard seat joins and starts Wok Kaki', async () => {
+  await h.step('CTRL-009: lone keyboard seat joins and starts Wok the Fudge', async () => {
     await h.createRoom();
     assert.equal(h.phones.length, 0);
     await joinKeyboard(h.host);

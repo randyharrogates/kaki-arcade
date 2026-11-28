@@ -92,7 +92,7 @@ const peekPokerHand: PrivateView = {
 };
 describe('the schema fits the three games', () => {
   it.each([
-    ['Wok Kaki', tabaoRush, null],
+    ['Wok the Fudge', tabaoRush, null],
     ['Rabakz question', rabakzQuestion, null],
     [
       'Rabakz reveal',

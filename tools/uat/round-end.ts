@@ -52,7 +52,7 @@ export function installRoundFrameProbe() {
   });
 }
 /** TR-005/055: natural completion, with 15 s stall bound and sampled real-time rate.
- * Wok Kaki public remaining/tick values are 60 Hz ticks, not seconds. */
+ * Wok the Fudge public remaining/tick values are 60 Hz ticks, not seconds. */
 export async function waitForRoundEnd(host: Page, phones: readonly Page[], read: () => Promise<Snapshot | undefined>, timeoutMs: number,
   diagnostic?: (sample: RoundRateSample) => void, stepMs = 1000) {
   for (const page of [host, ...phones]) await resumeClock(page);

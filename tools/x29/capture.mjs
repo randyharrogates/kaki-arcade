@@ -67,7 +67,7 @@ try {
       }
       await chooseLevel(h,leader,arena?'arena-'+String(arena):0);
       await readyPhones(phones,h.host);await enterLevelPlay(phones,h.host);
-      await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').waitFor();
+      await h.host.locator('canvas[aria-label="Wok the Fudge kitchen"]').waitFor();
       for(const [width,height] of /** @type {[number,number][]} */ ([[1920,1080],[1280,720]])){
         await h.host.setViewportSize({width,height});await h.settleAnimations();
         await h.host.evaluate(async()=>{await document.fonts.ready;});

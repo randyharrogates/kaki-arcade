@@ -28,7 +28,7 @@ it('CTRL-005 CTRL-006 leader startup selection remote accepts exactly one Circle
           const draw=view=>{
             const controller=phoneController(view);
             render(h(Overlap,{fade:true,identity:controller?'controller':'starting'},
-              controller ? h(GameController,{controller,view,send:output=>{fixture.phone.controllerInput(output);fixture.step();}}) : h('main',null,'Starting Wok Kaki')),root);
+              controller ? h(GameController,{controller,view,send:output=>{fixture.phone.controllerInput(output);fixture.step();}}) : h('main',null,'Starting Wok the Fudge')),root);
           };
           fixture=await readyStartFixture(draw);
           draw(fixture.view);

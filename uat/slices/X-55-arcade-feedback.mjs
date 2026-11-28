@@ -26,7 +26,7 @@ export default async function feedback(h) {
     }
     await walk(h, cook, rack);
     assert.equal((await view(h.host)).stations.find(s => s.tile === rack)?.supply.length, 0);
-    await cook.locator('.ka-controller-heading').filter({hasText:/wash/i}).waitFor();
+    await cook.locator('.ka-controller-heading').filter({hasText:'Clean cup on counter'}).waitFor();
     await h.shot('empty-cup-rack-tv');
     await h.shot('empty-cup-rack-phone', cook);
   }, 120000, {independent:true});
@@ -57,6 +57,11 @@ export default async function feedback(h) {
     assert.equal(await guest.locator('button[data-confirmed]').count(), 0);
     await h.shot('answered-count');
     await h.shot('private-submission', leader);
+    const anotherWrong = question.options.find(option => option !== right && option !== wrong);
+    assert.ok(anotherWrong);
+    await guest.getByRole('button', {name:anotherWrong,exact:true}).click();
+    await leader.getByText('Try again', {exact:true}).first().waitFor();
+    await h.shot('answers-reopened', leader, undefined, false);
     await guest.getByRole('button', {name:right,exact:true}).click();
     await h.host.getByText('2 / 2 answered', {exact:true}).first().waitFor();
     await h.shot('reveal');

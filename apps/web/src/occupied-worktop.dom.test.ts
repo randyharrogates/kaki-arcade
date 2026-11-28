@@ -40,7 +40,7 @@ it('TR-033/036/042 keeps all accepting seats, food and target hints separate on 
             (Reflect.get(window,'__trState') as (name:string,at:number)=>void)('occupied-worktop',index);
             await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
             const root=document.querySelector<ReviewRoot>('[data-tr-texture-bytes]');
-            if(!root)throw Error('Missing Wok Kaki screen');
+            if(!root)throw Error('Missing Wok the Fudge screen');
             const tile=Number(document.documentElement.dataset.occupiedTile);
             const view=root.__trView, observation=root.__trObserve();
             const stations=view.stations.filter(s=>s.contents).map(s=>({

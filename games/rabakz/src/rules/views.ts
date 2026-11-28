@@ -86,6 +86,7 @@ function playerView(state: State, id: string): PrivateView | null {
   if (state.phase === 'final') return { ...header, revision, blocks: [text('Final round · Double points', 'title')] };
   if (!player.eligible) return { ...header, revision, blocks: [text('You join at the next question', 'title')] };
   if (player.pick === null) return { ...header, revision, blocks: [
+    ...((state.retryUntil ?? 0) > state.tick && player.answers.length ? [text('Try again', 'title')] : []),
     text(`Score ${String(player.score)}`),
   ] };
   return { ...header, revision, blocks: [

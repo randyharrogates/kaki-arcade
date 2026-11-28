@@ -113,6 +113,9 @@ describe('Rabakz rules', () => {
       [state.players[2]?.info.id ?? '']);
     expect(state.players.every((p) => p.pick === null)).toBe(true);
     expect(rabakz.publicView(state).wrong).toContain(wrong);
+    const player = state.players[0]?.info.id ?? '';
+    expect(privateView(state, player)?.blocks[0]).toMatchObject({text:'Try again'});
+    expect(privateView(wait(state,120), player)?.blocks[0]).not.toMatchObject({text:'Try again'});
     expect(state.phase).toBe('question');
   });
   it('RZ-006 skip and 30 seconds without a correct answer reveal without points', () => {

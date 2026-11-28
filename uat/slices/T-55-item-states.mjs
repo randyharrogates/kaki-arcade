@@ -78,7 +78,7 @@ export default async function itemStates(h) {
     }, undefined, { independent: true });
   }
   await writeFile(join(h.evidence, 'item-states.json'), JSON.stringify({
-    source: 'Controlled recipe states through publicView and the registered Wok Kaki screen',
+    source: 'Controlled recipe states through publicView and the registered Wok the Fudge screen',
     review: 'DirectPlacement records whether Cross accepts the shown item on this empty worktop. Other placements illustrate appearance and may only be possible on other stations. Open each full-size still. Use seat and station tile or 1920 × 1080 board bounds to locate each pair. Record recognisability separately. Physical TV distance is untested.',
     captures: records,
   }, null, 2) + '\n');

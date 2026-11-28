@@ -64,6 +64,7 @@ export interface State {
   readonly teamChanges?: readonly number[];
   readonly round: number;
   readonly answerCycle?: number;
+  readonly retryUntil?: number;
   readonly phase: 'question' | 'final' | 'reveal' | 'scoreboard' | 'over';
   readonly tick: number;
   readonly elapsed: number;
