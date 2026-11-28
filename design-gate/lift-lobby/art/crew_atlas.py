@@ -11,7 +11,9 @@ import kalib
 import models
 import crew
 
-out=Path(sys.argv[-1]);out.mkdir(parents=True,exist_ok=True)
+args=sys.argv[sys.argv.index('--')+1:]
+out=Path(args[0]);out.mkdir(parents=True,exist_ok=True)
+rows=[int(row) for row in args[1:]] or range(13)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 kalib.lights()
@@ -28,7 +30,7 @@ rot=obj.rotation_euler.to_matrix();right=rot@Vector((1,0,0));up=rot@Vector((0,1,
 width,height,ppu=96,140,83
 sc.render.resolution_x=width*16;sc.render.resolution_y=height
 sc.render.resolution_percentage=100;cam.ortho_scale=width*16/ppu
-for row in range(13):
+for row in rows:
     col=models.collection('turntable');models.target(col)
     if row<8: crew.trunk(row)
     elif row==8: crew.boot()
@@ -37,7 +39,7 @@ for row in range(13):
     for direction in range(16):
         o=bpy.data.objects.new('azimuth',None);sc.collection.objects.link(o)
         o.instance_type='COLLECTION';o.instance_collection=col
-        o.location=right*((direction*width+48-width*8)/ppu)+up*((height/2-121)/ppu)
+        o.location=right*((direction*width+48-width*8)/ppu)+up*((height/2-(128 if row in (1,3,5) else 121))/ppu)
         o.rotation_euler.z=math.pi/2-direction*math.tau/16;instances.append(o)
     sc.render.filepath=str(out/('rig-%02d.png'%row));bpy.ops.render.render(write_still=True)
     for o in instances:bpy.data.objects.remove(o,do_unlink=True)

@@ -12,7 +12,8 @@ ART.mkdir(parents=True, exist_ok=True)
 scratch = Path(sys.argv[1])
 mode = sys.argv[2] if len(sys.argv) > 2 else 'all'
 manifest = json.loads((scratch / 'manifest.json').read_text())
-shutil.copyfile(scratch / 'manifest.json', ART / 'manifest.json')
+if mode != 'crew-photos':
+    shutil.copyfile(scratch / 'manifest.json', ART / 'manifest.json')
 
 
 def save(image, name, quality):
@@ -37,12 +38,16 @@ if mode in ('all', 'stages'):
             save(stage, f'stage-{number}.webp', 88)
             half = stage.resize((stage.width // 2, stage.height // 2), Image.Resampling.LANCZOS)
             save(half, f'stage-{number}-half.webp', 83)
+
+if mode in ('all', 'stages', 'crew-photos'):
+    for number in range(1, 9):
         filename = 'reference-A.png' if number == 1 else f'preview-{number}.png'
         with Image.open(scratch / filename) as illustration:
             thumb = illustration.resize((540, 304), Image.Resampling.LANCZOS)
             save(thumb, f'thumb-{number}.webp', 82)
-    for camera in ('A', 'B'):
-        shutil.copyfile(scratch / f'reference-{camera}.png', HERE / f'camera-{camera}.png')
+    if mode != 'crew-photos':
+        for camera in ('A', 'B'):
+            shutil.copyfile(scratch / f'reference-{camera}.png', HERE / f'camera-{camera}.png')
     with Image.open(scratch / 'cover.png') as illustration:
         save(illustration, 'cover.webp', 87)
 
