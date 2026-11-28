@@ -21,11 +21,13 @@ export function allocationSources(node: HeapNode, totals: Record<string, number>
 }
 export async function installedGames(root: string): Promise<AnyGameModule[]> {
   const result: AnyGameModule[] = [];
-  for (const entry of (await readdir(resolve(root, 'games'), { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (!entry.isDirectory()) continue;
-    const exports: unknown = await import(pathToFileURL(resolve(root, 'games', entry.name, 'src/index.ts')).href);
+  const games = (await readdir(resolve(root,'games'), { withFileTypes:true }))
+    .filter(entry => entry.isDirectory()).map(entry => 'games/' + entry.name).sort();
+  games.push('apps/web/src/games/lift-lobby');
+  for (const directory of games) {
+    const exports: unknown = await import(pathToFileURL(resolve(root, directory, 'src/index.ts')).href);
     const game = Object.values(exports as object).find((v: unknown) => v !== null && typeof v === 'object' && 'meta' in v && 'init' in v && 'step' in v) as AnyGameModule | undefined;
-    if (!game) throw new Error(`No game module: ${entry.name}`);
+    if (!game) throw new Error(`No game module: ${directory}`);
     result.push(game);
   }
   return result;

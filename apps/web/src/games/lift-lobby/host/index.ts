@@ -64,7 +64,12 @@ export const LiftScreen: MountedHostScreen = {
       title.textContent = stage.name;
       timer.textContent = clock(v.remaining);
       timer.dataset.urgent = String(!v.over && v.remaining <= 10);
-      brief.textContent = v.over ? stage.challenge : stage.brief;
+      let caption = v.over ? stage.challenge : stage.brief;
+      if (v.over && split) {
+        const [red,blue] = v.arenas;
+        if (red && blue) caption = red.score === blue.score ? 'Both crews share first place' : red.score > blue.score ? 'Red crew wins' : 'Blue crew wins';
+      }
+      brief.textContent = caption;
       for (const [i,a] of v.arenas.entries()) {
         const p = panels[i];
         if (!p) continue;
@@ -73,7 +78,7 @@ export const LiftScreen: MountedHostScreen = {
         p.draw?.(a,v.tick);
         p.report.hidden = !v.over && a.finishTick === null;
         if (!p.report.hidden) {
-          p.heading.textContent = a.medal ? a.medal + ' medal' : 'Time’s up';
+          p.heading.textContent = a.medal ? a.medal + ' medal' : v.remaining === 0 ? 'Time’s up' : 'Race finished';
           p.detail.textContent = (a.finishTick === null ? 'Delivered ' + String(a.delivered) + ' of ' + String(a.total) : 'Packed in ' + clock(a.finishTick / 60)) + (a.bestTicks === null ? '' : ' · Previous best ' + clock(a.bestTicks / 60)) + (a.finishTick === null ? '' : a.challengeMet ? ' · Challenge complete' : ' · Challenge missed');
         }
       }
