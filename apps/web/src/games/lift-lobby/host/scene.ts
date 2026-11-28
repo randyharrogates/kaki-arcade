@@ -1,197 +1,154 @@
 import { PLAYER_COLOURS } from '@kaki/ui';
-import { crewIndex } from './crew-motion';
-import { art, project, wallMasks } from './artwork';
+import { getStage, FURNITURE } from '../src/stages';
+import { transformPoint } from '../src/volume';
+import { eventsOf } from '../src/feedback';
+import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
-import { foldRow, makeRoomMotion } from './room-motion';
-import { loadPose, local, makeMotion } from './motion';
-import type { Joint, Limb, Rig } from './motion';
-import type { Arena, Load, Mover, Point } from '../src/types';
-import { FURNITURE, STAGES } from '../src/stages';
+import { crewIndex } from './crew-motion';
+import { makeMotion, loadPose } from './motion';
+import type { Joint } from './motion';
+import { device, white } from './gpu';
+import type { Queue } from './gpu';
+import { basis, cameraRight, cameraUp, cameraEye, origin, pose, rod } from './transforms';
+import type { Matrix, Vector } from './transforms';
 
-const tau=Math.PI*2;
-const fur=['#855134','#282d32','#946b46','#ca7e43','#86684e','#795747','#403c35','#67784b']; // design-lint-ignore-line: matches the eight Blender fur, feather and scale materials
-const jackets=['#408d8d','#d77741','#9f6350','#4c78a4','#738355','#527b72','#bb9755','#806d92']; // design-lint-ignore-line: matches the eight Blender work jackets
-const pants='#21495b',sock='#334e56'; // design-lint-ignore-line: articulated legs match the baked shorts and boot materials
-const column=(angle:number,n:number) => (Math.round(angle/tau*n)%n+n)%n;
-const screen=(p:Joint) => project(p.x,p.y,p.z);
-interface Bounds {left:number;top:number;right:number;bottom:number}
-interface Piece extends Point { draw:()=>void; depth:number; bounds:Bounds }
-const bounds=(p:Point,left:number,top:number,right:number,bottom:number):Bounds=>
-  ({left:p.x-left,top:p.y-top,right:p.x+right,bottom:p.y+bottom});
-export function makeScene(canvas: HTMLCanvasElement, images:RoomArt, stage:number, lower:boolean, split:boolean) {
-  canvas.width=lower ? Math.ceil(art.width/2) : art.width;
-  canvas.height=lower ? Math.ceil(art.height/2) : art.height;
-  const surface=canvas.getContext('2d',{alpha:false});
-  if (!surface) throw new Error('Cannot create Lift Lobby drawing surface');
-  const ctx=surface;
-  ctx.scale(canvas.width/art.width,canvas.height/art.height);
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  const polygons=art.occluders?.[String(stage)]??[];
-  const walls=wallMasks(stage).map((wall,i)=>{
-    const points=polygons[i]?.polygon??[],xs=points.map(p=>p[0]??0),ys=points.map(p=>p[1]??0);
-    return {...wall,left:Math.min(...xs)-1,right:Math.max(...xs)+1,top:Math.min(...ys)-1,bottom:Math.max(...ys)+1};
+const colour=(hex:string):Vector=>[0,2,4].map(i=>parseInt(hex.slice(i+1,i+3),16)/255) as [number,number,number];
+const seat=PLAYER_COLOURS.map(p=>colour(p.colour));
+const fur=['855134','282d32','946b46','ca7e43','86684e','795747','403c35','67784b'].map(s=>colour('#'+s));
+const jacket=['408d8d','d77741','9f6350','4c78a4','738355','527b72','bb9755','806d92'].map(s=>colour('#'+s));
+const blue:Vector=[.13,.29,.36], dark:Vector=[.10,.12,.14], gold:Vector=[.94,.70,.21], paper:Vector=[.98,.94,.83];
+const scaled=(v:Vector,s:number):Vector=>[v[0]*s,v[1]*s,v[2]*s];
+function add(q:Queue,key:string,matrix:Matrix,tint:Vector=white,unlit=false) {
+  let list=q.get(key);
+  if (!list) {list=[];q.set(key,list);}
+  list.push({matrix,colour:tint,unlit});
+}
+const digits=['','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg'];
+const bars=[
+  [0,.50,.27,.065],[.27,.25,.065,.22],[.27,-.25,.065,.22],[0,-.50,.27,.065],
+  [-.27,-.25,.065,.22],[-.27,.25,.065,.22],[0,0,.27,.065],
+] as const;
+function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean) {
+  const face=(x:number,y:number,offset:number,w:number,h:number,depth:number)=>basis(
+    scaled(cameraRight,w),scaled(cameraUp,h),scaled(cameraEye,depth),{
+      x:p.x+cameraRight[0]*x+cameraUp[0]*y+cameraEye[0]*offset,
+      y:p.y+cameraRight[1]*x+cameraUp[1]*y+cameraEye[1]*offset,
+      z:p.z+cameraUp[2]*y+cameraEye[2]*offset});
+  // Concentric discs and high-contrast seven-segment numerals are GPU instances.
+  add(q,'round',face(0,0,0,r,r,.012),dark,true);
+  add(q,'round',face(0,0,.028,r*.86,r*.86,.012),connected ? seat[id-1]??white : paper,true);
+  bars.forEach(([x,y,w,h],i)=>{
+    if(digits[id]?.includes('abcdefg'.charAt(i))) add(q,'block',face(x*r,y*r,.05,w*r,h*r,.008),dark,true);
   });
-  const world=STAGES.find(s=>s.id===stage);
-  const css=getComputedStyle(canvas), ink=css.getPropertyValue('--ka-ink').trim(), paper=css.getPropertyValue('--ka-panel-from').trim();
-  const gold=css.getPropertyValue('--ka-target-ring').trim();
+}
+
+export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean) {
+  canvas.width=lower ? 800 : 1600; canvas.height=lower ? 450 : 900;
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:!lower,depth:true,stencil:false,powerPreference:'high-performance'});
+  if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
+  const job=getStage(stage),stageMesh='stage-'+String(job.id);
+  const scenery:Queue=new Map();add(scenery,stageMesh,pose(origin));
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const room=makeRoomMotion(ctx,stage,split);
-  const pose=makeMotion(reduced);
-  const px=Math.hypot(art.xAxis[0]??0,art.yAxis[0]??0);
-  const imageScale=lower ? .5 : 1;
-  let prior:Arena|undefined,priorTick=-1;
-  function furniture(row:number,p:Joint,angle:number) {
-    const pos=screen(p), w=art.cell.w,h=art.cell.h;
-    const c=column(angle,art.furnitureDirections??art.cell.directions);
-    ctx.drawImage(images.furniture,c*w*imageScale,row*h*imageScale,w*imageScale,h*imageScale,
-      pos.x-(art.cell.pivot[0]??0),pos.y-(art.cell.pivot[1]??0),w,h);
+  const motion=makeMotion(reduced);
+  let gpu=device(gl,assets.meshes,lower);
+  let previous:Arena|undefined,lastTick=-1,dead=false;
+  function lost(event:Event) { event.preventDefault();canvas.dataset.liftRenderer='restoring'; }
+  function restored() {
+    if(dead || !gl) return;
+    gpu=device(gl,assets.meshes,lower);
+    const arena=previous;
+    previous=undefined;
+    if(arena) draw(arena,lastTick);
   }
-  function bodyPart(row:number,p:Joint,angle:number) {
-    const pos=screen(p),c=column(angle,16),scale=px/83;
-    // All bearings of a given miniature part share this padded visible rectangle.
-    const rect=row<8 ? [0,0,96,122] as const : row===8 ? [28,98,40,36] as const : [32,106,32,28] as const;
-    const [left,top,w,h]=rect;
-    ctx.drawImage(images.movers,(c*96+left)*imageScale,(row*140+top)*imageScale,w*imageScale,h*imageScale,
-      pos.x+(left-48)*scale,pos.y+(top-(row===1 || row===3 || row===5 ? 128 : 121))*scale,w*scale,h*scale);
-  }
-  function segment(a:Joint,b:Joint,width:number,colour:string) {
-    const p=screen(a),q=screen(b);
-    ctx.lineCap='round';ctx.lineWidth=width*px;ctx.strokeStyle=colour;
-    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
-  }
-  function arm(l:Limb,which:number,m:Mover,angle:number) {
-    segment(l.root,l.bend,.195,jackets[crewIndex(m)]??paper);
-    segment(l.bend,l.tip,.13,fur[crewIndex(m)]??paper);
-    bodyPart((l.open ? 9 : 11)+which,l.tip,angle);
-  }
-  function actor(m:Mover,rig:Rig) {
-    const near=screen(rig.arms[0].root).y>screen(rig.arms[1].root).y ? 0 : 1;
-    const far=near===0 ? 1 : 0;
-    for (const i of [far,near] as const) {
-      const leg=rig.legs[i];
-      segment(leg.root,leg.bend,.178,pants);
-      segment(leg.bend,{...leg.tip,z:leg.tip.z+.15},.134,sock);
-      bodyPart(8,leg.tip,rig.angle);
-    }
-    arm(rig.arms[far],far,m,rig.angle);
-    bodyPart(crewIndex(m),rig.center,rig.angle);
-    arm(rig.arms[near],near,m,rig.angle);
-  }
-  function paintPiece(p:Piece) {
-    ctx.save();
-    for (const wall of walls) {
-      const b=p.bounds;
-      if (b.left>wall.right || b.right<wall.left || b.top>wall.bottom || b.bottom<wall.top) continue;
-      const x=Math.min(wall.x+wall.w,Math.max(wall.x,p.x));
-      const y=Math.min(wall.y+wall.h,Math.max(wall.y,p.y));
-      if (p.depth<project(x,y).y) ctx.clip(wall.mask,'evenodd');
-    }
-    p.draw();ctx.restore();
-  }
-  function shadow(p:Point,rx:number,ry:number,alpha:number) {
-    const ground=project(p.x,p.y);
-    ctx.fillStyle=ink;ctx.globalAlpha=alpha;ctx.beginPath();
-    ctx.ellipse(ground.x,ground.y,px*rx,px*ry,0,0,tau);ctx.fill();ctx.globalAlpha=1;
-  }
-  function castors(item:Load,dolly:boolean,travel:number,heading:number) {
-    const w=item.w*(dolly ? .98 : .80),h=item.h*(dolly ? 1.08 : .79);
-    const at=(x:number,y:number,z:number) => local(item,item.angle,x,y,z);
-    if (dolly) {
-      const corners=[[-1,-1],[1,-1],[1,1],[-1,1]] as const;
-      ctx.beginPath();
-      corners.forEach(([x,y],i)=>{const p=screen(at(x*w/2,y*h/2,.17));if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
-      ctx.closePath();ctx.fillStyle=gold;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=px*.037;ctx.stroke();
-    }
-    for (const x of [-1,1]) for (const y of [-1,1]) {
-      const p=at(x*w/2,y*h/2,.09);
-      const fork=local(p,heading,-.072,0,.09);
-      segment({...p,z:.19},fork,.052,paper);
-      const pt=screen(fork);
-      ctx.beginPath();ctx.arc(pt.x,pt.y,px*.084,0,tau);ctx.fillStyle=ink;ctx.fill();
-      const angle=travel/.084;
-      segment(fork,{...local(fork,heading,Math.cos(angle)*.052,0,.09),z:.09+Math.sin(angle)*.052},.028,paper);
-    }
-  }
-  const wheels=new Map<number,{at:Point;travel:number;heading:number}>();
-  return (arena:Arena,tick:number) => {
-    if (prior===arena && priorTick===tick) return;
-    if (tick<priorTick) wheels.clear();
-    ctx.drawImage(images.background,0,0,art.width,art.height);
-    room.floor(arena,tick);
-    const pieces:Piece[]=[],rigs=new Map<string,Rig>();
-    const add=(p:Point,bounds:Bounds,draw:()=>void,extraDepth=0)=>pieces.push({...p,draw,bounds,depth:project(p.x,p.y).y+extraDepth});
-    const spriteBounds=(p:Joint)=>{
-      const x=art.cell.pivot[0]??0,y=art.cell.pivot[1]??0;
-      return bounds(screen(p),x+2,y+2,art.cell.w-x+2,art.cell.h-y+2);
-    };
-    if (world?.fold) {
-      const row=foldRow(arena,tick,reduced), f=world.fold;
-      const p={x:f.x+f.w/2,y:f.y+f.h/2,z:0};
-      if (row!==undefined) add(p,spriteBounds(p),()=>{furniture(row,p,0);});
+  canvas.addEventListener('webglcontextlost',lost);
+  canvas.addEventListener('webglcontextrestored',restored);
+  function draw(arena:Arena,tick:number) {
+    if(dead || !gl || gl.isContextLost() || (previous===arena && tick===lastTick)) return;
+    const solid:Queue=new Map(),labels:Queue=new Map();
+    const line=(a:Joint,b:Joint,r:number,c:Vector)=>add(solid,'round',rod(a,b,r),c);
+    const events=eventsOf(arena);
+    if(job.fold) {
+      const frame=events.findLast(e=>e.kind==='fold');
+      const phase=arena.folded ? (reduced || !frame ? 4 : Math.min(4,1+Math.floor(Math.max(0,tick-frame.tick)/4))) : 0;
+      add(solid,'fold-'+String(phase),pose({x:job.fold.x+job.fold.w/2,y:job.fold.y+job.fold.h/2,z:0}));
     }
     for (const item of arena.items) {
       const {z,mode,opacity}=loadPose(arena,item,tick);
-      const row=art.furnitureRows[item.kind];
-      if (row===undefined || !opacity) continue;
-      const old=wheels.get(item.id),dx=item.x-(old?.at.x??item.x),dy=item.y-(old?.at.y??item.y);
-      const d=Math.hypot(dx,dy);
-      const wheel={at:{x:item.x,y:item.y},travel:(old?.travel??0)+(d<2 ? d : 0),heading:d>.003 && d<2 ? Math.atan2(dy,dx) : old?.heading??item.angle};
-      wheels.set(item.id,wheel);
-      shadow(item,Math.min(1.3,item.w*.43),item.h*.30,opacity*Math.max(.07,.21-z*.05));
-      add(item,spriteBounds({...item,z}),()=>{
-        ctx.globalAlpha=opacity;
-        const dolly=mode==='dolly';
-        if ((dolly || FURNITURE[item.kind].rolls) && z<.35) castors(item,dolly,wheel.travel,wheel.heading);
-        furniture(row,{...item,z},item.angle);
-        if (!item.delivered && FURNITURE[item.kind].heavy) {
-          for (const end of [-1,1]) {
-            const h=local(item,item.angle,end*item.w/2,0,z+.52);
-            // Mark an available handle with a recessed grip that stays on its physical end.
-            segment(local(h,item.angle,0,-.16,h.z),local(h,item.angle,0,.16,h.z),.079,ink);
-            segment(local(h,item.angle,0,-.13,h.z+.016),local(h,item.angle,0,.13,h.z+.016),.036,paper);
+      if(opacity<=0) continue;
+      const transform={...item,z};
+      // Final receipt confirmation shrinks the delivered cargo only after it comes to rest.
+      const scale=item.delivered ? Math.max(.02,opacity) : 1;
+      add(solid,'furniture-'+item.kind,pose(transform,item.angle,item.pitch,item.roll,scale,scale,scale));
+      const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
+      if(mode==='dolly') {
+        add(solid,'block',pose(at(0,0,-.07),item.angle,item.pitch,item.roll,item.w*.49,item.h*.54,.045),gold);
+        for(const x of [-1,1]) for(const y of [-1,1])
+          add(solid,'round',pose(at(x*item.w*.40,y*item.h*.42,-.17),item.angle,0,0,.085,.055,.085),dark);
+      }
+      if(!item.delivered && FURNITURE[item.kind].heavy) for(const end of [-1,1]) {
+        const x=end*item.w/2;
+        line(at(x,-.16,.52),at(x,.16,.52),.040,dark);
+        line(at(x+end*.025,-.115,.532),at(x+end*.025,.115,.532),.022,paper);
+      }
+      if(job.wet && !reduced && FURNITURE[item.kind].rolls && item.z<.06 && mode!=='carried') {
+        const speed=Math.hypot(item.vx,item.vy),wet=job.wet;
+        if(speed>.012 && item.x>wet.x && item.x<wet.x+wet.w && item.y>wet.y && item.y<wet.y+wet.h) {
+          const dx=item.vx/speed,dy=item.vy/speed;
+          for(const sign of [-1,1]) {
+            const a={x:item.x-sign*dy*item.h*.34,y:item.y+sign*dx*item.h*.34,z:.045};
+            line(a,{x:a.x-dx*Math.min(1,speed*12),y:a.y-dy*Math.min(1,speed*12),z:a.z},.025,paper);
           }
         }
-      });
-    }
-    for (const mover of arena.movers) {
-      const rig=pose(arena,mover,tick);rigs.set(mover.id,rig);
-      shadow(mover,.33,.17,.18);
-      const joints=[rig.center,...rig.arms.flatMap(a=>[a.root,a.bend,a.tip]),...rig.legs.flatMap(l=>[l.root,l.bend,l.tip])].map(screen);
-      const c=screen(rig.center);
-      const actorBounds={left:Math.min(c.x-px*.58,...joints.map(p=>p.x-px*.24)),
-        right:Math.max(c.x+px*.58,...joints.map(p=>p.x+px*.24)),top:Math.min(c.y-px*1.58,...joints.map(p=>p.y-px*.22)),
-        bottom:Math.max(...joints.map(p=>p.y+px*.24))};
-      add(rig.center,actorBounds,()=>{actor(mover,rig);});
-      // At the far end of a long load the furniture may layer in front of the mover.
-      // Sort the glove at the handle as well so contact survives this overlap.
-      const held=arena.items.find(item=>item.id===mover.holding);
-      if (held) for (const i of [0,1] as const) {
-        const hand=rig.arms[i];
-        const endDepth=project(hand.tip.x,hand.tip.y).y;
-        const itemDepth=project(held.x,held.y).y;
-        // The grip sits on the object's visible end rail. Keep the cuff and glove
-        // above the rail even when the carrier's torso is behind the sofa back.
-        const layer=Math.max(0,itemDepth-endDepth)+px*.045;
-        add(hand.tip,bounds(screen(hand.tip),px*.37,px*.37,px*.37,px*.37),()=>{
-          const cuff={x:hand.tip.x*.79+hand.bend.x*.21,y:hand.tip.y*.79+hand.bend.y*.21,z:hand.tip.z*.79+hand.bend.z*.21};
-          segment(cuff,hand.tip,.13,fur[crewIndex(mover)]??paper);
-          bodyPart((hand.open ? 9 : 11)+i,hand.tip,rig.angle);
-        },layer);
       }
     }
-    pieces.sort((a,b)=>a.depth-b.depth);
-    pieces.forEach(paintPiece);
-    room.front(arena,tick);
-    for (const mover of arena.movers) {
-      const rig=rigs.get(mover.id);
-      if (!rig) continue;
-      const p=project(rig.center.x,rig.center.y,1.93),r=split ? 17 : 12;
-      ctx.globalAlpha=mover.connected ? 1 : .55;
-      ctx.fillStyle=PLAYER_COLOURS[mover.seat-1]?.colour??paper;ctx.strokeStyle=ink;ctx.lineWidth=2;
-      ctx.beginPath();ctx.arc(p.x,p.y-r,r,0,tau);ctx.fill();ctx.stroke();
-      ctx.fillStyle=ink;ctx.font='bold '+String(r*1.48)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(mover.seat),p.x,p.y-r);
-      ctx.globalAlpha=1;
+    for(const mover of arena.movers) {
+      const rig=motion(arena,mover,tick),index=crewIndex(mover),yaw=rig.angle-Math.PI/2;
+      add(solid,'trunk-'+String(index),pose(rig.center,yaw));
+      for (const side of [0,1] as const) {
+        const leg=rig.legs[side],arm=rig.arms[side];
+        line(leg.root,leg.bend,.093,blue);line(leg.bend,{...leg.tip,z:leg.tip.z+.14},.069,dark);
+        add(solid,'boot',pose(leg.tip,yaw));
+        line(arm.root,arm.bend,.105,jacket[index]??paper);line(arm.bend,arm.tip,.070,fur[index]??paper);
+        add(solid,'glove-'+(side===0?'left':'right')+'-'+(arm.open?'open':'closed'),pose(arm.tip,yaw));
+      }
+      marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,split?.25:.19,mover.connected);
     }
-    prior=arena;priorTick=tick;
-  };
+    const transfer=events.findLast(e=>e.kind==='transfer'||e.kind==='blocked');
+    if(job.lift && transfer && tick-transfer.tick<54) {
+      const a=job.lift.entry,b=job.lift.exit;
+      const distance=(r:typeof a)=>Math.hypot(transfer.x-r.x-r.w/2,transfer.y-r.y-r.h/2);
+      const source=distance(a)<distance(b)?a:b;
+      for(const r of [a,b]) {
+        const x=r.x+r.w/2,y=r.y+r.h/2,z=.08;
+        if(transfer.kind==='blocked' && r!==source) for(const s of [-1,1])
+          line({x:x-.55,y:y-.45*s,z},{x:x+.55,y:y+.45*s,z},.06,seat[0]??gold);
+        else for(const s of [-1,1]) {
+          const d=r===source?1:-1,cy=y+s*.28;
+          for(const end of [-1,1]) line({x:x+end*.48,y:cy-d*.18,z},{x,y:cy+d*.16,z},.04,paper);
+        }
+      }
+    }
+    const hit=events.findLast(e=>e.kind==='impact');
+    if(hit && tick-hit.tick<20) for(const s of [-1,0,1])
+      line({x:hit.x+s*.07,y:hit.y,z:.52},{x:hit.x+s*.23,y:hit.y,z:.75},.029,gold);
+    if(job.id===6) {
+      const cue=events.findLast(e=>e.kind==='unlock'||e.kind==='miss');
+      const piano=arena.items.find(i=>i.kind==='piano'&&!i.delivered);
+      if(cue && piano && tick-cue.tick<48 && (cue.kind==='unlock'||Math.hypot(cue.x-piano.x,cue.y-piano.y)<piano.w+1)) {
+        const target=cue.kind==='unlock'?piano:arena.items.find(i=>i.kind==='table'&&!i.delivered);
+        if(target) for(let i=0;i<12;i++) {
+          const point=(angle:number)=>({x:target.x+Math.cos(angle)*target.w*.56,y:target.y+Math.sin(angle)*target.h*.64,z:target.z+.08});
+          line(point(i*Math.PI/6),point((i+1)*Math.PI/6),.035,gold);
+        }
+      }
+    }
+    const count=gpu.render(scenery,solid,labels);
+    canvas.dataset.liftRenderer='webgl2';canvas.dataset.liftStage=String(stage);
+    canvas.dataset.liftTick=String(tick);canvas.dataset.liftTriangles=String(count);
+    previous=arena;lastTick=tick;
+  }
+  return Object.assign(draw,{dispose() {
+    dead=true;canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);
+    gpu.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }});
 }

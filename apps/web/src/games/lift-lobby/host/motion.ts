@@ -1,5 +1,5 @@
 import { crewGesture, crewIndex } from './crew-motion';
-import { carryMode, eventsOf, gripPoint } from '../src/feedback';
+import { carryMode, eventsOf, gripPoint, gripPoint3D } from '../src/feedback';
 import type { LiftEvent } from '../src/feedback';
 import { FURNITURE } from '../src/stages';
 import type { Arena, Load, Mover, Point } from '../src/types';
@@ -21,20 +21,8 @@ function recent(arena:Arena,tick:number,match:(e:LiftEvent)=>boolean) {
   return eventsOf(arena).findLast(e=>tick>=e.tick && tick-e.tick<=38 && match(e));
 }
 export function loadPose(arena:Arena,item:Load,tick:number) {
-  const mode=carryMode(arena,item), heavy=FURNITURE[item.kind].heavy;
-  const height=heavy ? .27 : .51;
-  let z=item.z;
-  if (mode==='carried' || mode==='dolly') {
-    const lift=recent(arena,tick,e=>e.item===item.id && e.kind==='lift');
-    const catchEvent=lift && recent(arena,tick,e=>e.kind==='catch' && e.item===item.id && e.tick===lift.tick);
-    const heldHeight=mode==='dolly' ? .26 : height;
-    z=catchEvent ? mix(catchEvent.z??heldHeight,heldHeight,ease((tick-catchEvent.tick)/8))
-      : heldHeight*(lift ? ease((tick-lift.tick-4)/10) : 1);
-  } else {
-    const event=recent(arena,tick,e=>e.item===item.id && ['land','throw','lift','transfer'].includes(e.kind));
-    if (event?.kind==='throw' && item.z>0) z+=height*(1-ease((tick-event.tick)/12));
-    if (event?.kind==='land' && event.mover!==null) z+=height*(1-ease((tick-event.tick)/7));
-  }
+  const mode=carryMode(arena,item);
+  const z=item.z;
   const delivery=item.delivered ? recent(arena,tick,e=>e.item===item.id && e.kind==='delivery') : undefined;
   const opacity=item.delivered ? delivery ? 1-ease((tick-delivery.tick-9)/9) : 0 : 1;
   return {z,mode,opacity};
@@ -54,8 +42,9 @@ export function makeMotion(reduced:boolean) {
     const active=!!target;
     // Release describes the source handle, even when the load transfers or a
     // replacement immediately moves it. End the gesture when the mover teleports.
+    const heldGrip=held ? gripPoint3D(held,mover) : undefined;
     const handle=released && !held && dist(action,mover)<=1.25 ? action
-      : held ? gripPoint(held,mover) : undefined;
+      : heldGrip;
     const reaching=action && (action.kind==='miss' || action.kind==='fold') && age<15;
     const aim=handle ?? (reaching ? action : undefined);
     const desiredAngle=aim && dist(aim,mover)>.05 ? Math.atan2(aim.y-mover.y,aim.x-mover.x) : mover.angle;
@@ -66,7 +55,8 @@ export function makeMotion(reduced:boolean) {
     const solo=held && carryMode(arena,held)==='waiting';
     const weight=held && FURNITURE[held.kind].heavy;
     const lean=handle ? Math.min(.35,Math.max(0,dist(mover,handle)-.56)) : 0;
-    const origin=local(mover,angle,lean,0,0);
+    const floor=mover.z??0;
+    const origin=local(mover,angle,lean,0,floor);
     const feetAngle=angle;
     const neutral=(side:number) => local(origin,feetAngle,side*.035,side*(weight ? .177 : .142),0);
     if (!g || dist(origin,g.at)>1.6) {
@@ -99,11 +89,11 @@ export function makeMotion(reduced:boolean) {
     const pickup=action && (action.kind==='grip' || action.kind==='catch') ? 1-ease((age-3)/10) : 0;
     const tossPrep=action?.kind==='throw' ? 1-ease(age/3) : 0;
     const crouch=bend+brace*.14+pickup*.18+tossPrep*.10+(released ? .19*(1-ease((age-6)/8)) : 0);
-    const center=local(origin,angle,(active ? .04 : 0)+brace*.05,0,-crouch+liftFoot*.15);
+    const center=local(origin,angle,(active ? .04 : 0)+brace*.05,0,floor-crouch+liftFoot*.15);
     const savedGrip=target && g.grip?.id===target.id ? g.grip : undefined;
     const restHeight=target && FURNITURE[target.kind].heavy ? .52 : .31;
     const liftHeight=held ? loadPose(arena,held,tick).z : (savedGrip?.lift??0)*(1-ease(age/7));
-    const targetZ=restHeight+liftHeight;
+    const targetZ=heldGrip?.z ?? (released ? action.z : undefined) ?? restHeight+liftHeight;
     if (held && handle) g.grip={id:held.id,lift:liftHeight,angle:held.angle,reach:dist(handle,mover)};
     const gripAngle=(released ? savedGrip?.angle : undefined)??target?.angle??angle;
     const gait = g;
@@ -146,7 +136,7 @@ export function makeMotion(reduced:boolean) {
       const idx=side===-1 ? 0 : 1;
       const root=local(center,angle,0,side*.143,center.z+.62);
       const foot=gait.feet[idx];
-      const tip={...foot,z:idx===gait.side ? liftFoot : 0};
+      const tip={...foot,z:floor+(idx===gait.side ? liftFoot : 0)};
       const knee=blend(root,tip,.47);
       return {root,bend:local(knee,angle,.065+crouch*.32,0,knee.z),tip,open:false};
     }

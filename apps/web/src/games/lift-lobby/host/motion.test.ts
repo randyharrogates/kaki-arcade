@@ -49,7 +49,7 @@ describe('world-space mover animation',()=>{
     signal(arena,20,'land',sofa,mover.id,sofa.id);
     signal(arena,20,'release',gripPoint(sofa,mover),mover.id,sofa.id);
     signal(arena,20,'delivery',sofa,null,sofa.id);
-    expect(loadPose(arena,sofa,20).z).toBeGreaterThan(0);
+    expect(loadPose(arena,sofa,20).z).toBe(sofa.z);
     expect(sample(arena,mover,22).arms[0].open).toBe(false);
     expect(loadPose(arena,sofa,27)).toMatchObject({z:0,opacity:1});
     expect(sample(arena,mover,27).arms[0].open).toBe(true);
@@ -79,6 +79,7 @@ describe('world-space mover animation',()=>{
     mover.holding=sofa.id;sofa.holders=[mover.id];
     expect(loadPose(arena,sofa,10)).toMatchObject({z:0,mode:'waiting'});
     need(arena.movers[1]).connected=false;
+    sofa.z=.26;
     expect(loadPose(arena,sofa,10)).toMatchObject({z:.26,mode:'dolly'});
   });
 });

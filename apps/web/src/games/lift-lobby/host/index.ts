@@ -191,6 +191,7 @@ export const LiftScreen: MountedHostScreen = {
       const request = ++version;
       resetContact();
       layout = [v.stage,v.mode,opts.detail,Boolean(v.crew)].join('/');
+      for (const p of panels) p.draw?.dispose();
       boards.replaceChildren();
       if (v.crew) {
         panels = []; paint(opts); registerChrome();
@@ -206,7 +207,7 @@ export const LiftScreen: MountedHostScreen = {
         p.hero.src = images.receipt.src;
         p.manifest.style.setProperty('--ll-sheet','url(' + JSON.stringify(images.furniture.src) + ')');
         p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections ?? art.cell.directions));
-        p.manifest.style.setProperty('--ll-rows',String(images.furniture.height / (art.cell.h * (opts.detail === 'half' ? .5 : 1))));
+        p.manifest.style.setProperty('--ll-rows',String(images.furniture.height / (art.cell.h * .5)));
         p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
       }
       paint(current);
@@ -220,7 +221,7 @@ export const LiftScreen: MountedHostScreen = {
         if ([v.stage,v.mode,opts.detail,Boolean(v.crew)].join('/') !== layout) void configure(opts);
         else paint(opts);
       },
-      destroy() { version++; resetContact(); current.contentBounds?.(null); screen.remove(); },
+      destroy() { for (const p of panels) p.draw?.dispose(); version++; resetContact(); current.contentBounds?.(null); screen.remove(); },
     };
   },
 };
