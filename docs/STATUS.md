@@ -6,6 +6,8 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 A three-phone Turing Terrain match confirmed 150 points per correct guess after a low clue, then 200 on the next correct guessing turn. The level-eight cook received the location of a usable clean cup. Rabakz reopened only untried answers after both phones missed. The running kitchen now uses the updated Blender atlas, worktops and level previews. [Kitchen and trivia](../uat/evidence/X-55-arcade-feedback/settled-retry-1128/REPORT.md) · [Turing match](../uat/evidence/X-54-terrain/single-award-1128/REPORT.md) · [Food comparison](../uat/evidence/A-21-food-and-appliances/dishes.png)
 
+The default lint process exhausted its Node heap. On the tracked snapshot, a larger heap passed TypeScript and lint. The full test run was stopped after the cooking balance suite reported that two eight-cook simulations earned three stars on level one where the fixture expects two, and the cross-crew star-spread check failed. Both legacy framebuffer probes uncovered in this run were repaired and passed on main.
+
 The printed Wok Kaki tickets were checked at 720p and 1080p. Automated checks cover cooking clues across eight co-op levels and three team maps. A paired Chromium cook followed the kopi and rojak prompts through service. The workspace verify stopped on an unrelated untracked semantic-word-game board script at ESLint. [Paired playtest](../uat/evidence/T-76-recipe-controls/stamped-clues-playtest-1128/REPORT.md)
 
 Wok Kaki’s mounted renderer passed all 12 kitchen layouts at 720p and 1080p. The first shift uses 19% more screen area and the tutorial uses 28% more. [Rendered stages](../uat/evidence/T-73-kitchen-space/stages-1920.jpg)
