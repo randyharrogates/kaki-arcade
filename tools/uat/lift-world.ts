@@ -4,8 +4,8 @@ import type { Harness } from './harness.js';
 /** Check the live depth buffer and the composited image that a player actually sees. */
 export async function verifyLiftWorld(h: Harness, rooms: Locator, expected: number) {
   await h.until(() => rooms.evaluateAll((nodes, count) => nodes.length === count && nodes.every(node => {
-    if (!(node instanceof HTMLCanvasElement) || node.width < 100 || node.height < 100 || !node.dataset.liftRenderer) return false;
-    const gl = node.getContext('webgl2') ?? node.getContext('webgl');
+    if (!(node instanceof HTMLCanvasElement) || node.width < 100 || node.height < 100 || node.dataset.liftRenderer !== 'webgl2' || !(Number(node.dataset.liftTriangles) > 0)) return false;
+    const gl = node.getContext('webgl2');
     return gl !== null && !gl.isContextLost() && Number(gl.getParameter(gl.DEPTH_BITS)) > 0 && gl.isEnabled(gl.DEPTH_TEST);
   }), expected), { label: 'Every live 3D room has a depth buffer', timeoutMs: 30000 });
   for (const room of await rooms.all()) {
