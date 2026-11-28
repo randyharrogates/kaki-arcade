@@ -1,3 +1,4 @@
+import { groundAt } from '../src/volume';
 import { pointInside } from '../src/geometry';
 import type { Arena } from '../src/rules';
 import { FURNITURE, getStage } from '../src/stages';
@@ -113,7 +114,6 @@ export type LiftCue = 'grip' | 'lift' | 'set-down' | 'throw' | 'land' | 'bump' |
 const resonance: Partial<Record<Kind,number>> = {
   box:.72, crate:.82, sofa:.58, bed:.76, chiller:1.6, washer:1.45, trolley:1.8, fan:1.3, piano:.9,
 };
-const placementContact = 7/60;
 export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower = false): SoundCue {
   return (ctx, time, bus) => {
     const stereo = ctx as SoundContext & { createStereoPanner?: () => SoundNode & {pan:{value:number}} };
@@ -149,7 +149,7 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
         strike(0,180,245,0.11,0.15,'triangle'); strike(0.09,405,590,0.16,0.19); break;
       case 'set-down':
         strike(0,720,450,.045,.075,'triangle');
-        strike(placementContact,166,69,0.16,0.34); strike(placementContact+0.022,375,216,0.09,0.08,'triangle'); break;
+        strike(0,166,69,0.16,0.34); strike(0.022,375,216,0.09,0.08,'triangle'); break;
       case 'throw':
         strike(0,240,1370,0.22,0.15,'triangle'); strike(0.03,429,1680,0.2,0.07); break;
       case 'land':
@@ -159,8 +159,8 @@ export function liftEffect(cue: LiftCue, side = 0, material?: Kind, afterLower =
         strike(0,190,65,0.13,0.29,'triangle');
         strike(0.014,940,320,0.062,0.13,'triangle'); break;
       case 'delivery':
-        if (afterLower) strike(0,720,450,.045,.075,'triangle');
-        [69,73,76,81].forEach((key,i) => { strike((afterLower ? placementContact : 0)+i*0.065,pitch(key),pitch(key),0.28,0.23); }); break;
+        if (afterLower) strike(0,166,69,.16,.34);
+        [69,73,76,81].forEach((key,i) => { strike(i*0.065,pitch(key),pitch(key),0.28,0.23); }); break;
       case 'warning':
         strike(0,800,745,0.082,0.17,'triangle'); strike(0.16,800,745,0.082,0.17,'triangle'); break;
       case 'finish':
@@ -222,11 +222,11 @@ export function crewEffect(before: Arena, arena: Arena, previousTick: number, ne
 
   // Do not backfill motion sounds after a gap between renders.
   if (next.over || next.tick-previousTick>=8 || Math.floor(next.tick/18)===Math.floor(previousTick/18)) return;
-  const wet=getStage(next.stage).wet;
+  const {wet,truck}=getStage(next.stage);
   const moving=arena.items.find(i=>{
-    if (i.delivered || i.z!==0 || Math.abs(i.vx)+Math.abs(i.vy)<=.01) return false;
+    if (i.delivered || Math.abs(i.vx)+Math.abs(i.vy)<=.01) return false;
     const support=carryMode(arena,i);
-    return support==='dolly' || support==='floor' && FURNITURE[i.kind].rolls;
+    return support==='dolly' || (support==='floor' && FURNITURE[i.kind].rolls && !i.vz && Math.abs(i.z-groundAt(i,truck))<.025);
   });
   if (moving) return {cue:wet && pointInside(moving,wet) ? 'wet-wheel':'wheel',material:moving.kind};
   const walking=arena.movers.find(m=>{

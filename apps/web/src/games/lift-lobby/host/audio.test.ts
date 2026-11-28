@@ -3,7 +3,7 @@ import type { Sound } from '@kaki/platform';
 import { expect, it, vi } from 'vitest';
 import { signal } from '../src/feedback';
 import { advanceLift, initLift } from '../src/rules';
-import { crewEffect, liftStageMusic, playLiftAudio } from './audio';
+import { crewEffect, liftEffect, liftStageMusic, playLiftAudio } from './audio';
 
 const sound = () => ({play:vi.fn<Sound['play']>(), getLevel:()=>70, setLevel:vi.fn()});
 const roster = [
@@ -98,6 +98,15 @@ it('distinguishes wet and dry footsteps and plays wheel accents only on the grou
   wheel.x=4;expect(crewEffect(before,a,17,step)?.cue).toBe('wheel');
 });
 
+it('plays a wheel instead of footsteps when a solo mover brings an elevated dolly up the lorry ramp',()=>{
+  const view=initLift(roster.slice(0,1),{stage:1},false,null);
+  const before=view.arenas[0],a=structuredClone(before);
+  if(!before || !a) throw Error('Missing arena');
+  const sofa=a.items.find(item=>item.kind==='sofa'),m=a.movers[0];
+  if(!sofa || !m) throw Error('Missing mover or sofa');
+  sofa.holders=[m.id];m.holding=sofa.id;sofa.z=.27;sofa.vx=.06;m.x+=.06;
+  expect(crewEffect(before,a,17,{...view,tick:18})?.cue).toBe('wheel');
+});
 it('releases a waiting sofa handle without a floor-contact sound',()=>{
   const view=initLift(roster,{stage:1},false,null), arena=view.arenas[0];
   const sofa=arena?.items.find(i=>i.kind==='sofa'), mover=arena?.movers[0];
@@ -111,4 +120,14 @@ it('releases a waiting sofa handle without a floor-contact sound',()=>{
   if(!before||!after) throw Error('Expected crew');
   expect(after.events.filter(e=>e.tick===released.tick).map(e=>e.kind)).toEqual(['release']);
   expect(crewEffect(before,after,held.tick,released)).toBeUndefined();
+});
+
+it.each(['set-down','delivery'] as const)('sounds the material contact on the authoritative %s tick',cue=>{
+  const node={connect:vi.fn(),disconnect:vi.fn()};
+  const param={value:0,setValueAtTime:vi.fn(),exponentialRampToValueAtTime:vi.fn(),setTargetAtTime:vi.fn()};
+  const ctx={currentTime:0,state:'running',destination:node,createDynamicsCompressor:()=>{throw Error('unused');},
+    createOscillator:()=>({...node,type:'sine',frequency:param,start:vi.fn(),stop:vi.fn(),addEventListener:vi.fn()}),
+    createGain:()=>({...node,gain:{...param,setValueAtTime:vi.fn()}})};
+  liftEffect(cue,0,'sofa',true)(ctx,12.25,node);
+  expect(param.setValueAtTime).toHaveBeenCalledWith(166*.58,12.25);
 });
