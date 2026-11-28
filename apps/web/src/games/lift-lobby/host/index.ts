@@ -1,3 +1,4 @@
+import { crewBoard } from './crew-picker';
 import { clientRectToBoard } from '@kaki/ui';
 import type { MountedHostScreen, ScreenProps } from '../../../session-adapter';
 import { eventsOf } from '../src/feedback';
@@ -42,7 +43,8 @@ export const LiftScreen: MountedHostScreen = {
     const timeBadge = node('div','ll-time-badge');
     timeBadge.append(node('span','ll-watch'),timer);
     header.append(job,timeBadge);
-    screen.append(header,boards,brief);
+    const picker = crewBoard();
+    screen.append(header,boards,brief,picker.el);
     root.append(screen);
     let current = initial;
     let previous: LiftView | null = initial.soundHistory?.previous as LiftView | null ?? null;
@@ -60,7 +62,7 @@ export const LiftScreen: MountedHostScreen = {
     let panels: ReturnType<typeof buildPanel>[] = [];
     function registerChrome() {
       current.contentBounds?.(() => {
-        const elements = [job,timeBadge,brief,...panels.flatMap(p =>
+        const elements = !picker.el.hidden ? [picker.el.querySelector('ol') ?? picker.el] : [job,timeBadge,brief,...panels.flatMap(p =>
           [p.tally,p.manifest,p.challenge,p.report,...(panels.length > 1 ? [p.canvas] : [])])];
         return elements.map(el => el.getBoundingClientRect())
           .filter(rect => rect.width > 0 && rect.height > 0)
@@ -101,6 +103,9 @@ export const LiftScreen: MountedHostScreen = {
     }
     function paint(opts: ScreenProps) {
       const v = opts.view as LiftView;
+      picker.paint(v,opts.localLeader === true);
+      screen.dataset.selectingCrew = String(Boolean(v.crew));
+      if (v.crew) return;
       const stage = getStage(v.stage);
       const split = v.mode === 'versus';
       // Simulation stops on the final placement. Give the hands and load their remaining
@@ -185,8 +190,14 @@ export const LiftScreen: MountedHostScreen = {
       const v = opts.view as LiftView;
       const request = ++version;
       resetContact();
-      layout = [v.stage,v.mode,opts.detail].join('/');
+      layout = [v.stage,v.mode,opts.detail,Boolean(v.crew)].join('/');
       boards.replaceChildren();
+      if (v.crew) {
+        panels = []; paint(opts); registerChrome();
+        // Decode this job while picking. The ready gate and the live floor share the cached images.
+        await prepareArt(v.stage,opts.detail === 'half');
+        return;
+      }
       panels = v.arenas.map(a => buildPanel(a.team,v.mode === 'versus'));
       paint(opts);
       const images = await prepareArt(v.stage,opts.detail === 'half');
@@ -206,7 +217,7 @@ export const LiftScreen: MountedHostScreen = {
       update(opts) {
         current = opts;
         const v = opts.view as LiftView;
-        if ([v.stage,v.mode,opts.detail].join('/') !== layout) void configure(opts);
+        if ([v.stage,v.mode,opts.detail,Boolean(v.crew)].join('/') !== layout) void configure(opts);
         else paint(opts);
       },
       destroy() { version++; resetContact(); current.contentBounds?.(null); screen.remove(); },

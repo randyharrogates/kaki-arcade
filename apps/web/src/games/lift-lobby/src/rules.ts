@@ -1,3 +1,5 @@
+import { CREW, makePick, selectCrew } from './crew';
+import type { CrewPick } from './crew';
 import { carryMode, eventsOf, gripPoint, impactPoint, signal } from './feedback';
 import type { GripEnd, LiftEvent } from './feedback';
 import { BUTTON } from '@kaki/platform';
@@ -11,6 +13,8 @@ export interface LiftSettings {
   stage: number;
 }
 export interface Mover extends PlayerInfo, Point {
+  characterIndex?: number;
+  controlRevision?: number;
   angle: number;
   holding: number | null;
   connected: boolean;
@@ -46,6 +50,7 @@ export interface Arena {
   lastImpactTick: number;
 }
 export interface LiftView {
+  crew?: CrewPick[];
   stage: number;
   mode: 'coop' | 'versus';
   remaining: number;
@@ -61,6 +66,12 @@ export interface Best extends Record<string, string | number | boolean> {
 export type LiftRecord = Record<string, Best>;
 export interface LiftState extends LiftView {
   previous: LiftRecord;
+}
+export interface CrewSave { records: LiftRecord; characters: number[] }
+export function validCrewSave(value: unknown): value is CrewSave {
+  return !!value && typeof value === 'object' && 'records' in value && validLiftRecord(value.records)
+    && 'characters' in value && Array.isArray(value.characters) && value.characters.length === CREW.length
+    && value.characters.every((i: unknown) => typeof i === 'number' && Number.isInteger(i) && i >= -1 && i < CREW.length);
 }
 export const emptyLiftRecord = (): LiftRecord => ({});
 export function validLiftRecord(value: unknown): value is LiftRecord {
@@ -116,7 +127,7 @@ export function initLift(players: readonly PlayerInfo[], settings: LiftSettings,
   const arenas = versus ? ([0, 1] as const).map(team => makeArena(team, sides[team] ?? [], stage, Math.max(...sides.map(s => s.length)), offset))
     : [makeArena(0, players, stage, players.length, offset)];
   const mode = versus ? 'versus' : 'coop';
-  const record = validLiftRecord(previous) ? previous : {};
+  const record = validCrewSave(previous) ? previous.records : validLiftRecord(previous) ? previous : {};
   for (const arena of arenas) arena.bestTicks = record[[stage.id,mode,arena.startingCrew].join(':')]?.ticks ?? null;
   return { stage: stage.id, mode, remaining: stage.seconds, tick: 0, arenas, over: false, previous: record };
 }
@@ -505,6 +516,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
 export function advanceLift(state: LiftState, inputs: StepInputs): LiftState {
   if (state.over)
     return state;
+  if (state.crew) return selectCrew(state,state.crew,inputs);
   const stage = getStage(state.stage), tick = state.tick + 1;
   const arenas = state.arenas.map(a => stepArena(a, stage, inputs, tick));
   const remaining = Math.max(0, stage.seconds - Math.floor(tick / 60));
@@ -513,7 +525,7 @@ export function advanceLift(state: LiftState, inputs: StepInputs): LiftState {
   return { ...state, tick, remaining, arenas, over };
 }
 export function leaveLift(state: LiftState, id: string): LiftState {
-  return {...state,arenas:state.arenas.map(old=>{
+  return {...state,...(state.crew ? {crew:state.crew.filter(p=>p.id!==id)} : {}),arenas:state.arenas.map(old=>{
     const leaving=old.movers.find(m=>m.id===id);
     if (!leaving) return old;
     const arena={...old,movers:old.movers.filter(m=>m.id!==id),items:[...old.items]};
@@ -531,7 +543,11 @@ export function leaveLift(state: LiftState, id: string): LiftState {
 export function joinLift(state: LiftState, player: PlayerInfo): LiftState {
   if (state.arenas.some(a => a.movers.some(m => m.id === player.id)))
     return state;
-  return { ...state, arenas: state.arenas.map(a => (state.mode === 'coop' || a.team === (player.team ?? 0)) ? { ...a, movers: [...a.movers, makeMover(player, getStage(state.stage), a.movers.length, state.tick > 0)] } : a) };
+  const mover = makeMover(player, getStage(state.stage), state.arenas.find(a=>state.mode==='coop' || a.team===(player.team ?? 0))?.movers.length ?? 0, state.tick > 0);
+  const taken = state.arenas.flatMap(a=>a.movers.map(m=>m.characterIndex ?? m.seat-1));
+  mover.characterIndex = taken.includes(player.seat-1) ? CREW.findIndex((_,i)=>!taken.includes(i)) : player.seat-1;
+  return { ...state, ...(state.crew ? {crew:[...state.crew,makePick(mover)].sort((a,b)=>a.seat-b.seat)} : {}),
+    arenas: state.arenas.map(a => (state.mode === 'coop' || a.team === (player.team ?? 0)) ? { ...a, movers: [...a.movers, mover] } : a) };
 }
 export function liftProgress(state: LiftState): LiftRecord {
   let record = state.previous;

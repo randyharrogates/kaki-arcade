@@ -1,0 +1,68 @@
+import { crewPortraitUrls } from '../portraits';
+import { CREW, portraitId } from '../src/crew';
+import type { LiftView } from '../src/types';
+
+const roles = ['Towline handler','Lift marshal','Packing specialist','Building caretaker','Dispatcher','Heavy rigger','Stock counter','Route surveyor'];
+
+export function crewBoard() {
+  const el = document.createElement('section');
+  el.dataset.liftCrewPicker = '';
+  el.className = 'll-crew-picker';
+  el.setAttribute('aria-label','Crew selection');
+  const title = document.createElement('h1');
+  title.textContent = 'Choose your mover';
+  const status = document.createElement('p');
+  status.className = 'll-pick-status';
+  const strip = document.createElement('ol');
+  const cards = CREW.map((name,index) => {
+    const card = document.createElement('li');
+    card.dataset.characterIndex = String(index);
+    const portrait = document.createElement('img');
+    portrait.alt = '';
+    const url = crewPortraitUrls[portraitId(index)];
+    if (url) portrait.src = url;
+    const label = document.createElement('h2');
+    label.textContent = name;
+    const role = document.createElement('span');
+    role.className = 'll-pick-role';
+    role.textContent = roles[index] ?? '';
+    const focus = document.createElement('div');
+    focus.className = 'll-pick-focus';
+    const owner = document.createElement('span');
+    owner.className = 'll-pick-owner';
+    card.append(portrait,focus,label,role,owner);
+    strip.append(card);
+    return {card,focus,owner};
+  });
+  const guidance = document.createElement('p');
+  guidance.className = 'll-pick-help';
+  guidance.textContent = 'Keyboard: arrows + E  ·  Gamepad: stick + ○';
+  el.append(title,status,strip,guidance);
+  el.hidden = true;
+  let previous = '';
+  function paint(view: LiftView, localSeat: boolean) {
+    guidance.hidden = !localSeat;
+    const picks = view.crew;
+    el.hidden = !picks;
+    if (!picks) { previous=''; return; }
+    const movers = view.arenas.flatMap(a=>a.movers);
+    const key = picks.map(p=>[p.seat,p.cursor,p.choice,p.online,movers.find(m=>m.id===p.id)?.name].join(':')).join('/');
+    if (key === previous) return;
+    previous = key;
+    const online = picks.filter(p=>p.online);
+    status.textContent = String(online.filter(p=>p.choice!==null).length) + ' / ' + String(online.length) + ' ready';
+    cards.forEach(({card,focus,owner},index)=>{
+      const claim = picks.find(p=>p.choice===index);
+      card.dataset.claimedSeat = claim ? String(claim.seat) : '';
+      owner.textContent = claim ? 'P' + String(claim.seat) + ' · ' + (movers.find(m=>m.id===claim.id)?.name ?? '') : 'Available';
+      focus.replaceChildren();
+      if (claim) card.style.setProperty('--ll-seat','var(--ka-seat-'+String(claim.seat)+')');
+      for (const p of picks.filter(p=>p.online && p.cursor===index && p.choice!==index)) {
+        const pin = document.createElement('b');
+        pin.textContent = 'P'+String(p.seat); pin.style.background = 'var(--ka-seat-'+String(p.seat)+')';
+        focus.append(pin);
+      }
+    });
+  }
+  return {el,paint};
+}

@@ -105,8 +105,8 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
   'lift-lobby': {
     finalScreen: true,
     record: async () => {
-      const { validLiftRecord, emptyLiftRecord } = await import('./games/lift-lobby/src/index');
-      return { version: 1, validate: validLiftRecord, empty: emptyLiftRecord, savedView: view => view };
+      const { validCrewSave, validLiftRecord, emptyLiftRecord } = await import('./games/lift-lobby/src/index');
+      return { version: 1, validate: (v: unknown): v is JsonValue => validCrewSave(v) || validLiftRecord(v), empty: emptyLiftRecord, savedView: view => view };
     },
     screen: async () => (await import('./games/lift-lobby/host')).LiftScreen,
     data: {},
