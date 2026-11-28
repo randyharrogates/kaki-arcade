@@ -134,6 +134,7 @@ async function board() {
     requestAnimationFrame(render);
 }
 async function phoneRoom() {
+    document.documentElement.dataset.spriteComparison="true";
     // Use the real lobby, pairing transport and game. Only mirror the public play view.
     document.body.innerHTML = '<div id="app"></div><aside hidden style="position:fixed;right:1vw;bottom:1vh;width:48vw;background:var(--ka-ink);color:var(--ka-bg);z-index:1000;padding:8px;pointer-events:none">Live 3D · paired kitchen<canvas width="1280" height="720" style="width:100%;display:block"></canvas></aside>';
     const aside = document.querySelector('aside'), draw = kitchen(aside.querySelector('canvas'));

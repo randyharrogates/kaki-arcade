@@ -1,12 +1,15 @@
+import { clientRectToBoard } from '../../packages/ui/src/board.ts';
 import { createAcceptanceGrid } from '../../games/tabao-rush/host/station-glow.ts';
 import { kitchen } from './kitchen.js';
-import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
+import { colourFor,lunchRushStep } from '../../games/tabao-rush/host/view-model.ts';
 import { stationName } from '../../games/tabao-rush/host/station-hints.ts';
 import { routeChips } from '../../games/tabao-rush/host/text.ts';
 import { RECIPES, assemblyAction, checkRecipe } from '../../games/tabao-rush/src/rules/recipes.ts';
 import { createKitchenSound } from '../../games/tabao-rush/host/sound.ts';
 
-export const fullHouse = 'zi-char-full-house';
+import { TROLLEY_WARNING,TROLLEY_CADENCE } from '../../games/tabao-rush/src/rules/trolley.ts';
+import { TUTORIAL_CHECKLIST,TUTORIAL_STEPS,TUTORIAL_TARGETS } from '../../games/tabao-rush/src/rules/tutorial.ts';
+import { teamTheme } from '../../games/tabao-rush/host/versus-model.ts';
 const recipes = new Map(RECIPES.map(r => [r.id,r]));
 const routes=new Map(RECIPES.map(r=>[r.id,routeChips(r.id).map(step=>step.word).join(' → ')]));
 const title = s => s?.replaceAll('-',' ') || '';
@@ -80,6 +83,31 @@ function marks(ctx,canvas,v,accepted) {
             }
         }
     }
+    for(const twist of v.level.twists??[]){
+        if(!v.versus && twist.kind!=='pass-counter')continue;
+        for(const [index,tile] of (twist.tiles??[]).entries()){
+            const [px,py]=point(tile%v.level.width+.5,.75,Math.floor(tile/v.level.width)+.5);
+            const label=twist.kind==='shared-pantry'?(index===0?title(twist.ingredient)+' '+(v.pantry?.ingredient??0):'Plates '+(v.pantry?.plates??0)):
+                twist.kind==='gold-order'?(v.gold?.dish?'Gold · '+title(v.gold.dish):'Gold order'):
+                twist.kind==='pass-counter'?'Pass':twist.kind==='trade-across'?'Trade':twist.kind==='sabo'?'Sabo':'';
+            if(label)chip(ctx,px,py,label,ink,paper,15);
+        }
+    }
+    if(v.tutorial){
+        const tile=TUTORIAL_TARGETS[v.tutorial.step];
+        if(tile!==undefined){
+            const targets=v.tutorial.step===1||v.tutorial.step===4?v.stations.filter(s=>s.type==='chop').map(s=>s.tile):[tile];
+            ctx.strokeStyle='#ffcc53';ctx.lineWidth=5;
+            for(const t of targets){
+                ctx.beginPath();[[.04,.04],[.96,.04],[.96,.96],[.04,.96]].forEach(([u,w],index)=>{
+                    const [px,py]=point(t%v.level.width+u,.62,Math.floor(t/v.level.width)+w);
+                    if(index===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+                });ctx.closePath();ctx.stroke();
+            }
+            const [px,py]=point(tile%v.level.width+.5,1.18,Math.floor(tile/v.level.width)+.5);
+            chip(ctx,px,py,'▼ '+TUTORIAL_STEPS[v.tutorial.step].title,'#355c49','white',19);
+        }
+    }
     // Display all accepting destinations, including shared ones. Each number identifies its cook.
     v.stations.forEach((station,si)=>{
         const seats=[];
@@ -128,73 +156,121 @@ function marks(ctx,canvas,v,accepted) {
     });
 }
 export function stage(root,detail='full') {
-    const panel=document.createElement('section');panel.className='full-kitchen';panel.dataset.fullStage='true';
-    panel.innerHTML='<header><div class="shift-title"><strong>Zi char full house</strong><span></span></div><div class="shift-tickets" aria-label="Orders"></div><div class="shift-totals"></div></header><div class="shift-world"><canvas aria-label="Live 3D kitchen"></canvas><canvas aria-hidden="true"></canvas></div><footer></footer>';
+    const panel=document.createElement('section');panel.className='full-kitchen';
+    panel.innerHTML='<header><div class="shift-title"><strong></strong><span></span></div><div class="shift-queues" aria-label="Orders"></div><div class="shift-totals"></div></header><div class="shift-world"><canvas aria-label="Live 3D kitchen"></canvas><canvas aria-hidden="true"></canvas></div><footer></footer>';
     root.append(panel);
     const [world,labels]=panel.querySelectorAll('canvas');
     world.width=detail==='half'?960:1920;world.height=detail==='half'?450:900;
     labels.width=1920;labels.height=900;
     const ctx=labels.getContext('2d'), draw=kitchen(world),sound=createKitchenSound();
-    const tickets=panel.querySelector('.shift-tickets'), totals=panel.querySelector('.shift-totals'), foot=panel.querySelector('footer'), time=panel.querySelector('.shift-title span');
+    const queues=panel.querySelector('.shift-queues'), totals=panel.querySelector('.shift-totals'), foot=panel.querySelector('footer'), time=panel.querySelector('.shift-title span');
     const exits=document.createElement('div');exits.className='ticket-exits shift-tickets';panel.append(exits);
     let acceptance;
-    let signature='', lastTick=-1;
+    const rows=new Map();
+    let lastTick=-1,registerBounds,boundsKey;
+    function measureBounds(){
+        const rect=labels.getBoundingClientRect(),level=panel.currentView.level,project=projection(labels,level);
+        const corners=[0,level.width].flatMap(x=>[0,level.height].flatMap(z=>[-.2,1.65].map(y=>project(x,y,z))));
+        const xs=corners.map(p=>rect.left+p[0]*rect.width/labels.width),ys=corners.map(p=>rect.top+p[1]*rect.height/labels.height);
+        const boxes=[{x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)}];
+        for(const el of panel.querySelectorAll('.shift-title,.shift-queue>strong,.shift-queue article,.shift-totals,footer,.shift-queues[data-group]')){
+            if(el.textContent.trim())boxes.push(el.getBoundingClientRect());
+        }
+        return boxes.map(box=>clientRectToBoard(box,innerWidth,innerHeight));
+    }
+    function register(options,key){
+        if(registerBounds===options.contentBounds && key===boundsKey)return;
+        if(registerBounds!==options.contentBounds)registerBounds?.(null);
+        registerBounds=options.contentBounds;boundsKey=key;registerBounds?.(measureBounds);
+    }
     function update(v,options={}) {
         if(lastTick===v.tick)return;
         lastTick=v.tick;panel.dataset.tick=String(v.tick);
-        panel.currentView=v;
+        panel.currentView=v;panel.toggleAttribute('data-full-stage',v.phase==='play');
         if(!acceptance)acceptance=createAcceptanceGrid(v.stations.length);
         acceptance.update(v);const served=draw(v);marks(ctx,labels,v,acceptance.accepted);sound(v,options.sound,options.soundHistory);
-        const k=v.kitchens[0];if(!k)return;
-        const key=k.orders.map(o=>o.id+'-'+o.dish).join('/');
-        if(signature!==key){
-            // Keep a visual copy at its original slot while the live order list advances.
-            for(const event of served){
-                if(event.kitchen!==k.id)continue;
-                const source=tickets.querySelector('[data-order="'+event.order+'"]');
-                if(!source)continue;
-                const r=source.getBoundingClientRect(), host=panel.getBoundingClientRect();
-                if(!host.width||!host.height)continue;
-                const copy=source.cloneNode(true);
-                copy.removeAttribute('data-order');copy.className='served-ticket';
-                copy.setAttribute('aria-hidden','true');
-                const stamp=document.createElement('b');stamp.textContent='Served';stamp.className='ticket-stamp';
-                copy.append(stamp);
-                Object.assign(copy.style,{left:100*(r.left-host.left)/host.width+'%',top:100*(r.top-host.top)/host.height+'%',
-                    width:100*r.width/host.width+'%',height:100*r.height/host.height+'%'});
-                exits.append(copy);
-                copy.addEventListener('animationend',e=>{if(e.target===copy)copy.remove();});
+        panel.querySelector('.shift-title strong').textContent=v.level.name??title(v.level.id);
+        panel.dataset.teams=String(!!v.versus);
+        if(v.tutorial){
+            time.textContent='Step '+(v.tutorial.step+1)+' of '+TUTORIAL_STEPS.length;
+            const step=TUTORIAL_STEPS[v.tutorial.step];
+            foot.textContent=(step?.instruction??'')+' · Skip at the top of your phone';
+            if(step && queues.dataset.group!==String(step.group)){
+                queues.dataset.group=String(step.group);
+                queues.textContent=TUTORIAL_CHECKLIST.map((label,i)=>(i<step.group?'✓ ':i===step.group?'▶ ':'')+label).join('   ·   ');
             }
-            signature=key;tickets.replaceChildren();
-            for(const o of k.orders.slice(0,6)){
-                const card=document.createElement('article'),name=document.createElement('strong'),bar=document.createElement('progress');
-                card.dataset.order=String(o.id);name.textContent=recipes.get(o.dish)?.name??o.dish;
-                const dish=picture('icon-'+o.dish,'');dish.className='ticket-dish';
-                const ingredients=document.createElement('span');ingredients.className='ticket-ingredients';
-                for(const {ingredient} of recipes.get(o.dish)?.ingredients??[]){
-                    const id=ingredient==='drink'?'kopi':ingredient;
-                    ingredients.append(picture('item-'+id+'-raw',ingredient));
-                }
-                bar.setAttribute('aria-label',name.textContent+' time remaining');
-                card.append(dish,name,ingredients);
-                if(o.dish==='laksa'){
-                    const help=document.createElement('small');help.className='ticket-method';
-                    help.textContent='Soup: broth first. When ready, add raw noodles. Serve in a bowl.';
-                    card.append(help);
-                }
-                card.append(bar);tickets.append(card);
-            }
+            register(options,'tutorial'+v.tutorial.step);
+            return;
         }
-        [...tickets.children].forEach((el,i)=>{
-            const o=k.orders[i];el.lastChild.max=o.total;el.lastChild.value=o.remaining;
-            el.classList.toggle('urgent',o.warning||o.remaining/o.total<.25);
-        });
-        time.textContent=clock(v.timer.remaining)+' remaining';
-        totals.textContent='Score '+k.score+'   ·   '+k.stars+' ★';
-        const order=k.orders.reduce((best,o)=>!best||o.remaining<best.remaining?o:best,null);
-        const r=order&&recipes.get(order.dish);
-        const route=r?r.name+'   /   '+(r.id==='laksa'?'Cook broth at Soup → Add raw noodles when ready → Put laksa in a bowl at Plate → Serve':routes.get(r.id)):'Waiting for the next ticket';
-        foot.textContent=route;
+        const warning=lunchRushStep(v)!==undefined?' · Lunch rush':v.trolley && v.tick>=TROLLEY_WARNING && v.tick<TROLLEY_WARNING+TROLLEY_CADENCE?' · Trolley coming':'';
+        time.textContent=clock(v.timer.remaining)+' remaining'+warning;
+        const routesByKitchen=[];
+        for(const k of v.kitchens){
+            const teamIndex=v.level.kitchenIds?.indexOf(k.id)??0;
+            const team=v.versus?teamTheme(teamIndex):null;
+            let row=rows.get(k.id);
+            if(!row){
+                const group=document.createElement('section'),score=document.createElement('strong'),tickets=document.createElement('div');
+                group.className='shift-queue';group.dataset.kitchen=k.id;tickets.className='shift-tickets';
+                if(team){group.style.borderColor=team.colour;group.append(score);}
+                group.append(tickets);queues.append(group);row={tickets,score,signature:null};rows.set(k.id,row);
+            }
+            const {tickets}=row;
+            if(team){
+                const standing=v.standings?.find(s=>s.team===teamIndex);
+                row.score.textContent=team.label+' · '+(standing?.score??k.score)+' · '+k.stars+' ★';
+            }
+            const key=k.orders.map(o=>o.id+'-'+o.dish).join('/');
+            if(row.signature!==key){
+                // Keep a visual copy at its original slot while the live order list advances.
+                for(const event of served){
+                    if(event.kitchen!==k.id)continue;
+                    const source=tickets.querySelector('[data-order="'+event.order+'"]');
+                    if(!source)continue;
+                    const r=source.getBoundingClientRect(), host=panel.getBoundingClientRect();
+                    if(!host.width||!host.height)continue;
+                    const copy=source.cloneNode(true);
+                    copy.removeAttribute('data-order');copy.className='served-ticket';
+                    copy.setAttribute('aria-hidden','true');
+                    const stamp=document.createElement('b');stamp.textContent='Served';stamp.className='ticket-stamp';
+                    copy.append(stamp);
+                    Object.assign(copy.style,{left:100*(r.left-host.left)/host.width+'%',top:100*(r.top-host.top)/host.height+'%',
+                        width:100*r.width/host.width+'%',height:100*r.height/host.height+'%'});
+                    exits.append(copy);
+                    copy.addEventListener('animationend',e=>{if(e.target===copy)copy.remove();});
+                }
+                row.signature=key;tickets.replaceChildren();
+                for(const o of k.orders.slice(0,6)){
+                    const card=document.createElement('article'),name=document.createElement('strong'),bar=document.createElement('progress');
+                    card.dataset.order=String(o.id);name.textContent=recipes.get(o.dish)?.name??o.dish;
+                    const dish=picture('icon-'+o.dish,'');dish.className='ticket-dish';
+                    const ingredients=document.createElement('span');ingredients.className='ticket-ingredients';
+                    for(const {ingredient} of recipes.get(o.dish)?.ingredients??[]){
+                        const id=ingredient==='drink'?'kopi':ingredient;
+                        ingredients.append(picture('item-'+id+'-raw',ingredient));
+                    }
+                    bar.setAttribute('aria-label',name.textContent+' time remaining');
+                    card.append(dish,name,ingredients);
+                    if(o.dish==='laksa'){
+                        const help=document.createElement('small');help.className='ticket-method';
+                        help.textContent='Soup: broth first. When ready, add raw noodles. Serve in a bowl.';
+                        card.append(help);
+                    }
+                    card.append(bar);tickets.append(card);
+                }
+            }
+            [...tickets.children].forEach((el,i)=>{
+                const o=k.orders[i];el.lastChild.max=o.total;el.lastChild.value=o.remaining;
+                el.classList.toggle('urgent',o.warning||o.remaining/o.total<.25);
+            });
+            if(!team)totals.textContent='Score '+k.score+'   ·   '+k.stars+' ★';
+            const order=k.orders.reduce((best,o)=>!best||o.remaining<best.remaining?o:best,null);
+            const r=order&&recipes.get(order.dish);
+            const route=r?r.name+'   /   '+(r.id==='laksa'?'Cook broth at Soup → Add raw noodles when ready → Put laksa in a bowl at Plate → Serve':routes.get(r.id)):'Waiting for the next ticket';
+            routesByKitchen.push(team?team.label+' · '+route:route);
+        }
+        foot.textContent=routesByKitchen.join('     |     ');
+        register(options,Array.from(rows.values(),r=>r.signature).join('|')+warning);
     }
-    return {update,destroy(){draw.destroy();panel.remove();}};
+    return {update,destroy(){registerBounds?.(null);draw.destroy();panel.remove();}};
 }

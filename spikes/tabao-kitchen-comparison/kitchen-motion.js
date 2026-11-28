@@ -15,6 +15,7 @@ function serviceReceipts(previous,view){
             if(k.orders.some(next=>next.id===o.id)||events.some(e=>e.kitchen===k.id&&e.order===o.id))continue;
             if(k.expired>old.expired && o.remaining<=view.tick-previous.tick)continue;
             const dish=previous.items.find(i=>i.place.kind==='held' && !view.items.some(n=>n.id===i.id)
+                && (!view.versus || previous.cooks.some(c=>c.id===i.place.cook&&c.kitchen===k.id))
                 && !receipts.some(e=>e.cook===i.place.cook) && checkRecipe(i).dish===o.dish);
             receipts.push({type:'served',order:o.id,dish:o.dish,kitchen:k.id,step:view.tick,cook:dish?.place.cook});
             missing--;

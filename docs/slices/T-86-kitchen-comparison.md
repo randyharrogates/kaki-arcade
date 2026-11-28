@@ -105,3 +105,13 @@ The eight-controller room reached results after a full shift on the Apple M3. Ch
 The repository ESLint/TypeScript project excludes the spike directory. All five changed JavaScript files passed Node syntax checks.
 
 Review: clean
+
+## All maps and team kitchens
+
+The normal host and phone-only prototype link now load the same 3D kitchen for the tutorial, eight selectable co-op shifts and three team arenas. Each map supplies its original collision tiles, workstations, menu and twists. Teams have separate order queues, serving confirmations, coloured kitchen trim and published standings. Pass counters, lunch rush, moving trolleys, shared pantry stock, trade counters, gold orders and airborne sabo plates follow the selected map. The tutorial retains step instructions, a checklist, highlighted work targets and the phone skip action.
+
+Chrome mounted all twelve maps through the registered host screen. On each arena the regression test served one of two matching tickets with the same order ID in different kitchens. Two emulated phones independently moved their cooks in Pasar trade through the regular host lobby. A second browser run picked up, chopped, collected and threw an ingredient in Zi char full house. The catalogue sweep uses published game views; the two controller runs exercise the room transport. The registry, level and versus suites passed 124 tests. Type checks, design lint, changed TypeScript and UAT helper lint, and the production web build passed.
+
+[All twelve maps](../../uat/evidence/T-86-kitchen-comparison/all-maps/catalogue.jpg) · [Two-phone team room](../../uat/evidence/T-86-kitchen-comparison/all-maps/team-room.jpg)
+
+Review: clean

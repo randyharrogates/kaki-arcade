@@ -17,3 +17,11 @@
 @keyframes ticket-fold{0%,55%{transform:perspective(14cqw) rotateX(0);opacity:1}100%{transform:perspective(14cqw) rotateX(-85deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ticket-exits .served-ticket{animation:ticket-confirm .35s linear both}.ticket-stamp{animation:none}}
 @keyframes ticket-confirm{0%,80%{opacity:1}100%{opacity:0}}
+.shift-queues{display:flex;flex:1;min-width:0;gap:1cqw}
+.shift-queue{display:grid;min-width:0;flex:1}
+.full-kitchen[data-teams=true]{grid-template-rows:15% 79.33% 5.67%}
+.full-kitchen[data-teams=true] .shift-queue{border-top:.2cqw solid;padding-top:.15cqw}
+.shift-queue>strong{font-size:1cqw}
+.full-kitchen[data-teams=true] .shift-title{min-width:8cqw;max-width:11cqw}
+.full-kitchen[data-teams=true] .shift-tickets article{flex:0 1 10cqw}
+.full-kitchen[data-teams=true] footer{font-size:1cqw}

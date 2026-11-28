@@ -11,7 +11,7 @@ import { faceStation, floorRoute, stationWorkDone, walkPoints } from '../../tool
 /** @typedef {import('../../tools/uat/harness.ts').Harness} Harness */
 /** @param {Page} host */
 export async function view(host) {
-  return /** @type {import('../../games/tabao-rush/host/model.ts').View} */ (await host.evaluate(() => /** @type {unknown} */ (Reflect.get(document.querySelector('[data-tr-texture-bytes]') ?? {}, '__trView'))));
+  return /** @type {import('../../games/tabao-rush/host/model.ts').View} */ (await host.evaluate(() => /** @type {unknown} */ (Reflect.get(document.querySelector('.full-kitchen') ?? {}, 'currentView') ?? Reflect.get(document.querySelector('[data-tr-texture-bytes]') ?? {}, '__trView'))));
 }
 /** @param {Harness} h @param {number} count @param {Page[]} existing */
 export async function joinPhones(h,count,existing=[]) {

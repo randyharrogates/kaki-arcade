@@ -1,7 +1,8 @@
 import { heldPosition, motionHistory, progress } from './kitchen-motion.js';
 import { drawFood } from './food.js';
-import { action, flightPose, TILE } from '../../games/tabao-rush/host/model.ts';
+import { action, flightPose, saboPose, TILE } from '../../games/tabao-rush/host/model.ts';
 import { DASH_COOLDOWN } from '../../games/tabao-rush/src/rules/state.ts';
+import { teamTheme } from '../../games/tabao-rush/host/versus-model.ts';
 import { surroundings } from './stall.js';
 import { geometry } from './geometry.js';
 import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
@@ -285,6 +286,10 @@ export function kitchen(canvas) {
             .map(s=>[s.tile,reduced.matches?0:Math.max(0,Math.sin(view.tick*.33))]));
         surroundings(part,width,height);
         part('box', width / 2, -.15, height / 2, width + .18, .28, height + .18, dark);
+        if(view.versus){
+            const span=(width-1)/2;
+            for(const team of [0,1])part('box',span/2+team*(span+1),.16,height+.02,span,.17,.09,teamTheme(team).colour.slice(1));
+        }
         for (let i = 0; i < tiles.length; i++) {
             const x = i % width + .5, z = Math.floor(i / width) + .5, tile = tiles[i];
             // Small glazed pavers supply a stable scale under feet and worktops.
@@ -325,6 +330,10 @@ export function kitchen(canvas) {
             item({...station.contents,place:{kind:'counter',tile:station.tile}},view,station);
         }
         for(const obj of view.items)if(!stock.has(obj.id))item(obj,view);
+        for(const flight of view.sabo??[]){
+            const p=saboPose(flight,view.tick,{});
+            item(flight.item,view,null,{x:p.x,z:p.y,y:.62+p.height/TILE});
+        }
         for(const clip of history.servings.values()){
             const t=progress(clip,view.tick), c=clip.cook, a=c.facing*Math.PI/4;
             const endX=clip.tile%width+.5+.19*Math.cos(a),endZ=Math.floor(clip.tile/width)+.5+.19*Math.sin(a);
