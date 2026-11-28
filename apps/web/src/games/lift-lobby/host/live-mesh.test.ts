@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { decodeMesh } from './live-mesh';
 import { add, clearQueue } from './gpu';
 import type { Queue } from './gpu';
+import { roomRasterWidth } from './scene';
 import { makeTransforms, roomCamera } from './transforms';
 
 it('decodes Blender vertex records and rejects truncated or out-of-range triangle data',()=>{
@@ -39,4 +40,13 @@ it('projects height onto screen and depth and changes the visible sides after or
   expect(front.matrix[0]).toBeGreaterThan(0);
   expect(side.matrix[0]).toBeCloseTo(0);
   expect(side.matrix[4]).toBeCloseTo(-(front.matrix[0]??NaN));
+});
+
+it('renders each pane at its displayed physical resolution and retains the full and lower detail caps',()=>{
+  expect(roomRasterWidth(933,525,1,false)).toBe(944);
+  expect(roomRasterWidth(933,525,2,false)).toBe(1600);
+  expect(roomRasterWidth(1920,1080,1,false)).toBe(1600);
+  expect(roomRasterWidth(933,525,1,true)).toBe(800);
+  expect(roomRasterWidth(1400,360,1,false)).toBe(640);
+  expect(roomRasterWidth(0,0,1,false)).toBe(1600);
 });

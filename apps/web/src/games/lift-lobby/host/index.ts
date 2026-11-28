@@ -104,8 +104,12 @@ export const LiftScreen: MountedHostScreen = {
     function paint(opts: ScreenProps) {
       const v = opts.view as LiftView;
       picker.paint(v,opts.localLeader === true);
-      screen.dataset.selectingCrew = String(Boolean(v.crew));
-      if (v.crew) return;
+      const selecting=String(Boolean(v.crew));
+      if(screen.dataset.selectingCrew!==selecting) screen.dataset.selectingCrew=selecting;
+      if(v.crew) {
+        if(screen.dataset.finished==='true') screen.dataset.finished='false';
+        return;
+      }
       const stage = getStage(v.stage);
       const split = v.mode === 'versus';
       // Simulation stops on the final placement. Give the hands and load their remaining
@@ -122,16 +126,14 @@ export const LiftScreen: MountedHostScreen = {
         contactFrame = 0;
         paint(current);
       });
-      screen.dataset.liftMode = v.mode;
       const presentationChanged = screen.dataset.finished !== String(showReport);
-      screen.dataset.finished = String(showReport);
-      screen.dataset.liftStage = String(v.stage);
+      if(presentationChanged) screen.dataset.finished = String(showReport);
       if (import.meta.env.DEV) Reflect.set(screen,'__liftView',v);
-      setText(location,'JOB ' + String(stage.id).padStart(2,'0') + '  /  ' + stage.location);
-      setText(title,stage.name);
       setText(timer,clock(v.over ? Math.floor(v.tick/60) : v.remaining));
-      timer.setAttribute('aria-label',(v.over ? 'Elapsed ' : 'Remaining ') + timer.textContent);
-      timer.dataset.urgent = String(!v.over && v.remaining <= 10);
+      const timeLabel=(v.over ? 'Elapsed ' : 'Remaining ') + timer.textContent;
+      if(timer.getAttribute('aria-label')!==timeLabel) timer.setAttribute('aria-label',timeLabel);
+      const urgent=String(!v.over && v.remaining<=10);
+      if(timer.dataset.urgent!==urgent) timer.dataset.urgent=urgent;
       let caption = v.over ? stage.challenge : stage.brief;
       if (v.over && split) {
         const [red,blue] = v.arenas;
@@ -165,9 +167,10 @@ export const LiftScreen: MountedHostScreen = {
           }
           p.lastDelivered = printed;
         }
-        p.tally.dataset.bump = String(a.impacts > 0 && v.tick - a.lastImpactTick <= 20);
+        const bump=String(a.impacts>0 && v.tick-a.lastImpactTick<=20);
+        if(p.tally.dataset.bump!==bump) p.tally.dataset.bump=bump;
         p.draw?.(a,visualTick);
-        p.report.hidden = !showReport;
+        if(p.report.hidden===showReport) p.report.hidden=!showReport;
         if (!p.report.hidden) {
           p.heading.textContent = a.medal ? a.medal + ' medal' : v.remaining === 0 ? 'Time’s up' : 'Race finished';
           p.detail.textContent = 'Delivered ' + String(a.delivered) + ' of ' + String(a.total);
@@ -191,6 +194,11 @@ export const LiftScreen: MountedHostScreen = {
       const request = ++version;
       resetContact();
       layout = [v.stage,v.mode,opts.detail].join('/');
+      screen.dataset.liftMode=v.mode;
+      screen.dataset.liftStage=String(v.stage);
+      const stage=getStage(v.stage);
+      setText(location,'JOB ' + String(stage.id).padStart(2,'0') + '  /  ' + stage.location);
+      setText(title,stage.name);
       for (const p of panels) p.draw?.dispose();
       boards.replaceChildren();
       panels = v.arenas.map(a => buildPanel(a.team,v.mode === 'versus'));

@@ -68,7 +68,9 @@
 .ll-game[data-finished=true] .ll-arena[data-cleared=false] .ll-room { display:block; height:auto; grid-row:auto; align-self:center; }
 .ll-game[data-finished=true][data-lift-mode=versus] .ll-arena[data-cleared=false] .ll-room { height:100%; }
 
-.ll-game[data-selecting-crew=true] > :is(.ll-header,.ll-boards,.ll-brief) { display:none; }
+.ll-game[data-selecting-crew=true] > :is(.ll-header,.ll-brief) { display:none; }
+/* Keep both measured play surfaces warm behind the portrait picker. */
+.ll-game[data-selecting-crew=true] > .ll-boards { visibility:hidden; pointer-events:none; }
 .ll-crew-picker { position:absolute; inset:4% 5%; display:grid; grid-template: auto minmax(0,1fr) / auto 1fr; column-gap:2cqw; row-gap:2cqh; align-items:center; }
 .ll-crew-picker[hidden] { display:none; }
 .ll-crew-picker h1,.ll-crew-picker h2,.ll-pick-status { margin:0; }

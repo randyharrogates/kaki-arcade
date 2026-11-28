@@ -39,8 +39,25 @@ function marker(q:Queue,p:Joint,id:number,r:number,connected:boolean,camera:type
   });
 }
 
+/** Fit a native-pixel 16:9 room inside object-fit:contain, bounded by the existing art quality cap. */
+export function roomRasterWidth(width:number,height:number,dpr:number,lower:boolean) {
+  const cap=lower ? 800 : 1600;
+  if(width<=0 || height<=0) return cap;
+  const displayed=Math.min(width,height*16/9)*dpr;
+  return Math.min(cap,Math.max(16,Math.ceil(displayed/16)*16));
+}
+
 export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean,camera=gameCamera) {
   canvas.width=lower ? 800 : 1600; canvas.height=lower ? 450 : 900;
+  function resize() {
+    const bounds=canvas.getBoundingClientRect();
+    if(bounds.width<=0 || bounds.height<=0) return false;
+    const width=roomRasterWidth(bounds.width,bounds.height,window.devicePixelRatio||1,lower);
+    if(width===canvas.width) return false;
+    canvas.width=width;canvas.height=width*9/16;
+    return true;
+  }
+  resize();
   const gl=canvas.getContext('webgl2',{alpha:false,antialias:!lower,depth:true,stencil:false,powerPreference:'high-performance'});
   if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
   const job=getStage(stage),stageMesh='stage-'+String(job.id);
@@ -57,6 +74,16 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     previous=undefined;
     if(latest) draw(latest,latestTick);
   }
+  function changedSize() {
+    if(dead || !resize()) return;
+    previous=undefined;
+    if(latest) draw(latest,latestTick);
+  }
+  const observer=new ResizeObserver(changedSize);
+  // Device-pixel observation also catches a window moved between displays with different density.
+  try {observer.observe(canvas,{box:'device-pixel-content-box'});}
+  catch {observer.observe(canvas);}
+  window.addEventListener('resize',changedSize);
   canvas.addEventListener('webglcontextlost',lost);
   canvas.addEventListener('webglcontextrestored',restored);
   const solid:Queue=new Map(),labels:Queue=new Map();
@@ -141,12 +168,15 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       }
     }
     const count=gpu.render(scenery,solid,labels,camera.matrix);
-    canvas.dataset.liftRenderer='webgl2';canvas.dataset.liftStage=String(stage);
-    canvas.dataset.liftTick=String(tick);canvas.dataset.liftTriangles=String(count);
+    if(canvas.dataset.liftRenderer!=='webgl2') canvas.dataset.liftRenderer='webgl2';
+    if(canvas.dataset.liftStage!==String(stage)) canvas.dataset.liftStage=String(stage);
+    canvas.dataset.liftTick=String(tick);
+    if(canvas.dataset.liftTriangles!==String(count)) canvas.dataset.liftTriangles=String(count);
     previous=arena;lastTick=tick;
   }
   return Object.assign(draw,{dispose() {
-    dead=true;canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);
+    dead=true;observer.disconnect();window.removeEventListener('resize',changedSize);
+    canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);
     gpu.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext();
   }});
 }
