@@ -78,12 +78,11 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
     expect(await page.locator('.tt-player-state[data-face]').count()).toBe(7);
     expect(await page.locator('.tt-point,.tt-secret').count()).toBe(0);
     await paint({ ...next, phase: 'reveal', secret: 'Harbour', players: answers.map((p,i) => {
-      const awarded = i === 0 ? 500 : i === 1 ? 150 : Number(i === 2) * 100;
-      const belowTargetPoints = i === 0 ? 0 : 1600;
-      return { ...p, awarded, belowTargetPoints, score: awarded + belowTargetPoints };
+      const awarded = i === 0 ? 500 : i === 1 ? 200 : Number(i === 2) * 150;
+      return { ...p, awarded, score: awarded };
     }) });
     expect(await page.locator('.tt-secret').textContent()).toBe('Harbour');
-    expect(await page.locator('.tt-point').allTextContents()).toEqual(['+500', '+1750', '+1700', '+1600', '+1600', '+1600', '+1600', '+1600']);
+    expect(await page.locator('.tt-point').allTextContents()).toEqual(['+500', '+200', '+150', '+0', '+0', '+0', '+0', '+0']);
     const clearance = await page.evaluate(() => {
       const heading = document.querySelector('.tt-centre h2');
       const rear = document.querySelectorAll('.tt-player .tt-award');
@@ -96,12 +95,40 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
       await mkdir(evidenceDir, { recursive: true });
       await page.screenshot({ path: join(evidenceDir, 'awards.png') });
     }
-    expect(await page.locator('.tt-award').nth(1).textContent()).toContain('+50 streak');
+    expect(await page.locator('.tt-award').nth(1).textContent()).toContain('Correct +150 · Streak +50');
     expect(await page.getByRole('img', { name: 'Clue similarity 93 out of 100. Target 90.' }).count()).toBe(1);
     const urgent = { ...pending, ticksRemaining: 600 };
     await paint(urgent);
     expect(await page.getByText('Time nearly up').count()).toBe(1);
     if (evidenceDir) await page.screenshot({ path: join(evidenceDir, 'countdown.png') });
+    expect(await page.locator('.tt-point').count()).toBe(0);
+    const near = { ...pending, target: 70, clues: [{ text: 'Coast', score: 68, tick: 501 }] };
+    await paint(near);
+    const marker = page.locator('.tt-scale i');
+    expect(await marker.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await paint({ ...near, clues: [{ text: 'Coast', score: 68, tick: 502 }] });
+    const sample = (ms: number) => marker.evaluate((el, time) => {
+      const motion = el.getAnimations()[0];
+      const target = el.nextElementSibling;
+      if (!motion || !target) throw new Error('Missing score marker or target');
+      motion.pause();
+      motion.currentTime = time;
+      return { scoreX: el.getBoundingClientRect().left, targetX: target.getBoundingClientRect().left };
+    }, ms);
+    const start = await sample(0);
+    const moving = await sample(145);
+    const settled = await sample(320);
+    expect(start.scoreX).toBeLessThan(moving.scoreX);
+    expect(moving.scoreX).toBeLessThan(settled.scoreX);
+    expect(settled.scoreX).toBeLessThan(settled.targetX);
+    expect(settled.targetX).toBe(start.targetX);
+    if (evidenceDir) {
+      await page.locator('.tt-card').evaluateAll(cards => {
+        for (const card of cards) for (const animation of card.getAnimations()) animation.finish();
+      });
+      await page.screenshot({ path: join(evidenceDir, 'near-target.png') });
+    }
     const play = vi.fn();
     const sound = { play } as unknown as Parameters<typeof playTableAudio>[2];
     playTableAudio({ ...urgent, ticksRemaining: 601 }, urgent, sound);

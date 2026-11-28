@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { ContentBoundsProps, Sound } from '@kaki/platform';
 import { clientRectToBoard, colourTokenVar } from '@kaki/ui';
-import { basePoints, streakBonus } from '../src/points';
+import { correctGuessPoints, setterPointsPerMiss, streakBonus } from '../src/points';
 import type { TerrainView } from '../src/view-types';
 import { chairs, stageSize, tableArt } from './assets';
 import { playTableAudio } from './sound';
@@ -60,21 +60,14 @@ function Guest({ player, place, setter, phase }: { player: Player; place: number
   const label = setter ? 'Setter' : publicAnswers ? (player.answer?.length ? player.answer : 'No guess') :
     phase === 'forfeit' ? 'Round over' : player.locked ? '✓ Locked' : phase === 'clue' ? 'Listening' : 'Thinking';
   const settled = phase === 'reveal' || phase === 'forfeit' || phase === 'over';
-  const missedTarget = player.belowTargetPoints ?? 0;
-  const award = player.awarded + missedTarget;
-  const reasons: string[] = [];
-  if (settled) {
-    if (missedTarget) {
-      const misses = missedTarget / basePoints;
-      reasons.push(`${String(misses)} low ${misses === 1 ? 'clue' : 'clues'}`);
-    }
-    if (setter && player.awarded) {
-      const misses = player.awarded / basePoints;
-      reasons.push(`${String(misses)} ${misses === 1 ? 'miss' : 'misses'}`);
-    } else if (player.awarded) {
-      reasons.push('Correct');
-      if (player.awarded > basePoints) reasons.push(`+${String(streakBonus)} streak`);
-    }
+  const award = player.awarded;
+  const streak = award === correctGuessPoints + streakBonus;
+  let reason = phase === 'forfeit' ? 'Round forfeited' : setter ? 'No missed guesses' : 'No correct guess';
+  if (award && setter) {
+    const misses = award / setterPointsPerMiss;
+    reason = `${String(misses)} ${misses === 1 ? 'miss' : 'misses'} × ${String(setterPointsPerMiss)}`;
+  } else if (award) {
+    reason = streak ? `Correct +${String(correctGuessPoints)} · Streak +${String(streakBonus)}` : `Correct +${String(award)}`;
   }
   return <>
     <div class="tt-guest" aria-hidden="true" style={{
@@ -89,8 +82,8 @@ function Guest({ player, place, setter, phase }: { player: Player; place: number
       <div key={publicAnswers && !setter ? 'public' : player.locked ? 'tile' : 'waiting'} class="tt-player-state"
         data-face={publicAnswers && !setter || undefined}>{label}</div>
       {settled && <div class="tt-award">
-        <b class="tt-point">{player.belowTargetPoints === null ? `Score ${String(player.score)}` : `+${String(award)}`}</b>
-        <span>{reasons.join(' · ') || (phase === 'forfeit' ? 'Round forfeited' : setter ? 'No missed guesses' : 'No correct guess')}</span>
+        <span>{reason}</span>
+        <b class="tt-point">+{award}</b>
       </div>}
     </div>
   </>;
@@ -127,11 +120,12 @@ function Card({ clue, index, target }: { clue: Clue; index: number; target: numb
 }
 
 function Similarity({ clue, target }: { clue: Clue; target: number }) {
-  if (clue.score === null) return null;
-  return <div class="tt-similarity" role="img" aria-label={`Clue similarity ${String(clue.score)} out of 100. Target ${String(target)}.`}>
-    <span>Similarity <b>{clue.score}</b> / 100 · Target <b>{target}</b></span>
+  const description = clue.score === null ? `Scoring clue. Target ${String(target)}.`
+    : `Clue similarity ${String(clue.score)} out of 100. Target ${String(target)}.`;
+  return <div class="tt-similarity" role="img" aria-label={description}>
+    <span>Similarity <b>{clue.score ?? '…'}</b> / 100 · Target <b>{target}</b></span>
     <div class="tt-scale" aria-hidden="true">
-      <i style={{ width: `${String(clue.score)}%` }}/>
+      {clue.score !== null && <i key={clue.tick} style={{ transform: `translateX(${String(clue.score)}%)` }}/>}
       <b style={{ left: `${String(target)}%` }}/>
     </div>
   </div>;
@@ -149,9 +143,9 @@ function phaseText(view: TerrainView, setter?: Player) {
 }
 
 function ruleText(phase: TerrainView['phase'], target: number) {
-  if (phase === 'clue') return `1–3 words per clue · Stay silent · Reach ${String(target)} in 90s or forfeit · Below target: others +100 each`;
-  if (phase === 'guess') return 'Stay silent · One guess each · Correct +100 · Streak +50 · Setter +100 per miss';
-  return 'Correct +100 · Streak +50 · Setter +100 per miss';
+  if (phase === 'clue') return `1–3 words per clue · Stay silent · Reach ${String(target)} in 90s or forfeit`;
+  if (phase === 'guess') return 'Stay silent · One guess each · Correct +150 · Streak +50 · Setter +100 per miss';
+  return 'Correct +150 · Streak +50 · Setter +100 per miss';
 }
 
 export function TerrainScreen({ view, width, height, sound, soundHistory, contentBounds }: Props) {
@@ -193,7 +187,7 @@ export function TerrainScreen({ view, width, height, sound, soundHistory, conten
   let summary = view.phase === 'clue' ? `Target similarity · ${String(view.target)}` : '';
   if (view.phase === 'guess') summary = `${String(view.players.filter(p => p.locked && p.id !== view.setterId).length)} of ${String(Math.max(0,view.players.length-1))} guesses locked in`;
   if (view.phase === 'forfeit') summary = 'Target missed · Guessing skipped';
-  if (view.phase === 'clue' && latestClue && latestClue.score !== null && latestClue.score < view.target) summary = 'Below target · Other players +100 each';
+  if (view.phase === 'clue' && latestClue && latestClue.score !== null && latestClue.score < view.target) summary = 'Below target · Try another clue';
 
   return <section ref={board} class="tt-screen" data-theme="peek-poker" aria-label="Turing Terrain" style={{ width: `${String(width)}px`, height: `${String(height)}px` }}>
     <div class="tt-stage-space">

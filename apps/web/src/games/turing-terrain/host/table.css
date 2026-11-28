@@ -26,11 +26,13 @@
 .tt-player[data-locked] .tt-player-state { border: 1px solid var(--ka-secondary); background-color: var(--ka-panel-ink); background-image: var(--ka-bg-treatment); }
 .tt-player .tt-player-state[data-face] { color: var(--ka-panel-ink); background: var(--ka-panel-treatment); }
 .tt-award { display: table; margin: .12cqw auto 0; padding: .15cqw .4cqw; max-width: 100%; border-radius: var(--ka-space-5); background: var(--ka-panel-ink); font: 600 1.05cqw/1.2 var(--ka-font-body); }
-.tt-point { margin-right: .3cqw; color: var(--ka-accent); font: bold 1.2cqw var(--ka-font-mono); }
+.tt-point { display: block; color: var(--ka-accent); font: bold 1.2cqw var(--ka-font-mono); }
 .tt-clock-warning { position: absolute; top: 100%; white-space: nowrap; padding: .18cqw .4cqw; background: var(--ka-panel-ink); color: var(--ka-ink); font: 600 1.2cqw var(--ka-font-body); }
 .tt-similarity { width: 66%; margin-inline: auto; padding: .2cqw .6cqw .4cqw; border-radius: var(--ka-space-5); color: var(--ka-ink); background: var(--ka-panel-ink); font: 1.15cqw/1.3 var(--ka-font-mono); }
-.tt-scale { position: relative; height: .38cqw; margin-top: .35cqw; background: var(--ka-panel-secondary); }
-.tt-scale i { display: block; height: 100%; background: var(--ka-accent); }
+.tt-scale { position: relative; overflow: hidden; height: .55cqw; margin-top: .35cqw; background: var(--ka-panel-secondary); }
+.tt-scale i { position: absolute; inset: 0; }
+.tt-scale i::before { content: ''; position: absolute; inset: 0 100% 0 -100%; background: var(--ka-accent); }
+.tt-scale i::after { content: ''; position: absolute; inset-block: 0; left: -.15cqw; width: .3cqw; border-radius: 50%; background: var(--ka-ink); }
 .tt-scale b { position: absolute; inset-block: -.2cqw; border-left: .2cqw solid var(--ka-ink); transform: translateX(-50%); }
 .tt-player[data-winner] .tt-name { background: var(--ka-accent); color: var(--ka-accent-ink); }
 .tt-mic { position: absolute; z-index: 3; width: 2.1%; height: auto; transform: translate(-380%, 20%); fill: var(--ka-accent); stroke: var(--ka-panel-ink); stroke-width: 1; pointer-events: none; }
@@ -54,12 +56,13 @@
 .tt-history li[data-hit] { border-color: var(--ka-accent); }
 .tt-rules { padding: var(--ka-space-5) 7% var(--ka-space-13); max-width: 100%; margin: 0; text-align: center; font-size: clamp(16px,1.55vw,34px); line-height: 1.25; }
 @media (prefers-reduced-motion: no-preference) {
-  .tt-scale i { transition: width .25s ease-out; }
+  .tt-scale i { animation: tt-measure .32s ease-out both; }
+  @keyframes tt-measure { from { transform: translateX(0); } }
   .tt-mic { transition: left .65s ease, top .65s ease; }
   .tt-card { animation: tt-deal .2s ease-out both; }
-  .tt-point { animation: tt-award .45s ease-out both; }
+  .tt-point { animation: tt-award .25s .18s ease-out both; }
   .tt-player-state[data-face] { animation: tt-flip .3s ease-out both; }
   @keyframes tt-deal { from { opacity: 0; translate: -2cqw -1.5cqw; } }
-  @keyframes tt-award { from { opacity: 0; translate: 0 -2cqw; } }
+  @keyframes tt-award { from { opacity: 0; translate: 0 -.4cqw; } }
   @keyframes tt-flip { from { transform: rotateX(80deg); } }
 }
