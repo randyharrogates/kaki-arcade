@@ -17,3 +17,5 @@ Run `node tools/lift-lobby/record.ts OUTPUT_DIRECTORY crew` on the merged game. 
 ## Requests
 
 Integrate with LL-09’s phone claims and TV lineup. Verify character changes, reconnect, seat colour and two-hand grips in the merged eight-seat room.
+
+Review: clean
