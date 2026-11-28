@@ -332,7 +332,7 @@ function act(mover: Mover, arena: Arena, stage: Stage, pressed: number, tick: nu
       if (target) {
         const airborne=target.vz!==0 || verticalSpan(target).lo>support(target,stage,arena).top+.001;
         signal(arena,tick,airborne ? 'catch' : 'grip',handle,mover.id,target.id,handle.end,undefined,airborne ? target.z : undefined,
-          undefined,airborne ? {x:target.vx,y:target.vy} : undefined);
+          airborne ? {incoming:{x:target.vx,y:target.vy}} : {});
         mover.holding = target.id;
         target.holders.push(mover.id);
         if (carryMode(arena,target)!=='waiting') signal(arena,tick,'lift',target,mover.id,target.id,handle.end);
@@ -404,7 +404,7 @@ function impact(arena: Arena, tick: number, item: Load, contact: Point & {end: G
   const first=carried && !item.snag;
   if(carried) item.snag={...contact,z:item.z+.48,tick:item.snag?.tick??tick,...probe};
   if (first || !last || tick-last.tick>=12) signal(arena,tick,'impact',contact,null,item.id,contact.end,
-    undefined,item.z+.48,carried ? first : undefined);
+    undefined,item.z+.48,carried ? {snag:first} : {});
   if (tick - arena.lastImpactTick >= 12) {
     arena.impacts++;
     arena.lastImpactTick = tick;
@@ -538,9 +538,10 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
       item.vz-=.009;
       const rising={...item,z:item.z+item.vz};
       if (item.vz<=0 && before.lo+item.vz<=base.top+.0001) {
+        const fallSpeed=-item.vz;
         lowerToSupport(item,stage,arena);
         if(!FURNITURE[item.kind].rolls) { item.vx*=.22;item.vy*=.22; }
-        signal(arena,tick,'land',item,null,item.id,0,undefined,verticalSpan(item).lo);
+        signal(arena,tick,'land',item,null,item.id,0,undefined,verticalSpan(item).lo,{fallSpeed});
       } else if (item.vz>0 && !clear(rising,stage,arena,item.id)) item.vz=0;
       else item.z+=item.vz;
     } else item.z+=base.top-before.lo;

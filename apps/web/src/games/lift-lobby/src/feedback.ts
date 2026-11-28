@@ -17,6 +17,8 @@ export interface LiftEvent extends Point {
   toX: number | null;
   toY: number | null;
   z?: number;
+  fallSpeed?: number;
+  localContact?: Point;
   snag?: boolean;
   incoming?:Point;
 }
@@ -31,12 +33,15 @@ export function eventsOf(arena: {events?: LiftEvent[]}) {
   return arena.events ?? [];
 }
 export function signal(arena: Arena, tick: number, kind: LiftEventKind, point: Point,
-  mover: string | null = null, item: number | null = null, end: GripEnd = 0, destination?: Point, z?: number, snag?:boolean, incoming?:Point) {
+  mover: string | null = null, item: number | null = null, end: GripEnd = 0, destination?: Point, z?: number,
+  details: Pick<LiftEvent, 'snag' | 'incoming' | 'fallSpeed'> = {}) {
   const prior = eventsOf(arena);
   const seq = (prior.at(-1)?.seq ?? 0) + 1;
+  const struck=kind==='impact' ? arena.items.find(i=>i.id===item) : undefined;
   arena.events = [...prior.slice(1 - HISTORY), {
+    ...(struck ? {localContact:localPoint(struck,point)} : {}),
     seq, tick, kind, mover, item, x:point.x, y:point.y, end,
-    toX:destination?.x ?? null, toY:destination?.y ?? null, ...(z===undefined ? {} : {z}), ...(snag===undefined ? {} : {snag}), ...(incoming ? {incoming} : {}),
+    toX:destination?.x ?? null, toY:destination?.y ?? null, ...(z===undefined ? {} : {z}), ...details,
   }];
 }
 

@@ -52,7 +52,7 @@ it('plays one scrape during a real sustained jamb snag, then clears on retreat',
 it('reacts in the incoming direction on a catch, shows open hands on a miss, and preserves the rail on a glance',()=>{
   const arena=required(room().arenas[0]),m=required(arena.movers[0]),carton=required(arena.items[0]);
   m.x=carton.x-.65;m.y=carton.y;m.holding=carton.id;carton.holders=[m.id];
-  signal(arena,10,'catch',carton,m.id,carton.id,0,undefined,.62,undefined,{x:.16,y:0});
+  signal(arena,10,'catch',carton,m.id,carton.id,0,undefined,.62,{incoming:{x:.16,y:0}});
   const sample=makeMotion(false);
   const recoil=sample(arena,m,15);
   expect(recoil.center.x-sample(arena,m,30).center.x).toBeGreaterThan(.12);

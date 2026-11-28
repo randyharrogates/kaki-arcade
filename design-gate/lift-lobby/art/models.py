@@ -130,9 +130,11 @@ def carton(w,d,h,wooden=False):
                 box('slatted crate',(0,y,z),(w+.025,.05,.16*h),'wood',.025)
             box('shipping rail',(0,y,h*.53),(.10,.07,h*.91),'oak',.015,(0,RAD(28),0))
     else:
+        if LIVE_GEOMETRY:
+            box('right carton flap',(w*.25,0,h+.010),(w*.49,d*.97,.018),'ply',.009)
         box('lid join',(0,0,h+.002),(w*.02,d*.97,.008),'wood',.002)
         for x in [-w*.29,w*.29]:
-            box('linen packing tape',(x,0,h+.006),(.09,d*.98,.011),'cream',.003)
+            box('right carton flap' if LIVE_GEOMETRY and x>0 else 'linen packing tape',(x,0,h+(.025 if LIVE_GEOMETRY and x>0 else .006)),(.09,d*.98,.011),'cream',.003)
             box('taped seam',(x,-d*.501,h*.84),(.09,.012,h*.3),'cream',.003)
         box('shipping ticket',(w*.08,-d*.506,h*.47),(w*.29,.018,h*.25),'white',.007)
         for i in range(5):
@@ -174,7 +176,7 @@ def furniture(kind,w,d):
         h=.87
         for x in [-w*.41,w*.41]:
             for y in [-d*.37,d*.37]:box('table leg',(x,y,.4),(.13,.13,.8),'wood',.025)
-        box('rim',(0,0,.73),(w*.92,d*.89,.15),'wood',.045)
+        box('rim',(0,0,.73),(w*.92,d*.89,.15),'oak' if LIVE_GEOMETRY and kind=='table' else 'wood',.045)
         box('round edged timber top',(0,0,h),(w,d,.16),'oak',.075)
         if kind=='desk':
             box('green writing mat',(-w*.10,0,.957),(w*.48,d*.60,.023),'teal',.028)

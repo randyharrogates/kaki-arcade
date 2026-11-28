@@ -6,6 +6,7 @@ import { eventsOf } from '../src/feedback';
 import type { Arena } from '../src/types';
 import type { RoomArt } from './artwork';
 import { dollyOffset,openEnd,returningSeatScale } from './carry-cues';
+import { foldPhase, makePropMotion } from './prop-motion';
 import { makeFootwork } from './footwork';
 import { crewIndex } from './crew-motion';
 import { makeMotion, loadPose } from './motion';
@@ -68,6 +69,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   const scenery:Queue=new Map();add(scenery,stageMesh,pose(origin));
   const preference=matchMedia('(prefers-reduced-motion: reduce)');
   let reduced=preference.matches,motion=makeMotion(reduced),follow=followCrew(reduced);
+  const props=makePropMotion(job);
   const footwork=makeFootwork(()=>preference.matches,lower);
   let gpu=device(gl,assets.meshes,lower);
   let previous:Arena|undefined,lastTick=-1,dead=false;
@@ -110,8 +112,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     };
     const events=eventsOf(arena);
     if(job.fold) {
-      const frame=events.findLast(e=>e.kind==='fold');
-      const phase=arena.folded ? (reduced || !frame ? 4 : Math.min(4,1+Math.floor(Math.max(0,tick-frame.tick)/4))) : 0;
+      const phase=foldPhase(arena,tick,reduced);
       add(solid,'fold-'+String(phase),pose({x:job.fold.x+job.fold.w/2,y:job.fold.y+job.fold.h/2,z:0}));
     }
     for (const item of arena.items) {
@@ -120,6 +121,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       const transform={...item,z};
       add(solid,'furniture-'+item.kind,pose(transform,item.angle,item.pitch,item.roll),white,false,opacity);
       const at=(x:number,y:number,h:number)=>transformPoint(transform,x,y,h);
+      props.cargo(solid,arena,item,transform,tick,reduced,opacity,mode==='floor'||mode==='waiting');
       if(mode==='dolly') {
         const offset=dollyOffset(arena,item,tick,reduced);
         const floor=groundAt(item,job.truck);
@@ -130,7 +132,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         for(const x of [-1,1]) for(const y of [-1,1])
           add(solid,'round',pose(dolly(x*item.w*.29,y*item.h*.54,.085),item.angle,0,0,.085,.055,.085),dark);
       }
-      if(!item.delivered && FURNITURE[item.kind].heavy) for(const end of [-1,1]) {
+      if(!item.delivered && FURNITURE[item.kind].heavy && !(job.id===6 && item.kind==='piano' && arena.items.some(i=>i.kind==='table'&&!i.delivered))) for(const end of [-1,1]) {
         const x=end*item.w/2;
         line(at(x,-.16,.52),at(x,.16,.52),.040,dark);
         line(at(x+end*.025,-.115,.532),at(x+end*.025,.115,.532),.022,paper);
@@ -173,21 +175,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
       marker(labels,{...rig.center,z:rig.center.z+2.05},mover.seat,markerRadius*scale,mover.connected,camera);
     }
     footwork.draw(tick,p=>{add(effects,'round',pose(p,0,0,0,p.radius,p.radius*.78,p.radius*.63),paper,false,p.opacity);});
-    const transfer=events.findLast(e=>e.kind==='transfer'||e.kind==='blocked');
-    if(job.lift && transfer && tick-transfer.tick<54) {
-      const a=job.lift.entry,b=job.lift.exit;
-      const distance=(r:typeof a)=>Math.hypot(transfer.x-r.x-r.w/2,transfer.y-r.y-r.h/2);
-      const source=distance(a)<distance(b)?a:b;
-      for(const r of [a,b]) {
-        const x=r.x+r.w/2,y=r.y+r.h/2,z=.08;
-        if(transfer.kind==='blocked' && r!==source) for(const s of [-1,1])
-          line({x:x-.55,y:y-.45*s,z},{x:x+.55,y:y+.45*s,z},.06,seat[0]??gold);
-        else for(const s of [-1,1]) {
-          const d=r===source?1:-1,cy=y+s*.28;
-          for(const end of [-1,1]) line({x:x+end*.48,y:cy-d*.18,z},{x,y:cy+d*.16,z},.04,paper);
-        }
-      }
-    }
+    props.fixtures(solid,arena,tick,reduced);
     const hit=events.findLast(e=>e.kind==='impact');
     for(const item of arena.items) if(item.snag) {
       const contact=item.snag;
@@ -198,17 +186,6 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     }
     if(hit && hit.snag===undefined && tick-hit.tick<20) for(const s of [-1,0,1])
       line({x:hit.x+s*.07,y:hit.y,z:.52},{x:hit.x+s*.23,y:hit.y,z:.75},.029,gold);
-    if(job.id===6) {
-      const cue=events.findLast(e=>e.kind==='unlock'||e.kind==='miss');
-      const piano=arena.items.find(i=>i.kind==='piano'&&!i.delivered);
-      if(cue && piano && tick-cue.tick<48 && (cue.kind==='unlock'||Math.hypot(cue.x-piano.x,cue.y-piano.y)<piano.w+1)) {
-        const target=cue.kind==='unlock'?piano:arena.items.find(i=>i.kind==='table'&&!i.delivered);
-        if(target) for(let i=0;i<12;i++) {
-          const point=(angle:number)=>({x:target.x+Math.cos(angle)*target.w*.56,y:target.y+Math.sin(angle)*target.h*.64,z:target.z+.08});
-          line(point(i*Math.PI/6),point((i+1)*Math.PI/6),.035,gold);
-        }
-      }
-    }
     const view=inspectionCamera?.matrix??follow(arena,tick);
     const count=gpu.render(scenery,solid,labels,view,effects);
     displayedCamera.set(canvas,view);
