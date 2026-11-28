@@ -15,3 +15,5 @@ Targeted checks passed for all eight recorded solo routes and seven rules tests,
 ## Requests
 
 Review both teams’ normal-speed gameplay, including in-motion grips, sign legibility and doorway clearance at actual TV sizes under LL-006. Camera plates establish the available detail; game acceptance depends on those captures.
+
+Review: clean
