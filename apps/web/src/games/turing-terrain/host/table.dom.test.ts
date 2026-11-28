@@ -1,7 +1,10 @@
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from 'vite';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { playTableAudio } from './sound';
 import type { TerrainView } from '../src/view-types';
 
 it('TT-01 paints real occupied seats, preserves every clue and reveals simultaneous awards on the TV', async () => {
@@ -20,7 +23,7 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
         window.measureAudio = async () => {
           const ctx = new OfflineAudioContext(1, 48000 * 13, 48000);
           for (let beat = 0; beat < 48; beat++) musicBeat(beat, true)(ctx, beat / 4, ctx.destination);
-          const effects = ['deal','qualify','lock','reveal','forfeit'];
+          const effects = ['deal','qualify','lock','reveal','forfeit','warning','countdown'];
           const peaks = await Promise.all(effects.map(async fx => {
             const one = new OfflineAudioContext(1, 48000, 48000);
             effect(fx)(one, 0, one.destination);
@@ -48,7 +51,7 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
     await page.addScriptTag({ type: 'module', content: script });
     await page.waitForFunction(() => 'paintTable' in window);
     const peaks = await page.evaluate(() => (Reflect.get(window, 'measureAudio') as () => Promise<number[]>)());
-    expect(peaks).toHaveLength(6);
+    expect(peaks).toHaveLength(8);
     for (const peak of peaks) { expect(peak).toBeGreaterThan(0.01); expect(peak).toBeLessThan(1); }
     const paint = (view: TerrainView) => page.evaluate(v => { (Reflect.get(window, 'paintTable') as (view: TerrainView) => void)(v); }, view);
     const players = Array.from({ length: 8 }, (_,i) => ({
@@ -74,8 +77,28 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
     await paint({ ...next, phase: 'answers', players: answers });
     expect(await page.locator('.tt-player-state[data-face]').count()).toBe(7);
     expect(await page.locator('.tt-point,.tt-secret').count()).toBe(0);
-    await paint({ ...next, phase: 'reveal', secret: 'Harbour', players: answers.map((p,i) => ({ ...p, awarded: i === 0 ? 5 : Number(i < 3) })) });
+    await paint({ ...next, phase: 'reveal', secret: 'Harbour', players: answers.map((p,i) => ({ ...p, awarded: i === 0 ? 500 : i === 1 ? 150 : Number(i === 2) * 100 })) });
     expect(await page.locator('.tt-secret').textContent()).toBe('Harbour');
-    expect(await page.locator('.tt-point').allTextContents()).toEqual(['+5', '+1', '+1']);
+    expect(await page.locator('.tt-point').allTextContents()).toEqual(['+500', '+150', '+100', '+0', '+0', '+0', '+0', '+0']);
+    const evidenceDir = process.env.KAKI_TERRAIN_EVIDENCE_DIR;
+    if (evidenceDir) {
+      await mkdir(evidenceDir, { recursive: true });
+      await page.screenshot({ path: join(evidenceDir, 'awards.png') });
+    }
+    expect(await page.locator('.tt-award').nth(1).textContent()).toContain('+50 streak');
+    expect(await page.getByRole('img', { name: 'Clue similarity 93 out of 100. Target 90.' }).count()).toBe(1);
+    const urgent = { ...pending, ticksRemaining: 600 };
+    await paint(urgent);
+    expect(await page.getByText('Time nearly up').count()).toBe(1);
+    if (evidenceDir) await page.screenshot({ path: join(evidenceDir, 'countdown.png') });
+    const play = vi.fn();
+    const sound = { play } as unknown as Parameters<typeof playTableAudio>[2];
+    playTableAudio({ ...urgent, ticksRemaining: 601 }, urgent, sound);
+    playTableAudio(urgent, urgent, sound);
+    expect(play).toHaveBeenCalledTimes(1);
+    playTableAudio({ ...urgent, ticksRemaining: 301 }, { ...urgent, ticksRemaining: 300 }, sound);
+    expect(play).toHaveBeenCalledTimes(2);
+    playTableAudio(urgent, { ...urgent, phase: 'guess', ticksRemaining: 2700 }, sound);
+    expect(play).toHaveBeenCalledTimes(2);
   } finally { await browser.close(); }
 }, 60_000);

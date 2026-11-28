@@ -25,7 +25,13 @@
 .tt-player-state { display: table; margin-inline: auto; max-width: 100%; overflow-wrap: anywhere; padding: .2% 5%; border-radius: 0 0 var(--ka-space-5) var(--ka-space-5); background: var(--ka-chip); color: var(--ka-chip-ink); font: 600 1.15cqw/1.2 var(--ka-font-body); }
 .tt-player[data-locked] .tt-player-state { border: 1px solid var(--ka-secondary); background-color: var(--ka-panel-ink); background-image: var(--ka-bg-treatment); }
 .tt-player .tt-player-state[data-face] { color: var(--ka-panel-ink); background: var(--ka-panel-treatment); }
-.tt-point { position: absolute; top: 0; right: 0; padding: 2%; border-radius: 50%; border: .15cqw double var(--ka-panel-ink); background: var(--ka-accent); color: var(--ka-accent-ink); font: bold 1.3cqw var(--ka-font-mono); }
+.tt-award { display: table; margin: .12cqw auto 0; padding: .15cqw .4cqw; max-width: 100%; border-radius: var(--ka-space-5); background: var(--ka-panel-ink); font: 600 1.05cqw/1.2 var(--ka-font-body); }
+.tt-point { margin-right: .3cqw; color: var(--ka-accent); font: bold 1.2cqw var(--ka-font-mono); }
+.tt-clock-warning { position: absolute; top: 100%; white-space: nowrap; padding: .18cqw .4cqw; background: var(--ka-panel-ink); color: var(--ka-ink); font: 600 1.2cqw var(--ka-font-body); }
+.tt-similarity { width: 66%; margin-inline: auto; padding: .2cqw .6cqw .4cqw; border-radius: var(--ka-space-5); color: var(--ka-ink); background: var(--ka-panel-ink); font: 1.15cqw/1.3 var(--ka-font-mono); }
+.tt-scale { position: relative; height: .38cqw; margin-top: .35cqw; background: var(--ka-panel-secondary); }
+.tt-scale i { display: block; height: 100%; background: var(--ka-accent); }
+.tt-scale b { position: absolute; inset-block: -.2cqw; border-left: .2cqw solid var(--ka-ink); transform: translateX(-50%); }
 .tt-player[data-winner] .tt-name { background: var(--ka-accent); color: var(--ka-accent-ink); }
 .tt-mic { position: absolute; z-index: 3; width: 2.1%; height: auto; transform: translate(-380%, 20%); fill: var(--ka-accent); stroke: var(--ka-panel-ink); stroke-width: 1; pointer-events: none; }
 .tt-centre { position: absolute; z-index: 1; top: 39.5%; left: 27.5%; width: 45%; text-align: center; }
@@ -47,6 +53,7 @@
 .tt-history li[data-hit] { border-color: var(--ka-accent); }
 .tt-rules { padding: var(--ka-space-5) 7% var(--ka-space-13); max-width: 100%; margin: 0; text-align: center; font-size: clamp(16px,1.55vw,34px); line-height: 1.25; }
 @media (prefers-reduced-motion: no-preference) {
+  .tt-scale i { transition: width .25s ease-out; }
   .tt-mic { transition: left .65s ease, top .65s ease; }
   .tt-card { animation: tt-deal .2s ease-out both; }
   .tt-point { animation: tt-award .45s ease-out both; }

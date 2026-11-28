@@ -132,7 +132,7 @@ describe('Turing Terrain', () => {
     expect(game.results(state).players.map(p => p.score)).toEqual([0, 0, 0]);
     state = step(state);
     expect(game.publicView(state)).toMatchObject({ phase: 'reveal', secret: 'harbour' });
-    expect(game.results(state).players.map(p => [p.id, p.score, p.place])).toEqual([['Mei', 1, 1], ['Jo', 1, 1], ['Ari', 0, 3]]);
+    expect(game.results(state).players.map(p => [p.id, p.score, p.place])).toEqual([['Mei', 100, 1], ['Jo', 100, 1], ['Ari', 0, 3]]);
     state = repeat(state, 300);
     expect(state.phase).toBe('clue');
     expect(game.publicView(state).setterId).toBe('Mei');
@@ -148,7 +148,7 @@ describe('Turing Terrain', () => {
     const reveal = repeat(missed, 2699 + 39);
     expect(reveal.phase).toBe('reveal');
     expect(game.publicView(reveal).players.find(p => p.id === 'Jo')?.answer).toBe('');
-    expect(game.results(reveal).players[0]).toMatchObject({ id: 'Ari', score: 2 });
+    expect(game.results(reveal).players[0]).toMatchObject({ id: 'Ari', score: 200 });
   });
 
   it('awards correct guessers and the setter together when some guesses miss', () => {
@@ -157,19 +157,32 @@ describe('Turing Terrain', () => {
     state = send(state, 'Jo', 'pier');
     state = send(state, 'Lin', 'dock');
     const reveal = game.publicView(repeat(state, 39));
-    expect(reveal.players.map(p => [p.score, p.awarded])).toEqual([[2, 2], [1, 1], [0, 0], [0, 0]]);
+    expect(reveal.players.map(p => [p.score, p.awarded])).toEqual([[200, 200], [100, 100], [0, 0], [0, 0]]);
   });
 
-  it('gives every non-setter one point per scored low clue', () => {
+  it('gives every non-setter 100 points per scored low clue', () => {
     let state = score(send(start(), 'Ari', 'port'), 89);
-    expect(state.players.map(p => p.score)).toEqual([0, 1, 1]);
+    expect(state.players.map(p => p.score)).toEqual([0, 100, 100]);
     state = send(state, 'Ari', 'port');
     expect(state.pending).toBeNull();
     state = score(send(state, 'Ari', 'dock'), null);
-    expect(state.players.map(p => p.score)).toEqual([0, 1, 1]);
+    expect(state.players.map(p => p.score)).toEqual([0, 100, 100]);
     state = score(send(state, 'Ari', 'bay'), 0);
     state = score(send(state, 'Ari', 'marina'), 90);
-    expect(state.players.map(p => p.score)).toEqual([0, 2, 2]);
+    expect(state.players.map(p => p.score)).toEqual([0, 200, 200]);
+    const reveal = repeat(send(send(state, 'Mei', 'harbour'), 'Jo', 'dock'), 39);
+    expect(game.publicView(reveal).players.map(p => [p.awarded, p.belowTargetPoints])).toEqual([[100, 0], [100, 200], [0, 200]]);
+    const next = repeat(reveal, 300);
+    expect(game.publicView(next).players.map(p => p.belowTargetPoints)).toEqual([0, 0, 0]);
+  });
+
+  it('converts a previous half-point snapshot once when resuming and displaying results', () => {
+    const legacy = start();
+    delete legacy.pointUnit;
+    legacy.players = legacy.players.map(p => ({ ...p, score: 1.5, awarded: true }));
+    expect(game.publicView(legacy).players[0]).toMatchObject({ score: 150, awarded: 100 });
+    expect(game.results(legacy).players[0]?.score).toBe(150);
+    expect(step(step(legacy)).players[0]?.score).toBe(150);
   });
 
   it('bonuses consecutive correct guesses across setter turns and resets on a blank', () => {
@@ -185,7 +198,7 @@ describe('Turing Terrain', () => {
       if (guesser === 'Mei') awards.push(state.players[1]?.awarded);
       state = repeat(state, 300);
     }
-    expect(awards).toEqual([1, 1.5, 1.5, 0, 1]);
+    expect(awards).toEqual([100, 150, 150, 0, 100]);
   });
 
   it('holds a timely final clue for its receipt and never revives an expired request', () => {

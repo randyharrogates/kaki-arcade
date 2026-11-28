@@ -1,6 +1,7 @@
 import { createRng, shuffled } from '@kaki/sim-core';
 import type { PlayerAction, PlayerInfo, StepInputs } from '@kaki/platform';
 import bank from './secrets.json';
+import { basePoints, streakBonus } from './points';
 import type { TerrainPhase } from './view-types';
 
 export interface TerrainSettings { target: number; turns: number }
@@ -10,6 +11,7 @@ interface Seat {
   score: number;
   joinedMidGame: boolean;
   lastGuessCorrect?: boolean;
+  belowTargetPoints?: number;
   answer: string | null;
   // Earlier saved matches recorded one-point awards as booleans.
   awarded: number | boolean;
@@ -20,6 +22,7 @@ export interface ScoreRequest { round: number; submitted: number; clue: string; 
 export interface ScoreEvent { round: number; submitted: number; score: number | null }
 interface Clue { text: string; score: number; tick: number }
 export interface TerrainState {
+  pointUnit?: 100;
   tick: number;
   revision: number;
   phase: TerrainPhase;
@@ -73,7 +76,7 @@ export function initTerrain(seed: number, players: readonly PlayerInfo[], settin
       turns.push({ setter: player.id, word: secret.word, forms: secret.forms });
     }
   }
-  return { tick: 0, revision: 0, round: 0, turns, previousWords, target: settings.target, phase: 'clue',
+  return { pointUnit: basePoints, tick: 0, revision: 0, round: 0, turns, previousWords, target: settings.target, phase: 'clue',
     players: players.map(info => seat(info, false)), clues: [], setterReady: false, remaining: clueTicks, pending: null };
 }
 
@@ -148,13 +151,13 @@ function applyScore(state: TerrainState, event: ScoreEvent | undefined): Terrain
   const belowTarget = event.score !== null && event.score < state.target;
   const checked = updateSeat({ ...state, pending: null }, setterId,
     {
-      feedback: event.score === null ? 'Scoring unavailable. Try your clue again.' : belowTarget ? 'Below target. Each other player earns 1 point.' : '',
+      feedback: event.score === null ? 'Scoring unavailable. Try your clue again.' : belowTarget ? 'Below target. Each other player earns 100 points.' : '',
     });
   if (event.score === null) return checked;
   const clues = [...checked.clues, { text: request.clue, score: event.score, tick: checked.tick }];
   return event.score >= state.target
     ? setPhase({ ...checked, clues }, 'guess', guessTicks)
-    : { ...checked, clues, players: checked.players.map(p => p.info.id === setterId ? p : { ...p, score: p.score + 1 }) };
+    : { ...checked, clues, players: checked.players.map(p => p.info.id === setterId ? p : { ...p, score: p.score + basePoints, belowTargetPoints: (p.belowTargetPoints ?? 0) + basePoints }) };
 }
 
 function settleWinners(state: TerrainState): TerrainState {
@@ -164,11 +167,11 @@ function settleWinners(state: TerrainState): TerrainState {
     .map(p => p.info.id));
   const players = state.players.map(p => {
     if (p.info.id === active.setter) {
-      const awarded = guessers.length - correct.size;
+      const awarded = (guessers.length - correct.size) * basePoints;
       return { ...p, awarded, score: p.score + awarded };
     }
     const hit = correct.has(p.info.id);
-    const awarded = hit ? 1 + (p.lastGuessCorrect ? 0.5 : 0) : 0;
+    const awarded = hit ? basePoints + (p.lastGuessCorrect ? streakBonus : 0) : 0;
     return { ...p, awarded, score: p.score + awarded, lastGuessCorrect: hit };
   });
   return setPhase({ ...state, players }, 'reveal', revealDuration);
@@ -178,12 +181,21 @@ function advanceTurn(state: TerrainState): TerrainState {
   const round = state.round + 1;
   if (round >= state.turns.length) return setPhase(state, 'over', 0);
   return setPhase({ ...state, round, setterReady: false, clues: [], players: state.players.map(p => ({
-    ...p, answer: null, awarded: 0, feedback: '',
+    ...p, answer: null, awarded: 0, belowTargetPoints: 0, feedback: '',
   })) }, 'clue', clueTicks);
+}
+
+/** Resume old host snapshots in whole points, including boolean awards from v1. */
+export function currentPoints(state: TerrainState): TerrainState {
+  if (state.pointUnit === basePoints) return state;
+  return { ...state, pointUnit: basePoints, players: state.players.map(p => ({
+    ...p, score: p.score * basePoints, awarded: Number(p.awarded) * basePoints,
+  })) };
 }
 
 /** One deterministic simulation tick. The model receipt belongs to the host's recorded input. */
 export function advanceTerrain(initial: TerrainState, inputs: StepInputs, receipt?: ScoreEvent): TerrainState {
+  initial = currentPoints(initial);
   if (initial.phase === 'over') return initial;
   let state = { ...initial, tick: initial.tick + 1 };
   if (state.phase === 'clue') {
