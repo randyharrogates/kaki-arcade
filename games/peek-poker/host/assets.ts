@@ -1,6 +1,9 @@
 import { must } from '../src/rules/invariant';
 import type { AssetManifest, Frame } from '../../../tools/assets/manifest';
 export interface CardDeck { divisor?: number; frames: Map<string, HTMLCanvasElement>; faces: Map<string, HTMLCanvasElement> }
+// Blender baked eight progressively lifted poses of the same anonymous back.
+export const handoffFrames = Array.from({ length: 8 }, (_, i) => 'card-handoff-' + String(i + 1));
+
 /** Prepares every face, back and turn frame before the caller can start a round. */
 export async function preloadCards(manifestUrl: string, detail: 'full' | 'half' = 'full'): Promise<CardDeck> {
   const response = await fetch(manifestUrl);
@@ -24,6 +27,19 @@ export async function preloadCards(manifestUrl: string, detail: 'full' | 'half' 
   for (const [id, source] of frames) if (!id.includes('flip') && id !== 'card-back') {
     const face = document.createElement('canvas'); face.width = source.width; face.height = source.height;
     const ctx = must(face.getContext('2d')); ctx.drawImage(source, 0, 0); ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mask, 0, 0); faces.set(id, face);
+  }
+  const strip = new Image();
+  strip.src = detail === 'half'
+    ? new URL('../../../assets/src/peek-poker/handoff/card-handoff-half.webp', import.meta.url).href
+    : new URL('../../../assets/src/peek-poker/handoff/card-handoff.webp', import.meta.url).href;
+  await strip.decode();
+  const width = strip.naturalWidth / handoffFrames.length;
+  for (const [i, id] of handoffFrames.entries()) {
+    const pose = document.createElement('canvas');
+    pose.width = width;
+    pose.height = strip.naturalHeight;
+    must(pose.getContext('2d')).drawImage(strip, i * width, 0, width, pose.height, 0, 0, width, pose.height);
+    frames.set(id, pose);
   }
   return { frames, faces, divisor: detail === 'half' ? 2 : 1 };
 }

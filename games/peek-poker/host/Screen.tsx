@@ -5,7 +5,7 @@ import { resultsBoard, updateResultBest } from './results';
 import { must } from '../src/rules/invariant';
 import { perpendicularArcPoint, bezierAt, bezier, cardTurnAt, duration, pulse, SEAT_NUMERAL, tv, space, EDGE_WIDTH, radius, fontStack, cardLift } from '../../../packages/ui/src/index';
 import { SWAP_SECONDS } from '../src/rules/round';
-import type { CardDeck } from './assets';
+import { handoffFrames, type CardDeck } from './assets';
 import { prepareTable } from './ready';
 import { CARD, GRID, screenModel } from './view-model';
 import type { PokerPublicView, ScreenModel } from './view-model';
@@ -77,8 +77,13 @@ function paintCard(ctx:CanvasRenderingContext2D,model:ScreenModel,previous:Scree
     ctx.beginPath();ctx.roundRect(-CARD.contentWidth/2,-CARD.contentHeight/2,CARD.contentWidth,CARD.contentHeight,radius.corner);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(x,y);ctx.scale(1+(cardLift.scale-1)*lift,1+(cardLift.scale-1)*lift);ctx.translate(-x,-y);
   }
-  const turning=(hide || reveal) && !reduced && elapsed<duration.slow;
-  if(paintTurn(ctx,deck,card.frame,hide ? must(previous.grid[card.index]).frame : card.frame,x,y,turning,hide,elapsed,model.reveal)) {
+  const exchanging = moving(model, card);
+  // Both travellers share this neutral back from departure through arrival.
+  // The reduced-motion path renders the standard back at its destination.
+  const pose = exchanging && !reduced ? Math.round(Math.sin(Math.PI * progress) * handoffFrames.length) : 0;
+  const frame = exchanging ? (handoffFrames[pose - 1] ?? 'card-back') : card.frame;
+  const turning=(hide || reveal) && !exchanging && !reduced && elapsed<duration.slow;
+  if(paintTurn(ctx,deck,frame,hide ? must(previous.grid[card.index]).frame : card.frame,x,y,turning,hide,elapsed,model.reveal)) {
     if(model.reveal) for(let i=0;i<card.marks.length;i++) {
       const player=must(card.marks[i]),columns=Math.min(4,card.marks.length),w=CARD.contentWidth/columns;
       const left=-CARD.contentWidth/2+(i%4)*w,top=CARD.contentHeight/2-space[34]*(card.marks.length>4 ? 2 : 1)+Math.floor(i/4)*space[34];

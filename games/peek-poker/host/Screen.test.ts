@@ -4,12 +4,12 @@ import { CARD, GRID, screenModel } from './view-model';
 import { scenario } from './scenarios';
 import { peekPoker } from '../src';
 import { duration, space, tv, perpendicularArcPoint, cardLift } from '../../../packages/ui/src';
-import type { CardDeck } from './assets';
+import { handoffFrames, type CardDeck } from './assets';
 function mock() {
   const images:{id:string;x:number;y:number}[]=[], marks:string[]=[], outlines:number[][]=[], translations:number[][]=[], scales:number[][]=[], texts:{text:string;args:number[];font:string}[]=[];
   const ctx={clearRect(){ /* Context operation has no observable ink in this mock. */ },drawImage(image:{id:string},x:number,y:number){images.push({id:image.id,x,y});},save(){ /* Context operation has no observable ink in this mock. */ },restore(){ /* Context operation has no observable ink in this mock. */ },translate(...args:number[]){translations.push(args);},scale(...args:number[]){scales.push(args);},beginPath(){ /* Context operation has no observable ink in this mock. */ },rect(){ /* Context operation has no observable ink in this mock. */ },roundRect(){ /* Context operation has no observable ink in this mock. */ },fill(){ /* Shadow path. */ },clip(){ /* Context operation has no observable ink in this mock. */ },fillRect(){ /* Context operation has no observable ink in this mock. */ },fillText(this:CanvasRenderingContext2D,text:string,...args:number[]){marks.push(text);texts.push({text,args,font:this.font});},strokeRect(...args:number[]){outlines.push(args);}} as unknown as CanvasRenderingContext2D;
   const frames=new Map<string,HTMLCanvasElement>();
-  for(const id of ['card-back',...Array.from({length:5},(_,i)=>`card-flip-${String(i)}`),...screenModel(peekPoker.publicView(scenario('reveal'))).grid.map(c=>c.frame)]) frames.set(id,{id} as unknown as HTMLCanvasElement);
+  for(const id of ['card-back',...handoffFrames,...Array.from({length:5},(_,i)=>`card-flip-${String(i)}`),...screenModel(peekPoker.publicView(scenario('reveal'))).grid.map(c=>c.frame)]) frames.set(id,{id} as unknown as HTMLCanvasElement);
   return {ctx,images,marks,outlines,translations,scales,texts,deck:{frames,faces:frames} as CardDeck};
 }
 it.each([
@@ -35,6 +35,19 @@ it.each([
     }
     expect(m.images.slice(0,stationary.length).map(d=>[d.x+176/2,d.y+231/2])).toEqual(stationary.map(c=>[c.point.x,c.point.y]));
   }
+});
+it.each(['cards','rows'] as const)('PP-031 both directions of a %s handoff lift anonymous backs and settle',kind=>{
+  const state=scenario('swap');state.swaps=[{kind,from:0,to:3}];
+  const model=screenModel(peekPoker.publicView(state));
+  const previous=screenModel(peekPoker.publicView(scenario('memorise')));
+  const count=kind==='rows' ? 8 : 2;
+  for(const time of [0, SWAP_MS/2, SWAP_MS]) {
+    const m=mock();drawTable(m.ctx,model,previous,m.deck,time,false);
+    const travellers=m.images.slice(-count);
+    expect(travellers.every(img=>time===SWAP_MS/2 ? handoffFrames.includes(img.id) : img.id==='card-back')).toBe(true);
+  }
+  const quiet=mock();drawTable(quiet.ctx,model,previous,quiet.deck,SWAP_MS/2,true);
+  expect(quiet.images.slice(-count).every(img=>img.id==='card-back')).toBe(true);
 });
 it.each([1,4,8])('PP-031 keeps full swap sprites within grid gaps at %i players',players=>{
   for(const swap of [{kind:'rows',from:0,to:3},{kind:'cards',from:0,to:15}] as const) {
