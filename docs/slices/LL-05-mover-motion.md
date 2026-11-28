@@ -24,7 +24,7 @@ From the repository root, render with Blender and pack with a Pillow-enabled Pyt
 ```sh
 blender -b -P design-gate/lift-lobby/art/crew_atlas.py -- /tmp/lift-lobby-crew
 python3 design-gate/lift-lobby/art/crew_pack.py /tmp/lift-lobby-crew apps/web/src/games/lift-lobby/host/art
-node design-gate/lift-lobby/motion/record.mjs /tmp/lift-lobby-films
+node tools/lift-lobby/record.ts /tmp/lift-lobby-films
 python3 design-gate/lift-lobby/motion/annotate.py /tmp/lift-lobby-films
 ```
 
