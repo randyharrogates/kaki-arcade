@@ -586,9 +586,11 @@ def truck_geometry(r,s):
         for side in [-1,1]:
             block('painted bed chevron',x-.19,yy+side*.12,.427,.112,.37,.012,'F2DDAB',.005,RAD(35*side))
     # The open tail and graduated stripes show where the playable loading rectangle begins.
-    block('lowered tail ramp',x-w*.5-.16,y,.112,.33,d*.89,.12,'C2C5AB',.035)
+    from models import LIVE_GEOMETRY
+    ramp = .82 if LIVE_GEOMETRY else .33
+    block('lowered tail ramp',x-w*.5-ramp/2,y,.112,ramp,d*.89,.12,'C2C5AB',.035)
     for k in range(12):
-        block('ramp grit',x-w*.5-.17,y+(k-5.5)*d*.068,.184,.21,.047,.014,'718984',.004)
+        block('ramp grit',x-w*.5-ramp/2,y+(k-5.5)*d*.068,.184,ramp*.7,.047,.014,'718984',.004)
     cx=x+w*.5+.87;cabd=d*.65
     block('cab body',cx,y,.63,1.86,cabd,1.02,orange,.20)
     block('cab windshield frame',cx-.19,y,1.29,1.42,cabd*.97,.91,'F1C586',.16)

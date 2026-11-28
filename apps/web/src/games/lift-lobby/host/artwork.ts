@@ -1,6 +1,7 @@
 import { gameCamera } from './transforms';
 import manifest from './art/manifest.json';
-import { getStage } from '../src/stages';
+import { movingParts } from './prop-motion';
+import { FURNITURE, getStage } from '../src/stages';
 import { blockMesh, decodeMesh, roundedMesh } from './live-mesh';
 import type { Mesh } from './live-mesh';
 
@@ -37,7 +38,14 @@ export async function prepareArt(stage:number) {
   const job=getStage(stage);
   const names=new Set(['stage-'+String(job.id),'boot','glove-left-open','glove-right-open','glove-left-closed','glove-right-closed']);
   for (let i=0;i<8;i++) names.add('trunk-'+String(i));
-  for (const item of job.items) names.add('furniture-'+item.kind);
+  names.add('stage-'+String(job.id)+'-chassis');
+  names.add('stage-'+String(job.id)+'-tailgate');
+  for (const {kind} of job.items) {
+    names.add('furniture-'+kind);
+    const part=movingParts[kind];
+    if(part) names.add('furniture-'+kind+'-'+part);
+    if(FURNITURE[kind].rolls) {names.add('caster-fork');names.add('caster-wheel');}
+  }
   if(job.fold) for(let i=0;i<5;i++) names.add('fold-'+String(i));
   for(const key of meshCache.keys()) if(!names.has(key)) meshCache.delete(key);
   const [entries,receipt,furniture]=await Promise.all([

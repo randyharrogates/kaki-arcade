@@ -46,9 +46,9 @@ def cargo(kind,w,d):
         for j in range(4):
             box('deck grip texture',(0,d*(j-1.5)*.19,.309),(w*.89,.038,.017),'A6B9A3',.006)
     elif kind=='box':
-        box('top delivery label',(w*.08,-d*.18,.839),(w*.27,d*.27,.017),'FAE5B6',.01)
+        box('top delivery label',(w*.19,-d*.18,.845),(w*.27,d*.27,.017),'FAE5B6',.01)
         for j in range(3):
-            box('label ruled line',(w*.075,-d*(.11+j*.061),.850),(w*(.19-j*.025),.013,.006),'8A795F',.003)
+            box('label ruled line',(w*.185,-d*(.11+j*.061),.858),(w*(.19-j*.025),.013,.006),'8A795F',.003)
 
 
 def folding_stall(w,d,phase):
@@ -71,3 +71,16 @@ def folding_stall(w,d,phase):
     leg_y=pivot-2*length*math.cos(angle)
     for side in [-1,1]:
         rod('spring leg',(side*w*.32,leg_y,.06),(side*w*.32,leg_y,z-.06),.039,'4D7C74')
+
+def caster_fork():
+    """Swivel pin at local origin; the axle trails the pin along local X."""
+    cyl('swivel collar',(0,0,.118),.057,.045,'gold')
+    for side in (-1,1):
+        rod('stamped steel fork',(0,side*.044,.125),(-.038,side*.053,0),.023,'metal')
+
+
+def caster_wheel():
+    cyl('rubber tread',(0,0,0),.091,.080,'rubber',(RAD(90),0,0))
+    for side in (-1,1):
+        cyl('pressed hub',(0,side*.042,0),.062,.012,'metal',(RAD(90),0,0))
+        box('rim index',(.022,side*.051,.017),(.061,.012,.020),'cream',.007)

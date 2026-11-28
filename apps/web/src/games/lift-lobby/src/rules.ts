@@ -513,9 +513,10 @@ function loose(item: Load, arena: Arena, stage: Stage, tick: number) {
       item.vz-=.009;
       const rising={...item,z:item.z+item.vz};
       if (item.vz<=0 && before.lo+item.vz<=base.top+.0001) {
+        const fallSpeed=-item.vz;
         lowerToSupport(item,stage,arena);
         if(!FURNITURE[item.kind].rolls) { item.vx*=.22;item.vy*=.22; }
-        signal(arena,tick,'land',item,null,item.id,0,undefined,verticalSpan(item).lo);
+        signal(arena,tick,'land',item,null,item.id,0,undefined,verticalSpan(item).lo,fallSpeed);
       } else if (item.vz>0 && !clear(rising,stage,arena,item.id)) item.vz=0;
       else item.z+=item.vz;
     } else item.z+=base.top-before.lo;

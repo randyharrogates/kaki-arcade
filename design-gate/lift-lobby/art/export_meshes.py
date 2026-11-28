@@ -18,7 +18,7 @@ GAME = HERE.parents[2] / 'apps/web/src/games/lift-lobby'
 sys.path.insert(0, str(HERE))
 import models
 from crew import boot, glove, trunk
-from furnishings import cargo, folding_stall
+from furnishings import cargo, folding_stall, caster_fork, caster_wheel
 from venues import architecture
 
 VERTEX = struct.Struct('<3h3b3B')
@@ -31,13 +31,34 @@ def colour(mat):
     return tuple(bytes.fromhex(value))
 
 
-def objects(collection, parent):
+def objects(collection, parent, nested=False):
     for obj in collection.objects:
         matrix = parent @ obj.matrix_basis
         if obj.instance_collection:
-            yield from objects(obj.instance_collection, matrix)
+            yield from objects(obj.instance_collection, matrix, True)
         else:
-            yield obj, matrix
+            yield obj, matrix, nested
+
+
+def moving_part(model, obj, nested):
+    name = obj.name.split('.')[0]
+    if model.startswith('stage-') and nested:
+        if name in ('lowered tail ramp', 'ramp grit'):
+            return 'tailgate'
+        if name not in ('black tyre', 'wheel rim', 'hub'):
+            return 'chassis'
+    if model == 'furniture-sofa' and name in ('individual seat pad', 'seat piping', 'scatter cushion', 'upholstery button', 'pillow jacquard'):
+        return 'cushions'
+    if model == 'furniture-fan' and name in ('wire guard', 'centre cap', 'fan dome', 'fan blade'):
+        return 'head'
+    if model == 'furniture-box' and name in ('right carton flap','top delivery label','label ruled line'):
+        return 'flap'
+    if model == 'furniture-table' and name not in ('table leg','rim'):
+        return 'top'
+    # The live caster assemblies below replace the original sculpted feet.
+    if model in ('furniture-chair','furniture-trolley','furniture-chiller') and name in ('turned foot','castor'):
+        return None
+    return ''
 
 
 def write_model(name, make, *args):
@@ -48,12 +69,28 @@ def write_model(name, make, *args):
     models.target(collection)
     make(*args)
     bpy.context.view_layer.update()
-    # Positions are fixed-point metres. The broad neighbourhood ground is clipped
-    # outside every supported camera's view to fit its horizon inside +/-64m.
     reflect = Matrix.Diagonal(Vector((1, -1, 1, 1)))
+    groups = {}
+    for obj, matrix, nested in objects(collection, reflect):
+        part = moving_part(name, obj, nested)
+        if part is not None:
+            groups.setdefault(part, []).append((obj, matrix))
+    for part, members in groups.items():
+        write_geometry(name + ('-' + part if part else ''), members)
+    for obj in list(collection.objects):
+        child = obj.instance_collection
+        bpy.data.objects.remove(obj, do_unlink=True)
+        if child:
+            for elem in list(child.objects):
+                bpy.data.objects.remove(elem, do_unlink=True)
+            bpy.data.collections.remove(child)
+    bpy.data.collections.remove(collection)
+
+
+def write_geometry(name, members):
     vertices = {}
     indices = array('I')
-    for obj, matrix in objects(collection, reflect):
+    for obj, matrix in members:
         mat = obj.material_slots[0].material
         rgb = colour(mat)
         transform = matrix.to_3x3().inverted().transposed()
@@ -102,15 +139,6 @@ def write_model(name, make, *args):
         indices.tofile(out)
     scratch.replace(destination)
     print(f'{name}: {len(vertices):,} vertices, {len(indices)//3:,} triangles', flush=True)
-    # Preserve the template mesh cache, free placed geometry including lorry instances.
-    for obj in list(collection.objects):
-        child = obj.instance_collection
-        bpy.data.objects.remove(obj, do_unlink=True)
-        if child:
-            for part in list(child.objects):
-                bpy.data.objects.remove(part, do_unlink=True)
-            bpy.data.collections.remove(child)
-    bpy.data.collections.remove(collection)
 
 
 if __name__ == '__main__':
@@ -125,6 +153,8 @@ if __name__ == '__main__':
     for seat in range(8):
         write_model('trunk-' + str(seat), trunk, seat)
     write_model('boot', boot)
+    write_model('caster-fork', caster_fork)
+    write_model('caster-wheel', caster_wheel)
     for side, hand in ((-1, 'left'), (1, 'right')):
         for opened, pose in ((True, 'open'), (False, 'closed')):
             write_model('glove-' + hand + '-' + pose, glove, side, opened)
