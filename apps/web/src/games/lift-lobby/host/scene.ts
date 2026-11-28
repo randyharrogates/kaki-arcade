@@ -1,3 +1,4 @@
+import { displayedCamera, followCrew } from './follow-camera';
 import { PLAYER_COLOURS } from '@kaki/ui';
 import { getStage, FURNITURE } from '../src/stages';
 import { transformPoint } from '../src/volume';
@@ -47,7 +48,8 @@ export function roomRasterWidth(width:number,height:number,dpr:number,lower:bool
   return Math.min(cap,Math.max(16,Math.ceil(displayed/16)*16));
 }
 
-export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean,camera=gameCamera) {
+export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,lower:boolean,split:boolean,inspectionCamera?:typeof gameCamera) {
+  const camera=inspectionCamera??gameCamera;
   canvas.width=lower ? 800 : 1600; canvas.height=lower ? 450 : 900;
   function resize() {
     const bounds=canvas.getBoundingClientRect();
@@ -62,8 +64,8 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
   if(!gl) throw new Error('Lift Lobby requires a WebGL 2 graphics context.');
   const job=getStage(stage),stageMesh='stage-'+String(job.id);
   const scenery:Queue=new Map();add(scenery,stageMesh,pose(origin));
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const motion=makeMotion(reduced);
+  const preference=matchMedia('(prefers-reduced-motion: reduce)');
+  let reduced=preference.matches,motion=makeMotion(reduced),follow=followCrew(reduced);
   let gpu=device(gl,assets.meshes,lower);
   let previous:Arena|undefined,lastTick=-1,dead=false;
   let latest:Arena|undefined,latestTick=0;
@@ -74,6 +76,12 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     previous=undefined;
     if(latest) draw(latest,latestTick);
   }
+  function changedMotion() {
+    reduced=preference.matches;motion=makeMotion(reduced);follow=followCrew(reduced);
+    previous=undefined;
+    if(latest) draw(latest,latestTick);
+  }
+  preference.addEventListener('change',changedMotion);
   function changedSize() {
     if(dead || !resize()) return;
     previous=undefined;
@@ -167,7 +175,9 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
         }
       }
     }
-    const count=gpu.render(scenery,solid,labels,camera.matrix);
+    const view=inspectionCamera?.matrix??follow(arena,tick);
+    const count=gpu.render(scenery,solid,labels,view);
+    displayedCamera.set(canvas,view);
     if(canvas.dataset.liftRenderer!=='webgl2') canvas.dataset.liftRenderer='webgl2';
     if(canvas.dataset.liftStage!==String(stage)) canvas.dataset.liftStage=String(stage);
     canvas.dataset.liftTick=String(tick);
@@ -175,7 +185,7 @@ export function makeScene(canvas:HTMLCanvasElement,assets:RoomArt,stage:number,l
     previous=arena;lastTick=tick;
   }
   return Object.assign(draw,{dispose() {
-    dead=true;observer.disconnect();window.removeEventListener('resize',changedSize);
+    dead=true;preference.removeEventListener('change',changedMotion);displayedCamera.delete(canvas);observer.disconnect();window.removeEventListener('resize',changedSize);
     canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);
     gpu.dispose();gl.getExtension('WEBGL_lose_context')?.loseContext();
   }});
