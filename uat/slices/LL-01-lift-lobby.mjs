@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { changeSetting, focusedMarkerSeat, pickGame, remotePress, settingRow, tvAction } from '../../tools/uat/tv-select.js';
 import { walkPoints } from '../../tools/uat/walk.js';
 
@@ -109,6 +111,7 @@ export default async function liftLobby(h) {
   };
   await pickGame(h, driver, 'lift-lobby');
   assert.match(await settingRow(h,'Job').innerText(), /First Flat/);
+  await h.shot('job-board-first-flat');
   await tvAction(h, second, 'Start');
   await mode('coop');
   await h.shot('shared-first-flat');
@@ -165,7 +168,40 @@ export default async function liftLobby(h) {
   await changeSetting(h,second,'Job',jobs[0] ?? '1. First Flat',jobs);
   await tvAction(h,second,'Start');
   await mode('coop');
-  await h.step('Co-op crew loads first carton', deliver, 60000, {independent:true});
+  // Film the actual shared camera while a joined phone moves, grips and delivers.
+  const recorder = await game.locator('.ll-room').evaluateHandle(element => {
+    const source = /** @type {HTMLCanvasElement} */ (element).captureStream(24);
+    const recorder = new MediaRecorder(source,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:2400000});
+    /** @type {Blob[]} */
+    const parts = [];
+    recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    /** @type {Promise<Blob>} */
+    const stopped = new Promise(resolve => { recorder.onstop = () => {
+      source.getTracks().forEach(track => { track.stop(); });
+      resolve(new Blob(parts,{type:'video/webm'}));
+    }; });
+    recorder.start();
+    return {recorder,stopped};
+  });
+  try {
+    await h.step('Co-op crew loads first carton', deliver, 60000, {independent:true});
+  } finally {
+    const film = await recorder.evaluate(async state => {
+      state.recorder.stop();
+      const blob = await state.stopped;
+      const reader = new FileReader();
+      /** @type {Promise<string>} */
+      const encoded = new Promise((resolve,reject) => {
+        reader.onload = () => { if (typeof reader.result === 'string') resolve(reader.result); else reject(new Error('Film encoding failed')); };
+        reader.onerror = reject;
+      });
+      reader.readAsDataURL(blob);
+      return (await encoded).split(',')[1];
+    });
+    assert.ok(film);
+    await writeFile(join(h.evidence,'first-flat-phone-delivery.webm'),Buffer.from(film,'base64'));
+    await recorder.dispose();
+  }
   await h.shot('shared-carton-score');
   await finish('coop');
 }

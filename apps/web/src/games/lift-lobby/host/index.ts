@@ -1,9 +1,11 @@
 import { clientRectToBoard } from '@kaki/ui';
 import type { MountedHostScreen, ScreenProps } from '../../../session-adapter';
-import { getStage } from '../src/stages';
+import { eventsOf } from '../src/feedback';
+import { medalTimes } from '../src/rules';
+import { FURNITURE, getStage } from '../src/stages';
 import type { LiftView } from '../src/types';
 import { playLiftAudio } from './audio';
-import { prepareArt } from './artwork';
+import { art, prepareArt } from './artwork';
 import { makeScene } from './scene';
 import { benchmarkScene, loadBenchmarkAssets } from './benchmark';
 import './screen.css';
@@ -14,9 +16,16 @@ function node<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
   el.textContent = title;
   return el;
 }
+function setText(el: HTMLElement, text: string) {
+  if (el.textContent !== text) el.textContent = text;
+}
 function clock(seconds: number) {
   const whole = Math.ceil(seconds);
   return String(Math.floor(whole / 60)) + ':' + String(whole % 60).padStart(2, '0');
+}
+function raceTime(ticks: number) {
+  const centiseconds = Math.floor(ticks * 100 / 60);
+  return clock(Math.floor(centiseconds / 100)) + '.' + String(centiseconds % 100).padStart(2,'0');
 }
 export const LiftScreen: MountedHostScreen = {
   benchmarkScene, loadBenchmarkAssets,
@@ -30,67 +39,130 @@ export const LiftScreen: MountedHostScreen = {
     const boards = node('div','ll-boards');
     const brief = node('p','ll-brief');
     job.append(location,title);
-    header.append(job,timer);
+    const timeBadge = node('div','ll-time-badge');
+    timeBadge.append(node('span','ll-watch'),timer);
+    header.append(job,timeBadge);
     screen.append(header,boards,brief);
     root.append(screen);
     let current = initial;
     let previous: LiftView | null = initial.soundHistory?.previous as LiftView | null ?? null;
     let version = 0;
     let layout = '';
+    let played = false;
+    let contactTime: number | null = null;
+    let contactFrame = 0;
+    function resetContact() {
+      cancelAnimationFrame(contactFrame);
+      contactTime = null;
+      contactFrame = 0;
+      played = false;
+    }
     let panels: ReturnType<typeof buildPanel>[] = [];
     function buildPanel(team: number, split: boolean) {
       const panel = node('article','ll-arena');
       panel.dataset.team = String(team);
       const tally = node('strong','ll-tally');
+      const parcel = node('span','ll-parcel');
+      const count = node('span','ll-count');
+      const crewName = split ? (team === 0 ? 'Red crew' : 'Blue crew') : 'Lorry';
+      tally.append(parcel,node('small','ll-crew',crewName),count);
+      const manifest = node('div','ll-manifest');
+      const challenge = node('p','ll-challenge');
+      const hero = node('img','ll-lorry');
+      hero.alt = 'The moving crew with their loaded lorry';
       const canvas = node('canvas','ll-room');
       canvas.setAttribute('aria-label', split ? 'Crew ' + String(team+1) + ' moving floor' : 'Moving floor');
       const report = node('div','ll-report');
-      const slip = node('small','ll-location','Delivery receipt');
+      const slip = node('small','ll-location',split ? crewName + ' · Delivery receipt' : 'Delivery receipt');
+      const seal = node('span','ll-seal');
+      seal.setAttribute('aria-hidden','true');
       const heading = node('h2','ll-outcome');
       const detail = node('p','ll-detail');
       const metrics = node('dl','ll-metrics');
-      const rows = ['Crew score','Elapsed','Previous best','Challenge'].map(label => {
+      const rows = ['Crew score','Elapsed','Previous best','Challenge','Gold time','Silver time'].map(label => {
         const value = node('dd','ll-value');
         metrics.append(node('dt','ll-key',label), value);
         return value;
       });
-      report.append(slip,heading,detail,metrics);
+      report.append(seal,slip,heading,detail,metrics);
       report.hidden = true;
-      panel.append(canvas,tally,report);
+      panel.append(canvas,tally,challenge,manifest,hero,report);
       boards.append(panel);
-      return {canvas,tally,report,heading,detail,rows,draw: undefined as ReturnType<typeof makeScene> | undefined};
+      return {canvas,tally,count,challenge,manifest,hero,report,heading,detail,rows,lastDelivered:-1,draw: undefined as ReturnType<typeof makeScene> | undefined};
     }
     function paint(opts: ScreenProps) {
       const v = opts.view as LiftView;
       const stage = getStage(v.stage);
       const split = v.mode === 'versus';
+      // Simulation stops on the final placement. Give the hands and load their remaining
+      // contact frames without advancing gameplay, the match clock or its audio history.
+      if (!v.over) played = true;
+      if (v.over && played) {
+        if (v.arenas.some(a => a.finishTick === v.tick)) contactTime = performance.now();
+        played = false;
+      }
+      const releaseAge = contactTime === null ? 20 : Math.floor((performance.now()-contactTime)*.06);
+      const showReport = v.over && releaseAge >= 20;
+      const visualTick = v.tick + (contactTime === null ? 0 : Math.min(20,releaseAge));
+      if (v.over && !showReport && !contactFrame) contactFrame = requestAnimationFrame(() => {
+        contactFrame = 0;
+        paint(current);
+      });
       screen.dataset.liftMode = v.mode;
-      screen.dataset.finished = String(v.over);
+      screen.dataset.finished = String(showReport);
       screen.dataset.liftStage = String(v.stage);
       if (import.meta.env.DEV) Reflect.set(screen,'__liftView',v);
-      location.textContent = 'JOB ' + String(stage.id).padStart(2,'0') + '  /  ' + stage.location;
-      title.textContent = stage.name;
-      timer.textContent = clock(v.remaining);
+      setText(location,'JOB ' + String(stage.id).padStart(2,'0') + '  /  ' + stage.location);
+      setText(title,stage.name);
+      setText(timer,clock(v.over ? Math.floor(v.tick/60) : v.remaining));
+      timer.setAttribute('aria-label',(v.over ? 'Elapsed ' : 'Remaining ') + timer.textContent);
       timer.dataset.urgent = String(!v.over && v.remaining <= 10);
       let caption = v.over ? stage.challenge : stage.brief;
       if (v.over && split) {
         const [red,blue] = v.arenas;
         if (red && blue) caption = red.score === blue.score ? 'Both crews share first place' : red.score > blue.score ? 'Red crew wins' : 'Blue crew wins';
       }
-      brief.textContent = caption;
+      setText(brief,caption);
       for (const [i,a] of v.arenas.entries()) {
         const p = panels[i];
         if (!p) continue;
-        p.tally.textContent = (split ? (a.team === 0 ? 'Red crew' : 'Blue crew') + '   ·   ' : '') + String(a.delivered) + ' / ' + String(a.total) + ' loaded';
+        // Let the hands open and the load settle before the printed counter advances.
+        if (split) setText(p.challenge,stage.challenge);
+        const settling = showReport ? [] : eventsOf(a).filter(e => e.kind === 'delivery' && visualTick-e.tick < 12);
+        const printed = a.delivered - settling.length;
+        if (p.lastDelivered !== printed) {
+          p.count.textContent = String(printed) + ' / ' + String(a.total);
+          p.manifest.replaceChildren();
+          if (split) {
+            const remaining = a.items.filter(item => !item.delivered || settling.some(e => e.item === item.id));
+            const kinds = new Set(remaining.map(item => item.kind));
+            p.manifest.append(node('strong','ll-remaining','Still to load'));
+            for (const kind of kinds) {
+              const amount = remaining.filter(item => item.kind === kind).length;
+              const cargo = node('span','ll-cargo');
+              const icon = node('i','ll-cargo-icon');
+              // A CSS window on the decoded game atlas keeps the manifest tied to the actual load.
+              const row = art.furnitureRows[kind] ?? 0;
+              icon.style.setProperty('--ll-cell-row',String(row));
+              cargo.append(icon,node('span','ll-cargo-name',FURNITURE[kind].name + (amount > 1 ? ' ×' + String(amount) : '')));
+              p.manifest.append(cargo);
+            }
+          }
+          p.lastDelivered = printed;
+        }
         p.tally.dataset.bump = String(a.impacts > 0 && v.tick - a.lastImpactTick <= 20);
-        p.draw?.(a,v.tick);
-        p.report.hidden = !v.over && a.finishTick === null;
+        p.draw?.(a,visualTick);
+        p.report.hidden = !showReport;
         if (!p.report.hidden) {
           p.heading.textContent = a.medal ? a.medal + ' medal' : v.remaining === 0 ? 'Time’s up' : 'Race finished';
           p.detail.textContent = 'Delivered ' + String(a.delivered) + ' of ' + String(a.total);
-          const elapsed = a.finishTick === null ? stage.seconds - v.remaining : a.finishTick / 60;
-          const values = [String(a.score),clock(elapsed),a.bestTicks === null ? 'No clear yet' : clock(a.bestTicks / 60),
-            a.finishTick === null ? 'Unfinished' : a.challengeMet ? 'Complete' : 'Missed'];
+          const elapsed = a.finishTick ?? v.tick;
+          p.report.dataset.medal = a.medal ?? '';
+          p.hero.alt = a.finishTick === null ? 'The job floor at the end of the shift' : 'The crew and their loaded lorry';
+          p.report.parentElement?.setAttribute('data-cleared',String(a.finishTick !== null));
+          const targets = medalTimes(stage,a.startingCrew);
+          const values = [String(a.score),raceTime(elapsed),a.bestTicks === null ? 'No clear yet' : raceTime(a.bestTicks),
+            a.finishTick === null ? 'Unfinished' : a.challengeMet ? 'Complete' : 'Missed',raceTime(targets.gold),raceTime(targets.silver)];
           p.rows.forEach((row,index) => { row.textContent = values[index] ?? ''; });
         }
       }
@@ -101,13 +173,20 @@ export const LiftScreen: MountedHostScreen = {
     async function configure(opts: ScreenProps) {
       const v = opts.view as LiftView;
       const request = ++version;
+      resetContact();
       layout = [v.stage,v.mode,opts.detail].join('/');
       boards.replaceChildren();
       panels = v.arenas.map(a => buildPanel(a.team,v.mode === 'versus'));
       paint(opts);
       const images = await prepareArt(v.stage,opts.detail === 'half');
       if (version !== request) return;
-      for (const p of panels) p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
+      for (const p of panels) {
+        p.hero.src = images.receipt.src;
+        p.manifest.style.setProperty('--ll-sheet','url(' + JSON.stringify(images.furniture.src) + ')');
+        p.manifest.style.setProperty('--ll-cols',String(art.furnitureDirections ?? art.cell.directions));
+        p.manifest.style.setProperty('--ll-rows',String(images.furniture.height / (art.cell.h * (opts.detail === 'half' ? .5 : 1))));
+        p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
+      }
       paint(current);
       opts.contentBounds?.(() => [title,timer,...panels.map(p => p.tally)].map(el => clientRectToBoard(el.getBoundingClientRect(),current.width,current.height)));
     }
@@ -119,7 +198,7 @@ export const LiftScreen: MountedHostScreen = {
         if ([v.stage,v.mode,opts.detail].join('/') !== layout) void configure(opts);
         else paint(opts);
       },
-      destroy() { version++; current.contentBounds?.(null); screen.remove(); },
+      destroy() { version++; resetContact(); current.contentBounds?.(null); screen.remove(); },
     };
   },
 };

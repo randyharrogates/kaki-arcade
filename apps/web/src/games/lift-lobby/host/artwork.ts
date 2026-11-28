@@ -37,12 +37,12 @@ function decode(name: string) {
 export async function prepareArt(stage: number, half = false) {
   const suffix = half ? '-half' : '';
   const key = 'stage-' + String(stage) + suffix;
-  // Keep only the active room and the two common sheets decoded between jobs.
+  // Release the previous camera and resolution while retaining the end-of-job illustration.
   for (const name of cache.keys()) {
-    if (![key,'furniture' + suffix,'movers' + suffix].includes(name.slice('./art/'.length,-'.webp'.length))) cache.delete(name);
+    if (![key,'furniture' + suffix,'movers' + suffix,'lorry-receipt'].includes(name.slice('./art/'.length,-'.webp'.length))) cache.delete(name);
   }
-  const [background, furniture, movers] = await Promise.all([decode(key), decode('furniture' + suffix), decode('movers' + suffix)]);
-  return { background, furniture, movers };
+  const [background, furniture, movers, receipt] = await Promise.all([decode(key), decode('furniture' + suffix), decode('movers' + suffix), decode('lorry-receipt')]);
+  return { background, furniture, movers, receipt };
 }
 export type RoomArt = Awaited<ReturnType<typeof prepareArt>>;
 

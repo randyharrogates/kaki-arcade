@@ -360,3 +360,10 @@ body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .setti
 .room-recovery-card .qr { width: min(34vw, 55vh); height: auto; aspect-ratio: 1; }
 .room-recovery-card p { font-size: var(--ka-type-34); }
 .room-recovery-card strong { font-size: var(--ka-type-55); }
+
+.ll-job-board { margin:0; height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto 17%; overflow:hidden; background:var(--ka-panel-from); color:var(--ka-ink); }
+.game-picture-slot .ll-selected-photo { object-fit:contain; background:var(--ka-panel-to); }
+.ll-job-board figcaption { font-family:var(--ka-font-display); padding:var(--ka-space-5) var(--ka-space-13); font-size:clamp(14px,1.35vw,28px); line-height:1.05; }
+.ll-job-proofs { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:var(--ka-space-5); padding:var(--ka-space-5); }
+.game-picture-slot .ll-job-proofs img { min-height:0; object-fit:cover; opacity:.7; }
+.game-picture-slot .ll-job-proofs img[aria-current=true] { outline:3px solid var(--ka-accent); outline-offset:calc(0px - var(--ka-space-5)); opacity:1; }
