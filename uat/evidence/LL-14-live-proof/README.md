@@ -14,3 +14,14 @@ Each clip contains 1080p H.264 video and a two-channel AAC track. Decoded audio 
 In two 4v4 recordings, all eight species take turns carrying the sofa. In each pane the pair pivots the long side through the doorway, turns outside, lowers the load and opens its hands. The far mover passes behind the sofa while its player marker stays visible. [First cast](cast/crew-a.mp4) · [Second cast](cast/crew-b.mp4) · [First cast frames](cast/crew-a-doorway.jpg) · [Second cast frames](cast/crew-b-doorway.jpg)
 
 The [stage contact sheet](eight-jobs.webp) shows each co-op job. The [eight-controller campaign report](../LL-01-lift-lobby/first-webgl-1128/REPORT.md) includes both versus arenas for every job, independent crew scoring and the shared results. The [controller-driven delivery frames](phone-delivery-strip.jpg) follow the carton from the flat to the lorry.
+
+## Latest camera and performance
+
+The [co-op gameplay film](../LL-15-crew-camera/playback/coop.mp4) shows the new camera and footwork on integrated main. The [campaign report](../LL-01-lift-lobby/follow-camera-1129/REPORT.md) covers all eight stages in both modes.
+
+| Stage 8, eight paired controllers | Frame p95 | Longest frame |
+|---|---:|---:|
+| [Co-op](follow-camera-1129-perf-coop/PERF.md) | 17.6 ms | 17.8 ms |
+| [4v4](follow-camera-1129-perf-versus/PERF.md) | 18.2 ms | 18.8 ms |
+
+Both 270-second production rounds had zero frames over 50 ms. Both exceeded the 16.7 ms p95 target. An [empty headed Chrome window](reference-empty-window.json) on this desktop measured 17.3 ms p95. macOS omitted the built-in display refresh from its report, so the hardware guard recorded “not assessed”. The TCL's native browser and speakers remain for the owner's playtest.

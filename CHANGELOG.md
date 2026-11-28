@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-29 — Lift Lobby
+
+- LL-001, LL-006, LL-009. Each crew’s camera now opens wide, pans with the movers and closes in on work around a load. Reduced motion holds the wide shot. Movers lean as they push off, turn or brake, and brief heel scuffs show contact with the floor. [Camera comparison](design-gate/lift-lobby/motion/crew-camera.webp) · [Footwork comparison](design-gate/lift-lobby/presentation/footwork-board.jpg)
+
 ## 2026-11-28 — Lift Lobby
 
 - LL-009. All eight jobs now draw the room, crew and furniture as live 3D meshes. A carton can clear a low wall, strike a cabinet or settle on a crate. Two movers can lift opposite ends of a sofa and lower it onto a support. [Live room lighting](design-gate/lift-lobby/art/live-room-lighting.webp)

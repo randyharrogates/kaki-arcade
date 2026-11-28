@@ -17,10 +17,12 @@ LL-08 through LL-10 integrated the neighbourhood crew, the unique phone claims a
 ## Live 3D implementation plan
 
 1. Export the original eight Blender environments, animal rigs, appliances and cargo as indexed meshes. Check scale, normals, materials and transfer size against the existing budget.
-2. Replace the gameplay canvas renderer with real-time WebGL. Use one fixed camera in co-op and two equal cameras in versus. Keep the existing selection, HUD, score, audio and controllers.
+2. Replace the gameplay canvas renderer with real-time WebGL. Use one crew-following camera in co-op and two equal, independently following cameras in versus. Keep the existing selection, HUD, score, audio and controllers.
 3. Give movable furniture vertical velocity, solid support surfaces, physical height and tilt. Test catches, obstructions above and below an airborne item, stacking, removing support, disconnection and two-person carries.
 4. Integrate and review the three changes together. Exercise the production path on all sixteen stage/mode combinations and inspect an actual carry, throw and stack. Measure render cost and report hardware results separately.
 
 SMG’s playtests showed that players experiment with vertical routes and rely on room colours to coordinate at a distant camera scale. For Lift Lobby, retain the agreed light-item throw and test vertical clearance and colour legibility from the split-screen camera. [Developer retrospective](https://blog.playstation.com/archive/2020/04/27/how-playtesting-helped-shape-hilarious-multiplayer-puzzler-moving-out-out-on-ps4-tomorrow/)
 
 The four reviewed slices are integrated on main. The [eight jobs](../../uat/evidence/LL-14-live-proof/eight-jobs.webp), [shared and split campaign](../../uat/evidence/LL-01-lift-lobby/first-webgl-1128/REPORT.md) and [four physical interactions](../../uat/evidence/LL-14-live-proof/README.md) are captured from the live renderer.
+
+The follow-up from the office and house sequence covers independent group framing and footwork. Verify a close carry, groups separating and reuniting, opposite team movement and a wide reduced-motion run. Compare a hard turn with standing still to check that puffs stay on the ground and dissipate. Use the same controller sequence for the visual comparison.

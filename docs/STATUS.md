@@ -4,7 +4,11 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-Lift Lobby now draws real 3D movers, cargo and environments on all eight jobs. Eight paired browsers exercised every job with both camera layouts. First Flat awarded 100 points for loading the carton in each mode. The live recordings show paired sofa tilt, wall clearance, cabinet impact and a stable stack. The measured game download was 4,791,238 gzip bytes of the 8,000,000-byte allowance. [All stages](../uat/evidence/LL-01-lift-lobby/first-webgl-1128/REPORT.md) · [Contact recordings](../uat/evidence/LL-14-live-proof/README.md)
+Lift Lobby now pans and adjusts its framing independently for each crew. Movers lean and kick up small heel scuffs on starts, turns and braking. [Camera comparison](../design-gate/lift-lobby/motion/crew-camera.webp) · [Footwork comparison](../design-gate/lift-lobby/presentation/footwork-board.jpg)
+
+Full eight-controller Stage 8 rounds measured 17.6 ms p95 in co-op and 18.2 ms in versus. No frame exceeded 50 ms. The reference requirement remains open at 16.7 ms p95, and macOS did not report a certifiable refresh rate. [Co-op](../uat/evidence/LL-14-live-proof/follow-camera-1129-perf-coop/PERF.md) · [Versus](../uat/evidence/LL-14-live-proof/follow-camera-1129-perf-versus/PERF.md)
+
+Lift Lobby draws real 3D movers, cargo and environments on all eight jobs. Eight paired browsers exercised every job with both camera layouts. First Flat awarded 100 points for loading the carton in each mode. The live recordings show paired sofa tilt, wall clearance, cabinet impact and a stable stack. The measured game download was 4,793,250 gzip bytes of the 8,000,000-byte allowance. [All stages](../uat/evidence/LL-01-lift-lobby/follow-camera-1129/REPORT.md) · [Contact recordings](../uat/evidence/LL-14-live-proof/README.md)
 
 Eight controllers played the [crew selection and reconnection test](../uat/evidence/LL-10-crew-playtest/ready-clearance-final/REPORT.md). Both [4v4 sofa recordings](../uat/evidence/LL-08-neighbourhood-crew/sofa-casts/README.md) use non-default casting and cover all eight species.
 

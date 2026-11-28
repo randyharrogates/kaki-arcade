@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const source=rel=>import(pathToFileURL(resolve(rel)).href);
+await source('tools/uat/register.mjs');
+const {run}=await source('tools/uat/runner.ts');
+const {pickGame,tvAction}=await source('tools/uat/tv-select.ts');
+const {walkPoints}=await source('tools/uat/walk.ts');
+const {selectLiftCrew}=await source('tools/uat/lift-crew.ts');
+await run(['LL-15-crew-camera','--phones','1','--timeout-min','3','--out','solo-delivery-1129'],{production:false,script:process.argv[1],command:'Solo First Flat via a paired phone',async execute(h){
+ await h.createRoom();const phone=(await h.joinPhone('Mei')).page;
+ await pickGame(h,phone,'lift-lobby');await tvAction(h,phone,'Start');await selectLiftCrew(h,[phone]);
+ const root=h.host.locator('.ll-game').last();
+ const read=()=>root.evaluate(node=>node.__liftView.arenas[0]);
+ await h.until(async()=> (await read()).movers.length===1,{timeoutMs:10000,label:'Only one mover on the floor'});
+ const who=async()=>(await read()).movers[0];
+ const box=(await read()).items.find(i=>i.kind==='box'&&i.id===0);
+ await h.shot('solo-room');
+ const grip=phone.getByRole('button',{name:'Grip / drop',exact:true});
+ await walkPoints(phone,who,[{x:box.x-.87,y:box.y}]);await grip.click();
+ await h.until(async()=>(await who()).holding===box.id,{timeoutMs:10000,label:'Solo carton pickup'});
+ await h.shot('solo-carton');
+ await walkPoints(phone,who,[{x:3.4,y:7.15},{x:16.9,y:7.15}]);
+ await h.shot('solo-lorry-approach');
+ await grip.click();await h.until(async()=>(await read()).items[box.id].delivered,{timeoutMs:10000,label:'Solo delivery'});
+ assert.equal((await read()).score,100);await h.shot('solo-100');
+}});
