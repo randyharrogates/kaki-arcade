@@ -129,3 +129,5 @@ Plan: `../plans/rabakz-fact-graph.md` (as amended by D-525 to D-530). Content to
   that declare it. Not owned by any issue yet: build it before R-08, which must prove RZ-014 in the
   real console. Evidence: `uat/evidence/R-06-solo-best/round6/37-phone2-friend-waits-for-lobby-phone.jpg`. Built in C-17.
 - **From R-06 review 6 (R-03/R-05 transition):** the question-to-results crossfade holds the question block fully opaque until about 400 ms, then cuts it in one frame, with the results body showing between the cards (R-06 `round6/14` and `30` at 244–324 ms). DESIGN §1 asks to overlap old and new states. Fade the outgoing question block.
+
+- Playtest feedback on 28 November. [Implementation and tests](../slices/T-85-rabakz-answer-feedback.md)

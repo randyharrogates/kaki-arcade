@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+The paired playtest drained level eight’s cup rack and checked the phone’s Wash clue. Two Rabakz phones verified private answer confirmation and the public submission count. Three Turing phones completed a match and confirmed a round worth 200 points per correct guesser after one low clue. Full workspace verification passed TypeScript, then stopped on the existing ESLint project error in the standalone Turing audio prototype. [Kitchen and Rabakz](../uat/evidence/X-55-arcade-feedback/combined-play-1128/REPORT.md) · [Turing match](../uat/evidence/X-54-terrain/whole-point-match-1128/REPORT.md)
+
 The printed Wok Kaki tickets were checked at 720p and 1080p. Automated checks cover cooking clues across eight co-op levels and three team maps. A paired Chromium cook followed the kopi and rojak prompts through service. The workspace verify stopped on an unrelated untracked semantic-word-game board script at ESLint. [Paired playtest](../uat/evidence/T-76-recipe-controls/stamped-clues-playtest-1128/REPORT.md)
 
 Wok Kaki’s mounted renderer passed all 12 kitchen layouts at 720p and 1080p. The first shift uses 19% more screen area and the tutorial uses 28% more. [Rendered stages](../uat/evidence/T-73-kitchen-space/stages-1920.jpg)

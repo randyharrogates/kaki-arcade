@@ -8,6 +8,8 @@ The TV counts eligible players whose answers are public for this turn, then show
 
 The host, privacy and view tests cover the tie window, retries, waiting players and both team and individual results. The [mounted phone](../../uat/evidence/T-85-rabakz-answer-feedback/phone-locked-in.png) and [team TV](../../uat/evidence/T-85-rabakz-answer-feedback/tv-answer-count.png) use the real renderers.
 
+Review: clean
+
 ## Requests
 
 Run the paired Rabakz slice in the merge batch.

@@ -17,7 +17,7 @@ export default async function terrain(h) {
   const leader = phones[0]; assert.ok(leader);
   await pickGame(h, leader, 'turing-terrain');
   await changeSetting(h, leader, 'Setter turns each', 1, Array.from({length:10}, (_, i) => String(i + 1)));
-  await changeSetting(h, leader, 'Similarity target', '95', ['85','90','95']);
+  await changeSetting(h, leader, 'Similarity target', '95', Array.from({ length: 20 }, (_, i) => String((i + 1) * 5)));
   await h.shot('leader-setup', h.host);
   await tvAction(h, leader, 'Start');
   const setters = [];
@@ -58,6 +58,7 @@ export default async function terrain(h) {
     const anchor=noun.anchors[0]; assert.ok(anchor);
     await submitClue(anchor);
     await first.getByRole('textbox', {name:'Your guess'}).waitFor();
+    await h.host.getByRole('img', {name: /Clue similarity (?:9[5-9]|100) out of 100\. Target 95/}).waitFor();
     await first.getByRole('textbox', {name:'Your guess'}).fill(noun.forms.at(-1) ?? noun.word);
     await first.getByRole('button', {name:'Lock in',exact:true}).click();
     await first.getByText('Guess locked in', {exact:true}).first().waitFor();
@@ -66,7 +67,9 @@ export default async function terrain(h) {
     await second.getByRole('button', {name:'Lock in',exact:true}).click();
     await h.host.getByText(noun.word, {exact:true}).first().waitFor();
     if (!n) {
-      await h.host.getByText('+1', {exact:true}).first().waitFor();
+      const winningAwards = h.host.locator('.tt-award').filter({ hasText: /\bCorrect\b/ });
+      await winningAwards.nth(1).waitFor();
+      assert.deepEqual(await winningAwards.locator('.tt-point').allTextContents(), ['+200', '+200']);
       await h.shot('simultaneous-winners', h.host);
     }
   }

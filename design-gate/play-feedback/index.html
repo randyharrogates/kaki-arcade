@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arcade play feedback · Design comparison</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 1060px; padding: 34px; color: #2b2118; background: #efeae2; font: 18px/1.45 system-ui,sans-serif }
+  h1,h2,h3 { font-family: Georgia, serif; line-height: 1.05 }
+  h1 { font-size: 44px }
+  h2 { margin-bottom: 8px }
+  h3 { margin: 0 0 13px; font-size: 24px }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 21px }
+  article { margin-top: 13px; padding: 21px; border-radius: 13px; border: 2px solid #d8cdbb; background: #fffaf2; min-height: 140px }
+  .rack { display:flex; align-items:center; gap:13px }
+  img { width: 72px; height: 72px; object-fit: contain }
+  .empty { opacity: .55 }
+  .stamp { border: 2px solid currentColor; border-radius: 5px; padding: 3px 8px; display: inline-block; color: #673725; font-weight: 700 }
+  .track { background:#d8cdbb; height:12px; position:relative; margin:13px 0 }
+  .track i { display:block; width:75%; height:100%; background:#336258 }
+  .track b { position:absolute; left:70%; top:-5px; bottom:-5px; border-left:3px solid #2b2118 }
+  .points { font-variant-numeric:tabular-nums; font-weight:700 }
+  .lane { display:flex; align-items:center; width:100%; height:55px }
+  .lane img { width:55px; height:55px }
+  .lane.rolling img { animation:roll 2.6s ease-in-out infinite alternate }
+  @keyframes roll { 0%,20% {transform:translateX(0)} 80%,100% {transform:translateX(55px)} }
+  @media (prefers-reduced-motion:reduce) { .lane.rolling img {animation:none} }
+  @media(max-width:720px){main{grid-template-columns:1fr} body{padding:13px}}
+</style>
+<h1>Arcade play feedback</h1>
+<main>
+<section>
+<h2>At the point of action</h2>
+<p>Attach feedback to the item, timer or answer. Allow a 62:38 split between comparison and score details.</p>
+<article><h3>Wok Kaki</h3><div class="rack"><img class="empty" alt="Cup silhouette" src="../../assets/src/tabao-rush/items/container-cup-clean.png"><strong>0 cups · Wash</strong></div><div class="lane rolling"><img alt="Moving trolley" src="../../assets/src/tabao-rush/stations/trolley/trolley.png"></div></article>
+<article><h3>Turing Terrain</h3>Best clue 75% · Target 70%<div class="track"><i></i><b></b></div><span class="points">+150</span> · Correct guess +100 · Streak +50</article>
+<article><h3>Rabakz</h3><p><span class="stamp">✓ Locked in</span> &nbsp; Your answer: Kopitiam</p>TV · 3 of 5 answered</article>
+<p>Use existing sprites and text. Update labels when state changes. Limit movement to the active cart or cook.</p>
+</section>
+<section>
+<h2>In a separate status strip</h2>
+<p>Group notifications in a fixed strip below play. Keep the objects and answer controls visually quiet.</p>
+<article><h3>Wok Kaki</h3><div class="lane"><img alt="Trolley" src="../../assets/src/tabao-rush/stations/trolley/trolley.png"></div><p>Kitchen status · Cup rack empty · Wash cups</p></article>
+<article><h3>Turing Terrain</h3><strong>Round summary</strong><p>Target 70% · Best clue 75%<br>Correct +100 · Streak +50</p></article>
+<article><h3>Rabakz</h3><strong>Submission received</strong><p>Kopitiam · 3 of 5 answered</p></article>
+<p>One text surface per screen. The strip reserves space even when only one station or player needs feedback.</p>
+</section>
+</main>
+</html>

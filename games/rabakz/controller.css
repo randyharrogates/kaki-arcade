@@ -10,11 +10,6 @@
   line-height: var(--ka-line-body);
 }
 
-/* RZ-031 D-235: only success gets the kit's existing one-shot pulse. */
-.ka-controller-shell[data-theme='rabakz'] [data-status-title='Right'] .ka-layout-title > span {
-  --ka-status-pulse: success;
-}
-
 /* The host confirms the answer privately. Inset ink preserves the
  * measured answer label and the button's disabled hit area even on short phones. */
 .ka-controller-shell[data-theme='rabakz'] .ka-layout-target[data-confirmed] {
@@ -25,4 +20,9 @@
   border-radius: var(--ka-radius-corner);
   outline-style: dashed;
   font-weight: var(--ka-weight-bold);
+}
+
+/* RZ-031 D-235: only success gets the kit's existing one-shot pulse. */
+.ka-controller-shell[data-theme='rabakz'] [data-status-title='Right'] .ka-layout-title > span {
+  --ka-status-pulse: success;
 }

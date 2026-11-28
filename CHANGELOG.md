@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-28 — Arcade play feedback
+
+- Wok Kaki shows vessel stock and the direction of Wash at empty racks. The trolley glides and cooks lean into a dash. [Kitchen changes](docs/slices/T-84-kitchen-motion-stock.md)
+- Turing Terrain shows whole-point awards, similarity against the target and a ten-second warning. [Scoring changes](docs/slices/TT-02-score-reveal.md)
+- Rabakz marks the submitted option privately and counts eligible players’ answers on the TV. [Answer confirmation](docs/slices/T-85-rabakz-answer-feedback.md)
+
 ## 2026-11-28 — Wok Kaki recipe cards and phone clues
 
 - TR-032, TR-036 and TR-052. Recipe cards use an illustrated dish frame and printed order number. Private cooking clues cover all eight shifts and both kitchens in each versus arena.
