@@ -1,0 +1,93 @@
+{
+  "box": {
+    "name": "Packing carton",
+    "w": 0.95,
+    "h": 0.75,
+    "heavy": false,
+    "rolls": false
+  },
+  "fan": {
+    "name": "Standing fan",
+    "w": 0.72,
+    "h": 0.72,
+    "heavy": false,
+    "rolls": false
+  },
+  "sofa": {
+    "name": "Three-seat sofa",
+    "w": 2.9,
+    "h": 1.1,
+    "heavy": true,
+    "rolls": false
+  },
+  "cabinet": {
+    "name": "Display cabinet",
+    "w": 2.25,
+    "h": 0.95,
+    "heavy": true,
+    "rolls": false
+  },
+  "table": {
+    "name": "Banquet table",
+    "w": 2.4,
+    "h": 1.05,
+    "heavy": true,
+    "rolls": false
+  },
+  "bed": {
+    "name": "Bed frame",
+    "w": 2.7,
+    "h": 1.5,
+    "heavy": true,
+    "rolls": false
+  },
+  "piano": {
+    "name": "Upright piano",
+    "w": 2.5,
+    "h": 1.05,
+    "heavy": true,
+    "rolls": false
+  },
+  "trolley": {
+    "name": "Warehouse trolley",
+    "w": 1.45,
+    "h": 0.9,
+    "heavy": false,
+    "rolls": true
+  },
+  "chiller": {
+    "name": "Market chiller",
+    "w": 2.0,
+    "h": 1.12,
+    "heavy": true,
+    "rolls": true
+  },
+  "chair": {
+    "name": "Swivel chair",
+    "w": 0.8,
+    "h": 0.85,
+    "heavy": false,
+    "rolls": true
+  },
+  "crate": {
+    "name": "Fruit crate",
+    "w": 1.05,
+    "h": 0.75,
+    "heavy": false,
+    "rolls": false
+  },
+  "desk": {
+    "name": "Office desk",
+    "w": 2.2,
+    "h": 1.05,
+    "heavy": true,
+    "rolls": false
+  },
+  "washer": {
+    "name": "Washing machine",
+    "w": 1.15,
+    "h": 1.15,
+    "heavy": true,
+    "rolls": false
+  }
+}
