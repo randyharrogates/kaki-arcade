@@ -13,7 +13,7 @@ function required<T>(value:T|undefined):T {
 }
 // Drives the production simulation from its normal First Flat spawns using only controller frames.
 export function rehearsal({initLift,advanceLift}:Simulation,split=false,
-  selectedCrew?: (players:PlayerInfo[])=>LiftState, tilt=false) {
+  selectedCrew?: (players:PlayerInfo[])=>LiftState, tilt=false, parkBlueCrew=false) {
   const count=split ? 8 : 2;
   const players=Array.from({length:count},(_,i):PlayerInfo=>({id:'p'+String(i+1),seat:i+1,name:'Mover '+String(i+1),colour:required(colours[i]),team:i%2===0 ? 0 : 1}));
   let state=selectedCrew ? selectedCrew(players) : initLift(players,{stage:1},split,null);
@@ -22,7 +22,7 @@ export function rehearsal({initLift,advanceLift}:Simulation,split=false,
   function record(label:string,controls:Control[]) {
     const frames=new Map<string,SampledInput>();
     for (const arena of state.arenas) controls.forEach((v,i)=>{
-      if (!v) return;
+      if (!v || (parkBlueCrew && arena.team===1)) return;
       const mover=required(arena.movers[i]);
       frames.set(mover.id,{axes:[v[0],v[1],0,0],pressed:v[2]??0,held:v[3]??0,released:0,age:0,seq:state.tick+1});
     });
@@ -98,7 +98,7 @@ export function rehearsal({initLift,advanceLift}:Simulation,split=false,
   const load=required(required(state.arenas[0]).items.find(i=>i.id===sofa));
   if(load.x<10.5)throw Error('Sofa did not clear doorway: '+JSON.stringify([load.x,load.y,load.angle]));
   if (selectedCrew) {
-    // Clear the jamb before rotating a long object. The world camera stays fixed.
+    // Clear the jamb before rotating a long object. The cutaway angle stays fixed.
     const firstSofa=()=>required(required(state.arenas[0]).items.find(item=>item.id===sofa));
     while (firstSofa().x < 13.15) {
       const before=firstSofa().x;

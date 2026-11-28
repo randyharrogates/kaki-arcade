@@ -7,12 +7,13 @@ import { createSoundEngine } from '../../../packages/platform/src/sound';
 import { LiftScreen } from '../../../apps/web/src/games/lift-lobby/host/index';
 import { liftLobby } from '../../../apps/web/src/games/lift-lobby/src/index';
 import * as simulation from '../../../apps/web/src/games/lift-lobby/src/rules';
+import { displayedCamera,followCrew } from '../../../apps/web/src/games/lift-lobby/host/follow-camera';
 import { project,art } from '../../../apps/web/src/games/lift-lobby/host/artwork';
 import { rehearsal } from '../../../tools/lift-lobby/first-flat.ts';
 
 import { volumeRehearsal } from '../../../tools/lift-lobby/volume-replay.ts';
 
-window.begin=async (split,half,cast=null,throwJob=null)=>{
+window.begin=async (split,half,cast=null,throwJob=null,parkBlueCrew=false)=>{
   const roster=[3,6,0,5,2,7,4,1].map(index=>(index+(cast===1?4:0))%8);
   const select=players=>{
     const setup=liftLobby.init(1,players,{stage:1},{teams:true,saved:null,data:{}});
@@ -23,7 +24,7 @@ window.begin=async (split,half,cast=null,throwJob=null)=>{
     }
     return state;
   };
-  const {snapshots,events}=throwJob ? volumeRehearsal(simulation,throwJob) : rehearsal(simulation,split,cast===null?undefined:select);
+  const {snapshots,events}=throwJob ? volumeRehearsal(simulation,throwJob) : rehearsal(simulation,split,cast===null?undefined:select,false,parkBlueCrew);
   const duration=snapshots.length/60,rate=44100;
   const offline=new OfflineAudioContext(2,Math.ceil(duration*rate),rate);
   let tick=0;
@@ -40,6 +41,7 @@ window.begin=async (split,half,cast=null,throwJob=null)=>{
   window.show=(index)=>{
     const frame=snapshots[index];tick=index;
     screen.update({...opts,view:frame.state});
+    return frameInput(frame,displayedCamera.get(canvas)).focus;
   };
   window.samples=async()=>{
     const result=await offline.startRendering(),left=result.getChannelData(0),right=result.getChannelData(1);
@@ -52,15 +54,20 @@ window.begin=async (split,half,cast=null,throwJob=null)=>{
     for(let i=0;i<bytes.length;i+=8192) values+=String.fromCharCode(...bytes.subarray(i,i+8192));
     return btoa(values);
   };
-  const rect=document.querySelector('.ll-room').getBoundingClientRect();
+  window.roomViews=()=>[...document.querySelectorAll('.ll-room')].map(pane=>Array.from(displayedCamera.get(pane)??[]));
+  const canvas=document.querySelector('.ll-room');
+  const rect=canvas.getBoundingClientRect();
   const scale=Math.min(rect.width/art.width,rect.height/art.height);
-  return {events,...(cast===null?{}:{selectedBySeat:roster}),inputs:snapshots.map(({state,label,input})=>{
+  function frameInput({state,label,input},matrix) {
     const watchingBox=throwJob ? throwJob!=='tilt' : state.tick<220;
     const focus=state.arenas[0].items.find(i=>i.kind===(watchingBox?'box':'sofa'));
-    const view=project(focus.x,focus.y,(focus.z || 0)+.65);
+    const view=project(focus.x,focus.y,(focus.z || 0)+.65,matrix);
     const x=rect.x+(rect.width-scale*art.width)/2+scale*view.x;
     const y=rect.y+(rect.height-scale*art.height)/2+scale*view.y;
     return {tick:state.tick,label,input,focus:[x,y],...(throwJob?{load:{kind:focus.kind,x:focus.x,y:focus.y,z:focus.z,vz:focus.vz,pitch:focus.pitch,roll:focus.roll}}:{})};
-  })};
+  }
+  const preview=followCrew(matchMedia('(prefers-reduced-motion: reduce)').matches);
+  return {events,...(cast===null?{}:{selectedBySeat:roster}),inputs:snapshots.map(frame=>
+    frameInput(frame,preview(frame.state.arenas[0],frame.state.tick)))};
 };
 </script></body></html>

@@ -50,9 +50,8 @@ export async function prepareArt(stage:number) {
 }
 export type RoomArt = Awaited<ReturnType<typeof prepareArt>>;
 
-// The contact-sheet annotator uses the same fixed camera as the live scene.
-export function project(x:number,y:number,z=0) {
-  const m=gameCamera.matrix;
+// Project into the annotation plate using the active pane’s actual view.
+export function project(x:number,y:number,z=0,m=gameCamera.matrix) {
   const ndc=(axis:number) => (m[axis]??0)*x+(m[4+axis]??0)*y+(m[8+axis]??0)*z+(m[12+axis]??0);
   return {x:(1+ndc(0))*art.width/2,y:(1-ndc(1))*art.height/2};
 }
