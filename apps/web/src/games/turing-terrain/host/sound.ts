@@ -38,12 +38,12 @@ export function musicBeat(beat: number, guessing: boolean): SoundCue {
   };
 }
 
-export type TableCue = 'deal' | 'qualify' | 'lock' | 'reveal' | 'forfeit';
+export type TableCue = 'deal' | 'qualify' | 'lock' | 'reveal' | 'forfeit' | 'warning' | 'countdown';
 export function effect(cue: TableCue): SoundCue {
-  const pitches = { deal: [72], qualify: [62, 69, 74], lock: [81], reveal: [62, 65, 69, 74], forfeit: [57, 50] }[cue];
+  const pitches = { deal: [72], qualify: [62, 69, 74], lock: [81], reveal: [62, 65, 69, 74], forfeit: [57, 50], warning: [76, 69], countdown: [84] }[cue];
   return (context, time, output) => {
     for (const [index, pitch] of pitches.entries()) {
-      note(context, output, pitch, time + index * 0.13, cue === 'deal' ? 0.075 : 0.58, cue === 'deal' ? 0.06 : 0.14, cue === 'deal' ? 'triangle' : 'sine');
+      note(context, output, pitch, time + index * 0.13, cue === 'deal' || cue === 'countdown' ? 0.075 : 0.58, cue === 'deal' ? 0.06 : 0.14, cue === 'deal' ? 'triangle' : 'sine');
     }
   };
 }
@@ -58,6 +58,14 @@ export function playTableAudio(previous: TerrainView | null, next: TerrainView, 
     sound.play(musicBeat(beat, next.phase === 'guess'), 'music');
   }
   if (previous?.round !== next.round) return;
+  if (next.phase === previous.phase && (next.phase === 'clue' || next.phase === 'guess')) {
+    const seconds = Math.ceil(next.ticksRemaining / 60);
+    const prior = Math.ceil(previous.ticksRemaining / 60);
+    if (seconds < prior && seconds > 0) {
+      if (seconds <= 5) sound.play(effect('countdown'));
+      else if (prior > 10 && seconds <= 10) sound.play(effect('warning'));
+    }
+  }
   if (next.clues.length > previous.clues.length) sound.play(effect('deal'));
   if (qualifyingScore(next) && !qualifyingScore(previous)) sound.play(effect('qualify'));
   if (next.players.some(p => p.locked && !previous.players.find(prior => prior.id === p.id)?.locked)) sound.play(effect('lock'));

@@ -1,6 +1,6 @@
 import type { GameModule, JsonValue, SettingsSchema } from '@kaki/platform';
 import { meta } from './meta';
-import { advanceTerrain, initTerrain, joinTerrain, leaveTerrain, turn } from './rules';
+import { advanceTerrain, initTerrain, joinTerrain, leaveTerrain, saveWordHistory, turn } from './rules';
 import type { ScoreEvent, ScoreRequest, TerrainSettings, TerrainState } from './rules';
 import type { TerrainView } from './view-types';
 import { controllerLayout, privateView, publicView, results, scrambleSecrets, secrets } from './views';
@@ -10,7 +10,7 @@ export type { TerrainView } from './view-types';
 
 const settings: SettingsSchema<TerrainSettings> = {
   fields: [
-    { id: 'target', kind: 'choice', label: 'Similarity target', options: [85, 90, 95].map(value => ({ value, label: String(value) })), default: 90 },
+    { id: 'target', kind: 'choice', label: 'Similarity target', options: Array.from({ length: 20 }, (_, i) => (i + 1) * 5).map(value => ({ value, label: String(value) })), default: 90 },
     { id: 'turns', kind: 'number', label: 'Setter turns each', min: 1, max: 10, step: 1, default: 5 },
   ],
 };
@@ -46,10 +46,11 @@ export function createTuringTerrain(score: ScoreClue = localScore): GameModule<T
   let ready: number | null | undefined;
   return {
     meta, settings, preload: selection => selection ? [{ kind: 'data', key: 'semantic-model' }] : [],
-    init(seed, players, selected) {
+    save: saveWordHistory,
+    init(seed, players, selected, context) {
       active = null;
       ready = undefined;
-      return initTerrain(seed, players, selected);
+      return initTerrain(seed, players, selected, context.saved);
     },
     sampleHostData(state, outputsDelivered) {
       if (state.phase === 'clue' && !state.setterReady) {

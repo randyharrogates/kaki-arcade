@@ -1,5 +1,5 @@
 import type { ControllerLayout, PrivateView, Results, Secret } from '@kaki/platform';
-import { controlId, scoreDelay, turn } from './rules';
+import { controlId, currentPoints, scoreDelay, turn } from './rules';
 import type { TerrainState } from './rules';
 import type { TerrainView } from './view-types';
 
@@ -8,6 +8,7 @@ function secretIsPublic(state: TerrainState): boolean {
 }
 
 export function publicView(state: TerrainState): TerrainView {
+  state = currentPoints(state);
   const active = turn(state);
   const guessesVisible = state.phase === 'answers' || secretIsPublic(state);
   return {
@@ -18,7 +19,7 @@ export function publicView(state: TerrainState): TerrainView {
       text, tick, score: state.tick - tick >= scoreDelay || guessesVisible ? score : null,
     })),
     players: state.players.map(p => ({
-      ...p.info, score: p.score, awarded: p.awarded, locked: p.answer !== null,
+      ...p.info, score: p.score, awarded: Number(p.awarded), belowTargetPoints: p.belowTargetPoints === undefined ? 0 : p.belowTargetPoints, locked: p.answer !== null,
       ...(guessesVisible && p.info.id !== active.setter ? { answer: p.answer ?? '' } : {}),
     })),
   };
@@ -65,6 +66,7 @@ export function privateView(state: TerrainState, id: string): PrivateView | null
 }
 
 export function results(state: TerrainState): Results {
+  state = currentPoints(state);
   return { mode: 'players', players: state.players.map(player => ({
     id: player.info.id, score: player.score, joinedMidGame: player.joinedMidGame,
     place: 1 + state.players.filter(p => p.score > player.score).length,

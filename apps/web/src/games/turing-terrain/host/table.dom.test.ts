@@ -1,7 +1,10 @@
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from 'vite';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { playTableAudio } from './sound';
 import type { TerrainView } from '../src/view-types';
 
 it('TT-01 paints real occupied seats, preserves every clue and reveals simultaneous awards on the TV', async () => {
@@ -20,7 +23,7 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
         window.measureAudio = async () => {
           const ctx = new OfflineAudioContext(1, 48000 * 13, 48000);
           for (let beat = 0; beat < 48; beat++) musicBeat(beat, true)(ctx, beat / 4, ctx.destination);
-          const effects = ['deal','qualify','lock','reveal','forfeit'];
+          const effects = ['deal','qualify','lock','reveal','forfeit','warning','countdown'];
           const peaks = await Promise.all(effects.map(async fx => {
             const one = new OfflineAudioContext(1, 48000, 48000);
             effect(fx)(one, 0, one.destination);
@@ -48,11 +51,11 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
     await page.addScriptTag({ type: 'module', content: script });
     await page.waitForFunction(() => 'paintTable' in window);
     const peaks = await page.evaluate(() => (Reflect.get(window, 'measureAudio') as () => Promise<number[]>)());
-    expect(peaks).toHaveLength(6);
+    expect(peaks).toHaveLength(8);
     for (const peak of peaks) { expect(peak).toBeGreaterThan(0.01); expect(peak).toBeLessThan(1); }
     const paint = (view: TerrainView) => page.evaluate(v => { (Reflect.get(window, 'paintTable') as (view: TerrainView) => void)(v); }, view);
     const players = Array.from({ length: 8 }, (_,i) => ({
-      id: String(i), name: `Guest ${String(i+1)}`, seat: i+1, score: 0, colour: 'seat-1' as const, awarded: false, locked: false,
+      id: String(i), name: `Guest ${String(i+1)}`, seat: i+1, score: 0, colour: 'seat-1' as const, awarded: 0, locked: false,
     }));
     const pending: TerrainView = {
       phase: 'clue', tick: 100, round: 1, rounds: 10, ticksRemaining: 3480, target: 90, setterId: '0', players: players.slice(0,2),
@@ -74,8 +77,39 @@ it('TT-01 paints real occupied seats, preserves every clue and reveals simultane
     await paint({ ...next, phase: 'answers', players: answers });
     expect(await page.locator('.tt-player-state[data-face]').count()).toBe(7);
     expect(await page.locator('.tt-point,.tt-secret').count()).toBe(0);
-    await paint({ ...next, phase: 'reveal', secret: 'Harbour', players: answers.map((p,i) => ({ ...p, awarded: i === 1 || i === 2 })) });
+    await paint({ ...next, phase: 'reveal', secret: 'Harbour', players: answers.map((p,i) => {
+      const awarded = i === 0 ? 500 : i === 1 ? 150 : Number(i === 2) * 100;
+      const belowTargetPoints = i === 0 ? 0 : 1600;
+      return { ...p, awarded, belowTargetPoints, score: awarded + belowTargetPoints };
+    }) });
     expect(await page.locator('.tt-secret').textContent()).toBe('Harbour');
-    expect(await page.locator('.tt-point').count()).toBe(2);
+    expect(await page.locator('.tt-point').allTextContents()).toEqual(['+500', '+1750', '+1700', '+1600', '+1600', '+1600', '+1600', '+1600']);
+    const clearance = await page.evaluate(() => {
+      const heading = document.querySelector('.tt-centre h2');
+      const rear = document.querySelectorAll('.tt-player .tt-award');
+      if (!heading || !rear[2] || !rear[3]) throw new Error('Missing reveal geometry');
+      return heading.getBoundingClientRect().top - Math.max(rear[2].getBoundingClientRect().bottom, rear[3].getBoundingClientRect().bottom);
+    });
+    expect(clearance).toBeGreaterThan(0);
+    const evidenceDir = process.env.KAKI_TERRAIN_EVIDENCE_DIR;
+    if (evidenceDir) {
+      await mkdir(evidenceDir, { recursive: true });
+      await page.screenshot({ path: join(evidenceDir, 'awards.png') });
+    }
+    expect(await page.locator('.tt-award').nth(1).textContent()).toContain('+50 streak');
+    expect(await page.getByRole('img', { name: 'Clue similarity 93 out of 100. Target 90.' }).count()).toBe(1);
+    const urgent = { ...pending, ticksRemaining: 600 };
+    await paint(urgent);
+    expect(await page.getByText('Time nearly up').count()).toBe(1);
+    if (evidenceDir) await page.screenshot({ path: join(evidenceDir, 'countdown.png') });
+    const play = vi.fn();
+    const sound = { play } as unknown as Parameters<typeof playTableAudio>[2];
+    playTableAudio({ ...urgent, ticksRemaining: 601 }, urgent, sound);
+    playTableAudio(urgent, urgent, sound);
+    expect(play).toHaveBeenCalledTimes(1);
+    playTableAudio({ ...urgent, ticksRemaining: 301 }, { ...urgent, ticksRemaining: 300 }, sound);
+    expect(play).toHaveBeenCalledTimes(2);
+    playTableAudio(urgent, { ...urgent, phase: 'guess', ticksRemaining: 2700 }, sound);
+    expect(play).toHaveBeenCalledTimes(2);
   } finally { await browser.close(); }
 }, 60_000);
