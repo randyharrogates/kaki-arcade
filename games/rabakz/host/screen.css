@@ -227,3 +227,7 @@
 
 /* Compact layouts choose their player columns from the measured name budget. */
 .rz-answered-teams[data-multi] .rz-answered-team[data-columns="1"] .rz-team-members { grid-template-columns: minmax(0, 1fr); }
+
+.rz-answer-progress { display: flex; align-items: center; gap: var(--ka-space-21); height: 100%; }
+.rz-answer-count { white-space: nowrap; font-size: var(--ka-type-34); line-height: 1; font-variant-numeric: tabular-nums; }
+.rz-answer-progress .rz-timer { flex: 1; }

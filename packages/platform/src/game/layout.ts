@@ -98,6 +98,8 @@ export interface OptionItem {
   readonly face?: FaceButton;
   readonly colour?: ColourToken;
   readonly state?: ItemState;
+  /** The host acknowledged this option. Confirmation is separate from input availability. */
+  readonly confirmed?: boolean;
   /** The D-pad cursor is on this item. Separate from `state`: a selected item can have it. */
   readonly focus?: boolean;
 }
@@ -540,7 +542,8 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
           problems.add(at, 'must be an object');
           return;
         }
-        problems.keys(at, option, ['id', 'label', 'face', 'colour', 'state', 'focus']);
+        problems.keys(at, option, ['id', 'label', 'face', 'colour', 'state', 'focus', 'confirmed']);
+        problems.flag(`${at} confirmed`, option.confirmed);
         problems.flag(`${at} focus`, option.focus);
         if (problems.id(at, option.id)) {
           if (seen.has(option.id)) problems.add(at, `id "${option.id}" is used twice`);

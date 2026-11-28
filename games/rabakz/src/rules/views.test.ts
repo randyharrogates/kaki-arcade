@@ -34,6 +34,12 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
     expect(JSON.stringify(privateView(locked, id))).not.toContain('Watch the TV for the reveal');
     const otherPhone = controllerLayout({ ...state, wrong: [wrong] }, id).controls.find(c => c.id === 'answer');
     expect(otherPhone?.kind === 'options' && otherPhone.options[wrong]?.state).toBe('disabled');
+    const ownOptions = controllerLayout(locked, id).controls.find(c => c.id === 'answer');
+    expect(ownOptions?.kind === 'options' && ownOptions.options.filter(o => o.confirmed).map(o => o.id)).toEqual([String(wrong)]);
+    for (const other of t.players.slice(1)) {
+      const otherOptions = controllerLayout(locked, other.id).controls.find(c => c.id === 'answer');
+      expect(otherOptions?.kind === 'options' && otherOptions.options.some(o => o.confirmed)).toBe(false);
+    }
     expect(JSON.stringify(controllerLayout(locked, id))).toContain('disabled');
     expect(controllerLayout(own(locked, null), id)).toEqual(controllerLayout(state, id));
     const correct = own(state, state.questions[0]?.correct ?? 0);

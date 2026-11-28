@@ -49,6 +49,14 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
       const render = Reflect.get(window, 'draw') as (teams: boolean, phase: string, phone: boolean, phoneTeam: number) => void;
       render(Boolean(teams), String(phase), Boolean(phone), Number(phoneTeam));
     }, [teams, phase, phone, phoneTeam]);
+    await page.evaluate(() => {
+      const render = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
+      render(true, 'question', false, 0, 8, undefined, undefined, true);
+    });
+    expect(await page.locator('.rz-answer-count').innerText()).toBe('2 / 8 answered');
+    if (process.env.KAKI_EVIDENCE_DIR) {
+      await page.screenshot({path:resolve(process.env.KAKI_EVIDENCE_DIR, 'tv-answer-count.png')});
+    }
     for (const phase of ['question', 'reveal', 'scoreboard']) {
       await draw(true, phase);
       if (phase !== 'scoreboard') {

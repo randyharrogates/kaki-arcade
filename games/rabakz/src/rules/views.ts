@@ -35,6 +35,7 @@ function phaseLayout(state: State, id: string): ControllerLayout {
     kind: 'options' as const, id: 'answer',
     options: question(state).options.map((label, index) => ({
       id: String(index), label, face: FACES[index] ?? 'face-bottom',
+      ...(player.pick === index ? { confirmed: true } : {}),
       state: player.pick === null && !state.wrong.includes(index) ? 'plain' as const : 'disabled' as const,
     })),
   }] : []), {
