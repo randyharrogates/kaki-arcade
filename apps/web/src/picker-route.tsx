@@ -1,6 +1,6 @@
 import { measuredPickerName, pickerRosterWidth } from './picker-name';
 import { keyboardLeader } from './selection-hints';
-import { preloadShellPictures, shellPictures, shellPicturesReady } from './shell-images';
+import { preloadShellPictures, selectedJobPhoto, shellPictures, shellPicturesReady } from './shell-images';
 import { useEffect } from 'preact/hooks';
 import { GameSetupMirror } from './game-setup-route';
 import type { TeamSetupView } from './team-setup';
@@ -159,9 +159,11 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
     <div class="announcements" aria-live="polite" aria-atomic="true">{state.error ?? `${state.screen === 'starting' ? 'Starting ' + (gameMetas.find(game => game.id === state.focus)?.name ?? 'the game') : expanded ? starts : 'Choose'}${expanded ? '' : ' ' + (gameMetas.find(game => game.id === state.focus)?.name ?? '')}`}</div>
     <div class="picker-stage" style={{ "--picker-rows": Math.max(1, gameMetas.length - 1) }} role="list" aria-label="Installed games">
       {gameMetas.map(game => {
-        const picture = shellPictures[game.id];
         const focused = game.id === state.focus;
         const detail = focused && expanded;
+        const stage = detail && setup?.settings?.fields.find(field => field.id === 'stage');
+        const choice = stage && stage.kind === 'choice' ? stage.options.find(option => option.chosen) : undefined;
+        const picture = selectedJobPhoto(game.id,choice?.value,choice?.label ?? '') ?? shellPictures[game.id];
         const hasSettings = detail && Boolean(setup?.teamsOffered === true || setup?.settings && (setup.settings.fields.length || setup.settings.loading || setup.settings.problem));
         const watchingAlone = game.localSeat === 'watch' && gamePlayers(game, room).length === 0 && room.players.some(isLocalSeat);
         const reason = selectionRefusal(game, room);
