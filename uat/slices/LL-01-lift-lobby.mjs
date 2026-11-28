@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
 import { selectLiftCrew } from '../../tools/uat/lift-crew.js';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -31,17 +32,7 @@ export default async function liftLobby(h) {
     const count = expected === 'versus' ? 2 : 1;
     const rooms = game.locator('.ll-arena canvas');
     assert.equal(await rooms.count(), count);
-    await h.until(() => rooms.evaluateAll((canvases,n) => canvases.length === n && canvases.every(node => {
-      const canvas = /** @type {HTMLCanvasElement} */ (node);
-      const ctx = canvas.getContext('2d');
-      if (!ctx || canvas.width < 100 || canvas.height < 100) return false;
-      const colours = new Set();
-      for (let x=1;x<6;x++) for (let y=1;y<6;y++) {
-        const [r,g,b,a] = ctx.getImageData(Math.floor(canvas.width*x/6),Math.floor(canvas.height*y/6),1,1).data;
-        if (a) colours.add([r,g,b].join(','));
-      }
-      return colours.size >= 6;
-    }),count), {label:'Every arena canvas has painted its room',timeoutMs:15000});
+    await verifyLiftWorld(h, rooms, count);
     assert.equal(view.stage, stage);
     assert.deepEqual(view.arenas.flatMap(a => a.movers.map(m => m.name)).sort(), [...names].sort());
     return view;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyLiftWorld } from '../../tools/uat/lift-world.js';
 import { pickGame, tvAction } from '../../tools/uat/tv-select.js';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -74,14 +75,6 @@ export default async function crewPlaytest(h) {
       .map(mover => mover.characterIndex);
   });
   assert.deepEqual(choices, [winnerSeat === 1 ? 3 : 7, winnerSeat === 2 ? 3 : 7, 6, 5, 4, 2, 1, 0]);
-  await h.until(async () => view.locator('.ll-room').evaluate(node => {
-    if (!(node instanceof HTMLCanvasElement) || !node.width || !node.height) return false;
-    const ctx = node.getContext('2d');
-    if (!ctx) return false;
-    const colours = new Set();
-    for (let x=1; x<6; x++) for (let y=1; y<6; y++)
-      colours.add(ctx.getImageData(Math.floor(node.width*x/6),Math.floor(node.height*y/6),1,1).data.join(','));
-    return colours.size > 8;
-  }), { timeoutMs: 15000, label: 'First Flat is painted beneath the crew' });
+  await verifyLiftWorld(h, view.locator('.ll-room'), 1);
   await h.shot('custom-crew-playing-first-flat');
 }
