@@ -11,3 +11,5 @@ The [two-camera Blender proof](../../design-gate/lift-lobby/art/live-mesh-camera
 ## Requests
 
 Verify the imported geometry, contact shadows and silhouettes on the actual game camera after integrating the renderer and physics. The mesh catalogue supports all eight live 3D stages under LL-003, LL-006 and LL-009.
+
+Review: clean
