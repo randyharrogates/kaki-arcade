@@ -230,6 +230,14 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
           const status = page.locator('.ka-private-panel:not(.ka-private-ghost) .ka-layout-title > span');
           await expect.poll(() => status.textContent()).toBe(state === 'answered' ? 'Locked in' : 'Locked out');
           expect(await status.isVisible()).toBe(true);
+          const confirmed = page.locator('[data-part="answer"] button[data-confirmed]');
+          expect(await confirmed.count()).toBe(1);
+          expect(await confirmed.getAttribute('aria-pressed')).toBe('true');
+          expect(await confirmed.getAttribute('aria-disabled')).toBe('true');
+          expect(await confirmed.evaluate(button => getComputedStyle(button).outlineStyle)).toBe('double');
+          if (scenario === 'short' && width === 667 && state === 'answered' && process.env.KAKI_EVIDENCE_DIR) {
+            await page.screenshot({path:join(process.env.KAKI_EVIDENCE_DIR, 'phone-locked-in.png')});
+          }
           const strip = await page.locator('.ka-private-panel:not(.ka-private-ghost)').boundingBox();
           const grid = await page.locator('[data-part="answer"]').boundingBox();
           expect(strip && grid && strip.y + strip.height <= grid.y).toBe(true);

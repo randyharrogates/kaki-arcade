@@ -92,7 +92,10 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
       <h1 style={inlineStyle({ fontSize: m.fit.fontSize, height: m.fit.promptHeight, '--rz-prompt-headroom': m.fit.promptHeadroom, '--rz-prompt-descenders': m.fit.promptDescenders })}><Copy identity={m.prompt} reduced={quiet} slow={slow}><span style={inlineStyle({ fontSize: m.fit.fontSize })}>{m.prompt}</span></Copy></h1>
 
     </MovingBox>
-    <MovingBox className="rz-clock" box={m.fit.boxes.timer} reduced={quiet} slow={slow}>{!m.reveal && <QuestionTimer key={m.questionId} model={m} reduced={quiet} />}</MovingBox>
+    <MovingBox className="rz-clock" box={m.fit.boxes.timer} reduced={quiet} slow={slow}><div class="rz-answer-progress">
+        <span class="rz-answer-count">{m.answerCount}</span>
+        {!m.reveal && <QuestionTimer key={m.questionId} model={m} reduced={quiet} />}
+      </div></MovingBox>
     <MovingBox className="rz-media" box={m.fit.boxes.media} reduced={quiet} slow={slow} visible={m.picture}>{m.photo && <><img src={m.photo.file} alt={m.photo.alt} /><div class="rz-photo-credit-row" aria-hidden={!m.photo.credit || undefined}>{m.photo.credit && <div class="rz-photo-credit" data-reduced={quiet || undefined} style={inlineStyle({ '--rz-credit-duration': `${String(duration.fast * slow)}ms` })}>{m.photo.credit} · {m.photo.licence}</div>}</div></>}</MovingBox>
     <OptionGrid model={m} reduced={quiet} slow={slow} />
   </>;

@@ -278,7 +278,12 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
     score: p.score, gained: p.gained, wonLabel: p.gained !== 0 ? signedPoints(p.gained) : null, streak: p.streak,
     picks: reveal ? p.answers ?? [] : [],
   }));
+  // During play this counts the current turn, resetting when everyone can retry.
+  // At reveal, count everyone who participated across the entire question.
+  const eligible = view.players.filter(player => !player.waiting);
+  const answered = eligible.filter(player => reveal ? !!player.answers?.length : player.answered);
   return {
+    answerCount: `${String(answered.length)} / ${String(eligible.length)} answered`,
     header,
     teamFooter,
     compactFooter,

@@ -38,6 +38,29 @@ describe('R-03 public screen model', () => {
     s = advance(s, s.players.map((_, i) => answer(s, i, wrong)));
     expect(screenModel(rabakz.publicView(s))?.players.every(p => p.status === 'Thinking')).toBe(true);
   });
+  it.each(['open', 'one-player', 'question-teams-5-3'] as const)('RZ-005 counts participants and keeps the private tie window quiet in %s', name => {
+    let state = scenario(name);
+    const denominator = state.players.length;
+    const count = () => screenModel(rabakz.publicView(state))?.answerCount;
+    expect(count()).toBe(`0 / ${String(denominator)} answered`);
+    const correct = state.questions[state.round]?.correct ?? 0;
+    state = advance(state, [answer(state, 0, correct)]);
+    expect(count()).toBe(`0 / ${String(denominator)} answered`);
+    while (state.phase === 'question') state = advance(state);
+    expect(count()).toBe(`${name === 'question-teams-5-3' ? '2' : '1'} / ${String(denominator)} answered`);
+  });
+  it('RZ-005 retries reopen the tally and waiting joiners sit out', () => {
+    let state = scenario('open');
+    const wrong = ((state.questions[0]?.correct ?? 0) + 1) % 4;
+    state = advance(state, state.players.map((_, i) => answer(state, i, wrong)));
+    expect(state.players.every(p => p.pick === null)).toBe(true);
+    expect(screenModel(rabakz.publicView(state))?.answerCount).toBe('0 / 8 answered');
+    state = rabakz.leave(state, state.players[1]?.info.id ?? '');
+    state = rabakz.join(state, { id: 'new', name: 'New', seat: 2, colour: 'seat-2' });
+    expect(screenModel(rabakz.publicView(state))?.answerCount).toBe('0 / 7 answered');
+    state = advance(state, [answer(state, 0, (wrong + 1) % 4)]);
+    expect(screenModel(rabakz.publicView(state))?.answerCount).toBe('1 / 7 answered');
+  });
   it('RZ-006 names equals, one winner and nobody', () => {
     expect(model('reveal-one-winner').outcome).toBe('Mei got it');
     expect(model('reveal-tie').outcome).toBe('Mei and Ravi both got it');
