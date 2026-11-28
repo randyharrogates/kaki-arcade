@@ -446,3 +446,6 @@
   }
   .phone-game-page[data-selection-heading="true"] .ka-controller-shell .ka-controller-player:has(.ka-controller-badge) strong { min-width: var(--ka-space-5); }
 }
+
+.ka-layout-part[data-part="crew-pick"] .ka-layout-picture-cell:has(img) { position:relative; }
+.ka-layout-part[data-part="crew-pick"] .ka-layout-picture-cell:has(img)::after { content:attr(aria-label); position:absolute; inset:auto 0 0; padding-inline:var(--ka-space-5); font-size:var(--ka-phone-type-13); line-height:1.2; color:var(--ka-ink); background:var(--ka-panel-from); }

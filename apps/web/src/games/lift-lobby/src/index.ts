@@ -1,10 +1,11 @@
 import type { ControllerLayout, GameModule, PrivateView, Results } from '@kaki/platform';
+import { CREW, crewLayout, makePick, portraitId } from './crew';
 import { meta } from './meta';
-import { advanceLift, initLift, joinLift, leaveLift, liftProgress } from './rules';
+import { advanceLift, initLift, joinLift, leaveLift, liftProgress, validCrewSave } from './rules';
 import type { LiftSettings, LiftState, LiftView } from './rules';
 import { STAGES } from './stages';
 export { meta, STAGES };
-export { emptyLiftRecord, validLiftRecord } from './rules';
+export { emptyLiftRecord, validCrewSave, validLiftRecord } from './rules';
 export type { Arena, LiftView, Load, Medal, Mover } from './rules';
 const controls: ControllerLayout = {
   revision: 0,
@@ -16,6 +17,7 @@ const controls: ControllerLayout = {
     { kind: 'button', id: 'turn', button: 'face-left', label: 'Turn left' },
   ],
 };
+const playingControls: ControllerLayout = { ...controls, revision: 1 };
 const waitingControls: ControllerLayout = { revision: 1, controls: [] };
 function results(state: LiftState): Results {
   const teams = state.arenas.map(a => ({
@@ -45,16 +47,37 @@ function privateView(state: LiftState, id: string): PrivateView | null {
   return null;
 }
 export const liftLobby: GameModule<LiftState, LiftSettings, LiftView> = {
-  meta, settings: { fields: [{
+  meta, controllerImages: Object.fromEntries(CREW.map((_,i)=>[portraitId(i),'art/'+portraitId(i)+'.webp'])), settings: { fields: [{
         id: 'stage', kind: 'choice', label: 'Job',
         options: STAGES.map(stage => ({ value: stage.id, label: `${String(stage.id)}. ${stage.name}` })), default: 1,
       }] },
   preload: () => [], assets: () => [], secrets: () => [],
-  init: (seed, players, selected, ctx) => initLift(players, selected, ctx.teams, ctx.saved, seed),
+  init: (seed, players, selected, ctx) => {
+    const state = initLift(players, selected, ctx.teams, ctx.saved, seed);
+    const previous = validCrewSave(ctx.saved) ? ctx.saved.characters : [];
+    return { ...state, crew: state.arenas.flatMap(a=>a.movers.map(m=>makePick(m,previous[m.seat-1]))).sort((a,b)=>a.seat-b.seat) };
+  },
   step: advanceLift, join: joinLift, leave: leaveLift,
   publicView: state => ({
-    stage: state.stage, mode: state.mode, tick: state.tick, remaining: state.remaining, over: state.over, arenas: state.arenas,
+    ...(state.crew ? { crew:state.crew } : {}), stage: state.stage, mode: state.mode, tick: state.tick, remaining: state.remaining, over: state.over, arenas: state.arenas,
   }),
-  privateView, controllerLayout: (state, id) => state.arenas.some(a => a.movers.some(m => m.id === id)) ? controls : waitingControls,
-  save: liftProgress, isOver: state => state.over, results,
+  privateView: (state,id) => state.crew ? null : privateView(state,id),
+  controllerLayout: (state,id) => {
+    const pick = state.crew?.find(p=>p.id===id);
+    if (pick && state.crew) return crewLayout(state.crew,pick);
+    for (const a of state.arenas) {
+      const mover = a.movers.find(m=>m.id===id);
+      if (mover) return mover.controlRevision ? playingControls : controls;
+    }
+    return waitingControls;
+  },
+  save: state => {
+    const records = liftProgress(state);
+    const characters = Array<number>(CREW.length).fill(-1);
+    for (const a of state.arenas) for (const m of a.movers) {
+      const pick = state.crew?.find(p=>p.id===m.id);
+      characters[m.seat-1] = pick?.choice ?? pick?.cursor ?? m.characterIndex ?? m.seat-1;
+    }
+    return { records, characters };
+  }, isOver: state => state.over, results,
 };

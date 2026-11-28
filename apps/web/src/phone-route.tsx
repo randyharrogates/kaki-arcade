@@ -190,9 +190,12 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   const audienceLayout = useMemo(() => controllerLayout(view),
     [view.gameLayout, view.leader, consoleMenu, view.phase, view.teamSetup?.screen, view.picker?.screen, Boolean(view.settings)]);
   const renderedLayout = useMemo(() => {
+    // The TV seat uses the stick and face buttons on its pad; phones can touch a portrait directly.
+    if (!consoleMenu && gameId === 'lift-lobby' && audienceLayout?.controls.some(c => c.id === 'crew-pick'))
+      return { ...audienceLayout, controls: audienceLayout.controls.filter(c => c.id === 'crew-pick') };
     if (consoleMenu || !audienceLayout?.controls.some(c => c === pictureHeading || c === headerAction)) return audienceLayout;
     return { ...audienceLayout, controls: audienceLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) };
-  }, [consoleMenu, audienceLayout, pictureHeading, headerAction]);
+  }, [consoleMenu, audienceLayout, pictureHeading, headerAction, gameId]);
   // Every picture preload settles before controls unlock; failures keep labelled fallbacks.
   const picturesPending = needsPictures && pictures?.id !== gameId;
   const waiting = Boolean(view.waiting);
