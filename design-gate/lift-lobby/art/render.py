@@ -11,7 +11,9 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 sys.path.insert(0,str(HERE.parents[2]/'tools'/'blender'))
 import models as m
-from scene import architecture, kitchen
+from venues import architecture, dropoff
+from furnishings import cargo, folding_stall
+from crew import make_mover
 import kalib
 
 args=sys.argv[sys.argv.index('--')+1:]
@@ -24,7 +26,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 kalib.lights()
 sc.render.engine='CYCLES'
-sc.cycles.samples=6
+sc.cycles.samples=12
 sc.cycles.use_denoising=True
 sc.cycles.max_bounces=3
 sc.cycles.diffuse_bounces=2
@@ -33,6 +35,16 @@ sc.render.image_settings.file_format='PNG'
 sc.render.image_settings.color_depth='8'
 sc.view_settings.view_transform='AgX'
 sc.view_settings.look='AgX - Medium High Contrast'
+sc.view_settings.exposure=.12
+for light in bpy.data.objects:
+    if light.type=='LIGHT' and light.data.type=='SUN':
+        light.data.energy=3.3
+        light.data.color=(1,.92,.79)
+        light.data.angle=math.radians(12)
+        # Light enters from the street; faces and lorry fronts remain readable.
+        light.rotation_euler=(math.radians(35),math.radians(-22),math.radians(-28))
+sc.world.node_tree.nodes['Background'].inputs[0].default_value=(.72,.83,.99,1)
+sc.world.node_tree.nodes['Background'].inputs[1].default_value=.44
 # A self-contained CPU fallback also works on render machines without Metal.
 try:
     prefs=bpy.context.preferences.addons['cycles'].preferences
@@ -44,23 +56,25 @@ camdata=bpy.data.cameras.new('Dollhouse orthographic')
 cam=bpy.data.objects.new('Camera',camdata)
 sc.collection.objects.link(cam);sc.camera=cam
 camdata.type='ORTHO';camdata.clip_end=1000
-W,H,PPU=1400,900,50
-CW,CH,PX,PY=192,192,96,109
+W,H,PPU=1600,900,61
+CW,CH,PX,PY=224,256,112,174
 FURN_DIR=16;MOVER_DIR=8
-AZ=math.radians(10)
-ELEV=math.radians(60)
-loc=Vector((10.10,-6.29,.28))
+AZ=math.radians(20)
+ELEV=math.radians(40)
+loc=Vector((10.12,-6.72,.53))
 furniture={}; crew={}
 for kind,desc in catalogue.items():
-    col=m.collection(kind);m.target(col);m.furniture(kind,desc['w'],desc['h'])
+    col=m.collection(kind);m.target(col);cargo(kind,desc['w'],desc['h'])
     furniture[kind]=col
 fold=next(stage['fold'] for stage in stages if 'fold' in stage)
-col=m.collection('fold');m.target(col);kitchen(0,0,fold['w'],fold['h'])
-furniture['fold']=col
+for phase in range(5):
+    key='fold'+(str(phase) if phase else '')
+    col=m.collection(key);m.target(col);folding_stall(fold['w'],fold['h'],phase)
+    furniture[key]=col
 for pose in ('idle','carry','walk','carryWalk'):
     for seat in range(8):
         col=m.collection(pose+' mover '+str(seat+1));m.target(col)
-        m.mover(seat,pose in ('carry','carryWalk'),pose in ('walk','carryWalk'))
+        make_mover(seat,'carry' if pose in ('carry','carryWalk') else 'idle')
         crew[pose,seat]=col
 
 
@@ -127,17 +141,19 @@ for stage in stages:
     for r in stage['walls']:
         if r.get('tag')=='fold':continue
         tag=r.get('tag','wall')
-        high={'counter':1.05,'shelf':1.27,'planter':.57,'glass':.94,'pillar':1.94}.get(tag,1.21 if r['w']<r['h'] else .87)
+        high={'counter':1.12,'shelf':1.47,'planter':.65,'glass':1.35,'pillar':1.91,'tv':1.67,
+              'bed-nook':.85,'booth':1.11,'banquet':1.41,'tea-table':1.41,'workstation':1.53,
+              'mail':1.59,'bench':.60,'stock':1.63,'pergola':.64,'stall':1.22,'lift':.94,
+              'room-return':1.22}.get(tag,1.40 if r['w']<r['h'] else .96)
         if stage['id']==7 and tag=='shelf':high=1.63
         if stage['id']==4 and tag=='counter':high=1.29
-        if stage['id']==6 and tag=='planter':high=1.20
         corners=[project(r['x']+dx,r['y']+dy,z) for dx in (0,r['w']) for dy in (0,r['h']) for z in (0,high)]
         clipped.append({'rect':r,'height':high,'polygon':hull(corners)})
     manifest['occluders'][str(stage['id'])]=clipped
 (out/'manifest.json').write_text(json.dumps(manifest,separators=(',',':'))+'\n')
 
 if mode in ('atlases','all'):
-    for name,rows,directions in [('furniture',list(furniture.values()),FURN_DIR),('movers',list(crew.values()),MOVER_DIR)]:
+    for name,rows,directions in [('furniture',list(furniture.values()),FURN_DIR)]:
         # Export as strips so build machines never allocate an excessively tall render surface.
         for start in range(0,len(rows),4):
             group=create_group(name+' atlas strip')
@@ -146,31 +162,59 @@ if mode in ('atlases','all'):
             for iy,col in enumerate(use):
                 for ix in range(directions):
                     pos=right*((ix*CW+PX-w/2)/PPU)+up*((h/2-iy*CH-PY)/PPU)
+                    if name=='furniture' and start+iy>=13 and ix!=0:continue
                     angle=-ix*m.TAU/directions+(math.pi/2 if name=='movers' else 0)
                     instance(col,pos,angle,group)
             render(name+'-'+str(start),True);remove_group(group)
-if mode in ('stages','reference','cover','venues','all'):
-    sc.cycles.samples=16
+if mode in ('stages','reference','cover','venues','first','receipt','photos','two-photos','all'):
+    sc.cycles.samples=24
     for stage in stages:
         number=stage['id']
-        if mode in ('reference','cover') and number!=1:continue
+        if mode in ('first','reference','cover','receipt') and number!=1:continue
         if mode=='venues' and number not in (6,7):continue
+        if mode=='two-photos' and number not in (2,3):continue
         static=create_group('stage geometry');architecture(stage)
         setcam(W,H,PPU,loc)
-        if mode not in ('reference','cover'):render('stage-'+str(number))
+        if mode not in ('receipt','reference','cover','photos','two-photos'):render('stage-'+str(number))
         dynamic=create_group('moving crew and cargo')
+        hero_kind=['sofa','table','bed','chiller','desk','table','washer','sofa'][number-1]
+        hero=next(item for item in stage['items'] if item['kind']==hero_kind)
         for item in stage['items']:
-            instance(furniture[item['kind']],(item['x'],-item['y'],.045),-item['angle'],dynamic)
-        for i,(x,y,a) in enumerate([(3.46,4.25,-.40),(7.05,4.25,2.68),(5.3,8.9,-1.5),(14.1,9.1,1.2)]):
-            instance(crew['carry' if i<2 else 'walk',i],(x,-y,.02),a+math.pi/2,dynamic)
+            height=.115 if item is hero else .045
+            instance(furniture[item['kind']],(item['x'],-item['y'],height),-item['angle'],dynamic)
+        # The photographs show the job's own first team carry, with the workers actually
+        # facing opposite ends of its footprint and their gloves reaching its edges.
+        hx,hy,ha=hero['x'],hero['y'],hero['angle']
+        reach=catalogue[hero_kind]['w']/2+.43
+        for seat,side in enumerate([-1,1]):
+            x=hx+side*reach*math.cos(ha);y=hy+side*reach*math.sin(ha)
+            turn=-side*math.pi/2-ha
+            instance(crew['carry',seat],(x,-y,.02),turn,dynamic)
+        spare=stage['spawns'][4]
+        instance(crew['walk',2],(spare['x'],-spare['y'],.02),1.05,dynamic)
+        instance(crew['walk',3],(14.1,-8.82,.02),-1.10,dynamic)
         if number==1:
+            if mode not in ('reference','cover','photos'):
+                static.hide_render=True;dynamic.hide_render=True
+                receipt=create_group('loaded lorry at its destination');dropoff()
+                for k,x,y,a in [('sofa',-.02,.56,0),('cabinet',-2.15,.05,math.pi/2),
+                                ('crate',1.78,-.61,.04),('box',-.35,-.69,.09),('washer',1.83,.62,0)]:
+                    instance(furniture[k],(x,y,.43),a,receipt)
+                instance(crew['idle',0],(-1.30,-2.36,.0),.15,receipt)
+                instance(crew['carry',1],(.35,-2.38,.0),-.44,receipt)
+                instance(furniture['box'],(.14,-2.81,.66),-.44,receipt)
+                setcam(960,700,99,Vector((.51,-.12,1.03)),math.radians(39),math.radians(20))
+                render('lorry-receipt');remove_group(receipt)
+                static.hide_render=False;dynamic.hide_render=False
+                if mode=='receipt':
+                    remove_group(dynamic);remove_group(static);continue
             setcam(768,494,104,Vector((5.05,-4.62,.64)),math.radians(18),math.radians(31))
             render('cover')
             if mode=='cover':
                 remove_group(dynamic);remove_group(static);continue
             setcam(W,H,PPU,loc)
             render('reference-A')
-            bearing=math.radians(23)
+            bearing=math.radians(31)
             right,up=setcam(W,H,PPU*.97,loc,bearing)
             sofa=next(item for item in stage['items'] if item['kind']=='sofa')
             sx,sy=project(sofa['x'],sofa['y'])
@@ -179,5 +223,5 @@ if mode in ('stages','reference','cover','venues','all'):
             look=loc+right*((sx-W*golden)/(PPU*.97))
             setcam(W,H,PPU*.97,look,bearing);render('reference-B')
         else:
-            setcam(560,360,PPU*.4,loc);render('preview-'+str(number))
+            setcam(800,450,PPU*.5,loc);render('preview-'+str(number))
         remove_group(dynamic);remove_group(static)
