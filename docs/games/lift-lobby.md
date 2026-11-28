@@ -14,6 +14,15 @@ A moving crew clears Singapore flats, shops and event spaces. Each job begins wi
 | LL-006 | Match the five supplied references in finish and readability. Use original authored cutaway environments, dimensional props and movers, directional light and contact shadows. Keep handles, door clearance and loading areas legible on the TV, including each versus pane. Stage selection should use imagery from the corresponding job. Results need a clear delivery/time/medal hierarchy. Acceptance includes an actual gameplay capture from each stage and both modes, assessed against the reference set. |
 | LL-007 | Original looping background music and action effects are mandatory. Cues cover grips, release/throw, collisions, delivery, time pressure and results. Honour the host’s music and effects settings, avoid doubled versus music, and pair important audio with a visible cue. |
 | LL-008 | Use the existing arcade room, shared selection, manual pause, reconnect and results flow. Preserve the current host performance and preload budgets. Measure a full eight-player co-op room and two busy versus panes on supported hardware before release. |
+| LL-009 | Render live 3D geometry and simulate solid height, lifting, tilt, throws and stacking in all eight stages and both camera modes. See the live 3D gameplay criteria below. |
+
+## Live 3D gameplay
+
+LL-009 applies on all eight stages, to shared co-op and both versus views. Draw the world from live, lit, depth-tested meshes for the building, movers, furniture and fixtures. Menus may use rendered portraits and job photographs. The fixed cutaway camera shows continuous movement in every ground direction. The eight movers share reach, speed and strength.
+
+Furniture occupies a solid volume. Height, support, tilt and orientation come from the authoritative simulation. Gripping lifts a load to the hands. Rotating a sofa can catch its corner on a doorway. Throwing a carton gives it horizontal velocity and a vertical arc. It can strike a raised obstacle or land on another load. A stable stack settles, and removing its support lets it fall. Show floor contact, both carriers’ hands and the moment a load settles. Preserve existing scoring, job-specific mechanics, reconnection, reduced-motion support, music and effects.
+
+Acceptance requires actual gameplay captures of all eight stages in co-op and versus, a paired sofa carry through a doorway, a throw over a low obstacle, a blocked higher obstacle and a box settling on another box. Check depth occlusion and grip attachment from the actual 4v4 camera. Confirm the physical outcomes from the simulation and the visible outcomes from the production renderer. Keep the existing hardware, transfer and frame-time budgets.
 
 ## Choose a mover
 

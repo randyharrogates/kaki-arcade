@@ -13,3 +13,12 @@ The post-v1 campaign has eight jobs. [Approved rules](../games/lift-lobby.md)
 The reviewed implementation covers [environments](../slices/LL-04-environments.md), [movement and grip](../slices/LL-05-mover-motion.md), [simulated contact and original audio](../slices/LL-06-interaction-feedback.md) and [TV presentation and multiplayer route recordings](../slices/LL-07-presentation.md). Recorded runs cover all eight jobs with one, two, four and eight connected movers plus unequal teams. Hardware timing and a fresh crew’s living-room playtest remain open.
 
 LL-08 through LL-10 integrated the neighbourhood crew, the unique phone claims and the eight-controller playtest. The final capture covers reconnect and ready-count clearance at 720p and 1080p.
+
+## Live 3D implementation plan
+
+1. Export the original eight Blender environments, animal rigs, appliances and cargo as indexed meshes. Check scale, normals, materials and transfer size against the existing budget.
+2. Replace the gameplay canvas renderer with real-time WebGL. Use one fixed camera in co-op and two equal cameras in versus. Keep the existing selection, HUD, score, audio and controllers.
+3. Give movable furniture vertical velocity, solid support surfaces, physical height and tilt. Test catches, obstructions above and below an airborne item, stacking, removing support, disconnection and two-person carries.
+4. Integrate and review the three changes together. Exercise the production path on all sixteen stage/mode combinations and inspect an actual carry, throw and stack. Measure render cost and report hardware results separately.
+
+SMG’s playtests showed that players experiment with vertical routes and rely on room colours to coordinate at a distant camera scale. For Lift Lobby, retain the agreed light-item throw and test vertical clearance and colour legibility from the split-screen camera. [Developer retrospective](https://blog.playstation.com/archive/2020/04/27/how-playtesting-helped-shape-hilarious-multiplayer-puzzler-moving-out-out-on-ps4-tomorrow/)
