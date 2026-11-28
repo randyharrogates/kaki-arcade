@@ -13,7 +13,7 @@ function required<T>(value:T|undefined):T {
 }
 // Drives the production simulation from its normal First Flat spawns using only controller frames.
 export function rehearsal({initLift,advanceLift}:Simulation,split=false,
-  selectedCrew?: (players:PlayerInfo[])=>LiftState) {
+  selectedCrew?: (players:PlayerInfo[])=>LiftState, tilt=false) {
   const count=split ? 8 : 2;
   const players=Array.from({length:count},(_,i):PlayerInfo=>({id:'p'+String(i+1),seat:i+1,name:'Mover '+String(i+1),colour:required(colours[i]),team:i%2===0 ? 0 : 1}));
   let state=selectedCrew ? selectedCrew(players) : initLift(players,{stage:1},split,null);
@@ -72,6 +72,23 @@ export function rehearsal({initLift,advanceLift}:Simulation,split=false,
   button(0,'grip','Hold the first end');
   walk([null,[7.08,4.25]],'Approach the opposite handle');
   button(1,'grip','Take opposite ends');wait(19,'Lift together');
+  if(tilt) {
+    const load=()=>required(required(state.arenas[0]).items.find(i=>i.id===sofa));
+    hold(18,[[.3,0,0,press.toss],[.3,0]],'Carry with the left end raised');
+    if(Math.abs(load().pitch??0)<.12 || load().holders.length!==2) throw Error('Sofa failed to tilt in motion');
+    hold(16,[[0,0,0,press.toss],[0,0,0,press.toss]],'Raise both ends of the sofa');
+    if(Math.abs(load().pitch??0)>.001 || load().z<.50) throw Error('Sofa failed to rise level');
+    button(0,'grip','Begin controlled set-down');
+    const start=load().z;
+    wait(2,'Lower the sofa with hands attached');
+    if(load().holders.length!==2 || load().z>=start || load().z<=0) throw Error('Hands lost during controlled lowering');
+    wait(8,'Make contact with the floor');
+    button(1,'grip','Open the remaining hand');
+    wait(7,'Released sofa');
+    if(load().holders.length || Math.abs(load().z)>.001 || !events.some(e=>e.kind==='land' && e.item===sofa))
+      throw Error('Sofa failed to rest on the floor');
+    return {snapshots,events};
+  }
   hold(59,[[1,0],[1,0]],'Back the sofa toward the jamb');
   check('impact',sofa);wait(10,'Brace at the jamb');
   hold(15,[[-1,0],[-1,0]],'Back away');

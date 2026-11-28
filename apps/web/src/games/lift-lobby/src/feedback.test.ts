@@ -107,6 +107,7 @@ it('preserves catch height and lets the mover walk out after releasing an overla
   state=tap(state,m.id,BUTTON.FACE_BOTTOM);
   expect(state.arenas[0]?.events.find(e=>e.kind==='catch')?.z).toBe(.7);
   state=tap(state,m.id,BUTTON.FACE_BOTTOM);
+  while(state.arenas[0]?.items[carton.id]?.lowering) state=advanceLift(state,createTick({}));
   const walk=(x:number)=>createTick({frames:new Map([[m.id,{held:0,pressed:0,released:0,axes:[x,0,0,0],age:0,seq:0}]])});
   state=advanceLift(state,walk(-1));
   expect(state.arenas[0]?.movers[1]?.x).toBe(m.x);
