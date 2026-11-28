@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { BUTTON, createTick } from '@kaki/platform/kit';
+import { advanceLift, initLift } from '../src/rules';
+import { gripPoint, signal } from '../src/feedback';
+import { loadPose, makeMotion } from './motion';
+
+function need<T>(v:T|undefined):T {
+  if(v===undefined) throw Error('Missing First Flat fixture');
+  return v;
+}
+function fixture() {
+  const players=Array.from({length:2},(_,i)=>({id:'p'+String(i),seat:i+1,team:0 as const,name:'P'+String(i),colour:'seat-1' as const}));
+  const arena=need(initLift(players,{stage:1},false,null).arenas[0]);
+  const sofa=need(arena.items.find(i=>i.kind==='sofa'));
+  const mover=need(arena.movers[0]);
+  mover.x=sofa.x-sofa.w/2-.4;mover.y=sofa.y;
+  return {arena,sofa,mover};
+}
+describe('world-space mover animation',()=>{
+  it('keeps a supporting foot planted while the other advances with measured travel',()=>{
+    const {arena,mover}=fixture(),sample=makeMotion(false);
+    const start=sample(arena,mover,1);
+    for(let t=2;t<=4;t++) {
+      mover.x+=.075;
+      const next=sample(arena,mover,t);
+      expect(next.legs[1].tip).toEqual(start.legs[1].tip);
+      expect(next.legs[0].tip.z).toBeGreaterThan(0);
+    }
+  });
+  it.each([true,false])('keeps both gloves at the accepted end through backward travel, reduced=%s',reduced=>{
+    const {arena,sofa,mover}=fixture(),sample=makeMotion(reduced);
+    const partner=need(arena.movers[1]);
+    mover.holding=sofa.id;partner.holding=sofa.id;sofa.holders=[mover.id,partner.id];
+    for(let t=1;t<=12;t++) {
+      sofa.x-=.06;mover.x-=.06;mover.angle=Math.PI;
+      const pose=sample(arena,mover,t),handle=gripPoint(sofa,mover);
+      expect(pose.angle).toBeCloseTo(0);
+      for(const arm of pose.arms) {
+        expect(arm.tip.x).toBeCloseTo(handle.x);
+        expect(Math.abs(arm.tip.y-handle.y)).toBeCloseTo(.16);
+        expect(arm.open).toBe(false);
+      }
+    }
+  });
+  it('lowers the load to its contact shadow before the hands open and the receipt fades',()=>{
+    const {arena,sofa,mover}=fixture(),sample=makeMotion(false);
+    sofa.delivered=true;
+    signal(arena,20,'land',sofa,mover.id,sofa.id);
+    signal(arena,20,'release',gripPoint(sofa,mover),mover.id,sofa.id);
+    signal(arena,20,'delivery',sofa,null,sofa.id);
+    expect(loadPose(arena,sofa,20).z).toBeGreaterThan(0);
+    expect(sample(arena,mover,22).arms[0].open).toBe(false);
+    expect(loadPose(arena,sofa,27)).toMatchObject({z:0,opacity:1});
+    expect(sample(arena,mover,27).arms[0].open).toBe(true);
+    expect(loadPose(arena,sofa,39).opacity).toBe(0);
+  });
+  it('releases on the source sill when a stage-three cargo transfer moves the carton to the far landing',()=>{
+    const state=initLift([{id:'m',seat:1,name:'M',colour:'seat-1'}],{stage:3},false,null);
+    const arena=need(state.arenas[0]),mover=need(arena.movers[0]),box=need(arena.items[0]);
+    mover.x=7;mover.y=5.5;mover.holding=box.id;
+    box.x=8;box.y=5.5;box.holders=[mover.id];
+    const sample=makeMotion(false);
+    const previous=sample(arena,mover,0);
+    const frame={held:0,pressed:1<<BUTTON.FACE_BOTTOM,released:0,axes:[0,0,0,0],age:0,seq:1};
+    const next=need(advanceLift(state,createTick({frames:new Map([[mover.id,frame]])})).arenas[0]);
+    expect(next.events.at(-1)).toMatchObject({kind:'transfer',x:8,toX:13.05});
+    const actual=sample(next,need(next.movers[0]),1);
+    expect(actual.arms[0].tip.x).toBeCloseTo(previous.arms[0].tip.x);
+    expect(actual.arms[1].tip.y).toBeCloseTo(previous.arms[1].tip.y);
+    // A replacement can move or pivot the carton immediately at the far landing.
+    const far=need(next.items[0]);far.x+=1;far.angle+=Math.PI/2;
+    const released=sample(next,need(next.movers[0]),5);
+    expect(released.arms[0].tip.x).toBeCloseTo(actual.arms[0].tip.x);
+    expect(released.arms[0].tip.y).toBeCloseTo(actual.arms[0].tip.y);
+  });
+  it('gives a solo heavy load a dolly and leaves the first grip on a team load braced',()=>{
+    const {arena,sofa,mover}=fixture();
+    mover.holding=sofa.id;sofa.holders=[mover.id];
+    expect(loadPose(arena,sofa,10)).toMatchObject({z:0,mode:'waiting'});
+    need(arena.movers[1]).connected=false;
+    expect(loadPose(arena,sofa,10)).toMatchObject({z:.26,mode:'dolly'});
+  });
+});
