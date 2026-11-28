@@ -214,7 +214,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
    Only real settings activate this layout; error-only copy keeps C-89.
    Explicit placement also applies to frozen expansion snapshots. */
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) {
-  grid-template-columns: var(--ka-golden-columns-reversed);
+  grid-template-columns: var(--setup-columns, var(--ka-golden-columns-reversed));
   grid-template-rows: minmax(0, 1fr) max-content max-content;
   align-content: start;
   padding-block: var(--ka-space-8);
@@ -222,15 +222,15 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-copy { display: contents; }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-picture-bounds {
-  display: block; grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; container-type: size;
+  display: block; grid-column: 1; grid-row: var(--setup-picture-row, 1); min-width: 0; min-height: 0; container-type: size;
 }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-picture-slot {
-  width: min(100cqw, calc(100cqh * var(--ka-phi))); height: auto; max-width: none; max-height: none; aspect-ratio: var(--ka-golden-aspect); align-self: start; justify-self: start;
+  width: var(--setup-picture-width, min(100cqw, calc(100cqh * var(--ka-phi)))); height: var(--setup-picture-height, auto); max-width: none; max-height: none; aspect-ratio: var(--ka-golden-aspect); align-self: start; justify-self: start;
 }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-metadata { grid-column: 1; grid-row: 2; gap: var(--ka-space-5); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-metadata { grid-column: var(--setup-metadata-column, 1); grid-row: 2; gap: var(--ka-space-5); }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-metadata h2 { font-size: var(--ka-type-55); }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-metadata p { font-size: var(--ka-type-34); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-copy > .game-setup-slot[data-settings="true"] { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-copy > .game-setup-slot[data-settings="true"] { grid-column: 2; grid-row: var(--setup-controls-row, 1 / span 2); min-width: 0; }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot[data-settings="true"]), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"])) .game-detail { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
 .game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players { display: flex; justify-content: flex-start; flex-wrap: nowrap; gap: var(--ka-space-13); }
 .game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players li, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot[data-settings="true"]) .picker-players li { font-size: var(--ka-type-34); padding: calc(var(--ka-space-55) / 2 + var(--ka-space-5)) var(--ka-space-5) var(--ka-space-5); gap: var(--ka-space-5); display: flex; min-height: var(--ka-space-89); }
@@ -361,9 +361,21 @@ body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .setti
 .room-recovery-card p { font-size: var(--ka-type-34); }
 .room-recovery-card strong { font-size: var(--ka-type-55); }
 
-.ll-job-board { margin:0; height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto 17%; overflow:hidden; background:var(--ka-panel-from); color:var(--ka-ink); }
-.game-picture-slot .ll-selected-photo { object-fit:contain; background:var(--ka-panel-to); }
-.ll-job-board figcaption { font-family:var(--ka-font-display); padding:var(--ka-space-5) var(--ka-space-13); font-size:clamp(14px,1.35vw,28px); line-height:1.05; }
-.ll-job-proofs { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:var(--ka-space-5); padding:var(--ka-space-5); }
-.game-picture-slot .ll-job-proofs img { min-height:0; object-fit:cover; opacity:.7; }
-.game-picture-slot .ll-job-proofs img[aria-current=true] { outline:3px solid var(--ka-accent); outline-offset:calc(0px - var(--ka-space-5)); opacity:1; }
+/* The job board takes the wider column so every stage is visible at couch distance. */
+.ll-job-layout {
+  --setup-columns: var(--ka-golden-columns);
+  --setup-picture-row: 1 / span 2;
+  --setup-picture-width: 100%;
+  --setup-picture-height: 100%;
+  --setup-metadata-column: 2;
+  --setup-controls-row: 1;
+}
+.ll-job-board { margin:0; height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:var(--ka-space-8); }
+.ll-job-board figcaption { font-family:var(--ka-font-display); font-size:var(--ka-type-55); line-height:1; }
+.ll-job-board p { margin:0; font-size:var(--ka-type-21); }
+.ll-job-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:var(--ka-space-8); margin:0; padding:var(--ka-space-5); list-style:none; }
+.ll-job-card { min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--ka-panel-treatment),var(--ka-panel-from); border:var(--ka-space-5) solid var(--ka-panel-secondary); border-radius:var(--ka-radius-corner); overflow:hidden; }
+.ll-job-card[aria-current=true] { border-color:var(--ka-focus, var(--ka-ink)); }
+.ll-job-card[aria-current=true] span { background:var(--ka-ink); color:var(--ka-panel-from); }
+.ll-job-card span { padding:var(--ka-space-5) var(--ka-space-8); font-size:var(--ka-type-34); font-weight:700; line-height:1.1; }
+.game-picture-slot .ll-job-card img { min-height:0; }

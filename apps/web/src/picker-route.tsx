@@ -163,7 +163,7 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
         const detail = focused && expanded;
         const stage = detail && setup?.settings?.fields.find(field => field.id === 'stage');
         const choice = stage && stage.kind === 'choice' ? stage.options.find(option => option.chosen) : undefined;
-        const picture = selectedJobPhoto(game.id,choice?.value,choice?.label ?? '') ?? shellPictures[game.id];
+        const picture = shellPictures[game.id];
         const jobBoard = game.id === 'lift-lobby' && stage && stage.kind === 'choice' && choice;
         const hasSettings = detail && Boolean(setup?.teamsOffered === true || setup?.settings && (setup.settings.fields.length || setup.settings.loading || setup.settings.problem));
         const watchingAlone = game.localSeat === 'watch' && gamePlayers(game, room).length === 0 && room.players.some(isLocalSeat);
@@ -172,14 +172,17 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
           class="game-tile" data-game={game.id} data-focused={focused} data-expanded={detail} data-hidden={expanded && covered && !focused}
           tabIndex={expanded && !focused ? -1 : 0} role="listitem" aria-current={focused ? 'true' : undefined} aria-disabled={reason !== null ? true : undefined} aria-label={`${game.name}. ${game.blurb} ${playerRange(game)}. ${reason ?? 'Available'}`}>
           <div class="game-surface ka-panel"/>
-          <div class="game-tile-content">
+          <div class={jobBoard ? "game-tile-content ll-job-layout" : "game-tile-content"}>
             <div class="game-picture-bounds"><div class="game-picture-slot">{jobBoard && stage.kind === 'choice' ? <figure class="ll-job-board">
-              {picture && <img class="ll-selected-photo" src={picture.src} alt={picture.alt}/>}
-              <figcaption>{jobBoard.label}</figcaption>
-              <div class="ll-job-proofs">{stage.options.map(option => {
+              <figcaption>Choose a moving job</figcaption>
+              <ol class="ll-job-list">{stage.options.map(option => {
                 const photo = selectedJobPhoto(game.id, option.value, option.label);
-                return photo && <img key={String(option.value)} src={photo.src} alt={option.label} aria-current={option.chosen ? 'true' : undefined}/>;
-              })}</div>
+                return <li key={String(option.value)} class="ll-job-card" aria-current={option.chosen ? 'true' : undefined}>
+                  {photo && <img src={photo.src} alt=""/>}
+                  <span>{option.label}</span>
+                </li>;
+              })}</ol>
+              <p>On the Job row, use ← → to choose. Then select Start.</p>
             </figure> : picture && <img src={picture.src} alt={picture.alt} width="656" height="405"/>}</div></div>
             <div class="game-copy"><div class="game-metadata" data-primary={focused}><h2>{game.name}</h2><p>{game.blurb}</p><p>{playerRange(game)}</p>{reason && <strong class="game-unavailable"><Icon kind="weak"/>{reason}</strong>}</div>{(hasSettings || (detail && watchingAlone && state.error)) && <div class="game-setup-slot" data-settings={hasSettings ? "true" : undefined} aria-label="Settings and team setup slot"><GameSetupMirror setup={setup} startProblem={watchingAlone ? state.error : undefined}/></div>}</div>
             <div class="game-detail">{detail ? <div class="game-start-content"><h3>Who’s in</h3><ol class="picker-players" data-status-any={room.players.some(player => player.disconnectedAt !== null || (game.localSeat === 'watch' && isLocalSeat(player))) ? "true" : undefined}>{room.players.map(player => {
