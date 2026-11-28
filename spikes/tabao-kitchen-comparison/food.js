@@ -1,5 +1,5 @@
 // Food models share dimensions across crates, work surfaces, hands and plates.
-export function drawFood(part,x,y,z,ingredient,state='raw',scale=1,heat=0) {
+export function drawFood(part,x,y,z,ingredient,state='raw',scale=1,heat=0,fold=0) {
     const burnt=state==='burnt';
     const piece=(kind,dx,h,dz,w,height,d,colour,yaw=0,pitch=0)=>
         part(kind,x+dx*scale,y+h*scale,z+dz*scale,w*scale,height*scale,d*scale,burnt?'46302a':colour,yaw,pitch);
@@ -10,8 +10,8 @@ export function drawFood(part,x,y,z,ingredient,state='raw',scale=1,heat=0) {
             const angle=[.65,-.24,.14,1.55,-.60,2.5,.18,-1.30,2.1][n];
             const spread=n*2.4;
             const sauce=cooked?['a75e32','ca8244','bc703d']:['efd69d','f8e3ba','efd2a2'];
-            piece('ribbon',Math.cos(spread)*.095,.035+n*.003,Math.sin(spread)*.085,
-                cut?.25:.35,.035,ingredient==='noodles'?.058:.104,sauce[n%3],angle);
+            piece('ribbon',Math.cos(spread)*.095+fold*.06,.035+n*.003+fold*(n%3)*.028,Math.sin(spread)*.085,
+                cut?.25:.35,.035,ingredient==='noodles'?.058:.104,sauce[n%3],angle+.48*fold,fold*(n%2?.51:-.25));
         }
         break;
     case 'cucumber':

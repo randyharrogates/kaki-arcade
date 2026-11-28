@@ -10,3 +10,10 @@
 .shift-tickets progress{grid-column:1/-1;margin-top:.03cqw}
 
 .ticket-method{grid-column:1/-1;font-size:.72cqw;line-height:1.08}.shift-tickets{align-items:center}
+.ticket-exits{position:absolute;inset:0;pointer-events:none;z-index:1}
+.ticket-exits .served-ticket{position:absolute;box-sizing:border-box;margin:0;transform-origin:50% 0;backface-visibility:hidden;animation:ticket-fold .52s ease-in both}
+.ticket-stamp{position:absolute;inset:12% 12% auto auto;padding:.08cqw .34cqw;border:.15cqw solid currentColor;border-radius:.16cqw;color:#245b43;background:#fff2cf;font-size:1.15cqw;text-transform:uppercase;animation:ticket-stamp .14s ease-out both}
+@keyframes ticket-stamp{from{transform:scale(1.45) rotate(-12deg);opacity:.15}to{transform:scale(1) rotate(-7deg);opacity:1}}
+@keyframes ticket-fold{0%,55%{transform:perspective(14cqw) rotateX(0);opacity:1}100%{transform:perspective(14cqw) rotateX(-85deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ticket-exits .served-ticket{animation:ticket-confirm .35s linear both}.ticket-stamp{animation:none}}
+@keyframes ticket-confirm{0%,80%{opacity:1}100%{opacity:0}}

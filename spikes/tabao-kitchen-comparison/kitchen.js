@@ -1,3 +1,4 @@
+import { heldPosition, motionHistory, progress } from './kitchen-motion.js';
 import { drawFood } from './food.js';
 import { action, flightPose, TILE } from '../../games/tabao-rush/host/model.ts';
 import { DASH_COOLDOWN } from '../../games/tabao-rush/src/rules/state.ts';
@@ -7,10 +8,11 @@ import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
 const steel = 'bfccc3', wood = '996449', dark = '49352e', cream = 'fff1d6';
 export function kitchen(canvas) {
     const scene = geometry(canvas), part = scene.part;
+    const history=motionHistory();
     const dashLaunch=new Map(), previousPosition=new Map();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const food=(...args)=>drawFood(part,...args);
-    function counter(x, z, tile) {
+    function counter(x, z, tile, tilt=0) {
         part('box', x, .26, z, .96, .52, .94, wood);
         part('box', x, .54, z, .98, .09, .98, 'e4c18f');
         part('box', x, .28, z + .475, .68, .21, .025, '734b38');
@@ -38,9 +40,9 @@ export function kitchen(canvas) {
                 for(let n=0;n<7;n++)part('box',x+(n-3)*.087,.718,z,.037,.040,.52,steel);
             }else if(type==='wok'){
                 part('roll',x,.71,z,.42,.09,.42,'73756c');
-                part('bowl',x,.84,z,.71,.27,.67,'454a44');
-                part('box',x+.34,.935,z+.06,.25,.047,.06,steel,.17,.16);
-                part('roll',x+.46,.954,z+.08,.075,.20,.075,'815438',.17,-1.39);
+                part('bowl',x,.84+tilt*.07,z,.71,.27,.67,'454a44',0,-tilt*.38);
+                part('box',x+.34,.935-tilt*.073,z+.06,.25,.047,.06,steel,.17,.16-tilt*.38);
+                part('roll',x+.46,.954-tilt*.12,z+.08,.075,.20,.075,'815438',.17,-1.39-tilt*.38);
             }else{
                 const rice=type==='rice';
                 part('roll',x,.805,z,.56,.22,.52,rice?'b1c7b5':'9baba5');
@@ -68,6 +70,10 @@ export function kitchen(canvas) {
         const colour = colourFor(view, index).slice(1), skin = index % 2 ? 'b77955' : 'e7ae82';
         const pose=action(view,index), seat=view.players.find(p=>p.id===c.id)?.seat;
         const station=view.stations.find(s=>s.worker===seat);
+        const held=view.items.find(i=>i.place.kind==='held'&&i.place.cook===c.id);
+        const carry=held&&heldPosition(held,c,view,history);
+        const service=[...history.servings.values()].find(s=>s.cook.id===c.id);
+        const pour=station?null:[...history.clips.values()].find(clip=>clip.cook===c.id && clip.tile===c.targetTile && !held);
         const tick=reduced.matches?0:view.tick, phase=tick*.33+index;
         const stride=tick && Math.hypot(c.vx,c.vy)>.001 ? Math.sin(phase) : 0;
         const dashAge=view.tick-((c.dashReadyAt??-100)-DASH_COOLDOWN);
@@ -90,7 +96,9 @@ export function kitchen(canvas) {
             part(kind,(x+X)/2,(y+Y)/2,(z+Z)/2,Math.hypot(run,Y-y)+.025,thickness,thickness,mat,Math.atan2(Z-z,X-x),Math.atan2(Y-y,run));
         };
         const flight=view.items.find(i=>i.place.kind==='flight'&&i.place.thrower===c.id);
-        const release=pose==='throw'&&flight?Math.min(1,(view.tick-flight.place.startStep)/14):0;
+        const releaseClip=history.clips.get('release'+c.id);
+        const throwing=pose==='throw'||(releaseClip&&!held&&!station);
+        const release=releaseClip?progress(releaseClip,view.tick):throwing&&flight?Math.min(1,(view.tick-flight.place.startStep)/14):0;
         const beat=reduced.matches?.5:(1+Math.sin(phase))/2;
         at('oval', 0, 0, .018, .40, .018, .33, 'bb9c79');
         if(dash)for(let n=0;n<4;n++){
@@ -100,13 +108,24 @@ export function kitchen(canvas) {
                 (.18+.13*t)*alpha,.085*alpha,.11*alpha,n%2?'e6c89a':'f4dfb8',launch.angle);
         }
         for(const side of [-1,1]){
-            const swing=stride*side, foot=point(.15*swing+side*(drive*.30+brake*.12),side*.13,.082+.085*Math.max(0,swing));
+            const swing=stride*side, foot=point(.15*swing+side*(drive*.43+brake*.22),side*.13,.082+.085*Math.max(0,swing)+(side<0?.12*drive:.035*brake));
             link(point(0,side*.12,.31),foot,.115,'55534b');
             part('oval',...foot,.24,.13,.145,dark,angle);
             let hand=point(.10-swing*.14,side*.25,.42+.05*Math.abs(swing));
             if(pose==='carry-walk')hand=point(.32,side*.16,.51+bob);
+            if(carry && (held.cup||held.container==='bowl'||history.clips.has('carry'+held.id))){
+                hand=[carry.x-dz*side*.16,carry.y+.04,carry.z+dx*side*.16];
+            }
+            if(pour){
+                const tx=pour.tile%view.level.width+.5,tz=Math.floor(pour.tile/view.level.width)+.5;
+                hand=[tx-.18+side*.11,1.03,tz+.03];
+            }
             if(pose==='serve')hand=point(.43,side*.15,.62);
-            if(pose==='throw')hand=point(.45-.20*release,side*.15,.72-.26*release);
+            if(service&&!held){
+                const reach=Math.sin(progress(service,view.tick)*Math.PI);
+                hand=point(.28+.35*reach,side*.16,.58+.08*reach);
+            }
+            if(throwing)hand=point(.54-.28*release,side*(.15+.08*release),.72-.26*release);
             if(dash && pose!=='carry-walk')hand=point(side*(drive*.37-brake*.16),side*.22,.46+side*.14*drive);
             if(pose==='extinguish'){
                 hand=point(.35,side*.12,.54);
@@ -114,19 +133,36 @@ export function kitchen(canvas) {
             }else if(station){
                 const tx=station.tile%view.level.width+.5,tz=Math.floor(station.tile/view.level.width)+.5;
                 const near=side===1?.72:.48, chop=pose==='chop', stir=station.type==='wok'||station.type==='pot';
-                const offset=stir&&side===1?Math.cos(phase)*.09:0;
-                hand=[c.x+(tx-c.x)*near-dz*(side*.11+offset),chop?.77+(side===1?beat*.32:0):stir?.98+.06*beat:.76+.06*beat,c.y+(tz-c.y)*near+dx*(side*.11+offset)];
+                const chopLift=reduced.matches?.5:(1-Math.cos(16*Math.PI*station.progress/Math.max(1,station.total)))/2;
+                const panBeat=station.type==='wok'&&!reduced.matches?Math.sin(view.tick*.33):0;
+                const offset=stir&&side===1?(station.type==='wok'?Math.cos(tick*.33):Math.cos(phase))*.15:0;
+                hand=[c.x+(tx-c.x)*near-dz*(side*.11+offset),chop?.77+(side===1?chopLift*.32:0):stir?.99+.10*panBeat:.76+.06*beat,c.y+(tz-c.y)*near+dx*(side*.11+offset)];
+                if(station.type==='wok'&&side<0)hand=[tx+.40,.94-.11*Math.max(0,panBeat),tz+.07];
+                if(chop&&side<0)hand=[tx+dz*.13,.775,tz-dx*.13];
+                const spreading=station.type==='plating'&&station.contents?.contents?.some(f=>f.ingredient==='bread'&&!f.processes?.includes('spread'));
+                if(spreading&&side===1){
+                    hand=[tx-.17+beat*.18,.83,tz+.10];
+                    const tip=[tx-.09+beat*.22,.80,tz+.015];
+                    link(hand,tip,.04,wood,'box');
+                    part('box',...tip,.14,.022,.055,steel,angle);
+                }
                 if(side===1&&(chop||stir||station.type==='grill')){
-                    const end=[tx+dx*.025-dz*offset,chop?.73+beat*.32:stir?.92:.77,tz+dz*.025+dx*offset];
+                    const end=[tx+dx*.025-dz*offset,chop?.73+chopLift*.32:stir?.92+.15*Math.max(0,panBeat):.77,tz+dz*.025+dx*offset];
                     link(hand,end,.047,'865736','box');
-                    part(chop?'box':'oval',...end,chop?.24:.16,chop?.14:.035,chop?.033:.12,steel,angle+(chop?.57:0),chop?beat*.5:0);
+                    part(chop?'box':'oval',...end,chop?.24:.16,chop?.14:.035,chop?.033:.12,steel,angle+(chop?.57:0),chop?chopLift*.5:panBeat*.46);
                 }
             }
             const shoulder=point(.02+drive*.10,side*.20,.57+bob);
+            if(carry && history.clips.has('carry'+held.id)){
+                const reach=Math.hypot(hand[0]-shoulder[0],hand[1]-shoulder[1],hand[2]-shoulder[2]);
+                if(reach>.57)hand=hand.map((v,i)=>shoulder[i]+(v-shoulder[i])*.57/reach);
+            }
             const elbow=station
                 ? [(hand[0]+shoulder[0])/2-dz*side*.085,(hand[1]+shoulder[1])/2-.13,(hand[2]+shoulder[2])/2+dx*side*.085]
                 : point(.06-swing*.09,side*.28,.445+bob);
-            link(shoulder,elbow,.16,cream);link(elbow,hand,.11,skin);part('oval',...hand,.135,.13,.13,skin,angle);
+            link(shoulder,elbow,.16,cream);link(elbow,hand,.11,skin);part('oval',...hand,.135,throwing?.065:.13,.13,skin,angle);
+            if(throwing)for(let n=-1;n<2;n++)
+                part('oval',hand[0]+dx*.07-dz*n*.039,hand[1],hand[2]+dz*.07+dx*n*.039,.11,.035,.031,skin,angle);
         }
         at('oval', 0, 0, .40, .47, .56, .49, cream);
         at('oval', .12, 0, .37, .31, .44, .47, colour);
@@ -156,17 +192,15 @@ export function kitchen(canvas) {
             at('oval', .245, side * .092, .84, .046, .065, .046, dark);
         at('oval', .257, 0, .785, .10, .095, .105, skin);
     }
-    function item(i, view, station) {
+    function item(i, view, station, placement) {
         const loc = i.place;
         let x, z, y;
-        if (loc.kind === 'held') {
+        if(placement){({x,z,y}=placement);}
+        else if (loc.kind === 'held') {
             const c = view.cooks.find(c => c.id === loc.cook);
             if (!c)
                 return;
-            const angle = c.facing * Math.PI / 4;
-            x = c.x + .39 * Math.cos(angle);
-            z = c.y + .39 * Math.sin(angle);
-            y = .48;
+            ({x,z,y}=heldPosition(i,c,view,history));
         }
         else if (loc.kind === 'flight') {
             const arc=flightPose(i,view.tick,{});
@@ -178,6 +212,9 @@ export function kitchen(canvas) {
             const surface={chop:.68,wok:.922,pot:.96,rice:.96,grill:.748,plating:.65,sink:.68};
             y = loc.kind === 'counter' ? surface[station?.type]??.60 : 0;
         }
+        const pour=history.clips.get('pour'+i.id), sink=history.clips.get('noodles'+i.id);
+        const fill=pour&&station?progress(pour,view.tick):1;
+        const drop=sink?1-progress(sink,view.tick):0;
         if (['dirty-plate', 'plate', 'dish'].includes(i.kind)) {
             function vessel(v,cx,cz,base,scale){
                 const shape=v.container??'plate', h=(shape==='bowl'?.24:shape==='cup'?.31:.09)*scale;
@@ -188,31 +225,64 @@ export function kitchen(canvas) {
                 for(const [n,piece] of pieces.entries()){
                     if(['laksa-broth','kopi','teh'].includes(piece.ingredient)){
                         const tint=piece.ingredient==='laksa-broth'?'cb6637':piece.ingredient==='teh'?'ad734e':'613c2b';
-                        part('roll',cx,base+h*.88,cz,w*.81,.018*scale,w*.81,tint);
+                        const c=loc.kind==='held'&&view.cooks.find(c=>c.id===loc.cook);
+                        const age=c?view.tick-(c.dashReadyAt-DASH_COOLDOWN):NaN;
+                        const rock=!reduced.matches&&age>=0&&age<18?Math.sin(age*Math.PI/9)*(1-age/18)*.30:0;
+                        part('roll',cx,base+h*(.31+.57*fill),cz,w*(.55+.26*fill),.018*scale,w*(.55+.26*fill),tint,c?c.facing*Math.PI/4:0,rock);
                     }else{
                         const offset=shape==='plate'&&pieces.length>1?(n%2-.5)*.16*scale:0;
-                        food(cx+offset,base+h*.93,cz+(shape==='plate'?Math.floor(n/2)*.07:0)*scale,
+                        food(cx+offset,base+h*.93+(piece.ingredient==='noodles'?drop*.20:0),cz+(shape==='plate'?Math.floor(n/2)*.07:0)*scale,
                             piece.ingredient,piece.processes?.includes('spread')?'spread':piece.kind,.74*scale);
+                        if(piece.ingredient==='bread' && station?.type==='plating' && station.progress>0 && !piece.processes?.includes('spread')){
+                            const coverage=Math.min(1,station.progress/Math.max(1,station.total));
+                            part('box',cx+offset-.11*(1-coverage),base+h*.93+.081,cz,.22*coverage,.014,.15,'9bab51');
+                        }
                     }
                 }
                 if(v.kind==='dirty-plate')part('oval',cx,base+h*.96,cz,.22*scale,.03*scale,.14*scale,'937149');
             }
             vessel(i,x,z,y,1);
-            if(i.cup)vessel(i.cup,x+.16,z+.075,y+.09,.72);
+            if(i.cup){
+                const seat=history.clips.get('cup'+i.id);
+                const settle=seat?(1-progress(seat,view.tick))**2:0;
+                vessel(i.cup,x+.16+.10*settle,z+.075,y+.09+.22*settle,.72);
+            }
+            if(fill<1){
+                const tip=Math.sin(fill*Math.PI), height=.95+.09*tip;
+                part('bowl',x-.19,height,z,.34,.19,.31,steel,0,-.88*tip);
+                part('box',x-.39,height+.10*tip,z,.24,.045,.053,wood,0,-.42*tip);
+                if(tip>.1)part('oval',x-.065,(height+y+.13)/2,z,.05*tip,height-y-.09,.044*tip,'d98143',0,.20);
+            }
         }
         else if(i.kind==='extinguisher'){
             part('roll',x,y+.21,z,.22,.42,.22,'b84632');part('box',x,y+.45,z,.24,.07,.08,dark);
         }else if(station?.type==='pot' && i.ingredient==='laksa-broth'){
             part('roll',x,y,z,.45,.02,.43,i.kind==='burnt'?dark:'c46736');
-            for(const piece of i.contents??[])food(x,y+.01,z,piece.ingredient,piece.kind,.84);
+            if(i.kind!=='burnt'){
+                const heat=station.progress/Math.max(1,station.total),count=2+Math.floor(heat*5);
+                for(let n=0;n<count;n++){
+                    const t=reduced.matches?.35:(view.tick*(.024+.024*heat)+n*.37)%1;
+                    const radius=(.035+.032*heat)*Math.sin(t*Math.PI)+.003;
+                    part('oval',x+Math.sin(n*4)*.15,y+.007+t*.028,z+Math.cos(n*2)*.13,radius,radius*.55,radius,'eab178');
+                }
+            }
+            for(const piece of i.contents??[])food(x,y+.01+.22*drop,z,piece.ingredient,piece.kind,.84);
         }else{
             const cooking=station?.type==='wok', heat=cooking?station.progress/Math.max(1,station.total):0;
-            const toss=cooking && station.worker!==null && !reduced.matches ? Math.max(0,Math.sin(view.tick*.33)) : 0;
-            food(x,y+toss*.10,z,i.ingredient,i.kind,cooking?1.28:1,heat);
+            const toss=cooking && station.worker!=null && !station.fire && i.kind!=='burnt' && !reduced.matches ? Math.max(0,Math.sin(view.tick*.33)) : 0;
+            if(station?.type==='chop' && i.kind==='raw' && station.progress>0){
+                const cuts=Math.floor(4*station.progress/Math.max(1,station.total));
+                const rest=1-cuts*.17;
+                food(x-.06*(1-rest),y,z,i.ingredient,'raw',rest);
+                for(let n=0;n<cuts;n++)food(x+.09+n*.058,y,z+(n%2)*.04,i.ingredient,'chopped',.36);
+            }else food(x+toss*.07,y+toss*.18,z,i.ingredient,i.kind,cooking?1.28:1,heat,toss);
         }
     }
     function draw(view) {
         const { width, height, tiles } = view.level;
+        const served=history.update(view,reduced.matches);
+        const woks=new Map(view.stations.filter(s=>s.type==='wok'&&s.worker!=null&&!s.fire&&s.contents?.kind!=='burnt')
+            .map(s=>[s.tile,reduced.matches?0:Math.max(0,Math.sin(view.tick*.33))]));
         surroundings(part,width,height);
         part('box', width / 2, -.15, height / 2, width + .18, .28, height + .18, dark);
         for (let i = 0; i < tiles.length; i++) {
@@ -223,7 +293,7 @@ export function kitchen(canvas) {
                 part('box',x+(col-1)/3,-.018,z+(row-1)/3,.327,.032,.327,tone);
             }
             if (tile.kind !== 'floor')
-                counter(x, z, tile);
+                counter(x, z, tile,woks.get(i));
         }
         view.cooks.forEach((c, i) => cook(c, i, view));
         const stock=new Set();
@@ -255,7 +325,14 @@ export function kitchen(canvas) {
             item({...station.contents,place:{kind:'counter',tile:station.tile}},view,station);
         }
         for(const obj of view.items)if(!stock.has(obj.id))item(obj,view);
+        for(const clip of history.servings.values()){
+            const t=progress(clip,view.tick), c=clip.cook, a=c.facing*Math.PI/4;
+            const endX=clip.tile%width+.5+.19*Math.cos(a),endZ=Math.floor(clip.tile/width)+.5+.19*Math.sin(a);
+            const startX=c.x+.39*Math.cos(a),startZ=c.y+.39*Math.sin(a);
+            item(clip.dish,view,null,{x:startX+(endX-startX)*t,z:startZ+(endZ-startZ)*t,y:.51+.16*Math.min(1,t*3)});
+        }
         scene.draw(width, height);
+        return served;
     }
     draw.destroy=scene.destroy;
     return draw;

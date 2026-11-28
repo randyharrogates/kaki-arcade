@@ -136,6 +136,7 @@ export function stage(root,detail='full') {
     labels.width=1920;labels.height=900;
     const ctx=labels.getContext('2d'), draw=kitchen(world),sound=createKitchenSound();
     const tickets=panel.querySelector('.shift-tickets'), totals=panel.querySelector('.shift-totals'), foot=panel.querySelector('footer'), time=panel.querySelector('.shift-title span');
+    const exits=document.createElement('div');exits.className='ticket-exits shift-tickets';panel.append(exits);
     let acceptance;
     let signature='', lastTick=-1;
     function update(v,options={}) {
@@ -143,14 +144,31 @@ export function stage(root,detail='full') {
         lastTick=v.tick;panel.dataset.tick=String(v.tick);
         panel.currentView=v;
         if(!acceptance)acceptance=createAcceptanceGrid(v.stations.length);
-        acceptance.update(v);draw(v);marks(ctx,labels,v,acceptance.accepted);sound(v,options.sound,options.soundHistory);
+        acceptance.update(v);const served=draw(v);marks(ctx,labels,v,acceptance.accepted);sound(v,options.sound,options.soundHistory);
         const k=v.kitchens[0];if(!k)return;
         const key=k.orders.map(o=>o.id+'-'+o.dish).join('/');
         if(signature!==key){
+            // Keep a visual copy at its original slot while the live order list advances.
+            for(const event of served){
+                if(event.kitchen!==k.id)continue;
+                const source=tickets.querySelector('[data-order="'+event.order+'"]');
+                if(!source)continue;
+                const r=source.getBoundingClientRect(), host=panel.getBoundingClientRect();
+                if(!host.width||!host.height)continue;
+                const copy=source.cloneNode(true);
+                copy.removeAttribute('data-order');copy.className='served-ticket';
+                copy.setAttribute('aria-hidden','true');
+                const stamp=document.createElement('b');stamp.textContent='Served';stamp.className='ticket-stamp';
+                copy.append(stamp);
+                Object.assign(copy.style,{left:100*(r.left-host.left)/host.width+'%',top:100*(r.top-host.top)/host.height+'%',
+                    width:100*r.width/host.width+'%',height:100*r.height/host.height+'%'});
+                exits.append(copy);
+                copy.addEventListener('animationend',e=>{if(e.target===copy)copy.remove();});
+            }
             signature=key;tickets.replaceChildren();
             for(const o of k.orders.slice(0,6)){
                 const card=document.createElement('article'),name=document.createElement('strong'),bar=document.createElement('progress');
-                name.textContent=recipes.get(o.dish)?.name??o.dish;
+                card.dataset.order=String(o.id);name.textContent=recipes.get(o.dish)?.name??o.dish;
                 const dish=picture('icon-'+o.dish,'');dish.className='ticket-dish';
                 const ingredients=document.createElement('span');ingredients.className='ticket-ingredients';
                 for(const {ingredient} of recipes.get(o.dish)?.ingredients??[]){

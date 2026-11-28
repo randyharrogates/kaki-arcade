@@ -89,3 +89,19 @@ Verified a single emulated phone joining from the old shift URL, selecting Zi ch
 [Mobile stage](../../uat/evidence/T-86-kitchen-comparison/phone-controls/stage.jpg) · [Phone-triggered dash](../../uat/evidence/T-86-kitchen-comparison/phone-controls/dash.png)
 
 Review: clean
+
+## Cooking and handoff animations
+
+The mobile stage animates the steps Randy selected for laksa, the toast and kopi set, dashing, throwing and catching, wok frying, chopping and serving. Simmer, spreading and chopping follow station progress. Transfers follow the item identity between published snapshots. The host keeps a short-lived copy of the served order card so a second ticket for the same recipe stays in place. Reduced motion retains the served confirmation.
+
+A Chrome test joins through the mobile controller and renders nine sequences from staged game snapshots. It checks two tickets for the same dish, an expired order, service and a catch between host updates, and placing a completed set back on a counter. The recipe and host model suites passed 76 tests. The scope remains the local 3D prototype.
+
+[Action frames](../../uat/evidence/T-86-kitchen-comparison/mobile-motion/action-frames.png) · [Served ticket](../../uat/evidence/T-86-kitchen-comparison/mobile-motion/served-ticket.png)
+
+The eight-controller room reached results after a full shift on the Apple M3. Chrome recorded 12,555 frame intervals, 16.7 ms p95, 16.8 ms maximum and zero above 50 ms. In 104 emulated touches, p95 was 15.1 ms to host application and 15.7 ms to controller feedback. The benchmark exercised movement and action input. The isolated animation test exercised catches, including the final reach adjustment. Physical handset, Wi-Fi and TV display latency require a device run.
+
+[Eight-cook room](../../uat/evidence/T-86-kitchen-comparison/mobile-motion/room.png) · [Frame intervals summary](../../uat/evidence/T-86-kitchen-comparison/mobile-motion/room-frames.json) · [Input samples](../../uat/evidence/T-86-kitchen-comparison/mobile-motion/room-latency.json)
+
+The repository ESLint/TypeScript project excludes the spike directory. All five changed JavaScript files passed Node syntax checks.
+
+Review: clean
