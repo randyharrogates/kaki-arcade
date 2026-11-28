@@ -71,7 +71,7 @@ export function quickShift(){
     }
     function resume(){
         if(playing)return;
-        if(finished){state=seed();world.destroy();world=stage(frame);finished=false;}
+        if(finished){state=seed();world.destroy();world=stage(frame);finished=false;show();}
         if(!audio && window.AudioContext){audio=new AudioContext();sound=createSoundEngine(audio);}
         audio?.resume().catch(()=>{});
         playing=true;last=performance.now();debt=0;curtain.hidden=true;pause.disabled=false;

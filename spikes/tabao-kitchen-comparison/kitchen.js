@@ -1,18 +1,14 @@
+import { drawFood } from './food.js';
+import { action, flightPose, TILE } from '../../games/tabao-rush/host/model.ts';
+import { DASH_COOLDOWN } from '../../games/tabao-rush/src/rules/state.ts';
 import { surroundings } from './stall.js';
 import { geometry } from './geometry.js';
 import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
-const ingredients = { rice:'fff2cb', chicken:'dfab77', cucumber:'739648', satay:'b97245', 'kway-teow':'e0bb84', noodles:'eec982', 'laksa-broth':'c06738', pineapple:'e4b84e', turnip:'dac9b1', bread:'b88a58', kopi:'654531', teh:'a86f42', kaya:'8b9c59' };
 const steel = 'bfccc3', wood = '996449', dark = '49352e', cream = 'fff1d6';
 export function kitchen(canvas) {
     const scene = geometry(canvas), part = scene.part;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    function food(x,y,z,ingredient,state='raw',scale=1){
-        const mat=state==='burnt'?'4b372c':ingredients[ingredient]??'dda957';
-        if(state==='chopped'||ingredient==='kway-teow'||ingredient==='noodles'){
-            for(let i=-1;i<=1;i++)part('oval',x+i*.09*scale,y+.045*scale,z,.09*scale,.08*scale,.28*scale,mat,.18);
-        } else if(ingredient==='bread')part('box',x,y+.05*scale,z,.30*scale,.10*scale,.24*scale,mat);
-        else part('oval',x,y+.11*scale,z,.28*scale,.22*scale,.31*scale,mat);
-    }
+    const food=(...args)=>drawFood(part,...args);
     function counter(x, z, tile) {
         part('box', x, .26, z, .96, .52, .94, wood);
         part('box', x, .54, z, .98, .09, .98, 'e4c18f');
@@ -21,12 +17,12 @@ export function kitchen(canvas) {
         const type = tile.stationType;
         if (tile.ingredient) {
             part('box', x, .67, z, .77, .15, .64, '875941');
-            for (let i = -1; i <= 1; i++)
-                part('oval', x + i * .19, .79, z, .21, .18, .36, ingredients[tile.ingredient]??'749947');
+            for(const side of [-1,1])part('box',x+side*.36,.755,z,.045,.12,.64,'a57450');
+            for(let n=0;n<3;n++)food(x+(n-1)*.20,.745,z+(n%2-.5)*.13,tile.ingredient,'raw',.73);
         }
         else if (type === 'chop') {
             part('box', x, .63, z, .78, .09, .61, 'b58456');
-            part('box', x + .12, .70, z, .33, .05, .14, steel, -.28);
+            for(let n=0;n<4;n++)part('box',x-.24+n*.14,.677,z,.008,.008,.54,'a3714a');
         }
         else if (type === 'sink') {
             part('box', x, .61, z, .77, .07, .68, steel);
@@ -36,7 +32,21 @@ export function kitchen(canvas) {
         }
         else if (['rice', 'wok', 'pot', 'grill'].includes(type)) {
             part('box', x, .63, z, .79, .11, .69, dark);
-            part('bowl', x, .81, z, .67, .28, .67, steel);
+            part('roll',x+.25,.65,z+.32,.10,.065,.10,'bc7452');
+            if(type==='grill'){
+                for(let n=0;n<7;n++)part('box',x+(n-3)*.087,.718,z,.037,.040,.52,steel);
+            }else if(type==='wok'){
+                part('roll',x,.71,z,.42,.09,.42,'73756c');
+                part('bowl',x,.84,z,.71,.27,.67,'454a44');
+                part('box',x+.34,.935,z+.06,.25,.047,.06,steel,.17,.16);
+                part('roll',x+.46,.954,z+.08,.075,.20,.075,'815438',.17,-1.39);
+            }else{
+                const rice=type==='rice';
+                part('roll',x,.805,z,.56,.22,.52,rice?'b1c7b5':'9baba5');
+                part('bowl',x,.918,z,.55,.12,.51,steel);
+                for(const side of [-1,1])part('box',x+side*.30,.88,z,.13,.06,.13,dark);
+                if(rice)part('box',x,.80,z+.27,.13,.088,.03,cream);
+            }
         }
         else if(type==='drinks'){
             part('roll',x,.81,z,.44,.45,.44,steel);
@@ -55,15 +65,52 @@ export function kitchen(canvas) {
     function cook(c, index, view) {
         const angle = c.facing * Math.PI / 4, dx = Math.cos(angle), dz = Math.sin(angle);
         const colour = colourFor(view, index).slice(1), skin = index % 2 ? 'b77955' : 'e7ae82';
-        const stride = reduced.matches?0: Math.min(1, Math.hypot(c.vx, c.vy)) * Math.sin(view.tick * .28);
-        const at = (kind, forward, side, h, w, height, depth, mat) => part(kind, c.x + forward * dx - side * dz, h, c.y + forward * dz + side * dx, w, height, depth, mat, angle);
+        const pose=action(view,index), seat=view.players.find(p=>p.id===c.id)?.seat;
+        const station=view.stations.find(s=>s.worker===seat);
+        const tick=reduced.matches?0:view.tick, phase=tick*.33+index;
+        const stride=tick && Math.hypot(c.vx,c.vy)>.001 ? Math.sin(phase) : 0;
+        const dashAge=view.tick-((c.dashReadyAt??-100)-DASH_COOLDOWN);
+        const dash=!reduced.matches && dashAge>=0 && dashAge<11 ? 1-dashAge/11 : 0;
+        const bob=Math.abs(stride)*.045;
+        const point=(f,s,h)=>[c.x+f*dx-s*dz,h,c.y+f*dz+s*dx];
+        const at=(kind,f,s,h,w,height,d,mat,pitch=0)=>part(kind,...point(f+dash*.18*h,s,h+bob*Math.min(1,h*2)),w,height,d,mat,angle,pitch);
+        const link=(a,b,thickness,mat,kind='oval')=>{
+            const [x,y,z]=a,[X,Y,Z]=b,run=Math.hypot(X-x,Z-z);
+            part(kind,(x+X)/2,(y+Y)/2,(z+Z)/2,Math.hypot(run,Y-y)+.025,thickness,thickness,mat,Math.atan2(Z-z,X-x),Math.atan2(Y-y,run));
+        };
+        const flight=view.items.find(i=>i.place.kind==='flight'&&i.place.thrower===c.id);
+        const release=pose==='throw'&&flight?Math.min(1,(view.tick-flight.place.startStep)/14):0;
+        const beat=reduced.matches?.5:(1+Math.sin(phase))/2;
         at('oval', 0, 0, .018, .40, .018, .33, 'bb9c79');
-        for (const side of [-1, 1]) {
-            at('oval', stride * .08 * side, side * .13, .095, .23, .18, .16, dark);
-            const player=view.players.find(p=>p.id===c.id);
-            const working=view.stations.some(s=>s.worker===player?.seat);
-            const work=working&&!reduced.matches?Math.sin(view.tick*.36+side)*.10:0;
-            at('oval', working ? .28 : .18, side * .19, .43+work, .17, .18, .16, skin);
+        if(dash)for(let n=0;n<3;n++)at('oval',-.28-n*.15,(n%2-.5)*.17,.05+n*.03,.20*dash,.09*dash,.13*dash,'e6c89a');
+        for(const side of [-1,1]){
+            const swing=stride*side, foot=point(.15*swing-.12*dash,side*.13,.082+.085*Math.max(0,swing));
+            link(point(0,side*.12,.31),foot,.115,'55534b');
+            part('oval',...foot,.24,.13,.145,dark,angle);
+            let hand=point(.10-swing*.14,side*.25,.42+.05*Math.abs(swing));
+            if(pose==='carry-walk')hand=point(.32,side*.16,.51+bob);
+            if(pose==='serve')hand=point(.43,side*.15,.62);
+            if(pose==='throw')hand=point(.45-.20*release,side*.15,.72-.26*release);
+            if(dash)hand=point(side*.29,side*.22,.45+side*.12);
+            if(pose==='extinguish'){
+                hand=point(.35,side*.12,.54);
+                if(side===1)for(let n=0;n<3;n++)at('oval',.44+n*.13,0,.62+n*.075,.12+n*.045,.08+n*.035,.11+n*.04,'e5e4d2');
+            }else if(station){
+                const tx=station.tile%view.level.width+.5,tz=Math.floor(station.tile/view.level.width)+.5;
+                const near=side===1?.72:.48, chop=pose==='chop', stir=station.type==='wok'||station.type==='pot';
+                const offset=stir&&side===1?Math.cos(phase)*.09:0;
+                hand=[c.x+(tx-c.x)*near-dz*(side*.11+offset),chop?.77+(side===1?beat*.32:0):stir?.98+.06*beat:.76+.06*beat,c.y+(tz-c.y)*near+dx*(side*.11+offset)];
+                if(side===1&&(chop||stir||station.type==='grill')){
+                    const end=[tx+dx*.025-dz*offset,chop?.73+beat*.32:stir?.92:.77,tz+dz*.025+dx*offset];
+                    link(hand,end,.047,'865736','box');
+                    part(chop?'box':'oval',...end,chop?.24:.16,chop?.14:.035,chop?.033:.12,steel,angle+(chop?.57:0),chop?beat*.5:0);
+                }
+            }
+            const shoulder=point(.02+dash*.10,side*.20,.57+bob);
+            const elbow=station
+                ? [(hand[0]+shoulder[0])/2-dz*side*.085,(hand[1]+shoulder[1])/2-.13,(hand[2]+shoulder[2])/2+dx*side*.085]
+                : point(.06-swing*.09,side*.28,.445+bob);
+            link(shoulder,elbow,.16,cream);link(elbow,hand,.11,skin);part('oval',...hand,.135,.13,.13,skin,angle);
         }
         at('oval', 0, 0, .40, .47, .56, .49, cream);
         at('oval', .12, 0, .37, .31, .44, .47, colour);
@@ -93,7 +140,7 @@ export function kitchen(canvas) {
             at('oval', .245, side * .092, .84, .046, .065, .046, dark);
         at('oval', .257, 0, .785, .10, .095, .105, skin);
     }
-    function item(i, view) {
+    function item(i, view, station) {
         const loc = i.place;
         let x, z, y;
         if (loc.kind === 'held') {
@@ -106,26 +153,47 @@ export function kitchen(canvas) {
             y = .48;
         }
         else if (loc.kind === 'flight') {
-            const t = Math.max(0, Math.min(1, (view.tick - loc.startStep) / loc.duration));
-            x = loc.start.x + (loc.end.x - loc.start.x) * t;
-            z = loc.start.y + (loc.end.y - loc.start.y) * t;
-            y = .25 + 2 * t * (1 - t);
+            const arc=flightPose(i,view.tick,{});
+            x=arc.x;z=arc.y;y=.13+arc.release*.4+arc.height/TILE;
         }
         else {
             x = loc.tile % view.level.width + .5;
             z = Math.floor(loc.tile / view.level.width) + .5;
-            y = loc.kind === 'counter' ? .60 : 0;
+            const surface={chop:.68,wok:.922,pot:.96,rice:.96,grill:.748,plating:.65,sink:.68};
+            y = loc.kind === 'counter' ? surface[station?.type]??.60 : 0;
         }
         if (['dirty-plate', 'plate', 'dish'].includes(i.kind)) {
-            const h = i.container === 'bowl' ? .24 : i.container === 'cup' ? .32 : .09;
-            part('bowl', x, y + h / 2, z, .44, h, .44, 'ecf1df');
-            const contents=[...(i.contents??[]),...(i.cup?.contents??[])];
-            contents.forEach((piece,n)=>food(x+(n%2-.5)*.12,y+h*.82,z+(Math.floor(n/2)-.5)*.1,piece.ingredient,piece.kind,.68));
-            if(i.kind==='dirty-plate')part('oval',x,y+h*.96,z,.22,.03,.14,'937149');
+            function vessel(v,cx,cz,base,scale){
+                const shape=v.container??'plate', h=(shape==='bowl'?.24:shape==='cup'?.31:.09)*scale;
+                const w=(shape==='cup'?.26:.46)*scale;
+                part('bowl',cx,base+h/2,cz,w,h,w,'ecf1df');
+                if(shape==='cup')part('bowl',cx+w*.47,base+h*.58,cz,.10*scale,.085*scale,.06*scale,cream,0,1.55);
+                const pieces=v.contents??[];
+                for(const [n,piece] of pieces.entries()){
+                    if(['laksa-broth','kopi','teh'].includes(piece.ingredient)){
+                        const tint=piece.ingredient==='laksa-broth'?'cb6637':piece.ingredient==='teh'?'ad734e':'613c2b';
+                        part('roll',cx,base+h*.88,cz,w*.81,.018*scale,w*.81,tint);
+                    }else{
+                        const offset=shape==='plate'&&pieces.length>1?(n%2-.5)*.16*scale:0;
+                        food(cx+offset,base+h*.93,cz+(shape==='plate'?Math.floor(n/2)*.07:0)*scale,
+                            piece.ingredient,piece.processes?.includes('spread')?'spread':piece.kind,.74*scale);
+                    }
+                }
+                if(v.kind==='dirty-plate')part('oval',cx,base+h*.96,cz,.22*scale,.03*scale,.14*scale,'937149');
+            }
+            vessel(i,x,z,y,1);
+            if(i.cup)vessel(i.cup,x+.16,z+.075,y+.09,.72);
         }
         else if(i.kind==='extinguisher'){
             part('roll',x,y+.21,z,.22,.42,.22,'b84632');part('box',x,y+.45,z,.24,.07,.08,dark);
-        }else food(x,y,z,i.ingredient,i.kind);
+        }else if(station?.type==='pot' && i.ingredient==='laksa-broth'){
+            part('roll',x,y,z,.45,.02,.43,i.kind==='burnt'?dark:'c46736');
+            for(const piece of i.contents??[])food(x,y+.01,z,piece.ingredient,piece.kind,.84);
+        }else{
+            const cooking=station?.type==='wok', heat=cooking?station.progress/Math.max(1,station.total):0;
+            const toss=cooking && station.worker!==null && !reduced.matches ? Math.max(0,Math.sin(view.tick*.33)) : 0;
+            food(x,y+toss*.10,z,i.ingredient,i.kind,cooking?1.28:1,heat);
+        }
     }
     function draw(view) {
         const { width, height, tiles } = view.level;
@@ -146,8 +214,13 @@ export function kitchen(canvas) {
         for(const s of view.stations){
             if(s.type==='dish-rack'){
                 s.supply.forEach(i=>stock.add(i.id));
-                for(let n=0;n<Math.min(4,s.supply.length);n++)
-                    part('bowl',s.tile%width+.5,.65+n*.06,Math.floor(s.tile/width)+.5,.46,.13,.46,cream);
+                for(let n=0;n<Math.min(4,s.supply.length);n++){
+                    const cup=s.supply[n].container==='cup', bowl=s.supply[n].container==='bowl';
+                    const w=cup?.26:.46,h=cup?.25:bowl?.19:.08;
+                    const cx=s.tile%width+.5,cz=Math.floor(s.tile/width)+.5,base=.60+n*.045;
+                    part('bowl',cx,base+h/2,cz,w,h,w,cream);
+                    if(cup)part('bowl',cx+.13,base+.14,cz,.09,.08,.06,cream,0,1.55);
+                }
             }
             if(s.fire){
                 const flicker=reduced.matches?0:Math.sin(view.tick*.25)*.08;
@@ -160,11 +233,12 @@ export function kitchen(canvas) {
             part('box',x,.32,z,.76,.45,.70,'7b9d88');part('box',x,.57,z,.84,.09,.76,steel);
             for(const side of [-1,1])part('oval',x+side*.25,.1,z+.23,.15,.18,.12,dark);
         }
-        for (const obj of view.items)if(!stock.has(obj.id))item(obj,view);
-        for (const station of view.stations) {
-            if (station.contents && !view.items.some(i => i.id === station.contents.id))
-                item({ ...station.contents, place: { kind: 'counter', tile: station.tile } }, view);
+        for(const station of view.stations){
+            if(!station.contents)continue;
+            stock.add(station.contents.id);
+            item({...station.contents,place:{kind:'counter',tile:station.tile}},view,station);
         }
+        for(const obj of view.items)if(!stock.has(obj.id))item(obj,view);
         scene.draw(width, height);
     }
     draw.destroy=scene.destroy;

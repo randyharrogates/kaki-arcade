@@ -1,7 +1,7 @@
 // Each instance carries its centre, dimensions, yaw and matte albedo.
 const vertex = `#version 300 es
 in vec3 point,normal,centre,size,tint;
-in float yaw;
+in float yaw, pitch;
 uniform vec4 camera;
 uniform bool shadowPass;
 out vec3 colour;
@@ -10,6 +10,8 @@ out vec3 world;
 void main(){
   float c=cos(yaw),s=sin(yaw);
   mat3 turn=mat3(c,0,s, 0,1,0, -s,0,c);
+  float cp=cos(pitch),sp=sin(pitch);
+  turn=turn*mat3(cp,sp,0, -sp,cp,0, 0,0,1);
   vec3 p=centre+turn*(point*size);
   float x=p.x-camera.x,z=p.z-camera.y;
   world=p;
@@ -46,6 +48,19 @@ function mesh(kind) {
         if (length > 1e-8)
             for (const p of [a, b, c])
                 data.push(...p, ...n.map(value => value / length));
+    }
+    if (kind === 'ribbon') {
+        // Both sides of a soft, folded flat rice noodle.
+        const edge = (i, side) => {
+            const t = i / 10;
+            return [t-.5, .22*Math.sin(t*Math.PI*3)+side*.08*Math.cos(t*6),
+                .28*Math.sin(t*6.2)+side*.18];
+        };
+        for(let i=0;i<10;i++){
+            const a=edge(i,-1), b=edge(i,1), c=edge(i+1,1), d=edge(i+1,-1);
+            tri(a,b,c); tri(a,c,d); tri(c,b,a); tri(d,c,a);
+        }
+        return new Float32Array(data);
     }
     // Profiles run from the underside up the outside and back down the inside.
     const profiles = {
@@ -105,7 +120,7 @@ export function geometry(canvas) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const shadowPass = gl.getUniformLocation(program, 'shadowPass');
     const camera = gl.getUniformLocation(program, 'camera'), groups = {};
-    for (const kind of ['box', 'roll', 'oval', 'bowl']) {
+    for (const kind of ['box', 'roll', 'oval', 'bowl','ribbon']) {
         const vao = gl.createVertexArray();
         gl.bindVertexArray(vao);
         const vertices = mesh(kind), positions = gl.createBuffer();
@@ -121,24 +136,25 @@ export function geometry(canvas) {
         attr('normal', 3, 6, 3, 0);
         const buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        const data = new Float32Array(2048 * 10);
+        const data = new Float32Array(4096 * 11);
         gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
-        attr('centre', 3, 10, 0, 1);
-        attr('size', 3, 10, 3, 1);
-        attr('yaw', 1, 10, 6, 1);
-        attr('tint', 3, 10, 7, 1);
+        attr('centre', 3, 11, 0, 1);
+        attr('size', 3, 11, 3, 1);
+        attr('yaw', 1, 11, 6, 1);
+        attr('tint', 3, 11, 7, 1);
+        attr('pitch', 1, 11, 10, 1);
         groups[kind] = { vao, buffer, data, count: 0, vertices: vertices.length / 6 };
     }
     const colours = new Map();
-    function part(kind, x, y, z, w, h, d, hex, yaw = 0) {
+    function part(kind, x, y, z, w, h, d, hex, yaw = 0, pitch = 0) {
         let rgb = colours.get(hex);
         if (!rgb) {
             const n = parseInt(hex, 16);
             rgb = [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
             colours.set(hex, rgb);
         }
-        const group = groups[kind], i = group.count++ * 10;
-        if (i + 10 > group.data.length)
+        const group = groups[kind], i = group.count++ * 11;
+        if (i + 11 > group.data.length)
             throw Error('Kitchen mesh capacity exceeded');
         const a = group.data;
         a[i] = x;
@@ -149,6 +165,7 @@ export function geometry(canvas) {
         a[i + 5] = d;
         a[i + 6] = yaw;
         a.set(rgb, i + 7);
+        a[i+10] = pitch;
     }
     return { part, destroy(){ gl.getExtension('WEBGL_lose_context')?.loseContext(); }, draw(width, height) {
             const scale = Math.min(1.52 / width, 1.55 / (height * .74 + 1.5) * canvas.height / canvas.width);
@@ -157,7 +174,7 @@ export function geometry(canvas) {
             gl.clearColor(.115, .086, .075, 1);
             for (const group of Object.values(groups)) {
                 gl.bindBuffer(gl.ARRAY_BUFFER, group.buffer);
-                gl.bufferSubData(gl.ARRAY_BUFFER, 0, group.data, 0, group.count * 10);
+                gl.bufferSubData(gl.ARRAY_BUFFER, 0, group.data, 0, group.count * 11);
             }
             for (const shadow of [true, false]) {
                 gl.bindFramebuffer(gl.FRAMEBUFFER, shadow ? shadows : null);

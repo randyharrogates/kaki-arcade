@@ -7,7 +7,7 @@ import {readyPhones} from '../../tools/uat/cook-picker.ts';
 import {armPhoneFeedback} from '../../tools/perf/action-timing.ts';
 import {writeFile,mkdtemp} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const origin=process.argv[2],out=new URL('../../uat/evidence/T-86-kitchen-comparison/full-house/',import.meta.url);
+const origin=process.argv[2],out=new URL(process.env.KITCHEN_EVIDENCE_DIR??'../../uat/evidence/T-86-kitchen-comparison/full-house/',import.meta.url);
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
 try{
     const h=new Harness(browser,origin,await mkdtemp('/private/tmp/kaki-full-house-room-'),'full-house',8,{});

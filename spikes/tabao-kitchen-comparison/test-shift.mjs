@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import {writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const out=new URL('../../uat/evidence/T-86-kitchen-comparison/full-house/',import.meta.url);
+const out=new URL(process.env.KITCHEN_EVIDENCE_DIR??'../../uat/evidence/T-86-kitchen-comparison/full-house/',import.meta.url);
 const browser=await chromium.launch({channel:'chrome',args:['--use-angle=metal','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
 try{
     const page=await browser.newPage({viewport:{width:1920,height:1080}});
@@ -47,6 +47,11 @@ try{
     await page.getByRole('button',{name:'Resume'}).click();
     await page.evaluate(()=>{window.intervals=[];let last;function frame(now){if(last)window.intervals.push(now-last);last=now;if(!document.querySelector('.shift-curtain:not([hidden])'))requestAnimationFrame(frame);}requestAnimationFrame(frame);});
     await page.waitForTimeout(1500);await page.screenshot({path:new URL('full-shift.png',out).pathname});
+    await page.waitForFunction(()=>{
+        const view=document.querySelector('[data-full-stage]').currentView;
+        return view.stations.some(s=>s.type==='wok' && s.contents?.ingredient==='kway-teow' && s.status==='working');
+    },null,{timeout:210000});
+    await page.screenshot({path:new URL('live-wok.png',out).pathname});
     await page.getByRole('heading',{name:'Shift complete'}).waitFor({timeout:270000});
     const end=await info();assert.equal(end.tick,end.total);assert.ok(end.served>0,'Helpers must actually serve orders');
     const frames=await page.evaluate(()=>window.intervals);

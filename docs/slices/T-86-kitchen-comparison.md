@@ -55,3 +55,17 @@ node --import ./tools/perf/hooks.mjs spikes/tabao-kitchen-comparison/test-room.m
 Review: clean
 
 The verified keyboard run followed one pineapple through pickup, loading a chopping board, holding the work control, collection and throwing. Pause stopped the round clock. After resume, all 12,600 ticks completed with 13 orders served and 990 points, and Play again started a fresh shift. Across 12,317 frame intervals after resume, p95 was 16.7 ms with zero above 50 ms.
+
+## Kitchen artwork and action revision
+
+The full-stage tickets now show the original dish illustrations and the raw ingredients from each order's recipe. The cooking gauge uses a cream bezel and a segmented green fill. During inspection the previous implementation put food at the same height on every worktop, hiding noodles below the wok. Each station now positions its contents at its working surface. The wok uses a dark steel bowl, burner and wooden handle. The grill has an open grate. Pantry and prepared ingredients share their meshes with held food and finished dishes. Containers, noodle width, cut surfaces, skewers and sauce colour distinguish foods at play scale.
+
+The cook's arms, legs and tools use the simulation's facing, velocity, dash cooldown, flight and station worker. A cook can leave an automatically heating wok. Stirring and tossing accompany active work there. Reduced motion keeps functional poses and item transport. The side-by-side stroke samples below use staged working views to show the tool trajectory across four ticks.
+
+[Earlier stage](../../uat/evidence/T-86-kitchen-comparison/full-house/full-shift.png) · [Illustrated tickets and kitchen](../../uat/evidence/T-86-kitchen-comparison/cooking-art/stage.jpg) · [Chopping and frying strokes](../../uat/evidence/T-86-kitchen-comparison/cooking-art/strokes.png)
+
+Review: clean
+
+The live keyboard check captured kway teow at the working wok during an ordinary eight-cook shift. In the local eight-controller Chrome run on Apple M3, 12,571 frame intervals measured 16.7 ms p95 with zero over 50 ms. Across 104 emulated touches, simulation-step entry measured 11.4 ms p95 and controller pressed feedback measured 15.9 ms p95. These samples include the revised rendering workload.
+
+[Live wok and tickets](../../uat/evidence/T-86-kitchen-comparison/cooking-art/live-wok.png) · [Frame timings](../../uat/evidence/T-86-kitchen-comparison/cooking-art/room-frames.json) · [Controller timings](../../uat/evidence/T-86-kitchen-comparison/cooking-art/room-latency.json)

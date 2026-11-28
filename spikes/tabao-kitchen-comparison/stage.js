@@ -30,6 +30,22 @@ function projection(canvas,level) {
         return [w/2+(x-level.width/2)*factor,h/2-(y*.66913-dz*.74314-.20)*factor];
     };
 }
+const art=import.meta.glob('../../assets/src/tabao-rush/items/{icon-*,item-*-raw}.png',{eager:true,import:'default',query:'?url'});
+function picture(file,description) {
+    const image=document.createElement('img');
+    image.src=art['../../assets/src/tabao-rush/items/'+file+'.png'];
+    image.alt=description;
+    return image;
+}
+function gauge(ctx,x,y,fraction) {
+    const w=61,h=13,left=x-w/2,top=y-h;
+    ctx.fillStyle='#473528';ctx.beginPath();ctx.roundRect(left-2,top-2,w+4,h+4,8);ctx.fill();
+    ctx.fillStyle='#f7e9c9';ctx.beginPath();ctx.roundRect(left,top,w,h,6);ctx.fill();
+    ctx.fillStyle='#ad9c83';ctx.beginPath();ctx.roundRect(left+3,top+3,w-6,h-6,4);ctx.fill();
+    const fill=Math.max(0,Math.min(1,fraction))*(w-6);
+    if(fill>0){ctx.fillStyle='#33775d';ctx.beginPath();ctx.roundRect(left+3,top+3,fill,h-6,Math.min(3,fill/2));ctx.fill();}
+    ctx.fillStyle='#f7e9c9';for(const n of [1,2,3])ctx.fillRect(left+3+(w-6)*n/4,top+3,1,3);
+}
 function marks(ctx,canvas,v) {
     ctx.clearRect(0,0,canvas.width,canvas.height);
     const point=projection(canvas,v.level);
@@ -50,8 +66,7 @@ function marks(ctx,canvas,v) {
         } else if(s.contents&&s.total>0) {
             if(s.status==='done')chip(ctx,ax,ay,'Ready','#355c49','white',15);
             else {
-                ctx.fillStyle=ink;ctx.fillRect(ax-21,ay,42,7);
-                ctx.fillStyle='#eabb54';ctx.fillRect(ax-20,ay+1,40*Math.min(1,s.progress/s.total),5);
+                gauge(ctx,ax,ay-5,s.progress/s.total);
             }
         }
     }
@@ -94,7 +109,14 @@ export function stage(root,detail='full') {
             for(const o of k.orders.slice(0,6)){
                 const card=document.createElement('article'),name=document.createElement('strong'),bar=document.createElement('progress');
                 name.textContent=recipes.get(o.dish)?.name??o.dish;
-                bar.setAttribute('aria-label',name.textContent+' time remaining');card.append(name,bar);tickets.append(card);
+                const dish=picture('icon-'+o.dish,'');dish.className='ticket-dish';
+                const ingredients=document.createElement('span');ingredients.className='ticket-ingredients';
+                for(const {ingredient} of recipes.get(o.dish)?.ingredients??[]){
+                    const id=ingredient==='drink'?'kopi':ingredient;
+                    ingredients.append(picture('item-'+id+'-raw',ingredient));
+                }
+                bar.setAttribute('aria-label',name.textContent+' time remaining');
+                card.append(dish,name,ingredients,bar);tickets.append(card);
             }
         }
         [...tickets.children].forEach((el,i)=>{
