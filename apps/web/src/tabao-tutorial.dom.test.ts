@@ -61,7 +61,7 @@ it('TR-055 TV rail and phone guidance fit every required viewport with reduced m
             expect(await page.locator('.ka-controller-heading').textContent()).toBe(`Step ${String(step + 1)} of ${String(TUTORIAL_STEPS.length)}`);
             // T-09 (CTRL-008, D-287): the game heading sits beside the connection status, which keeps its own element.
             expect(await page.locator('.ka-controller-word').textContent()).toBe('Connected');
-            expect(await page.getByRole('button', { name: 'Skip tutorial', exact: true }).count()).toBe(leader ? 1 : 0);
+            expect(await page.getByRole('button', { name: 'Skip tutorial', exact: true }).count()).toBe(1);
             expect(await page.locator('.ka-layout-face').count()).toBe(4);
             // Include face shadow spread or non-round outline extent; DOMRect omits paint.
             // Compare the painted boundary against circular neighbouring rims.
@@ -87,9 +87,9 @@ it('TR-055 TV rail and phone guidance fit every required viewport with reduced m
             })).toEqual({inside:true,clear:true});
             expect(await page.locator('.ka-layout-face').evaluateAll(nodes => nodes.every(n => { const r = n.getBoundingClientRect(); return r.width >= (innerWidth >= 844 ? 110 : 89) - 1 && r.height >= 89; }))).toBe(true);
           } else {
-            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: Skip at the top of your phone');
+            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Skip at the top of your phone');
             await page.evaluate(step => { (Reflect.get(window, 'draw') as (s: number, p: boolean, l: boolean, local: boolean) => void)(step, false, true, true); }, step);
-            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Leader: press K or Back to skip');
+            expect(await page.locator('.tr-tutorial-hint').textContent()).toBe('Press K or Back to skip');
             expect(await page.locator('.tr-tutorial-titles h1').count()).toBe(1);
             expect(await page.locator('.tr-tutorial-steps [data-state="done"]').count()).toBe(TUTORIAL_STEPS[step]?.group);
             const rail = await page.locator('.tr-tutorial-rail').boundingBox();

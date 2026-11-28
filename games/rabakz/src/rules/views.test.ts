@@ -25,8 +25,8 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
     if (answer?.kind !== 'options') throw new Error('Missing answers');
     expect(answer.options.map(o => o.face)).toEqual(['face-bottom', 'face-right', 'face-left', 'face-top']);
     expect(answer.options.map(o => o.label)).toEqual(state.questions[0]?.options);
-    expect(layoutFor(controllerLayout(state, id), true).controls.map(c => c.id)).toContain('skip');
-    expect(layoutFor(controllerLayout(state, id), false).controls.map(c => c.id)).not.toContain('skip');
+    expect(layoutFor(controllerLayout(state, id), true).controls.map(c => c.id)).toContain('header-action');
+    expect(layoutFor(controllerLayout(state, id), false).controls.map(c => c.id)).toContain('header-action');
     const wrong = ((state.questions[0]?.correct ?? 0) + 1) % 4;
     const locked = own(state, wrong);
     expect(JSON.stringify(privateView(locked, id))).toContain('Locked out');
@@ -125,7 +125,7 @@ for (const [width, height] of [[667,375], [844,390], [390,844]] as const) for (c
     const id = t.players[0]?.id ?? '';
     // Shipped play area (667 × 307 is the smaller supported content box).
     const area = { width, height: height - 68 };
-    const placed = placeController(controllerLayout(state,id),privateView(state,id),area,leader,{}, {width,height});
+    const placed = placeController({...controllerLayout(state,id),controls:controllerLayout(state,id).controls.filter(c => c.id !== 'header-action')},privateView(state,id),area,leader,{}, {width,height});
     expect(placed.fits).toBe(true);
     const answer = placed.parts.find(p => p.control.id === 'answer');
     if (!answer) throw new Error('Missing answer placement');
@@ -144,14 +144,8 @@ for (const [width, height] of [[667,375], [844,390], [390,844]] as const) for (c
       expect(optionLabelStep(label,box.width,box.height,true)).not.toBeNull();
       expect(textHeight(label,21,box.width-12-34,true)).toBeLessThanOrEqual(Math.ceil(3*21*1.3));
     }
-    expect(placed.parts.some(p => p.control.id === 'skip')).toBe(leader);
-    const skip = placed.parts.find(p => p.control.id === 'skip');
-    if (skip && width > height) {
-      expect(skip.left-answer.left-answer.width).toBeGreaterThanOrEqual(13);
-      expect(skip.left+skip.width).toBe(width-placed.margin);
-      expect(skip.width).toBeGreaterThanOrEqual(89);
-      expect(skip.height).toBeGreaterThanOrEqual(68);
-    }
+    expect(placed.parts.some(p => p.control.id === 'header-action')).toBe(false);
+    expect(controllerLayout(state,id).controls.find(c => c.id === 'header-action')).toMatchObject({options:[{id:'skip',label:'Skip'}]});
   });
 }
 it('RZ-005 leader tie-window layout and private view reveal no firstCorrect or winners', () => {
@@ -164,7 +158,7 @@ it('RZ-005 leader tie-window layout and private view reveal no firstCorrect or w
 it('RZ-005 skipped reveal has no invented pick; scoreboard and end show shared placing and total', () => {
   const t = twin({ ...options, players: 2 });
   const state = t.match.state, id = t.players[0]?.id ?? '';
-  t.tap(id, 'skip', 'skip'); t.step();
+  t.tap(id, 'header-action', 'skip'); t.step();
   const reveal = privateView(t.match.state,id);
   expect(reveal?.blocks[0]).toMatchObject({text:'Skipped'});
   expect(reveal?.blocks).toHaveLength(4);
@@ -247,7 +241,7 @@ describe('RZ-005 / RZ-007 reveal answer status', () => {
   it('distinguishes a solo skip from the next question timing out', () => {
     const t = twin({ ...options, players: 1 });
     const id = t.players[0]?.id ?? '';
-    t.tap(id, 'skip', 'skip'); t.step();
+    t.tap(id, 'header-action', 'skip'); t.step();
     expect(t.match.state.players[0]?.skipped).toBe(true);
     expect(title(t.match.state, id)).toMatchObject({ text: 'Skipped', tone: 'title' });
     for (let i = 0; i < 240; i++) t.step();
@@ -277,15 +271,13 @@ describe('RZ-005 / RZ-007 reveal answer status', () => {
     expect(privateView(t.match.state, idle)?.blocks.some(block => block.kind === 'text' && block.text.startsWith('Your answer:'))).toBe(false);
     expect(t.match.state.players.map(p => p.gained)).toEqual([100, 0, 0]);
   });
-  it('attributes a multiplayer skip only to the leader who pressed it', () => {
+  it('attributes a multiplayer skip to the player who pressed it', () => {
     const t = twin({ ...options, players: 2 });
     const [leader, guest] = t.players.map(p => p.id);
     if (!leader || !guest) throw new Error('Missing players');
-    t.tap(guest, 'skip', 'skip'); t.step();
-    expect(t.match.state.phase).toBe('question');
-    t.tap(leader, 'skip', 'skip'); t.step();
-    expect(title(t.match.state, leader)).toMatchObject({ text: 'Skipped' });
-    expect(title(t.match.state, guest)).toMatchObject({ text: 'No answer' });
+    t.tap(guest, 'header-action', 'skip'); t.step();
+    expect(title(t.match.state, guest)).toMatchObject({ text: 'Skipped' });
+    expect(title(t.match.state, leader)).toMatchObject({ text: 'No answer' });
     expect(privateView(t.match.state, leader)?.blocks.some(block => block.kind === 'text' && block.text.startsWith('Your answer:'))).toBe(false);
     expect(privateView(t.match.state, guest)?.blocks.some(block => block.kind === 'text' && block.text.startsWith('Your answer:'))).toBe(false);
   });

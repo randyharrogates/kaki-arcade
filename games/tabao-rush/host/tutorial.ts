@@ -50,7 +50,7 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
     const number = document.createElement('span'); number.className = 'tr-tutorial-number'; number.textContent = String(index + 1);
     row.append(number, document.createTextNode(rowText)); list.append(row); return row;
   });
-  const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Leader: Skip at the top of your phone';
+  const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Skip at the top of your phone';
   rail.append(count, titles, instruction, list, hint);
   if (route) {
     route.className = 'tr-tutorial-route';
@@ -89,7 +89,7 @@ export function createTutorial(root: HTMLElement, onHidden: () => void = () => u
   return {
     update(view: View, width: number, height: number, localLeader = false) {
       const visible = view.phase === 'tutorial' && view.tutorial !== undefined;
-      if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip at the top of your phone'; }
+      if (lastLeader !== localLeader) { lastLeader = localLeader; hint.textContent = localLeader ? 'Press K or Back to skip' : 'Skip at the top of your phone'; }
       if (visible !== wasVisible) {
         wasVisible = visible;
         if (visible) {

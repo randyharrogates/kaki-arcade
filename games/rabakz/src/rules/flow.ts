@@ -104,7 +104,8 @@ export function step(state: State, inputs: StepInputs): State {
     const elapsed = state.elapsed + 1;
     if (state.phase === 'scoreboard') {
       const continued = inputs.actions.some((action) =>
-        action.player === inputs.leader && action.control === 'continue');
+        action.control === 'continue' && inputs.connected.get(action.player) !== false &&
+        state.players.some(player => player.info.id === action.player));
       return continued || elapsed >= SCOREBOARD_STEPS ? advance(state) : { ...state, elapsed };
     }
     if (elapsed < (state.phase === 'final' ? FINAL_STEPS : REVEAL_STEPS)) return { ...state, elapsed };
@@ -131,7 +132,7 @@ export function step(state: State, inputs: StepInputs): State {
   for (const action of inputs.actions) {
     if (inputs.connected.get(action.player) === false) continue;
     // A skip has no effect once someone has answered correctly: the tie window runs out.
-    if (action.control === 'skip' && action.player === inputs.leader) {
+    if ((action.control === 'skip' || action.control === 'header-action' && action.value === 'skip') && current.players.some(player => player.info.id === action.player && player.eligible)) {
       if (current.firstCorrect === null) return reveal({ ...current,
         players: current.players.map(player => player.info.id === action.player ?
           { ...player, skipped: true } : player),

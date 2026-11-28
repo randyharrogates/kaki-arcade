@@ -272,14 +272,14 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         render(<GamePicker state={{ ...resultsHost.picker, screen: 'start' }} room={resultsHost.room} localDevice="keyboard"/>, root);
         await settle();
         const keyboardHeading = root.querySelector('header .incoming h1')?.textContent;
-        const localKeyboardHeading = keyboardHeading === resultsHost.room.players.find(player => player.seat === resultsHost.room.leader)?.name + ' starts with Enter';
+        const localKeyboardHeading = keyboardHeading === 'Start with Enter';
         const longRoom = { ...resultsHost.room, players: resultsHost.room.players.map(player => ({ ...player, name: 'Abcdefghijkl' })) };
         render(<GamePicker state={{ ...resultsHost.picker, screen: 'start' }} room={longRoom} localDevice="controller"/>, root);
         await settle();
         const longHeading = root.querySelector('header .incoming h1');
         const headingRange = document.createRange(); headingRange.selectNodeContents(longHeading);
         const headingBox = headingRange.getBoundingClientRect();
-        const longHeadingSafe = longHeading.title === 'Abcdefghijkl starts with ○' &&
+        const longHeadingSafe = longHeading.title === 'Start with ○' &&
           [...root.querySelectorAll('.host-hints span'), root.querySelector('.player-count')].every(node => {
             const box = node.getBoundingClientRect();
             return headingBox.bottom <= box.top && !(headingBox.left < box.right && headingBox.right > box.left && headingBox.top < box.bottom && headingBox.bottom > box.top);
@@ -319,8 +319,8 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     });
     expect(await page.evaluate(() => Reflect.get(window, 'hostKeyboardResult') as unknown)).toEqual({
       hintSeparators: [true, true, true], localKeyboardHeading: true, closedHintsHidden: true, equalHeaderBands: true, integratedResults: true, longHeadingSafe: true, emptyHint: true, padHint: 'Start on a game pad: join', pickerHint: 'Left and Right: chooseEnter: selectEsc: back', startHint: 'Up/Down: focusLeft/Right: changeEnter: select/startEsc: back', teamsHint: 'Up/Down: focusLeft/Right: changeEnter: select/startEsc: backT: teams', teamStatus: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back', teamHint: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back',
-      stable: true, focusedBack: true, focusedAgain: true, unfocusedAgain: true, zeroStaysLobby: true, hintJoined: true, sharedSeat: true, padHeading: 'Phone One starts with ○',
-      localHeading: 'Phone One starts with ○', phoneHeading: 'Phone One starts with ○',
+      stable: true, focusedBack: true, focusedAgain: true, unfocusedAgain: true, zeroStaysLobby: true, hintJoined: true, sharedSeat: true, padHeading: 'Start with Enter',
+      localHeading: 'Start with Enter', phoneHeading: 'Start with ○',
     });
     for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
       await page.setViewportSize(viewport);
@@ -329,7 +329,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         await page.evaluate(screen => { (Reflect.get(window, 'renderSafetyScreen') as (screen: string) => void)(screen); }, screen);
         await page.waitForFunction(screen => {
           const heading = document.querySelector('.picker-screen header .incoming h1')?.textContent ?? '';
-          return screen === 'picker' ? heading === 'Pick a game' : / starts with (○|Enter)$/.test(heading);
+          return screen === 'picker' ? heading === 'Pick a game' : /^Start with (○|Enter)$/.test(heading);
         }, screen);
         // Wait for crossfade removal and the font fitter's layout effects.
         await page.waitForTimeout(600);

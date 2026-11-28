@@ -35,7 +35,7 @@ it('CTRL-001 PLAT-025 TR-061 TR-064 Wok Kaki selection headings fit without elli
   expect(headings).toContain('Ready · × to release');
   expect(headings).toContain('Taken by Seat 8');
   expect(headings).toContain('Team: 8 · ○ to confirm');
-  expect(headings).toContain('You choose the level');
+  expect(headings).toContain('Choose a level');
   for (const width of [667, 844]) {
     const budget = Math.floor(((width - 26 - 3 * 8 - 110 - 220) / 2) / (13 / 2));
     for (const text of headings) expect(text.length, text).toBeLessThanOrEqual(budget);

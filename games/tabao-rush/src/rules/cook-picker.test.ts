@@ -83,9 +83,9 @@ it('TR-053 leader reaches Team size, stages a bounded value, confirms bots and C
   const tooLarge = {...s,picks:(s.picks ?? []).map(p=>p.player==='p1'?{...p,cursor:8,teamChoice:8}:p)};
   expect(drive(tooLarge,'p1',1).picks?.[0]?.teamChoice).toBe(8);
 });
-it('TR-053 non-leaders and versus teams cannot enter Team size; versus picks keep team aprons', () => {
+it('TR-053 co-op seats can adjust Team size and versus teams retain their size; versus picks keep team aprons', () => {
   let s = drive(init(2),'p2',0,1); s = drive(s,'p2'); s = drive(s,'p2',0,1);
-  expect(s.picks?.[1]?.cursor).toBe(5);
+  expect(s.picks?.[1]?.cursor).toBe(8);
   let vs = tabaoRush.init(42,players(4).map((p,i)=>({...p,team:(i%2) as 0|1})),{}, {...EMPTY_SETUP,teams:true});
   vs = drive(vs,'p1',0,1); vs = drive(vs,'p1'); vs = drive(vs,'p1',0,1);
   expect(vs.picks?.[0]?.cursor).toBe(4);
@@ -126,7 +126,7 @@ it('TR-053 disconnect or leadership hand-off cannot leave a stale size row block
   const state = {...base,picks:(base.picks ?? []).map(p=>({...p,ready:true,cursor:p.player==='p1'?8:p.head}))};
   expect(pickStep(state,createTick({leader:'p2',disconnected:['p1']})).phase).toBe('play');
   const handed = drive({...state,picks:state.picks.map(p=>({...p,ready:false}))},'p1',0,0,0,'p2');
-  expect(handed.picks?.[0]?.cursor).toBe(0);
+  expect(handed.picks?.[0]?.cursor).toBe(8);
 });
 
 it('TR-064 TR-061 cursor and hold changes keep the phone revision when its status is unchanged', () => {

@@ -270,7 +270,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
       expect(await lost.evaluate(n => document.activeElement === n)).toBe(true);
       expect(await lost.evaluate(n => getComputedStyle(n).outlineStyle)).toBe('none');
       expect(await lost.innerText()).toContain('Reconnecting…');
-      expect(await lost.innerText()).toContain('Your seat is kept for 2 minutes.');
+      expect(await lost.innerText()).toContain('Reconnecting to your seat…');
       expect(await lost.innerText()).toContain('Host disconnected');
       expect(await page.locator('.phone-live').innerText()).toContain('Host disconnected');
       expect(await page.locator('.phone-game-controls').evaluate(n => n.hasAttribute('inert'))).toBe(true);

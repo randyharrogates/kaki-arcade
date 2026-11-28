@@ -158,14 +158,14 @@ it('reads a pasted full join URL', () => {
 it.each([false, true])('PLAT-002/006 lobby copy waits for the picker (leader=%s)', leader => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat();
   f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 1, leader, team: null });
-  expect(f.view).toMatchObject({ title: 'You’re in.', detail: leader ? "Pick a game when everyone’s in." : 'Waiting for the leader to pick a game.', leader });
+  expect(f.view).toMatchObject({ title: 'You’re in.', detail: "Pick a game when everyone’s in.", leader });
   f.phone.stop();
 });
 it('PLAT-008 accepted mid-game copy follows room phase back to the lobby', () => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat();
   for (const phase of ['playing', 'paused', 'lobby'] as const) {
     f.dial.onControl({ v: 1, t: 'room', phase, players: 1, leader: false, team: null });
-    expect(f.view.detail).toBe(phase === 'lobby' ? 'Waiting for the leader to pick a game.' : 'Watch the TV.');
+    expect(f.view.detail).toBe(phase === 'lobby' ? 'Pick a game when everyone’s in.' : 'Watch the TV.');
   }
   f.phone.stop();
 });
@@ -206,7 +206,7 @@ it('PLAT-009 uses separate unreachable title and detail and typographic apostrop
 
 it('PLAT-006 gives the lobby leader an invitation and watchers waiting copy', () => {
   expect(phoneView('lobby', { leader: true }).detail).toBe("Pick a game when everyone’s in.");
-  expect(phoneView('lobby', { leader: false }).detail).toBe('Waiting for the leader to pick a game.');
+  expect(phoneView('lobby', { leader: false }).detail).toBe('Pick a game when everyone’s in.');
 });
 it('NET-004 retains the exact same-Wi-Fi advice through the failed-attempt backoff', () => {
   const f = fixture(); f.phone.join(CODE, 'Fern');
@@ -469,8 +469,8 @@ it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote co
   const room = (leader: boolean) => { f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 2, leader, team: null }); };
   f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen: 'lobby', game: null, reason: null, leaderName: 'Fern', failed: false });
   room(false); f.sent.length = 0;
-  f.phone.consoleSettings('open'); expect(f.sent).toEqual([]);
-  room(true);
+  f.phone.consoleSettings('open'); expect(f.sent).toHaveLength(1);
+  f.sent.length = 0; room(true);
   f.phone.consoleSettings('raise'); expect(f.sent).toEqual([]);
   f.phone.consoleSettings('open');
   expect(f.sent).toHaveLength(1); expect(f.view.settings).toBeFalsy();
@@ -490,7 +490,7 @@ it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote co
   send({ ...confirmed, selected: 9 }); expect(f.view.settings?.selected).toBe(1);
   send({ ...confirmed, screen: 'lobby' }); expect(f.view.settings).toBeNull();
   send(confirmed); room(false); expect(f.view.settings).toEqual(confirmed);
-  f.sent.length = 0; f.phone.consoleSettings('raise'); expect(f.sent).toEqual([]);
+  f.sent.length = 0; f.phone.consoleSettings('raise'); expect(f.sent).toHaveLength(1);
   f.phone.stop();
 });
 

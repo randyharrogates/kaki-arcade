@@ -41,21 +41,21 @@ it('PLAT-025 optional defaults off, skips setup and clears a previous split', as
 });
 it('PLAT-025 host authenticates switches and leader moves, fences stale actions, and starts with teams', async () => {
   const f = await fixture();
-  f.host.teamInput('p2', 'teams-toggle'); expect(f.host.teamSetup?.enabled).toBe(false);
-  f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  f.host.teamInput('p2', 'teams-toggle'); expect(f.host.teamSetup?.enabled).toBe(true);
+  f.input('start');
   expect(f.session.start).not.toHaveBeenCalled(); expect(f.host.teamSetup?.players.map(p => p.team)).toEqual([0, 1, 0, 1]);
   f.host.teamInput('stranger', 'teams-switch');
-  f.host.teamInput('p2', 'teams-move', 'seat-1'); expect(f.host.teamSetup?.players[0]?.team).toBe(0);
+  f.host.teamInput('stranger', 'teams-move', 'seat-1'); expect(f.host.teamSetup?.players[0]?.team).toBe(0);
   const stale = f.host.teamSetup?.revision;
   f.host.teamInput('p1', 'teams-switch'); expect(f.host.teamSetup?.players[0]?.team).toBe(1);
   f.callbacks?.control('p3', { v: 1, t: 'action', rev: 0, viewRev: stale, data: { control: 'teams-switch' } });
   expect(f.host.teamSetup?.players[2]?.team).toBe(0);
   f.host.teamInput('p3', 'teams-switch'); expect(f.host.teamSetup?.error).toContain('at least one');
-  f.host.teamInput('p1', 'teams-move', 'seat-2'); expect(f.host.teamSetup?.players[1]?.team).toBe(0);
+  f.host.teamInput('p2', 'teams-move', 'seat-2'); expect(f.host.teamSetup?.players[1]?.team).toBe(0);
   f.join('p5'); expect(f.host.teamSetup?.players[4]?.team).toBe(0);
   f.callbacks?.control('p5', { v: 1, t: 'leave' }); expect(f.host.teamSetup?.players).toHaveLength(4);
-  f.host.teamInput('p2', 'teams-start'); expect(f.session.start).not.toHaveBeenCalled();
-  f.host.teamInput('p1', 'teams-start'); expect(f.session.start).toHaveBeenCalledOnce();
+  f.host.teamInput('stranger', 'teams-start'); expect(f.session.start).not.toHaveBeenCalled();
+  f.host.teamInput('p2', 'teams-start'); expect(f.session.start).toHaveBeenCalledOnce();
   expect(f.session.start.mock.calls[0]?.[0]).toBe('rabakz');
   expect(f.session.start.mock.calls[0]?.[1].players.map(p => ({ seat: p.seat, team: p.team }))).toEqual([{ seat: 1, team: 'blue' }, { seat: 2, team: 'red' }, { seat: 3, team: 'red' }, { seat: 4, team: 'blue' }]);
   expect(JSON.stringify(f.messages.filter(m => m.t === 'view'))).not.toContain('seatToken');
@@ -148,7 +148,7 @@ it('PLAT-025 D-359 authenticates personal marker movement and leader pickup, dro
   key('p2', 'ArrowLeft');
   expect(f.host.teamSetup?.players.find(p => p.seat === 1)?.team).toBe(before);
   expect(f.host.teamSetup?.players.find(p => p.seat === 2)?.team).toBe(0);
-  key('p2', 'Enter'); key('p2', 'Escape'); expect(f.session.start).not.toHaveBeenCalled();
+  key('stranger', 'Enter'); key('stranger', 'Escape'); expect(f.session.start).not.toHaveBeenCalled();
   // Leader's D-pad focuses a marker; Circle picks up, stick moves, Circle drops.
   key('p1', 'ArrowUp', true); key('p1', 'ArrowUp', true);
   expect(f.host.teamSetup?.markerFocus).toBe('seat-2');

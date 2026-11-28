@@ -27,9 +27,9 @@ function phaseLayout(state: State, id: string): ControllerLayout {
     state.phase === 'question' ? 1 : state.phase === 'reveal' ? 2 : state.phase === 'scoreboard' ? 3 : 4);
   if (!player) return { revision, inputEpoch: state.answerCycle ?? 0, controls: [] };
   if (state.phase === 'scoreboard') return { revision, inputEpoch: state.answerCycle ?? 0, controls: [{
-    kind: 'options', id: 'continue', audience: 'leader',
+    kind: 'options', id: 'continue',
     options: [{ id: 'next', label: 'Continue' }],
-  }, { kind: 'text', id: 'header-heading', audience: 'not-leader', text: 'Watch the TV' }] };
+  }] };
   if (state.phase !== 'question') return { revision, inputEpoch: state.answerCycle ?? 0, controls: [] };
   return { revision, privatePick: player.eligible, inputEpoch: state.answerCycle ?? 0, controls: [{ kind: 'timer', id: 'question-time', totalMs: Math.round(questionSteps(state) * 1000 / 60), remainingMs: Math.round(remainingSteps(state) * 1000 / 60) }, ...(player.eligible ? [{
     kind: 'options' as const, id: 'answer',
@@ -38,11 +38,11 @@ function phaseLayout(state: State, id: string): ControllerLayout {
       ...(player.pick === index ? { confirmed: true } : {}),
       state: player.pick === null && !state.wrong.includes(index) ? 'plain' as const : 'disabled' as const,
     })),
-  }] : []), {
-    kind: 'options', id: 'skip', audience: 'leader',
+  }, {
+    kind: 'options' as const, id: 'header-action',
     // Keep the tie window private: the host ignores skip once a correct press arrives.
     options: [{ id: 'skip', label: 'Skip' }],
-  }] };
+  }] : [])] };
 }
 function playerView(state: State, id: string): PrivateView | null {
   const player = state.players.find((item) => item.info.id === id);

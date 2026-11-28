@@ -139,7 +139,7 @@ it('TR-064 TR-061 TR-053 taken portraits retain tint and owner badge, rail names
   expect(screen?.children[2]?.children[0]?.children[1]?.children[1]).toHaveProperty('textContent', ' · ✓ Ready');
   expect(screen?.children[2]?.children[0]?.children[1]?.children[1]?.className).toBe('tr-cook-status');
   expect(screen?.children[2]?.children[1]?.children[1]).toHaveProperty('textContent', 'Player 4 · choosing');
-  expect(screen?.children[3]).toHaveProperty('textContent', 'Leader: ↓ for Team size · 2 cooks');
+  expect(screen?.children[3]).toHaveProperty('textContent', '↓ for Team size · 2 cooks');
   const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
   expect(css).not.toContain('--ka-opacity-taken');
 });
@@ -170,7 +170,7 @@ it.each([1, 2])('TR-061 TR-064 team footer names %i cooks with the correct plura
   const view = tabaoRush.publicView(tabaoRush.init(42, players, {}, EMPTY_SETUP)) as View;
   picker.update(view, 1920, 1080);
   expect(root.children[0]?.children[3]).toHaveProperty('textContent',
-    `Leader: ↓ for Team size · ${String(count)} ${count === 1 ? 'cook' : 'cooks'}`);
+    `↓ for Team size · ${String(count)} ${count === 1 ? 'cook' : 'cooks'}`);
 });
 
 

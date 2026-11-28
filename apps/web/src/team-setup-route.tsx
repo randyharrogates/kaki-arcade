@@ -8,7 +8,6 @@ import type { RoomState } from '@kaki/platform';
 import type { TeamSetupView } from './team-setup';
 import { namePresentation } from './seat-text';
 import './team-setup.css';
-import { Icon } from './icons';
 export function teamMoveFrames(dx: number, dy: number, changedTeam: boolean) {
   const motion = arc({ x: dx, y: dy }, { x: 0, y: 0 }, { height: space[34] });
   return changedTeam
@@ -80,7 +79,6 @@ export function TeamSetup({ setup, room, game, start, move, localDevice = 'keybo
   const lowerHeader = upperRows + 3;
 
   const keyboard = keyboardLeader(room, localDevice);
-  const leader = room.players.find(p => p.seat === room.leader)?.name ?? 'The leader';
   return <main class="screen team-screen" aria-label="Team setup">
     <TVSelectionFocus layout revision={setup.revision} direct={setup.direct}/>
     <header><h1>Pick a side</h1><p>{teamHeader(game, count, setup.players.length)}</p></header>
@@ -93,10 +91,10 @@ export function TeamSetup({ setup, room, game, start, move, localDevice = 'keybo
       <div class="team-line"/></>}
       {setup.players.map(p => <div key={p.id} ref={el => { if (el) nodes.current.set(p.id, el); else nodes.current.delete(p.id); }} class="team-player ka-panel" role="button" tabIndex={0} onClick={() => { move?.(p.id); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); move?.(p.id); } }} data-team={p.team} data-seat={p.seat} data-focused={setup.markerFocus === p.id} data-held={setup.markerFocus === p.id && setup.markerHeld}
         style={{ "--marker-colour": `var(--ka-seat-${String(p.seat)})`, gridColumn: (p.team ?? 0) % 2 + 1, gridRow: setup.players.filter(other => other.team === p.team && other.seat <= p.seat).length + (count > 2 && (p.team ?? 0) > 1 ? lowerHeader : 1) }}>
-        <span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span><TeamName name={p.name}/>{p.seat === room.leader && <span class="team-leader"><Icon kind="leader"/> Leader</span>}
+        <span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span><TeamName name={p.name}/>
       </div>)}
     </section>
-    <footer><p class={keyboard ? 'team-keyboard-hints' : undefined} role="status">{setup.error ?? (keyboard ? 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back' : `Stick: move · ${leader}: D-pad selects player · ○ pick / drop / Start · × back`)}</p><button data-focused={!setup.markerFocus} class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
+    <footer><p class={keyboard ? 'team-keyboard-hints' : undefined} role="status">{setup.error ?? (keyboard ? 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back' : `Stick: move · D-pad selects player · ○ pick / drop / Start · × back`)}</p><button data-focused={!setup.markerFocus} class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
   </main>;
 }
 /** Text and the stronger border share the same motion timing. */

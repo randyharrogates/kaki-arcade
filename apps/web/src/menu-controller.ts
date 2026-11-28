@@ -27,7 +27,7 @@ export function menuScreen(view: PhoneView): boolean {
   if (view.renaming) return false;
   if (view.phase === 'paused' || view.phase === 'results') return true;
   if (view.teamSetup?.screen === 'teams') return true;
-  if (view.phase === 'playing' && view.leader && scoreboardRemote(view)) return true;
+  if (view.phase === 'playing' && scoreboardRemote(view)) return true;
   if (view.settings) return true;
   return view.phase === 'lobby';
 }
@@ -58,7 +58,7 @@ export function menuAllowed(key: string, leader: boolean, waiting: boolean, lead
 /** The route's real dispatch seam: authorise before any focused handler sees a key. */
 export function dispatchMenuKey(key: string, leader: boolean, paused: boolean, waiting: boolean,
   active: { getAttribute(name: string): string | null } | null, dispatch: () => void): boolean {
-  if (!paused && !leader || !menuAllowed(key, leader, waiting, active?.getAttribute('data-leader-only') === 'true', active?.getAttribute('data-resume') === 'true')) return false;
+  if (paused && !menuAllowed(key, leader, waiting, active?.getAttribute('data-leader-only') === 'true', active?.getAttribute('data-resume') === 'true')) return false;
   dispatch();
   return true;
 }
@@ -80,8 +80,6 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
   }
   const complete = (layout: Layout) => phoneLayout({ ...layout, portraitRemote: view.phase === 'lobby' || view.phase === 'paused' }, { leader: view.leader });
   if (view.phase === 'lobby' && view.picker?.screen === 'starting') return complete({ revision: 0, controls: [] });
-  if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return complete({ revision: 0, controls: [] });
-  if (!view.leader && view.teamSetup?.screen === 'teams') return complete({ revision: 0, controls: [{ kind: 'stick', id: 'console-menu-stick' }] });
   if (view.phase === 'lobby' && view.picker?.screen === 'lobby' && !view.settings && !view.teamSetup) return complete({ revision: 0, controls: [{ kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' }] });
   return complete(menuLayout);
 }
@@ -95,10 +93,9 @@ export function selectionStatus(view: PhoneView): string | null {
   if (setup?.screen === 'teams') {
     // PLAT-025: the TV keeps the full explanation; the phone names the refusal first.
     if (setup.notice) return phoneTeamNotice(setup.notice);
-    return `${view.leader ? 'You’re the leader · ' : ''}${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move`;
+    return `${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move`;
   }
   if (setup?.screen !== 'choice') return null;
-  if (!view.leader) return `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses`;
   const fields = setup.settings?.fields ?? [];
   const row = setup.focus?.row ?? 0;
   const field = fields[row];

@@ -10,6 +10,7 @@ import type { TabaoState } from './rules/state';
 export interface LevelSelection {
   readonly index: number;
   readonly direction: number;
+  readonly heldDirections?: Readonly<Record<string, number>>;
   readonly leader: string | null;
   readonly seed: number;
   readonly firstInRoom: boolean;
@@ -24,14 +25,26 @@ function selectionStep(state: TabaoState, inputs: StepInputs): TabaoState {
   const selection = state.selection;
   if (!selection || state.phase !== 'level-select') return state;
   state = { ...state, pickSteps: (state.pickSteps ?? 0) + 1 };
-  const leader = inputs.leader;
-  const frame = leader && !inputs.disconnected.includes(leader) && state.players.some(p => p.id === leader) ? inputs.frames.get(leader) : undefined;
-  const x = frame?.axes[0] ?? 0, y = frame?.axes[1] ?? 0;
-  const direction = Math.max(Math.abs(x), Math.abs(y)) < 0.5 ? 0 : Math.abs(x) > Math.abs(y) ? Math.sign(x) : 4 * Math.sign(y);
-  const index = direction && (direction !== selection.direction || leader !== selection.leader) ? moveHighlight(selection.index, x, y, selectionLevels(state.versus).length) : selection.index;
-  const next = { ...selection, index, direction, leader };
-  if (frame && wasPressed(frame, BUTTON.FACE_BOTTOM)) return { ...state, selection: next, phase: 'level-back' };
-  if (frame && wasPressed(frame, BUTTON.FACE_RIGHT)) {
+  const heldDirections: Record<string, number> = {};
+  let index = selection.index;
+  let command: 'choose' | 'back' | undefined;
+  // Process simultaneous inputs in seat order. A held stick contributes one move until it changes direction.
+  for (const player of [...state.players].sort((a, b) => a.seat - b.seat)) {
+    if (player.bot || player.spectating || inputs.disconnected.includes(player.id)) continue;
+    const frame = inputs.frames.get(player.id);
+    if (!frame) continue;
+    const x = frame.axes[0] ?? 0, y = frame.axes[1] ?? 0;
+    const direction = Math.max(Math.abs(x), Math.abs(y)) < 0.5 ? 0 : Math.abs(x) > Math.abs(y) ? Math.sign(x) : 4 * Math.sign(y);
+    if (direction) heldDirections[player.id] = direction;
+    const previous = selection.heldDirections?.[player.id] ?? (selection.leader === player.id ? selection.direction : 0);
+    if (direction !== previous) index = moveHighlight(index, x, y, selectionLevels(state.versus).length);
+    if (wasPressed(frame, BUTTON.FACE_BOTTOM)) command = 'back';
+    else if (wasPressed(frame, BUTTON.FACE_RIGHT)) command = 'choose';
+    if (command) break;
+  }
+  const next = { ...selection, index, direction: 0, leader: null, heldDirections };
+  if (command === 'back') return { ...state, selection: next, phase: 'level-back' };
+  if (command === 'choose') {
     const level = selectionLevels(state.versus)[index];
     if (!level) return state;
     // Keep the established T-11 initialisation path (including tutorial and cook picker).
@@ -40,17 +53,15 @@ function selectionStep(state: TabaoState, inputs: StepInputs): TabaoState {
     });
     return { ...round, selection: next, pickSteps: state.pickSteps ?? 1, pickRevision: (state.pickRevision ?? 0) + 1 };
   }
-  return selection.index === index && selection.direction === direction && selection.leader === leader ? state : { ...state, selection: next };
+  return { ...state, selection: next };
 }
 export function selectionLayout(state: TabaoState): ControllerLayout {
-  const leader = state.players.find(p => p.id === state.selection?.leader);
   return standardController({ revision: state.pickRevision ?? 0, controls: [
-    { kind: 'stick', id: 'move-level', audience: 'leader' },
-    { kind: 'button', id: 'choose-level', button: 'face-right', label: 'Choose', audience: 'leader' },
-    { kind: 'button', id: 'back-level', button: 'face-bottom', label: 'Back', audience: 'leader' },
-    { kind: 'text', id: 'header-heading', text: 'You choose the level', audience: 'leader' },
-    { kind: 'text', id: 'choose-title', tone: 'title', text: `Watch the TV.\n${String((state.selection?.index ?? 0) + 1)}. ${selectionLevels(state.versus)[state.selection?.index ?? 0]?.name ?? ''}`, audience: 'leader' },
-    { kind: 'text', id: 'choose-wait', text: `${leader?.name ?? 'The leader'} is choosing the level`, audience: 'not-leader' },
+    { kind: 'stick', id: 'move-level' },
+    { kind: 'button', id: 'choose-level', button: 'face-right', label: 'Choose' },
+    { kind: 'button', id: 'back-level', button: 'face-bottom', label: 'Back' },
+    { kind: 'text', id: 'header-heading', text: 'Choose a level' },
+    { kind: 'text', id: 'choose-title', tone: 'title', text: `Watch the TV.\n${String((state.selection?.index ?? 0) + 1)}. ${selectionLevels(state.versus)[state.selection?.index ?? 0]?.name ?? ''}` },
   ] });
 }
 /** Host registry opts in; explicit dev rounds keep their existing initialisation. */

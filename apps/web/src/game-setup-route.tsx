@@ -7,14 +7,13 @@ import { TeamsToggle } from './team-setup-route';
 import { duration, easing, exitDuration, reducedMotion } from '@kaki/ui';
 import { Icon } from './icons';
 import './game-setup.css';
-export function GameSetup({ setup, leader, leaderName, change, toggle, start, back }: {
+export function GameSetup({ setup, change, toggle, start, back }: {
   setup: TeamSetupView; leader: boolean; leaderName: string;
   change: (id: string, value: unknown) => void; toggle: () => void; start: () => void; back: () => void;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [group, setGroup] = useState('');
   const refusal = setupRefusal(setup);
-  if (!leader) return <section class="phone-picker setup-watcher"><div class="phone-status picker-status"><h2>{leaderName} is setting up</h2><p>Watch the TV.</p></div></section>;
   const fields = setup.settings?.fields ?? [];
   const active = fields.find(f => f.id === expanded);
   const problem = setup.settings?.problem;

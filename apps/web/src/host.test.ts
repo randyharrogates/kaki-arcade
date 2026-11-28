@@ -13,6 +13,7 @@ import type { HostMessage } from '@kaki/protocol';
 import type { HostCredentials } from '@kaki/platform';
 import { PROTOCOL_VERSION as v } from '@kaki/protocol';
 import { createHost } from './host';
+import { localPlayer } from './local-player';
 import type { DialCallbacks, HostDependencies } from './host';
 import { lobbyView } from './view-model';
 import type { LobbyView, LobbyInput } from './view-model';
@@ -267,16 +268,16 @@ it('C-16 start rejection uses picker failure, results and picker retain the room
   host.sessionEvent({ type: 'picker' }); expect(host.picker.screen).toBe('picker'); expect(host.room.players).toEqual(players); expect(host.room.phase).toBe('lobby'); host.stop();
 });
 
-it('PLAT-022 only a current seated leader can return from results at the current picker revision', async () => {
+it('PLAT-022 any current seated player can return from results at the current picker revision', async () => {
   const f = fixture(); const stop = vi.fn(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop };
   const host = f.make(); await host.start();
   for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
   for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
   await Promise.resolve(); const players = host.room.players;
   host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
-  host.leaderInput('b', 'open'); host.leaderInput('stranger', 'open'); host.leaderInput('a', 'open', host.picker.revision - 1);
+  host.leaderInput('stranger', 'open'); host.leaderInput('a', 'open', host.picker.revision - 1);
   expect(host.room.phase).toBe('results');
-  host.leaderInput('a', 'open'); expect(host.room.phase).toBe('lobby'); expect(host.picker.screen).toBe('picker');
+  host.leaderInput('b', 'open'); expect(host.room.phase).toBe('lobby'); expect(host.picker.screen).toBe('picker');
   expect(host.room.players).toEqual(players); expect(stop).toHaveBeenCalled(); host.stop();
 });
 it('retiring a pending start clears starting and ignores its late completion', async () => {
@@ -515,7 +516,7 @@ it('PLAT-030 authenticates menu keys, forwards actor authority and rejects gamep
   press('b'); expect(menu).not.toHaveBeenCalled(); host.stop();
 });
 
-it.each([0, 1, 2])('PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results for game %i', async index => {
+it.each([0, 1, 2])('PLAT-006 / PLAT-020 real phone dispatch shares controls on picker, start, settings and results for game %i', async index => {
   const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
   const start = vi.fn().mockResolvedValue(undefined);
   f.deps.session = { start };
@@ -525,7 +526,7 @@ it.each([0, 1, 2])('PLAT-006 / PLAT-020 real phone dispatch preserves leader aut
     for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) {
       menu.mockClear();
       f.callbacks.control('b', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
-      expect(menu).not.toHaveBeenCalled();
+      expect(menu).toHaveBeenCalledExactlyOnceWith(key, false); menu.mockClear();
       f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
       expect(menu).toHaveBeenCalledExactlyOnceWith(key, true);
     }
@@ -539,9 +540,8 @@ it.each([0, 1, 2])('PLAT-006 / PLAT-020 real phone dispatch preserves leader aut
   const hasSetup = host.teamSetup !== null;
   if (hasSetup) {
     expect(host.teamSetup).toMatchObject({ screen: 'choice', enabled: false, focus: { row: 0, option: null } });
-    const before = host.teamSetup;
-    for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) press('b', key);
-    expect(host.teamSetup).toEqual(before);
+    press('b', 'ArrowDown'); expect(host.teamSetup.focus).toEqual({ row: 1, option: null });
+    press('b', 'ArrowUp'); expect(host.teamSetup.focus).toEqual({ row: 0, option: null });
     expect(start).not.toHaveBeenCalled();
     press('a', 'ArrowDown'); expect(host.teamSetup.focus).toEqual({ row: 1, option: null });
     press('a', 'ArrowUp'); expect(host.teamSetup.focus).toEqual({ row: 0, option: null });
@@ -553,8 +553,8 @@ it.each([0, 1, 2])('PLAT-006 / PLAT-020 real phone dispatch preserves leader aut
     expect(host.teamSetup.enabled).toBe(false);
     press('a', 'ArrowDown'); // Start follows the optional Teams row.
   } else check();
-  f.advance(200); press('b', 'Enter'); expect(start).not.toHaveBeenCalled();
-  if (hasSetup) press('a', 'Enter');
+  f.advance(200);
+  if (hasSetup) press('b', 'Enter');
   else {
     menu.mockClear(); press('a', 'Enter');
     expect(menu).toHaveBeenCalledExactlyOnceWith('Enter', true);
@@ -624,7 +624,21 @@ it('TR-063 selector Start and Back do not rotate; a prepared selected round rota
   host.stop();
 });
 
-it('RZ-032 D-355 routes scoreboard Circle only for the authenticated leader', async () => {
+it('PLAT-006 routes TV commands through a connected participant when the local seat watches', async () => {
+  const f = fixture(); const command = vi.fn();
+  f.deps.session = { start: vi.fn().mockResolvedValue(undefined), command };
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, {v,t:'hello',name:id}); }
+  host.joinLocal(localPlayer());
+  for (const action of ['open','next','next','select','start'] as const) { f.advance(200); host.leaderInput('a',action); }
+  await Promise.resolve();
+  f.callbacks.dropped('a');
+  host.keyboard('pause');
+  expect(command).toHaveBeenCalledWith('pause','seat-2');
+  host.stop();
+});
+
+it('RZ-032 D-355 routes scoreboard Circle for authenticated seats', async () => {
   const control = vi.fn(), command = vi.fn();
   const f = fixture(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), control, command };
   const host = f.make(); await host.start();
@@ -633,7 +647,8 @@ it('RZ-032 D-355 routes scoreboard Circle only for the authenticated leader', as
   await Promise.resolve();
   control.mockClear();
   const press = (id: string, key: string) => { f.callbacks.control(id, { v, t: 'action', rev: 7, viewRev: 9, data: { control: 'console-menu', key } }); };
-  press('b', 'Enter'); press('unknown', 'Enter'); press('a', 'Escape');
+  press('b', 'Enter'); expect(control).toHaveBeenCalledExactlyOnceWith('b', expect.objectContaining({ data: { control: 'continue', value: 'next' } })); control.mockClear();
+  press('unknown', 'Enter'); press('a', 'Escape');
   expect(control).not.toHaveBeenCalled();
   press('a', 'Enter'); expect(control).toHaveBeenCalledWith('a', expect.objectContaining({ rev: 7, viewRev: 9, data: { control: 'continue', value: 'next' } }));
   for (const id of ['a', 'b']) f.callbacks.control(id, {v, t:'action', rev:7, viewRev:9, data:{control:'console-pause'}});
@@ -690,7 +705,7 @@ it('PLAT-024 reports seated phone presses before menu routing, including non-lea
 });
 
 
-it.each(['started', 'not-leader', 'invalid-teams', 'throwing', 'production'] as const)('PLAT-025 PLAT-006 passive team Start receipt: %s', async scenario => {
+it.each(['started', 'second-seat', 'invalid-teams', 'throwing', 'production'] as const)('PLAT-025 PLAT-006 passive team Start receipt: %s', async scenario => {
   const f = fixture(); const start = vi.fn().mockResolvedValue(undefined);
   f.deps.session = { start };
   const receipt = vi.fn((value: Parameters<NonNullable<typeof globalThis.__kakiTeamStartReceipt>>[0]) => {
@@ -709,16 +724,16 @@ it.each(['started', 'not-leader', 'invalid-teams', 'throwing', 'production'] as 
     const setup = host.teamSetup;
     if (setup?.screen !== 'teams') throw new Error('Missing team assignment');
     if (scenario === 'invalid-teams') setup.players.splice(0, setup.players.length, ...setup.players.map(player => ({ ...player, team: 0 as const })));
-    const actor = scenario === 'not-leader' ? 'b' : 'a';
+    const actor = scenario === 'second-seat' ? 'b' : 'a';
     f.callbacks.control(actor, { v, t: 'action', rev: 0, viewRev: setup.revision, data: { control: 'teams-start' } });
-    const accepted = !['not-leader', 'invalid-teams'].includes(scenario);
+    const accepted = scenario !== 'invalid-teams';
     expect(start).toHaveBeenCalledTimes(accepted ? 1 : 0);
     if (scenario === 'production') expect(receipt).not.toHaveBeenCalled();
     else {
       expect(receipt).toHaveBeenCalledTimes(1);
       expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ seq: 1,
         actorSeat: actor === 'a' ? 1 : 2, leaderSeat: 1, accepted,
-        reason: scenario === 'throwing' ? 'started' : scenario, teamCount: 2 }));
+        reason: accepted ? 'started' : 'invalid-teams', teamCount: 2 }));
     }
     if (!accepted) expect(setup.players).toHaveLength(2);
   } finally { host.stop(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); }

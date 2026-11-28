@@ -51,17 +51,19 @@ it.each(LEVELS)('TR-054 Circle starts $id using the selected level; Cross reques
   const back = step(selected, 0, 0, BUTTON.FACE_BOTTOM);
   expect(levelBackRequested(game.publicView(back))).toBe(true); expect(game.isOver(back)).toBe(false);
 });
-it('TR-054 only the current leader controls selection, including a leadership change', () => {
-  expect(step(init(), 1, 0, BUTTON.FACE_RIGHT, other).phase).toBe('level-select');
-  expect(step(init(), 1, 0, BUTTON.FACE_BOTTOM, other).phase).toBe('level-select');
-  expect(step(init(), 1, 0, undefined, other).selection?.index).toBe(0);
-  const changed = step(init(), 0, 0, undefined, other, other);
-  expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, leader, other).phase).toBe('level-select');
-  expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, other, other).phase).toBe('pick');
-  const layout = game.controllerLayout(changed, leader);
-  expect(layout.controls.filter(c => c.kind === 'button' && !c.disabled || c.kind === 'stick' && !c.id.startsWith('unused-')).every(c => c.audience === 'leader')).toBe(true);
-  expect(layout.controls.find(c => c.id === 'choose-wait')).toMatchObject({ audience: 'not-leader', text: `${players[1]?.name ?? ''} is choosing the level` });
-  expect(game.privateView(changed, other)).toBeNull();
+it('TR-054 either connected player can navigate and confirm, including concurrent deflections', () => {
+  expect(step(init(), 1, 0, BUTTON.FACE_RIGHT, other).phase).toBe('pick');
+  expect(step(init(), 1, 0, BUTTON.FACE_BOTTOM, other).phase).toBe('level-back');
+  expect(step(init(), 1, 0, undefined, other).selection?.index).toBe(1);
+  const frames = new Map([other, leader].map(actor => [actor, { held:0,pressed:0,released:0,axes:[1,0,0,0],age:0,seq:0 }] as const));
+  const both = game.step(init(), createTick({ frames }), STEP_MS);
+  expect(both.selection?.index).toBe(2);
+  expect(game.step(both, createTick({frames}), STEP_MS).selection?.index).toBe(2);
+  expect(game.step(init(), createTick({frames, disconnected:[other]}), STEP_MS).selection?.index).toBe(1);
+  expect(step(init(), 0, 0, BUTTON.FACE_RIGHT, 'stranger').phase).toBe('level-select');
+  const layout = game.controllerLayout(both, other);
+  expect(layout.controls.filter(c => c.kind === 'button' || c.kind === 'stick').every(c => !c.audience || c.audience === 'everyone')).toBe(true);
+  expect(game.privateView(both, other)).toBeNull();
   expect(checkPhoneFit(layout, null)).toEqual([]);
 });
 it('TR-054 DATA-002 saves completed best stars, never lowers them, and retains progress across tutorial reset', () => {
@@ -100,7 +102,7 @@ it('TR-054 leader placement fits all eight levels in both orientations without s
   if (!state.selection) throw Error('Missing selection');
   for (const [width,height] of [[844,390],[844,369],[750,369],[667,354]] as const) for (const [index,level] of LEVELS.entries()) {
     const layout = game.controllerLayout({...state,selection:{...state.selection,index}},leader);
-    expect(layout.controls.find(c => c.id === 'header-heading')).toMatchObject({text:'You choose the level'});
+    expect(layout.controls.find(c => c.id === 'header-heading')).toMatchObject({text:'Choose a level'});
     expect(layout.controls.find(c => c.id === 'choose-title')).toMatchObject({tone:'title',text:`Watch the TV.\n${String(index+1)}. ${level.name}`});
     const placed = placeController(layout,null,{width,height:height-68},true,{}, {width:Math.max(844,width),height});
     for (const part of placed.parts) if (part.control.kind === 'button') expect(part.width).toBe(110);

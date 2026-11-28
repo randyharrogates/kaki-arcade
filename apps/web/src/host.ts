@@ -28,7 +28,7 @@ import type { HostCredentials, HostSnapshotInput, ReconnectClock, ReconnectHostP
 import type { LinkSnapshot } from '@kaki/netcode';
 import type { PairingState, LobbyInput } from './view-model';
 
-type TeamStartReason = 'started' | 'not-leader' | 'too-few-players' | 'settings-blocked' | 'player-count' | 'invalid-teams';
+type TeamStartReason = 'started' | 'too-few-players' | 'settings-blocked' | 'player-count' | 'invalid-teams';
 // Installed only by development UAT observers.
 declare global {
   var __kakiTeamStartReceipt: ((receipt: { at: number; seq: number; actorSeat: number; leaderSeat: number | null; accepted: boolean; reason: TeamStartReason; teamCount: number; players: TeamSetupView['players'] }) => void) | undefined;
@@ -177,15 +177,23 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!teamSetup) return;
     teamSetup = { ...teamSetup, revision: ++teamRevision }; sendTeams(); publish();
   }
+  let menuConnection: string | null = null;
+  let markerOwner: number | null = null;
+  function menuActor() {
+    const room = roomAdapter?.room;
+    if (!room) return undefined;
+    const seats = room.phase === 'playing' || room.phase === 'paused' ? playingRoom(room).players : room.players;
+    const connected = seats.filter(player => player.disconnectedAt === null);
+    return connected.find(player => player.connectionId === menuConnection) ?? connected.find(isLocalSeat) ?? connected[0];
+  }
   function teamInput(id: string, message: PhoneMessage): void {
     if (deps.menuCovered?.()) return;
     if (!roomAdapter || !teamSetup || message.t !== 'action' || message.viewRev !== teamSetup.revision) return;
     const actor = roomAdapter.room.players.find(p => p.connectionId === id && p.disconnectedAt === null);
     const data = message.data;
     if (!actor || !data || typeof data !== 'object' || Array.isArray(data)) return;
-    const leader = actor.seat === roomAdapter.room.leader;
     teamNotices.delete(actor.seat);
-    if (data.control === 'setting' && leader && teamSetup.screen === 'choice' && !setupLoading && setupProblem === null) {
+    if (data.control === 'setting' && teamSetup.screen === 'choice' && !setupLoading && setupProblem === null) {
       const setup = preparedSetups.get(picker.focus);
       if (!setup || typeof data.id !== 'string') return;
       const result = settingChange(setup.schema, chosenSettings.get(picker.focus) ?? {}, data.id, data.value);
@@ -200,18 +208,19 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       } else chosenSettings.set(picker.focus, result.settings);
       updateSettingsView(); reviseTeams(); return;
     }
-    if (data.control === 'teams-focus' && leader && teamSetup.screen === 'teams' && typeof data.value === 'string' && teamSetup.players.some(p => p.id === data.value)) {
+    if (data.control === 'teams-focus' && teamSetup.screen === 'teams' && typeof data.value === 'string' && teamSetup.players.some(p => p.id === data.value)) {
+      markerOwner = actor.seat;
       teamSetup = { ...teamSetup, markerFocus: data.value, markerHeld: teamSetup.markerFocus === data.value ? !teamSetup.markerHeld : true, direct: false, holdRevision: teamRevision + 1 }; reviseTeams(); return;
     }
     if (data.control === 'teams-dismiss') { teamSetup = { ...teamSetup, error: null }; reviseTeams(); return; }
-    if (data.control === 'teams-toggle' && leader && teamSetup.screen === 'choice') {
+    if (data.control === 'teams-toggle' && teamSetup.screen === 'choice') {
       if (teamSetup.teamsLocked) return;
       if (!teamSetup.enabled && (!teamSetup.teamsOffered || teamSetup.teamsReason)) return;
       teamSetup = { ...teamSetup, enabled: !teamSetup.enabled };
       if (savedTeams) savedTeams = { ...savedTeams, enabled: teamSetup.enabled };
       openSetup(teamSetup.enabled);
     } else if (teamSetup.screen === 'teams') {
-      if (data.control === 'teams-back' && leader) {
+      if (data.control === 'teams-back') {
         savedTeams = null; teamNotices.clear();
         teamSetup = null; teamRevision++; picker = { ...picker, screen: 'picker', revision: picker.revision + 1 }; sendTeams(); sendPicker(); publish();
       } else if (data.control === 'teams-start') {
@@ -224,7 +233,6 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
             } catch { /* Observation must never affect Start. */ }
           }
         };
-        if (!leader) { receipt('not-leader'); return; }
         if (teamSetup.players.length < 2) { receipt('too-few-players'); return; }
         if (settingsBlocked()) { receipt('settings-blocked'); return; }
         const game = gameMetas.find(g => g.id === picker.focus);
@@ -246,7 +254,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         picker = { ...picker, screen: 'start' }; acceptedAt = -Infinity;
         input(id, { v: 1, t: 'picker-input', revision: picker.revision, input: 'start' });
         confirmingTeams = false;
-      } else if (data.control === 'teams-switch' || (data.control === 'teams-move' && leader)) {
+      } else if (data.control === 'teams-switch' || data.control === 'teams-move') {
         const target = data.control === 'teams-switch' ? `seat-${String(actor.seat)}` : typeof data.value === 'string' ? data.value : '';
         const p = teamSetup.players.find(p => p.id === target);
         const game = gameMetas.find(g => g.id === picker.focus);
@@ -278,45 +286,44 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!actor) return;
     if (data.control === 'console-menu') {
       const phase = roomAdapter.room.phase;
-      if (phase === 'playing' && actor.seat === roomAdapter.room.leader && data.key === 'Enter' && typeof message.viewRev === 'number') {
+      if (typeof data.pickerRevision === 'number' && data.pickerRevision !== picker.revision) return;
+      if (phase === 'playing' && data.key === 'Enter' && typeof message.viewRev === 'number') {
         const control = sessionRegistrations[picker.focus]?.menuContinue;
         if (control) deps.session?.control?.(id, { ...message, data: { control, value: 'next' } });
         return;
       }
       if (phase === 'lobby' && teamSetup?.screen === 'teams' && typeof data.key === 'string') {
-        const leader = actor.seat === roomAdapter.room.leader;
-        const key = data.key;
-        const strict = leader && (key === 'Enter' || key === 'Escape');
-        const heldArrow = leader && teamSetup.markerHeld && key.startsWith('Arrow');
+            const key = data.key;
+        const strict = key === 'Enter' || key === 'Escape';
+        const ownsMarker = teamSetup.markerHeld && markerOwner === actor.seat;
+        const heldArrow = ownsMarker && key.startsWith('Arrow');
         const accepted = strict ? message.viewRev === teamSetup.revision
           : data.epoch === teamSetup.epoch && (!heldArrow || typeof message.viewRev === 'number' && message.viewRev >= (teamSetup.holdRevision ?? Infinity));
         if (!accepted) {
-          if (leader) {
-            const notice = { notice: 'Press again', refused: true };
-            teamNotices.set(actor.seat, notice); sendTeams();
-            deps.clock.schedule(() => {
-              if (!stopped && teamSetup?.screen === 'teams' && teamNotices.get(actor.seat) === notice) { teamNotices.delete(actor.seat); sendTeams(); }
-            }, REFUSAL_HOLD_MS);
-          }
+          const notice = { notice: 'Press again', refused: true };
+          teamNotices.set(actor.seat, notice); sendTeams();
+          deps.clock.schedule(() => {
+            if (!stopped && teamSetup?.screen === 'teams' && teamNotices.get(actor.seat) === notice) { teamNotices.delete(actor.seat); sendTeams(); }
+          }, REFUSAL_HOLD_MS);
           return;
         }
-        if (leader && data.navigation === true && !teamSetup.markerHeld && key.startsWith('Arrow')) {
+        if (data.navigation === true && !teamSetup.markerHeld && key.startsWith('Arrow')) {
           teamNotices.delete(actor.seat);
           teamSetup = { ...teamSetup, markerFocus: markerFocusDestination(teamSetup.players, teamSetup.markerFocus ?? null, key), direct: false }; reviseTeams(); return;
         }
-        if (key === 'Escape' && leader) {
+        if (key === 'Escape') {
           teamNotices.delete(actor.seat);
           if (teamSetup.markerHeld) { teamSetup = { ...teamSetup, markerHeld: false }; reviseTeams(); }
           else teamInput(id, { ...message, data: { control: 'teams-back' } });
           return;
         }
-        if (key === 'Enter' && leader) {
+        if (key === 'Enter') {
           teamNotices.delete(actor.seat);
-          if (teamSetup.markerFocus) { teamSetup = { ...teamSetup, markerHeld: !teamSetup.markerHeld, holdRevision: teamRevision + 1 }; reviseTeams(); }
+          if (teamSetup.markerFocus) { markerOwner = actor.seat; teamSetup = { ...teamSetup, markerHeld: !teamSetup.markerHeld, holdRevision: teamRevision + 1 }; reviseTeams(); }
           else teamInput(id, { ...message, data: { control: 'teams-start' } });
           return;
         }
-        const target = leader && teamSetup.markerHeld ? teamSetup.markerFocus : `seat-${String(actor.seat)}`;
+        const target = ownsMarker ? teamSetup.markerFocus : `seat-${String(actor.seat)}`;
         const player = teamSetup.players.find(p => p.id === target);
         if (!player) return;
         const destination = markerDestination(player.team ?? 0, teamSetup.teamCount ?? 2, key);
@@ -330,7 +337,6 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         else if (player.seat !== actor.seat) teamNotices.set(player.seat, { notice: `${actor.name} moved you to ${TEAM_LABELS[destination as TeamId]}.`, refused: false });
         teamSetup = { ...teamSetup, players: [...result.players], error: reason, direct: data.direct === true }; reviseTeams(); return;
       }
-      if (phase !== 'paused' && actor.seat !== roomAdapter.room.leader) return;
       if (phase === 'lobby' && picker.screen === 'start' && teamSetup?.screen === 'choice' && typeof data.key === 'string') {
         if (message.viewRev !== teamSetup.revision) return;
         const previousFocus = teamSetup.focus ?? { row: 0, option: null };
@@ -343,11 +349,15 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         else reviseTeams();
         return;
       }
-      if ((phase === 'paused' || phase === 'results' || phase === 'lobby' && teamSetup?.screen !== 'teams' && (picker.screen === 'picker' || picker.screen === 'start') || phase === 'lobby' && teamSetup?.screen !== 'teams' && settingsOpen) && typeof data.key === 'string' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(data.key)) deps.menuInput?.(data.key, actor.seat === roomAdapter.room.leader);
+      if ((phase === 'paused' || phase === 'results' || phase === 'lobby' && teamSetup?.screen !== 'teams' && (picker.screen === 'picker' || picker.screen === 'start') || phase === 'lobby' && teamSetup?.screen !== 'teams' && settingsOpen) && typeof data.key === 'string' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(data.key)) {
+        const previous = menuConnection; menuConnection = id;
+        try { deps.menuInput?.(data.key, actor.seat === roomAdapter.room.leader); }
+        finally { menuConnection = previous; }
+      }
       return;
     }
     if (typeof data.control === 'string' && data.control.startsWith('console-settings-')) {
-      if (roomAdapter.room.phase !== 'lobby' || picker.screen !== 'lobby' || actor.seat !== roomAdapter.room.leader) return;
+      if (roomAdapter.room.phase !== 'lobby' || picker.screen !== 'lobby') return;
       const action = data.control.slice('console-settings-'.length);
       if (action === 'open' && ['creating', 'restoring', 'closed-room'].includes(pairing)) return;
       if (action === 'open' || action === 'close' || action === 'next' || action === 'previous' || action === 'raise' || action === 'lower') deps.consoleSettings?.(action);
@@ -370,7 +380,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   }
   let loadAttempt = 0;
   let acceptedAt = -Infinity;
-  let acceptedLeader: number | null = null;
+  let acceptedConnection: string | null = null;
   let queued: { id: string; revision: number; moves: number; beforeAction: number; action?: PickerInput } | undefined;
   let flushing = false;
   let trailing: unknown;
@@ -380,14 +390,15 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     const room = roomAdapter.room;
     // Validate now to prevent an unauthorised/stale packet replacing a deliberate press.
     if (message.revision !== picker.revision || !room.players.some(player =>
-      player.connectionId === id && player.seat === room.leader && player.disconnectedAt === null)) return;
+      player.connectionId === id && player.disconnectedAt === null)) return;
     if (room.phase === 'results') {
       if (message.input === 'open') returnToPicker();
       else if (message.input === 'select') continueResults();
       else if (message.input === 'start' && picker.screen !== 'starting') playAgain();
       return;
     }
-    if (!flushing && acceptedLeader === roomAdapter.room.leader && deps.clock.now() - acceptedAt < duration.fast) {
+    if (!flushing && queued?.revision === message.revision && queued.id !== id) return;
+    if (!flushing && acceptedConnection === id && deps.clock.now() - acceptedAt < duration.fast) {
       queued ??= { id, revision: message.revision, moves: 0, beforeAction: 0 };
       if (message.input === 'next' || message.input === 'previous') {
         queued.moves = (queued.moves + (message.input === 'next' ? 1 : -1)) % gameMetas.length;
@@ -433,7 +444,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     } else if (teamSetup && picker.screen !== 'start') { setupGeneration++; teamNotices.clear(); teamSetup = null; teamRevision++; sendTeams(); }
     // Draining queued presses must not start another throttle window.
     if (!flushing) acceptedAt = deps.clock.now();
-    acceptedLeader = roomAdapter.room.leader;
+    acceptedConnection = id;
     if (!flushing) { sendPicker(); publish(); }
     if (before.screen === 'picker' && picker.screen === 'start') void deps.session?.prefetch?.(picker.focus).catch(() => undefined);
     if (picker.screen === 'starting') {
@@ -465,7 +476,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     setupGeneration++; setupLoading = false; setupProblem = null; teamSetup = null;
     deps.clock.cancel(trailing); trailing = undefined; queued = undefined;
     if (picker.screen === 'starting') picker = pickerFailed(picker, gameMetas);
-    loadAttempt++; acceptedAt = -Infinity; acceptedLeader = null;
+    loadAttempt++; acceptedAt = -Infinity; acceptedConnection = null;
     deps.clock.cancel(refusalTimer);
     deps.clock.cancel(claimTimer); rejoinNotice = null;
     checkpoints?.stop(); checkpoints = undefined;
@@ -585,7 +596,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
           if (teamSetup?.screen === 'teams') {
             teamNotices.clear();
             const players = reconcileTeams(teamSetup.players, roomPlayers(playingRoom(room)), room.leader, gameMetas.find(g => g.id === picker.focus));
-            const resetFocus = room.leader !== previousRoom.leader || !!teamSetup.markerFocus && !players.some(p => p.id === teamSetup?.markerFocus);
+            const resetFocus = teamSetup.markerHeld === true && !room.players.some(player => player.seat === markerOwner && player.disconnectedAt === null) || !!teamSetup.markerFocus && !players.some(p => p.id === teamSetup?.markerFocus);
             teamSetup = { ...teamSetup, players, ...(resetFocus ? { markerFocus: null, markerHeld: false } : {}), error: null, teamCount: defaultTeamCount(playingRoom(room).players.length, gameMetas.find(g => g.id === picker.focus)), revision: ++teamRevision };
           }
           if (teamSetup?.screen === 'choice') {
@@ -632,8 +643,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     restoreTeamChoice();
 
     acceptedAt = -Infinity;
-    const leader = roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader);
-    if (leader) input(leader.connectionId, { v: 1, t: 'picker-input', input: 'start', revision: picker.revision });
+    const actor = menuActor();
+    if (actor) input(actor.connectionId, { v: 1, t: 'picker-input', input: 'start', revision: picker.revision });
   }
   function discardTeams(): void {
     savedTeams = null; teamNotices.clear(); teamSetup = null;
@@ -664,20 +675,20 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       roomAdapter?.receive(LOCAL_CONNECTION, { v: 1, t: 'leave' });
       deps.session?.dropped?.(LOCAL_CONNECTION);
     },
-    // Setup only: these are exactly the actions the authenticated leader can perform.
+    // TV clicks and keyboard events use the originating remote when dispatched by a phone.
     keyboard(action: PickerInput | 'teams-toggle' | 'teams-back' | 'teams-start' | 'teams-move' | 'teams-focus' | 'pause' | 'resume' | 'quit' | 'setup', value?: string): void {
-      if (!roomAdapter || (pairing !== 'ready' && pairing !== 'closed-room')) return;
-      const leader = roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader && p.disconnectedAt === null);
-      if (!leader) return;
-      if (action.startsWith('teams-')) teamInput(leader.connectionId, { v: 1, t: 'action', rev: 0, viewRev: teamSetup?.revision ?? 0, data: { control: action, ...(value ? { value } : {}) } });
-      else if (action === 'pause' || action === 'resume' || action === 'quit' || action === 'setup') deps.session?.command?.(action, `seat-${String(leader.seat)}`);
-      else if (action === 'open' || action === 'previous' || action === 'next' || action === 'select' || action === 'start' || action === 'back') input(leader.connectionId, { v: 1, t: 'picker-input', revision: picker.revision, input: action });
+      if (deps.menuCovered?.() || !roomAdapter || (pairing !== 'ready' && pairing !== 'closed-room')) return;
+      const actor = menuActor();
+      if (!actor) return;
+      if (action.startsWith('teams-')) teamInput(actor.connectionId, { v: 1, t: 'action', rev: 0, viewRev: teamSetup?.revision ?? 0, data: { control: action, ...(value ? { value } : {}) } });
+      else if (action === 'pause' || action === 'resume' || action === 'quit' || action === 'setup') deps.session?.command?.(action, `seat-${String(actor.seat)}`);
+      else if (action === 'open' || action === 'previous' || action === 'next' || action === 'select' || action === 'start' || action === 'back') input(actor.connectionId, { v: 1, t: 'picker-input', revision: picker.revision, input: action });
     },
     selectionKey(key: string): boolean {
       if (roomAdapter?.room.phase !== 'lobby' || !teamSetup) return false;
-      const leader = roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader && p.disconnectedAt === null);
-      if (!leader || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(key)) return false;
-      sessionInput(leader.connectionId, { v: 1, t: 'action', rev: 0, viewRev: teamSetup.revision, data: { control: 'console-menu', key, navigation: true, epoch: teamSetup.epoch ?? null } }); return true;
+      const actor = menuActor();
+      if (!actor || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(key)) return false;
+      sessionInput(actor.connectionId, { v: 1, t: 'action', rev: 0, viewRev: teamSetup.revision, data: { control: 'console-menu', key, navigation: true, epoch: teamSetup.epoch ?? null } }); return true;
     },
     teamInput(id: string, control: string, value?: string): void { teamInput(id, { v: 1, t: 'action', rev: 0, viewRev: teamSetup?.revision ?? 0, data: { control, ...(value === undefined ? {} : { value }) } }); },
     get teamSetup() { return teamSetup; },

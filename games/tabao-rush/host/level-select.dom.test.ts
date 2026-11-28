@@ -39,7 +39,7 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       await page.addScriptTag({ type: 'module', content: chunk.code });
       await page.waitForSelector('.tr-level-card');
       expect(await page.locator('.tr-level-card').count()).toBe(8);
-      await expect.poll(() => page.locator('header').innerText()).toContain('is choosing');
+      await expect.poll(() => page.locator('header').innerText()).toContain('Anyone can choose');
       expect(await page.locator('header').innerText()).not.toContain('on their phone');
       expect(await page.locator('.tr-level-card').evaluateAll(cards => cards.every(card => {
         const rect = card.getBoundingClientRect(); return rect.x >= 55 && rect.y >= 55 && rect.right <= 1865 && rect.bottom <= 1025 && card.scrollHeight <= card.clientHeight;
@@ -69,8 +69,8 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       await page.waitForFunction(() => Reflect.has(window, 'renderPhone'));
       await page.evaluate(isLeader => { (Reflect.get(window, 'renderPhone') as (value: boolean) => void)(isLeader); }, leader);
       expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
-      expect(await page.getByText(leader ? /Watch the TV\./ : 'Mei is choosing the level', { exact: true }).count()).toBe(1);
-      expect(await page.getByRole('button', { name: 'Choose', exact: true }).count()).toBe(leader ? 1 : 0);
+      expect(await page.getByText(/Watch the TV\./, { exact: true }).count()).toBe(1);
+      expect(await page.getByRole('button', { name: 'Choose', exact: true }).count()).toBe(1);
       await page.close();
     }
 

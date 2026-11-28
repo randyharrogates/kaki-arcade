@@ -52,7 +52,7 @@ it('RZ-012 RZ-016 RZ-032 scoreboard headers contain their hint at both TV sizes'
           await page.evaluate(() => document.fonts.ready);
           const header = page.locator('.rz-results:not([data-final]) .rz-header');
           expect(await header.count()).toBe(1);
-          expect(await header.textContent()).toContain('Leader continues · automatic after 20 s');
+          expect(await header.textContent()).toContain('Continue · automatic after 20 s');
           expect(await page.locator('.rz-rank').count()).toBe(8);
           expect(await page.locator('.rz-team-panel').count()).toBe(teams ? 2 : 0);
           expect(await header.evaluate(n => n.scrollHeight <= n.clientHeight + 1)).toBe(true);

@@ -43,7 +43,7 @@ it('PLAT-024 / CTRL-009 honours seats, leader validation, leave and reload', asy
   const local = localPlayer(); host.joinLocal(local); host.joinLocal(local);
   expect(host.room.players.map(p => p.seat)).toEqual([1, 2, 3]);
   expect(host.room.players[2]).toMatchObject({ connectionId: LOCAL_CONNECTION, name: 'Player 3', colour: 2 });
-  host.leaderInput(LOCAL_CONNECTION, 'open'); expect(host.picker.screen).toBe('lobby');
+  host.leaderInput(LOCAL_CONNECTION, 'open'); expect(host.picker.screen).toBe('picker');
   host.keyboard('open'); expect(host.picker.screen).toBe('picker');
   host.leaveLocal(); expect(host.room.players).toHaveLength(2);
   host.leaveLocal(); expect(host.room.players).toHaveLength(2);
@@ -450,8 +450,9 @@ it.each([false,true])('TR-054 selector Escape pauses when local seat=%s does not
   const command = vi.fn();
   const keyboard = hostKeyboard({state: () => ({phase:'playing',teams:false,localSeat,localLeader:false,selection:true}),controls: () => [],active: () => null,join() { /* Fixture. */ },leave() { /* Fixture. */ },command});
   keyboard.key({type:'keydown',key:'Enter',code:'Enter',preventDefault() { /* Fixture. */ }} as KeyboardEvent);
-  expect(keyboard.sample().has('KeyE')).toBe(false);
+  expect(keyboard.sample().has('KeyE')).toBe(localSeat);
   keyboard.key({type:'keydown',key:'Escape',code:'Escape',preventDefault() { /* Fixture. */ }} as KeyboardEvent);
-  expect(command).toHaveBeenCalledWith('pause');
-  expect(keyboard.sample().has('Space')).toBe(false);
+  if (localSeat) expect(command).not.toHaveBeenCalled();
+  else expect(command).toHaveBeenCalledWith('pause');
+  expect(keyboard.sample().has('Space')).toBe(localSeat);
 });
