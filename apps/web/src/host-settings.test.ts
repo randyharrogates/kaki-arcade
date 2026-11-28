@@ -38,7 +38,8 @@ it('PLAT-006/DATA-002 accepts only the connected current leader, with only displ
   }
   expect(host.room.players).toHaveLength(2);
   const send = (id: string, control = 'open') => callbacks?.control(id, { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${control}` } });
-  send('other'); send('unknown'); expect(command).not.toHaveBeenCalled();
+  send('unknown'); expect(command).not.toHaveBeenCalled();
+  send('other'); expect(command).toHaveBeenCalledExactlyOnceWith('open'); command.mockClear();
   send('leader'); expect(command).toHaveBeenLastCalledWith('open');
   sent.length = 0;
   host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 2, detail: 'Lower', music: 55, effects: 70 });
@@ -79,6 +80,6 @@ it('PLAT-006 ships the chosen Settings screen and leader phone remote without a 
   const phone = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   expect(host).toContain('<SettingsScreen');
   expect(host).toContain('dependencies.consoleSettings =');
-  expect(phone).toContain('view.connected && view.leader && picker?.screen === \'lobby\' && <div class="phone-actions phone-lobby-actions"');
+  expect(phone).toContain('view.connected && picker?.screen === \'lobby\' && <div class="phone-actions phone-lobby-actions"');
   expect(host + phone).not.toMatch(/settingsLayout|settings-options/);
 });

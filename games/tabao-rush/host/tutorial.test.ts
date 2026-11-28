@@ -46,7 +46,7 @@ it('keeps the Chop baseline and a 13 px descender band inside the stroke (TR-055
 
 it('TR-055 / D-459 names the header Skip',()=>{
   const source=readFileSync(new URL('./tutorial.ts',import.meta.url),'utf8');
-  expect(source).toContain('Leader: Skip at the top of your phone');
+  expect(source).toContain('Skip at the top of your phone');
 });
 
 import { nameText } from './text';

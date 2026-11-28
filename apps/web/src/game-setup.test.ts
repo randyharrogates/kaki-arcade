@@ -58,14 +58,14 @@ async function hostFixture(index = 0, peers = ['one', 'two']) {
   const edit = (id: string, value: unknown, who = 'one', revision = host.teamSetup?.revision) => { cb?.control(who, { v: 1, t: 'action', rev: 0, viewRev: revision, data: { control: 'setting', id, value } }); };
   return { host, clock, storage, session, cb, messages, input, finish, edit };
 }
-it('PLAT-006 fences loading, stale and non-leader edits and starts with chosen settings', async () => {
+it('PLAT-006 fences loading, stale and unseated edits and starts with chosen settings', async () => {
   const f = await hostFixture();
   expect(f.host.teamSetup?.settings).toMatchObject({ loading: true, fields: [] });
   f.input('start'); expect(f.session.start).not.toHaveBeenCalled();
   await f.finish();
   const rev = f.host.teamSetup?.revision;
-  f.edit('size', 5, 'two'); expect(f.host.teamSetup?.revision).toBe(rev);
-  f.edit('size', 5); f.edit('size', 3, 'one', rev);
+  f.edit('size', 5, 'stranger'); expect(f.host.teamSetup?.revision).toBe(rev);
+  f.edit('size', 5, 'two'); f.edit('size', 3, 'one', rev);
   expect(f.host.teamSetup?.settings?.fields[0]).toMatchObject({ options: [{ chosen: false }, { chosen: true }, { chosen: false }] });
   f.edit('size', 7); expect(JSON.stringify(f.messages.at(-1))).toContain('Choose a larger pool');
   f.input('start'); expect(f.session.start).toHaveBeenCalledWith(gameMetas[0]?.id, expect.anything(), expect.objectContaining({ size: 5 }), expect.objectContaining({ firstInRoom: true, assignTeam: expect.any(Function) as unknown }));
@@ -283,14 +283,14 @@ it('CTRL-002 existing game layout families retain fit at both phone sizes', asyn
   }
 });
 
-it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining multi focus', async () => {
+it('PLAT-020 D-359 TV settings refuse unknown phones and invalid Start, retaining multi focus', async () => {
   const f = await hostFixture(); await f.finish();
   const key = (key: string, who = 'one') => f.cb?.control(who, { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
   expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
   const revision = f.host.teamSetup?.revision;
-  key('ArrowDown', 'two'); key('ArrowRight', 'two'); key('Enter', 'two');
+  key('ArrowDown', 'stranger'); key('ArrowRight', 'stranger'); key('Enter', 'stranger');
   expect(f.host.teamSetup?.revision).toBe(revision);
-  key('ArrowRight'); expect(f.host.teamSetup?.settings?.fields[0]).toMatchObject({options:[{}, {chosen:true}, {}]});
+  key('ArrowRight', 'two'); expect(f.host.teamSetup?.settings?.fields[0]).toMatchObject({options:[{}, {chosen:true}, {}]});
   key('ArrowRight'); expect(JSON.stringify(f.messages.at(-1))).toContain('Choose a larger pool');
   // C-86: Mixed leads the first tab; move down to toggle its first category.
   key('ArrowDown'); key('Enter'); key('ArrowDown'); key('Enter');

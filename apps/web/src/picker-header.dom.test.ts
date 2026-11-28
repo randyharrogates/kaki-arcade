@@ -46,7 +46,7 @@ it('PLAT-020 keeps heading, count, controls and real room chip disjoint at both 
       for (const expanded of [false, true]) for (const name of ['WWWWWWWWWWWW', 'WWWWWWWWWWWWWW', 'Abcdefghijkl']) for (const localDevice of ['keyboard', 'controller']) for (const error of expanded ? [undefined, 'Could not load Wok the Fudge. Try again.', 'Could not start the game. Please try again.', 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.'] : [undefined]) {
         await page.evaluate(({ expanded, name, localDevice, error }) => { (Reflect.get(window, 'showPicker') as (expanded: boolean, name: string, localDevice: string, error?: string) => void)(expanded, name, localDevice, error); }, { expanded, name, localDevice, error });
         const heading = page.locator('.picker-screen header .incoming h1');
-        await expect.poll(() => heading.textContent()).toBe(expanded ? `${name} starts with ${localDevice === 'keyboard' ? 'Enter' : '○'}` : 'Pick a game');
+        await expect.poll(() => heading.textContent()).toBe(expanded ? `Start with ${localDevice === 'keyboard' ? 'Enter' : '○'}` : 'Pick a game');
         await page.evaluate(() => document.fonts.ready);
         if (!expanded) await expect.poll(() => page.evaluate(() => {
           const heading = document.querySelector('.picker-screen header .incoming h1');

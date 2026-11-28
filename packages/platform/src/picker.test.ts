@@ -46,11 +46,11 @@ describe('PLAT-020/021 picker state machine', () => {
   });
   it('changes control immediately on hand-over; ignores a watcher, unknown connection and disconnected leader', () => {
     const room = roomWith(2); const state = { ...initialPicker(gameMetas), screen: 'picker' as const };
-    expect(pickerInput(state, room, gameMetas, 'p1', 'next', 0)).toBe(state);
+    expect(pickerInput(state, room, gameMetas, 'p1', 'next', 0).focus).not.toBe(state.focus);
     expect(pickerInput(state, room, gameMetas, 'stranger', 'next', 0)).toBe(state);
     const handed = { ...room, leader: 2 }; const next = pickerRoom(state, handed, room);
     expect(pickerView(next, handed, gameMetas).leaderName).toBe('Player 1');
-    expect(pickerInput(next, handed, gameMetas, 'p0', 'next', 1)).toBe(next);
+    expect(pickerInput(next, handed, gameMetas, 'p0', 'next', 1).focus).not.toBe(next.focus);
     expect(pickerInput(next, handed, gameMetas, 'p1', 'next', 1).focus).not.toBe(next.focus);
     const away = { ...room, players: room.players.map(p => ({ ...p, disconnectedAt: 0 })) };
     expect(pickerInput(state, away, gameMetas, 'p0', 'next', 0)).toBe(state);

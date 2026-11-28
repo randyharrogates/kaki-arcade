@@ -102,13 +102,13 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
         }
         cursor.ready = pick?.ready === true;
       });
-      const leaderPick = view.picks?.find(p => p.player === view.pickLeader);
+      const sizeEditor = view.picks?.find(p => p.player === view.pickLeader);
       assign(team, 'hidden', view.versus === true);
-      assign(team.dataset, 'focus', String(leaderPick?.cursor === 8));
-      const count = Math.max(view.players.filter(p => !p.bot).length, leaderPick?.cursor === 8 ? leaderPick.teamChoice ?? view.players.length : view.players.length);
-      assign(team, 'textContent', leaderPick?.cursor === 8
+      assign(team.dataset, 'focus', String(sizeEditor?.cursor === 8));
+      const count = Math.max(view.players.filter(p => !p.bot).length, sizeEditor?.cursor === 8 ? sizeEditor.teamChoice ?? view.players.length : view.players.length);
+      assign(team, 'textContent', sizeEditor?.cursor === 8
         ? `Team size ‹ ${String(count)} › · ‹ › to change · Circle confirms · Cross returns`
-        : `Leader: ↓ for Team size · ${String(count)} ${count === 1 ? 'cook' : 'cooks'}`);
+        : `↓ for Team size · ${String(count)} ${count === 1 ? 'cook' : 'cooks'}`);
     },
     destroy() { screen.remove(); },
   };

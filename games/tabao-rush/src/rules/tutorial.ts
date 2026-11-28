@@ -63,7 +63,7 @@ export function startRound(state: TabaoState): TabaoState {
 export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState {
   const lesson = state.tutorial;
   if (!lesson) return startRound(state);
-  if (inputs.actions.some(a => a.control === 'header-action' && a.value === 'skip-tutorial' && a.player === inputs.leader &&
+  if (inputs.actions.some(a => a.control === 'header-action' && a.value === 'skip-tutorial' &&
       state.players.some(p => p.id === a.player && !p.spectating) && !inputs.disconnected.includes(a.player))) return startRound(state);
   // Defensive guard for frames supplied while disconnected, including work holds.
   // Production filters these upstream; replay/test callers can supply them directly.

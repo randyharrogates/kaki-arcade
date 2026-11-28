@@ -337,7 +337,7 @@
 
 /* C-68 / D-312: personal results own a line in play, outside the status column.
    The measured controls box starts below it, including after rotation. */
-.phone-results-summary { position: absolute; top: 0; left: 0; right: 0; height: var(--ka-space-21); text-align: center; }
+.phone-results-summary { z-index: 2; pointer-events: none; position: absolute; top: 0; left: 0; right: 0; height: var(--ka-space-21); text-align: center; }
 .phone-game-page .phone-results-summary .phone-menu-stats { display: block; white-space: nowrap; font: var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body); }
 .phone-game-page .phone-results-summary .phone-menu-stats::before { content: none; }
 /* C-91 / PLAT-022: bound the text box itself to the heading column in
@@ -348,15 +348,18 @@
 /* D-465(3): the visible lobby instruction wraps within the fixed header. */
 .phone-game-page[data-lobby-home="true"] .ka-controller-shell .ka-controller-header .ka-controller-heading { white-space: normal; overflow: visible; text-overflow: clip; line-height: var(--ka-line-body); }
 .phone-game-page[data-lobby-home="true"] .ka-controller-heading .phone-menu-status { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+@media (orientation: landscape) {
+  .phone-game-page[data-score-summary="true"] .phone-game-controls { top: var(--ka-space-21); height: calc(100% - var(--ka-space-21)); }
+}
 @media (orientation: portrait) {
   /* Share one full-width column: auto-placement would split stats and rotate
      into separate implicit columns. Keep the normal phone side gutters. */
-  .phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }
-  .phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }
-  .phone-game-page[data-results="true"] .ka-controller-play { display: block; grid-row: 1; height: var(--ka-space-21); }
-  .phone-game-page[data-results="true"] .phone-game-controls { display: none; }
-  .phone-game-page[data-results="true"] .ka-controller-portrait { grid-row: 1; }
-  .phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }
+  .phone-game-page[data-score-summary="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }
+  .phone-game-page[data-score-summary="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }
+  .phone-game-page[data-score-summary="true"] .ka-controller-play { display: block; grid-row: 1; height: var(--ka-space-21); }
+  .phone-game-page[data-score-summary="true"] .phone-game-controls { display: none; }
+  .phone-game-page[data-score-summary="true"] .ka-controller-portrait { grid-row: 1; }
+  .phone-game-page[data-score-summary="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }
 }
 
 /* C-74 / PLAT-022, CTRL-001, CTRL-005: the actions own their full in-flow

@@ -11,8 +11,8 @@ import type { PickerInput } from '@kaki/protocol';
 it('PLAT-020/021/006/009 real host and two phones pick, watch, back, start, hand over, leave and reload', async () => {
   const clock = new Clock(); const signal = new SignalRoom(clock); const hub = new PeerHub(clock);
   const storage = new MemoryStorage(); let serial = 0;
-  const remoteMenu = vi.fn((key: string, leader: boolean) => {
-    if (leader && key === 'Enter') host.leaderInput(host.room.players.find(player => player.seat === host.room.leader)?.connectionId ?? '', 'select');
+  const remoteMenu = vi.fn<(key: string, leader: boolean) => void>(key => {
+    if (key === 'Enter') host.keyboard('select');
   });
   const session = { start: vi.fn(() => Promise.resolve()), updateRoom: vi.fn(), stop: vi.fn() };
   const channels = new Map<string, ReturnType<typeof viewChannel>>();
@@ -56,7 +56,7 @@ it('PLAT-020/021/006/009 real host and two phones pick, watch, back, start, hand
   expect(views.slice(0, 2).map(view => view.leader)).toEqual([true, false]);
   expect(views[0]?.picker?.screen).toBe('lobby');
   const act = async (input: PickerInput, index = 0) => { clock.advance(150); phones[index]?.pickerInput(input); await settle(clock); };
-  await act('open', 1); expect(host.picker.screen).toBe('lobby');
+  await act('open', 1); expect(host.picker.screen).toBe('picker');
   await act('open'); expect(host.picker.screen).toBe('picker');
   await reloadLeader();
   const revision = host.picker.revision;

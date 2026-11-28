@@ -99,7 +99,7 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
         await assertStaticRoomCode(page);
         expect(await page.getByText('Randy · Cap · ✓ Ready',{exact:true}).count()).toBe(1);
         expect(await page.getByText('Player 4 · choosing',{exact:true}).count()).toBe(1);
-        expect(await page.locator('.tr-cook-team').textContent()).toBe('Leader: ↓ for Team size · 8 cooks');
+        expect(await page.locator('.tr-cook-team').textContent()).toBe('↓ for Team size · 8 cooks');
         expect(await page.locator('.tr-cook-card[data-taken="true"] img, .tr-cook-card[data-taken="true"] .tr-cook-apron').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).opacity==='1'))).toBe(true);
         expect(await page.locator('.tr-cook-owner:not([hidden])').count()).toBe(3);
         expect(await page.locator('.tr-cook-art').evaluateAll(nodes=>nodes.every(node=>{

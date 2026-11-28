@@ -95,7 +95,7 @@ it('RZ-004 production overflow in reveal is delivered before the next question',
   const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
   t.session.advance(1200); // overflow starts the phone resend throttle
   for (let i = 0; i < 12; i++) t.session.advance(1000 / 60); // repay before reveal
-  t.tap('seat-1', 'skip', 'skip');
+  t.tap('seat-1', 'header-action', 'skip');
   t.session.advance(1000 / 60);
   expect(t.session.state?.phase).toBe('reveal');
   t.session.advance(1000 + 1000 / 60 * 8); // retain 1 s, hold a 33 ms drop remainder
@@ -110,7 +110,7 @@ it('RZ-004 production overflow in reveal is delivered before the next question',
   expect(t.session.state).toMatchObject({ phase: 'question', round: 1 });
   expect(t.events).toHaveLength(delivered);
   // A sub-threshold reveal remainder cannot suppress a later question's correction.
-  t.tap('seat-1', 'skip', 'skip');
+  t.tap('seat-1', 'header-action', 'skip');
   t.session.advance(1000 / 60);
   t.session.advance(1000 + 1000 / 60 * 8);
   expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);

@@ -59,12 +59,12 @@ it.each([1,4,8])('TR-055 any one of %i cooks completes a real satay, with cucumb
 it('TR-055 starts only in the first room',()=>{
   expect(begin(1,false).phase).toBe('play');expect(begin(1,true).phase).toBe('tutorial');
 });
-it('TR-055 only a connected seated leader can skip every prompt',()=>{
+it('TR-055 any connected seated player can skip every prompt',()=>{
   for(let lesson=0;lesson<TUTORIAL_STEPS.length;lesson++){
     const state={...begin(4),tutorial:{step:lesson}};
     const leader=state.players[0]?.id ?? '',other=state.players[1]?.id ?? '';
     const skip=(id:string,disconnected:string[]=[])=>step(state,createTick({leader,disconnected,actions:[{player:id,control:'header-action',value:'skip-tutorial',revision:tabaoRush.controllerLayout(state,id).revision}]}));
-    expect(skip(other).phase).toBe('tutorial');expect(skip(leader,[leader]).phase).toBe('tutorial');expect(skip(leader).phase).toBe('play');
+    expect(skip(other).phase).toBe('play'); expect(skip('stranger').phase).toBe('tutorial');expect(skip(leader,[leader]).phase).toBe('tutorial');expect(skip(leader).phase).toBe('play');
   }
 });
 it('TR-055 all eight disconnected cooks with no frames stay at step zero',()=>{

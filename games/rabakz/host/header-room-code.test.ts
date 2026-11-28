@@ -23,7 +23,7 @@ it.each([1280, 1920, 3840])('PLAT-034 RZ-032 headers clear the room code at %i',
   const bottomSpare = tvType.body * (lineHeight.body - lineHeight.display) / 2;
   expect(bottomSpare).toBeCloseTo(5.1);
   expect(bottomSpare).toBeGreaterThan(3);
-  const hint = `○ Leader continues · automatic after ${String(SCOREBOARD_STEPS * STEP_MS / 1000)} s`;
+  const hint = `○ Continue · automatic after ${String(SCOREBOARD_STEPS * STEP_MS / 1000)} s`;
   expect(fallbackMeasure(hint, tvType.body, 'body') * scale).toBeLessThan(available * scale);
   // Question and reveal use the same reduced width in their copy-fit model.
   const fit = headerFit('Question 10 of 10', 'Geography', false, undefined);

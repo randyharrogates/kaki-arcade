@@ -36,10 +36,10 @@ export function createLevelSelectScreen(root: HTMLElement, previews: ReadonlyMap
       const visible = Boolean(view.levelSelect); screen.hidden = !visible;
       if (!visible || !view.levelSelect) return;
       screen.style.transform = `translateX(-50%) scale(${String(Math.min(width / 1920, height / 1080))})`;
-      const { index, leader, best } = view.levelSelect;
+      const { index, best } = view.levelSelect;
       const hint = footer.lastElementChild;
       if (hint) hint.textContent = localLeader ? 'Arrows: move · Enter: choose · Esc: back' : 'Stick: move · ○ choose · × back';
-      chooser.textContent = `${localLeader ? 'You are choosing on this keyboard' : `${leader} is choosing`}${teams ? '' : '\nStars saved on this host'}`;
+      chooser.textContent = `Anyone can choose${teams ? '' : '\nStars saved on this host'}`;
       focus.style.transform = `translate(calc(${String(index % 4 * 100)}% + ${String(index % 4)} * var(--ka-space-21)), calc(${String(Math.floor(index / 4) * 100)}% + ${String(Math.floor(index / 4))} * var(--ka-space-21)))`;
       cards.forEach(({ card, stars, id }, i) => {
         card.setAttribute('aria-current', String(i === index));

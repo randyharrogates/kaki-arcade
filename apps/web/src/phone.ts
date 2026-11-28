@@ -54,7 +54,7 @@ export const phoneCopy = {
   'bad-characters': ['Check your name', 'Remove hidden characters or unsupported marks.'],
   connecting: ['Joining the room…', 'Connecting to the host.'],
   'could-not-connect': ['This phone could not connect to the big screen.', 'Connect it to the same Wi-Fi as the big screen and scan again.'],
-  lobby: ["You’re in.", 'Waiting for the leader to pick a game.'],
+  lobby: ["You’re in.", 'Pick a game when everyone’s in.'],
   'name-taken': ['Name taken', 'The room has added a number to your name.'],
   'name-replaced': ['Your name was changed', 'The room has given you a neutral name.'],
   'room-full': ['This room is full', 'All 8 seats are taken. Try another room.'],
@@ -86,7 +86,7 @@ export interface PhoneView {
 export function phoneView(state: PhoneState, input: Partial<Pick<PhoneView, 'code' | 'name' | 'seat' | 'colour' | 'leader' | 'notice' | 'phase'>> = {}): PhoneView {
   if (['removed', 'seat-expired', 'room-gone', 'waiting-for-lobby', 'left'].includes(state)) input = { ...input, seat: null, colour: '', leader: false };
   return { gamePrivateView: null, teamSetup: null, layout: false, theme: 'console', picker: null, phase: 'lobby', renaming: state === 'rename', code: '', name: '', seat: null, colour: '', leader: false, notice: '', ...input,
-    state, title: phoneCopy[state][0], detail: state === 'lobby' && (input.phase === 'playing' || input.phase === 'paused') ? 'Watch the TV.' : state === 'lobby' && input.leader ? "Pick a game when everyone’s in." : phoneCopy[state][1], connected: state === 'lobby' || state === 'name-taken' || state === 'name-replaced' || (input.seat !== null && input.seat !== undefined && ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'rename', 'name-not-sent'].includes(state)),
+    state, title: phoneCopy[state][0], detail: state === 'lobby' && (input.phase === 'playing' || input.phase === 'paused') ? 'Watch the TV.' : phoneCopy[state][1], connected: state === 'lobby' || state === 'name-taken' || state === 'name-replaced' || (input.seat !== null && input.seat !== undefined && ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'rename', 'name-not-sent'].includes(state)),
     action: ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'left'].includes(state) ? 'Join'
       : ['removed', 'room-full', 'room-not-found', 'room-gone', 'cannot-connect'].includes(state) ? 'Join another room'
       : state === 'could-not-connect' ? 'Try again' : state === 'hold-over' || state === 'seat-expired' ? 'Join again' : state === 'out-of-date' ? 'Reload' : null };
@@ -316,7 +316,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
           menuStickKey = key;
         }
         if (view.phase === 'lobby' && view.picker?.screen === 'lobby' && !view.settings && !view.teamSetup) {
-          if (key === 'Enter' && view.leader) peer?.sendPhone({ v: 1, t: 'picker-input', revision: view.picker.revision, input: 'open' });
+          if (key === 'Enter') peer?.sendPhone({ v: 1, t: 'picker-input', revision: view.picker.revision, input: 'open' });
           return;
         }
         // Lobby and results menus belong to the room, not the finished game's view channel: a reloaded host or a
@@ -325,7 +325,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         // D-454: horizontal stick motion moves the leader's own marker too.
         // Up/Down retain the leader's focus/Start navigation used on the TV;
         // once picked up, the host routes every axis to the held marker.
-        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: view.leader && (view.teamSetup.screen !== 'teams' || output.control !== 'console-menu-stick' || key === 'ArrowUp' || key === 'ArrowDown'), direct: view.teamSetup.screen === 'teams' && output.control === 'console-menu-stick' } : {}) } });
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.picker ? { pickerRevision: view.picker.revision } : {}), ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: (view.teamSetup.screen !== 'teams' || output.control !== 'console-menu-stick' || key === 'ArrowUp' || key === 'ArrowDown'), direct: view.teamSetup.screen === 'teams' && output.control === 'console-menu-stick' } : {}) } });
         if (import.meta.env.DEV && !key && output.phase === 'choose') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'menu-took-over' }); } catch { /* Diagnostics cannot affect delivery. */ }
         return;
       }
@@ -371,13 +371,13 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       sendHeld();
     },
     consoleSettings(action: 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower'): void {
-      if (view.connected && view.leader && view.picker?.screen === 'lobby' && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: `console-settings-${action}` } });
+      if (view.connected && view.picker?.screen === 'lobby' && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: `console-settings-${action}` } });
     },
     teamInput(control: string, value?: string): void {
       if (view.connected && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control, ...(value === undefined ? {} : { value }) } });
     },
     pickerInput(input: PickerInput): void {
-      if (view.connected && view.leader && view.picker && !naming) peer?.sendPhone({ v: 1, t: 'picker-input', revision: view.picker.revision, input });
+      if (view.connected && view.picker && !naming) peer?.sendPhone({ v: 1, t: 'picker-input', revision: view.picker.revision, input });
     },
     join(code: string, name: string): void {
       if (naming) return;
@@ -419,5 +419,5 @@ export function phoneController(view: PhoneView) {
 }
 
 export function offersTeamChoice(view: PhoneView): boolean {
-  return view.leader && view.teamSetup?.screen === 'choice' && view.teamSetup.teamsOffered;
+  return view.teamSetup?.screen === 'choice' && view.teamSetup.teamsOffered;
 }

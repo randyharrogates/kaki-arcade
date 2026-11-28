@@ -215,7 +215,7 @@ export const tabaoRush: GameModule<TabaoState, WokSettings> = {
       const step = state.tutorial.step;
       return { revision: state.pickRevision ?? 0, controls: [
         { kind: 'text', id: 'header-heading', text: `Step ${String(step + 1)} of ${String(TUTORIAL_STEPS.length)}`, tone: 'note' },
-        { kind: 'options', id: 'header-action', audience: 'leader', options: [{ id: 'skip-tutorial', label: 'Skip tutorial' }] },
+        { kind: 'options', id: 'header-action', options: [{ id: 'skip-tutorial', label: 'Skip tutorial' }] },
         ...PLAY_LAYOUT.controls.map(c => ({ ...c, ...(c.kind === 'button' ? { disabled: false } : {}), highlighted: c.id === TUTORIAL_STEPS[step]?.control })),
       ] };
     }

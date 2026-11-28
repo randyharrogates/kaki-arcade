@@ -65,21 +65,21 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
     const held = analog || !!(direction && !(frame?.pressed && frame.pressed & down));
     const heldSince = direction !== (current.direction ?? 0) ? (state.pickSteps ?? 0) : current.heldSince;
     const move = !!direction && (direction !== current.direction || (!current.awaitNeutral && ((state.pickSteps ?? 0) - (heldSince ?? 0)) % 12 === 0));
-    const leader = !state.versus && player.id === inputs.leader;
+    const canSetSize = !state.versus && !picks.some(p => p.player !== player.id && p.cursor === 8 && !inputs.disconnected.includes(p.player));
     let cursor = current.cursor ?? current.head;
     let gridCursor = current.gridCursor ?? current.head;
     let teamChoice = Math.max(state.players.filter(p => !p.bot).length, current.teamChoice ?? state.players.length);
     if (move) {
       if (cursor === 8) {
-        if (!leader || direction === -4) cursor = gridCursor;
+        if (!canSetSize || direction === -4) cursor = gridCursor;
         else if (Math.abs(direction) === 1) teamChoice = Math.max(state.players.filter(p => !p.bot).length, Math.min(8, teamChoice+direction));
       } else {
-        const moved = moveCursor(cursor, direction, leader);
+        const moved = moveCursor(cursor, direction, canSetSize);
         if (moved === 8) { gridCursor = cursor; teamChoice = state.players.length; }
         cursor = moved;
       }
     }
-    if (!leader && cursor === 8) cursor = gridCursor;
+    if (!canSetSize && cursor === 8) cursor = gridCursor;
     // Returning from Team size consumes this gesture: a held Up must not also
     // navigate the cook grid before the player releases it (TR-053, TR-064).
     const awaitNeutral = !!direction && ((current.cursor === 8 && cursor !== 8) ||
@@ -89,7 +89,7 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
     if (frame && wasPressed(frame, BUTTON.FACE_BOTTOM)) {
       next = cursor === 8 ? { ...next, cursor: gridCursor, teamChoice: state.players.length } : { ...next, ready: false };
     } else if (frame && wasPressed(frame, BUTTON.FACE_RIGHT)) {
-      if (cursor === 8 && leader) {
+      if (cursor === 8 && canSetSize) {
         state = fillTeam({ ...state, picks }, teamChoice); picks = state.picks ?? [];
       } else if (!current.ready && !picks.some(p => p.player !== current.player && p.ready && p.head === cursor)) {
         next = { ...next, head: cursor, ready: true };
@@ -98,9 +98,9 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
     if (Object.keys(next).some(key => next[key as keyof CookPick] !== current[key as keyof CookPick])) {
       picks = picks.map(p => p.player === next.player ? next : p);
     }
-    if (everyoneReady(state, picks, inputs) && !picks.some(p => p.cursor === 8 && p.player === inputs.leader && !inputs.disconnected.includes(p.player))) break;
+    if (everyoneReady(state, picks, inputs) && !picks.some(p => p.cursor === 8 && !inputs.disconnected.includes(p.player))) break;
   }
-  const allReady = everyoneReady(state, picks, inputs) && !picks.some(p => p.cursor === 8 && p.player === inputs.leader && !inputs.disconnected.includes(p.player));
+  const allReady = everyoneReady(state, picks, inputs) && !picks.some(p => p.cursor === 8 && !inputs.disconnected.includes(p.player));
   // A disconnected, unready seat still needs a distinct head when play begins.
   if (allReady) {
     const taken = new Set(picks.filter(p => p.ready).map(p => p.head));
@@ -110,17 +110,17 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
       taken.add(head); return head === p.head ? p : { ...p, head };
     });
   }
-  const next: TabaoState = { ...state, picks, pickLeader: inputs.leader, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: state.pickRevision ?? 0, phase: allReady ? 'play' : 'pick' };
+  const next: TabaoState = { ...state, picks, pickLeader: picks.find(p => p.cursor === 8 && !inputs.disconnected.includes(p.player))?.player ?? null, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: state.pickRevision ?? 0, phase: allReady ? 'play' : 'pick' };
   const statusChanged = before.players.some(p => pickStatus(before, p.id) !== pickStatus(next, p.id));
   const published = statusChanged || allReady ? { ...next, pickRevision: (state.pickRevision ?? 0) + 1 } : next;
   return allReady && state.tutorial ? tutorialKitchen(published) : allReady && state.versus ? balanceVersus(published) : published;
 }
-/** Cardinal snapping on a 2 × 4 grid; only the co-op leader can reach row 8. */
-export function moveCursor(cursor: number, direction: number, leader = false): number {
+/** Cardinal snapping on a 2 × 4 grid; the shared team-size row is available in co-op. */
+export function moveCursor(cursor: number, direction: number, canSetSize = false): number {
   if (direction === -1) return cursor % 4 ? cursor-1 : cursor;
   if (direction === 1) return cursor % 4 < 3 ? cursor+1 : cursor;
   if (direction === -4) return cursor >= 4 ? cursor-4 : cursor;
-  if (direction === 4) return cursor < 4 ? cursor+4 : leader ? 8 : cursor;
+  if (direction === 4) return cursor < 4 ? cursor+4 : canSetSize ? 8 : cursor;
   return cursor;
 }
 export function cookName(head: number): string {

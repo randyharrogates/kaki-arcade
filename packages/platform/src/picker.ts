@@ -14,7 +14,7 @@ export function unavailable(meta: GameMeta, count: number): string | null {
 }
 /** Pure shell transitions. Held seats count as seated, matching the room and runner. */
 export function pickerInput(state: PickerModel, room: RoomState, games: readonly GameMeta[], connection: string, input: PickerInput, revision: number): PickerModel {
-  if (revision !== state.revision || !room.players.some(p => p.connectionId === connection && p.seat === room.leader && p.disconnectedAt === null)) return state;
+  if (revision !== state.revision || !room.players.some(p => p.connectionId === connection && p.disconnectedAt === null)) return state;
   const game = games.find(g => g.id === state.focus);
   let screen = state.screen;
   let focus = state.focus;

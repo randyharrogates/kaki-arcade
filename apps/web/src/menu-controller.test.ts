@@ -119,8 +119,8 @@ it('PP-005 / K-09 / PLAT-023 / CTRL-002 menu variants fit without scale-down at 
 it('PLAT-006 / PLAT-020 leader screens refuse every non-leader key before dispatch', () => {
   for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) {
     const dispatch = vi.fn();
-    expect(dispatchMenuKey(key, false, false, false, null, dispatch)).toBe(false);
-    expect(dispatch).not.toHaveBeenCalled();
+    expect(dispatchMenuKey(key, false, false, false, null, dispatch)).toBe(true);
+    expect(dispatch).toHaveBeenCalledOnce(); dispatch.mockClear();
     expect(dispatchMenuKey(key, true, false, false, null, dispatch)).toBe(true);
     expect(dispatch).toHaveBeenCalledOnce();
   }
@@ -158,20 +158,20 @@ it('PLAT-025 D-359 team remotes fit both phone orientations, including leader ma
 it('RZ-032 D-355 scoreboard leader receives a remote and other players receive no controls', () => {
   // The source layout declares both audiences; delivery filters before the phone sees it.
   const gameLayout = rabakzLayout({ round: 1, phase: 'scoreboard', players: [{info:{id:'p1'}}, {info:{id:'p2'}}] } as unknown as Parameters<typeof rabakzLayout>[0], 'p2');
-  expect(gameLayout.controls).toEqual([{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}, {kind:'text',id:'header-heading',audience:'not-leader',text:'Watch the TV'}, ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right','face-bottom','face-left','face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]]);
+  expect(gameLayout.controls).toEqual([{kind:'options',id:'continue',options:[{id:'next',label:'Continue'}]}, ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right','face-bottom','face-left','face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]]);
   const base = {...phoneView('lobby'),connected:true,seat:1,phase:'playing' as const,gameLayout,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false}} as Parameters<typeof controllerLayout>[0];
   expect(gameplayWatchHeading({...base,leader:false})).toBe('Watch the TV');
   expect(gameplayWatchHeading({...base,leader:true})).toBeUndefined();
   expect(menuScreen({...base,leader:true})).toBe(true);
-  expect(menuScreen({...base,leader:false})).toBe(false);
-  expect(controllerLayout({...base,leader:false})?.controls.map(c => c.id)).toEqual(['header-heading', ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right','face-bottom','face-left','face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))].map(c=>c.id)]);
+  expect(menuScreen({...base,leader:false})).toBe(true);
+  expect(controllerLayout({...base,leader:false})?.controls).toEqual(menuLayout.controls);
   expect(controllerLayout({...base,leader:true})?.controls).toEqual(menuLayout.controls);
   expect(menuScreen({...base,leader:true,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'peek-poker',name:'Ali Bomb',blurb:'Cards',min:2,max:8},leaderName:'Leader',reason:null,failed:false}})).toBe(false);
 });
 
 it('PLAT-022 CTRL-005 Results non-leaders have nothing to choose; game audiences filter before placement', () => {
   const base = {...phoneView('lobby'), connected:true, seat:2, leader:false};
-  expect(controllerLayout({...base, phase:'results'})?.controls).toEqual([{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right','face-bottom','face-left','face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))]);
+  expect(controllerLayout({...base, phase:'results'})?.controls).toEqual(menuLayout.controls);
   expect(controllerLayout({...base, leader:true, phase:'results'})?.controls).toEqual(menuLayout.controls);
   const gameLayout = {revision:4, controls:[
     {kind:'button' as const,id:'leader',label:'Choose',button:'face-right' as const,audience:'leader' as const},
@@ -191,9 +191,9 @@ it.each([false, true])('PLAT-022 RZ-032 scoreboard headings survive delivery fil
     const view = {...phoneView('lobby'),connected:true,seat:leader ? 1 : 2,leader,phase:'playing' as const,gameLayout,
       picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false}} as Parameters<typeof controllerLayout>[0];
     expect(gameplayWatchHeading(view)).toBe(leader ? undefined : 'Watch the TV');
-    expect(menuScreen(view)).toBe(leader);
-    expect(controllerLayout(view)?.controls).toEqual(leader ? menuLayout.controls : gameLayout.controls);
-    expect(gameLayout.controls.map(c => c.id)).toEqual([...(leader ? ['continue'] : ['header-heading']), ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right','face-bottom','face-left','face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))].map(c=>c.id)]);
+    expect(menuScreen(view)).toBe(true);
+    expect(controllerLayout(view)?.controls).toEqual(menuLayout.controls);
+    expect(gameLayout.controls.map(c => c.id)).toEqual(['continue', ...[{ kind: 'stick', id: 'unused-stick', disabled: true }, ...(['face-right','face-bottom','face-left','face-top'] as const).map(button => ({ kind: 'button', id: `unused-${button}`, button, label: ({ 'face-right': 'Circle', 'face-bottom': 'Cross', 'face-left': 'Square', 'face-top': 'Triangle' } as const)[button], disabled: true }))].map(c=>c.id)]);
     expect(gameplayWatchHeading({...view,phase:'results'})).toBeUndefined();
   }
 });
@@ -207,7 +207,7 @@ it('CTRL-001 CTRL-002 lobby and follower team screens dim every unused face', ()
   const team = controllerLayout({...base,leader:false,teamSetup:{screen:'teams',players:[]}} as never);
   expect(team?.controls.map(c => c.kind)).toEqual(['stick','button','button','button','button']);
   expect(team?.controls.find(c => c.kind === 'stick')?.id).toBe('console-menu-stick');
-  expect(team?.controls.filter(c => c.kind === 'button').every(c => c.disabled)).toBe(true);
+  expect(team?.controls.filter(c => c.kind === 'button' && !c.disabled).map(c => c.id)).toEqual(['console-menu-choose', 'console-menu-back']);
 });
 
 it('PLAT-009 seated lobby notices retain their title and detail', () => {
