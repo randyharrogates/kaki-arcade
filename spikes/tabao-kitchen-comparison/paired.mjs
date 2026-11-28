@@ -6,7 +6,7 @@ import { faceStation, walkPoints } from '../../tools/uat/walk.ts';
 import { armPhoneFeedback } from '../../tools/perf/action-timing.ts';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const origin = process.argv[2], folder = new URL('../../uat/evidence/T-86-kitchen-comparison/', import.meta.url).pathname;
+const origin = process.argv[2], folder = new URL('../../uat/evidence/T-86-kitchen-comparison/perspective-stall/', import.meta.url).pathname;
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
 try {
     const h = new Harness(browser, origin, await mkdtemp('/private/tmp/kaki-comparison-room-'), 'paired-kitchen', 2, {});

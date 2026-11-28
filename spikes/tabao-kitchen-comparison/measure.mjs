@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { availableParallelism, loadavg } from 'node:os';
 import assert from 'node:assert/strict';
 const url = process.argv[2] || 'http://127.0.0.1:5490/kitchen-comparison.html';
-const out = new URL('../../uat/evidence/T-86-kitchen-comparison/', import.meta.url);
+const out = new URL('../../uat/evidence/T-86-kitchen-comparison/perspective-stall/', import.meta.url);
 const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--disable-background-timer-throttling'] });
 try {
     const results = { browser: browser.version(), startLoad: loadavg(), cpus: availableParallelism(), runs: [] };

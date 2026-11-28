@@ -1,3 +1,4 @@
+import { surroundings } from './stall.js';
 import { geometry } from './geometry.js';
 import { colourFor } from '../../games/tabao-rush/host/view-model.ts';
 const steel = 'bfccc3', wood = '996449', dark = '49352e', cream = 'fff1d6';
@@ -22,6 +23,7 @@ export function kitchen(canvas) {
             part('box', x, .61, z, .77, .07, .68, steel);
             part('box', x, .65, z, .57, .02, .46, '699a98');
             part('roll', x + .27, .79, z - .21, .06, .34, .06, steel);
+            part('box', x+.21,.95,z-.21,.17,.055,.065,steel);
         }
         else if (['rice', 'wok', 'pot', 'grill'].includes(type)) {
             part('box', x, .63, z, .79, .11, .69, dark);
@@ -41,12 +43,14 @@ export function kitchen(canvas) {
         const colour = colourFor(view, index).slice(1), skin = index % 2 ? 'b77955' : 'e7ae82';
         const stride = Math.min(1, Math.hypot(c.vx, c.vy)) * Math.sin(view.tick * .28);
         const at = (kind, forward, side, h, w, height, depth, mat) => part(kind, c.x + forward * dx - side * dz, h, c.y + forward * dz + side * dx, w, height, depth, mat, angle);
-        at('oval', 0, 0, .018, .56, .025, .48, '997b61');
+        at('oval', 0, 0, .018, .40, .018, .33, 'bb9c79');
         for (const side of [-1, 1]) {
             at('oval', stride * .08 * side, side * .13, .095, .23, .18, .16, dark);
             at('oval', .18, side * .19, .43, .17, .18, .16, skin);
         }
-        at('oval', 0, 0, .41, .46, .58, .47, colour);
+        at('oval', 0, 0, .40, .47, .56, .49, cream);
+        at('oval', .12, 0, .37, .31, .44, .47, colour);
+        at('oval', -.13, 0, .78, .30, .32, .49, '473528');
         at('oval', .018, 0, .83, .51, .50, .51, skin);
         at('oval', .006, 0, 1.027, .55, .19, .55, colour);
         at('oval', .19, 0, 1.02, .36, .065, .48, colour);
@@ -88,15 +92,17 @@ export function kitchen(canvas) {
     }
     return view => {
         const { width, height, tiles } = view.level;
+        surroundings(part,width,height);
         part('box', width / 2, -.15, height / 2, width + .18, .28, height + .18, dark);
         for (let i = 0; i < tiles.length; i++) {
             const x = i % width + .5, z = Math.floor(i / width) + .5, tile = tiles[i];
-            part('box', x, -.018, z, .988, .032, .988, (i + Math.floor(i / width)) % 2 ? 'd7bf97' : 'e1cba5');
+            // Small glazed pavers supply a stable scale under feet and worktops.
+            for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+                const tone=['e9cda1','e3c496','e8c99b','dfbf93'][(i*7+row*3+col*5)%4];
+                part('box',x+(col-1)/3,-.018,z+(row-1)/3,.327,.032,.327,tone);
+            }
             if (tile.kind !== 'floor')
                 counter(x, z, tile);
-        }
-        for (let i = 0; i < width; i++) {
-            part('box', i + .5, 1.08, -.11, .997, .22, .34, i % 2 ? 'd1a46a' : '9b5240');
         }
         view.cooks.forEach((c, i) => cook(c, i, view));
         for (const obj of view.items)

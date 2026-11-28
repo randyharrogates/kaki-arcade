@@ -3,20 +3,40 @@ const vertex = `#version 300 es
 in vec3 point,normal,centre,size,tint;
 in float yaw;
 uniform vec4 camera;
+uniform bool shadowPass;
 out vec3 colour;
+out vec3 lightCoord;
+out vec3 world;
 void main(){
   float c=cos(yaw),s=sin(yaw);
   mat3 turn=mat3(c,0,s, 0,1,0, -s,0,c);
   vec3 p=centre+turn*(point*size);
   float x=p.x-camera.x,z=p.z-camera.y;
-  gl_Position=vec4(x*camera.z,(p.y*.5-z*.8660254-.12)*camera.w,
-                   -(z*.5+p.y*.8660254)/32.,1.);
+  world=p;
+  // A fixed 48-degree camera. Homogeneous W grows with eye distance.
+  float depth=z*.66913+p.y*.74314;
+  float w=1.-depth/14.;
+  gl_Position=vec4(x*camera.z,(p.y*.66913-z*.74314-.20)*camera.w,-depth/18.,w);
+  vec3 lightPos=vec3((x+.52*p.y)/13.,(z+.36*p.y)/10.,-p.y/5.);
+  lightCoord=lightPos*.5+.5;
+  if(shadowPass) gl_Position=vec4(lightPos,1.);
   vec3 n=normalize(turn*(normal/size));
-  colour=tint*(.69+.32*max(0.,dot(n,normalize(vec3(-.55,1.,.65)))));
+  colour=tint*(vec3(.58,.62,.65)+vec3(.52,.48,.39)*max(0.,dot(n,normalize(vec3(-.52,1.,-.36)))));
 }`;
 const fragment = `#version 300 es
-precision mediump float;
-in vec3 colour;out vec4 pixel;void main(){pixel=vec4(colour,1.);}`;
+precision highp float;
+in vec3 colour,lightCoord,world;
+uniform highp sampler2DShadow shadowMap;
+uniform bool shadowPass;
+out vec4 pixel;
+void main(){
+  if(shadowPass){pixel=vec4(1.);return;}
+  float lit=0.;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
+    lit+=texture(shadowMap,vec3(lightCoord.xy+vec2(i,j)*.0009,lightCoord.z-.0015));
+  float grain=fract(sin(dot(floor(world*75.),vec3(12.9898,78.233,39.425)))*43758.5453);
+  pixel=vec4(colour*(.71+.29*lit/9.)*(.983+.032*grain),1.);
+}`;
 function mesh(kind) {
     const data = [];
     function tri(a, b, c) {
@@ -66,6 +86,24 @@ export function geometry(canvas) {
         throw Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
     gl.enable(gl.DEPTH_TEST);
+    // A depth-only pass projects the cooks, counters and setting onto the floor.
+    const depthMap = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, depthMap);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 1536, 1536);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+    for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+        gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
+    for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
+    const shadows = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadows);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthMap, 0);
+    gl.drawBuffers([gl.NONE]);
+    gl.readBuffer(gl.NONE);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+        throw Error('Could not prepare kitchen shadows.');
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const shadowPass = gl.getUniformLocation(program, 'shadowPass');
     const camera = gl.getUniformLocation(program, 'camera'), groups = {};
     for (const kind of ['box', 'roll', 'oval', 'bowl']) {
         const vao = gl.createVertexArray();
@@ -113,19 +151,26 @@ export function geometry(canvas) {
         a.set(rgb, i + 7);
     }
     return { part, draw(width, height) {
-            const scale = Math.min(1.86 / width, 1.74 / (height * .866 + 1.5) * canvas.height / canvas.width);
+            const scale = Math.min(1.52 / width, 1.55 / (height * .74 + 1.5) * canvas.height / canvas.width);
             gl.viewport(0, 0, canvas.width, canvas.height);
-            gl.uniform4f(camera, width / 2, height / 2, scale, scale * canvas.width / canvas.height);
+            gl.uniform4f(camera, width / 2, height / 2 - .6, scale, scale * canvas.width / canvas.height);
             gl.clearColor(.115, .086, .075, 1);
-            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             for (const group of Object.values(groups)) {
-                if (!group.count)
-                    continue;
-                gl.bindVertexArray(group.vao);
                 gl.bindBuffer(gl.ARRAY_BUFFER, group.buffer);
                 gl.bufferSubData(gl.ARRAY_BUFFER, 0, group.data, 0, group.count * 10);
-                gl.drawArraysInstanced(gl.TRIANGLES, 0, group.vertices, group.count);
-                group.count = 0;
+            }
+            for (const shadow of [true, false]) {
+                gl.bindFramebuffer(gl.FRAMEBUFFER, shadow ? shadows : null);
+                gl.bindTexture(gl.TEXTURE_2D, shadow ? null : depthMap);
+                gl.uniform1i(shadowPass, Number(shadow));
+                gl.viewport(0, 0, shadow ? 1536 : canvas.width, shadow ? 1536 : canvas.height);
+                gl.clear(shadow ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+                for (const group of Object.values(groups)) {
+                    if (!group.count) continue;
+                    gl.bindVertexArray(group.vao);
+                    gl.drawArraysInstanced(gl.TRIANGLES, 0, group.vertices, group.count);
+                    if (!shadow) group.count = 0;
+                }
             }
         } };
 }
