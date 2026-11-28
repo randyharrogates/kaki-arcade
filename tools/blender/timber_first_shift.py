@@ -151,6 +151,13 @@ def build(level, out):
         part = obj.copy()
         scene.collection.objects.link(part)
         part.hide_render = False
+        # Chicken rice goes directly from carving to the plate. The original
+        # preview mesh gives us the breast outline; give it poached skin here.
+        source_name = obj.name.split('.')[0]
+        if source_name in ('raw boneless chicken breast', 'fine pale fascia'):
+            part.material_slots[0].link = 'OBJECT'
+            part.material_slots[0].material = items.material(
+                '#E8CFAD' if source_name == 'raw boneless chicken breast' else '#D8B57E')
         if obj.name == 'Porcelain floor' and level['venue'] != 'kopitiam':
             tint_venue_floor(part, level['venue'])
         part.location = Vector(destination) + (obj.location - Vector(origin)) * Vector(scale)
@@ -225,9 +232,24 @@ def build(level, out):
             K.rbox(None,(x+.14,y+.206,TOP+.163),(.18,.046,.044),
                    bpy.data.materials['67402e'],bevel=.012)
         if kind in ('return-counter', 'dish-rack', 'plating'):
-            # Only the fixed rack frame is baked. Loose/dirty plates remain sprites.
-            if kind == 'dish-rack':
-                steel = bpy.data.materials['b1c4be']
+            # Fixed work surfaces leave the centre free for the live vessel stack.
+            steel = bpy.data.materials['b1c4be']
+            if kind == 'plating':
+                # A fitted prep mat with a narrow contrasting border around the
+                # assembly area; its four corners remain visible under a plate.
+                K.rbox(None, (x,y,TOP+.012), (.78,.68,.020),
+                       items.material('#667c69'), bevel=.014)
+                K.rbox(None, (x,y,TOP+.025), (.72,.62,.011),
+                       items.material('#b4c5aa'), bevel=.005)
+            elif kind == 'return-counter':
+                # The low stainless drainboard and its raised ribs are fixed
+                # fittings. A vacant board never depicts a dirty plate.
+                K.rbox(None, (x,y,TOP+.018), (.81,.66,.033), steel, bevel=.015)
+                K.rbox(None, (x,y,TOP+.039), (.74,.59,.012),
+                       items.material('#798785'), bevel=.005)
+                for dx in (-.27,-.16,-.055,.055,.16,.27):
+                    K.rbox(None, (x+dx,y,TOP+.056), (.035,.49,.024), steel, bevel=.011)
+            else:
                 for dx in (-.35,.35):
                     K.rbox(None,(x+dx,y,TOP+.045),(.045,.64,.09),steel,bevel=.018)
                 for dy in (-.24,0,.24):
