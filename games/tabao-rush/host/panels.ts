@@ -402,8 +402,11 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         // Patience changes repaint the opaque bar only; the title and paper stay intact.
         if(card.patience===-1||card.urgency!==urgency){
           paper(card.ctx,cardWidth,cardHeight);
-          card.ctx.fillStyle=versusPrepared?teamTheme(ki).colour:theme.panel.ink;
-          card.ctx.fillRect(space[5],0,cardWidth-2*space[5],space[5]);
+          const ink = versusPrepared ? teamTheme(ki).colour : theme.panel.ink;
+          card.ctx.fillStyle = theme.panel.to;
+          card.ctx.beginPath();
+          card.ctx.roundRect(space[5], space[5], space[55], space[34], space[8]);
+          card.ctx.fill();
           const packed=assets.frames.get('icon-'+order.dish);
           card.icon.visible=!!packed;
           if(packed){
@@ -411,11 +414,25 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
             const size=packed.texture.orig;
             const scale=space[34]/Math.max(1,size.width,size.height);
             card.icon.scale.set(scale);
-            card.icon.position.set(space[5]+(space[34]-size.width*scale)/2,space[5]+(space[34]-size.height*scale)/2);
+            card.icon.position.set(space[5]+(space[55]-size.width*scale)/2,space[5]+(space[34]-size.height*scale)/2);
           }
-          const left=space[34]+space[13];
-          card.ctx.font='bold '+String(space[21])+'px '+fontStack.mono;
-          card.ctx.fillText(String(order.id+1).padStart(2,'0'),left,space[34]);
+          const stampX = space[55] + space[13];
+          const number = String(order.id + 1).padStart(2, '0');
+          card.ctx.font = 'bold ' + String(space[21]) + 'px ' + fontStack.mono;
+          const stampWidth = card.ctx.measureText(number).width + 2 * space[5];
+          card.ctx.fillStyle = ink;
+          card.ctx.beginPath();
+          card.ctx.roundRect(stampX, space[8], stampWidth, space[21] + space[5], space[5]);
+          card.ctx.fill();
+          card.ctx.fillStyle = versusPrepared ? teamTheme(ki).ink : theme.panel.from;
+          card.ctx.fillText(number, stampX + space[5], space[34] - space[5]);
+          card.ctx.strokeStyle = theme.panel.edge.colour;
+          card.ctx.setLineDash([space[5], space[5]]);
+          card.ctx.beginPath();
+          card.ctx.moveTo(stampX + stampWidth + space[5], space[21]);
+          card.ctx.lineTo(cardWidth - space[55], space[21]);
+          card.ctx.stroke();
+          card.ctx.setLineDash([]);
           card.ctx.fillStyle=THEMES.console.panel.ink;
           fittedText(card.ctx,RECIPE_LABELS.get(order.dish)?.name??order.dish,space[8],space[55]+space[8],
             space[34],cardWidth-2*space[8],true,space[34],1);
