@@ -6,6 +6,8 @@ Converted the authored neighbourhood, every movable load and all eight animal mo
 
 The [mesh source and reproduction steps](../../design-gate/lift-lobby/art/README.md#live-3d-geometry) describe the standalone per-model byte layout. The independent binary reader checks all 39 assets for their complete names, byte lengths, indices, face winding, normals, nonzero area and authored palette.
 
+The [two-camera Blender proof](../../design-gate/lift-lobby/art/live-mesh-camera.webp) reads the exported binary vertices and reconstructs First Flat with its live furniture. The second camera exposes another side of the walls and cargo. The original shared view keeps the carry route and lorry clear. This is an asset-level shaded proof. Browser performance and lighting are checked with the live renderer. The complete catalogue weighs 3,931,989 gzip bytes and comprises 522,868 non-degenerate triangles.
+
 ## Requests
 
-Verify the imported geometry, contact shadows and silhouettes on the actual game camera after integrating the renderer and physics. The mesh catalogue supports all eight live 3D stages under LL-003 and LL-006.
+Verify the imported geometry, contact shadows and silhouettes on the actual game camera after integrating the renderer and physics. The mesh catalogue supports all eight live 3D stages under LL-003, LL-006 and LL-009.
