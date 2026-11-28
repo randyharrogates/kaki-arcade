@@ -44,7 +44,9 @@ export function makeScene(canvas: HTMLCanvasElement, images: RoomArt, stage: num
     ctx.globalAlpha = 1;
     const pos = project(s.x,s.y,s.z);
     const col = ((Math.round(s.angle / tau * s.columns) % s.columns) + s.columns) % s.columns;
-    ctx.drawImage(s.sheet,col * art.cell.w,s.row * art.cell.h,art.cell.w,art.cell.h,
+    const sw = art.cell.w * (lower ? 0.5 : 1);
+    const sh = art.cell.h * (lower ? 0.5 : 1);
+    ctx.drawImage(s.sheet,col * sw,s.row * sh,sw,sh,
       pos.x - (art.cell.pivot[0] ?? 0),pos.y - (art.cell.pivot[1] ?? 0),art.cell.w,art.cell.h);
     ctx.restore();
   }

@@ -88,7 +88,7 @@ export const LiftScreen: MountedHostScreen = {
       boards.replaceChildren();
       panels = v.arenas.map(a => buildPanel(a.team,v.mode === 'versus'));
       paint(opts);
-      const images = await prepareArt(v.stage);
+      const images = await prepareArt(v.stage,opts.detail === 'half');
       if (version !== request) return;
       for (const p of panels) p.draw = makeScene(p.canvas,images,v.stage,opts.detail === 'half',v.mode === 'versus');
       paint(current);

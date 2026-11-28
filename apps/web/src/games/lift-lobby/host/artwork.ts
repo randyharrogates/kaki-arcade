@@ -34,13 +34,14 @@ function decode(name: string) {
   return pending;
 }
 
-export async function prepareArt(stage: number) {
-  const key = 'stage-' + String(stage);
+export async function prepareArt(stage: number, half = false) {
+  const suffix = half ? '-half' : '';
+  const key = 'stage-' + String(stage) + suffix;
   // Keep only the active room and the two common sheets decoded between jobs.
   for (const name of cache.keys()) {
-    if (name.startsWith('./art/stage-') && name !== './art/' + key + '.webp') cache.delete(name);
+    if (![key,'furniture' + suffix,'movers' + suffix].includes(name.slice('./art/'.length,-'.webp'.length))) cache.delete(name);
   }
-  const [background, furniture, movers] = await Promise.all([decode(key), decode('furniture'), decode('movers')]);
+  const [background, furniture, movers] = await Promise.all([decode(key), decode('furniture' + suffix), decode('movers' + suffix)]);
   return { background, furniture, movers };
 }
 export type RoomArt = Awaited<ReturnType<typeof prepareArt>>;
