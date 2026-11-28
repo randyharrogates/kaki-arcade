@@ -4,6 +4,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 
 ## 2026-11-28 — Lift Lobby
 
+- LL-009. All eight jobs now draw the room, crew and furniture as live 3D meshes. A carton can clear a low wall, strike a cabinet or settle on a crate. Two movers can lift opposite ends of a sofa and lower it onto a support. [Live room lighting](design-gate/lift-lobby/art/live-room-lighting.webp)
+
 - LL-003, LL-006, LL-008. Eight original neighbourhood animals are selectable on the phones. The TV tracks claims across both teams, and returning phones keep their mover.
 
 - LL-001–008. Rebuilt all eight interiors, animated the moving crew’s hands and feet, and added sound and motion for handoffs, wet wheels, folding counters, lift arrivals and blocked transfers. Crews now select jobs by photograph and receive an illustrated receipt with their actual medal times. [First Flat](uat/evidence/LL-05-mover-motion/merged-build/coop.mp4) · [Team versus](uat/evidence/LL-05-mover-motion/merged-build/versus.mp4)

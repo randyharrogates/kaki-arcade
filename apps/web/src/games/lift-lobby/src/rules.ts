@@ -606,7 +606,7 @@ function stepArena(old: Arena, stage: Stage, inputs: StepInputs, tick: number): 
       else if (stage.lift && inside(held, stage.lift.entry))
         hint = 'Drop to send down the lift';
       else
-        hint = FURNITURE[held.kind].heavy ? 'Turn to pivot · hold Throw / lift end to tilt' : 'Carry to lorry · throw or drop';
+        hint = FURNITURE[held.kind].heavy ? 'Turn to pivot · hold Throw / lift to tilt' : 'Carry to lorry · throw or drop';
     }
     else if (liftPair(stage, mover))
       hint = 'Use lift to change landing';

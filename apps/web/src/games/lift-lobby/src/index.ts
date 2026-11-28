@@ -12,7 +12,7 @@ const controls: ControllerLayout = {
   controls: [
     { kind: 'stick', id: 'move' },
     { kind: 'button', id: 'grip', button: 'face-bottom', label: 'Grip / drop' },
-    { kind: 'button', id: 'throw', button: 'face-top', label: 'Throw / lift end' },
+    { kind: 'button', id: 'throw', button: 'face-top', label: 'Throw / lift' },
     { kind: 'button', id: 'use', button: 'face-right', label: 'Use / turn' },
     { kind: 'button', id: 'turn', button: 'face-left', label: 'Turn left' },
   ],

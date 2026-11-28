@@ -44,7 +44,7 @@ it('raises the gripping end under input and levels both handles when both carrie
   for(let i=0;i<16;i++) state=advanceLift(state,createTick({frames:new Map([frame(left.id,raise),frame(right.id,raise)])}));
   expect(item(state).pitch).toBeCloseTo(0);
   expect(item(state).z).toBeCloseTo(.53);
-  expect(liftLobby.controllerLayout(state,left.id).controls).toContainEqual(expect.objectContaining({label:'Throw / lift end'}));
+  expect(liftLobby.controllerLayout(state,left.id).controls).toContainEqual(expect.objectContaining({label:'Throw / lift'}));
   expect(state.arenas[0]?.movers[0]?.hint).toContain('tilt');
 });
 it('places deliveries onto the raised deck and lets feet climb its approach',()=>{
