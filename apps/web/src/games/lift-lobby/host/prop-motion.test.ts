@@ -7,7 +7,7 @@ import type {Queue} from './gpu';
 import type {Arena,Kind} from '../src/types';
 
 function floor(stage:number) {
-  const crew=Array.from({length:8},(_,n)=>({id:'p'+String(n),seat:n+1,name:'Mover',team:0 as const,colour:'seat-1'}));
+  const crew=Array.from({length:8},(_,n)=>({id:'p'+String(n),seat:n+1,name:'Mover',team:0 as const,colour:'seat-1' as const}));
   const arena=initLift(crew,{stage},false,null).arenas[0];
   if(!arena) throw Error('Missing test arena');
   return arena;
