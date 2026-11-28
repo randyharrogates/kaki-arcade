@@ -17,7 +17,9 @@
   },
   "include": [
     "src",
-    "src/games/turing-terrain/src/secrets.json"
+    "src/games/turing-terrain/src/secrets.json",
+    "src/games/lift-lobby/src/*.json",
+    "src/games/lift-lobby/host/art/manifest.json"
   ],
   "exclude": [
     "src/**/*.test.ts",

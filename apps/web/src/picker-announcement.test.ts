@@ -27,6 +27,7 @@ it('PLAT-020 metadata-only exports match the full installed modules', async () =
     import('../../../games/peek-poker/src/index').then(m => m.peekPoker),
     import('../../../games/rabakz/src/index').then(m => m.rabakz),
     import('./games/turing-terrain/src/index').then(m => m.createTuringTerrain()),
+    import('./games/lift-lobby/src/index').then(m => m.liftLobby),
   ]);
   expect(gameMetas).toEqual(modules.map(game => game.meta));
 });
