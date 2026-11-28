@@ -13,3 +13,5 @@ Fifteen targeted tests passed, covering simultaneous claims, offline seats, lega
 ## Requests
 
 Include the phone and TV captures in the merged eight-seat playtest, checking a conflicting choice and a returning phone.
+
+Review: clean
