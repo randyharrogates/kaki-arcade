@@ -1,10 +1,12 @@
-import { crewBoard } from './crew-picker';
+import { cargoState, receiptCargo } from './manifest';
+import { CREW } from '../src/crew';
+import { claimFigure, crewBoard } from './crew-picker';
 import { clientRectToBoard } from '@kaki/ui';
 import type { MountedHostScreen, ScreenProps } from '../../../session-adapter';
 import { eventsOf } from '../src/feedback';
 import { medalTimes } from '../src/rules';
 import { FURNITURE, getStage } from '../src/stages';
-import type { LiftView } from '../src/types';
+import type { Arena, LiftView } from '../src/types';
 import { playLiftAudio } from './audio';
 import { art, prepareArt } from './artwork';
 import { makeScene } from './scene';
@@ -69,7 +71,8 @@ export const LiftScreen: MountedHostScreen = {
           .map(rect => clientRectToBoard(rect,current.width,current.height));
       });
     }
-    function buildPanel(team: number, split: boolean) {
+    function buildPanel(arena:Arena, split: boolean) {
+      const team=arena.team;
       const panel = node('article','ll-arena');
       panel.dataset.team = String(team);
       const tally = node('strong','ll-tally');
@@ -78,6 +81,19 @@ export const LiftScreen: MountedHostScreen = {
       const crewName = split ? (team === 0 ? 'Red crew' : 'Blue crew') : 'Lorry';
       tally.append(parcel,node('small','ll-crew',crewName),count);
       const manifest = node('div','ll-manifest');
+      const cargoHeading=node('strong','ll-remaining','Still to load');
+      manifest.append(cargoHeading);
+      const cargoRows=arena.items.map(item=>{
+        const row=node('span','ll-cargo');
+        row.dataset.item=String(item.id);
+        const icon=node('i','ll-cargo-icon');
+        icon.style.setProperty('--ll-cell-row',String(art.furnitureRows[item.kind]));
+        row.append(icon,node('span','ll-cargo-name',FURNITURE[item.kind].name),node('b','ll-loaded','Loaded'));
+        manifest.append(row);
+        return row;
+      });
+      const claims=node('div','ll-final-claims');
+      claims.setAttribute('aria-live','polite');
       const challenge = node('p','ll-challenge');
       const hero = node('img','ll-lorry');
       hero.alt = 'The moving crew with their loaded lorry';
@@ -95,15 +111,18 @@ export const LiftScreen: MountedHostScreen = {
         metrics.append(node('dt','ll-key',label), value);
         return value;
       });
-      report.append(seal,slip,heading,detail,metrics);
+      const stamp=node('strong','ll-best-stamp','New best');
+      const list=node('p','ll-receipt-cargo');
+      const lastLoad=node('span','ll-receipt-loaded');
+      report.append(seal,slip,heading,stamp,detail,metrics,lastLoad,list);
       report.hidden = true;
-      panel.append(canvas,tally,challenge,manifest,hero,report);
+      panel.append(canvas,tally,challenge,manifest,hero,report,claims);
       boards.append(panel);
-      return {canvas,tally,count,challenge,manifest,hero,report,heading,detail,rows,lastDelivered:-1,draw: undefined as ReturnType<typeof makeScene> | undefined};
+      return {panel,canvas,tally,count,challenge,manifest,cargoHeading,cargoRows,claims,claimUntil:-1,nextManifest:0,lastTick:-1,hero,report,heading,detail,rows,stamp,list,lastLoad,lastDelivered:-1,draw: undefined as ReturnType<typeof makeScene> | undefined};
     }
     function paint(opts: ScreenProps) {
       const v = opts.view as LiftView;
-      picker.paint(v,opts.localLeader === true);
+      const finalClaims=picker.paint(v,opts.localLeader === true);
       const selecting=String(Boolean(v.crew));
       if(screen.dataset.selectingCrew!==selecting) screen.dataset.selectingCrew=selecting;
       if(v.crew) {
@@ -119,10 +138,10 @@ export const LiftScreen: MountedHostScreen = {
         if (v.arenas.some(a => a.finishTick === v.tick)) contactTime = performance.now();
         played = false;
       }
-      const releaseAge = contactTime === null ? 20 : Math.floor((performance.now()-contactTime)*.06);
-      const showReport = v.over && releaseAge >= 20;
-      const visualTick = v.tick + (contactTime === null ? 0 : Math.min(20,releaseAge));
-      if (v.over && !showReport && !contactFrame) contactFrame = requestAnimationFrame(() => {
+      const releaseAge = contactTime === null ? 34 : Math.floor((performance.now()-contactTime)*.06);
+      const showReport = v.over;
+      const visualTick = v.tick + (v.over ? Math.min(34,releaseAge) : 0);
+      if (v.over && releaseAge<34 && !contactFrame) contactFrame = requestAnimationFrame(() => {
         contactFrame = 0;
         paint(current);
       });
@@ -143,36 +162,54 @@ export const LiftScreen: MountedHostScreen = {
       for (const [i,a] of v.arenas.entries()) {
         const p = panels[i];
         if (!p) continue;
-        // Let the hands open and the load settle before the printed counter advances.
         if (split) setText(p.challenge,stage.challenge);
-        const settling = showReport ? [] : eventsOf(a).filter(e => e.kind === 'delivery' && visualTick-e.tick < 12);
-        const printed = a.delivered - settling.length;
-        if (p.lastDelivered !== printed) {
-          p.count.textContent = String(printed) + ' / ' + String(a.total);
-          p.manifest.replaceChildren();
-          if (split) {
-            const remaining = a.items.filter(item => !item.delivered || settling.some(e => e.item === item.id));
-            const kinds = new Set(remaining.map(item => item.kind));
-            p.manifest.append(node('strong','ll-remaining','Still to load'));
-            for (const kind of kinds) {
-              const amount = remaining.filter(item => item.kind === kind).length;
-              const cargo = node('span','ll-cargo');
-              const icon = node('i','ll-cargo-icon');
-              // A CSS window on the decoded game atlas keeps the manifest tied to the actual load.
-              const row = art.furnitureRows[kind];
-              icon.style.setProperty('--ll-cell-row',String(row));
-              cargo.append(icon,node('span','ll-cargo-name',FURNITURE[kind].name + (amount > 1 ? ' ×' + String(amount) : '')));
-              p.manifest.append(cargo);
-            }
+        if(finalClaims.length) {
+          p.claims.replaceChildren();
+          for(const mover of finalClaims) if(a.movers.some(m=>m.id===mover.id)) {
+            const index=mover.characterIndex??mover.seat-1;
+            const token=node('span','ll-claim-ticket');
+            const text=node('span','ll-claim-caption');
+            text.append(node('b','',CREW[index]),node('small','','P'+String(mover.seat)+' · '+mover.name));
+            token.style.setProperty('--ll-seat','var(--ka-seat-'+String(mover.seat)+')');
+            token.append(claimFigure(index),text);p.claims.append(token);
           }
-          p.lastDelivered = printed;
+          p.claimUntil=p.claims.childElementCount ? v.tick+72 : -1;
         }
+        if(p.claimUntil>=0 && (v.tick>=p.claimUntil || v.over)) {
+          p.claims.replaceChildren();p.claimUntil=-1;
+        }
+        if(p.lastDelivered!==a.delivered || visualTick>=p.nextManifest || visualTick<p.lastTick) {
+          setText(p.count,String(a.delivered)+' / '+String(a.total));
+          const {opening,stamped,nextChange}=cargoState(a,visualTick);
+          p.nextManifest=nextChange;
+          let visible=false;
+          a.items.forEach((item,j)=>{
+            const row=p.cargoRows[j];if(!row) return;
+            const status=stamped.has(item.id)?'loaded':item.id===opening?'first':'pending';
+            row.dataset.status=status;
+            row.hidden=split ? item.delivered && status!=='loaded' : status==='pending';
+            visible ||= !row.hidden;
+          });
+          p.manifest.dataset.visible=String(visible);
+          setText(p.cargoHeading,split?(stamped.size?'Loading manifest':'Still to load'):stamped.size?'Loading receipt':'First load');
+          p.lastDelivered=a.delivered;
+        }
+        p.lastTick=visualTick;
+        const closing=showReport && a.finishTick!==null && releaseAge<34;
+        if(p.panel.dataset.closing!==String(closing)) p.panel.dataset.closing=String(closing);
         const bump=String(a.impacts>0 && v.tick-a.lastImpactTick<=20);
         if(p.tally.dataset.bump!==bump) p.tally.dataset.bump=bump;
         p.draw?.(a,visualTick);
         if(p.report.hidden===showReport) p.report.hidden=!showReport;
         if (!p.report.hidden) {
-          p.heading.textContent = a.medal ? a.medal + ' medal' : v.remaining === 0 ? 'Time’s up' : 'Race finished';
+          setText(p.heading,a.medal ? a.medal+' medal' : v.remaining===0?'Time’s up':'Race finished');
+          const receipt=receiptCargo(a);
+          p.stamp.hidden=!receipt.record;
+          setText(p.list,receipt.label+' · '+receipt.list);
+          const delivered=eventsOf(a).filter(e=>e.kind==='delivery' && e.tick===v.tick && e.item!==null)
+            .map(e=>a.items.find(item=>item.id===e.item)).filter(item=>item!==undefined);
+          p.lastLoad.hidden=!delivered.length;
+          if(delivered.length) setText(p.lastLoad,delivered.map(item=>FURNITURE[item.kind].name).join(' · ')+'  ✓ Loaded');
           p.detail.textContent = 'Delivered ' + String(a.delivered) + ' of ' + String(a.total);
           const elapsed = a.finishTick ?? v.tick;
           p.report.dataset.medal = a.medal ?? '';
@@ -201,7 +238,7 @@ export const LiftScreen: MountedHostScreen = {
       setText(title,stage.name);
       for (const p of panels) p.draw?.dispose();
       boards.replaceChildren();
-      panels = v.arenas.map(a => buildPanel(a.team,v.mode === 'versus'));
+      panels = v.arenas.map(a => buildPanel(a,v.mode === 'versus'));
       paint(opts);
       const images = await prepareArt(v.stage);
       if (version !== request) return;

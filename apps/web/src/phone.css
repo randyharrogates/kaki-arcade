@@ -449,3 +449,7 @@
 
 .ka-layout-part[data-part="crew-pick"] .ka-layout-picture-cell:has(img) { position:relative; }
 .ka-layout-part[data-part="crew-pick"] .ka-layout-picture-cell:has(img)::after { content:attr(aria-label); position:absolute; inset:auto 0 0; padding-inline:var(--ka-space-5); font-size:var(--ka-phone-type-13); line-height:1.2; color:var(--ka-ink); background:var(--ka-panel-from); }
+
+@media (prefers-reduced-motion:no-preference) {
+  .phone-game-page .ka-controller-player:has(.ka-controller-badge[aria-label$=" · Back"]) .ka-controller-seat { animation:phone-confirm var(--ka-duration-slow) var(--ka-ease-out) 2; }
+}

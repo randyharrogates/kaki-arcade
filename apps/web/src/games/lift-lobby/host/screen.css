@@ -88,3 +88,44 @@
 .ll-pick-help { grid-column:span 2; margin:0; text-align:center; font:600 1.25cqw/1.3 var(--ka-font-body); }
 
 .ll-pick-role { color:var(--ka-ink); font:500 1.06cqw/1.3 var(--ka-font-body); }
+
+.ll-portrait-frame { display:grid; place-items:center; min-height:0; height:100%; width:100%; }
+.ll-portrait-frame > * { grid-area:1 / 1; }
+.ll-claim-figure { display:block; aspect-ratio:1; height:100%; max-width:100%; background-image:url('./art/claim-poses.webp'); background-size:500% 800%; background-position:75% var(--ll-claim-row); background-repeat:no-repeat; }
+.ll-portrait-frame .ll-claim-figure { visibility:hidden; }
+.ll-crew-picker li:not([data-claimed-seat=""]) .ll-portrait-frame img { visibility:hidden; }
+.ll-crew-picker li:not([data-claimed-seat=""]) .ll-claim-figure { visibility:visible; }
+.ll-final-claims { position:absolute; z-index:2; display:flex; flex-wrap:wrap; justify-content:center; gap:.35cqw; left:2%; right:2%; bottom:7%; pointer-events:none; }
+.ll-game[data-lift-mode=versus] .ll-final-claims { top:.35cqh; bottom:auto; }
+.ll-claim-ticket { display:flex; align-items:center; max-width:23%; gap:.15cqw; padding:.15cqw .55cqw .15cqw .1cqw; color:var(--ka-ink); background:var(--ka-panel-from); border-inline-start:.28cqw solid var(--ll-seat); box-shadow:0 .12cqw .35cqw var(--ka-panel-secondary); }
+.ll-claim-ticket .ll-claim-figure { height:3.2cqw; flex:none; }
+.ll-claim-caption { display:grid; min-width:0; font:600 clamp(12px,1.02cqw,21px)/1.17 var(--ka-font-body); }
+.ll-claim-caption small { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ll-game[data-lift-mode=coop][data-finished=false] .ll-manifest[data-visible=true] { position:absolute; top:13%; left:2.4%; display:flex; align-items:center; flex-wrap:wrap; gap:.38cqw; max-width:36%; padding:.3cqw .65cqw; border-inline-start:.24cqw solid var(--ka-accent); background:var(--ka-panel-from); box-shadow:0 .15cqw .4cqw var(--ka-panel-secondary); }
+.ll-game[data-lift-mode=coop] .ll-remaining { width:auto; font-size:clamp(11px,.85cqw,21px); }
+.ll-cargo[hidden],.ll-best-stamp[hidden] { display:none; }
+.ll-cargo[data-status=first] { border-bottom:.16cqw solid var(--ka-accent); }
+.ll-loaded,.ll-best-stamp { display:none; width:max-content; padding:.13cqw .3cqw; color:var(--ka-ink); border:.12cqw double currentColor; font:700 clamp(10px,.82cqw,18px)/1.1 var(--ka-font-mono); letter-spacing:.05em; text-transform:uppercase; transform:rotate(-5deg); }
+.ll-cargo[data-status=loaded] .ll-loaded,.ll-best-stamp:not([hidden]) { display:inline-block; }
+.ll-receipt-cargo { margin:.5cqh 0 0; font:500 clamp(12px,1.12cqw,23px)/1.2 var(--ka-font-body); }
+.ll-best-stamp { margin:.1cqh 0 .6cqh; }
+.ll-game[data-finished=true] .ll-arena[data-closing=true] .ll-room { display:block; height:auto; align-self:center; grid-row:auto; }
+.ll-game[data-finished=true] .ll-arena[data-closing=true] .ll-lorry { display:none; }
+.ll-game[data-finished=true][data-lift-mode=versus] .ll-arena[data-closing=true] .ll-room { height:100%; }
+@media (prefers-reduced-motion:no-preference) {
+  .ll-crew-picker li:not([data-claimed-seat=""]) .ll-claim-figure,.ll-claim-ticket .ll-claim-figure { animation:ll-claim-pose .7s steps(1,end) both; }
+  .ll-cargo[data-status=loaded] .ll-loaded,.ll-report:not([hidden]) .ll-best-stamp:not([hidden]),.ll-report:not([hidden]) .ll-seal { animation:ll-receipt-press .22s ease-out both; }
+}
+@keyframes ll-claim-pose {
+  0% { background-position-x:0%;transform:translateY(-.12cqw) scale(.88); }
+  20% { background-position-x:25%;transform:scale(.94); }
+  40% { background-position-x:50%;transform:translateY(.1cqw) scale(.97); }
+  65% { background-position-x:75%;transform:translateY(.15cqw) scale(1.01); }
+  100% { background-position-x:100%;transform:scale(1); }
+}
+@keyframes ll-receipt-press {
+  from { transform:translateY(-.35cqw) rotate(-9deg) scale(1.16); opacity:.35; }
+  to { transform:translateY(0) rotate(-5deg) scale(1); opacity:1; }
+}
+
+.ll-receipt-loaded:not([hidden]) { display:inline-block; padding:.15cqw .4cqw; border:.1cqw solid var(--ka-ink); font:700 clamp(11px,.95cqw,20px)/1.15 var(--ka-font-mono); }

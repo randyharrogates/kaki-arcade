@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Lift Lobby · Round feedback</title>
+<style>body{margin:0}main#game{position:absolute;inset:0}#commands{position:absolute;inset:0;pointer-events:none}</style>
+<body data-theme="console"><main id="game"></main><div id="commands"></div><script type="module">
+import '../../../../packages/ui/tokens.css';
+import { h,render } from '../../../../apps/web/node_modules/preact/dist/preact.mjs';
+import { GameFinalHint } from '../../../../apps/web/src/game-final-hint';
+import { LiftScreen } from '../../../../apps/web/src/games/lift-lobby/host';
+import { liftLobby } from '../../../../apps/web/src/games/lift-lobby/src';
+import { getStage } from '../../../../apps/web/src/games/lift-lobby/src/stages';
+import { createTick } from '../../../../packages/platform/src/game/kit';
+import { ControllerShell } from '../../../../packages/controller-kit/src/shell';
+import '../../../../packages/controller-kit/src/shell.css';
+import '../../../../apps/web/src/phone.css';
+import '../../../../apps/web/src/style.css';
+
+const players=Array.from({length:4},(_,i)=>({id:'s'+i,seat:i+1,colour:'seat-'+(i+1),team:i%2,name:['Randy','Maya','Jun','Wei'][i]}));
+const options={width:innerWidth,height:innerHeight,detail:'full'};
+let screen,state;
+const scale=()=>document.documentElement.style.setProperty('--screen-scale',String(Math.min(innerWidth/1920,innerHeight/1080)));
+scale();window.addEventListener('resize',scale);
+const update=(next)=>{state=next;screen.update({...options,view:liftLobby.publicView(state)});};
+const step=(tick={})=>update(liftLobby.step(state,createTick(tick)));
+const claim=(pairs)=>step({actions:pairs.map(([i,value])=>({player:'s'+i,control:'crew-pick',value,revision:0}))});
+const commands=document.querySelector('#commands');
+window.reset=async()=>{
+  screen?.destroy();render(null,commands);commands.className='';
+  state=liftLobby.init(1,players,{stage:1},{teams:true,data:{},saved:null});
+  screen=LiftScreen.mount(document.querySelector('#game'),{...options,view:liftLobby.publicView(state)});await screen.ready;
+};
+window.pick=()=>claim([[0,1],[1,2]]);
+window.start=()=>claim([[2,3],[3,5]]);
+window.load=()=>{
+  const arena=state.arenas[0],item=arena.items.find(i=>!i.delivered),mover=arena.movers[0];
+  const bay=getStage(1).truck;
+  // Place the start of a controlled drop inside the bay, then ask the actual simulation to release it.
+  Object.assign(item,{x:bay.x+bay.w/2,y:bay.y+bay.h/2,z:.42,angle:0,holders:[mover.id],vx:0,vy:0,vz:0});
+  Object.assign(mover,{x:item.x-item.w/2-.3,y:item.y,z:.42,holding:item.id});
+  step({frames:new Map([[mover.id,{pressed:16,held:0,released:0,axes:[0,0,0,0],age:0,seq:state.tick+1}]])});
+  if(!state.arenas[0].items[item.id].delivered) throw Error('Drop did not score');
+  if(state.over)render(h(GameFinalHint,{keyboard:true}),commands);
+};
+window.run=()=>{for(let i=0;i<124;i++)state=liftLobby.step(state,createTick());update(state);};
+window.finish=()=>{while(!state.over)window.load();};
+window.timeout=()=>{state={...state,tick:getStage(1).seconds*60-1,remaining:1};step();render(h(GameFinalHint,{keyboard:true}),commands);};
+window.returnPhone=()=>{
+  step({disconnected:['s1']});step();
+  const view=liftLobby.privateView(state,'s1');
+  if(view.headerBadge.text!=='P2 · Back') throw Error('Seat not reclaimed');
+  commands.className='phone-game-page';
+  render(h(ControllerShell,{seat:2,name:'Maya',link:'connected',theme:'console',badge:view.headerBadge}),commands);
+};
+</script></body></html>
