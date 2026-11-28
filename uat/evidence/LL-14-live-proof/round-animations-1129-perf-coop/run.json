@@ -1,0 +1,288 @@
+{
+  "slice": "LL-14-live-proof",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "158.0.8127.37"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node --expose-gc tools/perf/run.mjs lift-lobby-coop --build production --phones 8 --headed --host-browser chrome --slice LL-14-live-proof --out round-animations-1129-perf-coop",
+  "commit": "3dfb9afaf2334fec0a3d8b64e5e587eb4ed7ec8a",
+  "viewports": [
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 461.5234999999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Mei",
+      "ms": 468.2340830000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ben",
+      "ms": 282.20849999999973,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Jia",
+      "ms": 297.0329579999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Sal",
+      "ms": 297.61716700000034,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Ali",
+      "ms": 285.02800000000025,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Rui",
+      "ms": 296.844916,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Kai",
+      "ms": 315.83254099999976,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Tim",
+      "ms": 314.6016669999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Open TV picker",
+      "ms": 378.15625,
+      "status": "completed",
+      "notes": {
+        "Open TV picker presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 389.45720900000015,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 365.6945830000004,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 362.16070800000125,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV game highlight moves",
+      "ms": 361.7785840000015,
+      "status": "completed",
+      "notes": {
+        "TV game highlight moves presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 356.5534579999985,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 371.2642080000005,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 373.58858299999883,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 376.5799999999999,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 377.83537499999875,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 375.0017909999988,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 371.9153750000005,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Change Job to 8. The Last Lorry",
+      "ms": 379.4937919999993,
+      "status": "completed",
+      "notes": {
+        "Change Job to 8. The Last Lorry presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 377.6670830000003,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 375.2910840000004,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 363.8114170000008,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 201.86470800000006
+    },
+    {
+      "name": "Ben",
+      "ms": 114.12920800000029
+    },
+    {
+      "name": "Jia",
+      "ms": 122.5030829999996
+    },
+    {
+      "name": "Sal",
+      "ms": 120.16924999999992
+    },
+    {
+      "name": "Ali",
+      "ms": 108.7153330000001
+    },
+    {
+      "name": "Rui",
+      "ms": 118.55733299999974
+    },
+    {
+      "name": "Kai",
+      "ms": 123.32866599999943
+    },
+    {
+      "name": "Tim",
+      "ms": 122.59145799999988
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-eight-movers-depart.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-eight-movers-receipt.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-eight-movers-depart.jpg",
+    "02-host-eight-movers-receipt.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-eight-movers-depart.jpg",
+      "bytes": 377963
+    },
+    {
+      "file": "02-host-eight-movers-receipt.jpg",
+      "bytes": 254749
+    },
+    {
+      "file": "PERF.md",
+      "bytes": 2661
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3475
+    },
+    {
+      "file": "perf.json",
+      "bytes": 458562
+    },
+    {
+      "file": "run.json",
+      "bytes": 6189
+    }
+  ],
+  "totalBytes": 1103636,
+  "maxBytes": 12582912
+}

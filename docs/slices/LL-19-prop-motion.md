@@ -15,3 +15,9 @@ Review: clean at `37a23b510`. The independent reviewer reopened both corrected b
 ## Requests
 
 LL-17 supplies the presentation clock through the final 32 ticks after a cleared arena. LL-18 supplies the mover's hand pose beside the folding-counter latch. Confirm both on the integrated build, including a team that finishes first.
+
+## Integrated checks
+
+All 128 game and replay tests passed. The [eight-controller campaign](../../uat/evidence/LL-01-lift-lobby/round-animations-1129/REPORT.md) exercised every job in both modes. The [muted route replay](../../uat/evidence/LL-19-prop-motion/integrated-campaign/README.md) cleared every job and captured both teams’ receipts. The [returning phone](../../uat/evidence/LL-17-round-presentation/confirmed-return-1129/REPORT.md) recovered seat two, its character and its controls. The reference frame budget and native TV check remain open in [status](../STATUS.md).
+
+The integrated workspace typecheck passed. Repository-wide verification stopped at ESLint on the unrelated untracked design preview `design-gate/semantic-word-game/table-audio.js`. The game bundle measured 4,865,227 gzip bytes against its 8,000,000-byte allowance.

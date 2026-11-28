@@ -17,3 +17,7 @@ Review with the LL-18 in-world seat marker and LL-19 lorry cue. The integrator o
 Independent review at 5d3e7b86.
 
 Review: clean
+
+## Integrated checks
+
+All 128 game and replay tests passed. The [eight-controller campaign](../../uat/evidence/LL-01-lift-lobby/round-animations-1129/REPORT.md) exercised every job in both modes. The [muted route replay](../../uat/evidence/LL-19-prop-motion/integrated-campaign/README.md) cleared every job and captured both teams’ receipts. The [returning phone](../../uat/evidence/LL-17-round-presentation/confirmed-return-1129/REPORT.md) recovered seat two, its character and its controls. The reference frame budget and native TV check remain open in [status](../STATUS.md).
