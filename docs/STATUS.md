@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+Lift Lobby animates crew claims, carrying and handoffs, cargo contacts, stage mechanisms and the final delivery. Eight paired browsers opened every job in co-op and four versus four. A returning phone recovered its original mover and controls. All eight recorded routes reached the correct team receipts. [Paired campaign](../uat/evidence/LL-01-lift-lobby/round-animations-1129/REPORT.md) · [Seat return](../uat/evidence/LL-17-round-presentation/confirmed-return-1129/REPORT.md) · [Eight stage clears](../uat/evidence/LL-19-prop-motion/integrated-campaign/README.md)
+
 Lift Lobby now pans and adjusts its framing independently for each crew. Movers lean and kick up small heel scuffs on starts, turns and braking. [Camera comparison](../design-gate/lift-lobby/motion/crew-camera.webp) · [Footwork comparison](../design-gate/lift-lobby/presentation/footwork-board.jpg)
 
 Full eight-controller Stage 8 rounds measured 17.6 ms p95 in co-op and 18.2 ms in versus. No frame exceeded 50 ms. The reference requirement remains open at 16.7 ms p95, and macOS did not report a certifiable refresh rate. [Co-op](../uat/evidence/LL-14-live-proof/follow-camera-1129-perf-coop/PERF.md) · [Versus](../uat/evidence/LL-14-live-proof/follow-camera-1129-perf-versus/PERF.md)
