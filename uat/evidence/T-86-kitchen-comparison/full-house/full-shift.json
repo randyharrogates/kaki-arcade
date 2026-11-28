@@ -1,0 +1,30 @@
+{
+  "browser": "158.0.8127.37",
+  "keyboard": [
+    "pickup",
+    "work",
+    "collect",
+    "throw",
+    "pause",
+    "resume",
+    "replay"
+  ],
+  "end": {
+    "id": "zi-char-full-house",
+    "phase": "play",
+    "tick": 12600,
+    "total": 12600,
+    "cooks": 8,
+    "position": [
+      1.5235362435450797,
+      1.4004829126662832
+    ],
+    "score": 990,
+    "served": 13
+  },
+  "frames": 12317,
+  "p50": 16.69999999999709,
+  "p95": 16.70000000001164,
+  "max": 16.800000000017462,
+  "over50": 0
+}

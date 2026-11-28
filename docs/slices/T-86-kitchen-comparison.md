@@ -34,3 +34,24 @@ Review: clean
 ## Requests
 
 Randy to review the playable board before changing the approved rendering approach. The release assessment requires production Chrome on the reference 60 Hz display, the busiest eight-player level and the separate physical TV and phone checks in PERFORMANCE.md.
+
+## Full-stage prototype
+
+Randy selected the perspective stall and requested a playable stage with the original layout. The full-stage entry reads the authored Zi char full house level and runs its existing 210-second round, orders, recipes, scoring, bot actions, fires and moving trolley. The 3D TV renderer uses the selected cook heads and projects carry, workstation and hazard cues onto the same playing field.
+
+Open `/kitchen-comparison.html?shift=1` on the dev server for one keyboard player and seven helpers. Use WASD or arrows to move, Space to pick up or put down, hold E to work, Q to dash, R to throw and Escape to pause. The results screen offers replay. For phones, open `/kitchen-comparison.html?room=full` on the host and join the room from the QR code. Select Wok the Fudge, co-op, and Zi char full house.
+
+The eight-controller run on Apple M3 and Chrome 158.0.8127.37 reached the regular room results. Its 12,549 browser frame intervals measured 16.7 ms p95 with zero over 50 ms. Across 104 touchscreen presses over WebRTC, touch-to-host-step entry measured 16.8 ms p95 and touch-to-controller pressed-style observation measured 16.0 ms p95. The eight controller pages shared the host computer. Physical phone input, TV display delay and wireless-network variation require a hardware session.
+
+[Eight-controller view](../../uat/evidence/T-86-kitchen-comparison/full-house/room.png) · [Room frame timings](../../uat/evidence/T-86-kitchen-comparison/full-house/room-frames.json) · [Controller timings](../../uat/evidence/T-86-kitchen-comparison/full-house/room-latency.json) · [Keyboard shift](../../uat/evidence/T-86-kitchen-comparison/full-house/full-shift.png) · [Keyboard results](../../uat/evidence/T-86-kitchen-comparison/full-house/completed.png) · [Keyboard run timings](../../uat/evidence/T-86-kitchen-comparison/full-house/full-shift.json)
+
+To repeat the two checks, run each separately against the same running LAN host:
+
+```sh
+node spikes/tabao-kitchen-comparison/test-shift.mjs http://192.168.0.8:5490
+node --import ./tools/perf/hooks.mjs spikes/tabao-kitchen-comparison/test-room.mjs http://192.168.0.8:5490
+```
+
+Review: clean
+
+The verified keyboard run followed one pineapple through pickup, loading a chopping board, holding the work control, collection and throwing. Pause stopped the round clock. After resume, all 12,600 ticks completed with 13 orders served and 990 points, and Play again started a fresh shift. Across 12,317 frame intervals after resume, p95 was 16.7 ms with zero above 50 ms.

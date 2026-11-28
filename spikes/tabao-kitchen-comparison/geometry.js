@@ -150,7 +150,7 @@ export function geometry(canvas) {
         a[i + 6] = yaw;
         a.set(rgb, i + 7);
     }
-    return { part, draw(width, height) {
+    return { part, destroy(){ gl.getExtension('WEBGL_lose_context')?.loseContext(); }, draw(width, height) {
             const scale = Math.min(1.52 / width, 1.55 / (height * .74 + 1.5) * canvas.height / canvas.width);
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.uniform4f(camera, width / 2, height / 2 - .6, scale, scale * canvas.width / canvas.height);

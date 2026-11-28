@@ -183,4 +183,6 @@ async function phoneRoom() {
     document.body.className = 'ka-surface';
     await import('../../apps/web/src/main.tsx');
 }
-(params.has('room') ? phoneRoom() : board()).catch(error => { document.body.append(String(error)); console.error(error); });
+(params.get('room')==='full' ? import('./full-shift.js').then(m=>m.fullRoom())
+    : params.has('shift') ? import('./full-shift.js').then(m=>m.quickShift())
+    : params.has('room') ? phoneRoom() : board()).catch(error => { document.body.append(String(error)); console.error(error); });
