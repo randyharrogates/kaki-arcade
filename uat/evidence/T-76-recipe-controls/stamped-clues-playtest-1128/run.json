@@ -1,0 +1,215 @@
+{
+  "slice": "T-76-recipe-controls",
+  "status": "completed-awaiting-visual-review",
+  "hostWebglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- T-76-recipe-controls --phones 1 --out stamped-clues-playtest-1128",
+  "commit": "d7bc7ae0bd53f8fab5d8b3ca0e3a25b79370bc9d",
+  "viewports": [
+    "844×390",
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1364.78975,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 439.19633299999987,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 163.68754100000024,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 179.73295899999994,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 159.12870900000053,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 119.3662919999997,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Follow phone instructions for kopi-teh",
+      "ms": 21423.000791,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 878.408707999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 536.8456659999974,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 201.42583300000115,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 227.83587500000067,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 225.89054099999703,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 120.69316699999763,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Follow phone instructions for rojak",
+      "ms": 59476.058166,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-phone-brew.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone-fill-cup.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-host-served-kopi-teh.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-phone-after-pineapple.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone1-phone-after-turnip.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-phone-after-cucumber.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-host-served-rojak.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-phone-brew.jpg",
+    "02-phone1-phone-fill-cup.jpg",
+    "03-host-host-served-kopi-teh.jpg",
+    "04-phone1-phone-after-pineapple.jpg",
+    "05-phone1-phone-after-turnip.jpg",
+    "06-phone1-phone-after-cucumber.jpg",
+    "07-host-host-served-rojak.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-phone-brew.jpg",
+      "bytes": 156577
+    },
+    {
+      "file": "02-phone1-phone-fill-cup.jpg",
+      "bytes": 156304
+    },
+    {
+      "file": "03-host-host-served-kopi-teh.jpg",
+      "bytes": 250856
+    },
+    {
+      "file": "04-phone1-phone-after-pineapple.jpg",
+      "bytes": 159397
+    },
+    {
+      "file": "05-phone1-phone-after-turnip.jpg",
+      "bytes": 160864
+    },
+    {
+      "file": "06-phone1-phone-after-cucumber.jpg",
+      "bytes": 158264
+    },
+    {
+      "file": "07-host-host-served-rojak.jpg",
+      "bytes": 295401
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2611
+    },
+    {
+      "file": "run.json",
+      "bytes": 4750
+    }
+  ],
+  "totalBytes": 1345061,
+  "maxBytes": 12582912
+}

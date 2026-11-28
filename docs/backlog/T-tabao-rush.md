@@ -155,3 +155,8 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
   the game's `init` loads a real level the existing conformance test covers it; the kit was
   run by the reviewer on both test kitchens at 1 and 8 cooks and passes, but is not in the
   suite for them (8 s or more each).
+
+### Playtest follow-up · Recipe tickets and clues
+
+- [T-82](../slices/T-82-all-stage-clues.md) extends private action clues across co-op and team kitchens (TR-032, TR-036).
+- [T-83](../slices/T-83-recipe-card-design.md) uses printed order stamps on shared and team recipe cards (TR-032, TR-052).

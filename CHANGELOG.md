@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-28 — Wok Kaki recipe cards and phone clues
+
+- TR-032, TR-036 and TR-052. Recipe cards use an illustrated dish frame and printed order number. Private cooking clues cover all eight shifts and both kitchens in each versus arena.
+
 ## 2026-11-27 — Wok Kaki kitchen presentation
 
 - TR-030, TR-031, TR-032, TR-036, TR-040, TR-042 and TR-060. Rojak and kopi tickets show when to hold Circle. A private phone hint names the next step, including where to fill a cup. Occupied stations animate the utensil, food or appliance as the cook works. [Recipe guidance](docs/slices/T-76-recipe-controls.md) · [Station motion](docs/slices/T-77-station-animations.md)

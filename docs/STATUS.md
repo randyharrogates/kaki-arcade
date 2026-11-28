@@ -4,6 +4,8 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
+The printed Wok Kaki tickets were checked at 720p and 1080p. Automated checks cover cooking clues across eight co-op levels and three team maps. A paired Chromium cook followed the kopi and rojak prompts through service. The workspace verify stopped on an unrelated untracked semantic-word-game board script at ESLint. [Paired playtest](../uat/evidence/T-76-recipe-controls/stamped-clues-playtest-1128/REPORT.md)
+
 Wok Kaki’s mounted renderer passed all 12 kitchen layouts at 720p and 1080p. The first shift uses 19% more screen area and the tutorial uses 28% more. [Rendered stages](../uat/evidence/T-73-kitchen-space/stages-1920.jpg)
 
 The eight-controller Wok Kaki co-op run completed 331 steps. Its 74 stills and strips cover all eight stocked kitchens, fire and extinguishing, plate washing and reuse, and a 367-point shift whose earned star remained visible after host reload. [Paired co-op run](../uat/evidence/T-19-wok-coverage/ring-final-1127/REPORT.md)
